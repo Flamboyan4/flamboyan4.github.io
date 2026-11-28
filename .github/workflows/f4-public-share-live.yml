@@ -7,28 +7,33 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
-    env:
-      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Read existing public photo share code
+      - name: Check root-domain public links and actual Open Graph images
         run: |
           python3 - <<'PY'
-          import os,json,urllib.request
-          api='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CF_ACCOUNT']
-          def cf(path,body=None):
-              req=urllib.request.Request(api+path,headers={'Authorization':'Bearer '+os.environ['CF_TOKEN'],'Content-Type':'application/json'},data=json.dumps(body).encode() if body else None)
-              with urllib.request.urlopen(req,timeout=20) as r: d=json.load(r)
-              assert d['success']
-              return d['result']
-          settings=cf('/workers/scripts/flamboyan4-terpadu-staging/settings')
-          db=next(b['id'] for b in settings['bindings'] if b['name']=='DB')
-          sql="SELECT s.code FROM f4_gallery_share_links s JOIN f4_gallery_photos p ON p.id=s.photo_ref JOIN f4_gallery_albums a ON a.id=p.album_ref WHERE s.album_ref=? AND s.photo_ref=? AND a.status='aktif' AND p.status IN ('baru','ditinjau')"
-          rows=cf('/d1/database/'+db+'/query',{'sql':sql,'params':['galbum:617fb4db-67b4-44b1-bcb7-9b57d5dc76ea','f4photo:2cc44dac-ad1a-4a6d-bcb8-7b65cea2dfe8']})[0]['results']
-          print('PHOTO_CODES',json.dumps(rows),flush=True)
-          for row in rows:
+          import urllib.request,re,html
+          base='https://flamboyan4.web.id'
+          paths=['/foto/vzud-FqI','/rapat/r-a05c7b86e6a0ccdb','/agenda/a-20261107','/projek/p-7b42fb5f21da6234','/keuangan/ringkasan','/bank-sampah/setoran','/bank-sampah/progres','/inventaris/ringkasan']
+          failures=[]
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'WhatsApp/2.26.23.10 A','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=15) as r:return r.geturl(),r.headers,r.read(2_000_000)
+          for path in paths:
               try:
-                  with urllib.request.urlopen('https://api.flamboyan4.web.id/foto/'+row['code'],timeout=20) as r: page=r.read().decode()
-                  print('PHOTO_PAGE',row['code'],json.dumps(page),flush=True)
-              except Exception as e: print('PHOTO_PREVIEW_FAILED',type(e).__name__,str(e))
+                  final,h,data=get(base+path)
+                  assert final.rstrip('/')==base+path
+                  page=html.unescape(data.decode())
+                  assert h.get('x-f4-share') or '<meta name="f4-share"' in page
+                  image=re.search(r'property="og:image" content="([^"]+)"',page).group(1)
+                  try:
+                      _,ih,blob=get(image)
+                      assert ih.get_content_type().startswith('image/') and len(blob)>32
+                      print('LIVE_SHARE_OK',path,ih.get_content_type(),len(blob),flush=True)
+                  except Exception as e:
+                      print('LIVE_IMAGE_FAILED',path,type(e).__name__,str(e),flush=True)
+                      failures.append(path)
+              except Exception as e:
+                  print('LIVE_SHARE_FAILED',path,type(e).__name__,str(e),flush=True)
+                  failures.append(path)
+          assert not failures,failures
           PY
