@@ -58,13 +58,13 @@ jobs:
               assert b'home-legacy.js?v=20261129-apex-share-v5' in portal
               assert b'rapat-inline.js?v=20261129-apex-share-v5' in rapat
               print('PUBLIC_FRONTEND_AND_LEGACY_OK',flush=True)
-          for attempt in range(15):
+          for attempt in range(6):
               try:
                   runs()
                   verify()
                   break
               except Exception as exc:
                   print('Verification attempt',attempt+1,type(exc).__name__,str(exc)[:160],flush=True)
-                  if attempt==14:raise
-                  time.sleep(20)
+                  if attempt==5:raise
+                  time.sleep(10)
           PY
