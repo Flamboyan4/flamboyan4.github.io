@@ -50,7 +50,7 @@
   '.f4p-album-overlay','#modal-gateway','.f4g-comment-overlay'
  ].join(',');
  const savedHeights=new WeakMap(), originalStyles=new WeakMap(), timers=new WeakMap();
- const watched=new WeakSet(),handles=new WeakMap(),opened=new WeakMap();
+ const watched=new WeakSet(),handles=new WeakMap(),opened=new WeakMap(),openRoots=new Set();
  let openSequence=0;
  let active=null, drag=null, animating=null, refreshFrame=0, lastDragAt=-1000;
  let grip=null;
@@ -94,9 +94,23 @@
   grip.setAttribute('aria-label',labels(expanded));
   grip.title=labels(expanded);
  }
+ function syncViewport(){
+  const vv=window.visualViewport,root=document.documentElement;
+  const top=Math.max(0,vv?.offsetTop||0),height=vv?.height||window.innerHeight;
+  const values={'--f4-sheet-vv-top':top+'px','--f4-sheet-vv-height':height+'px','--f4-sheet-vv-bottom':Math.max(0,window.innerHeight-top-height)+'px'};
+  for(const [key,value] of Object.entries(values))if(root.style.getPropertyValue(key)!==value)root.style.setProperty(key,value);
+ }
+ function setOpenRoots(panels){
+  const next=new Set(panels.map(x=>rootOf(x.panel)));
+  for(const root of openRoots)if(!next.has(root)){root.classList.remove('f4-sheet-open');openRoots.delete(root);}
+  for(const root of next)if(!openRoots.has(root)){root.classList.add('f4-sheet-open');openRoots.add(root);}
+  document.documentElement.classList.toggle('f4-sheet-scroll-lock',next.size>0);
+  document.body.classList.toggle('f4-sheet-active',next.size>0);
+ }
  function refresh(){
   refreshFrame=0;
-  if(!media.matches){active=null;grip=null;document.body.classList.remove('f4-sheet-dock-visible','f4-sheet-active');return;}
+  if(!media.matches){active=null;grip=null;setOpenRoots([]);return;}
+  syncViewport();
   if(drag?.panel?.isConnected&&!closed(drag.panel)||animating?.panel?.isConnected&&!closed(animating.panel))return;
   if(drag){if(drag.frame)cancelAnimationFrame(drag.frame);drag.handle?.classList.remove('f4-sheet-handle-dragging');drag=null;}
   if(animating)clearTimer(animating.panel);
@@ -124,11 +138,8 @@
   const entering=latest&&latest!==front&&(latest.getAnimations?.({subtree:false})||[]).some(a=>a.playState==='running'&&a.animationName);
   active=viewing?null:(picking&&previous&&!closed(previous)?previous:entering?latest:front||latest);
   grip=active?handles.get(active)||null:null;
-  const dock=document.getElementById('f4-direct-dock');
-  const keyboard=!!window.visualViewport&&window.innerHeight-window.visualViewport.height>120;
-  const reserve=!!active&&!lightbox&&!!dock&&!dock.hidden&&document.body.classList.contains('f4-shared-dock')&&!document.body.classList.contains('f4-account-open')&&!(active.matches('.f4-chat-sheet-panel')&&keyboard);
-  document.body.classList.toggle('f4-sheet-dock-visible',reserve);
-  document.body.classList.toggle('f4-sheet-active',!!active);
+  // Every visible modal owns the full viewport. The dock is never a sheet boundary.
+  setOpenRoots(open);
   for(const {panel,handle} of open){
    const isActive=panel===active&&!picking&&!viewing;
    const tab=isActive?'0':'-1';if(handle.getAttribute('tabindex')!==tab)handle.setAttribute('tabindex',tab);
@@ -422,6 +433,7 @@
   window.addEventListener('resize',resizeSheet,{passive:true});
   document.addEventListener('scroll',event=>{const handle=handles.get(event.target);if(handle)alignHandle(event.target,handle);},{passive:true,capture:true});
   window.visualViewport?.addEventListener('resize',resizeSheet,{passive:true});
+  window.visualViewport?.addEventListener('scroll',resizeSheet,{passive:true});
   media.addEventListener?.('change',()=>{
    if(!media.matches){
     if(drag){
@@ -437,5 +449,5 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
- window.F4MobileSheets={version:'20261127-shared-sheet-lifecycle-v119',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
+ window.F4MobileSheets={version:'20261129-unified-sheet-v120',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
 })();
