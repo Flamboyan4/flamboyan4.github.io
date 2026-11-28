@@ -163,7 +163,9 @@ function prepareShare(target){
     // Avoid a cross-origin HTML probe, which browsers may reject under CORS.
     const short=new __f4.globals.URL(data.url||original);
     if(!/^\/s\/[A-Za-z0-9_-]{8}\/?$/.test(short.pathname))return original;
-    return new __f4.globals.URL('/foto/'+short.pathname.split('/').filter(Boolean).at(-1),'https://flamboyan4.web.id').href;
+    const canonical=new __f4.globals.URL('/foto/'+short.pathname.split('/').filter(Boolean).at(-1),'https://flamboyan4.web.id').href;
+    return __f4.globals.fetch(canonical,{method:'HEAD',cache:'no-store',credentials:'omit'})
+      .then(response=>response.ok&&response.headers.get('x-f4-share')==='photo'?canonical:original).catch(()=>original);
    }).catch(()=>original);
   shareLinks.set(key,ready);
  }
