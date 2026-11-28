@@ -1,0 +1,29 @@
+name: Audit obsolete URL paths
+on:
+  pull_request:
+    paths: ['.github/workflows/f4-url-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory public HTML paths and old routing references
+        run: |
+          git ls-files '*.html' 'CNAME' '.github/workflows/*share*' 
+          python3 - <<'PY'
+          import subprocess,re,pathlib
+          paths=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          pattern=re.compile(r'(?:foto|s)\.flamboyan4\.web\.id|/s/[a-zA-Z0-9_-]|legacy\.html|/login-staging|/activate-members-staging|/member-savings-staging|/activate-admin-staging|/setup-superadmin')
+          for name in paths:
+              if not name.endswith(('.js','.html','.yml','.py')):continue
+              if name.startswith(('archive/','vendor/')):continue
+              try: lines=pathlib.Path(name).read_text().splitlines()
+              except: continue
+              matches=[(i+1,l,pattern.search(l)) for i,l in enumerate(lines) if pattern.search(l)]
+              if not matches:continue
+              print(name,len(matches))
+              for i,l,m in matches[:16]:
+                  print(i,l[max(0,m.start()-55):m.end()+110])
+          PY
