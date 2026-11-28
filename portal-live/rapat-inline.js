@@ -456,7 +456,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         const item=globalRapatData.find(x=>x.id===currentActiveRapatId);
         if(item?.recordId){try{
           const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(item.recordId)));
-          const candidate='https://foto.flamboyan4.web.id/s/r'+Array.from(bytes.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
+          const candidate='https://s.flamboyan4.web.id/s/r'+Array.from(bytes.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
           shareUrl='https://flamboyan4.web.id/rapat/?record='+encodeURIComponent(item.recordId);
           const check=await (0,__f4.globals.fetch)(candidate,{method:'HEAD',cache:'no-store',credentials:'omit'});
           if(check.ok&&check.headers.get('content-type')?.startsWith('text/html'))shareUrl=candidate;
