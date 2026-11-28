@@ -29,6 +29,9 @@ jobs:
           node --check portal-live/resident-agenda.js
           node --check portal-live/public-share.js
           node --check portal-live/dokumentasi/community-gallery.js
+          node --check portal-live/bank-content.js
+          node --check portal-live/portal-panels.js
+          node --check portal-live/dokumentasi/media-preview.js
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
@@ -43,11 +46,21 @@ jobs:
             async all(){
               if(sql.includes('portal_meeting_records')){assert.match(sql,/visibility='publik'/);return {results:[meeting]}}
               if(sql.includes('portal_agenda')){assert.match(sql,/visibility='publik'/);return {results:args[0]==='2026-11-29'?[{title:'Penimbangan Bank Sampah',description:'Jadwal warga',location:'A6',status:'Akan Datang'}]:[]}}
+              if(sql.includes('portal_arisan_schedule'))return {results:[]};
+              if(sql.includes('portal_project_cards'))return {results:[{id:'project:1',title:'Bank Sampah',description:'Program warga',linked_key:'bank-sampah'}]};
+              if(sql.includes('portal_inventory')){assert.match(sql,/visibility='publik'/);return {results:[{name:'Kursi',quantity:3,unit:'buah'}]}}
+              if(sql.includes('progress_entries')){assert.match(sql,/public_visible=1/);return {results:[{title:'Penimbangan',happened_on:'2026-11-29'}]}}
               throw Error('unexpected query '+sql);
-            },async first(){if(sql.includes('app_settings'))return null;throw Error('unexpected query '+sql)}
+            },async first(){
+              if(sql.includes('app_settings'))return null;
+              if(sql.includes('bookkeeping_cash_transactions_posted'))return {jumlahTransaksi:2,totalMasukRp:50000,totalKeluarRp:10000};
+              if(sql.includes('waste_deposits'))return {jumlah:2,berat:15};
+              if(sql.includes('FROM members'))return {n:3};
+              throw Error('unexpected query '+sql)
+            }
           }}}}},ALLOWED_ORIGINS:'https://flamboyan4.web.id'};
           const fetchPath=(path,method='GET')=>worker.fetch(new Request('https://flamboyan4.web.id'+path,{method,headers:{Origin:'https://flamboyan4.web.id'}}),env);
-          for(const [url,destination] of [['/s/'+code(meeting.id),'/rapat/?record=meeting%3Astable-01'],['/rapat/r-'+code(meeting.id).slice(1),'/rapat/?record=meeting%3Astable-01'],['/s/a20261129','/?event=2026-11-29'],['/agenda/a-20261129','/?event=2026-11-29']]){
+          for(const [url,destination] of [['/s/'+code(meeting.id),'/rapat/?record=meeting%3Astable-01'],['/rapat/r-'+code(meeting.id).slice(1),'/rapat/?record=meeting%3Astable-01'],['/s/a20261129','/?event=2026-11-29'],['/agenda/a-20261129','/?event=2026-11-29'],['/projek/p-'+code('project:1').slice(1),'project=project%3A1'],['/keuangan/ringkasan','/#f4-public-cash'],['/bank-sampah/setoran','bagian=setoran'],['/bank-sampah/progres','bagian=informasi'],['/inventaris/ringkasan','halaman=inventaris']]){
             const response=await fetchPath(url);assert.equal(response.status,200);
             const html=await response.text();assert.match(html,/property="og:title"/);assert.match(html,/property="og:image"/);assert.ok(html.includes(destination));assert.ok(html.includes(url+'/image'));
             const preview=await fetchPath(url+'/image');assert.equal(preview.status,200);assert.equal(preview.headers.get('content-type'),'image/png');
@@ -66,7 +79,13 @@ jobs:
           const share=await import('data:text/javascript;base64,'+Buffer.from(shareSrc).toString('base64'));
           assert.equal(share.origin,'https://flamboyan4.web.id');
           const gallery=fs.readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
-          assert.ok(gallery.includes("'/foto/'+"));
+          assert.ok(gallery.includes('api.sharePhoto(target)'));
+          const bank=fs.readFileSync('portal-live/bank-content.js','utf8');
+          assert.ok(bank.includes('api.sharePhoto({type:'));
+          assert.equal(share.canonicalURL('f:vzud-FqI'),'https://flamboyan4.web.id/foto/vzud-FqI');
+          for(const [k,v] of [['k','/keuangan/ringkasan'],['b','/bank-sampah/setoran'],['g','/bank-sampah/progres'],['i','/inventaris/ringkasan'],['a20261129','/agenda/a-20261129']])assert.equal(share.canonicalURL(k),share.origin+v);
+          assert.throws(()=>share.canonicalURL('https://example.org/'));
+          assert.throws(()=>share.agendaCode('2026-02-30'));
           assert.ok(!gallery.includes('https://foto.flamboyan4.web.id'));
           assert.ok(!shareSrc.includes('https://s.flamboyan4.web.id'));
           for(const path of ['/login-staging','/activate-members-staging','/activate-admin-staging','/member-savings-staging','/setup-superadmin']){
