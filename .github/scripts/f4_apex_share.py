@@ -128,8 +128,9 @@ def main():
     signal.signal(signal.SIGINT,interrupt)
     try:
         # Prevent cached or rewritten GitHub Pages scripts. Never change other hostnames.
-        ensure_rule(z,"http_request_cache_settings","set_cache_settings",{"cache":False},"f4_apex_share_bypass_cache",undo)
-        ensure_rule(z,"http_config_settings","set_config",{"rocket_loader":False},"f4_apex_share_no_rocket_loader",undo)
+        # Rocket Loader already off; the API token cannot access Rulesets.
+        # Do not modify Rulesets. Verify static assets and browser behavior after proxying.
+        assert cf(z+"/settings/rocket_loader")["value"]=="off","Rocket Loader must be off"
         existing={r.get("pattern","").removeprefix("https://") for r in routes if r.get("script")==worker}
         for path in PATTERNS:
             pattern=HOST+path
