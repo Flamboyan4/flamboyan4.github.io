@@ -69,5 +69,9 @@ jobs:
           assert.ok(gallery.includes("'/foto/'+"));
           assert.ok(!gallery.includes('https://foto.flamboyan4.web.id'));
           assert.ok(!shareSrc.includes('https://s.flamboyan4.web.id'));
-          console.log('Public-only share metadata, deep links and PNG decoding passed.');
+          for(const path of ['/login-staging','/activate-members-staging','/activate-admin-staging','/member-savings-staging','/setup-superadmin']){
+            assert.equal((await fetchPath(path)).status,404);
+            assert.equal((await fetchPath(path+'/')).status,404);
+          }
+          console.log('Public share metadata and removal of obsolete staging pages passed.');
           JS
