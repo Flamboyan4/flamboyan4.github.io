@@ -186,13 +186,12 @@ body[data-resident-page=finance].f4-resident-sheet-open{overflow:hidden}
 .rp-history-amount.is-in{color:#087850}.rp-history-amount.is-out{color:#b42332}.rp-history-amount.is-canceled{text-decoration:line-through;color:#8792a2}
 .rp-history-more:empty{display:none}.rp-history-more>.rp-button{width:100%}
 @media(max-width:1023px){
- body[data-resident-page=finance].f4-resident-sheet-open #f4-shell-bottom{z-index:26001}
- body[data-resident-page=finance] #f4-resident-sheet{inset:0 0 auto;height:var(--f4-shell-viewport,100dvh);align-items:flex-end;padding:0 0 var(--f4-shell-footer,0px)}
+ body[data-resident-page=finance] #f4-resident-sheet{inset:0 0 auto;height:var(--f4-shell-viewport,100dvh);align-items:flex-end;padding:0}
  #f4-resident-sheet .rp-history-panel{width:100%;height:min(var(--f4-sheet-collapsed-height,65dvh),600px);max-height:var(--f4-sheet-collapsed-height,65dvh);border-radius:20px 20px 0 0;padding:36px 15px 0;animation:rp-history-rise .32s cubic-bezier(.22,.72,.27,1) both}
  #f4-resident-sheet .rp-history-panel.f4-sheet-gesture-ready{animation:none}
  #f4-resident-sheet .rp-history-body{padding-bottom:0}
  #f4-resident-sheet .rp-history-panel>.f4-sheet-handle[hidden]{display:none}
- @keyframes rp-history-rise{from{transform:translate3d(0,calc(100% + var(--f4-shell-footer,0px)),0)}to{transform:translate3d(0,0,0)}}
+ @keyframes rp-history-rise{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 }
 @media(prefers-reduced-motion:reduce){#f4-resident-sheet .rp-history-panel{animation:none}}
 /* Independent finance layout, matching the original Kas Saya receipt. */
