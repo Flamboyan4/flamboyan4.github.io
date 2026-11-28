@@ -14,7 +14,7 @@ export async function share(code,title='Flamboyan 4'){
  const path=code[0]==='r'?'/rapat/r-'+code.slice(1):code[0]==='a'?'/agenda/a-'+code.slice(1):code[0]==='p'?'/projek/p-'+code.slice(1):({k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'})[code];
  const url=origin+path;
  const check=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit'});
- if(!check.ok||!check.headers.get('content-type')?.startsWith('text/html'))throw Error('Tautan publik belum tersedia');
+ if(!check.ok||check.headers.get('x-f4-share')!=='content')throw Error('Tautan publik belum tersedia');
  if(navigator.share){try{await navigator.share({title,url});return true}catch(e){if(e.name==='AbortError')return false}}
  try{await navigator.clipboard.writeText(url);return true}catch{window.prompt('Salin tautan pendek:',url);return false}
 }
