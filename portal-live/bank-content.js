@@ -3636,9 +3636,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }
     return chosen;
   }
+  let f4BankSharedMediaOpened=false;
   async function v21RenderAlbumCover(albums){
     v21PrepareSections();
     v21Albums=__f4.globals.Array.isArray(albums)?albums:[];
+    if(!f4BankSharedMediaOpened){const params=new __f4.globals.URLSearchParams(__f4.globals.location.search);const id=params.get('album'),photo=params.get('foto');if(id&&v21Albums.some(a=>a.id===id)){f4BankSharedMediaOpened=true;void v21OpenAlbum(id,photo);}}
     v22RenderDocs();
     const area=$('v17Albums');if(!area)return;
     area.className='v17-photo-feed';area.replaceChildren();
@@ -3893,7 +3895,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       return {...base,catatan:'Foto dan video belum dapat dimuat. Periksa akses publik folder Drive.'};
     }
   }
-  async function v21OpenAlbum(id){
+  async function v21OpenAlbum(id,sharedPhotoId=null){
     const a=v21Albums.find(x=>x.id===id);if(!a)return;
     v21ShowModal(a.judul,a.tanggal+' • '+(a.deskripsi||''),v21Node('p','','Memuat foto dan video...'));
     try{
@@ -3909,6 +3911,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       wrap.appendChild(grid);if(data.catatan)wrap.appendChild(v21Node('p','v17-subtle',data.catatan));
       // Album is presented as native gallery; do not expose raw Drive URL.
       v21ShowModal(data.judul,data.tanggal+' • '+(data.deskripsi||''),wrap);
+      if(sharedPhotoId){const n=(data.media||[]).findIndex(m=>m.id===sharedPhotoId||v21SocialPhotoId(m)===sharedPhotoId);if(n>=0)v21OpenLightbox(n);}
     }catch(e){v21ShowModal(a.judul,'',v21Node('p','', 'Galeri belum dapat dimuat: '+(e.message||e)));}
   }
   // Reuse the verified portal gallery social API; no browser-only likes.
