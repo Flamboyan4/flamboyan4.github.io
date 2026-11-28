@@ -6,6 +6,8 @@ on:
       - portal-live/rapat-*.js
       - portal-live/home-legacy.js
       - portal-live/resident-agenda.js
+      - portal-live/public-share.js
+      - portal-live/dokumentasi/community-gallery.js
       - .github/workflows/f4-public-content-share.yml
   workflow_dispatch:
 permissions:
@@ -25,6 +27,8 @@ jobs:
           node --check portal-live/rapat-inline.js
           node --check portal-live/rapat-d1-bridge.js
           node --check portal-live/resident-agenda.js
+          node --check portal-live/public-share.js
+          node --check portal-live/dokumentasi/community-gallery.js
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
@@ -42,9 +46,8 @@ jobs:
               throw Error('unexpected query '+sql);
             },async first(){if(sql.includes('app_settings'))return null;throw Error('unexpected query '+sql)}
           }}}}},ALLOWED_ORIGINS:'https://flamboyan4.web.id'};
-          const fetchPath=(path,method='GET')=>worker.fetch(new Request('https://api.flamboyan4.web.id'+path,{method,headers:{Origin:'https://flamboyan4.web.id'}}),env);
-          for(const [key,destination] of [[code(meeting.id),'/rapat/?record=meeting%3Astable-01'],['a20261129','/?event=2026-11-29']]){
-            const url='/s/'+key;
+          const fetchPath=(path,method='GET')=>worker.fetch(new Request('https://flamboyan4.web.id'+path,{method,headers:{Origin:'https://flamboyan4.web.id'}}),env);
+          for(const [url,destination] of [['/s/'+code(meeting.id),'/rapat/?record=meeting%3Astable-01'],['/rapat/r-'+code(meeting.id).slice(1),'/rapat/?record=meeting%3Astable-01'],['/s/a20261129','/?event=2026-11-29'],['/agenda/a-20261129','/?event=2026-11-29']]){
             const response=await fetchPath(url);assert.equal(response.status,200);
             const html=await response.text();assert.match(html,/property="og:title"/);assert.match(html,/property="og:image"/);assert.ok(html.includes(destination));assert.ok(html.includes(url+'/image'));
             const preview=await fetchPath(url+'/image');assert.equal(preview.status,200);assert.equal(preview.headers.get('content-type'),'image/png');
@@ -57,5 +60,14 @@ jobs:
           assert.equal((await fetchPath('/s/'+code(hidden.id))).status,404);
           assert.equal((await fetchPath('/s/a20261399')).status,404);
           assert.equal((await fetchPath('/s/a20261399/image')).status,404);
+          assert.equal((await fetchPath('/rapat/r-'+code(hidden.id).slice(1))).status,404);
+          assert.equal((await fetchPath('/agenda/a-20261399')).status,404);
+          const shareSrc=fs.readFileSync('portal-live/public-share.js','utf8');
+          const share=await import('data:text/javascript;base64,'+Buffer.from(shareSrc).toString('base64'));
+          assert.equal(share.origin,'https://flamboyan4.web.id');
+          const gallery=fs.readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
+          assert.ok(gallery.includes("'/foto/'+"));
+          assert.ok(!gallery.includes('https://foto.flamboyan4.web.id'));
+          assert.ok(!shareSrc.includes('https://s.flamboyan4.web.id'));
           console.log('Public-only share metadata, deep links and PNG decoding passed.');
           JS

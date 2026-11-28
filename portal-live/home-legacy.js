@@ -707,14 +707,14 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
   
   // Gunakan Query Parameter ?event= agar aman dibuka dari WhatsApp/Browser
   const baseUrl = __f4.window.location.origin + __f4.window.location.pathname;
-  const shareUrl = /^\d{4}-\d{2}-\d{2}$/.test(dateIso||'') ? `https://s.flamboyan4.web.id/s/a${dateIso.replaceAll('-','')}` : baseUrl;
+  const shareUrl = /^\d{4}-\d{2}-\d{2}$/.test(dateIso||'') ? dateIso : '';
 
   let html = `
     <div class="mb-3 pb-2 border-b border-slate-100 flex items-center justify-between">
       <span class="text-[11px] text-slate-500">Bagikan agenda:</span>
       <button onclick="salinLinkAgenda('${shareUrl}')" id="btn-copy-agenda" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center space-x-1.5 shadow-sm active:scale-95">
         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-        <span id="text-copy-agenda">Salin Link Agenda</span>
+        <span id="text-copy-agenda">Bagikan Agenda</span>
       </button>
     </div>
   `;
@@ -752,23 +752,8 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
   if (typeof __f4.globals.lucide !== 'undefined') __f4.globals.lucide.createIcons();
 }
 
-async function salinLinkAgenda(url) {
-  if(url.startsWith('https://s.flamboyan4.web.id/s/a')){
-    const raw=url.slice(-8),date=raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8);
-    try{
-      const res=await (0,__f4.globals.fetch)(url,{method:'HEAD',cache:'no-store',credentials:'omit'});
-      if(!res.ok||!res.headers.get('content-type')?.startsWith('text/html'))throw Error('Short link unavailable');
-    }catch{url='https://flamboyan4.web.id/?event='+date}
-  }
-  __f4.globals.navigator.clipboard.writeText(url).then(() => {
-    const txt = __f4.globals.document.getElementById('text-copy-agenda');
-    if (txt) {
-      txt.innerText = 'Link Tersalin!';
-      (0,__f4.globals.setTimeout)(() => { txt.innerText = 'Salin Link Agenda'; }, 2000);
-    }
-  }).catch(() => {
-    (0,__f4.globals.alert)("Link agenda: " + url);
-  });
+async function salinLinkAgenda(date) {
+  try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const txt=__f4.globals.document.getElementById('text-copy-agenda');if(txt){txt.textContent='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>txt.textContent='Bagikan Agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -3201,7 +3186,16 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       if(!__f4.globals.Number.isSafeInteger(balance))throw (0,__f4.globals.Error)('Saldo Kas tidak valid.');
       return balance;
     }
-    let f4ProjectLoadGeneration=0;
+    let f4ProjectLoadGeneration=0, f4ProjectOpened='';
+    function f4ProjectShareControl(card,row){
+      card.dataset.projectId=String(row.id||'');
+      card.querySelector('[data-f4-project-share]')?.remove();
+      const button=f4ProjectCardEl('button','mt-2 text-xs font-medium text-indigo-700 flex items-center justify-center gap-2','');
+      button.type='button';button.dataset.f4ProjectShare='1';button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
+      button.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg> Bagikan';
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
+      card.append(button);
+    }
     async function loadProjectCards(){
       const generation=++f4ProjectLoadGeneration;
       let fullCashPromise;
@@ -3235,7 +3229,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           if(row.project_kind==='pesanan'&&key!=='jersey'&&!['pemesananjersey','jersey'].includes(title))special='';
           let card=known[special];
           if(card&&!used.has(special)){
-            used.add(special);card.dataset.f4ProjectInactive='false';
+            used.add(special);card.dataset.f4ProjectInactive='false';f4ProjectShareControl(card,row);
             card.style.order=(0,__f4.globals.String)(f4ProjectNumber(row.sort_order));
             const titles={'bank-sampah':'project-title-banksampah',gapura:'project-title-gapura',jersey:'project-title-jersey'};
             const t=__f4.globals.document.getElementById(titles[special]);if(t)t.textContent=(0,__f4.globals.String)(row.title||t.textContent);
@@ -3284,10 +3278,12 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
             }
             continue;
           }
-          slider.append(f4ProjectGeneric(row));
+          const projectCard=f4ProjectGeneric(row);f4ProjectShareControl(projectCard,row);slider.append(projectCard);
         }
         empty.textContent=rows.length?'':'Belum ada projek.';
         empty.hidden=rows.length>0;
+        const target=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('project');
+        if(target&&target!==f4ProjectOpened){const card=Array.from(slider.querySelectorAll('[data-project-id]')).find(n=>n.dataset.projectId===target&&n.dataset.f4ProjectInactive!=='true');if(card){f4ProjectOpened=target;card.scrollIntoView({block:'center',inline:'center',behavior:'instant'});card.setAttribute('tabindex','-1');card.focus({preventScroll:true});}}
         if(__f4.window.lucide)__f4.window.lucide.createIcons();
       }catch(error){
         if(generation!==f4ProjectLoadGeneration)return;

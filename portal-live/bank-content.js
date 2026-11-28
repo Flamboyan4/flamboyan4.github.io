@@ -2550,14 +2550,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <p class="f4-impact-intro">Setorkan sampah, dapatkan manfaatnya bersama.</p>
             <div class="bank-public-links">
               <button id="f4PublicSeeProgress" type="button" class="f4-public-hero-action">Cara menyetor</button>
-              <button id="f4PublicSeeReport" type="button">Lihat laporan</button>
+              <button id="f4PublicSeeReport" type="button">Lihat laporan</button><button id="f4PublicShareReport" type="button">Bagikan laporan</button>
             </div>
           </div>
         </div>
         <section class="bank-public-schedule" aria-labelledby="bank-next-label">
           <div class="bank-public-calendar" aria-hidden="true"><span id="bank-next-month">—</span><strong id="bank-next-number">—</strong></div>
           <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-location" hidden></small></div>
-          <img class="bank-public-calendar-icon" src="/assets/icons/calendar.svg" alt="">
+          <button id="f4PublicShareSchedule" type="button" title="Bagikan jadwal" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button>
         </section>
         <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah">Memuat ringkasan...</div>
         <div class="f4-public-participation">
@@ -2614,7 +2614,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
                     <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
           <div class="f4-dev-grid">
             <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
-              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small></div>
+              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button id="f4PublicShareProgress" type="button" class="f4-dev-show-more">Bagikan</button></div>
               <div id="f4DevStepTrack" class="f4-dev-step-track" aria-label="Tahapan kegiatan"></div>
               <div class="f4-dev-timeline-head"><strong>Kegiatan terbaru</strong><button id="f4DevShowAll" class="f4-dev-show-more" type="button" hidden>Lihat semua</button></div>
               <ol id="v17Timeline" class="f4-dev-timeline"><li class="f4-dev-empty-activity">Memuat kegiatan...</li></ol>
@@ -2630,6 +2630,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
     $('f4PublicSeeReport').onclick=()=>$('v17Transparansi')?.scrollIntoView({behavior:'smooth',block:'start'});
+    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(code,title)}catch{__f4.window.alert('Tautan pendek belum tersedia.')}};
+    $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
+    $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
+    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{__f4.window.alert('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicSeeProgress').onclick=()=>$('v17WasteTypes')?.scrollIntoView({behavior:'smooth',block:'start'});
     v17PublicAccount();
   }
@@ -3147,6 +3151,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(covers)covers.textContent='Gagal memuat album dokumentasi.';
       __f4.globals.console.error('Bank Sampah: album gagal dimuat',albumResult.reason);
     }
+    const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
+    const shareTarget={setoran:'v17Transparansi',informasi:'v17Perkembangan'}[shareSection];
+    if(shareTarget&&!$('v11Public')?.classList.contains('hidden'))$(shareTarget)?.scrollIntoView({behavior:'instant',block:'start'});
     v17BindPublicChart();
     if(chartResult.status==='fulfilled'){
       const chart=chartResult.value;

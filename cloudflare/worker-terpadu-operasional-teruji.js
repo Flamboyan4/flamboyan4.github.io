@@ -3007,6 +3007,36 @@ async function f4ContentShareData(env,kind,key){
   }
   return null;
  }
+ if(kind==="p"){
+  const rows=await list(db,"SELECT id,title,description,linked_key FROM portal_project_cards WHERE active=1 ORDER BY sort_order,id LIMIT 60");
+  for(const row of rows)if(await f4ContentCode(row.id)===key){
+   const dest=new URL("/",base);dest.searchParams.set("halaman","projek");dest.searchParams.set("project",row.id);
+   return {type:"PROJEK WARGA",title:String(row.title||"Projek Warga"),date:"",lines:[String(row.description||"Lihat informasi dan perkembangan projek di portal.")],dest:dest.href,green:row.linked_key==="bank-sampah"};
+  }
+  return null;
+ }
+ if(kind==="k"){
+  const response=await publicPortalCashSummary(db);
+  if(!response.ok)return null;
+  const data=(await response.json()).data;
+  const rp=n=>"Rp "+Number(n).toLocaleString("id-ID");
+  return {type:"KEUANGAN LINGKUNGAN",title:"Ringkasan Kas Lorong",date:"",lines:["Saldo: "+rp(data.saldoRp),"Pemasukan: "+rp(data.totalMasukRp),"Pengeluaran: "+rp(data.totalKeluarRp)],dest:base+"/#f4-public-cash",green:false};
+ }
+ if(kind==="b"){
+  const data=await one(db,"SELECT COUNT(*) AS jumlah,COALESCE(SUM(total_grams),0)/1000.0 AS berat FROM waste_deposits WHERE status IN ('estimasi','terkonfirmasi')");
+  const members=await one(db,"SELECT COUNT(*) AS n FROM members WHERE status='aktif'");
+  return {type:"BANK SAMPAH",title:"Ringkasan Setoran Sampah",date:"",lines:["Berat setoran: "+Number(data.berat).toLocaleString("id-ID")+" kg","Total setoran: "+data.jumlah,"Anggota aktif: "+members.n],dest:base+"/bank-sampah/?bagian=setoran",green:true};
+ }
+ if(kind==="i"){
+  const rows=await list(db,"SELECT name,quantity,unit FROM portal_inventory WHERE visibility='publik' ORDER BY rowid DESC LIMIT 5");
+  if(!rows.length)return null;
+  return {type:"INVENTARIS WARGA",title:"Inventaris Lingkungan",date:"",lines:rows.map(x=>x.name+" "+x.quantity+" "+(x.unit||"")),dest:base+"/dokumentasi/?halaman=inventaris",green:false};
+ }
+ if(kind==="g"){
+  const rows=await list(db,"SELECT title,happened_on,description,status FROM progress_entries WHERE public_visible=1 ORDER BY happened_on DESC,id DESC LIMIT 3");
+  if(!rows.length)return null;
+  return {type:"BANK SAMPAH",title:"Perkembangan Bank Sampah",date:String(rows[0].happened_on||"").slice(0,10),lines:rows.map(x=>x.title),dest:base+"/bank-sampah/?bagian=informasi",green:true};
+ }
  const date=key.slice(0,4)+"-"+key.slice(4,6)+"-"+key.slice(6,8);
  if(!f4ContentDate(date))return null;
  const rows=await list(db,"SELECT title,description,status,location FROM portal_agenda WHERE visibility='publik' AND substr(starts_on,1,10)=? ORDER BY sort_order,id LIMIT 10",[date]);
@@ -3046,15 +3076,27 @@ async function f4ContentPng(data){
  const header=new Uint8Array(13);header.set(u32(W));header.set(u32(H),4);header[8]=8;header[9]=2;
  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",header),chunk("IDAT",compressed),chunk("IEND",new Uint8Array())],{type:"image/png"});
 }
+function f4ShareRoute(path){
+ const legacy=/^\/s\/([A-Za-z0-9_-]{8}|[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])(\/image)?\/?$/.exec(path);
+ if(legacy)return {code:legacy[1],image:!!legacy[2],path:"/s/"+legacy[1]};
+ const m=/^\/(foto|rapat|agenda|projek|keuangan|bank-sampah|inventaris)\/([A-Za-z0-9_-]+)(\/image)?\/?$/.exec(path);
+ if(!m)return null;
+ const [,kind,key,img]=m;
+ const rules={foto:/^[A-Za-z0-9_-]{8}$/,rapat:/^r-[0-9a-f]{16}$/,agenda:/^a-[0-9]{8}$/,projek:/^p-[0-9a-f]{16}$/,keuangan:/^ringkasan$/, "bank-sampah":/^(setoran|progres)$/,inventaris:/^ringkasan$/};
+ if(!rules[kind].test(key))return null;
+ const code=kind==="foto"?key:kind==="keuangan"?"k":kind==="inventaris"?"i":kind==="bank-sampah"?(key==="setoran"?"b":"g"):key.replace("-","");
+ return {code,image:!!img,path:"/"+kind+"/"+key};
+}
 async function f4ContentSharePage(req,env,url){
- const m=/^\/s\/(r[0-9a-f]{16}|a[0-9]{8})(\/image)?\/?$/.exec(url.pathname);
+ const route=f4ShareRoute(url.pathname);
+ const m=route&&/^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])$/.test(route.code)?[null,route.code,route.image]:null;
  if(!m)return new Response("Tautan tidak ditemukan.",{status:404});
  if(!["GET","HEAD"].includes(req.method))return new Response("Metode tidak diizinkan.",{status:405});
  const data=await f4ContentShareData(env,m[1][0],m[1].slice(1));
  if(!data)return new Response("Konten tidak tersedia untuk publik.",{status:404,headers:{"cache-control":"no-store"}});
- const headers={"cache-control":"no-store","x-content-type-options":"nosniff"};
+ const headers={"cache-control":"no-store","x-content-type-options":"nosniff","x-f4-share":"content"};
  if(m[2])return new Response(req.method==="HEAD"?null:await f4ContentPng(data),{headers:{...headers,"content-type":"image/png"}});
- const shareUrl=new URL("/s/"+m[1],url.origin).href;
+ const shareUrl=new URL(route.path,url.origin).href;
  const title=data.title+" · Flamboyan 4",description=[f4ContentDateLabel(data.date),...data.lines].filter(Boolean).join(" · ").slice(0,250);
  const meta=(name,value)=>'<meta property="'+name+'" content="'+f4ShareEscape(value)+'">';
  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>'+f4ShareEscape(title)+'</title>'+meta("og:type","website")+meta("og:site_name","Flamboyan 4")+meta("og:title",title)+meta("og:description",description)+meta("og:url",shareUrl)+meta("og:image",shareUrl+"/image")+meta("og:image:type","image/png")+meta("og:image:width","720")+meta("og:image:height","405")+'<meta name="twitter:card" content="summary_large_image"></head><body><a href="'+f4ShareEscape(data.dest)+'">Buka konten Flamboyan 4</a><script>location.replace('+JSON.stringify(data.dest).replace(/</g,"\\u003c")+');<\/script></body></html>';
@@ -3062,7 +3104,8 @@ async function f4ContentSharePage(req,env,url){
 }
 
 async function f4SharePage(req,env,url){
- const parts=/^\/s\/([A-Za-z0-9_-]{8})(\/image)?\/?$/.exec(url.pathname);
+ const route=f4ShareRoute(url.pathname);
+ const parts=route&&/^[A-Za-z0-9_-]{8}$/.test(route.code)?[null,route.code,route.image]:null;
  if(!parts)return new Response("Tautan tidak ditemukan.",{status:404});
  if(!["GET","HEAD"].includes(req.method))return new Response("Metode tidak diizinkan.",{status:405});
  await f4GallerySchema(env.DB);
@@ -3099,7 +3142,7 @@ async function f4SharePage(req,env,url){
  const title=(album.title||"Dokumentasi")+" · Flamboyan 4";
  const description=caption&&!/^(IMG|DSC|PXL|VID|WhatsApp (Image|Video))|\.(jpe?g|png|webp|mp4|mov|webm)$/i.test(caption)?caption:
   "Lihat "+(data.photoId?"foto":"album dokumentasi")+" kegiatan warga Flamboyan 4.";
- const shareUrl=new URL("/s/"+parts[1],url.origin).href;
+ const shareUrl=new URL(route.path,url.origin).href;
  const image=data.imageId?shareUrl+"/image":defaultImage;
  const meta=(name,value)=>'<meta property="'+name+'" content="'+f4ShareEscape(value)+'">';
  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
@@ -3110,7 +3153,7 @@ async function f4SharePage(req,env,url){
   '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+f4ShareEscape(image)+'">'+
   '</head><body><p>Membuka dokumentasi Flamboyan 4…</p><a href="'+f4ShareEscape(dest.href)+'">Buka dokumentasi</a>'+
   '<script>location.replace('+JSON.stringify(dest.href).replace(/</g,"\\u003c")+');<\/script></body></html>';
- const headers={"content-type":"text/html; charset=utf-8","cache-control":"public,max-age=300","referrer-policy":"no-referrer","x-content-type-options":"nosniff"};
+ const headers={"content-type":"text/html; charset=utf-8","cache-control":"no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-f4-share":"photo"};
  return new Response(req.method==="HEAD"?null:html,{headers});
 }
 
@@ -8208,7 +8251,8 @@ __name(donorAdminApi,"donorAdminApi");
 async function handle(request, env) {
   if (!env.DB) return safeError("Database belum dikonfigurasi.", 503);
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/";
-  if(/^\/s\/(?:r[0-9a-f]{16}|a[0-9]{8})(?:\/image)?$/.test(path))return f4ContentSharePage(request,env,url);
+  const share=f4ShareRoute(path);
+  if(share)return /^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])$/.test(share.code)?f4ContentSharePage(request,env,url):f4SharePage(request,env,url);
   if(path.startsWith("/s/"))return f4SharePage(request,env,url);
   if (path === "/api/health" && request.method === "GET") return json({ ok: true, service: "flamboyan4-api", mode: "migration-preview" });
   if (path === "/api/public/bank-split" && request.method === "GET") {
@@ -8638,7 +8682,7 @@ __name(handle, "handle");
 var worker_default = {
   async fetch(request, env) {
     const pathname = new URL(request.url).pathname;
-    if (!pathname.startsWith("/api/") && !pathname.startsWith("/s/") && !["/login-staging", "/member-savings-staging", "/activate-members-staging", "/activate-admin-staging"].includes(pathname)) {
+    if (!pathname.startsWith("/api/") && !pathname.startsWith("/s/") && !f4ShareRoute(pathname) && !["/login-staging", "/member-savings-staging", "/activate-members-staging", "/activate-admin-staging"].includes(pathname)) {
       if (pathname.includes("/legacy.html")) return new Response("Tidak tersedia", { status: 404 });
       if (pathname === "/pembukuan/" || pathname === "/pembukuan" || pathname === "/pembukuan/index.html") {
         const current = await identity(request, env.DB);
