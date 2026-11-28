@@ -12,6 +12,7 @@ jobs:
       - name: Inventory public HTML paths and old routing references
         run: |
           git ls-files '*.html' 'CNAME' '.github/workflows/*share*' 
+          git grep -n -E '(href|location|navigate|assign|replace).{0,80}(#(banksampah|bank-sampah|pembukuan|superadmin|rapat|dokumentasi|inventaris|keuangan|projek|kalender|pembayaran|komentar|akun)|cctv\.html)' -- '*.js' '*.html' | cut -c1-500 || true
           python3 - <<'PY'
           import subprocess,re,pathlib
           paths=subprocess.check_output(['git','ls-files'],text=True).splitlines()
