@@ -3007,6 +3007,36 @@ async function f4ContentShareData(env,kind,key){
   }
   return null;
  }
+ if(kind==="p"){
+  const rows=await list(db,"SELECT id,title,description,linked_key FROM portal_project_cards WHERE active=1 ORDER BY sort_order,id LIMIT 60");
+  for(const row of rows)if(await f4ContentCode(row.id)===key){
+   const dest=new URL("/",base);dest.searchParams.set("halaman","projek");dest.searchParams.set("project",row.id);
+   return {type:"PROJEK WARGA",title:String(row.title||"Projek Warga"),date:"",lines:[String(row.description||"Lihat informasi dan perkembangan projek di portal.")],dest:dest.href,green:row.linked_key==="bank-sampah"};
+  }
+  return null;
+ }
+ if(kind==="k"){
+  const response=await publicPortalCashSummary(db);
+  if(!response.ok)return null;
+  const data=(await response.json()).data;
+  const rp=n=>"Rp "+Number(n).toLocaleString("id-ID");
+  return {type:"KEUANGAN LINGKUNGAN",title:"Ringkasan Kas Lorong",date:"",lines:["Saldo: "+rp(data.saldoRp),"Pemasukan: "+rp(data.totalMasukRp),"Pengeluaran: "+rp(data.totalKeluarRp)],dest:base+"/#f4-public-cash",green:false};
+ }
+ if(kind==="b"){
+  const data=await one(db,"SELECT COUNT(*) AS jumlah,COALESCE(SUM(total_grams),0)/1000.0 AS berat FROM waste_deposits WHERE status IN ('estimasi','terkonfirmasi')");
+  const members=await one(db,"SELECT COUNT(*) AS n FROM members WHERE status='aktif'");
+  return {type:"BANK SAMPAH",title:"Ringkasan Setoran Sampah",date:"",lines:["Berat setoran: "+Number(data.berat).toLocaleString("id-ID")+" kg","Total setoran: "+data.jumlah,"Anggota aktif: "+members.n],dest:base+"/bank-sampah/?bagian=setoran",green:true};
+ }
+ if(kind==="i"){
+  const rows=await list(db,"SELECT name,quantity,unit FROM portal_inventory WHERE visibility='publik' ORDER BY rowid DESC LIMIT 5");
+  if(!rows.length)return null;
+  return {type:"INVENTARIS WARGA",title:"Inventaris Lingkungan",date:"",lines:rows.map(x=>x.name+" "+x.quantity+" "+(x.unit||"")),dest:base+"/dokumentasi/?halaman=inventaris",green:false};
+ }
+ if(kind==="g"){
+  const rows=await list(db,"SELECT title,happened_on,description,status FROM progress_entries WHERE public_visible=1 ORDER BY happened_on DESC,id DESC LIMIT 3");
+  if(!rows.length)return null;
+  return {type:"BANK SAMPAH",title:"Perkembangan Bank Sampah",date:String(rows[0].happened_on||"").slice(0,10),lines:rows.map(x=>x.title),dest:base+"/bank-sampah/?bagian=informasi",green:true};
+ }
  const date=key.slice(0,4)+"-"+key.slice(4,6)+"-"+key.slice(6,8);
  if(!f4ContentDate(date))return null;
  const rows=await list(db,"SELECT title,description,status,location FROM portal_agenda WHERE visibility='publik' AND substr(starts_on,1,10)=? ORDER BY sort_order,id LIMIT 10",[date]);
@@ -3047,7 +3077,7 @@ async function f4ContentPng(data){
  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",header),chunk("IDAT",compressed),chunk("IEND",new Uint8Array())],{type:"image/png"});
 }
 async function f4ContentSharePage(req,env,url){
- const m=/^\/s\/(r[0-9a-f]{16}|a[0-9]{8})(\/image)?\/?$/.exec(url.pathname);
+ const m=/^\/s\/([rp][0-9a-f]{16}|a[0-9]{8}|[kbig])(\/image)?\/?$/.exec(url.pathname);
  if(!m)return new Response("Tautan tidak ditemukan.",{status:404});
  if(!["GET","HEAD"].includes(req.method))return new Response("Metode tidak diizinkan.",{status:405});
  const data=await f4ContentShareData(env,m[1][0],m[1].slice(1));
@@ -8208,7 +8238,7 @@ __name(donorAdminApi,"donorAdminApi");
 async function handle(request, env) {
   if (!env.DB) return safeError("Database belum dikonfigurasi.", 503);
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/";
-  if(/^\/s\/(?:r[0-9a-f]{16}|a[0-9]{8})(?:\/image)?$/.test(path))return f4ContentSharePage(request,env,url);
+  if(/^\/s\/(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])(?:\/image)?$/.test(path))return f4ContentSharePage(request,env,url);
   if(path.startsWith("/s/"))return f4SharePage(request,env,url);
   if (path === "/api/health" && request.method === "GET") return json({ ok: true, service: "flamboyan4-api", mode: "migration-preview" });
   if (path === "/api/public/bank-split" && request.method === "GET") {
