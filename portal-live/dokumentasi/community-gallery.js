@@ -86,15 +86,7 @@ function popup(title,wide=false,commentSheet=false){
  head.append(strong,closeBtn);panel.append(head,body);shade.append(panel);
  shade.addEventListener('click',e=>{if(e.target===shade)close()});
  __f4.globals.document.addEventListener('keydown',escapeKey);__f4.window.addEventListener('popstate',onBack);__f4.globals.document.body.append(shade);
- if(commentSheet){
-  let startY=null;
-  head.addEventListener('touchstart',e=>{startY=e.touches[0]?.clientY??null},{passive:true});
-  head.addEventListener('touchend',e=>{
-   const finish=e.changedTouches[0]?.clientY;
-   if(startY!==null&&finish!==__f4.globals.undefined&&finish-startY>85)close();
-   startY=null;
-  },{passive:true});
- }
+
  return {body,close,panel,head,onClose:fn=>cleanups.push(fn)};
 }
 
