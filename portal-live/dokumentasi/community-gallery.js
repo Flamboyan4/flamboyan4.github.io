@@ -144,35 +144,31 @@ function field(parent,label,tag='input',placeholder='',ownPicker=false){
  const wrap=elem('div','f4g-field'),lab=elem('label','',label),control=elem(tag);
  control.placeholder=placeholder;if(ownPicker)control.dataset.noCustom='1';lab.append();wrap.append(lab,control);parent.append(wrap);return control;
 }
-function photoLink(target){
- const u=new __f4.globals.URL('/dokumentasi/',__f4.globals.location.origin);
- if(target.albumId)u.searchParams.set('album',target.albumId);
- if(target.type==='photo'&&target.id)u.searchParams.set('foto',target.id);
- return u.href;
-}
-// Siapkan link saat album/foto dibuka agar browser HP tetap bisa memakai native share.
+// Only share validated canonical public photo pages. No long URL or alternate-host fallback.
 const shareLinks=new __f4.globals.Map();
 function prepareShare(target){
- const original=photoLink(target);
- if(!target?.id||!target.albumId)return __f4.globals.Promise.resolve(original);
+ if(!target?.id||!target.albumId)return __f4.globals.Promise.resolve(null);
  const key=target.type+':'+target.albumId+':'+(target.type==='photo'?target.id:'');
  if(!shareLinks.has(key)){
   const ready=post('/share',{type:target.type,id:target.id,albumId:target.albumId})
-   .then(data=>{
-    // The dedicated public hostname is provisioned and smoke-tested in production.
-    // Avoid a cross-origin HTML probe, which browsers may reject under CORS.
-    const short=new __f4.globals.URL(data.url||original);
-    if(!/^\/s\/[A-Za-z0-9_-]{8}\/?$/.test(short.pathname))return original;
-    const canonical=new __f4.globals.URL('/foto/'+short.pathname.split('/').filter(Boolean).at(-1),'https://flamboyan4.web.id').href;
-    return __f4.globals.fetch(canonical,{method:'HEAD',cache:'no-store',credentials:'omit'})
-      .then(response=>response.ok&&response.headers.get('x-f4-share')==='photo'?canonical:original).catch(()=>original);
-   }).catch(()=>original);
+   .then(async data=>{
+    const short=new __f4.globals.URL(data.url);
+    const match=/^\/(?:s|foto)\/([A-Za-z0-9_-]{8})\/?$/.exec(short.pathname);
+    if(!match)return null;
+    const canonical='https://flamboyan4.web.id/foto/'+match[1];
+    const response=await (0,__f4.globals.fetch)(canonical,{cache:'no-store',credentials:'omit'});
+    if(!response.ok)return null;
+    if(response.headers.get('x-f4-share')!=='photo'&&!/<meta name="f4-share" content="photo">/.test(await response.text()))return null;
+    return new __f4.globals.URL(response.url).origin==='https://flamboyan4.web.id'?response.url:null;
+   }).catch(()=>null);
   shareLinks.set(key,ready);
+  void ready.then(url=>{if(!url)shareLinks.delete(key)});
  }
  return shareLinks.get(key);
 }
 async function share(target){
  const url=await prepareShare(target);
+ if(!url){toast('Tautan pendek foto belum tersedia.');return}
  if(__f4.globals.navigator.share){try{await __f4.globals.navigator.share({title:target.title||'Dokumentasi Flamboyan 4',url});return}catch(e){if(e.name==='AbortError')return}}
  try{await __f4.globals.navigator.clipboard.writeText(url);toast('Tautan berhasil disalin.')}catch{manualCopy(url)}
 }
