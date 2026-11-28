@@ -3151,6 +3151,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(covers)covers.textContent='Gagal memuat album dokumentasi.';
       __f4.globals.console.error('Bank Sampah: album gagal dimuat',albumResult.reason);
     }
+    const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
+    const shareTarget={setoran:'v17Transparansi',informasi:'v17Perkembangan'}[shareSection];
+    if(shareTarget&&!$('v11Public')?.classList.contains('hidden'))$(shareTarget)?.scrollIntoView({behavior:'instant',block:'start'});
     v17BindPublicChart();
     if(chartResult.status==='fulfilled'){
       const chart=chartResult.value;
