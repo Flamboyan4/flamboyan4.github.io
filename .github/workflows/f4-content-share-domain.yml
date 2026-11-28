@@ -1,5 +1,8 @@
 name: F4 Canonical Apex Share Routes
 on:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/f4_apex_share.py', '.github/workflows/f4-content-share-domain.yml']
   pull_request:
     paths:
       - .github/workflows/f4-content-share-domain.yml
@@ -29,7 +32,7 @@ jobs:
       - name: Read-only production configuration and portal baseline
         run: python3 .github/scripts/f4_apex_share.py
   activate:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
