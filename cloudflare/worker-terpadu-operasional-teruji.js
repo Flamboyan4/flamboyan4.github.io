@@ -3094,7 +3094,7 @@ async function f4ContentSharePage(req,env,url){
  if(!["GET","HEAD"].includes(req.method))return new Response("Metode tidak diizinkan.",{status:405});
  const data=await f4ContentShareData(env,m[1][0],m[1].slice(1));
  if(!data)return new Response("Konten tidak tersedia untuk publik.",{status:404,headers:{"cache-control":"no-store"}});
- const headers={"cache-control":"no-store","x-content-type-options":"nosniff"};
+ const headers={"cache-control":"no-store","x-content-type-options":"nosniff","x-f4-share":"content"};
  if(m[2])return new Response(req.method==="HEAD"?null:await f4ContentPng(data),{headers:{...headers,"content-type":"image/png"}});
  const shareUrl=new URL(route.path,url.origin).href;
  const title=data.title+" · Flamboyan 4",description=[f4ContentDateLabel(data.date),...data.lines].filter(Boolean).join(" · ").slice(0,250);
@@ -3153,7 +3153,7 @@ async function f4SharePage(req,env,url){
   '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+f4ShareEscape(image)+'">'+
   '</head><body><p>Membuka dokumentasi Flamboyan 4…</p><a href="'+f4ShareEscape(dest.href)+'">Buka dokumentasi</a>'+
   '<script>location.replace('+JSON.stringify(dest.href).replace(/</g,"\\u003c")+');<\/script></body></html>';
- const headers={"content-type":"text/html; charset=utf-8","cache-control":"public,max-age=300","referrer-policy":"no-referrer","x-content-type-options":"nosniff"};
+ const headers={"content-type":"text/html; charset=utf-8","cache-control":"no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-f4-share":"photo"};
  return new Response(req.method==="HEAD"?null:html,{headers});
 }
 
