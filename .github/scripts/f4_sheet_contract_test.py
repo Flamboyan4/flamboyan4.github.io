@@ -36,7 +36,7 @@ with sync_playwright() as p:
                const panel=document.querySelector(selector);if(!panel)throw Error(selector);
                panel.classList.add('fixture-panel');
                const root=panel.closest('dialog')||panel.parentElement.closest('body > div')||panel.parentElement;
-               root.classList.add('fixture-root');window.fixtureRoot=root;window.fixturePanel=panel;
+               root.classList.add('fixture-root');if(root.id==='f4-resident-sheet')root.classList.add('f4-resident-sheet-overlay');window.fixtureRoot=root;window.fixturePanel=panel;
                window.closeFixture=()=>{if(root.matches('dialog'))root.close();else root.hidden=true};
                if(root.matches('dialog'))root.showModal();
             }""",selector)
