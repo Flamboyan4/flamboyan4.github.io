@@ -32,7 +32,8 @@
   '#modal-edit .f4-book-edit-card','.edit-modal .edit-modal-card',
   '#modal-koreksi-migrasi > div','#modal-doc-rapat > div',
   '.f4p-album-overlay > .f4p-album-card','#modal-gateway > div',
-  '.f4g-comment-overlay > .f4g-panel'
+  '.f4g-overlay > .f4g-panel:not(.f4g-upload-modal)',
+  '.f4-kas-action-sheet > .f4-kas-sheet-panel'
  ];
  const selector=panelSelectors.join(',');
  const rootSelector=[
@@ -47,7 +48,7 @@
   '#modal-keuangan','#modal-jersey','#modal-dokumentasi',
   '#modal-gallery-grid','#modal-saran','#modal-rekening','#modal-edit',
   '.edit-modal','#modal-koreksi-migrasi','#modal-doc-rapat',
-  '.f4p-album-overlay','#modal-gateway','.f4g-comment-overlay'
+  '.f4p-album-overlay','#modal-gateway','.f4g-overlay','.f4-kas-action-sheet'
  ].join(',');
  const savedHeights=new WeakMap(), originalStyles=new WeakMap(), timers=new WeakMap();
  const watched=new WeakSet(),handles=new WeakMap(),opened=new WeakMap(),openRoots=new Set();
@@ -86,7 +87,7 @@
   const bottom=Math.min(rect.bottom,(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight));
   return Math.max(0,Math.floor(bottom-top));
  }
- function expandable(panel){return !panel.matches('.f4-control-panel')&&!panel.closest('.f4-bank-select-dropdown');}
+ function expandable(panel){return !panel.matches('.f4-control-panel,.f4g-upload-modal')&&!panel.closest('.f4-bank-select-dropdown');}
  function updateLabel(panel){
   if(!grip)return;
   const expanded=!!panel?.classList.contains('f4-sheet-expanded');
@@ -116,7 +117,7 @@
   if(animating)clearTimer(animating.panel);
   const previous=active,picking=pickerOpen();
   const lightbox=[...document.querySelectorAll('#lightbox-modal:not(.hidden):not([hidden]),.v21-lightbox:not(.hidden):not([hidden]),.f4p-photo-overlay:not([hidden])')].find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
-  const viewing=lightbox&&lightbox.getClientRects().length&&!document.querySelector('.f4g-comment-overlay:not([hidden])');
+  const viewing=lightbox&&lightbox.getClientRects().length&&!document.querySelector('.f4g-overlay:not([hidden])');
   let latest=null,front=null,frontRank=-Infinity,latestRank=-Infinity;const open=[];
   const rank=panel=>{const root=rootOf(panel),z=Number.parseInt(getComputedStyle(root).zIndex,10)||0;return (root.matches('dialog[open]')?100000:z)*1000000+(opened.get(panel)||0)};
   for(const panel of document.querySelectorAll(selector)){
@@ -125,8 +126,8 @@
    if(closed(panel)){if(actuallyClosed(panel))opened.delete(panel);continue;}
    if(!opened.has(panel))opened.set(panel,++openSequence);
    const handle=ensureHandle(panel);
-   open.push({panel,handle});
    if(!visible(panel))continue;
+   open.push({panel,handle});
    const priority=rank(panel);if(priority>=latestRank){latestRank=priority;latest=panel;}
    if(picking||viewing)continue;
    const r=panel.getBoundingClientRect(),x=Math.max(0,Math.min(window.innerWidth-1,r.left+r.width/2)),y=Math.max(0,Math.min(window.innerHeight-1,r.top+Math.min(20,r.height/2)));
@@ -235,6 +236,8 @@
    panel.matches('.f4-bank-credential-panel')?'[onclick*="closeCredential"]':
    panel.matches('.v21-modal-card')?'.v21-close':
    panel.matches('.f4-tx-card')?'.f4-tx-close':
+   panel.matches('.f4-kas-sheet-panel')?'.f4-kas-sheet-close':
+   panel.matches('.f4-ui-dialog-panel')?'.f4-ui-dialog-cancel:not([hidden]),[aria-label="Tutup"]':
    panel.matches('.f4-chat-sheet-panel')?'.f4-chat-sheet-close':
    panel.matches('.v24-edit-card')?'#v24Close':
    panel.matches('.f4-activity-dialog-panel')?'.f4-activity-dialog-close':
@@ -350,7 +353,7 @@
  function exitDown(panel,pose){
   const p=pose||prepare(panel);if(p)animatePose(p,'dismiss');
  }
- const headerSelector='.f4-tx-top,.f4-chat-sheet-head,.f4p-album-head,.rp-history-head,.f4-resident-sheet-top,.f4g-head,.f4-ui-dialog-header,.f4-activity-dialog-header,.v21-modal-header';
+ const headerSelector='.f4-tx-top,.f4-chat-sheet-head,.f4p-album-head,.rp-history-head,.f4-resident-sheet-top,.f4g-head,.f4-ui-dialog-header,.f4-activity-dialog-head,.v21-modal-head,.f4-kas-sheet-heading';
  function begin(event){
   if(!media.matches||drag||!active||!grip||!visible(active)||pickerOpen())return;
   if(event.pointerType==='mouse'&&event.button!==0)return;
@@ -416,7 +419,9 @@
      inspect(node);added=true;
     }
    }
-   if(added)requestRefresh();
+   // Restore the same handle synchronously in the mutation microtask when a form
+   // renderer replaces panel children. Do not wait for a second animation frame.
+   if(added){for(const panel of document.querySelectorAll(selector)){if(media.matches&&expandable(panel)&&!closed(panel))ensureHandle(panel);}requestRefresh();}
   });
   observer.observe(document.body,{subtree:true,childList:true});
   function resizeSheet(){
