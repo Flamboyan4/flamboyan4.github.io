@@ -2630,10 +2630,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
     $('f4PublicSeeReport').onclick=()=>$('v17Transparansi')?.scrollIntoView({behavior:'smooth',block:'start'});
-    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(code,title)}catch{__f4.window.alert('Tautan pendek belum tersedia.')}};
+    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-unified-v8');await api.share(code,title)}catch{__f4.window.alert('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
-    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{__f4.window.alert('Tautan pendek jadwal belum tersedia.')}};
+    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-unified-v8');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{__f4.window.alert('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicSeeProgress').onclick=()=>$('v17WasteTypes')?.scrollIntoView({behavior:'smooth',block:'start'});
     v17PublicAccount();
   }
@@ -3668,7 +3668,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const photos=v21PublicFeedPhotos(recent);
     if(!photos.length){area.textContent='Foto kegiatan belum tersedia.';return;}
     const galleryMedia=photos.map(({album,item,src})=>({
-      id:(0,__f4.globals.String)(item.id||''),nama:item.nama||item.caption||album.judul||'Foto kegiatan',
+      id:(0,__f4.globals.String)(item.id||''),albumId:album.id,nama:item.nama||item.caption||album.judul||'Foto kegiatan',
       jenis:'Foto',src,thumb:item.thumb||src
     }));
     photos.forEach(({album,item,src},index)=>{
@@ -3766,13 +3766,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     share.setAttribute('aria-label','Bagikan dokumentasi');share.title='Bagikan';
     share.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5M8 13l8 5"/></svg>';
     share.onclick=async()=>{
-      const label=v21OpenedAlbum?.judul||'Dokumentasi Bank Sampah';
-      const url=new __f4.globals.URL('/bank-sampah/',__f4.globals.location.origin);
+      const media=v21OpenedAlbum?.media?.[v21MediaIndex],albumId=media?.albumId||v21OpenedAlbum?.id;
+      const id=v21SocialPhotoId(media);
       try{
-        if(__f4.globals.navigator.share){await __f4.globals.navigator.share({title:label,url:url.href});return}
-        if(__f4.globals.navigator.clipboard?.writeText){await __f4.globals.navigator.clipboard.writeText(url.href);$('v21SocialStatus').textContent='Tautan dokumentasi disalin.';return}
-        __f4.window.prompt('Salin tautan dokumentasi',url.href);
-      }catch(error){if(error?.name!=='AbortError')$('v21SocialStatus').textContent='Tautan belum dapat dibagikan.'}
+        const api=await import('/portal-live/public-share.js?v=20261129-unified-v8');
+        const done=await api.sharePhoto({type:'photo',id,albumId,title:media?.nama||v21OpenedAlbum?.judul||'Dokumentasi Bank Sampah'});
+        if(done)$('v21SocialStatus').textContent='Tautan dokumentasi dibagikan.';
+      }catch(error){if(error?.name!=='AbortError')$('v21SocialStatus').textContent='Tautan pendek dokumentasi belum tersedia.'}
     };
     actions.append(like,talk,share);
     const count=v21Node('div','v21-social-likes','Memuat suka...');count.id='v21SocialLikes';
@@ -3898,7 +3898,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     v21ShowModal(a.judul,a.tanggal+' • '+(a.deskripsi||''),v21Node('p','','Memuat foto dan video...'));
     try{
       const data=a.sourceFolder?await v21LegacyAlbum(a):await call('bsV21IsiAlbumPublik',id);if($('v21GalleryModal').classList.contains('hidden'))return;
-      v21OpenedAlbum=data;const wrap=v21Node('div');const back=v21Node('button','v21-back');back.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';back.type='button';back.title='Kembali ke semua album';back.setAttribute('aria-label','Kembali ke semua album');back.onclick=v21ShowAlbumArchive;wrap.appendChild(back);
+      v21OpenedAlbum={...data,id:a.id};const wrap=v21Node('div');const back=v21Node('button','v21-back');back.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';back.type='button';back.title='Kembali ke semua album';back.setAttribute('aria-label','Kembali ke semua album');back.onclick=v21ShowAlbumArchive;wrap.appendChild(back);
       const grid=v21Node('div','v21-gallery-grid');(data.media||[]).forEach((m,i)=>{
         const tile=v21Node('button','v21-gallery-tile');tile.type='button';tile.title=m.nama||m.jenis;
         if(m.thumb)tile.appendChild(v21Photo(m.thumb,m.nama));else tile.appendChild(v21IconNode('span','v21-play','play'));
@@ -4251,7 +4251,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   function v22OpenFeedMedia(album,mediaIndex){
     const media=v22AlbumMedia(album);
     if(!media.length){v21OpenAlbum(album.id);return;}
-    v21OpenedAlbum={judul:album.judul||'Dokumentasi',tanggal:album.tanggal||'',media};
+    v21OpenedAlbum={id:album.id,judul:album.judul||'Dokumentasi',tanggal:album.tanggal||'',media};
     v21EnsureModals();v21OpenLightbox(mediaIndex);
   }
   function v22RenderDocs(){
