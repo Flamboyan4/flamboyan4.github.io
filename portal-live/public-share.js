@@ -1,29 +1,58 @@
-/* One public sharing service. Photo and private-file sharing are intentionally separate. */
+/* Single public link generator. Private receipts are shared as files, not URLs. */
 export const origin='https://flamboyan4.web.id';
+const fixedPaths={k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'};
 export async function contentCode(kind,id){
  if(!['r','p'].includes(kind)||!id)throw Error('Referensi tidak valid');
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(id))));
  return kind+Array.from(bytes.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
 }
 export function agendaCode(date){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Tanggal tidak valid');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('Tanggal tidak valid');
  return 'a'+date.replaceAll('-','');
 }
-export async function share(code,title='Flamboyan 4'){
- if(!/^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])$/.test(code))throw Error('Referensi tidak valid');
- const path=code[0]==='r'?'/rapat/r-'+code.slice(1):code[0]==='a'?'/agenda/a-'+code.slice(1):code[0]==='p'?'/projek/p-'+code.slice(1):({k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'})[code];
- const url=origin+path;
+export function canonicalURL(code){
+ if(typeof code!=='string')throw Error('Referensi tidak valid');
+ if(/^f:[A-Za-z0-9_-]{8}$/.test(code))return origin+'/foto/'+code.slice(2);
+ if(/^[rp][0-9a-f]{16}$/.test(code))return origin+(code[0]==='r'?'/rapat/r-':'/projek/p-')+code.slice(1);
+ if(/^a[0-9]{8}$/.test(code))return origin+'/agenda/a-'+code.slice(1);
+ if(Object.hasOwn(fixedPaths,code))return origin+fixedPaths[code];
+ throw Error('Referensi tidak valid');
+}
+export async function prepare(code){
+ const url=canonicalURL(code),kind=code.startsWith('f:')?'photo':'content';
  const check=await fetch(url,{cache:'no-store',credentials:'omit'});
- if(!check.ok)throw Error('Tautan publik belum tersedia');
- const marker=check.headers.get('x-f4-share');
- if(marker!=='content'&&!/<meta name="f4-share" content="content">/.test(await check.text()))throw Error('Tautan publik belum tersedia');
- if(navigator.share){try{await navigator.share({title,url});return true}catch(e){if(e.name==='AbortError')return false}}
- try{await navigator.clipboard.writeText(url);return true}catch{window.prompt('Salin tautan pendek:',url);return false}
+ const final=new URL(check.url||url);
+ if(!check.ok||final.origin!==origin||final.pathname.replace(/\/$/,'')!==new URL(url).pathname||final.search||final.hash)throw Error('Tautan publik belum tersedia');
+ if(check.headers.get('x-f4-share')!==kind){
+  const page=new DOMParser().parseFromString(await check.text(),'text/html');
+  if(page.querySelector('meta[name="f4-share"]')?.content!==kind||!page.querySelector('meta[property="og:title"]')?.content||!page.querySelector('meta[property="og:image"]')?.content)throw Error('Tautan publik belum tersedia');
+ }
+ return final.href;
 }
-export function button(doc,label,code,title){
- const b=doc.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
- b.className='f4-content-share-button';b.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid currentColor;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;color:inherit;background:transparent;cursor:pointer;white-space:nowrap';
- b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg><span>Bagikan</span>';
- b.addEventListener('click',async e=>{e.stopPropagation();e.preventDefault();b.disabled=true;try{const key=typeof code==='function'?await code():code;const done=await share(key,title);if(done){b.querySelector('span').textContent='Dibagikan';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Bagikan'},1800)}}catch{window.alert('Tautan pendek belum tersedia. Coba lagi.')}finally{b.disabled=false}});
- return b;
+const pendingPhotos=new Map();
+export async function preparePhoto(target){
+ const {type,id,albumId}=target||{};
+ if(!['photo','album'].includes(type)||!albumId||(type==='photo'&&!id))throw Error('Referensi foto tidak valid');
+ const key=type+':'+albumId+':'+(type==='photo'?id:'');
+ if(!pendingPhotos.has(key)){
+  const task=(async()=>{
+   const response=await fetch('https://api.flamboyan4.web.id/api/v2/gallery/share',{method:'POST',credentials:'include',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({type,id,albumId})});
+   const data=await response.json();
+   if(!response.ok||data.ok===false||!data.url)throw Error(data.error||'Foto belum tersedia');
+   const match=/^\/(?:s|foto)\/([A-Za-z0-9_-]{8})\/?$/.exec(new URL(data.url).pathname);
+   if(!match)throw Error('Referensi foto tidak valid');
+   return prepare('f:'+match[1]);
+  })();
+  pendingPhotos.set(key,task);
+  void task.catch(()=>pendingPhotos.delete(key));
+ }
+ return pendingPhotos.get(key);
 }
+export async function deliver(url,title='Flamboyan 4'){
+ const target=new URL(url);
+ if(target.origin!==origin||target.search||target.hash||!/^\/(?:foto\/[A-Za-z0-9_-]{8}|rapat\/r-[0-9a-f]{16}|agenda\/a-[0-9]{8}|projek\/p-[0-9a-f]{16}|keuangan\/ringkasan|bank-sampah\/(?:setoran|progres)|inventaris\/ringkasan)\/?$/.test(target.pathname))throw Error('Tautan bukan URL berbagi resmi');
+ if(navigator.share){try{await navigator.share({title,url:target.href});return true}catch(e){if(e.name==='AbortError')return false}}
+ try{await navigator.clipboard.writeText(target.href);return true}catch{window.prompt('Salin tautan pendek:',target.href);return false}
+}
+export async function share(code,title){return deliver(await prepare(code),title)}
+export async function sharePhoto(target){return deliver(await preparePhoto(target),target.title||'Dokumentasi Flamboyan 4')}
