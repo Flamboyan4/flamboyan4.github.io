@@ -74,7 +74,7 @@ def check_share(base,path,kind):
     html=unescape(raw.decode())
     assert final==url and h.get("x-f4-share")==kind,"Share response missing "+path
     assert 'property="og:title"' in html and 'property="og:image"' in html,"Missing OG metadata"
-    assert 'content="'+url+'" in html and 'content="'+url+'/image"' in html,"Noncanonical share metadata"
+    assert ('content="'+url+'"') in html and ('content="'+url+'/image"') in html,"Noncanonical share metadata"
     _,image,blob=read(url+"/image")
     assert image.get_content_type().startswith("image/") and 32<len(blob)<2_000_000,"Invalid OG image"
     print("SHARE_OK",base,path,image.get_content_type(),len(blob),flush=True)
