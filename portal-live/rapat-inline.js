@@ -450,23 +450,10 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       }
     });
 
-    function copyCurrentRapatLink() {
-      let shareUrl=__f4.window.location.origin+'/rapat/?doc='+(0,__f4.globals.encodeURIComponent)(currentActiveRapatId);
-      const share=async()=>{
-        const item=globalRapatData.find(x=>x.id===currentActiveRapatId);
-        if(item?.recordId){try{
-          const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(item.recordId)));
-          const candidate='https://s.flamboyan4.web.id/s/r'+Array.from(bytes.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
-          shareUrl='https://flamboyan4.web.id/rapat/?record='+encodeURIComponent(item.recordId);
-          const check=await (0,__f4.globals.fetch)(candidate,{method:'HEAD',cache:'no-store',credentials:'omit'});
-          if(check.ok&&check.headers.get('content-type')?.startsWith('text/html'))shareUrl=candidate;
-        }catch{}}
-        if(__f4.globals.navigator.share){try{await __f4.globals.navigator.share({title:'Hasil Rapat Flamboyan 4',url:shareUrl});return}catch(e){if(e.name==='AbortError')return}}
-        await __f4.globals.navigator.clipboard.writeText(shareUrl);
-        const button=__f4.globals.document.querySelector('[onclick="copyCurrentRapatLink()"]');
-        if(button){button.title='Tautan tersalin';(0,__f4.globals.setTimeout)(()=>button.title='Bagikan',2000)}
-      };
-      share().catch(()=>(0,__f4.globals.alert)('Gagal membagikan tautan.'));
+    async function copyCurrentRapatLink() {
+      const item=globalRapatData.find(x=>x.id===currentActiveRapatId);
+      try{if(!item?.recordId)throw Error('Rapat tidak tersedia');const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(await api.contentCode('r',item.recordId),item.judul);if(done){const button=__f4.globals.document.querySelector('[onclick="copyCurrentRapatLink()"]');if(button){button.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>button.title='Bagikan',2000)}}}
+      catch{(0,__f4.globals.alert)('Tautan pendek rapat belum tersedia. Coba lagi.')}
     }
 
     function rapatFileDetails(docUrl) {
