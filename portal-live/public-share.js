@@ -1,5 +1,5 @@
 /* One public sharing service. Photo and private-file sharing are intentionally separate. */
-export const origin='https://s.flamboyan4.web.id';
+export const origin='https://flamboyan4.web.id';
 export async function contentCode(kind,id){
  if(!['r','p'].includes(kind)||!id)throw Error('Referensi tidak valid');
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(id))));
@@ -11,7 +11,8 @@ export function agendaCode(date){
 }
 export async function share(code,title='Flamboyan 4'){
  if(!/^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])$/.test(code))throw Error('Referensi tidak valid');
- const url=origin+'/s/'+code;
+ const path=code[0]==='r'?'/rapat/r-'+code.slice(1):code[0]==='a'?'/agenda/a-'+code.slice(1):code[0]==='p'?'/projek/p-'+code.slice(1):({k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'})[code];
+ const url=origin+path;
  const check=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit'});
  if(!check.ok||!check.headers.get('content-type')?.startsWith('text/html'))throw Error('Tautan publik belum tersedia');
  if(navigator.share){try{await navigator.share({title,url});return true}catch(e){if(e.name==='AbortError')return false}}
