@@ -1,0 +1,31 @@
+name: F4 Unified UI Inventory
+on:
+  pull_request:
+    paths: ['.github/workflows/f4-unified-ui-audit.yml','portal-live/mobile-bottom-sheets.js','portal-live/mobile-bottom-sheets.css','portal-live/public-share.js']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enumerate modal and share implementation across all portals
+        run: |
+          python3 - <<'PY'
+          import re,pathlib,subprocess
+          for f in subprocess.check_output(['git','ls-files'],text=True).splitlines():
+              if not f.endswith(('.js','.css','.html')) or f.startswith(('cloudflare/','assets/','vendor/','qa/','tests/')):continue
+              p=pathlib.Path(f)
+              if not p.is_file():continue
+              t=p.read_text(errors='replace')
+              if f.endswith('.css'):
+                  hits=sorted(set(re.findall(r'[#.][\w-]*(?:sheet|modal|overlay|dialog|shade|veil)[\w-]*',t,re.I)))
+                  if hits:print(f,' CSS ',','.join(hits))
+              else:
+                  hits=sorted(set(re.findall(r'[\w-]*(?:sheet|modal|overlay|dialog|shade|veil)[\w-]*',t,re.I)))
+                  hits=[h for h in hits if '-' in h and len(h)<80]
+                  if hits:print(f,' DOM ',','.join(hits[:100]))
+                  for i,l in enumerate(t.splitlines(),1):
+                      if re.search(r'navigator\.share|Bagikan|shareUrl|salinLink|copyLink|copyCurrentRapatLink',l):
+                          print('SHARE',f,i,l[:240])
+          PY

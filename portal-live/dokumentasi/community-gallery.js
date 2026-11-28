@@ -86,15 +86,7 @@ function popup(title,wide=false,commentSheet=false){
  head.append(strong,closeBtn);panel.append(head,body);shade.append(panel);
  shade.addEventListener('click',e=>{if(e.target===shade)close()});
  __f4.globals.document.addEventListener('keydown',escapeKey);__f4.window.addEventListener('popstate',onBack);__f4.globals.document.body.append(shade);
- if(commentSheet){
-  let startY=null;
-  head.addEventListener('touchstart',e=>{startY=e.touches[0]?.clientY??null},{passive:true});
-  head.addEventListener('touchend',e=>{
-   const finish=e.changedTouches[0]?.clientY;
-   if(startY!==null&&finish!==__f4.globals.undefined&&finish-startY>85)close();
-   startY=null;
-  },{passive:true});
- }
+
  return {body,close,panel,head,onClose:fn=>cleanups.push(fn)};
 }
 
@@ -144,33 +136,11 @@ function field(parent,label,tag='input',placeholder='',ownPicker=false){
  const wrap=elem('div','f4g-field'),lab=elem('label','',label),control=elem(tag);
  control.placeholder=placeholder;if(ownPicker)control.dataset.noCustom='1';lab.append();wrap.append(lab,control);parent.append(wrap);return control;
 }
-// Only share validated canonical public photo pages. No long URL or alternate-host fallback.
-const shareLinks=new __f4.globals.Map();
-function prepareShare(target){
- if(!target?.id||!target.albumId)return __f4.globals.Promise.resolve(null);
- const key=target.type+':'+target.albumId+':'+(target.type==='photo'?target.id:'');
- if(!shareLinks.has(key)){
-  const ready=post('/share',{type:target.type,id:target.id,albumId:target.albumId})
-   .then(async data=>{
-    const short=new __f4.globals.URL(data.url);
-    const match=/^\/(?:s|foto)\/([A-Za-z0-9_-]{8})\/?$/.exec(short.pathname);
-    if(!match)return null;
-    const canonical='https://flamboyan4.web.id/foto/'+match[1];
-    const response=await (0,__f4.globals.fetch)(canonical,{cache:'no-store',credentials:'omit'});
-    if(!response.ok)return null;
-    if(response.headers.get('x-f4-share')!=='photo'&&!/<meta name="f4-share" content="photo">/.test(await response.text()))return null;
-    return new __f4.globals.URL(response.url).origin==='https://flamboyan4.web.id'?response.url:null;
-   }).catch(()=>null);
-  shareLinks.set(key,ready);
-  void ready.then(url=>{if(!url)shareLinks.delete(key)});
- }
- return shareLinks.get(key);
-}
+const shareModule=()=>import('/portal-live/public-share.js?v=20261129-unified-v8');
+function prepareShare(target){return shareModule().then(api=>api.preparePhoto(target)).catch(()=>null)}
 async function share(target){
- const url=await prepareShare(target);
- if(!url){toast('Tautan pendek foto belum tersedia.');return}
- if(__f4.globals.navigator.share){try{await __f4.globals.navigator.share({title:target.title||'Dokumentasi Flamboyan 4',url});return}catch(e){if(e.name==='AbortError')return}}
- try{await __f4.globals.navigator.clipboard.writeText(url);toast('Tautan berhasil disalin.')}catch{manualCopy(url)}
+ try{const api=await shareModule();const done=await api.sharePhoto(target);if(done)toast('Tautan berhasil dibagikan.')}
+ catch{toast('Tautan pendek foto belum tersedia.')}
 }
 // An existing Portal Utama photo can be cross-published by its uploader.
 // This edits a program tag, not the file or a second copy of its reactions.

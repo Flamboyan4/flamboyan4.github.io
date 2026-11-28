@@ -1,0 +1,20 @@
+name: F4 Mobile Sheet Contract
+on:
+  pull_request:
+    paths:
+      - portal-live/mobile-bottom-sheets.js
+      - portal-live/mobile-bottom-sheets.css
+      - .github/scripts/f4_sheet_contract_test.py
+      - .github/workflows/f4-sheet-contract.yml
+permissions:
+  contents: read
+jobs:
+  sheets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check portal-live/mobile-bottom-sheets.js
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium firefox
+      - run: python .github/scripts/f4_sheet_contract_test.py

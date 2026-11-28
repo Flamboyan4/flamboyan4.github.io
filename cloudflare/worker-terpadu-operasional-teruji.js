@@ -2950,15 +2950,38 @@ async function f4ShareFolderCover(env,folder){
   return (result.files||[]).find(x=>/^[A-Za-z0-9_-]{12,110}$/.test(x.id||""))?.id||"";
  }catch{return ""}
 }
+// Bank and Portal Utama use the same share registry, including older published Bank media.
+async function f4SharePublicAlbum(db,id){
+ const gallery=await f4GalleryAlbum(db,id);if(gallery)return gallery;
+ const bank=await one(db,"SELECT id,title FROM albums WHERE id=? AND visibility='publik' AND status='aktif'",[id]);
+ if(!bank)return null;
+ const links=await list(db,"SELECT external_url FROM album_media WHERE album_id=? AND status='aktif' AND external_url IS NOT NULL LIMIT 30",[id]);
+ return {...bank,bank:true,folder:links.map(m=>f4GalleryFolder(m.external_url)).find(Boolean)||""};
+}
+async function f4ShareBankMedia(db,albumId,photoId){
+ return one(db,"SELECT id,caption,external_url,storage_key AS storageKey,media_type AS mediaType FROM album_media WHERE album_id=? AND id=? AND status='aktif' AND media_type IN ('foto','video')",[albumId,photoId]);
+}
+function f4ShareExternalDriveId(value){
+ try{
+  const u=new URL(value||"");
+  if(!["drive.google.com","docs.google.com","lh3.googleusercontent.com"].includes(u.hostname))return "";
+  const id=u.pathname.match(/\/d\/([A-Za-z0-9_-]{12,110})/)?.[1]||u.searchParams.get("id")||"";
+  return /^[A-Za-z0-9_-]{12,110}$/.test(id)?id:"";
+ }catch{return ""}
+}
 async function f4ShareCreate(req,env){
  let data;try{data=await body(req)}catch{return err("Data bagikan tidak valid.",400)}
  const albumId=String(data.albumId||""),kind=String(data.type||""),photoId=kind==="photo"?String(data.id||""):"";
  if(!["album","photo"].includes(kind)||!albumId||albumId.length>180||photoId.length>190)return err("Referensi galeri tidak valid.",400);
- const album=await f4GalleryAlbum(env.DB,albumId);
+ const album=await f4SharePublicAlbum(env.DB,albumId);
  if(!album)return err("Album bukan konten publik.",404);
  let imageId="";
  if(kind==="photo"){
-  if(photoId.startsWith("f4photo:")){
+  if(album.bank&&!photoId.startsWith("gdrive:")){
+   const media=await f4ShareBankMedia(env.DB,albumId,photoId);
+   if(!media)return err("Foto bukan bagian album publik.",404);
+   if(media.mediaType==="foto")imageId=f4ShareExternalDriveId(media.external_url);
+  }else if(photoId.startsWith("f4photo:")){
    const photo=await one(env.DB,"SELECT drive_file_id AS driveId FROM f4_gallery_photos WHERE id=? AND album_ref=? AND status IN ('baru','ditinjau')",[photoId,albumId]);
    if(!photo)return err("Foto tidak tersedia.",404);
    imageId=photo.driveId;
@@ -2983,7 +3006,7 @@ async function f4ShareCreate(req,env){
  }
  if(!row)return err("Gagal membuat tautan.",503);
  if(imageId&&imageId!==row.imageId)await env.DB.prepare("UPDATE f4_gallery_share_links SET image_drive_id=? WHERE code=?").bind(imageId,row.code).run();
- return ok({url:new URL("/s/"+row.code,req.url).href,short:true});
+ return ok({url:"https://flamboyan4.web.id/foto/"+row.code,short:true});
 }
 
 /* Public content share: separate namespace from the existing photo codes. */
@@ -3040,6 +3063,8 @@ async function f4ContentShareData(env,kind,key){
  const date=key.slice(0,4)+"-"+key.slice(4,6)+"-"+key.slice(6,8);
  if(!f4ContentDate(date))return null;
  const rows=await list(db,"SELECT title,description,status,location FROM portal_agenda WHERE visibility='publik' AND substr(starts_on,1,10)=? ORDER BY sort_order,id LIMIT 10",[date]);
+ const arisan=await list(db,"SELECT period_on,host_name,status FROM portal_arisan_schedule WHERE substr(period_on,1,7)=? AND LOWER(COALESCE(status,'')) NOT LIKE '%batal%'",[date.slice(0,7)]).catch(()=>[]);
+ if(!rows.some(x=>/arisan/i.test(x.title||""))){for(const a of arisan){let scheduled=String(a.period_on||"").slice(0,10);if(scheduled.endsWith("-01")){const first=new Date(scheduled+"T00:00:00Z"),weekday=first.getUTCDay();scheduled=scheduled.slice(0,7)+"-"+String(1+(6-weekday+7)%7+7+(weekday>=4?7:0)).padStart(2,"0");}if(scheduled===date)rows.push({title:"Arisan Warga",description:"Jadwal arisan warga",location:""});}}
  const rule=await readBankWeighingDay(db).catch(()=>null);
  if(rule?.ok&&f4ContentDate(rule.nextOccurrence)&&date>=rule.nextOccurrence){
   const first=new Date(rule.nextOccurrence+"T00:00:00Z"),target=new Date(date+"T00:00:00Z"),days=(target-first)/86400000;
@@ -3111,15 +3136,20 @@ async function f4SharePage(req,env,url){
  await f4GallerySchema(env.DB);
  const data=await one(env.DB,"SELECT album_ref AS albumId,photo_ref AS photoId,image_drive_id AS imageId FROM f4_gallery_share_links WHERE code=?",[parts[1]]);
  if(!data)return new Response("Tautan tidak ditemukan.",{status:404});
- const album=await f4GalleryAlbum(env.DB,data.albumId);
+ const album=await f4SharePublicAlbum(env.DB,data.albumId);
  if(!album)return new Response("Album tidak tersedia.",{status:404});
- let caption="";
+ let caption="",bankMedia=null;
+ if(album.bank&&data.photoId&&!data.photoId.startsWith("gdrive:")){
+  bankMedia=await f4ShareBankMedia(env.DB,data.albumId,data.photoId);
+  if(!bankMedia)return new Response("Foto tidak tersedia.",{status:404});
+  caption=String(bankMedia.caption||"");
+ }
  if(data.photoId?.startsWith("f4photo:")){
   const photo=await one(env.DB,"SELECT caption FROM f4_gallery_photos WHERE id=? AND album_ref=? AND status IN ('baru','ditinjau')",[data.photoId,data.albumId]);
   if(!photo)return new Response("Foto tidak tersedia.",{status:404});
   caption=String(photo.caption||"");
  }
- const defaultImage="https://flamboyan4.web.id/assets/og-flamboyan4.png";
+ const previewData={type:"DOKUMENTASI WARGA",title:String(album.title||"Dokumentasi"),date:"",lines:[caption||"Lihat dokumentasi kegiatan warga Flamboyan 4."],green:!!album.bank};
  if(parts[2]){
   let imageId=data.imageId;
   if(imageId){
@@ -3127,23 +3157,23 @@ async function f4SharePage(req,env,url){
    if(owned&&!["baru","ditinjau"].includes(owned.status))imageId="";
   }
   let picture;
-  if(imageId){try{picture=f4GalleryR2Id(imageId)?await f4GalleryR2Read(new Request(req.url,{method:"GET"}),env,imageId):await fetch("https://lh3.googleusercontent.com/d/"+encodeURIComponent(imageId)+"=w720",{headers:{accept:"image/jpeg,image/png"}})}catch{}}
+  if(bankMedia?.storageKey&&bankMedia.mediaType==="foto"){try{picture=await publicAlbumMedia(env,bankMedia.id)}catch{}}
+  if(!picture&&imageId){try{picture=f4GalleryR2Id(imageId)?await f4GalleryR2Read(new Request(req.url,{method:"GET"}),env,imageId):await fetch("https://lh3.googleusercontent.com/d/"+encodeURIComponent(imageId)+"=w720",{headers:{accept:"image/jpeg,image/png"}})}catch{}}
   const size=Number(picture?.headers.get("content-length")||0);
   if(!picture?.ok||!/^image\/(jpeg|png)/i.test(picture.headers.get("content-type")||"")||(size>600000)){
-   try{picture=await fetch(defaultImage)}catch{picture=null}
+   return new Response(req.method==="HEAD"?null:await f4ContentPng(previewData),{headers:{"content-type":"image/png","cache-control":"no-store","x-content-type-options":"nosniff"}});
   }
-  if(!picture?.ok)return new Response("Gambar tidak tersedia.",{status:404});
   const headers={"content-type":picture.headers.get("content-type")||"image/png","cache-control":"public,max-age=900","x-content-type-options":"nosniff"};
   return new Response(req.method==="HEAD"?null:picture.body,{headers});
  }
- const dest=new URL("/dokumentasi/","https://flamboyan4.web.id");
+ const dest=new URL(album.bank?"/bank-sampah/":"/dokumentasi/","https://flamboyan4.web.id");
  dest.searchParams.set("album",data.albumId);
  if(data.photoId)dest.searchParams.set("foto",data.photoId);
  const title=(album.title||"Dokumentasi")+" · Flamboyan 4";
  const description=caption&&!/^(IMG|DSC|PXL|VID|WhatsApp (Image|Video))|\.(jpe?g|png|webp|mp4|mov|webm)$/i.test(caption)?caption:
   "Lihat "+(data.photoId?"foto":"album dokumentasi")+" kegiatan warga Flamboyan 4.";
  const shareUrl=new URL(route.path,url.origin).href;
- const image=data.imageId?shareUrl+"/image":defaultImage;
+ const image=shareUrl+"/image";
  const meta=(name,value)=>'<meta property="'+name+'" content="'+f4ShareEscape(value)+'">';
  const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<meta name="robots" content="noindex,follow"><title>'+f4ShareEscape(title)+'</title>'+

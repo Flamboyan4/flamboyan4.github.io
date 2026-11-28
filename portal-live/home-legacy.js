@@ -753,7 +753,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const txt=__f4.globals.document.getElementById('text-copy-agenda');if(txt){txt.textContent='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>txt.textContent='Bagikan Agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261129-unified-v8');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const txt=__f4.globals.document.getElementById('text-copy-agenda');if(txt){txt.textContent='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>txt.textContent='Bagikan Agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -3193,7 +3193,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const button=f4ProjectCardEl('button','mt-2 text-xs font-medium text-indigo-700 flex items-center justify-center gap-2','');
       button.type='button';button.dataset.f4ProjectShare='1';button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg> Bagikan';
-      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-unified-v8');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
       card.append(button);
     }
     async function loadProjectCards(){
