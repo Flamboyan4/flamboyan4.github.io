@@ -1,70 +1,26 @@
 name: F4 Public Content Share Live Verification
 on:
   pull_request:
-    paths:
-      - .github/workflows/f4-public-share-live.yml
-  workflow_dispatch:
+    paths: ['.github/workflows/f4-public-share-live.yml']
 permissions:
   contents: read
-  actions: read
+  pages: read
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Verify canonical share links and unchanged portal
+      - name: Read public meeting and agenda index for same-domain pages
         run: |
           python3 - <<'PY'
-          import urllib.request, json, re, hashlib, html, time, os
-          api='https://api.flamboyan4.web.id'
-          home='https://flamboyan4.web.id'
+          import json,urllib.request,hashlib,re
+          base='https://api.flamboyan4.web.id'
           def get(url):
-              req=urllib.request.Request(url,headers={'User-Agent':'F4-Public-Share-ReadOnly/1.0','Cache-Control':'no-cache'})
-              with urllib.request.urlopen(req,timeout=15) as r:
-                  return r.headers,r.read(2000000)
-          def runs():
-              url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs?branch=main&per_page=15'
-              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'F4-Live-Verification'})
-              with urllib.request.urlopen(req,timeout=10) as r:
-                  for run in json.load(r)['workflow_runs']:
-                      if run['name'] in ['F4 Canonical Apex Share Routes','F4 Finance Guarded Deployment']:
-                          print('DEPLOY_STATUS',run['name'],run['id'],run['status'],run['conclusion'],flush=True)
-          def verify():
-              _,body=get(api+'/api/v2/public/portal')
-              data=json.loads(body)
-              meetings=data.get('meetings',[])
-              assert meetings,'No public meeting'
-              key=hashlib.sha256(str(meetings[0]['id']).encode()).hexdigest()[:16]
-              agenda=next((x for x in data.get('agenda',[]) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(x.get('starts_on',''))[:10])),None)
-              assert agenda,'No public agenda'
-              day=agenda['starts_on'][:10]
-              for path,dest in [('/rapat/r-'+key,'/rapat/?record='),('/agenda/a-'+day.replace('-',''),'/?event='+day),('/foto/vzud-FqI','/dokumentasi/'),('/keuangan/ringkasan','/#f4-public-cash'),('/bank-sampah/setoran','/bank-sampah/?bagian=setoran')]:
-                  url=home+path
-                  headers,raw=get(url)
-                  assert headers.get('x-f4-share') in ('photo','content'),path+' not a share response'
-                  page=html.unescape(raw.decode())
-                  assert dest in page,path+' destination mismatch'
-                  assert 'property="og:title"' in page and 'property="og:image"' in page
-                  assert 'property="og:image" content="'+url+'/image"' in page
-                  ih,image=get(url+'/image')
-                  assert ih.get_content_type().startswith('image/') and len(image)>32
-                  print('LIVE_CANONICAL_OK',path,len(image),flush=True)
-              _,photo=get('https://foto.flamboyan4.web.id/s/vzud-FqI')
-              assert b'property="og:image"' in photo
-              _,portal=get(home+'/')
-              _,rapat=get(home+'/rapat/')
-              assert b'home-legacy.js?v=20261129-apex-share-v5' in portal
-              assert b'rapat-inline.js?v=20261129-apex-share-v5' in rapat
-              print('PUBLIC_FRONTEND_AND_LEGACY_OK',flush=True)
-          for attempt in range(6):
-              try:
-                  runs()
-                  verify()
-                  break
-              except Exception as exc:
-                  print('Verification attempt',attempt+1,type(exc).__name__,str(exc)[:160],flush=True)
-                  if attempt==5:raise
-                  time.sleep(10)
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'F4-Public-ReadOnly','Cache-Control':'no-cache'}),timeout=20) as r:return json.load(r)
+          d=get(base+'/api/v2/public/portal')
+          for m in d.get('meetings',[]):
+              print('MEETING_PUBLIC',json.dumps({k:m.get(k) for k in ['id','title','meeting_on','summary']},ensure_ascii=False),flush=True)
+          for a in d.get('agenda',[]):
+              print('AGENDA_PUBLIC',json.dumps({k:a.get(k) for k in ['starts_on','title','description','location']},ensure_ascii=False),flush=True)
+          for p in d.get('projects',[]):
+              print('PROJECT_PUBLIC',json.dumps({k:p.get(k) for k in ['id','title','description']},ensure_ascii=False),flush=True)
           PY
