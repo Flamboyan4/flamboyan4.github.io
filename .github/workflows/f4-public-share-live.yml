@@ -32,7 +32,7 @@ jobs:
               assert agenda,'No published agenda available'
               day=agenda['starts_on'][:10]
               for code,dest in [(key,'/rapat/?record='),('a'+day.replace('-',''),'/?event='+day)]:
-                  url=api+'/s/'+code
+                  url='https://foto.flamboyan4.web.id/s/'+code
                   mime,raw=get(url)
                   assert mime=='text/html'
                   page=html.unescape(raw.decode())
@@ -51,8 +51,12 @@ jobs:
               print('EXISTING_PHOTO_OK')
               _,portal=get(home+'/')
               _,rapat=get(home+'/rapat/')
-              assert b'home-legacy.js?v=20261128-content-share-v1' in portal
-              assert b'rapat-inline.js?v=20261128-content-share-v1' in rapat
+              assert b'home-legacy.js?v=20261129-public-share-host-v2' in portal
+              assert b'rapat-inline.js?v=20261129-public-share-host-v2' in rapat
+              for script in ['home-legacy.js','rapat-inline.js']:
+                  _,source=get(home+'/portal-live/'+script+'?v=20261129-public-share-host-v2')
+                  assert b'https://foto.flamboyan4.web.id/s/' in source
+                  assert b'https://api.flamboyan4.web.id/s/' not in source
               print('PUBLIC_FRONTEND_ASSETS_OK')
           for attempt in range(12):
               try:
