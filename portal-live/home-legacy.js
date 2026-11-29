@@ -279,7 +279,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
           if (statusEl) statusEl.classList.add('hidden');
           const formEl = __f4.globals.document.getElementById('form-saran');
           if (formEl) formEl.reset();
-        }, 300);
+        }, __f4.globals.matchMedia('(max-width:1023px)').matches ? 0 : 300);
       } else {
         el.classList.add('hidden');
       }
