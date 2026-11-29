@@ -298,5 +298,4 @@ body:has(
   to{transform:translateY(0);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
-  #modal-rekening .f4-account-dialog{animation:none}
 }
