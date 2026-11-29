@@ -31,7 +31,9 @@ LIVE_ROLES={'warga','anggota','admin','superadmin'}
 PLAYBACK_ROLES=LIVE_ROLES
 IDLE_SECONDS=120
 JAKARTA=dt.timezone(dt.timedelta(hours=7))
-ROOT=Path(tempfile.mkdtemp(prefix='f4-cctv-'))
+RUNTIME=Path(os.environ.get('F4_RUNTIME_DIR',tempfile.gettempdir())).resolve()
+RUNTIME.mkdir(parents=True,exist_ok=True)
+ROOT=Path(tempfile.mkdtemp(prefix='f4-cctv-',dir=RUNTIME))
 LOCK=threading.RLock()
 JOBS={}
 APP=Flask(__name__,static_folder=None)
@@ -137,6 +139,16 @@ def get_job(token,owner,role):
             abort(403,'Akses rekaman tidak diizinkan.')
         job['last']=time.monotonic()
         return job
+
+@APP.get('/internal/ready')
+def internal_ready():
+    # Proxy authentication is required; never claim DVR connectivity here.
+    sdk=Path(os.environ['F4_SDK_DIR'])/'NetSdk.dll'
+    ffmpeg=Path(os.environ['F4_FFMPEG'])
+    hls=BASE/'vendor'/'node_modules'/'hls.js'/'dist'/'hls.min.js'
+    if not all(p.is_file() for p in (sdk,ffmpeg,hls)):
+        abort(503,'Dependensi gateway belum lengkap.')
+    return jsonify(service='flamboyan4-cctv',ready=True,dvrVerified=False)
 
 @APP.get('/')
 def page():
