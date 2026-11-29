@@ -1,6 +1,8 @@
 #requires -Version 5.1
 #requires -RunAsAdministrator
+param([switch]$ConfirmedCompliantMediaDelivery)
 $ErrorActionPreference='Stop'
+if(-not $ConfirmedCompliantMediaDelivery){throw 'Deployment ditahan: jalur video Tunnel publik belum memenuhi persyaratan biaya nol dan ketentuan Cloudflare. Jangan aktifkan layanan berbayar atau jalur ini tanpa persetujuan.'}
 $Root=Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Security
 function Plain([Security.SecureString]$Value){
