@@ -551,7 +551,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
       const active=chatDoc.activeElement;
       if(active&&chatContent.contains(active)){
         const r=active.getBoundingClientRect(),p=chatContent.getBoundingClientRect();
-        if(r.bottom>p.bottom||r.top<p.top)active.scrollIntoView({block:'nearest',inline:'nearest'});
+        if(r.bottom>p.bottom||r.top<p.top)__f4.window.F4MobileSheets?.scrollContent(chatContent,active);
       }
     }
     function chatRestore(){
@@ -681,7 +681,8 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
         const table = __f4.globals.document.getElementById('tabel-arisan-all');
         const row = index >= 0 ? table?.rows[index] : null;
         if (!row) return;
-        row.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
+        const scroller=table.closest('.overflow-y-auto');
+        __f4.window.F4MobileSheets?.scrollContent(scroller,row,'center');
         row.setAttribute('tabindex','-1');
         row.focus({preventScroll:true});
       }));
