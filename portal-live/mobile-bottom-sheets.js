@@ -51,7 +51,7 @@
   '.f4p-album-overlay','#modal-gateway','.f4g-overlay','.f4-kas-action-sheet'
  ].join(',');
  const savedHeights=new WeakMap(), originalStyles=new WeakMap(), timers=new WeakMap();
- const watched=new WeakSet(),handles=new WeakMap(),opened=new WeakMap(),openRoots=new Set();
+ const watched=new WeakSet(),handles=new WeakMap(),opened=new WeakMap(),openRoots=new Set(),enteringPanels=new Set();
  let openSequence=0;
  let active=null, drag=null, animating=null, refreshFrame=0, lastDragAt=-1000;
  let grip=null;
@@ -105,6 +105,7 @@
   const next=new Set(panels.map(x=>rootOf(x.panel)));
   for(const root of openRoots)if(!next.has(root)){root.classList.remove('f4-sheet-open');openRoots.delete(root);}
   for(const root of next)if(!openRoots.has(root)){root.classList.add('f4-sheet-open');openRoots.add(root);}
+  for(const {panel} of panels){if(enteringPanels.has(panel)){enteringPanels.delete(panel);panel.classList.add('f4-sheet-entering');}}
   document.documentElement.classList.toggle('f4-sheet-scroll-lock',next.size>0);
   document.body.classList.toggle('f4-sheet-active',next.size>0);
  }
@@ -123,8 +124,8 @@
   for(const panel of document.querySelectorAll(selector)){
    if(!expandable(panel))continue;
    attach(panel);
-   if(closed(panel)){if(actuallyClosed(panel))opened.delete(panel);continue;}
-   if(!opened.has(panel))opened.set(panel,++openSequence);
+   if(closed(panel)){if(actuallyClosed(panel)){opened.delete(panel);enteringPanels.delete(panel);panel.classList.remove('f4-sheet-entering');}continue;}
+   if(!opened.has(panel)){opened.set(panel,++openSequence);if(!reduced.matches)enteringPanels.add(panel);}
    const handle=ensureHandle(panel);
    if(!visible(panel))continue;
    open.push({panel,handle});
@@ -149,8 +150,10 @@
   }
   if(grip)updateLabel(active);
  }
+ let refreshQueued=false;
  function requestRefresh(){
-  if(!refreshFrame)refreshFrame=requestAnimationFrame(refresh);
+  if(refreshQueued)return;refreshQueued=true;
+  queueMicrotask(()=>{refreshQueued=false;refresh();});
  }
  function stopAnimation(panel){
   if(animating?.panel===panel){
@@ -180,7 +183,7 @@
  }
  function resetIfClosed(panel){
   if(actuallyClosed(panel)){
-   opened.delete(panel);
+   opened.delete(panel);enteringPanels.delete(panel);panel.classList.remove('f4-sheet-entering');
    clearPanel(panel);
    if(active===panel){active=null;grip=null;}
   }
@@ -214,7 +217,7 @@
    if(drag?.panel===panel||animating?.panel===panel)return;
    requestRefresh();
   });
-  panel.addEventListener('animationend',requestRefresh);
+  panel.addEventListener('animationend',event=>{if(event.target===panel&&event.animationName==='f4-sheet-up'){panel.classList.remove('f4-sheet-entering');requestRefresh();}});
   if(visible(panel)&&media.matches)ensureHandle(panel);
   const details=panel.closest('details');
   if(details)observe(details,()=>resetIfClosed(panel));
@@ -272,7 +275,7 @@
   const initial=Math.min(height,rect.height);
   if(!wasExpanded&&!savedHeights.has(panel))savedHeights.set(panel,initial);
   const collapsed=Math.min(height,savedHeights.get(panel)||initial);
-  panel.classList.remove('f4-sheet-settling','f4-sheet-dismissing');
+  panel.classList.remove('f4-sheet-settling','f4-sheet-dismissing','f4-sheet-entering');
   panel.classList.add('f4-sheet-dragging','f4-sheet-gesture-ready');
   panel.style.animation='none';
   panel.style.transition='none';
@@ -454,5 +457,5 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
- window.F4MobileSheets={version:'20261129-unified-sheet-v120',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
+ window.F4MobileSheets={version:'20261129-sheet-viewport-v121',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
 })();
