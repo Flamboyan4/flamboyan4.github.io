@@ -1,6 +1,8 @@
 # CCTV Flamboyan 4 — permanent gateway
 
-Status: implementation committed; **not deployed and not verified against the actual DVR**. Do not publish the CCTV menu until the deployed gateway has authenticated to the device and successfully decoded live and recorded video.
+Status: implementation committed; **not deployed and not verified against the actual DVR**.
+
+**Deployment hold — zero additional cost requirement (29 November 2026).** The public Cloudflare Tunnel/Worker video path below is retained as implementation history, not an approved production transport. Cloudflare's public Tunnel video policy requires appropriate paid services on Free/Pro/Business plans: https://developers.cloudflare.com/cloudflare-one/faq/cloudflare-tunnels-faq/ . Do not enable paid services, trials, billable overages, or deploy the public video proxy under the current budget. Private network routes are exempt from this particular restriction (https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/), but require client enrollment and applicable plan limits. A direct HTTPS connection to a secured existing gateway (not to DVR ports) may avoid third-party video fees if an already-online machine and reachable public network are available; neither is confirmed. Preserve the native DVR adapter and portal authorization. Do not claim permanent no-cost uptime before host and transport are established. No deployment has been performed. Do not publish the CCTV menu until the deployed gateway has authenticated to the device and successfully decoded live and recorded video.
 
 ## Architecture
 
