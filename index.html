@@ -72,7 +72,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261127-first-paint-v5"></script>
 
   
-  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261129-sheet-scroll-v123"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261129-sheet-scroll-v123"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261129-sheet-scroll-v123"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261129-compact-share-v125"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261127-history-spacing-v39">
 <link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261129-sheet-scroll-v123">
 
@@ -187,7 +187,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     
     <!-- Public totals only; the original authenticated section is unchanged. -->
     <section id="f4-public-cash" aria-label="Ringkasan keuangan lingkungan">
-      <div class="flex items-center justify-between gap-2"><h2>Keuangan Lingkungan</h2><button type="button" data-public-cash-share class="text-xs font-medium text-indigo-700 flex items-center gap-1" title="Bagikan ringkasan kas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>Bagikan</button></div>
+      <div class="flex items-center justify-between gap-2"><h2>Keuangan Lingkungan</h2><button type="button" data-public-cash-share class="f4-share-icon" data-icon-only title="Bagikan ringkasan kas" aria-label="Bagikan ringkasan kas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button></div>
       <div class="f4-public-cash-card">
         <div><small>Saldo Kas Lorong</small><strong data-public-cash-value="saldoRp">—</strong></div>
         <div><small>Total pemasukan</small><strong data-public-cash-value="totalMasukRp">—</strong></div>
@@ -652,9 +652,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <i data-lucide="bell" class="w-5 h-5 text-indigo-600"></i>
           <h3 id="modal-event-date" class="font-bold text-slate-800 text-sm md:text-base">Detail Kegiatan</h3>
         </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="btn-copy-agenda" class="f4-share-icon" data-icon-only title="Bagikan agenda" aria-label="Bagikan agenda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button>
         <button onclick="closeModalDirect('modal-event-detail')" class="p-1 text-slate-400 hover:text-slate-600 rounded-full transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
+        </div>
       </div>
       <div id="modal-event-body" class="p-5 space-y-3 text-xs md:text-sm overflow-y-auto max-h-[72dvh]"></div>
     </div>
@@ -1006,12 +1009,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   
 
   <!-- SCRIPT KONTROL LOGIKA PORTAL -->
-  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261129-project-share-v124"></script>
+  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261129-compact-share-v125"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/payment-footer.js" data-f4-src="/portal-live/payment-footer.js?v=20261127-desktop-payment-v54" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261129-apex-share-v5"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261127-unified-controls-v25"></script><script src="/portal-live/direct-shell.js?v=20261128-public-transparency-v142"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/home-accessibility.js" data-f4-src="/portal-live/home-accessibility.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/media-viewer.js" data-f4-src="/portal-live/dokumentasi/media-viewer.js?v=20261127-sheet-anchor-motion-v113" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/community-gallery.js" data-f4-src="/portal-live/dokumentasi/community-gallery.js?v=20261129-sheet-scroll-v123" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/community-gallery.js" data-f4-src="/portal-live/dokumentasi/community-gallery.js?v=20261129-compact-share-v125" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/community-home.js" data-f4-src="/portal-live/community-home.js?v=20261127-live-progress-popular-v118" data-f4-defer></script>
 
 <script src="/portal-live/portal-runtime.js?v=20261128-spa-content-v139"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261128-clean-calendar-v134" data-f4-defer></script></body>
