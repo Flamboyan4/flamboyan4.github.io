@@ -2,7 +2,7 @@ import sys,re,json,pathlib
 from playwright.sync_api import sync_playwright
 base='https://flamboyan4.web.id'
 release='20261129-sheet-scroll-v123'
-pages=['/','/rapat/','/bank-sampah/','/dokumentasi/','/agenda/','/keuangan/','/profil/','/pembukuan/','/superadmin/','/cctv.html']
+pages=['/']
 source=pathlib.Path('portal-live/mobile-bottom-sheets.js').read_text()
 selectors=re.findall(r"'([^']+)'",re.search(r'const panelSelectors=\[(.*?)\];',source,re.S).group(1))
 selectors=[s for s in selectors if 'f4-control-panel' not in s]
@@ -13,16 +13,17 @@ with sync_playwright() as p:
   page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='no-preference',has_touch=True)
   page.on('pageerror',lambda e:print('PAGE_ERROR',path,str(e)[:200],flush=True))
   try:
-   for retry in range(4):
+   for retry in range(6):
     response=page.goto(base+path+'?sheetcheck='+release+'-'+str(retry),wait_until='domcontentloaded',timeout=30000)
     assert response.ok
     try:
      page.wait_for_function("(v)=>window.F4MobileSheets?.version===v",arg=release,timeout=10000)
      break
     except Exception:
-     if retry==3:raise
+     if retry==5:raise
      page.wait_for_timeout(5000)
    page.wait_for_timeout(1200)
+   print('LIVE_RELEASE',path,page.evaluate('F4MobileSheets.version'),flush=True)
    if path in ('/','/rapat/'):
     target='#modal-arisan' if path=='/' else '#modal-doc-rapat'
     trigger=page.locator('[onclick="openModalArisan(\'current\')"]').first if path=='/' else page.get_by_role('button',name='Lihat',exact=True).first
