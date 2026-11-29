@@ -4,6 +4,7 @@ export default {async fetch(request,env){
  const url=new URL(request.url);
  if(url.pathname==='/cctv')return Response.redirect(url.origin+'/cctv/',308);
  if(!url.pathname.startsWith('/cctv/'))return new Response('Not found',{status:404});
+ if(url.pathname.startsWith('/cctv/internal/'))return new Response('Not found',{status:404});
  if(!['GET','POST','DELETE','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
  if(!env.CCTV_TUNNEL_ORIGIN||!env.F4_PROXY_SECRET||!env.CF_ACCESS_CLIENT_ID||!env.CF_ACCESS_CLIENT_SECRET)
   return new Response('Gateway CCTV belum dikonfigurasi.',{status:503,headers:{'Cache-Control':'no-store'}});
