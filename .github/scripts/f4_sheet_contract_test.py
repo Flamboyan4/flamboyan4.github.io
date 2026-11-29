@@ -69,12 +69,23 @@ with sync_playwright() as p:
               if(!a)return {error:'missing entry animation'};
               a.pause();a.currentTime=0;
               const start=fixturePanel.getBoundingClientRect().top;
+              // A real scrollIntoView call during opening used to scroll the
+              // overflow:hidden backdrop itself, moving the sheet above the viewport.
+              const content=fixturePanel.querySelector('.fixture-content');
+              content.style.maxHeight='100px';content.style.overflowY='auto';
+              const row=document.createElement('div');row.style.marginTop='400px';row.textContent='Selected schedule row';content.append(row);
+              F4MobileSheets.scrollContent(content,row,'center');
+              row.scrollIntoView({block:'center'});
+              const root=fixtureRoot;
+              const rootScroll=root.scrollTop;
+              const afterScroll=fixturePanel.getBoundingClientRect().top;
               a.currentTime=100;const mid=fixturePanel.getBoundingClientRect().top;
               a.finish();const end=fixturePanel.getBoundingClientRect();
-              return {start,mid,endTop:end.top,endBottom:end.bottom,viewport:visualViewport.offsetTop+visualViewport.height};
+              return {start,afterScroll,rootScroll,mid,endTop:end.top,endBottom:end.bottom,viewport:visualViewport.offsetTop+visualViewport.height};
             }""")
             assert 'error' not in motion,(selector,motion)
             assert motion['start']>=motion['viewport']-2,(selector,motion)
+            if not selector.startswith('dialog'):assert motion['rootScroll']==0 and motion['afterScroll']>=motion['viewport']-2,(selector,motion)
             assert motion['start']>motion['mid']>motion['endTop'],(selector,motion)
             assert abs(motion['endBottom']-motion['viewport'])<=2,(selector,motion)
             page.locator('button[aria-label="Tutup"]').click()
