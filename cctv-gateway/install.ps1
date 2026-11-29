@@ -53,6 +53,7 @@ $random=New-Object byte[] 32
 $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
 try { $rng.GetBytes($random) } finally { $rng.Dispose() }
 $ProxySecret=[Convert]::ToBase64String($random)
+[Array]::Clear($random,0,$random.Length)
 
 # Create a protected directory BEFORE writing any secret or installing binaries.
 New-Item -ItemType Directory -Path $Root | Out-Null
