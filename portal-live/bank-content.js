@@ -2550,14 +2550,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <p class="f4-impact-intro">Setorkan sampah, dapatkan manfaatnya bersama.</p>
             <div class="bank-public-links">
               <button id="f4PublicSeeProgress" type="button" class="f4-public-hero-action">Cara menyetor</button>
-              <button id="f4PublicSeeReport" type="button">Lihat laporan</button><button id="f4PublicShareReport" type="button">Bagikan laporan</button>
+              <button id="f4PublicSeeReport" type="button">Lihat laporan</button>
             </div>
           </div>
         </div>
         <section class="bank-public-schedule" aria-labelledby="bank-next-label">
           <div class="bank-public-calendar" aria-hidden="true"><span id="bank-next-month">—</span><strong id="bank-next-number">—</strong></div>
           <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-location" hidden></small></div>
-          <button id="f4PublicShareSchedule" type="button" title="Bagikan jadwal" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button>
+          <button type="button" id="f4PublicShareSchedule" class="f4-share-icon" data-icon-only title="Bagikan jadwal penimbangan" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button>
         </section>
         <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah">Memuat ringkasan...</div>
         <div class="f4-public-participation">
@@ -2587,7 +2587,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <section class="f4-public-insight" aria-labelledby="f4PubTrendTitle">
               <div class="f4-public-insight-top">
                 <h2 id="f4PubTrendTitle">Tren Setoran</h2>
-                <select id="f4PubTrendMode" aria-label="Tampilan grafik setoran"><option value="period">Periode</option><option value="month">Bulanan</option></select>
+                <div class="f4-public-insight-tools"><select id="f4PubTrendMode" aria-label="Tampilan grafik setoran"><option value="period">Periode</option><option value="month">Bulanan</option></select><button type="button" id="f4PublicShareReport" class="f4-share-icon" data-icon-only title="Bagikan laporan setoran" aria-label="Bagikan laporan setoran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button></div>
               </div>
               <div id="f4PubTrendBars" class="f4-public-trend-bars" role="img" aria-label="Grafik berat setoran per periode">Memuat tren setoran...</div>
             </section>
@@ -2614,7 +2614,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
                     <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
           <div class="f4-dev-grid">
             <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
-              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button id="f4PublicShareProgress" type="button" class="f4-dev-show-more">Bagikan</button></div>
+              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button type="button" id="f4PublicShareProgress" class="f4-share-icon" data-icon-only title="Bagikan progres program" aria-label="Bagikan progres program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button></div>
               <div id="f4DevStepTrack" class="f4-dev-step-track" aria-label="Tahapan kegiatan"></div>
               <div class="f4-dev-timeline-head"><strong>Kegiatan terbaru</strong><button id="f4DevShowAll" class="f4-dev-show-more" type="button" hidden>Lihat semua</button></div>
               <ol id="v17Timeline" class="f4-dev-timeline"><li class="f4-dev-empty-activity">Memuat kegiatan...</li></ol>
