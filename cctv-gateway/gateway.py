@@ -27,8 +27,9 @@ if len(SECRET)<32: raise RuntimeError('F4_PROXY_SECRET must be at least 32 chara
 for key in ('F4_DVR_ID','F4_DVR_USER','F4_DVR_PASSWORD','F4_SDK_DIR','F4_FFMPEG'):
     if key not in os.environ: raise RuntimeError('Missing configuration: '+key)
 MAX_STREAMS=min(8,max(1,int(os.environ.get('F4_MAX_STREAMS','7'))))
-PLAYBACK_ROLES={'admin','superadmin'}
 LIVE_ROLES={'warga','anggota','admin','superadmin'}
+PLAYBACK_ROLES=LIVE_ROLES
+IDLE_SECONDS=120
 JAKARTA=dt.timezone(dt.timedelta(hours=7))
 ROOT=Path(tempfile.mkdtemp(prefix='f4-cctv-'))
 LOCK=threading.RLock()
@@ -124,8 +125,8 @@ def janitor():
         time.sleep(3)
         with LOCK:
             now=time.monotonic()
-            expired=[k for k,v in JOBS.items() if now-v['last']>55 or now-v['created']>3600]
-        for k in expired: remove(k)
+            expired=[JOBS.pop(k) for k,v in list(JOBS.items()) if now-v['last']>IDLE_SECONDS]
+        for job in expired: stop(job)
 threading.Thread(target=janitor,daemon=True).start()
 
 def get_job(token,owner,role):
@@ -164,7 +165,9 @@ def start_stream():
     job={'mode':mode,'channel':channel(data.get('channel'))}
     if mode=='playback':
         start=parse_time(data.get('start'))
-        end=min(start+dt.timedelta(minutes=20),dt.datetime.now(JAKARTA).replace(tzinfo=None))
+        # A DVR calendar day, not a fixed viewing-duration quota.
+        day_end=dt.datetime.combine(start.date()+dt.timedelta(days=1),dt.time.min)
+        end=min(day_end,dt.datetime.now(JAKARTA).replace(tzinfo=None))
         if end<=start: abort(400,'Waktu tidak memiliki rentang rekaman.')
         job.update(start=start.isoformat(),end=end.isoformat())
     with LOCK:
@@ -173,8 +176,8 @@ def start_stream():
             if v['owner']==owner and v['job']==job and v['process'].poll() is None:
                 v['last']=time.monotonic();return jsonify(id=token),202
         if len(active)>=MAX_STREAMS: abort(429,'Kapasitas DVR sedang digunakan.')
-        if mode=='playback' and any(v['job']['mode']=='playback' for v in active):
-            abort(409,'Playback sedang digunakan. Tutup pemutaran yang lama terlebih dahulu.')
+        if mode=='playback' and any(v['job']['mode']=='playback' and v['owner']==owner for v in active):
+            abort(409,'Tutup playback sebelumnya pada sesi akun ini terlebih dahulu.')
         token,_=launch(job,owner)
     return jsonify(id=token),202
 
@@ -206,8 +209,8 @@ def status(token):
     folder=v['dir']
     errorfile=folder/'error.txt'
     if errorfile.exists(): return jsonify(state='error',message=errorfile.read_text(encoding='utf-8')[:180])
-    if (folder/'index.m3u8').exists(): return jsonify(state='ready',url='api/streams/'+token+'/index.m3u8')
-    if v['process'].poll() is not None: return jsonify(state='error',message='SDK berhenti sebelum menghasilkan video.')
+    if (folder/'index.m3u8').exists(): return jsonify(state='ready',url='api/streams/'+token+'/index.m3u8',finished=v['process'].poll() is not None)
+    if v['process'].poll() is not None: return jsonify(state='error',message='Tidak ada video dalam rentang ini, atau SDK berhenti sebelum menghasilkan video.')
     return jsonify(state='connecting')
 
 @APP.get('/api/streams/<token>/<filename>')
