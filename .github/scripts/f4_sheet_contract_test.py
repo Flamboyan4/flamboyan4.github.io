@@ -22,9 +22,11 @@ for selector in selectors:
         markup=node(panel,content)
     else:
         markup=node(panel,content)
-        for parent in reversed(parts[:-1]):markup=node(parent,markup)
+        for parent in reversed(parts[:-1]):
+            if parent=='#modal-edit':markup='<div class="f4-book-edit-center" style="display:flex;min-height:100%;align-items:center;justify-content:center">'+markup+'</div>'
+            markup=node(parent,markup)
     fixtures.append((selector,markup))
-base_style='html,body{margin:0}body{background:#eee}#f4-shell-bottom{position:fixed;bottom:0;height:60px;z-index:55} .fixture-root{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0005} .fixture-root[hidden]{display:none} .fixture-panel{width:280px;max-height:650px;background:#fff;overflow:auto;padding:16px} .fixture-content{min-height:180px} dialog.fixture-panel{position:fixed;inset:auto 0 0;border:0}'
+base_style='html,body{margin:0}body{background:#eee}#f4-shell-bottom{position:fixed;bottom:0;height:60px;z-index:55} .fixture-root{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0005} .fixture-root[hidden]{display:none} .fixture-panel{width:280px;max-height:650px;background:#fff;overflow:auto;padding:16px} .fixture-content{min-height:180px} dialog.fixture-panel{position:fixed;inset:auto 0 0;border:0}'
 with sync_playwright() as p:
     for engine in [p.chromium,p.firefox]:
         browser=engine.launch()
@@ -36,11 +38,12 @@ with sync_playwright() as p:
                const panel=document.querySelector(selector);if(!panel)throw Error(selector);
                panel.classList.add('fixture-panel');
                const root=panel.closest('dialog')||panel.parentElement.closest('body > div')||panel.parentElement;
-               root.classList.add('fixture-root');if(root.id==='f4-resident-sheet')root.classList.add('f4-resident-sheet-overlay');window.fixtureRoot=root;window.fixturePanel=panel;
+               root.classList.add('fixture-root');if(root.id==='modal-edit')root.querySelector('.f4-book-edit-center').style.removeProperty('min-height');if(root.id==='f4-resident-sheet')root.classList.add('f4-resident-sheet-overlay');window.fixtureRoot=root;window.fixturePanel=panel;
                window.closeFixture=()=>{if(root.matches('dialog'))root.close();else root.hidden=true};
-               if(root.matches('dialog'))root.showModal();
+               if(!root.matches('dialog'))root.hidden=true;
             }""",selector)
             page.add_script_tag(content=js)
+            page.evaluate("""()=>{if(fixtureRoot.matches('dialog'))fixtureRoot.showModal();else fixtureRoot.hidden=false}""")
             page.wait_for_function("document.body.classList.contains('f4-sheet-active')",timeout=4000)
             page.wait_for_function("""()=>Math.abs(window.fixturePanel.getBoundingClientRect().bottom-(window.visualViewport.offsetTop+window.visualViewport.height))<=2""",timeout=4000)
             assert page.locator('#f4-direct-dock').evaluate("el=>getComputedStyle(el).visibility")=='hidden',selector
@@ -56,6 +59,24 @@ with sync_playwright() as p:
             page.evaluate("""()=>{if(fixtureRoot.matches('dialog'))fixtureRoot.showModal();else fixtureRoot.hidden=false}""")
             page.wait_for_function("document.body.classList.contains('f4-sheet-active')",timeout=4000)
             page.wait_for_function("""()=>Math.abs(fixturePanel.getBoundingClientRect().bottom-(visualViewport.offsetTop+visualViewport.height))<=2""",timeout=4000)
+            page.emulate_media(reduced_motion='no-preference')
+            page.evaluate("closeFixture()")
+            page.wait_for_function("!document.body.classList.contains('f4-sheet-active')",timeout=4000)
+            motion=page.evaluate("""async()=>{
+              if(fixtureRoot.matches('dialog'))fixtureRoot.showModal();else fixtureRoot.hidden=false;
+              await new Promise(requestAnimationFrame);
+              const a=fixturePanel.getAnimations().find(x=>x.animationName==='f4-sheet-up');
+              if(!a)return {error:'missing entry animation'};
+              a.pause();a.currentTime=0;
+              const start=fixturePanel.getBoundingClientRect().top;
+              a.currentTime=100;const mid=fixturePanel.getBoundingClientRect().top;
+              a.finish();const end=fixturePanel.getBoundingClientRect();
+              return {start,mid,endTop:end.top,endBottom:end.bottom,viewport:visualViewport.offsetTop+visualViewport.height};
+            }""")
+            assert 'error' not in motion,(selector,motion)
+            assert motion['start']>=motion['viewport']-2,(selector,motion)
+            assert motion['start']>motion['mid']>motion['endTop'],(selector,motion)
+            assert abs(motion['endBottom']-motion['viewport'])<=2,(selector,motion)
             page.close()
             print(engine.name,'SHEET_OK',selector,flush=True)
         browser.close()
