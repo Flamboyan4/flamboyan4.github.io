@@ -40,13 +40,13 @@ style.textContent=`
 
 @media(max-width:767px){
  .f4-ui-dialog{align-items:flex-end;justify-content:stretch;padding:0;background:rgba(16,29,36,.52)}
- .f4-ui-dialog-panel{width:100%;max-height:min(88dvh,770px);padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:22px 22px 0 0;box-shadow:0 -14px 38px rgba(10,27,25,.22);animation:f4-dialog-rise .22s cubic-bezier(.17,.67,.2,1)}
+ .f4-ui-dialog-panel{width:100%;max-height:min(88dvh,770px);padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:22px 22px 0 0;box-shadow:0 -14px 38px rgba(10,27,25,.22)}
  .f4-ui-dialog-panel:before{content:"";display:block;margin:-8px auto 14px;width:42px;height:4px;border-radius:10px;background:#d6dfda}
  .f4-ui-dialog-footer{flex-wrap:nowrap}
  .f4-ui-dialog-footer button{flex:1;min-height:47px}
  .f4-ui-dialog h2{font-size:18px}
 }
-@keyframes f4-dialog-rise{from{transform:translateY(30px);opacity:.82}to{transform:translateY(0);opacity:1}}
+
 @media(prefers-reduced-motion:reduce){.f4-ui-dialog-panel{animation:none}}
 `;
 __f4.globals.document.head.append(style);
