@@ -129,7 +129,8 @@ def stream(sdk,job,folder):
         except Exception: failed.set()
         return 0
     def finished(handle,total,position,user):
-        if position==-1 or (total>0 and position>=total): end.set()
+        # NetSDK documents -1 as the definitive end-of-data signal.
+        if position==-1: end.set()
     sdk.start(job['channel'],job['mode'],job.get('start'),job.get('end'),receive,finished)
     proc=None; last=time.monotonic(); deadline=last+35
     try:
