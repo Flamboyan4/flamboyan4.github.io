@@ -703,3 +703,11 @@ body.f4-account-open #f4-resident-tools,body:has(#f4-account-page.f4-sa-drawer-o
 
 /* Browser viewport already excludes its navigation inset. */
 @media(max-width:1023px) and (display-mode:standalone){html[data-f4-shell] body:not(.f4-denied){--f4-dock-safe:env(safe-area-inset-bottom,0px)}}
+
+/* Compact secondary sharing action, shared by the portal cards and their headers. */
+button.f4-share-icon{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--f4-portal-primary,#5145cd);cursor:pointer;line-height:1}
+button.f4-share-icon svg{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor}
+.f4-direct-bank button.f4-share-icon{color:#08765f}
+button.f4-share-icon:hover{background:rgba(80,70,190,.07)}
+button.f4-share-icon:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+button.f4-share-icon:disabled{opacity:.45;cursor:default}
