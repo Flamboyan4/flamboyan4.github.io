@@ -41,7 +41,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .bank-public-links button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #v11Public .v17-public-main>.bank-public-schedule{
  box-sizing:border-box;grid-column:9/-1;display:grid;
- grid-template-columns:52px minmax(0,1fr);align-items:center;gap:12px;
+ grid-template-columns:52px minmax(0,1fr) 36px;align-items:center;gap:8px;
  min-width:0;margin:0;padding:14px;border:1px solid #dce5df;border-radius:16px;
  background:#fff;color:#17452e;box-shadow:none
 }
@@ -259,6 +259,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  display:flex;align-items:center;justify-content:space-between;
  gap:10px;min-width:0;min-height:34px;margin:0 0 12px
 }
+#v17Transparansi.f4-public-transparency .f4-public-insight-tools{display:flex;align-items:center;gap:4px;min-width:0;flex:0 0 auto}
 #v17Transparansi.f4-public-transparency .f4-public-insight-top h2{
  min-width:0;margin:0;color:#174b36;
  font-size:16px;font-weight:850;line-height:1.3
@@ -452,7 +453,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric:first-child strong{font-size:26px;white-space:nowrap}
 @media(max-width:1050px){
  #v11Public .v17-public-main>.v17-public-banner{grid-column:1/-1}
- #v11Public .v17-public-main>.bank-public-schedule{grid-column:1/-1;grid-template-columns:52px minmax(0,1fr) 22px}
+ #v11Public .v17-public-main>.bank-public-schedule{grid-column:1/-1;grid-template-columns:52px minmax(0,1fr) 36px}
  #v11Public .bank-public-calendar-icon{display:block}
 }
 @media(max-width:760px){
