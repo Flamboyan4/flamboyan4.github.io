@@ -434,9 +434,12 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    receiptUrl=__f4.globals.URL.createObjectURL(blob);
    const modal=__f4.globals.document.getElementById('f4-book-receipt-modal');
    modal.dataset.previousOverflow=__f4.globals.document.body.style.overflow||'';
-   modal.querySelector('#f4-book-receipt-image').src=receiptUrl;
+   const preview=modal.querySelector('#f4-book-receipt-image');
+   preview.width=canvas.width;preview.height=canvas.height;preview.src=receiptUrl;
+   modal.querySelector('.f4-book-receipt-preview').scrollTop=0;
    modal.hidden=false;
    __f4.globals.document.body.style.overflow='hidden';
+   __f4.window.F4MobileSheets?.sync?.(modal.querySelector('.f4-book-receipt-panel'));
   }catch(e){feedback('Resi belum dapat dibuat: '+(e.message||(0,__f4.globals.String)(e)));}
  }
  function mount(){
