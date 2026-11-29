@@ -77,6 +77,9 @@ with sync_playwright() as p:
             assert motion['start']>=motion['viewport']-2,(selector,motion)
             assert motion['start']>motion['mid']>motion['endTop'],(selector,motion)
             assert abs(motion['endBottom']-motion['viewport'])<=2,(selector,motion)
+            page.locator('button[aria-label="Tutup"]').click()
+            assert page.evaluate("fixturePanel.classList.contains('f4-sheet-dismissing')"),selector
+            page.wait_for_function("!document.body.classList.contains('f4-sheet-active')",timeout=4000)
             page.close()
             print(engine.name,'SHEET_OK',selector,flush=True)
         browser.close()
