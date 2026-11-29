@@ -1,7 +1,7 @@
 import sys,re,json,pathlib
 from playwright.sync_api import sync_playwright
 base='https://flamboyan4.web.id'
-release='20261129-sheet-motion-v122'
+release='20261129-sheet-scroll-v123'
 pages=['/','/rapat/','/bank-sampah/','/dokumentasi/','/agenda/','/keuangan/','/profil/','/pembukuan/','/superadmin/','/cctv.html']
 source=pathlib.Path('portal-live/mobile-bottom-sheets.js').read_text()
 selectors=re.findall(r"'([^']+)'",re.search(r'const panelSelectors=\[(.*?)\];',source,re.S).group(1))
@@ -27,10 +27,25 @@ with sync_playwright() as p:
     target='#modal-arisan' if path=='/' else '#modal-doc-rapat'
     trigger=page.locator('[onclick="openModalArisan(\'current\')"]').first if path=='/' else page.get_by_role('button',name='Lihat',exact=True).first
     if trigger.count() and trigger.is_visible():
+     page.evaluate("""target=>{
+       const root=document.querySelector(target);
+       window.sheetOpeningFrames=[];
+       root.addEventListener('animationstart',e=>{
+        if(e.animationName!=='f4-sheet-up')return;
+        const panel=e.target;
+        let count=0;
+        function sample(){const r=panel.getBoundingClientRect();sheetOpeningFrames.push({top:r.top,bottom:r.bottom,rootScroll:root.scrollTop,viewport:visualViewport.offsetTop+visualViewport.height});if(++count<22)requestAnimationFrame(sample)}
+        requestAnimationFrame(sample);
+       },{once:true});
+     }""",target)
      trigger.click(timeout=10000)
      panel=page.locator(target+' > div').first
      panel.wait_for(state='visible',timeout=10000)
      page.wait_for_function("""s=>{const p=document.querySelector(s+' > div');return Math.abs(p.getBoundingClientRect().bottom-visualViewport.offsetTop-visualViewport.height)<=2}""",arg=target,timeout=5000)
+     frames=page.evaluate("window.sheetOpeningFrames")
+     assert frames and all(f['rootScroll']==0 for f in frames),frames
+     assert all(b['top']<=a['top']+3 for a,b in zip(frames,frames[1:])),frames
+     print('LIVE_OPENING_DIRECTION_OK',path,len(frames),flush=True)
      close=page.locator(target+' button[aria-label^="Tutup"],'+target+' button[onclick*="closeModal"]').first
      close.click(timeout=10000)
      page.locator(target).wait_for(state='hidden',timeout=5000)
