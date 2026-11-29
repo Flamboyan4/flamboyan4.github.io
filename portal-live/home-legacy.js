@@ -707,18 +707,11 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
   __f4.globals.document.getElementById('modal-event-date').innerText = `Kegiatan: ${dateStr}`;
   
   // Gunakan Query Parameter ?event= agar aman dibuka dari WhatsApp/Browser
-  const baseUrl = __f4.window.location.origin + __f4.window.location.pathname;
   const shareUrl = /^\d{4}-\d{2}-\d{2}$/.test(dateIso||'') ? dateIso : '';
+  const shareButton=__f4.globals.document.getElementById('btn-copy-agenda');
+  if(shareButton){shareButton.disabled=!shareUrl;shareButton.title='Bagikan agenda';shareButton.onclick=()=>salinLinkAgenda(shareUrl);}
 
-  let html = `
-    <div class="mb-3 pb-2 border-b border-slate-100 flex items-center justify-between">
-      <span class="text-[11px] text-slate-500">Bagikan agenda:</span>
-      <button onclick="salinLinkAgenda('${shareUrl}')" id="btn-copy-agenda" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition flex items-center space-x-1.5 shadow-sm active:scale-95">
-        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-        <span id="text-copy-agenda">Bagikan Agenda</span>
-      </button>
-    </div>
-  `;
+  let html = '';
 
   eventItems.forEach(item => {
     const isGorol = item.isGorol;
@@ -754,7 +747,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const txt=__f4.globals.document.getElementById('text-copy-agenda');if(txt){txt.textContent='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>txt.textContent='Bagikan Agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -3191,8 +3184,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function f4ProjectShareControl(card,row){
       card.dataset.projectId=String(row.id||'');
       card.querySelector('[data-f4-project-share]')?.remove();
-      const button=f4ProjectCardEl('button','w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-lg text-indigo-700 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-500','');
-      button.type='button';button.dataset.f4ProjectShare='1';button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
+      const button=f4ProjectCardEl('button','f4-share-icon','');
+      button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
       button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
