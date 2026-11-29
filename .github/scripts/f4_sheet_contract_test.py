@@ -22,7 +22,9 @@ for selector in selectors:
         markup=node(panel,content)
     else:
         markup=node(panel,content)
-        for parent in reversed(parts[:-1]):markup=node(parent,markup)
+        for parent in reversed(parts[:-1]):
+            if parent=='#modal-edit':markup='<div class="f4-book-edit-center" style="display:flex;min-height:100%;align-items:center;justify-content:center">'+markup+'</div>'
+            markup=node(parent,markup)
     fixtures.append((selector,markup))
 base_style='html,body{margin:0}body{background:#eee}#f4-shell-bottom{position:fixed;bottom:0;height:60px;z-index:55} .fixture-root{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0005} .fixture-root[hidden]{display:none} .fixture-panel{width:280px;max-height:650px;background:#fff;overflow:auto;padding:16px} .fixture-content{min-height:180px} dialog.fixture-panel{position:fixed;inset:auto 0 0;border:0}'
 with sync_playwright() as p:
@@ -36,7 +38,7 @@ with sync_playwright() as p:
                const panel=document.querySelector(selector);if(!panel)throw Error(selector);
                panel.classList.add('fixture-panel');
                const root=panel.closest('dialog')||panel.parentElement.closest('body > div')||panel.parentElement;
-               root.classList.add('fixture-root');if(root.id==='f4-resident-sheet')root.classList.add('f4-resident-sheet-overlay');window.fixtureRoot=root;window.fixturePanel=panel;
+               root.classList.add('fixture-root');if(root.id==='modal-edit')root.querySelector('.f4-book-edit-center').style.removeProperty('min-height');if(root.id==='f4-resident-sheet')root.classList.add('f4-resident-sheet-overlay');window.fixtureRoot=root;window.fixturePanel=panel;
                window.closeFixture=()=>{if(root.matches('dialog'))root.close();else root.hidden=true};
                if(!root.matches('dialog'))root.hidden=true;
             }""",selector)
