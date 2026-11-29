@@ -104,7 +104,7 @@
  function setOpenRoots(panels){
   const next=new Set(panels.map(x=>rootOf(x.panel)));
   for(const root of openRoots)if(!next.has(root)){root.classList.remove('f4-sheet-open');openRoots.delete(root);}
-  for(const root of next)if(!openRoots.has(root)){root.classList.add('f4-sheet-open');openRoots.add(root);}
+  for(const root of next)if(!openRoots.has(root)){root.classList.add('f4-sheet-open');if(root.scrollTop)root.scrollTop=0;if(root.scrollLeft)root.scrollLeft=0;openRoots.add(root);}
   for(const {panel} of panels){if(enteringPanels.has(panel)){enteringPanels.delete(panel);panel.classList.add('f4-sheet-entering');}}
   document.documentElement.classList.toggle('f4-sheet-scroll-lock',next.size>0);
   document.body.classList.toggle('f4-sheet-active',next.size>0);
@@ -479,5 +479,13 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
- window.F4MobileSheets={version:'20261129-sheet-motion-v122',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
+ // Scroll only a designated content pane; never scroll the overlay or its ancestors.
+ function scrollContent(container,target,align='nearest'){
+  if(!container||!target||!container.contains(target))return;
+  const p=container.getBoundingClientRect(),r=target.getBoundingClientRect();
+  const top=r.top-p.top,bottom=r.bottom-p.bottom;
+  const delta=align==='center'?top-(container.clientHeight-r.height)/2:top<0?top:bottom>0?bottom:0;
+  container.scrollTop+=delta;
+ }
+ window.F4MobileSheets={scrollContent,version:'20261129-sheet-scroll-v123',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
 })();
