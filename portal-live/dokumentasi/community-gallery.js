@@ -221,7 +221,8 @@ function socialButtons(host,target,isPhoto,onLoaded){
  like.setAttribute('aria-pressed','false');
  const comments=button('0','comment',()=>openComments(target));
  comments.setAttribute('aria-label','Buka komentar '+(target.type==='album'?'album':'foto'));
- const shareBtn=button(isPhoto?'Bagikan':null,'share',()=>share(target));
+ const shareBtn=button(null,'share',()=>share(target));
+ shareBtn.title=isPhoto?'Bagikan foto':'Bagikan album';
  shareBtn.setAttribute('aria-label',isPhoto?'Bagikan foto':'Bagikan album');
  host.append(like,comments,shareBtn);
  if(isPhoto)host.append(button(null,'flag',()=>report(target)));
@@ -992,7 +993,9 @@ __f4.globals.document.addEventListener('f4:gallery:photo',e=>{
  const actions=side.querySelector('.f4g-photo-actions');
  if(target.id){socialButtons(actions,target,true,renderPreview);void f4BankPhotoProgramControl(actions,target);}
  else{
-  actions.replaceChildren(button('Bagikan','share',()=>share(target)));
+  const shareBtn=button(null,'share',()=>share(target));
+  shareBtn.title='Bagikan foto';shareBtn.setAttribute('aria-label','Bagikan foto');
+  actions.replaceChildren(shareBtn);
   renderPreview({comments:[]});
  }
  f4TagButton(viewer.querySelector('.f4p-photo-stage')||actions,target);
