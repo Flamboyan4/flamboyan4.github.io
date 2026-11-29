@@ -8,6 +8,7 @@ param(
  [ValidateRange(1,8)][int]$MaxStreams=7
 )
 $ErrorActionPreference='Stop'
+throw 'Installer lama dinonaktifkan: jalur video Tunnel publik tidak sesuai dengan syarat biaya nol. Lihat keputusan arsitektur terbaru di README.md.'
 $Root=Join-Path $env:ProgramData 'Flamboyan4-CCTV'
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 diperlukan.' }
 if (-not [Environment]::Is64BitProcess) { throw 'Jalankan PowerShell 64-bit.' }
