@@ -3093,7 +3093,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const header=f4ProjectCardEl('div','flex items-center justify-between gap-2 mb-3');
       header.append(
         f4ProjectCardEl('h4','font-bold text-slate-900 text-base min-w-0',row.title||'Proyek warga'),
-        f4ProjectCardEl('span','text-[10px] font-semibold rounded-full px-2 py-1 shrink-0 '+f4ProjectBadge(f4ProjectStatus(row)),f4ProjectStatus(row))
+        f4ProjectCardEl('span','text-[10px] font-semibold rounded-full px-2 py-1 shrink-0 max-w-[40%] break-words text-center leading-tight '+f4ProjectBadge(f4ProjectStatus(row)),f4ProjectStatus(row))
       );
       container.append(header);
       const photo=f4ProjectImage(row.image_ref);
@@ -3191,11 +3191,16 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function f4ProjectShareControl(card,row){
       card.dataset.projectId=String(row.id||'');
       card.querySelector('[data-f4-project-share]')?.remove();
-      const button=f4ProjectCardEl('button','mt-2 text-xs font-medium text-indigo-700 flex items-center justify-center gap-2','');
+      const button=f4ProjectCardEl('button','w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-lg text-indigo-700 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-500','');
       button.type='button';button.dataset.f4ProjectShare='1';button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
-      button.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg> Bagikan';
+      button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
       button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
-      card.append(button);
+      const title=card.querySelector('h4');
+      const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
+      if(!header)return;
+      header.classList.add('gap-2');
+      header.firstElementChild?.classList.add('min-w-0','flex-1');
+      header.append(button);
     }
     async function loadProjectCards(){
       const generation=++f4ProjectLoadGeneration;
@@ -3236,7 +3241,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
             const t=__f4.globals.document.getElementById(titles[special]);if(t)t.textContent=(0,__f4.globals.String)(row.title||t.textContent);
             const status=special==='bank-sampah'?'bs-status-badge':special==='gapura'?'project-status-gapura':'project-status-jersey';
             const badge=__f4.globals.document.getElementById(status);
-            if(badge){badge.textContent=f4ProjectStatus(row);badge.className='text-[10px] font-semibold rounded-full px-2 py-0.5 '+f4ProjectBadge(f4ProjectStatus(row));}
+            if(badge){badge.textContent=f4ProjectStatus(row);badge.className='text-[10px] font-semibold rounded-full px-2 py-0.5 shrink-0 max-w-[40%] break-words text-center leading-tight '+f4ProjectBadge(f4ProjectStatus(row));}
             if(special==='gapura'){
               const target=__f4.globals.document.getElementById('gapura-target');
               if(target)target.textContent=(0,__f4.globals.Number)(row.fund_target_rp)>0?f4ProjectRp(row.fund_target_rp):'Belum diatur';
