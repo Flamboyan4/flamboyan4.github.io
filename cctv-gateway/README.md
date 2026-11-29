@@ -18,37 +18,42 @@ No change to recorder settings, inbound router ports or the existing account dat
 - Official interface reference: https://github.com/xmeye/openplatform-docs/blob/master/docs/NetSDKWindows/NetSDKWindows-InterfaceFunctionUsage.md
 - Structures: https://github.com/xmeye/openplatform-docs/blob/master/docs/NetSDKWindows/NetSDKWindows-enumerationandstruction.md
 
-## Install on the permanent host
+## Install once on the permanent host
 
-Clone the repository into a protected local directory. From cctv-gateway:
+Prerequisites: machine-wide Python 3.12 x64, Node.js/npm, trusted NetSDK x64 package (all matching DLLs), a standalone FFmpeg executable with libx264, and current cloudflared x64. A Windows host must remain online 24/7. Use trusted binaries only.
+
+In the Cloudflare dashboard, create a remotely managed named Tunnel dedicated to CCTV, map a dedicated HTTPS hostname (e.g. gateway-cctv.flamboyan4.web.id, only if available) to http://127.0.0.1:8765, and protect the whole hostname with a dedicated Access Service Auth policy/service token. Never use a quick tunnel or expose port 8765 directly. Keep the connector token and Access service token private.
+
+Clone the repository on that Windows host, open 64-bit PowerShell as administrator, and run from the cctv-gateway directory:
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm install --prefix vendor --save-exact hls.js@1.5.18
+.\install.ps1 -SdkDirectory 'C:\Path\To\TrustedNetSDK' -FFmpeg 'C:\Path\To\ffmpeg.exe' -Cloudflared 'C:\Path\To\cloudflared.exe'
 ```
 
-Set environment variables for the service account, using a protected local configuration or Windows secret management (not the public repository, URL, frontend or logs).
+The installer prompts locally for the DVR CloudID, read-only account username/password and the dedicated named Tunnel token. It generates the shared proxy secret, installs Python/HLS dependencies, checks SDK exports, copies binaries into a protected ProgramData directory, encrypts local configuration with machine DPAPI, and registers two startup tasks under LocalService. Both tasks have restart-on-failure enabled and no execution time limit. LocalService can read the installed code/config but only write runtime files. Administrators control the install directory. The SDK export check is NOT a connection or video compatibility check.
 
-| Variable | Required value |
-| --- | --- |
-| F4_DVR_ID | Device CloudID, privately entered |
-| F4_DVR_USER | Dedicated read-only DVR user |
-| F4_DVR_PASSWORD | Its password |
-| F4_SDK_DIR | Absolute directory holding the matching SDK DLLs |
-| F4_FFMPEG | Absolute path to ffmpeg.exe |
-| F4_PROXY_SECRET | Strong random string, at least 32 characters; identical to Worker secret |
-| F4_WEB_ORIGIN | https://api.flamboyan4.web.id (default) |
-| F4_MAX_STREAMS | Default 7; tune to DVR relay limits, never above 8 |
-
-Run `.\.venv\Scripts\python.exe gateway.py` under the permanent service account, with automatic startup and restart (e.g. Task Scheduler configured to run whether logged on or not). Bind only to loopback 127.0.0.1:8765. Use a private, access-restricted local account with no administrative DVR privileges. Install cloudflared as an automatically started service.
+Install path: `C:\ProgramData\Flamboyan4-CCTV`. If the installer fails midway, review the error and have an administrator remove the partial install directory and tasks only after confirming no valid configuration is being lost. Do not reuse another production Tunnel. The installer does not create Cloudflare resources or purchase a server.
 
 ## Cloudflare deployment (one production route)
 
-1. Create a named Tunnel mapping a dedicated gateway hostname to http://127.0.0.1:8765. Protect the whole hostname using Access Service Auth and a dedicated service token. Do not expose the loopback port separately.
-2. Deploy `cloudflare-proxy.mjs` as a **separate** Worker using `wrangler.toml` in this directory (`npx wrangler deploy --config wrangler.toml` after authenticating). Configure secrets CCTV_TUNNEL_ORIGIN (HTTPS hostname), F4_PROXY_SECRET, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET. Assign only the route `api.flamboyan4.web.id/cctv*`. Leave the existing API worker and all other routes unchanged.
-3. The separate Worker forwards the original portal session cookie to the gateway. The gateway revalidates it against the existing /api/v2/auth/session endpoint and denies all guests and donor accounts. A user never receives gateway or DVR secrets. No CORS exception is necessary because the CCTV page and stream paths share the same API origin. Confirm the existing cookie's path allows /cctv/ (if not, adjust the existing cookie scope deliberately before release).
-4. After deployment and validation, add a private CCTV link in the portal navigation pointing to https://api.flamboyan4.web.id/cctv/. An optional vanity route on the public website can redirect there. Do not add a nonfunctional menu or pretend the gateway is available.
+On the host, authenticate Wrangler to the existing Cloudflare account if necessary, then run as administrator:
+
+```powershell
+& "$env:ProgramData\Flamboyan4-CCTV\app\deploy-worker.ps1"
+```
+
+Enter the dedicated HTTPS Tunnel origin and Access service token credentials locally. The script verifies the protected origin's readiness endpoint, checks rejection without the proxy secret, then deploys only the CCTV Worker using wrangler.toml and a temporary ACL-restricted secrets file (deleted in finally). The existing API worker and routes are not replaced.
+
+The separate Worker forwards the original portal session cookie to the gateway. The gateway revalidates it against the existing /api/v2/auth/session endpoint on requests and denies guests/donors. Confirm the existing cookie's path permits /cctv/. Review Cloudflare's applicable traffic limits and video delivery terms for the intended account before release.
+
+## Maintenance without migration
+
+```powershell
+Get-ScheduledTask -TaskName 'Flamboyan4-CCTV-*'
+& "$env:ProgramData\Flamboyan4-CCTV\app\update.ps1" -SourceDirectory 'C:\Path\To\LatestCheckout\cctv-gateway'
+```
+
+Update preserves encrypted device credentials, SDK binaries and named Tunnel. It backs up code and restarts the two tasks. Changes to the Worker also require rerunning its deployment script. After actual live and playback verification, add a private navigation link to https://api.flamboyan4.web.id/cctv/; do not publish a nonfunctional CCTV menu.
 
 ## Behavior
 
