@@ -9,15 +9,15 @@ body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),
  html.f4-sheet-scroll-lock,html.f4-sheet-scroll-lock body{overflow:hidden;overscroll-behavior:none}
  body{--f4-sheet-safe-bottom:0px;--f4-sheet-end-space:env(safe-area-inset-bottom,0px);--f4-sheet-available-height:calc(var(--f4-sheet-vv-height,100dvh) - 8px);--f4-sheet-collapsed-height:calc(var(--f4-sheet-available-height) * .88)}
  body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),#credentialModal,.v24-edit-overlay,.f4-activity-dialog,.sa-account-shade,.f4-jersey-print-veil,.tc-date-overlay,.f4-ui-dialog,#f4-work-notice,.f4-pm-shade,#modal-event-detail,#modal-arisan,#modal-cetak-kas,#modal-keuangan,#modal-jersey,#modal-dokumentasi,#modal-gallery-grid,#modal-saran,#modal-rekening,#modal-edit,.edit-modal,#modal-koreksi-migrasi,#modal-doc-rapat,.f4p-album-overlay,#modal-gateway,.f4g-overlay,#f4-chat-sheet,.f4-resident-sheet-overlay,#f4-tx-receipt-dialog,.f4-kas-action-sheet).f4-sheet-overlay-root.f4-sheet-open:not([hidden]):not(.hidden){
-  position:fixed;inset:var(--f4-sheet-vv-top,0px) 0 auto;display:flex;align-items:flex-end;justify-content:center;
+  position:fixed;inset:var(--f4-sheet-vv-top,0px) 0 auto;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:flex-end;justify-content:center;
   width:100%;height:var(--f4-sheet-vv-height,100dvh);min-height:0;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;overscroll-behavior:contain;
  }
  body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),#credentialModal,.v24-edit-overlay,.f4-activity-dialog,.sa-account-shade,.f4-jersey-print-veil,.tc-date-overlay,.f4-ui-dialog,#f4-work-notice,.f4-pm-shade,#modal-event-detail,#modal-arisan,#modal-cetak-kas,#modal-keuangan,#modal-jersey,#modal-dokumentasi,#modal-gallery-grid,#modal-saran,#modal-rekening,#modal-edit,.edit-modal,#modal-koreksi-migrasi,#modal-doc-rapat,.f4p-album-overlay,#modal-gateway,.f4g-overlay,#f4-chat-sheet,.f4-resident-sheet-overlay,#f4-tx-receipt-dialog,.f4-kas-action-sheet).f4-sheet-open .f4-sheet-draggable:not(dialog),
  body dialog.f4-bank-sheet-modal.f4-sheet-draggable[open]{
-  position:relative;box-sizing:border-box;flex:0 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;
+  position:relative;box-sizing:border-box;flex:0 1 auto;align-self:flex-end;width:100%;max-width:100%;min-width:0;min-height:0;
   max-height:var(--f4-sheet-collapsed-height);margin:0;padding-top:32px;border-radius:22px 22px 0 0;
   overscroll-behavior:contain;overflow-anchor:none;box-shadow:0 -14px 40px #17223833;
-  animation:f4-sheet-up .23s ease-out;
+  animation:none;
  }
  body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),#credentialModal,.v24-edit-overlay,.f4-activity-dialog,.sa-account-shade,.f4-jersey-print-veil,.tc-date-overlay,.f4-ui-dialog,#f4-work-notice,.f4-pm-shade,#modal-event-detail,#modal-arisan,#modal-cetak-kas,#modal-keuangan,#modal-jersey,#modal-dokumentasi,#modal-gallery-grid,#modal-saran,#modal-rekening,#modal-edit,.edit-modal,#modal-koreksi-migrasi,#modal-doc-rapat,.f4p-album-overlay,#modal-gateway,.f4g-overlay,#f4-chat-sheet,.f4-resident-sheet-overlay,#f4-tx-receipt-dialog,.f4-kas-action-sheet).f4-sheet-open .f4-sheet-draggable::before,
  body dialog.f4-bank-sheet-modal.f4-sheet-draggable::before{content:none;display:none}
@@ -27,6 +27,13 @@ body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),
  body dialog.f4-bank-sheet-modal.f4-sheet-expanded[open]{max-height:var(--f4-sheet-available-height)}
  body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),#credentialModal,.v24-edit-overlay,.f4-activity-dialog,.sa-account-shade,.f4-jersey-print-veil,.tc-date-overlay,.f4-ui-dialog,#f4-work-notice,.f4-pm-shade,#modal-event-detail,#modal-arisan,#modal-cetak-kas,#modal-keuangan,#modal-jersey,#modal-dokumentasi,#modal-gallery-grid,#modal-saran,#modal-rekening,#modal-edit,.edit-modal,#modal-koreksi-migrasi,#modal-doc-rapat,.f4p-album-overlay,#modal-gateway,.f4g-overlay,#f4-chat-sheet,.f4-resident-sheet-overlay,#f4-tx-receipt-dialog,.f4-kas-action-sheet).f4-sheet-open .f4-sheet-draggable.f4-sheet-dragging{animation:none;transition:none}
  body :is(#f4-direct-dialog,#f4-superadmin-confirm,.v21-modal:not(.v21-lightbox),#credentialModal,.v24-edit-overlay,.f4-activity-dialog,.sa-account-shade,.f4-jersey-print-veil,.tc-date-overlay,.f4-ui-dialog,#f4-work-notice,.f4-pm-shade,#modal-event-detail,#modal-arisan,#modal-cetak-kas,#modal-keuangan,#modal-jersey,#modal-dokumentasi,#modal-gallery-grid,#modal-saran,#modal-rekening,#modal-edit,.edit-modal,#modal-koreksi-migrasi,#modal-doc-rapat,.f4p-album-overlay,#modal-gateway,.f4g-overlay,#f4-chat-sheet,.f4-resident-sheet-overlay,#f4-tx-receipt-dialog,.f4-kas-action-sheet).f4-sheet-open .f4-sheet-draggable:is(.f4-sheet-settling,.f4-sheet-dismissing){animation:none;will-change:height,transform}
+ /* Geometry is set before the one shared entry animation begins. Local CSS
+    keyframes never own the sheet transform. */
+ body .f4-sheet-overlay-root.f4-sheet-open>.f4-sheet-draggable.f4-sheet-entering,
+ body .f4-sheet-overlay-root.f4-sheet-open .f4-sheet-draggable.f4-sheet-entering,
+ body dialog.f4-bank-sheet-modal.f4-sheet-entering[open]{animation:f4-sheet-up .23s cubic-bezier(.22,.72,.27,1) both}
+ body .f4-sheet-overlay-root.f4-sheet-open .f4-sheet-draggable:not(.f4-sheet-dragging):not(.f4-sheet-settling):not(.f4-sheet-dismissing):not(.f4-sheet-entering){transform:none;transition:none}
+ body #modal-edit.f4-sheet-open>.f4-book-edit-center{flex-direction:column;justify-content:flex-end;align-items:stretch;flex:0 1 auto;align-self:flex-end;margin:0;padding:0}
  .f4-sheet-draggable>.f4-sheet-handle:not([hidden]){position:absolute;inset:0 0 auto;width:100%;height:30px;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:8;box-sizing:border-box}
  .f4-sheet-draggable>.f4-sheet-handle::before{content:"";display:block;width:42px;height:5px;border-radius:99px;background:#c5cbd2}
  .f4-sheet-draggable>.f4-sheet-handle[aria-disabled="true"]{pointer-events:none}
