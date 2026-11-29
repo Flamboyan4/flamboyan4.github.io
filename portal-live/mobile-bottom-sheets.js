@@ -299,7 +299,7 @@
   panel.style.transform=shift?'translate3d(0,'+shift+'px,0)':'none';
   alignHandle(panel,pose.handle);
  }
- function animatePose(pose,target){
+ function animatePose(pose,target,onDismiss){
   if(!pose?.panel?.isConnected)return;
   const panel=pose.panel;
   clearTimer(panel);
@@ -324,7 +324,7 @@
    if(animating!==job)return;
    timers.delete(panel);animating=null;
    if(dismissing){
-    dismiss(panel);
+    if(onDismiss)onDismiss();else dismiss(panel);
     clearPanel(panel);
     if(active===panel)active=null;
    }else{
@@ -404,8 +404,30 @@
   }else settle(d.panel,d.expanded,d.collapsed,d);
   event.preventDefault();
  }
+ // User close buttons and real backdrop clicks use the same downward motion
+ // as a swipe. Re-dispatch the original action afterwards to keep each
+ // portal's focus, history and form cleanup behavior intact.
+ function closeClick(event){
+  if(!event.isTrusted||!media.matches||!active||pickerOpen()||drag||animating||!visible(active))return;
+  const panel=active,root=rootOf(panel),target=event.target;
+  if(!target?.closest)return;
+  const button=target.closest('button,[role="button"]');
+  const closeButton=button&&panel.contains(button)&&(
+   /^(tutup|close|batal)(?:\s|$)/i.test(button.getAttribute('aria-label')||'')||
+   /^(tutup|close|batal)$/i.test(button.textContent.trim())||
+   /(?:closeModal|closeCredential|tutupEdit|tutupKoreksiMigrasi|closeModalCetakKas)/.test(button.getAttribute('onclick')||'')||
+   button.matches('.f4-tx-close,.f4-chat-sheet-close,.f4-kas-sheet-close,.f4-ui-dialog-cancel,.f4-resident-sheet-close,.rp-history-close,.f4g-close,.f4p-close,.v21-close,.f4-activity-dialog-close,.f4-work-notice-close,.f4-jersey-print-cancel,#f4-direct-close-login,#v24Close')
+  );
+  const backdrop=root!==panel&&(target===root||target.matches('.f4-kas-sheet-backdrop'))&&root.contains(target);
+  if(!closeButton&&!backdrop)return;
+  const pose=prepare(panel);if(!pose)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const action=closeButton?button:target;
+  animatePose(pose,'dismiss',()=>{if(action.isConnected)action.click();});
+ }
  function start(){
   if(!document.body)return;
+  document.addEventListener('click',closeClick,true);
   document.addEventListener('pointerdown',begin,{capture:true,passive:false});
   // Document capture also works when a browser drops pointer capture or the
   // handle is reparented into a sheet's own stacking context.
@@ -457,5 +479,5 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
- window.F4MobileSheets={version:'20261129-sheet-viewport-v121',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
+ window.F4MobileSheets={version:'20261129-sheet-motion-v122',refresh:requestRefresh,sync(panel){if(!media.matches)return;if(panel)attach(panel);if(refreshFrame)cancelAnimationFrame(refreshFrame);refresh();}};
 })();
