@@ -618,13 +618,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
     border-radius:20px 20px 0 0;background:#fff;
     box-shadow:0 -15px 40px rgba(27,30,61,.24);
     padding:32px 15px calc(17px + env(safe-area-inset-bottom,0px));
-    animation:f4-resident-rise .32s cubic-bezier(.22,.72,.27,1) both;
   }
-  @keyframes f4-resident-rise {
-    from {transform:translate3d(0,100%,0)}
-    to {transform:translate3d(0,0,0)}
-  }
-  #keuangan .f4-resident-sheet-panel.f4-sheet-gesture-ready {animation:none}
   #keuangan .f4-resident-sheet-panel>.f4-sheet-handle[hidden] {display:none}
   #keuangan .f4-resident-sheet-overlay[data-kind="dues"] .f4-resident-sheet-panel {
     height:auto;max-height:var(--f4-sheet-collapsed-height,72dvh);
@@ -656,6 +650,4 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-resident-sheet-content .f4-user-finance-sub {margin-bottom:9px}
   #keuangan .f4-resident-sheet-content .f4-user-entries {min-height:100px}
 }
-@media(prefers-reduced-motion:reduce){
-  #keuangan .f4-resident-sheet-panel {animation:none}
-}
+
