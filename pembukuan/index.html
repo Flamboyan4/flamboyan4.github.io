@@ -1816,7 +1816,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   gap:8px;align-items:start
  }
  #tab-denda :is(#denda-panel-catat,#denda-panel-bayar),
- #tab-pinjaman :is(#loan-form-buat,#loan-form-bayar){padding:12px}
+ #tab-pinjaman :is(#loan-form-buat,#loan-form-bayar){padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
  #tab-denda :is(#form-denda-catat,#form-denda-bayar)>.grid>div,
  #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form)>.grid>div{min-width:0}
 }
@@ -1829,7 +1829,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261127-svg-icons-v35" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261127-treasury-position-v61">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261129-sheet-scroll-v123">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261201-form-alignment-v2">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2151,7 +2151,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             <div><label class="text-sm font-bold">Nama Warga</label><select id="loan-warga" class="field mt-1" required><option value="">Pilih warga...</option></select></div>
             <div class="grid sm:grid-cols-2 gap-4">
               <div><label class="text-sm font-bold">Tgl Pinjam</label><input id="loan-tanggal" type="date" class="field mt-1" required></div>
-              <div><label class="text-sm font-bold">Pencairan</label><div class="field mt-1 flex items-center bg-slate-50 text-slate-700 font-semibold">Cash <span class="ml-2 text-xs font-normal text-slate-400">(Kas Warga)</span></div><input type="hidden" id="loan-metode" value="Cash"></div>
+              <div><input type="text" class="field book-fixed-source" aria-label="Pencairan" value="Cash (Kas Warga)" readonly><input type="hidden" id="loan-metode" value="Cash"></div>
             </div>
             <div><label class="text-sm font-bold">Nominal Pinjaman</label><input id="loan-nominal" type="text" inputmode="numeric" class="field mt-1" placeholder="0" oninput="formatNominalInput(this)" required></div>
             <div><label class="text-sm font-bold">Keterangan</label><input id="loan-keterangan" class="field mt-1" placeholder="Contoh: Pinjaman kas warga" required></div>
@@ -2189,7 +2189,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             <button id="tal-btn-simpan" class="tal-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Talangan</button>
           </div>
           <div class="talangan-right">
-            <div class="tal-date-source grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required></div><div><label class="text-sm font-bold">Sumber Dana</label><input value="Cash (Kas Warga)" class="field mt-1 bg-slate-50" readonly></div></div>
+            <div class="tal-date-source grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required></div><div><input type="text" value="Cash (Kas Warga)" class="field book-fixed-source" aria-label="Sumber Dana" readonly></div></div>
             <div class="tal-preview-box rounded-xl border border-violet-200 bg-violet-50/60 p-4"><div class="font-black text-violet-950 mb-3">Rincian Talangan</div><div id="tal-preview" class="text-sm text-slate-500">Pilih warga untuk melihat nominal.</div></div>
           </div>
         </form>
