@@ -55,7 +55,7 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
 .sa-item strong{display:block;font-size:13px}.sa-item small{display:block;color:var(--muted);font-size:11px}.sa-chip{background:var(--tint);border-radius:20px;color:var(--blue);padding:5px 9px;font-size:10px;font-weight:800}
 .sa-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--f4-control-gap,10px);margin:12px 0}
 .sa-controls input,.sa-controls select{height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;min-width:190px;flex:1}
-.sa-action,.f4-admin-btn,.f4-admin-primary,.f4-work-button{border:1px solid var(--edge);border-radius:10px;background:var(--tint);color:var(--blue);padding:10px 12px;font-size:12px;font-weight:800}
+.sa-action,.f4-admin-btn,.f4-admin-primary,.f4-work-button{border:1px solid var(--edge);border-radius:10px;background:var(--tint);color:var(--blue);padding:10px 12px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1.3}
 .f4-admin-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 .f4-admin-list{display:grid;gap:9px}.f4-admin-item{background:white;border:1px solid var(--edge);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .f4-admin-item strong,.f4-admin-item small{display:block}.f4-admin-item small{color:var(--muted);font-size:11px}
@@ -203,7 +203,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-account-filters :is(input,select,.f4-control-trigger){height:var(--f4-control-height,42px);min-height:var(--f4-control-height,42px);width:100%;min-width:0;max-width:100%;padding:0 10px;background:#fff;border:1px solid var(--edge);border-radius:var(--f4-control-radius,10px);font-size:var(--f4-input-font,14px);line-height:1.3;box-sizing:border-box}
 #f4-account-page .sa-account-filter-slot .f4-control-trigger{justify-content:space-between;padding:0 10px}
 .sa-account-filter-slot .f4-control-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sa-account-filters .sa-account-actions{min-width:0;flex-wrap:nowrap}
+.sa-account-filters .sa-account-actions{min-width:0;flex-wrap:wrap}
 .sa-account-filters .sa-account-actions button{white-space:nowrap;min-height:var(--f4-control-height,42px)}
 #f4-account-page>main .sa-account-count{font-size:11px;white-space:nowrap;margin:0;color:var(--muted)}
 .sa-account-scroll{position:relative;max-height:none;overflow-x:auto;overflow-y:visible;background:#fff}
@@ -326,7 +326,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261201-ui-system-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261201-superadmin-ux-v2"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261127-flat-treasury-report-v107">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261201-compact-actions-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261201-compact-actions-v1">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -370,10 +370,10 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-id="/portal-live/ui-dialog.js" data-f4-src="/portal-live/ui-dialog.js?v=20261129-sheet-scroll-v123"></script>
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261127-stable-treasury-labels-v108"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261201-superadmin-ux-v2"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261127-iuran-resident-panel-v102"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261127-svg-icons-v35"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261201-compact-actions-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261201-compact-actions-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261201-compact-actions-v1"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261128-public-transparency-v142"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261127-first-paint-v5" data-f4-defer></script>
 <script src="/portal-live/portal-runtime.js?v=20261128-spa-content-v139"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261128-clean-calendar-v134" data-f4-defer></script></body></html>

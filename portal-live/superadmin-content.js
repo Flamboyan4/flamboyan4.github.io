@@ -68,7 +68,7 @@ const moduleGroups={
 };
 let role='public',group='overview',active='',accounts=[],accountSearch='',residentRows=[];
 const el=(tag,text,cls)=>{const v=__f4.globals.document.createElement(tag);if(text!==__f4.globals.undefined)v.textContent=(0,__f4.globals.String)(text);if(cls)v.className=cls;return v};
-const button=(label,on,cls)=>{const b=el('button',label,cls);b.type='button';b.onclick=on;return b};
+const button=(label,on,cls)=>{const short={'Siapkan semua akun':'Aktifkan semua','Simpan Perubahan':'Simpan','Periksa ulang koneksi':'Cek ulang','Periksa layanan':'Cek layanan','Kembali ke Portal Utama':'Kembali'}[label]||label;const b=el('button',short,cls);b.type='button';b.onclick=on;if(short!==label){b.title=label;b.setAttribute('aria-label',label)}return b};
 const title=(name,desc)=>{
  rememberTabScroll();
  main.replaceChildren();
@@ -275,7 +275,7 @@ function bankWeighingPage(){
  const status=el('p','Memuat jadwal…','sa-weighing-status');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const actions=el('div',__f4.globals.undefined,'sa-weighing-actions');
- const save=el('button','Simpan Jadwal','sa-action sa-action-primary');save.type='submit';save.disabled=true;
+ const save=el('button','Simpan','sa-action sa-action-primary');save.type='submit';save.disabled=true;
  actions.append(save);
  form.append(frequencyField,weekdayField,anchorField,monthField,preview,actions,status);
  panel.append(form);

@@ -74,7 +74,7 @@ async function open(record){
  left.append(el('p','f4-pm-eyebrow','Portal Utama / Proyek'),el('h2','',record.title||'Proyek'));
  const sub=el('p','',orders?'Daftar Pesanan Barang':'Daftar Penggalangan Dana');
  left.append(sub);
- const back=button('Kembali ke Project Card',()=>__f4.window.openSuperadminEditor?.('projects'));
+ const back=button('Kembali',()=>__f4.window.openSuperadminEditor?.('projects'));
  back.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:middle"><path d="M19 12H5m7 7-7-7 7-7"/></svg> ');head.append(left,back);
  panel.append(head);
  const description=el('p','f4-pm-message','Memuat catatan proyek…');
@@ -105,7 +105,7 @@ async function open(record){
     description.textContent='Kontribusi disimpan di buku dana proyek. Ini bukan jurnal kas lorong dan tidak membuat transaksi kas otomatis.';
    }
    controls.replaceChildren(
-    button(orders?'+ Tambah Pesanan':'+ Catat Kontribusi',()=>edit(null),'f4-pm-btn f4-pm-primary'),
+    button(orders?'Tambah':'Catat',()=>edit(null),'f4-pm-btn f4-pm-primary'),
     button('Unduh CSV',()=>downloadCsv(record.title,rows,orders?
       [['resident','Nama pemesan'],['item_name','Barang'],['quantity','Jumlah'],['unit_price_rp','Harga satuan'],['amount_due_rp','Tagihan'],['paid_rp','Diterima'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']]:
       [['contributor','Nama kontributor'],['contributed_on','Tanggal'],['amount_rp','Jumlah'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']])),
@@ -163,7 +163,7 @@ async function open(record){
   field(fields,'notes','Keterangan (opsional)','text',row?.notes||'');
   const message=el('p','f4-pm-message');
   const buttons=el('div','f4-pm-actions');
-  const save=el('button','f4-pm-btn f4-pm-primary','Simpan catatan');save.type='submit';
+  const save=el('button','f4-pm-btn f4-pm-primary','Simpan');save.type='submit';
   buttons.append(button('Batal',()=>editor.replaceChildren()),save);
   form.append(message,buttons);
   form.onsubmit=async event=>{

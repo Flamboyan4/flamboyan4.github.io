@@ -206,7 +206,7 @@ function buildOpeningGrid(target,data,refresh){
  const footer=el("div",__f4.globals.undefined,"tc-opening-footer");
  const total=el("strong","Total: Rp0","tc-opening-total");
  const actions=el("div",__f4.globals.undefined,"tc-opening-actions");
- const save=el("button","Simpan Saldo Awal","tc-primary");save.type="submit";
+ const save=el("button","Simpan","tc-primary");save.type="submit";
  const approve=el("button","Sahkan Saldo","tc-secondary");approve.type="button";
  approve.disabled=!data.openingCount||!data.openingDateConsistent;
  if(!data.openingCount)approve.title="Simpan saldo awal terlebih dahulu";
@@ -412,7 +412,7 @@ function buildReportOptions(target,data){
  from.title=to.title="Filter tanggal hanya berlaku untuk riwayat transaksi.";
  top.append(checks);
  const actions=el("div",__f4.globals.undefined,"tc-report-actions"),msg=el("p","","tc-status");msg.setAttribute("role","status");
- const print=el("button","Unduh PDF","tc-primary"),excel=el("button","Unduh Excel (.xlsx)","tc-secondary");
+ const print=el("button","PDF","tc-primary"),excel=el("button","Excel","tc-secondary");print.setAttribute("aria-label","Unduh PDF");excel.setAttribute("aria-label","Unduh Excel (.xlsx)");
  print.type=excel.type="button";actions.append(excel,print);
  function readOptions(){return {balance:toggles.balance.checked,opening:toggles.opening.checked,history:toggles.history.checked,fund:fund.value,kind:kind.value,from:from.value,to:to.value}}
  function sync(){
@@ -457,7 +457,7 @@ function buildForm(target,data,refresh){
  const help=el("p","Pilih jenis transaksi agar kolom yang diperlukan muncul.","tc-form-help");
  grid.insertBefore(help,grid.querySelector(".tc-note-field"));
  const status=el("p","","tc-status");status.setAttribute("role","status");
- const save=el("button","Simpan Transaksi","tc-primary");save.type="submit";
+ const save=el("button","Simpan","tc-primary");save.type="submit";
  grid.append(save);form.append(status);shell.append(form);target.append(shell);
  function locChoices(box,fund){
   const previous=box.value;box.replaceChildren();

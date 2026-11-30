@@ -142,10 +142,11 @@ const categories={
 };
 let active='',records=[],filter='',requestSerial=0,editing=false,lastSavedJerseyId=null,showZeroObligations=false;
 const node=(tag,text,cls)=>{const n=__f4.globals.document.createElement(tag);if(text!==__f4.globals.undefined)n.textContent=(0,__f4.globals.String)(text??'');if(cls)n.className=cls;return n};
-function btn(text,fn,cls='f4-admin-btn'){const b=node('button',text,cls);b.type='button';b.onclick=fn;return b;}
+function btn(text,fn,cls='f4-admin-btn'){const short={'Simpan Perubahan':'Simpan','Simpan Pembayar':'Simpan','Cetak Laporan Jersey':'Cetak PDF','Buka tautan media':'Buka media','Buka Tabel Jersey Lama':'Tabel jersey','Buka Tabel Pesanan':'Pesanan','Buka Tabel Kontribusi':'Kontribusi','Tambah Pesanan':'Tambah','Tambah Warga/TPQ':'Tambah','Kelola Pesanan':'Pesanan','Kelola Kontribusi':'Kontribusi','Kelola Jersey':'Jersey'}[text]||text;const b=node('button',short,cls);b.type='button';b.onclick=fn;if(short!==text){b.title=text;b.setAttribute('aria-label',text)}return b;}
 /* Only real SVG paths are used for controls, never + or arrow characters. */
 function btnIcon(text,icon,fn,cls='f4-admin-btn'){
- const button=btn(text,fn,cls);
+ const button=btn(icon==='plus'?'Tambah':text,fn,cls);
+ if(icon==='plus'&&text!=='Tambah'){button.title=text;button.setAttribute('aria-label',text)}
  const paths={plus:['M12 5v14','M5 12h14'],'arrow-left':['m12 19-7-7 7-7','M5 12h14']};
  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','17');svg.setAttribute('height','17');
@@ -1105,7 +1106,7 @@ function showForm(record){
    }
    refill(false);
    if(remaining.length){
-    const more=btn('Lihat '+remaining.length+' kategori lainnya',()=>{
+    const more=btn('Lainnya ('+remaining.length+')',()=>{
      const selected=category.value;
      refill(true);category.value=selected;
      more.remove();
