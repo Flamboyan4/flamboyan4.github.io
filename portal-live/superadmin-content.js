@@ -397,7 +397,7 @@ function overview(){
   item.dataset.card=key;cards.append(item);
  }
  const status=el('div',__f4.globals.undefined,'sa-overview-status');status.setAttribute('role','status');
- const state=el('span','Memeriksa koneksi…','sa-overview-state');
+ const state=el('span','Memeriksa koneksi…','sa-overview-state is-loading');
  status.append(state);main.querySelector('.f4-work-heading').append(status);
  const workspace=el('section',__f4.globals.undefined,'sa-work-menu');
  const head=el('header'),intro=el('div');intro.append(el('h3','Ruang kerja'),el('p','Pilih kelompok untuk mengelola data dan kegiatan.'));head.append(intro);
