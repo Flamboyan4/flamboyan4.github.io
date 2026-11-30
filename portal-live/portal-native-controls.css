@@ -1,11 +1,11 @@
 /* Shared custom selectors and Sunday-first date/month/year pickers. */
 body .f4-modern-native-hidden{position:absolute;width:1px;height:1px;min-width:1px;min-height:1px;margin:0;padding:0;border:0;opacity:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);pointer-events:none}
-body .f4-control-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;max-width:100%;min-height:var(--f4-control-height,44px);padding:8px 11px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:500 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;cursor:pointer}
+body .f4-control-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:var(--f4-space-2,8px);width:100%;min-width:0;max-width:100%;min-height:var(--f4-control-height,44px);padding:8px 12px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:500 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;cursor:pointer}
 body .f4-control-trigger[hidden]{display:none}
 body .f4-control-trigger:disabled{opacity:.55;cursor:not-allowed}
-.f4-control-value{min-width:0;overflow-wrap:anywhere;white-space:normal}
+ .f4-control-value{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
 .f4-control-trigger[data-f4-date-trigger] .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-body .f4-control-trigger[data-f4-placeholder] .f4-control-value{color:#8995a5;font-weight:400}
+body .f4-control-trigger[data-f4-placeholder] .f4-control-value{color:#64748b;font-weight:400}
 .f4-control-icon{display:grid;place-items:center;flex:none;color:var(--f4-nav,#5145cd)}
 body .f4-control-overlay{position:fixed;inset:0;z-index:2147483500;display:block;padding:0;background:transparent;box-sizing:border-box}
 .f4-control-overlay *{box-sizing:border-box}
@@ -13,7 +13,7 @@ body .f4-control-panel{position:fixed;display:flex;flex-direction:column;min-wid
 body .f4-control-panel button{font-family:inherit;cursor:pointer}
 .f4-control-header{display:flex;align-items:center;justify-content:space-between;padding:12px}
 .f4-bank-picker-search-row{padding:9px 10px;border-bottom:1px solid #e9eaf0;flex:none}
-body .f4-control-search{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:42px;margin:0;padding:9px 11px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:9px;background:#fff;color:#26344f;font:var(--f4-input-font,14px)/1.3 system-ui,sans-serif}
+body .f4-control-search{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:9px;background:#fff;color:#26344f;font:var(--f4-input-font,14px)/1.3 system-ui,sans-serif}
 .f4-control-resident-head{display:grid;grid-template-columns:minmax(0,1fr) 68px 17px;gap:10px;padding:8px 16px 5px;color:#657189;font-size:12px;font-weight:700;border-bottom:1px solid #e9eaf0}
 .f4-control-resident-head span:last-child{text-align:right}
 body .f4-control-list{display:grid;grid-auto-rows:max-content;align-content:start;gap:2px;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:5px 6px 7px}

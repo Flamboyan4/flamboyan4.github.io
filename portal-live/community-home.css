@@ -2,7 +2,7 @@
 /* Beranda · Cerita Warga. Gaya tunggal, tanpa . */
 .f4g-home{scroll-margin-top:84px}
 .f4g-home[hidden]{display:none}
-.f4g-home-heading{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
+.f4g-home-heading{display:flex;align-items:center;gap:var(--f4-space-3,12px);padding:4px 0 12px}
 .f4g-home-heading .f4g-home-mark{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#5145cd;color:#fff}
 .f4g-home-mark svg{width:20px;height:20px}
 .f4g-home-heading h3{margin:0;color:#242a45;font-size:17px;font-weight:750;line-height:1.2;letter-spacing:-.02em}
@@ -11,12 +11,12 @@
 .f4g-home-options> :is(button,a){position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;border:0;border-radius:0;background:transparent;font:650 13px/1.25 system-ui;color:#697589;padding:9px 5px;cursor:pointer;text-align:center;text-decoration:none}
 .f4g-home-options button[aria-pressed="true"]{color:var(--f4-portal-primary,#4f46e5)}
 .f4g-home-options button[aria-pressed="true"]::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--f4-portal-primary,#4f46e5)}
-.f4g-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.f4g-home-card{min-width:0;border:1px solid #e3e5ef;background:#fff;box-shadow:0 2px 6px #2931500c;border-radius:var(--f4-portal-card-radius,12px);overflow:hidden;display:flex;flex-direction:column}
+.f4g-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--f4-space-4,16px)}
+.f4g-home-card{min-width:0;border:1px solid #e3e5ef;background:#fff;box-shadow:none;border-radius:var(--f4-portal-card-radius,12px);overflow:hidden;display:flex;flex-direction:column}
 .f4g-home-photo{display:block;width:100%;height:175px;background:#e2e8f0;overflow:hidden}
 .f4g-home-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .f4g-home-photo-unavailable{width:100%;height:100%;display:grid;place-items:center;padding:12px;text-align:center;color:#665b83;font:600 12px/1.4 system-ui;background:var(--f4-portal-soft,#eef2ff)}
-.f4g-home-card-content{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.f4g-home-card-content{padding:var(--f4-space-3,12px);display:flex;flex-direction:column;gap:var(--f4-space-2,8px);flex:1}
 .f4g-home-title{font:750 13px/1.45 system-ui;color:#28354d;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .f4g-home-info{display:flex;justify-content:space-between;align-items:center;gap:7px;font:11px system-ui;color:#818496}
 .f4g-home-stats{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;min-width:0;font:600 11px system-ui;color:#68728a}

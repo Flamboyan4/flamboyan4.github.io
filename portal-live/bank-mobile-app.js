@@ -453,7 +453,7 @@ function updateDashboard(){
   if(amount)amount.textContent=balance?(memberBalancePrivacy.hidden?"••••••":rupiah(balance.total)):"—";
   const balanceCard=$("f4BankAppMemberBalance");
   const heading=balanceCard?.querySelector(".f4-bank-member-balance-label");
-  if(heading)heading.textContent="Total Saldo";
+  if(heading)heading.textContent="Total saldo belum dicairkan";
   let hint=balanceCard?.querySelector(".f4-bank-member-balance-hint");
   if(balanceCard&&!hint){
    hint=el("small","f4-bank-member-balance-hint");
