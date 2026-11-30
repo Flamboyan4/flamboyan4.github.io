@@ -1228,68 +1228,43 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  }
 }
 
-/* Jersey order form: one grid and spacing owner for PC, HP, and optional payment fields. */
+/* Jersey form: explicit proportional rows, shared placeholder-only controls. */
 #f4-account-page .f4-jersey-order-form{
- --f4-jersey-control-height:44px;
- max-width:1040px;
- padding:16px 18px;
+ max-width:720px;padding:16px;border:0;border-radius:0;box-shadow:none;
 }
 #f4-account-page .f4-jersey-order-form .f4-admin-fields{
- grid-template-columns:repeat(2,minmax(0,1fr));
- column-gap:16px;row-gap:12px;align-items:start;
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--f4-space-2,8px);align-items:center;
 }
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label,
-#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields>label{
- display:grid;grid-auto-rows:auto;
- row-gap:3px;min-width:0;margin:0;
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label{
+ display:block;grid-column:span 6;min-width:0;margin:0;
 }
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[hidden]{display:none}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="resident"],
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:1/-1}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields label>span{
- font-size:11px;font-weight:550;color:var(--muted);line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="resident"]{grid-column:span 9}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="sort_order"]{grid-column:span 3}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="sleeves"]{grid-column:span 7}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="size"]{grid-column:span 5}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:span 8}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_number"]{grid-column:span 4}
 #f4-account-page .f4-jersey-order-form .f4-admin-fields :is(input:not(.f4-modern-native-hidden),select:not(.f4-modern-native-hidden),.f4-control-trigger){
- box-sizing:border-box;width:100%;min-width:0;
- height:var(--f4-jersey-control-height);min-height:var(--f4-jersey-control-height);
- padding:0 12px;font-size:var(--f4-input-font,14px);font-weight:400;
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);
+ padding:0 10px;font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;border:1px solid var(--edge);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy);
 }
-#f4-account-page .f4-jersey-order-form .f4-jersey-method-details,
-#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{
- grid-column:1/-1;min-width:0;
-}
-#f4-account-page .f4-jersey-order-form .f4-jersey-method-details[hidden],
+#f4-account-page .f4-jersey-order-form input::placeholder{color:#64748b;opacity:1}
+#f4-account-page .f4-jersey-order-form .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label.f4-jersey-method-details,
+#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields,
+#f4-account-page .f4-jersey-order-form .f4-jersey-payment-preview{grid-column:1/-1;min-width:0}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[hidden],
 #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields[hidden]{display:none}
-#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
-}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields select[name="method"]{
- appearance:auto;cursor:pointer;
-}
-#f4-account-page .f4-jersey-order-form .f4-jersey-payment-preview{
- grid-column:1/-1;min-width:0;margin-top:2px;padding:10px 12px;
- border:1px solid #dcece6;border-radius:var(--f4-panel-radius,12px);background:#f5fbf8;
- color:#265744;font-size:12px;line-height:1.5;font-weight:650;
-}
+#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--f4-space-2,8px)}
+#f4-account-page .f4-jersey-order-form .f4-jersey-split-fields>label{display:block;min-width:0;margin:0}
+#f4-account-page .f4-jersey-order-form .f4-jersey-payment-preview{margin:4px 0 0;padding:8px 0;border-top:1px solid var(--edge);color:var(--muted);font-size:12px;line-height:1.5}
 #f4-account-page .f4-jersey-order-form .f4-admin-message{margin:8px 0 0}
 #f4-account-page .f4-jersey-order-form .f4-admin-message:empty{display:none}
-#f4-account-page .f4-jersey-order-form .f4-warga-form-actions{
- margin-top:12px;padding-top:12px;border-top:1px solid #e6edf3;
- align-items:center;flex-wrap:wrap;
-}
+#f4-account-page .f4-jersey-order-form .f4-warga-form-actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 2fr;gap:8px}
+#f4-account-page .f4-jersey-order-form .f4-warga-form-actions button{min-height:var(--f4-control-height,44px)}
 @media(max-width:760px){
- #f4-account-page .f4-jersey-order-form{padding:12px;border:0;border-radius:0;box-shadow:none}
- #f4-account-page .f4-jersey-order-form .f4-admin-fields{
-  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:10px;
- }
- #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
- }
+ #f4-account-page .f4-jersey-order-form{padding:0}
 }
-@media(max-width:380px){
- #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{grid-template-columns:minmax(0,1fr)}
-}
-
 /* Newly saved Jersey order stays open and clearly marked in its group. */
 #f4-account-page .f4-jersey-person.f4-jersey-saved{border-color:#8176dc;box-shadow:0 0 0 2px rgba(129,118,220,.15)}
 

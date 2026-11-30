@@ -981,9 +981,9 @@ function showForm(record){
  const grid=node('div',__f4.globals.undefined,'f4-admin-fields'+(active==='obligations'?' f4-obligation-edit-fields':''));form.append(grid);
  for(const [key,label,type,required] of def.columns){
   const field=node('label');
-  const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'No. urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
-  if(active==='jersey'){field.dataset.jerseyField=key;field.setAttribute('data-f4-keep-label','');}
-  field.append(node('span',active==='jersey'?(jerseyLabels[key]||label):label));
+  const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'Urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
+  if(active==='jersey')field.dataset.jerseyField=key;
+  else field.append(node('span',label));
   let input;
   if(type==='textarea'){input=node('textarea');input.rows=3;}
   else if(active==='jersey'&&key==='group_key'){
@@ -992,7 +992,7 @@ function showForm(record){
   }
   else if(active==='jersey'&&key==='package_type'){
    input=node('select');
-   input.append(new __f4.globals.Option('Pilih jenis pesanan',''),new __f4.globals.Option('Atasan saja','atasan'),new __f4.globals.Option('Atasan + Celana','set'));
+   input.append(new __f4.globals.Option('Pilih jenis pesanan',''),new __f4.globals.Option('Atasan saja','atasan'),new __f4.globals.Option('Set lengkap','set'));
   }
   else if(active==='projects'&&key==='project_kind'){
    input=node('select');
@@ -1018,8 +1018,8 @@ function showForm(record){
   }
   else if(active==='jersey'&&key==='method'){
    input=node('select');
-   for(const [value,caption] of [['','Belum diketahui / pilih metode'],['QRIS','QRIS'],['Cash','Cash (tunai)'],
-    ['Campuran','Campuran (QRIS + Cash)'],['Lainnya','Metode lain / keterangan']]){
+   for(const [value,caption] of [['','Metode'],['QRIS','QRIS'],['Cash','Cash'],
+    ['Campuran','Campuran'],['Lainnya','Lainnya']]){
     input.append(new __f4.globals.Option(caption,value));
    }
   }
@@ -1048,7 +1048,7 @@ function showForm(record){
   else if(type==='visibility')input.value='publik';
   else if(type==='projectKind')input.value='informasi';
   else if(type==='number')input.value='0';
-  if(active==='jersey'){input.setAttribute('aria-label',jerseyLabels[key]||label);if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
+  if(active==='jersey'){const name=jerseyLabels[key]||label;input.setAttribute('aria-label',name);input.dataset.f4FieldLabel=name;if(input.tagName!=='SELECT')input.placeholder=name;if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
   if(active==='jersey'&&key==='back_name')input.maxLength=80;
   if(active==='jersey'&&key==='back_number'){input.maxLength=3;input.inputMode='numeric';input.pattern='[0-9]{1,3}';}
   if(active==='jersey'&&key==='package_type'&&!record)input.value='atasan';
@@ -1162,11 +1162,10 @@ function showForm(record){
    suggestPrice();
   }
   const label=node('label',__f4.globals.undefined,'f4-jersey-received-field');
-  label.setAttribute('data-f4-keep-label','');
-  label.append(node('span','Diterima (Rp)'));
+  label.dataset.jerseyField='received';
   receivedField=node('input');receivedField.type='number';
   receivedField.min='0';receivedField.step='1';receivedField.inputMode='numeric';
-  receivedField.placeholder='Nominal';receivedField.setAttribute('aria-label','Uang diterima (Rp)');
+  receivedField.placeholder='Diterima (Rp)';receivedField.setAttribute('aria-label','Uang diterima (Rp)');
   const exact=paidJerseyExact(record);
   if(exact!==null)receivedField.value=(0,__f4.globals.String)(exact);
   else if(!record)receivedField.value='0';
@@ -1180,21 +1179,21 @@ function showForm(record){
   const initialNote=jerseyMethodNote(record?.method,initialKind);
   methodChoice.value=initialKind;
   const extraLabel=node('label',__f4.globals.undefined,'f4-jersey-method-details');
-  extraLabel.setAttribute('data-f4-keep-label','');extraLabel.append(node('span','Keterangan metode'));
+  extraLabel.dataset.jerseyField='method_details';
   methodDetails=node('input');methodDetails.type='text';
-  methodDetails.placeholder='Contoh: transfer bank / catatan penerimaan';
+  methodDetails.placeholder='Keterangan metode';methodDetails.setAttribute('aria-label','Keterangan metode');
   methodDetails.value=initialNote;extraLabel.append(methodDetails);
   grid.append(extraLabel);
   const splitLabel=node('div',__f4.globals.undefined,'f4-jersey-split-fields');
   const priorSplit=jerseySplitExact(record);
-  const qrLabel=node('label');qrLabel.setAttribute('data-f4-keep-label','');qrLabel.append(node('span','QRIS (Rp)'));
+  const qrLabel=node('label');
   qrisSplitField=node('input');qrisSplitField.type='number';qrisSplitField.min='0';qrisSplitField.step='1';
-  qrisSplitField.inputMode='numeric';qrisSplitField.placeholder='0';
+  qrisSplitField.inputMode='numeric';qrisSplitField.placeholder='QRIS (Rp)';qrisSplitField.setAttribute('aria-label','QRIS (Rp)');
   if(priorSplit)qrisSplitField.value=(0,__f4.globals.String)(priorSplit.qris);
   qrLabel.append(qrisSplitField);
-  const cashLabel=node('label');cashLabel.setAttribute('data-f4-keep-label','');cashLabel.append(node('span','Cash (Rp)'));
+  const cashLabel=node('label');
   cashSplitField=node('input');cashSplitField.type='number';cashSplitField.min='0';cashSplitField.step='1';
-  cashSplitField.inputMode='numeric';cashSplitField.placeholder='0';
+  cashSplitField.inputMode='numeric';cashSplitField.placeholder='Cash (Rp)';cashSplitField.setAttribute('aria-label','Cash (Rp)');
   if(priorSplit)cashSplitField.value=(0,__f4.globals.String)(priorSplit.cash);
   cashLabel.append(cashSplitField);splitLabel.append(qrLabel,cashLabel);
   grid.append(splitLabel);
@@ -1202,7 +1201,7 @@ function showForm(record){
    const price=__f4.globals.Math.max(0,(0,__f4.globals.Number)(form.elements.namedItem('nominal_rp')?.value||0));
    const paid=receivedField.value.trim()===''?null:(0,__f4.globals.Number)(receivedField.value);
    const kind=methodChoice.value;
-   const label=kind==='QRIS'?'QRIS':kind==='Cash'?'Cash':kind==='Campuran'?'Campuran QRIS + Cash':
+   const methodLabel=kind==='QRIS'?'QRIS':kind==='Cash'?'Cash':kind==='Campuran'?'Campuran QRIS + Cash':
     kind==='Lainnya'?'Metode lain':'Belum diketahui';
    const showPayment=statusChoice.value!=='Belum bayar'||kind!==''||!!methodDetails.value.trim();
    methodChoice.closest('label').hidden=!showPayment;
@@ -1210,12 +1209,12 @@ function showForm(record){
    splitLabel.hidden=kind!=='Campuran';
    extraLabel.hidden=kind!=='Lainnya'&&!methodDetails.value.trim();
    if(paid===null){
-    preview.textContent='Metode: '+label+' • Nominal belum tercatat; pembayaran lama tetap mengikuti data tersimpan.';
+    preview.textContent='Metode: '+methodLabel+' • Nominal belum tercatat; pembayaran lama tetap mengikuti data tersimpan.';
     return;
    }
    const splitInfo=kind==='Campuran'&&qrisSplitField.value!==''&&cashSplitField.value!==''?
     ' • QRIS '+jerseyRp(qrisSplitField.value)+' + Cash '+jerseyRp(cashSplitField.value):'';
-   preview.textContent='Metode: '+label+' • Harga '+jerseyRp(price)+' • Diterima '+jerseyRp(paid)+
+   preview.textContent='Metode: '+methodLabel+' • Harga '+jerseyRp(price)+' • Diterima '+jerseyRp(paid)+
     ' • Sisa '+jerseyRp(__f4.globals.Math.max(0,price-paid))+
     ' • Titipan '+jerseyRp(__f4.globals.Math.max(0,paid-price))+splitInfo;
   };
@@ -1233,10 +1232,9 @@ function showForm(record){
   methodDetails.addEventListener('input',update);
   qrisSplitField.addEventListener('input',update);
   cashSplitField.addEventListener('input',update);
-  grid.append(preview);update();
-  const jerseyOrder=['group_key','package_type','resident','sort_order','sleeves','size','back_number','back_name','nominal_rp','payment_status','method'];
+  const jerseyOrder=['group_key','package_type','resident','sort_order','sleeves','size','back_name','back_number','nominal_rp','payment_status','method'];
   for(const key of jerseyOrder){const field=grid.querySelector('[data-jersey-field="'+key+'"]');if(field)grid.append(field);}
-  grid.append(label,extraLabel,splitLabel,preview);
+  grid.append(label,extraLabel,splitLabel,preview);update();
  }
  const notice=node('p','','f4-admin-message');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
