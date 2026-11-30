@@ -50,7 +50,7 @@ __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&saMenu
 __f4.window.addEventListener('resize',()=>{if(__f4.globals.innerWidth>=1024)saCloseDrawer(true)});
 const groups=[['overview','Ringkasan Sistem'],['treasury','Pusat Keuangan'],['accounts','Akun & Hak Akses'],['content','Portal Utama'],['bank','Bank Sampah'],['masters','Data & Aturan'],['audit','Pengaturan & Audit']];
 const submenu={
- content:[['projects','Project Card'],['agenda','Rencana Kegiatan'],['documentation','Dokumentasi'],['inventory','Inventaris'],['banners','Banner Slider'],['meetings','Hasil Rapat'],['arisan','Jadwal Arisan'],['jersey','Pesanan Jersey']],
+ content:[['projects','Projek'],['agenda','Rencana Kegiatan'],['documentation','Dokumentasi'],['inventory','Inventaris'],['banners','Banner'],['meetings','Hasil Rapat'],['arisan','Jadwal Arisan'],['jersey','Pesanan Jersey']],
  bank:[['bank_progress','Kegiatan'],['bank_albums','Dokumentasi'],['bank_inventory','Inventaris'],['bankcatalog','Jenis & Harga'],['bank_weighing','Jadwal Timbang']],
  masters:[['residents','Data Warga & Rumah'],['obligations','Kewajiban Iuran'],['tariffs','Tarif Iuran'],['settings','Aturan Tanggal']]
 };
@@ -382,51 +382,62 @@ function openEditor(kind){
 }
 __f4.window.f4SuperadminSwitchModule=openEditor;
 function overview(){
- title('Pusat pengelolaan','Administrasi warga Flamboyan 4');
+ title('Ringkasan Sistem','Pusat kendali administrasi Flamboyan 4');
  const cards=el('div',__f4.globals.undefined,'sa-grid sa-overview-grid');main.append(cards);
  for(const [key,label,icon,go] of [
-  ['accounts','Akun terdaftar','user',()=>open('accounts')],
-  ['houses','Unit rumah','home',()=>openEditor('residents')],
-  ['projects','Projek portal','project',()=>openEditor('projects')]
+  ['accounts','Akun terdaftar','accounts',()=>open('accounts')],
+  ['houses','Unit rumah','content',()=>openEditor('residents')],
+  ['projects','Projek portal','overview',()=>openEditor('projects')]
  ]){
   const item=button('',go,'sa-card');
-  const symbol=el('img');symbol.src='/assets/icons/'+icon+'.svg';symbol.alt='';
-  item.append(symbol);
-  item.append(el('small',label),el('strong','—'),el('span','Memeriksa data'));
+  const symbol=el('span',__f4.globals.undefined,'sa-metric-icon');symbol.append(saSidebarIcon(icon));
+  const copy=el('div',__f4.globals.undefined,'sa-metric-copy');
+  copy.append(el('small',label),el('strong','—'),el('span','Memuat…','sa-metric-hint'));
+  item.append(symbol,copy);
   item.dataset.card=key;cards.append(item);
  }
- const status=el('div',__f4.globals.undefined,'sa-overview-status');
+ const status=el('div',__f4.globals.undefined,'sa-overview-status');status.setAttribute('role','status');
  const state=el('span','Memeriksa koneksi…','sa-overview-state');
  status.append(state);main.querySelector('.f4-work-heading').append(status);
  const workspace=el('section',__f4.globals.undefined,'sa-work-menu');
- const head=el('header');head.append(el('h3','Ruang kerja'));
- const search=el('input');search.type='search';search.placeholder='Cari menu, misalnya jadwal timbang';search.setAttribute('aria-label','Cari menu pengelolaan');
+ const head=el('header'),intro=el('div');intro.append(el('h3','Ruang kerja'),el('p','Pilih kelompok untuk mengelola data dan kegiatan.'));head.append(intro);
+ const search=el('input');search.type='search';search.placeholder='Cari fitur…';search.setAttribute('aria-label','Cari menu pengelolaan');
  head.append(search);workspace.append(head);main.append(workspace);
  const list=el('div',__f4.globals.undefined,'sa-work-groups');
  const empty=el('p','Menu tidak ditemukan. Coba nama kegiatan atau jenis data.');empty.hidden=true;
  workspace.append(list,empty);
  const workflows=[
-  ['Warga & akses','user',[['Data warga dan rumah','residents'],['Akun & hak akses','accounts'],['Kewajiban iuran','obligations']]],
-  ['Keuangan & aturan','cash',[['Posisi kas lintas program','treasury'],['Tarif iuran','tariffs'],['Aturan tanggal','settings']]],
+  ['Warga & akses','accounts',[['Data warga dan rumah','residents'],['Akun & hak akses','accounts'],['Kewajiban iuran','obligations']]],
+  ['Keuangan & aturan','treasury',[['Posisi kas lintas program','treasury'],['Tarif iuran','tariffs'],['Aturan tanggal','settings']]],
   ['Bank Sampah','bank',[['Jadwal timbang','bank_weighing'],['Jenis sampah & harga','bankcatalog'],['Kegiatan Bank Sampah','bank_progress'],['Dokumentasi Bank Sampah','bank_albums'],['Inventaris Bank Sampah','bank_inventory']]],
-  ['Publikasi & kegiatan','calendar',submenu.content.map(([id,label])=>[label,id])]
+  ['Publikasi & kegiatan','content',submenu.content.map(([id,label])=>[label,id])],
+  ['Sistem','audit',[['Pengaturan & audit','audit']]]
  ];
  for(const [label,icon,destinations] of workflows){
-  const area=el('section'),heading=el('h4'),glyph=el('img');
-  glyph.src='/assets/icons/'+icon+'.svg';glyph.alt='';heading.append(glyph,__f4.globals.document.createTextNode(label));area.append(heading);
+  const area=el('details',__f4.globals.undefined,'sa-work-group');
+  area.open=(0,__f4.globals.matchMedia)('(min-width: 768px)').matches;
+  const heading=el('summary'),glyph=el('span',__f4.globals.undefined,'sa-group-icon');
+  glyph.append(saSidebarIcon(icon));
+  heading.append(glyph,el('strong',label),el('small',(0,__f4.globals.String)(destinations.length)+' fitur','sa-group-count'));
+  area.append(heading);
   for(const [name,id] of destinations){
    const action=button(name,()=>groups.some(([key])=>key===id)?open(id):openEditor(id),'sa-work-link');
    action.dataset.search=(label+' '+name).toLocaleLowerCase('id');area.append(action);
   }
   list.append(area);
  }
+ let searching=false;const previousOpen=new __f4.globals.Map();
  search.oninput=()=>{
-  const words=search.value.trim().toLocaleLowerCase('id').split(/\s+/);
+  const term=search.value.trim().toLocaleLowerCase('id'),words=term.split(/\s+/);
+  if(term&&!searching)for(const area of list.children)previousOpen.set(area,area.open);
   for(const area of list.children){
    for(const action of area.querySelectorAll('button'))action.hidden=!words.every(word=>action.dataset.search.includes(word));
    area.hidden=!area.querySelector('button:not([hidden])');
+   if(term&&!area.hidden)area.open=true;
+   else if(!term&&searching)area.open=previousOpen.get(area)??area.open;
   }
-  empty.hidden=!!list.querySelector('section:not([hidden])');
+  searching=!!term;if(!searching)previousOpen.clear();
+  empty.hidden=!!list.querySelector('.sa-work-group:not([hidden])');
  };
  const pulls=[['accounts','/api/superadmin/accounts/preview'],['houses','/api/v2/admin/residents'],['projects','/api/v2/admin/content/projects']];
  __f4.globals.Promise.allSettled(pulls.map(async ([id,path])=>{
@@ -436,11 +447,11 @@ function overview(){
    if(!card?.isConnected)return;
    const count=id==='houses'?new __f4.globals.Set(result.map(r=>r.household_id).filter(__f4.globals.Boolean)).size:result.length;
    card.querySelector('strong').textContent=(0,__f4.globals.String)(count);
-   card.querySelector('span').textContent={accounts:'Kelola akses',houses:'Lihat data warga',projects:'Kelola projek'}[id];
+   card.querySelector('.sa-metric-hint').textContent={accounts:'Kelola akses',houses:'Lihat data warga',projects:'Kelola projek'}[id];
   }catch(error){
    if(card?.isConnected){
     card.querySelector('strong').textContent='—';
-    card.querySelector('span').textContent='Gagal dimuat';
+    card.querySelector('.sa-metric-hint').textContent='Gagal dimuat';
     card.title=safe(error);
    }
    throw error;
@@ -449,7 +460,7 @@ function overview(){
   if(!status.isConnected)return;
   const failed=results.filter(result=>result.status==='rejected').length;
   state.className='sa-overview-state'+(failed?' is-warning':'');
-  state.textContent=failed?failed+' layanan perlu diperiksa':'● Sistem terhubung';
+  state.textContent=failed?failed+' dari 3 layanan perlu diperiksa':'3 layanan terhubung';
   if(failed){
    const link=button('Periksa layanan',()=>open('audit'),'sa-action');
    status.append(link);
@@ -598,7 +609,7 @@ function accountsPage(){
  const scroll=el('div',__f4.globals.undefined,'sa-account-scroll');
  const table=el('table',__f4.globals.undefined,'sa-account-grid');
  const thead=el('thead'),tr=el('tr');
- for(const name of ['Nama warga','Rumah','Username','Role','Status','Aksi'])tr.append(el('th',name));
+ for(const name of ['Nama warga','Rumah','Username','Peran','Status','Aksi'])tr.append(el('th',name));
  thead.append(tr);table.append(thead);
  const tbody=el('tbody');tbody.id='sa-accounts';table.append(tbody);scroll.append(table);listWrap.append(scroll);
  panel.append(listWrap);main.append(panel);

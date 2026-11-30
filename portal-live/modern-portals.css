@@ -14,23 +14,23 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page>aside button.active{background:var(--tint);color:var(--blue)}
 #f4-account-page>aside button:hover{background:#f1f4f8}
 .sa-nav-icon{display:block;width:18px;height:18px;padding:0;border-radius:0;background:transparent;flex:none;object-fit:contain}
-#f4-account-page>main .f4-work-heading{background:linear-gradient(105deg,#392786,#5c45af);color:white;border-radius:var(--f4-panel-radius);margin-bottom:var(--f4-grid-gap);padding:var(--f4-panel-pad)}
-#f4-account-page>main .f4-work-heading h2{font-size:var(--f4-heading);line-height:1.22;letter-spacing:-.035em;font-weight:750;color:#fff}
-#f4-account-page>main .f4-work-heading p{font-size:14px;margin:6px 0 0;color:#f2edff}
+#f4-account-page>main .f4-work-heading{background:#fff;color:var(--navy);border:0;border-radius:0;margin:0 0 var(--f4-space-4,16px);padding:4px 0 12px}
+#f4-account-page>main .f4-work-heading h2{font-size:var(--f4-heading);line-height:1.22;letter-spacing:-.025em;font-weight:750;color:var(--navy)}
+#f4-account-page>main .f4-work-heading p{font-size:13px;margin:4px 0 0;color:var(--muted);line-height:1.45}
 #f4-account-page .sa-module-heading{background:transparent;border:0;padding:0;margin:18px 0 12px}
 #f4-account-page .sa-module-heading h3{font-size:18px;letter-spacing:-.25px;color:var(--modern-ink)}
-#f4-account-page .sa-tabbar{border:0;border-bottom:1px solid var(--edge);background:#fff;border-radius:0;padding:4px 0 10px;gap:4px;box-shadow:none}
-#f4-account-page .sa-tabbar button{background:transparent;border:0;border-radius:9px;min-height:40px;padding:9px 14px;font-size:13px;color:var(--muted);white-space:nowrap}
-#f4-account-page .sa-tabbar button[aria-selected=true]{background:var(--blue);color:white;box-shadow:none}
-#f4-account-page .sa-card,#f4-account-page .sa-section,#f4-account-page .f4-admin-editor,#f4-account-page .f4-admin-item,#f4-account-page .sa-accounts-shell{border:1px solid var(--edge);border-radius:var(--f4-panel-radius);box-shadow:var(--f4-panel-shadow);background:white}
-#f4-account-page .sa-card{position:relative;min-width:0;text-align:left;padding:var(--f4-panel-pad);border-top:3px solid #7655cd}
-#f4-account-page .sa-card img{display:block;width:26px;height:26px;margin-bottom:9px}
-#f4-account-page .sa-card:hover{border-color:var(--blue)}
-#f4-account-page .sa-card span{display:block;margin-top:7px;color:var(--blue);font-weight:650}
-#f4-account-page .sa-card:nth-child(2){border-top-color:#098674}
-#f4-account-page .sa-card:nth-child(3){border-top-color:#2279c8}
-#f4-account-page .sa-card strong{font-size:26px;letter-spacing:-.7px}
-#f4-account-page .sa-card small,#f4-account-page .sa-card span{font-size:14px}
+/* Superadmin tab layout and selected state are owned by its page stylesheet. */
+#f4-account-page .sa-card,#f4-account-page .sa-section,#f4-account-page .f4-admin-editor,#f4-account-page .f4-admin-item,#f4-account-page .sa-accounts-shell{border:1px solid var(--edge);border-radius:var(--f4-panel-radius);box-shadow:none;background:white}
+#f4-account-page .sa-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;text-align:left;padding:var(--f4-space-4,16px);border:1px solid var(--edge);background:#fff}
+#f4-account-page .sa-metric-icon,.sa-group-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff}
+#f4-account-page .sa-metric-icon svg,.sa-group-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#f4-account-page .sa-card:nth-child(2) .sa-metric-icon{background:#098674}
+#f4-account-page .sa-card:nth-child(3) .sa-metric-icon{background:#2279c8}
+#f4-account-page .sa-metric-copy{min-width:0;width:100%}
+#f4-account-page .sa-card small{font-size:12px;font-weight:500;color:var(--muted);line-height:1.35}
+#f4-account-page .sa-card strong{font-size:clamp(24px,3vw,32px);font-weight:750;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:4px}
+#f4-account-page .sa-card .sa-metric-hint{display:block;margin-top:8px;color:var(--blue);font-size:12px;font-weight:600;line-height:1.35}
+@media(hover:hover) and (pointer:fine){#f4-account-page .sa-card:hover{border-color:var(--blue)}}
 #f4-account-page .f4-admin-controls{padding:8px 0 14px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:#fff}
 #f4-account-page .f4-admin-controls input{background:#fafbfc;border-color:var(--edge);font-size:14px}
 #f4-account-page .f4-admin-btn,#f4-account-page .sa-action{background:#fff;border:1px solid var(--edge);color:var(--blue);font-size:13px;min-height:var(--f4-control-height,42px);display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -48,19 +48,28 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .f4-admin-action-set{gap:6px;flex-wrap:wrap}
 #f4-account-page .f4-admin-item strong{font-size:14px}#f4-account-page .f4-admin-item small{font-size:12px;margin-top:5px}
 
-#f4-account-page .sa-work-menu{border-top:1px solid var(--edge);margin-top:22px;padding-top:16px}
+#f4-account-page .sa-work-menu{margin-top:var(--f4-space-6,32px)}
 .sa-work-menu header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sa-work-menu h3{font-size:20px;margin:0}
-.sa-work-menu input{width:min(100%,340px);min-height:44px;padding:8px 13px;border:1px solid #c3c5db;border-radius:10px;background:white;color:#252c44;font:inherit}
-.sa-work-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:var(--f4-grid-gap);margin:18px 0}
-.sa-work-groups section{min-width:0}
-.sa-work-groups h4{margin:0 0 5px;padding:0 0 10px;display:flex;align-items:center;gap:9px;border-bottom:2px solid #ddd5f2;font-size:16px;color:#342767}
-.sa-work-groups img{width:23px;height:23px}
-.sa-work-link:not([hidden]){width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid var(--edge);background:white;color:var(--navy);font:600 14px/1.35 system-ui}
-.sa-work-link::after{content:"";width:7px;height:7px;flex:none;margin-right:5px;border-top:2px solid #786da2;border-right:2px solid #786da2;transform:rotate(45deg)}
-.sa-work-link:hover{background:#f5f2ff}
-#f4-account-page .f4-work-heading .sa-overview-status{grid-column:1/-1;margin:12px 0 0}
-#f4-account-page .f4-work-heading .sa-overview-state{color:white}
+.sa-work-menu h3{font-size:18px;margin:0;color:var(--navy);font-weight:750}
+#f4-account-page>main .sa-work-menu header p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.sa-work-menu input{width:min(100%,320px);min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:10px;background:white;color:var(--navy);font:14px/1.35 system-ui}
+.sa-work-menu input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.sa-work-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--f4-space-4,16px);margin:16px 0}
+.sa-work-group{min-width:0;border:1px solid var(--edge);border-radius:12px;background:#fff;padding:0 12px}
+.sa-work-group[hidden]{display:none}
+.sa-work-group summary{display:flex;align-items:center;gap:10px;min-height:64px;cursor:pointer;list-style:none;color:var(--navy)}
+.sa-work-group summary::-webkit-details-marker{display:none}
+.sa-work-group summary::after{content:"";width:7px;height:7px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 3px 4px 2px}
+.sa-work-group[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+.sa-work-group summary strong{flex:1;min-width:0;font-size:14px;font-weight:700}
+.sa-group-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.sa-work-group .sa-group-icon{width:32px;height:32px}
+.sa-work-group summary:focus-visible,.sa-work-link:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.sa-work-link:not([hidden]){width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--edge);background:white;color:var(--navy);font:500 14px/1.4 system-ui}
+.sa-work-link::after{content:"";width:6px;height:6px;flex:none;margin-right:5px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg)}
+@media(hover:hover) and (pointer:fine){.sa-work-link:hover{color:var(--blue);background:var(--tint)}}
+#f4-account-page .f4-work-heading .sa-overview-status{margin:12px 0 0}
+@media(max-width:767px){.sa-work-groups{grid-template-columns:minmax(0,1fr);gap:8px}.sa-work-menu input{width:100%}.sa-work-menu header{align-items:stretch}}
 /* Bank Sampah public and signed-in workspaces. */
 #dashboardView .stat,#dashboardView .metric{background:white;border:1px solid #e2ebe6;border-radius:var(--f4-panel-radius,12px);padding:16px;box-shadow:0 3px 12px #17462e04;position:relative}
 #dashboardView .stat strong,#dashboardView .metric strong{color:#224539;font-size:24px;letter-spacing:-.5px}
@@ -86,8 +95,8 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #dashboardView button{min-height:40px}#dashboardView table th{background:#f8fbf9;color:#5d7367}
 @media(max-width:760px){
  #f4-account-page>main .f4-work-heading h2{font-size:23px}
- #f4-account-page .sa-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #f4-account-page .sa-card{padding:13px}#f4-account-page .sa-card strong{font-size:22px}
+ #f4-account-page .sa-grid:not(.sa-overview-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #f4-account-page .sa-card{padding:12px;gap:8px}#f4-account-page .sa-card strong{font-size:24px}
  #f4-account-page .f4-admin-fields{grid-template-columns:1fr;gap:14px}
  #f4-account-page .f4-admin-editor{padding:15px}
  #f4-account-page .f4-admin-controls input{min-width:0;flex-basis:100%}
