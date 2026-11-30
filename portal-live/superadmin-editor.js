@@ -1048,7 +1048,7 @@ function showForm(record){
   else if(type==='visibility')input.value='publik';
   else if(type==='projectKind')input.value='informasi';
   else if(type==='number')input.value='0';
-  if(active==='jersey'){input.setAttribute('aria-label',jerseyLabels[key]||label);if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;}}
+  if(active==='jersey'){input.setAttribute('aria-label',jerseyLabels[key]||label);if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
   if(active==='jersey'&&key==='back_name')input.maxLength=80;
   if(active==='jersey'&&key==='back_number'){input.maxLength=3;input.inputMode='numeric';input.pattern='[0-9]{1,3}';}
   if(active==='jersey'&&key==='package_type'&&!record)input.value='atasan';
@@ -1169,6 +1169,7 @@ function showForm(record){
   receivedField.placeholder='Nominal';receivedField.setAttribute('aria-label','Uang diterima (Rp)');
   const exact=paidJerseyExact(record);
   if(exact!==null)receivedField.value=(0,__f4.globals.String)(exact);
+  else if(!record)receivedField.value='0';
   receivedField.title='Uang yang benar-benar masuk. Jika lebih dari harga, selisihnya menjadi titipan, bukan otomatis celana.';
   label.append(receivedField);
   grid.append(label);
