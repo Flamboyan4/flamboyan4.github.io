@@ -1241,10 +1241,13 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
 #f4-account-page .f4-jersey-order-form .f4-admin-fields>label,
 #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields>label{
  display:grid;grid-auto-rows:auto;
- row-gap:5px;min-width:0;margin:0;
+ row-gap:3px;min-width:0;margin:0;
 }
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[hidden]{display:none}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="resident"],
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:1/-1}
 #f4-account-page .f4-jersey-order-form .f4-admin-fields label>span{
- line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-size:11px;font-weight:550;color:var(--muted);line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 #f4-account-page .f4-jersey-order-form .f4-admin-fields :is(input:not(.f4-modern-native-hidden),select:not(.f4-modern-native-hidden),.f4-control-trigger){
  box-sizing:border-box;width:100%;min-width:0;
@@ -1275,9 +1278,9 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  align-items:center;flex-wrap:wrap;
 }
 @media(max-width:760px){
- #f4-account-page .f4-jersey-order-form{padding:12px}
+ #f4-account-page .f4-jersey-order-form{padding:12px;border:0;border-radius:0;box-shadow:none}
  #f4-account-page .f4-jersey-order-form .f4-admin-fields{
-  grid-template-columns:minmax(0,1fr);column-gap:0;row-gap:11px;
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:10px;
  }
  #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields{
   grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;

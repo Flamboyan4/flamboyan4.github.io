@@ -980,7 +980,10 @@ function showForm(record){
  }
  const grid=node('div',__f4.globals.undefined,'f4-admin-fields'+(active==='obligations'?' f4-obligation-edit-fields':''));form.append(grid);
  for(const [key,label,type,required] of def.columns){
-  const field=node('label');field.append(node('span',label));
+  const field=node('label');
+  const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'No. urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
+  if(active==='jersey'){field.dataset.jerseyField=key;field.setAttribute('data-f4-keep-label','');}
+  field.append(node('span',active==='jersey'?(jerseyLabels[key]||label):label));
   let input;
   if(type==='textarea'){input=node('textarea');input.rows=3;}
   else if(active==='jersey'&&key==='group_key'){
@@ -1008,6 +1011,10 @@ function showForm(record){
    for(const [value,caption] of [
     ['','Tidak terhubung'],['bank-sampah','Portal Bank Sampah'],['jersey','Modul Jersey lama']])
     input.add(new __f4.globals.Option(caption,value));
+  }
+  else if(active==='jersey'&&key==='payment_status'){
+   input=node('select');
+   for(const [v,l] of [['','Pilih status'],['Belum bayar','Belum bayar'],['DP','DP'],['Lunas','Lunas']])input.add(new __f4.globals.Option(l,v));
   }
   else if(active==='jersey'&&key==='method'){
    input=node('select');
@@ -1041,6 +1048,7 @@ function showForm(record){
   else if(type==='visibility')input.value='publik';
   else if(type==='projectKind')input.value='informasi';
   else if(type==='number')input.value='0';
+  if(active==='jersey'){input.setAttribute('aria-label',jerseyLabels[key]||label);if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;}}
   if(active==='jersey'&&key==='back_name')input.maxLength=80;
   if(active==='jersey'&&key==='back_number'){input.maxLength=3;input.inputMode='numeric';input.pattern='[0-9]{1,3}';}
   if(active==='jersey'&&key==='package_type'&&!record)input.value='atasan';
@@ -1139,7 +1147,7 @@ function showForm(record){
  // Jersey received cash is a separate visual field, encoded on save into the
  // supported method column with the F4BAYAR marker.
  let receivedField=null;
- let methodChoice=null,methodDetails=null,qrisSplitField=null,cashSplitField=null;
+ let methodChoice=null,methodDetails=null,qrisSplitField=null,cashSplitField=null,statusChoice=null,statusChanged=false;
  if(active==='jersey'){
   const packageChoice=form.elements.namedItem('package_type');
   const priceChoice=form.elements.namedItem('nominal_rp');
@@ -1154,10 +1162,11 @@ function showForm(record){
    suggestPrice();
   }
   const label=node('label',__f4.globals.undefined,'f4-jersey-received-field');
-  label.append(node('span','Uang diterima (Rp)'));
+  label.setAttribute('data-f4-keep-label','');
+  label.append(node('span','Diterima (Rp)'));
   receivedField=node('input');receivedField.type='number';
   receivedField.min='0';receivedField.step='1';receivedField.inputMode='numeric';
-  receivedField.placeholder='Contoh: 120000';
+  receivedField.placeholder='Nominal';receivedField.setAttribute('aria-label','Uang diterima (Rp)');
   const exact=paidJerseyExact(record);
   if(exact!==null)receivedField.value=(0,__f4.globals.String)(exact);
   receivedField.title='Uang yang benar-benar masuk. Jika lebih dari harga, selisihnya menjadi titipan, bukan otomatis celana.';
@@ -1165,23 +1174,24 @@ function showForm(record){
   grid.append(label);
   const preview=node('div',__f4.globals.undefined,'f4-jersey-payment-preview');
   methodChoice=form.elements.namedItem('method');
+  statusChoice=form.elements.namedItem('payment_status');
   const initialKind=jerseyMethodKind(record?.method);
   const initialNote=jerseyMethodNote(record?.method,initialKind);
   methodChoice.value=initialKind;
   const extraLabel=node('label',__f4.globals.undefined,'f4-jersey-method-details');
-  extraLabel.append(node('span','Keterangan metode (opsional)'));
+  extraLabel.setAttribute('data-f4-keep-label','');extraLabel.append(node('span','Keterangan metode'));
   methodDetails=node('input');methodDetails.type='text';
   methodDetails.placeholder='Contoh: transfer bank / catatan penerimaan';
   methodDetails.value=initialNote;extraLabel.append(methodDetails);
   grid.append(extraLabel);
   const splitLabel=node('div',__f4.globals.undefined,'f4-jersey-split-fields');
   const priorSplit=jerseySplitExact(record);
-  const qrLabel=node('label');qrLabel.append(node('span','QRIS (Rp)'));
+  const qrLabel=node('label');qrLabel.setAttribute('data-f4-keep-label','');qrLabel.append(node('span','QRIS (Rp)'));
   qrisSplitField=node('input');qrisSplitField.type='number';qrisSplitField.min='0';qrisSplitField.step='1';
   qrisSplitField.inputMode='numeric';qrisSplitField.placeholder='0';
   if(priorSplit)qrisSplitField.value=(0,__f4.globals.String)(priorSplit.qris);
   qrLabel.append(qrisSplitField);
-  const cashLabel=node('label');cashLabel.append(node('span','Cash (Rp)'));
+  const cashLabel=node('label');cashLabel.setAttribute('data-f4-keep-label','');cashLabel.append(node('span','Cash (Rp)'));
   cashSplitField=node('input');cashSplitField.type='number';cashSplitField.min='0';cashSplitField.step='1';
   cashSplitField.inputMode='numeric';cashSplitField.placeholder='0';
   if(priorSplit)cashSplitField.value=(0,__f4.globals.String)(priorSplit.cash);
@@ -1193,6 +1203,9 @@ function showForm(record){
    const kind=methodChoice.value;
    const label=kind==='QRIS'?'QRIS':kind==='Cash'?'Cash':kind==='Campuran'?'Campuran QRIS + Cash':
     kind==='Lainnya'?'Metode lain':'Belum diketahui';
+   const showPayment=statusChoice.value!=='Belum bayar'||kind!==''||!!methodDetails.value.trim();
+   methodChoice.closest('label').hidden=!showPayment;
+   label.hidden=statusChoice.value==='Belum bayar'&&!showPayment;
    splitLabel.hidden=kind!=='Campuran';
    extraLabel.hidden=kind!=='Lainnya'&&!methodDetails.value.trim();
    if(paid===null){
@@ -1205,13 +1218,24 @@ function showForm(record){
     ' • Sisa '+jerseyRp(__f4.globals.Math.max(0,price-paid))+
     ' • Titipan '+jerseyRp(__f4.globals.Math.max(0,paid-price))+splitInfo;
   };
-  receivedField.addEventListener('input',update);
-  form.elements.namedItem('nominal_rp')?.addEventListener('input',update);
+  const syncStatus=()=>{if(receivedField.value.trim()==='')return;const paid=(0,__f4.globals.Number)(receivedField.value),price=(0,__f4.globals.Number)(priceChoice.value)||0;statusChoice.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):'Belum bayar';statusChoice.dispatchEvent(new __f4.globals.Event('input',{bubbles:true}));};
+  statusChoice.addEventListener('change',()=>{
+   statusChanged=true;const price=(0,__f4.globals.Number)(priceChoice.value)||0,prior=receivedField.value.trim()===''?paidJerseyAmount(record):(0,__f4.globals.Number)(receivedField.value);
+   if(statusChoice.value==='Belum bayar'){receivedField.value='0';if(methodChoice.value==='Campuran'){qrisSplitField.value='0';cashSplitField.value='0';}}
+   else if(statusChoice.value==='Lunas'){receivedField.value=(0,__f4.globals.String)(__f4.globals.Math.max(price,prior));}
+   else if(statusChoice.value==='DP'){receivedField.value=prior>0&&prior<price?(0,__f4.globals.String)(prior):'';}
+   update();if(statusChoice.value==='DP'&&!receivedField.value)receivedField.focus();
+  });
+  receivedField.addEventListener('input',()=>{syncStatus();update()});
+  priceChoice.addEventListener('input',()=>{syncStatus();update()});
   methodChoice.addEventListener('change',update);
   methodDetails.addEventListener('input',update);
   qrisSplitField.addEventListener('input',update);
   cashSplitField.addEventListener('input',update);
   grid.append(preview);update();
+  const jerseyOrder=['group_key','package_type','resident','sort_order','sleeves','size','back_number','back_name','nominal_rp','payment_status','method'];
+  for(const key of jerseyOrder){const field=grid.querySelector('[data-jersey-field="'+key+'"]');if(field)grid.append(field);}
+  grid.append(label,extraLabel,splitLabel,preview);
  }
  const notice=node('p','','f4-admin-message');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
@@ -1227,7 +1251,7 @@ function showForm(record){
    // Picker tanggal membuat input readOnly untuk mencegah keyboard native.
    // Jangan abaikan tanggal yang telah dipilih dari kalender.
    if(input.readOnly && !['date','month'].includes(input.type))continue;
-   if(active==='jersey'&&input.name==='method')continue; // Serialized below with amount and audit markers.
+   if(active==='jersey'&&['method','payment_status'].includes(input.name))continue; // Serialized below with amount and audit markers.
    if(active==='jersey'&&['back_name','back_number'].includes(input.name))continue; // Write as a pair, preserving untouched legacy print.
    const next=input.type==='number'?(0,__f4.globals.Number)(value):input.name==='active'?(0,__f4.globals.Number)(value):value;
    // Edit parsial: jangan mengirim ulang kolom lama yang tidak disentuh.
@@ -1255,6 +1279,8 @@ function showForm(record){
     const rootMethod=sameBase?plainJerseyMethod(record?.method):
       (kind==='Lainnya'?remark:(kind==='Campuran'?'QRIS + Cash':kind)+(remark?' — '+remark:''));
     const raw=receivedField?.value.trim()||'';
+    if(statusChanged&&statusChoice.value==='DP'&&(raw===''||!(+raw>0&&+raw<price))){notice.textContent='Nominal DP harus lebih dari 0 dan kurang dari harga.';receivedField.focus();return;}
+    if(statusChanged&&statusChoice.value==='Lunas'&&(!(price>0)||raw===''||+raw<price)){notice.textContent='Isi harga dan nominal pembayaran lunas.';receivedField.focus();return;}
     let splitTag='';
     if(kind==='Campuran'){
       const oldSplit=jerseySplitExact(record);
@@ -1325,7 +1351,7 @@ function showForm(record){
   }
   const submit=actions.lastChild;if(submit.disabled)return;
   if(active==='jersey'&&record){
-   const previous=paidJerseyExact(record),nextRaw=receivedField?.value.trim()||'';
+   const previous=paidJerseyExact(record)??paidJerseyAmount(record),nextRaw=receivedField?.value.trim()||'';
    if(previous!==null&&nextRaw!==''&&(0,__f4.globals.Number)(nextRaw)<previous){
     submit.disabled=true;
     const approved=await f4ContentDialog('Konfirmasi pengurangan uang diterima',
