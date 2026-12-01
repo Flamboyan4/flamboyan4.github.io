@@ -4268,10 +4268,13 @@ async function f4ContributionReport(db, request) {
         if (!Number.isSafeInteger(amount) || amount <= 0) continue;
         if (!allocationsByPayer.has(id)) allocationsByPayer.set(id, new Map());
         const byPeriod = allocationsByPayer.get(id), key = category + "|" + monthKey;
-        const existing = byPeriod.get(key) || { dibayarRp: 0, tanggalBayar: [] };
+        const existing = byPeriod.get(key) || { dibayarRp: 0, tanggalBayar: [], penerimaanPerSiklus: new Map() };
         existing.dibayarRp += amount;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(String(a.paid_on || "")))
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(a.paid_on || ""))) {
           existing.tanggalBayar.push(a.paid_on);
+          const receiptMonth=rtReportMonth(a.paid_on);
+          if(receiptMonth)existing.penerimaanPerSiklus.set(receiptMonth,(existing.penerimaanPerSiklus.get(receiptMonth)||0)+amount);
+        }
         byPeriod.set(key, existing);
       }
     }
@@ -4320,11 +4323,9 @@ async function f4ContributionReport(db, request) {
           // Label bulan sebelumnya hanya jika uangnya memang telah masuk
           // siklus laporan RT yang lebih awal; tanggal 21-akhir bulan
           // dihitung pada siklus laporan berikutnya.
-          const receiptMonths = [...new Set((paid.tanggalBayar || []).map(rtReportMonth).filter(Boolean))];
-          if (receiptMonths.length !== 1) continue;
-          const reportedMonth = receiptMonths[0];
-          if (reportedMonth < firstKey && reportedMonth < item.periode)
-            advanceLabels.add(kind + "|" + item.periode + "|" + reportedMonth);
+          const prior=[...(paid.penerimaanPerSiklus||new Map())].filter(([cycle])=>cycle<firstKey&&cycle<item.periode);
+          if(prior.reduce((sum,[,amount])=>sum+amount,0)<item.wajibRp)continue;
+          for(const [reportedMonth] of prior)advanceLabels.add(kind+"|"+item.periode+"|"+reportedMonth);
         }
       }
       entry.pelunasanDiMuka = [...advanceLabels].map(key => {
