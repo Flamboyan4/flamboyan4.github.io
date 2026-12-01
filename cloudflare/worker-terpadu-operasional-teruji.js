@@ -1232,7 +1232,7 @@ async function handleAdminContent(request, env, who, url) {
       const rows = await list(db, "SELECT * FROM " + model.table + " ORDER BY " + order + " LIMIT 500");
       return ok({ data: rows, kind });
     }
-    if (kind === "tariffs") return ok({ data: await list(db, "SELECT contribution_type,amount_rp,active,updated_at FROM bookkeeping_contribution_tariffs ORDER BY contribution_type") });
+    if (kind === "tariffs") return ok({ data: (await list(db, "SELECT contribution_type,amount_rp,active,updated_at FROM bookkeeping_contribution_tariffs ORDER BY contribution_type")).map(row => row.contribution_type === "KEBERSIHAN" ? {...row, amount_rp:f4CleaningRate(f4CurrentIuranMonth())} : row) });
     if (kind === "settings") return ok({ data: await list(db, "SELECT setting_key,setting_value,description FROM app_settings WHERE setting_key IN ('TANGGAL_SETOR_RT','BATAS_PERIODE_KAS')") });
     const payers=await list(db,"SELECT p.id AS payer_id,p.display_name AS nama,h.house_code AS rumah,p.active,COALESCE(pro.keterangan,'') AS keterangan FROM bookkeeping_payers p JOIN households h ON h.id=p.household_id LEFT JOIN resident_directory_profiles pro ON pro.payer_id=p.id WHERE p.payer_type='warga' ORDER BY h.house_code");
     const versions=await list(db,"SELECT payer_id,effective_from,qty_iuran_bulanan,qty_kebersihan,qty_kas_lorong,qty_arisan FROM bookkeeping_payer_obligation_periods ORDER BY payer_id,effective_from LIMIT 10000");
@@ -1287,6 +1287,7 @@ async function handleAdminContent(request, env, who, url) {
   if (kind === "tariffs") {
     const tariff = String(payload.contribution_type || ""), amount = Number(payload.amount_rp);
     if (!["IURAN_BULANAN", "KEBERSIHAN", "KAS_LORONG", "ARISAN"].includes(tariff) || !Number.isSafeInteger(amount) || amount < 0 || amount > 5e6) return err("Tarif tidak valid.", 400);
+    if (tariff === "KEBERSIHAN") return err("Tarif Kebersihan mengikuti periode: Rp20.000 sampai November 2026, Rp25.000 mulai Desember 2026.",409);
     const before = await one(db, "SELECT * FROM bookkeeping_contribution_tariffs WHERE contribution_type=?", [tariff]);
     if (!before) return err("Tarif tidak ditemukan.", 404);
     await db.batch([
@@ -4197,7 +4198,8 @@ async function f4ContributionReport(db, request) {
       entry.nominalBulanan += amount;
       if (amount > 0) entry.rincianBulanan.push({ periode: period, nominalRp: amount });
     }
-    if (category === "KEBERSIHAN") {
+    if (category === "KEBERSIHAN" && (kind !== "rt" || period < "2026-12")) {
+      // Kebersihan sejak Desember dibayar ke vendor melalui Humas, bukan RT.
       entry.nominalKebersihan += amount;
       if (amount > 0) entry.rincianKebersihan.push({ periode: period, nominalRp: amount });
     }
@@ -4274,7 +4276,7 @@ async function f4ContributionReport(db, request) {
       }
     }
     const rateBulanan = Number(tariff.TARIF_BULANAN || 0);
-    const rateKebersihan = Number(tariff.TARIF_KEBERSIHAN || 0);
+    const rateKebersihan = f4CleaningRate("2026-11");
     for (const [id, versions] of versionMap) {
       const wajibBulanan = [], wajibKebersihan = [];
       for (const period of dueMonths) {
@@ -5415,10 +5417,14 @@ async function f4PeriodObligation(db,payerId,year,month) {
   // kewajiban terbaru, walaupun bulan tagihannya mendahului tanggal perubahan.
   return f4EffectiveObligation(historical,latest,posted,period);
 }
+// Tarif Kebersihan mengikuti bulan kewajiban, bukan tanggal pembayaran.
+function f4CleaningRate(period) {
+  return String(period).slice(0,7) >= "2026-12" ? 25000 : 20000;
+}
 function f4IuranAmounts(obligation,tariff,period) {
   return {
     IURAN_BULANAN:Number(obligation.qty_iuran_bulanan)*tariff.TARIF_BULANAN,
-    KEBERSIHAN:period >= "2026-12" ? 0 : Number(obligation.qty_kebersihan)*tariff.TARIF_KEBERSIHAN,
+    KEBERSIHAN:Number(obligation.qty_kebersihan)*f4CleaningRate(period),
     KAS_LORONG:Number(obligation.qty_kas_lorong)*tariff.TARIF_KAS_LORONG,
     ARISAN:Number(obligation.qty_arisan)*tariff.TARIF_ARISAN
   };
@@ -5739,7 +5745,7 @@ async function createIuranPayment(request, env, who) {
     const [yr,mo]=period.split(":").map(Number);
     const version=await f4PeriodObligation(env.DB,payerId,yr,mo);
     if(!version)return safeError("Pembayar belum memiliki kewajiban pada "+mo+"/"+yr+".",409);
-    const amounts=f4IuranAmounts(version,tariff,period.slice(0,7));
+    const amounts=f4IuranAmounts(version,tariff,f4IuranMonth(yr,mo));
     if(Object.values(amounts).some(v=>!Number.isSafeInteger(v)||v<0))
       return safeError("Kewajiban periode "+mo+"/"+yr+" tidak valid.",503);
     requiredByPeriod.set(period,amounts);
@@ -8410,7 +8416,7 @@ async function handle(request, env) {
     const denied = requireRole(who, ["superadmin"]);
     if (denied) return denied;
     try {
-      return json({ ok: true, config: await getIuranTariffs(env.DB), source: "cloudflare-d1" });
+      return json({ ok: true, config: {...await getIuranTariffs(env.DB), TARIF_KEBERSIHAN:f4CleaningRate(f4CurrentIuranMonth())}, source: "cloudflare-d1" });
     } catch {
       return safeError("Tarif iuran D1 belum tersedia/lengkap.", 503);
     }
