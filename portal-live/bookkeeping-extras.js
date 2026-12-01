@@ -173,6 +173,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   root.querySelector('#f4-book-receipt-share').addEventListener('click',share);
   __f4.globals.document.body.appendChild(root);
  }
+ let preparedReceipt=null,prepareSequence=0;
  function closeReceipt(){
   const modal=__f4.globals.document.getElementById('f4-book-receipt-modal');
   if(modal)modal.hidden=true;
@@ -407,12 +408,11 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   c.textAlign='left';
   return canvas;
  }
- async function receipt(id){
+ async function makeReceipt(id){
   const x=payments().find(r=>(0,__f4.globals.String)(r.idPembayaran)===(0,__f4.globals.String)(id));
-  if(!x){feedback('Resi hanya dapat dibuat untuk transaksi aktif yang masih tercatat.');return;}
+  if(!x)throw Error('Resi hanya dapat dibuat untuk transaksi aktif yang masih tercatat.');
   const payer=(0,__f4.globals.String)(x.idWarga||'');
-  if(!payer){feedback('ID warga transaksi tidak tersedia untuk memeriksa status.');return;}
-  try{
+  if(!payer)throw Error('ID warga transaksi tidak tersedia untuk memeriksa status.');
    const data=await suggested(payer);
    const keys=typeof __f4.globals.paymentMonthKeys==='function'?(0,__f4.globals.paymentMonthKeys)(x):[];
    const latest=keys.sort().at(-1)||'';
@@ -427,20 +427,37 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    const canvas=buildReceipt(x,info,{status,period:data.period,remaining:data.remaining});
    const blob=await new __f4.globals.Promise((resolve,reject)=>canvas.toBlob(
     b=>b?resolve(b):reject((0,__f4.globals.Error)('Gagal mengubah resi menjadi JPG.')),'image/jpeg',.94));
-   prepareModal();
-   closeReceipt();
-   receiptBlob=blob;
-   receiptName='Resi-Flamboyan4-'+shortName(printName({...x,nama:info.warga?.nama||x.nama}))+'-'+shortName(x.idPembayaran)+'.jpg';
-   receiptUrl=__f4.globals.URL.createObjectURL(blob);
+   return {id:String(id),blob,width:canvas.width,height:canvas.height,name:'Resi-Flamboyan4-'+shortName(printName({...x,nama:info.warga?.nama||x.nama}))+'-'+shortName(x.idPembayaran)+'.jpg'};
+ }
+ async function prepareShare(id){
+  const ticket=++prepareSequence;
+  const result=await makeReceipt(id);
+  if(ticket!==prepareSequence)return false;
+  preparedReceipt=result;return true;
+ }
+ async function sharePrepared(id){
+  const result=preparedReceipt;
+  if(!result||result.id!==String(id))return receipt(id);
+  const file=new __f4.globals.File([result.blob],result.name,{type:'image/jpeg'});
+  if(__f4.globals.navigator.share&&__f4.globals.navigator.canShare?.({files:[file]})){
+   try{await __f4.globals.navigator.share({files:[file],title:'Bukti Pembayaran Flamboyan 4'});return}catch(err){if(err.name==='AbortError')return}
+  }
+  showReceipt(result);
+ }
+ function showReceipt(result){
+   prepareModal();closeReceipt();receiptBlob=result.blob;receiptName=result.name;
+   receiptUrl=__f4.globals.URL.createObjectURL(receiptBlob);
    const modal=__f4.globals.document.getElementById('f4-book-receipt-modal');
    modal.dataset.previousOverflow=__f4.globals.document.body.style.overflow||'';
    const preview=modal.querySelector('#f4-book-receipt-image');
-   preview.width=canvas.width;preview.height=canvas.height;preview.src=receiptUrl;
+   preview.width=result.width;preview.height=result.height;preview.src=receiptUrl;
    modal.querySelector('.f4-book-receipt-preview').scrollTop=0;
-   modal.hidden=false;
-   __f4.globals.document.body.style.overflow='hidden';
+   modal.hidden=false;__f4.globals.document.body.style.overflow='hidden';
    __f4.window.F4MobileSheets?.sync?.(modal.querySelector('.f4-book-receipt-panel'));
-  }catch(e){feedback('Resi belum dapat dibuat: '+(e.message||(0,__f4.globals.String)(e)));}
+ }
+ async function receipt(id){
+   try{showReceipt(await makeReceipt(id))}
+   catch(err){const msg='Resi belum dapat dibuat: '+(err.message||String(err));const el=__f4.globals.document.getElementById('iuran-confirm-feedback');if(el&&!__f4.globals.document.getElementById('iuran-confirmation')?.hidden){el.hidden=false;el.textContent=msg}else feedback(msg)}
  }
  function mount(){
   prepareModal();
@@ -475,7 +492,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    }
   });
  }
- __f4.window.F4BookExtras={toggleUnpaid,receipt,reset,closeUnpaid,closeReceipt};
+ __f4.window.F4BookExtras={toggleUnpaid,receipt,reset,closeUnpaid,closeReceipt,prepareShare,sharePrepared};
  if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',mount,{once:true});
  else mount();
 })();
