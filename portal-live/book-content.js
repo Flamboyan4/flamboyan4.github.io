@@ -378,6 +378,9 @@ function f4IuranPreviewKey(){
 }
 async function updatePreview(){
  const ticket=++F4_IURAN_PREVIEW_SEQUENCE;
+ const deferBox=__f4.globals.document.getElementById('inp-kebersihan-susulan'),deferWrap=__f4.globals.document.getElementById('inp-kebersihan-susulan-wrap');
+ if(deferBox)deferBox.checked=false;
+ if(deferWrap)deferWrap.classList.add('hidden');
  const w=DATA.warga.find(x=>(0,__f4.globals.String)(x.idWarga)===(0,__f4.globals.String)(__f4.globals.document.getElementById('inp-warga').value));
  const empty=__f4.globals.document.getElementById('preview-empty'),detail=__f4.globals.document.getElementById('preview-detail');
  F4_IURAN_PREVIEW=null;
@@ -428,7 +431,9 @@ async function updatePreview(){
    }
    const outstandingFine=__f4.globals.Math.max(0,(0,__f4.globals.Number)(fineBody.totalDendaRp)||0);
    const redirectedFine=__f4.globals.Math.min(keb,outstandingFine);
-   F4_IURAN_PREVIEW={key,total,fixed:bul+keb+ari,kas,dendaDialihkan:redirectedFine};
+   const canDefer=year===2026&&firstMonth===12&&count===1&&keb>0&&total>keb&&outstandingFine===0;
+   F4_IURAN_PREVIEW={key,total,fixed:bul+keb+ari,kas,keb,canDefer,dendaDialihkan:redirectedFine};
+   if(deferWrap)deferWrap.classList.toggle('hidden',!canDefer);
    const finePreview=__f4.globals.document.getElementById('pv-denda-otomatis');
    if(finePreview){
      finePreview.classList.toggle('hidden',redirectedFine<=0);
@@ -468,6 +473,12 @@ function updateNominalParsialInfo(){
  const total=state.total,required=state.fixed,paid=(0,__f4.globals.Number)(input.value||0),missing=__f4.globals.Math.max(0,total-paid),fine=(0,__f4.globals.Number)(state.dendaDialihkan||0);
  if(!paid){info.className='text-[11px] mt-1 text-red-600';info.textContent='Masukkan nominal yang diterima.';return}
  if(paid>total){info.className='text-[11px] mt-1 text-red-600';info.textContent='Melebihi sisa tagihan.';return}
+ if(state.canDefer&&__f4.globals.document.getElementById('inp-kebersihan-susulan')?.checked){
+   const expected=total-state.keb;
+   info.className='text-[11px] mt-1 '+(paid===expected?'text-amber-700 font-bold':'text-red-600');
+   info.textContent=paid===expected?'Sisa Kebersihan '+rupiah(state.keb):'Untuk Kebersihan susulan, nominal harus '+rupiah(expected)+'.';
+   return;
+ }
  if(paid<required){info.className='text-[11px] mt-1 text-red-600';info.textContent='Minimal '+rupiah(required)+' untuk komponen selain Kas Lorong.';return}
  if(missing>0){info.className='text-[11px] mt-1 text-amber-700 font-bold';info.textContent=(fine?'Denda dibayar '+rupiah(fine)+' dari Kebersihan • Sisa Kebersihan '+rupiah(fine)+' • ':'')+'Sisa Kas Lorong '+rupiah(missing);return}
  if(fine>0){info.className='text-[11px] mt-1 text-amber-700 font-bold';info.textContent='Denda dialihkan '+rupiah(fine)+' dari Kebersihan; sisa Kebersihan '+rupiah(fine)+'.';return}
@@ -510,21 +521,33 @@ async function simpanIuran(ev){
   if(!F4_IURAN_PREVIEW||F4_IURAN_PREVIEW.key!==f4IuranPreviewKey()){
     saveStatus('Kewajiban periode belum terverifikasi. Periksa rincian sebelum menyimpan.','error',3800);return;
   }
+  const state=F4_IURAN_PREVIEW, deferred=!!(state.canDefer&&__f4.globals.document.getElementById('inp-kebersihan-susulan')?.checked);
+  const paid=(0,__f4.globals.Number)(__f4.globals.document.getElementById('inp-nominal-dibayar').value);
+  if(!__f4.globals.Number.isSafeInteger(paid)||paid<=0||paid>state.total||(deferred?paid!==state.total-state.keb:paid<state.fixed)){
+    updateNominalParsialInfo();saveStatus('Periksa nominal dan rincian pembayaran.','error',3200);return;
+  }
   const btn=__f4.globals.document.getElementById('btn-simpan');btn.disabled=true;btn.classList.add('opacity-60');
   saveStatus('Menyimpan pembayaran...');
   try{
-    const p={action:'simpaniuran',idWarga,tanggal:__f4.globals.document.getElementById('inp-tanggal').value,tahun:__f4.globals.document.getElementById('inp-tahun').value,bulan:__f4.globals.document.getElementById('inp-bulan').value,jumlahBulan:__f4.globals.document.getElementById('inp-jumlah').value,nominalDibayar:__f4.globals.document.getElementById('inp-nominal-dibayar').value,metode:__f4.globals.document.getElementById('inp-metode').value,catatan:__f4.globals.document.getElementById('inp-catatan').value,t:__f4.globals.Date.now()};
+    const p={action:'simpaniuran',idWarga,tanggal:__f4.globals.document.getElementById('inp-tanggal').value,tahun:__f4.globals.document.getElementById('inp-tahun').value,bulan:__f4.globals.document.getElementById('inp-bulan').value,jumlahBulan:__f4.globals.document.getElementById('inp-jumlah').value,kebersihanSusulan:deferred?'1':'0',nominalDibayar:__f4.globals.document.getElementById('inp-nominal-dibayar').value,metode:__f4.globals.document.getElementById('inp-metode').value,catatan:__f4.globals.document.getElementById('inp-catatan').value,t:__f4.globals.Date.now()};
     const r=await jsonp(APPS_SCRIPT_URL,p);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan.');
     let talInfo='';
     try{const tr=await jsonp(BATCH_SCRIPT_URL,{action:'sinkrontalanganpembayaran',idPembayaran:r.idPembayaran,t:__f4.globals.Date.now()});if(tr?.status==='success'&&(0,__f4.globals.Number)(tr.nominal||0)>0)talInfo=` • Penggantian talangan ${rupiah(tr.nominal)}`}catch(te){__f4.globals.console.warn('Sinkron talangan:',te)}
     const periode=__f4.globals.Array.isArray(r.periode)?r.periode.join(', '):(r.periode||'');
-    saveStatus(`Pembayaran berhasil disimpan${periode?` • ${periode}`:''} • diterima ${rupiah(r.totalDiterima)}${(0,__f4.globals.Number)(r.dendaDibayarRp||0)>0?` • Denda ${rupiah(r.dendaDibayarRp)} dari Kebersihan`:''}${(0,__f4.globals.Number)(r.kekuranganKasLorong||0)>0?` • kurang Kas ${rupiah(r.kekuranganKasLorong)}`:''}${talInfo}`,'success',3500);
+    saveStatus(`Pembayaran berhasil disimpan${periode?` • ${periode}`:''} • diterima ${rupiah(r.totalDiterima)}${(0,__f4.globals.Number)(r.dendaDibayarRp||0)>0?` • Denda ${rupiah(r.dendaDibayarRp)} dari Kebersihan`:''}${(0,__f4.globals.Number)(r.kekuranganKasLorong||0)>0?` • kurang Kas ${rupiah(r.kekuranganKasLorong)}`:''}${deferred?` • Sisa Kebersihan ${rupiah(state.keb)}`:''}${talInfo}`,'success',3500);
     resetIuranFormAfterSave();
     await loadRiwayat(true);
   }catch(e){saveStatus(e.message||(0,__f4.globals.String)(e),'error',4200)}
   finally{btn.disabled=false;btn.classList.remove('opacity-60')}
 }
 
+__f4.globals.document.getElementById('inp-kebersihan-susulan')?.addEventListener('change',()=>{
+ const state=F4_IURAN_PREVIEW,box=__f4.globals.document.getElementById('inp-kebersihan-susulan'),input=__f4.globals.document.getElementById('inp-nominal-dibayar');
+ if(!state||!state.canDefer||state.key!==f4IuranPreviewKey()||!input){if(box)box.checked=false;return}
+ input.value=(0,__f4.globals.String)(box.checked?state.total-state.keb:state.total);
+ input.dataset.edited=box.checked?'1':'';
+ updateNominalParsialInfo();
+});
 __f4.globals.document.getElementById('inp-tanggal')?.addEventListener('change',()=>{void updatePreview()});
 ['inp-warga','inp-tanggal','inp-metode','inp-bulan','inp-tahun','inp-jumlah','inp-nominal-dibayar','inp-catatan'].forEach(id=>{
   const el=__f4.globals.document.getElementById(id);
