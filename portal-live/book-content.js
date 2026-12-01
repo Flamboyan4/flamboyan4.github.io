@@ -1713,7 +1713,9 @@ function f4RtIsModern(d){
 }
 function f4RtShares(amount){
  const total=__f4.globals.Math.max(0,(0,__f4.globals.Number)(amount)||0),rt=__f4.globals.Math.floor(total*10/25),rw=__f4.globals.Math.floor(total*5/25);
- return [rt,rw,total-rt-rw];
+ // Split the existing RW share, preserving every rupiah including partial payments.
+ const kasRw=__f4.globals.Math.floor(rw/2),rukem=rw-kasRw;
+ return [rt,kasRw,rukem,total-rt-rw];
 }
 function f4RtRefreshColumns(d){
  const table=__f4.globals.document.querySelector('#report-rt-panel table');
@@ -1724,16 +1726,16 @@ function f4RtRefreshColumns(d){
    head.innerHTML=table.dataset.legacyHead;foot.innerHTML=table.dataset.legacyFoot;
    return;
  }
- const rows=sortedReportRtRows(d),sums=[0,0,0];
- head.innerHTML='<tr><th>No</th><th>Warga / rumah</th><th>Kas RT</th><th>Kas RW</th><th>Keamanan</th></tr>';
+ const rows=sortedReportRtRows(d),sums=[0,0,0,0];
+ head.innerHTML='<tr><th>No</th><th>Warga / rumah</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th></tr>';
  __f4.globals.document.getElementById('report-rt-tbody').innerHTML=rows.map((x,i)=>{
    const values=f4RtShares(x.nominalBulanan);
    values.forEach((v,k)=>sums[k]+=v);
    const home=(0,__f4.globals.String)(x.rumah||[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/'));
    const description=reportKeteranganRt(x);
    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(f4NamaCetak(x))+'</strong><small>'+esc(home)+(description?' · '+esc(description):'')+'</small></td>'+values.map(v=>'<td>'+rupiah(v)+'</td>').join('')+'</tr>';
- }).join('')||'<tr><td colspan="5">Belum ada setoran pada periode ini.</td></tr>';
- foot.innerHTML='<tr><td colspan="2">Jumlah</td>'+sums.map(v=>'<td>'+rupiah(v)+'</td>').join('')+'</tr><tr><td colspan="2">Total disetor</td><td colspan="3">'+rupiah(sums.reduce((a,b)=>a+b,0))+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">Belum ada setoran pada periode ini.</td></tr>';
+ foot.innerHTML='<tr><td colspan="2">Jumlah</td>'+sums.map(v=>'<td>'+rupiah(v)+'</td>').join('')+'</tr><tr><td colspan="2">Total disetor</td><td colspan="4">'+rupiah(sums.reduce((a,b)=>a+b,0))+'</td></tr>';
 }
 function renderLaporanArisan(d){
   d=d||{};
