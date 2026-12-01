@@ -1812,7 +1812,9 @@ function f4RtModernRemark(row,d,values){
    const late=first?f4RtShortMonths((items||[]).filter(x=>Number(x.nominalRp)>0&&String(x.periode||'')<first).map(x=>String(x.periode||'')),year):'';
    if(late)notes.push(title+' '+late);
    // Fully prepaid with no new receipt already has its own short label.
-   if(prior.hasPrior&&(!prior.all||total>0))notes.push(title+' dibayar '+prior.months);
+   const bulPrior=f4RtPriorInfo(row,'bulanan',d);
+   const alreadyShown=type==='kebersihan'&&total===0&&prior.partial&&bulPrior.all&&values.slice(0,4).every(v=>v===0)&&prior.months===bulPrior.months;
+   if(prior.hasPrior&&(!prior.all||total>0)&&!alreadyShown)notes.push(title+' dibayar '+prior.months);
    if(total>0&&prior.partial)notes.push(title+' kurang bayar');
  }
  return [master,...notes].filter(Boolean).join(' · ');
