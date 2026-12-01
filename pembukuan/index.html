@@ -1811,7 +1811,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261201-cleaning-dues-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261127-treasury-position-v61">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261201-iuran-flow-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261201-iuran-flow-v2">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2016,7 +2016,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </div>
           <div class="f4-book-methods" role="group" aria-label="Metode pembayaran"><span class="f4-book-method-caption">Metode pembayaran</span><input id="inp-metode" type="hidden" value=""><div class="f4-book-method-options"><button type="button" data-iuran-method="Cash" aria-pressed="false"><i data-lucide="banknote"></i>Cash</button><button type="button" data-iuran-method="QRIS" aria-pressed="false"><i data-lucide="qr-code"></i>QRIS</button><button type="button" data-iuran-method="Transfer Mandiri" aria-pressed="false"><i data-lucide="landmark"></i>Mandiri</button></div></div>
           <div class="f4-book-submit">
-            <button id="btn-simpan" type="submit" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex justify-center items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pembayaran</button>
+            <button id="btn-simpan" type="submit" disabled class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex justify-center items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pembayaran</button>
           </div>
           </div>
           </div>
@@ -2658,7 +2658,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261201-iuran-flow-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261201-iuran-flow-v2"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261201-iuran-flow-v1"></script>
 
@@ -3545,44 +3545,6 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
     transform:translateY(-50%);width:19px;height:19px;
     max-width:19px;max-height:19px;
     margin:0;flex:none;pointer-events:none;
-  }
-  /* Date/Method, Start/Year/Count: same top/bottom for every form control. */
-  #form-iuran .f4-book-date-method>div,
-  #form-iuran .f4-book-period>div>div{
-    display:flex;flex-direction:column;justify-content:flex-start;
-    align-items:stretch;min-width:0;min-height:0;
-  }
-  #form-iuran .f4-book-date-method>div>label,
-  #form-iuran .f4-book-period>div>label>div>label{
-    display:block;flex:0 0 20px;min-height:20px;
-    max-height:20px;line-height:20px;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;margin:0;
-    font-size:13px;
-  }
-  #form-iuran .f4-book-date-method>div>:is(.mdc-wrap,.custom-select-wrap,.field),
-  #form-iuran .f4-book-period>div>:is(.mdc-wrap,.custom-select-wrap,.field)>div>:is(.mdc-wrap,.custom-select-wrap,.field){
-    box-sizing:border-box;min-width:0;width:100%;
-    max-width:100%;margin-top:4px;
-  }
-  #form-iuran .f4-book-date-method :is(.custom-select-btn,.field),
-  #form-iuran .f4-book-period :is(.custom-select-btn,.field) :is(.custom-select-btn,.field){
-    box-sizing:border-box;height:44px;min-height:44px;
-    max-height:44px;line-height:1.2;
-    border-radius:10px;
-  }
-  #form-iuran #inp-tahun{
-    -webkit-appearance:none;appearance:textfield;
-    padding:8px 7px;text-align:left;font-size:15px;
-  }
-  #form-iuran #inp-tahun::-webkit-inner-spin-button{
-    display:none;-webkit-appearance:none;
-  }
-  /* Dropdown trigger matches dates vertically and never overflows its grid cell. */
-  #form-iuran .f4-book-period .custom-select-btn .custom-select-btn{
-    padding:8px 7px;font-size:var(--f4-input-font,14px);overflow:hidden;
-  }
-  #form-iuran .f4-book-period .cs-value .cs-value{
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   /* Universal date-range calendars also reserve room for their calendar icon. */
   body .upr-field{
