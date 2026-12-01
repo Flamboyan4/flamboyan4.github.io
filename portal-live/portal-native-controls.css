@@ -21,6 +21,18 @@ body .f4-control-choice{display:flex;min-width:0;height:auto;align-items:center;
 body .f4-control-choice[aria-selected=true]{background:var(--f4-nav-tint,#edebfa);color:var(--f4-nav,#5145cd);font-weight:750}
 body .f4-control-choice:disabled{opacity:.45;cursor:not-allowed}
 .f4-control-choice>span:first-child{min-width:0;overflow-wrap:anywhere}
+/* Pembukuan uses one popup typography and content-driven width. */
+body .f4-book-select-popover{font-size:var(--f4-picker-font,var(--f4-input-font,14px))}
+body .f4-book-select-popover .f4-control-choice{min-height:40px;padding:7px 9px;gap:8px;font-size:inherit;line-height:1.35;white-space:normal}
+body .f4-book-select-popover .f4-control-choice>span:first-child{flex:1;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
+body .f4-book-select-popover .f4-control-list{min-height:0;scrollbar-width:none}
+body .f4-book-select-popover .f4-control-list::-webkit-scrollbar{display:none}
+body .f4-book-select-popover .f4-control-search{font-size:inherit}
+body .f4-book-resident-popover .f4-control-resident-head{flex:none;grid-template-columns:minmax(0,1fr) 68px 17px;gap:8px;padding:8px 15px 6px}
+body .f4-book-resident-popover .f4-control-resident-row{grid-template-columns:minmax(0,1fr) 68px;gap:8px}
+body .f4-book-resident-popover .f4-control-resident-row>span:first-child{min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal}
+body .f4-book-resident-popover .f4-control-choice{min-height:42px}
+body .f4-book-resident-popover .f4-control-resident-head>span:nth-child(2){text-align:right}
 .f4-control-resident-row{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:10px;flex:1;min-width:0}
 .f4-control-resident-row span:last-child{text-align:right;color:inherit;white-space:nowrap;font-weight:650}
 .f4-control-check{display:grid;place-items:center;width:17px;flex:none;color:var(--f4-nav,#5145cd)}
