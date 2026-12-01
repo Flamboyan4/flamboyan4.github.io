@@ -988,11 +988,11 @@ function showForm(record){
   if(type==='textarea'){input=node('textarea');input.rows=3;}
   else if(active==='jersey'&&key==='group_key'){
    input=node('select');
-   input.append(new __f4.globals.Option('Bapak-bapak','bapak'),new __f4.globals.Option('Ibu-ibu','ibu'),new __f4.globals.Option('Anak-anak','anak'));
+   input.append(new __f4.globals.Option('Bapak','bapak'),new __f4.globals.Option('Ibu','ibu'),new __f4.globals.Option('Anak','anak'));
   }
   else if(active==='jersey'&&key==='package_type'){
    input=node('select');
-   input.append(new __f4.globals.Option('Pilih jenis pesanan',''),new __f4.globals.Option('Atasan saja','atasan'),new __f4.globals.Option('Set lengkap','set'));
+   input.append(new __f4.globals.Option('Pilih jenis pesanan',''),new __f4.globals.Option('Atasan','atasan'),new __f4.globals.Option('Set','set'));
   }
   else if(active==='projects'&&key==='project_kind'){
    input=node('select');
@@ -1048,7 +1048,7 @@ function showForm(record){
   else if(type==='visibility')input.value='publik';
   else if(type==='projectKind')input.value='informasi';
   else if(type==='number')input.value='0';
-  if(active==='jersey'){const name=jerseyLabels[key]||label;input.setAttribute('aria-label',name);input.dataset.f4FieldLabel=name;if(input.tagName!=='SELECT')input.placeholder=name;if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
+  if(active==='jersey'){const name=jerseyLabels[key]||label;input.setAttribute('aria-label',name);input.dataset.f4FieldLabel=name;if(input.tagName!=='SELECT')input.placeholder=key==='back_number'?'No. jersey':name;if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
   if(active==='jersey'&&key==='back_name')input.maxLength=80;
   if(active==='jersey'&&key==='back_number'){input.maxLength=3;input.inputMode='numeric';input.pattern='[0-9]{1,3}';}
   if(active==='jersey'&&key==='package_type'&&!record)input.value='atasan';
@@ -1204,8 +1204,9 @@ function showForm(record){
    const methodLabel=kind==='QRIS'?'QRIS':kind==='Cash'?'Cash':kind==='Campuran'?'Campuran QRIS + Cash':
     kind==='Lainnya'?'Metode lain':'Belum diketahui';
    const showPayment=statusChoice.value!=='Belum bayar'||kind!==''||!!methodDetails.value.trim();
+   grid.dataset.jerseyPayment=showPayment?'paid':'unpaid';
    methodChoice.closest('label').hidden=!showPayment;
-   label.hidden=statusChoice.value==='Belum bayar'&&!showPayment;
+   label.hidden=!showPayment;
    splitLabel.hidden=kind!=='Campuran';
    extraLabel.hidden=kind!=='Lainnya'&&!methodDetails.value.trim();
    if(paid===null){
@@ -1232,7 +1233,7 @@ function showForm(record){
   methodDetails.addEventListener('input',update);
   qrisSplitField.addEventListener('input',update);
   cashSplitField.addEventListener('input',update);
-  const jerseyOrder=['group_key','package_type','resident','sort_order','sleeves','size','back_name','back_number','nominal_rp','payment_status','method'];
+  const jerseyOrder=['resident','sort_order','group_key','package_type','sleeves','size','back_name','back_number','nominal_rp','payment_status','method'];
   for(const key of jerseyOrder){const field=grid.querySelector('[data-jersey-field="'+key+'"]');if(field)grid.append(field);}
   grid.append(label,extraLabel,splitLabel,preview);update();
  }

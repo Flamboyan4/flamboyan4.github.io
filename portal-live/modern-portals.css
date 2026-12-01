@@ -1240,16 +1240,29 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
 }
 #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="resident"]{grid-column:span 9}
 #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="sort_order"]{grid-column:span 3}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="sleeves"]{grid-column:span 7}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="size"]{grid-column:span 5}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:span 8}
-#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_number"]{grid-column:span 4}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label:is([data-jersey-field="group_key"],[data-jersey-field="package_type"],[data-jersey-field="sleeves"]){grid-column:span 4}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label:is([data-jersey-field="size"],[data-jersey-field="back_number"]){grid-column:span 3}
+#f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:span 6}
+@media(min-width:420px){
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="group_key"]{grid-column:span 3}
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="package_type"]{grid-column:span 4}
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="sleeves"]{grid-column:span 3}
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="size"]{grid-column:span 2}
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields>label[data-jersey-field="back_name"]{grid-column:span 9}
+}
+@media(min-width:640px){
+ #f4-account-page .f4-jersey-order-form .f4-admin-fields[data-jersey-payment="paid"]>label:is([data-jersey-field="nominal_rp"],[data-jersey-field="payment_status"],[data-jersey-field="method"],[data-jersey-field="received"]){grid-column:span 3}
+}
 #f4-account-page .f4-jersey-order-form .f4-admin-fields :is(input:not(.f4-modern-native-hidden),select:not(.f4-modern-native-hidden),.f4-control-trigger){
  box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);
  padding:0 10px;font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;border:1px solid var(--edge);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy);
 }
 #f4-account-page .f4-jersey-order-form input::placeholder{color:#64748b;opacity:1}
 #f4-account-page .f4-jersey-order-form .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#f4-account-page .f4-jersey-order-form .f4-control-trigger{gap:4px;padding-inline:8px}
+#f4-account-page .f4-jersey-order-form .f4-control-icon svg{width:14px;height:14px}
+#f4-account-page .f4-jersey-order-form input[type=number]{appearance:textfield}
+#f4-account-page .f4-jersey-order-form input[type=number]::-webkit-inner-spin-button,#f4-account-page .f4-jersey-order-form input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #f4-account-page .f4-jersey-order-form .f4-admin-fields>label.f4-jersey-method-details,
 #f4-account-page .f4-jersey-order-form .f4-jersey-split-fields,
 #f4-account-page .f4-jersey-order-form .f4-jersey-payment-preview{grid-column:1/-1;min-width:0}
