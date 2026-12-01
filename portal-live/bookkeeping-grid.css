@@ -247,6 +247,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-methods{order:5}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:6}
  #tab-input #form-iuran.f4-book-iuran-grid #inp-parsial-info{grid-column:1/-1;line-height:1.35}
+ #tab-input #form-iuran.f4-book-iuran-grid #inp-parsial-info[hidden],#tab-input #form-iuran.f4-book-iuran-grid #inp-bulan[hidden]{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:11px;text-transform:capitalize}
@@ -395,11 +396,7 @@
 }
 /* Desktop: compact input rows only when the payment pane can fit every control. */
 @media screen and (min-width:1024px){
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-payment-column{container:iuran-payment / inline-size}
- @container iuran-payment (min-width:600px){
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-input-column{display:flex;flex-direction:column;gap:8px}
-
- }
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-payment-column{min-width:0}
 }
 @media screen and (max-width:1023px){
  #tab-transaksi #form-transaksi-kas.trx-layout{
@@ -596,7 +593,12 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:11px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:14px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,.76fr);gap:5px}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger{font-size:12px;gap:2px;padding-inline:5px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger{font-size:var(--f4-input-font,14px);gap:2px;padding-inline:5px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date .f4-control-trigger .f4-control-icon,#tab-input #form-iuran.f4-book-iuran-grid #inp-period-picker .f4-control-icon{display:none}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-value{text-align:center}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:flex;flex-wrap:wrap;align-items:baseline}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:13px}
+ @media(max-width:360px){#tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:grid;grid-template-columns:minmax(0,1fr)}}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger svg{width:14px;height:14px}
 
  #tab-riwayat>.mb-4{margin-bottom:10px}
