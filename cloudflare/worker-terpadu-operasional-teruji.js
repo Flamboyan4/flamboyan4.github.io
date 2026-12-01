@@ -4198,8 +4198,8 @@ async function f4ContributionReport(db, request) {
       entry.nominalBulanan += amount;
       if (amount > 0) entry.rincianBulanan.push({ periode: period, nominalRp: amount });
     }
-    if (category === "KEBERSIHAN" && (kind !== "rt" || period < "2026-12")) {
-      // Kebersihan sejak Desember dibayar ke vendor melalui Humas, bukan RT.
+    if (category === "KEBERSIHAN") {
+      // Semua penerimaan kebersihan dilaporkan; tujuan penyerahan dibedakan menurut periode kewajiban.
       entry.nominalKebersihan += amount;
       if (amount > 0) entry.rincianKebersihan.push({ periode: period, nominalRp: amount });
     }
@@ -4276,7 +4276,6 @@ async function f4ContributionReport(db, request) {
       }
     }
     const rateBulanan = Number(tariff.TARIF_BULANAN || 0);
-    const rateKebersihan = f4CleaningRate("2026-11");
     for (const [id, versions] of versionMap) {
       const wajibBulanan = [], wajibKebersihan = [];
       for (const period of dueMonths) {
@@ -4287,10 +4286,10 @@ async function f4ContributionReport(db, request) {
         }
         if (!active) continue;
         const bulanan = Number(active.qty_iuran_bulanan || 0) * rateBulanan;
-        const kebersihan = Number(active.qty_kebersihan || 0) * rateKebersihan;
+        const kebersihan = Number(active.qty_kebersihan || 0) * f4CleaningRate(period);
         if (Number.isSafeInteger(bulanan) && bulanan > 0)
           wajibBulanan.push({ periode: period, wajibRp: bulanan });
-        if (period < "2026-12" && Number.isSafeInteger(kebersihan) && kebersihan > 0)
+        if (Number.isSafeInteger(kebersihan) && kebersihan > 0)
           wajibKebersihan.push({ periode: period, wajibRp: kebersihan });
       }
       let entry = byPayer.get(id);
@@ -4333,10 +4332,17 @@ async function f4ContributionReport(db, request) {
         return { jenis, periode, dibayarPada };
       });
     }
-    const modernRt = monthlyRt && reportMonths.every(period => period >= "2026-12");
     const rows2 = [...byPayer.values()].filter(row =>
-      row.nominalBulanan > 0 || (!modernRt && row.nominalKebersihan > 0) ||
-      (row.wajibBulananPeriode || []).length > 0 || (!modernRt && (row.wajibKebersihanPeriode || []).length > 0));
+      row.nominalBulanan > 0 || row.nominalKebersihan > 0 ||
+      (row.wajibBulananPeriode || []).length > 0 || (row.wajibKebersihanPeriode || []).length > 0);
+    const profiles = await db.prepare("SELECT payer_id,keterangan FROM resident_directory_profiles").all();
+    const remarks = new Map((profiles.results || []).map(p=>[String(p.payer_id),String(p.keterangan??"")]));
+    for(const row of rows2){
+      row.keteranganMaster=remarks.get(String(row.idWarga))??"";
+      row.keterangan=row.keteranganMaster;
+      row.nominalKebersihanRt=row.rincianKebersihan.filter(x=>x.periode<"2026-12").reduce((sum,x)=>sum+x.nominalRp,0);
+      row.nominalKebersihanVendor=row.rincianKebersihan.filter(x=>x.periode>="2026-12").reduce((sum,x)=>sum+x.nominalRp,0);
+    }
     const totalBulanan = rows2.reduce((sum, row) => sum + row.nominalBulanan, 0);
     const totalKebersihan = rows2.reduce((sum, row) => sum + row.nominalKebersihan, 0);
     // Unit setoran is separate from distinct payer count.
@@ -4355,8 +4361,11 @@ async function f4ContributionReport(db, request) {
       cekKewajibanPeriode: reportMonths.length > 0,
       ringkasan: {
         totalBulanan, totalKebersihan, totalSetoran: totalBulanan + totalKebersihan,
+        totalKebersihanRt:rows2.reduce((sum,row)=>sum+row.nominalKebersihanRt,0),
+        totalKebersihanVendor:rows2.reduce((sum,row)=>sum+row.nominalKebersihanVendor,0),
+        kebersihanLengkap:true,
         jumlahSetoranBulanan: countUnits(totalBulanan, rateBulanan),
-        jumlahSetoranKebersihan: countUnits(totalKebersihan, rateKebersihan),
+        jumlahSetoranKebersihan: rows2.reduce((sum,row)=>sum+row.rincianKebersihan.reduce((n,x)=>n+x.nominalRp/f4CleaningRate(x.periode),0),0),
         talanganCount: 0
       },
       rows: rows2,
