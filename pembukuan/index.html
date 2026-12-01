@@ -1784,20 +1784,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   margin-bottom:2px;overflow-wrap:normal}
  /* Input Iuran: name full row; date+method 2 columns; month/year/quantity 3 columns. */
  
- #modal-edit form>div:nth-child(3){
-  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
-  gap:8px;align-items:start
- }
- #modal-edit form>div:nth-child(4){
-  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.82fr) minmax(0,1.05fr);
-  gap:7px;align-items:start
- }
- #modal-edit form>div:nth-child(3)>div,
- #modal-edit form>div:nth-child(4)>div{min-width:0;max-width:100%}
- #modal-edit form>div:nth-child(4) .custom-select-btn{padding:8px 6px}
-
- #modal-edit form{padding:13px;display:flex;flex-direction:column;gap:12px}
- #modal-edit form>div:nth-child(5){padding:11px}
  /* Talangan: period and payout source share rows on phone. */
  #tab-talangan #form-talangan.talangan-columns{gap:11px}
  #tab-talangan #form-talangan :is(.tal-period,.tal-date-source){
@@ -1820,16 +1806,12 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  #tab-denda :is(#form-denda-catat,#form-denda-bayar)>.grid>div,
  #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form)>.grid>div{min-width:0}
 }
-@media screen and (max-width:345px){
- #modal-edit form>div:nth-child(4){gap:4px;grid-template-columns:minmax(0,1.2fr) minmax(0,.78fr) minmax(0,1fr)}
- #modal-edit form>div:nth-child(4) label{font-size:12px}
-}
 </style>
 
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261201-cleaning-dues-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261127-treasury-position-v61">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261201-form-alignment-v2">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261201-form-alignment-v3">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -1995,26 +1977,25 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </aside>
           <div class="f4-book-payment-column">
           <div class="f4-book-input-column">
-          <div class="f4-book-warga"><label class="text-sm font-semibold text-slate-600">Nama Warga</label><select id="inp-warga" class="field mt-1" onchange="pilihWargaIuran()"><option value="">Pilih warga...</option></select></div>
+          <div class="f4-book-warga"><label class="text-sm font-semibold text-slate-600" for="inp-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="inp-warga" class="field mt-1" onchange="pilihWargaIuran()" aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
           <div class="f4-book-date-method grid sm:grid-cols-2 gap-4">
-            <div class="f4-book-date"><label class="text-sm font-semibold text-slate-600">Tanggal Bayar</label><input id="inp-tanggal" type="date" class="field mt-1" required></div>
-            <div class="f4-book-method"><label class="text-sm font-semibold text-slate-600">Metode</label><select id="inp-metode" class="field mt-1" required><option value="Cash">Cash</option><option value="QRIS">QRIS</option><option value="Transfer Mandiri">Transfer Mandiri</option></select></div>
+            <div class="f4-book-date"><label class="text-sm font-semibold text-slate-600" for="inp-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal Bayar</label><input id="inp-tanggal" type="date" class="field mt-1" required aria-label="Tanggal Bayar" data-f4-field-label="Tanggal Bayar"></div>
+            <div class="f4-book-method"><label class="text-sm font-semibold text-slate-600" for="inp-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="inp-metode" class="field mt-1" required aria-label="Metode" data-f4-field-label="Metode"><option value="Cash">Cash</option><option value="QRIS">QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
           </div>
           <div class="f4-book-period grid sm:grid-cols-3 gap-4 f4-book-period-controls" aria-label="Periode pembayaran">
             <p id="inp-periode-status" class="f4-book-period-status" role="status" aria-live="polite" hidden></p>
-            <div class="f4-book-month"><label class="text-sm font-semibold text-slate-600">Bulan Awal</label><select id="inp-bulan" class="field mt-1" onchange="f4IuranManualPeriod()"></select></div>
-            <div class="f4-book-year"><label class="text-sm font-semibold text-slate-600">Tahun</label><input id="inp-tahun" type="number" min="2020" max="2100" class="field mt-1" oninput="f4IuranManualPeriod()" onchange="f4IuranManualPeriod()"></div>
-            <div class="f4-book-duration"><label class="text-sm font-semibold text-slate-600">Durasi</label><select id="inp-jumlah" class="field mt-1" onchange="updatePreview()"><option value="1">1 bulan</option><option value="2">2 bulan</option><option value="3">3 bulan</option></select></div>
+            <div class="f4-book-month"><label class="text-sm font-semibold text-slate-600" for="inp-bulan" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan Awal</label><select id="inp-bulan" class="field mt-1" onchange="f4IuranManualPeriod()" aria-label="Bulan Awal" data-f4-field-label="Bulan Awal"></select></div>
+            <div class="f4-book-year"><label class="text-sm font-semibold text-slate-600" for="inp-tahun" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="inp-tahun" type="number" min="2020" max="2100" class="field mt-1" oninput="f4IuranManualPeriod()" onchange="f4IuranManualPeriod()" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div>
+            <div class="f4-book-duration"><label class="text-sm font-semibold text-slate-600" for="inp-jumlah" data-f4-compact-caption="1" data-f4-compact-label="1">Durasi</label><select id="inp-jumlah" class="field mt-1" onchange="updatePreview()" aria-label="Durasi" data-f4-field-label="Durasi"><option value="1">1 bulan</option><option value="2">2 bulan</option><option value="3">3 bulan</option></select></div>
           </div>
 
           <div class="f4-book-money grid sm:grid-cols-2 gap-4">
             <div class="f4-book-nominal">
-              <label class="text-sm font-semibold text-slate-600">Nominal Bayar</label>
-              <label id="inp-kebersihan-susulan-wrap" class="hidden flex items-center gap-2 text-sm text-slate-700 mb-2"><input id="inp-kebersihan-susulan" type="checkbox" class="w-4 h-4 accent-violet-600">Kebersihan dibayar menyusul</label>
-              <input id="inp-nominal-dibayar" type="number" min="0" step="1000" class="field mt-1" placeholder="0" oninput="this.dataset.edited='1';updateNominalParsialInfo()">
+              <label class="text-sm font-semibold text-slate-600" for="inp-nominal-dibayar" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal Bayar</label>
+              <input id="inp-nominal-dibayar" type="number" min="0" step="1000" class="field mt-1" oninput="this.dataset.edited='1';updateNominalParsialInfo()" placeholder="Nominal Bayar" aria-label="Nominal Bayar" data-f4-field-label="Nominal Bayar">
               <div id="inp-parsial-info" class="text-[11px] mt-1 text-slate-400" hidden></div>
             </div>
-            <div class="f4-book-note"><label class="text-sm font-semibold text-slate-600">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="inp-catatan" class="field mt-1" placeholder="Mis. pembayaran 3 bulan sekaligus"></div>
+            <div class="f4-book-note"><label class="text-sm font-semibold text-slate-600" for="inp-catatan" data-f4-compact-caption="1" data-f4-compact-label="1">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="inp-catatan" class="field mt-1" placeholder="Catatan (opsional)" aria-label="Catatan (opsional)" data-f4-field-label="Catatan (opsional)"></div>
           </div>
           </div>
           <div class="f4-book-result-column">
@@ -2031,6 +2012,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
               </div>
               <div id="pv-denda-otomatis" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900" role="status"></div>
               <div class="f4-book-preview-total"><div><div class="text-xs text-slate-500">Periode</div><div id="pv-periode" class="font-bold text-sm"></div></div><div class="f4-book-preview-amount"><div class="text-xs text-slate-500">Total Tagihan</div><div id="pv-total" class="text-2xl font-black text-violet-700">Rp 0</div></div></div>
+              <div id="inp-kebersihan-susulan-wrap" class="f4-book-cleaning-option hidden" data-f4-keep-label><input id="inp-kebersihan-susulan" type="checkbox"><label for="inp-kebersihan-susulan">Kebersihan dibayar menyusul</label></div>
             </div>
             </div>
           </div>
@@ -2063,14 +2045,14 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </div>
           <div class="trx-date"><label class="text-sm font-bold">Tanggal</label><input id="trx-tanggal" type="date" class="field mt-1" required></div>
 
-          <div class="trx-nominal"><label class="text-sm font-bold">Nominal</label><input id="trx-nominal" type="text" inputmode="numeric" autocomplete="off" class="field mt-1" placeholder="0" required oninput="formatNominalInput(this)"></div>
-          <div class="trx-method"><label class="text-sm font-bold">Metode</label><select id="trx-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div>
-          <div class="trx-category"><label class="text-sm font-bold">Kategori</label><select id="trx-kategori" class="field mt-1" required></select></div>
-          <div class="trx-month"><label class="text-sm font-bold">Bulan</label><select id="trx-bulan" class="field mt-1"></select></div>
-          <div class="trx-year"><label class="text-sm font-bold">Tahun</label><input id="trx-tahun" type="number" min="2020" max="2100" class="field mt-1"></div>
+          <div class="trx-nominal"><label class="text-sm font-bold" for="trx-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal</label><input id="trx-nominal" type="text" inputmode="numeric" autocomplete="off" class="field mt-1" required oninput="formatNominalInput(this)" placeholder="Nominal" aria-label="Nominal" data-f4-field-label="Nominal"></div>
+          <div class="trx-method"><label class="text-sm font-bold" for="trx-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="trx-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
+          <div class="trx-category"><label class="text-sm font-bold" for="trx-kategori" data-f4-compact-caption="1" data-f4-compact-label="1">Kategori</label><select id="trx-kategori" class="field mt-1" required aria-label="Kategori" data-f4-field-label="Kategori"></select></div>
+          <div class="trx-month"><label class="text-sm font-bold" for="trx-bulan" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan</label><select id="trx-bulan" class="field mt-1" aria-label="Bulan" data-f4-field-label="Bulan"></select></div>
+          <div class="trx-year"><label class="text-sm font-bold" for="trx-tahun" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="trx-tahun" type="number" min="2020" max="2100" class="field mt-1" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div>
 
-          <div class="trx-desc"><label class="text-sm font-bold">Keterangan</label><input id="trx-keterangan" class="field mt-1" placeholder="Contoh: Donasi Gorol" required></div>
-          <div class="trx-note"><label class="text-sm font-bold">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="trx-catatan" class="field mt-1" placeholder="Catatan tambahan"></div>
+          <div class="trx-desc"><label class="text-sm font-bold" for="trx-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="trx-keterangan" class="field mt-1" required placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
+          <div class="trx-note"><label class="text-sm font-bold" for="trx-catatan" data-f4-compact-caption="1" data-f4-compact-label="1">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="trx-catatan" class="field mt-1" placeholder="Catatan (opsional)" aria-label="Catatan (opsional)" data-f4-field-label="Catatan (opsional)"></div>
           <div id="trx-status" class="trx-status hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
           <button id="btn-trx-simpan" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Transaksi</button>
         </form>
@@ -2121,13 +2103,13 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             <div class="bg-white rounded-xl border border-violet-100 p-3"><div class="text-[10px] font-bold text-slate-400">TOTAL KAS</div><div id="kas-terpilih-total" class="text-lg font-black text-violet-700 mt-1">Rp 0</div></div>
           </div>
           <div class="space-y-3">
-            <div><label class="text-sm font-bold">Tahapan Pembukuan</label><select id="kas-tahap-buku" class="field mt-1" onchange="updateKasTerpilih()"><option value="setoran_rt">Setoran RT (tanggal 10)</option><option value="arisan">Saat Arisan</option><option value="susulan">Pembayaran Susulan</option></select></div>
-            <div><label class="text-sm font-bold">Tanggal Pembukuan</label><input id="kas-tanggal-buku" type="date" class="field mt-1"></div>
+            <div><label class="text-sm font-bold" for="kas-tahap-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tahapan Pembukuan</label><select id="kas-tahap-buku" class="field mt-1" onchange="updateKasTerpilih()" aria-label="Tahapan Pembukuan" data-f4-field-label="Tahapan Pembukuan"><option value="setoran_rt">Setoran RT (tanggal 10)</option><option value="arisan">Saat Arisan</option><option value="susulan">Pembayaran Susulan</option></select></div>
+            <div><label class="text-sm font-bold" for="kas-tanggal-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal Pembukuan</label><input id="kas-tanggal-buku" type="date" class="field mt-1" aria-label="Tanggal Pembukuan" data-f4-field-label="Tanggal Pembukuan"></div>
             <div class="kas-book-period grid grid-cols-2 gap-3">
-              <div><label class="text-sm font-bold">Bulan Buku</label><select id="kas-bulan-buku" class="field mt-1"></select></div>
-              <div><label class="text-sm font-bold">Tahun Buku</label><input id="kas-tahun-buku" type="number" min="2020" max="2100" class="field mt-1"></div>
+              <div><label class="text-sm font-bold" for="kas-bulan-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan Buku</label><select id="kas-bulan-buku" class="field mt-1" aria-label="Bulan Buku" data-f4-field-label="Bulan Buku"></select></div>
+              <div><label class="text-sm font-bold" for="kas-tahun-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun Buku</label><input id="kas-tahun-buku" type="number" min="2020" max="2100" class="field mt-1" placeholder="Tahun Buku" aria-label="Tahun Buku" data-f4-field-label="Tahun Buku"></div>
             </div>
-            <div><label class="text-sm font-bold">Keterangan</label><input id="kas-keterangan" class="field mt-1" placeholder="Kas November • Setoran RT • 2 Pembayaran"></div>
+            <div><label class="text-sm font-bold" for="kas-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="kas-keterangan" class="field mt-1" placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
             <button id="kas-btn-buat" type="button" onclick="buatBatchKas()" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Masukkan ke Pembukuan</button>
           </div>
         </div>
@@ -2149,13 +2131,13 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
         <div id="loan-form-buat" class="rounded-2xl border border-violet-100 p-4 sm:p-5">
           <form onsubmit="simpanPinjaman(event)" class="space-y-4">
-            <div><label class="text-sm font-bold">Nama Warga</label><select id="loan-warga" class="field mt-1" required><option value="">Pilih warga...</option></select></div>
+            <div><label class="text-sm font-bold" for="loan-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="loan-warga" class="field mt-1" required aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
             <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="text-sm font-bold">Tgl Pinjam</label><input id="loan-tanggal" type="date" class="field mt-1" required></div>
+              <div><label class="text-sm font-bold" for="loan-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Pinjam</label><input id="loan-tanggal" type="date" class="field mt-1" required aria-label="Tgl Pinjam" data-f4-field-label="Tgl Pinjam"></div>
               <div><input type="text" class="field book-fixed-source" aria-label="Pencairan" value="Cash (Kas Warga)" readonly><input type="hidden" id="loan-metode" value="Cash"></div>
             </div>
-            <div><label class="text-sm font-bold">Nominal Pinjaman</label><input id="loan-nominal" type="text" inputmode="numeric" class="field mt-1" placeholder="0" oninput="formatNominalInput(this)" required></div>
-            <div><label class="text-sm font-bold">Keterangan</label><input id="loan-keterangan" class="field mt-1" placeholder="Contoh: Pinjaman kas warga" required></div>
+            <div><label class="text-sm font-bold" for="loan-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal Pinjaman</label><input id="loan-nominal" type="text" inputmode="numeric" class="field mt-1" oninput="formatNominalInput(this)" required placeholder="Nominal Pinjaman" aria-label="Nominal Pinjaman" data-f4-field-label="Nominal Pinjaman"></div>
+            <div><label class="text-sm font-bold" for="loan-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="loan-keterangan" class="field mt-1" required placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
             <div id="loan-status" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="loan-btn-simpan" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Pinjaman</button>
           </form>
@@ -2163,14 +2145,14 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
         <div id="loan-form-bayar" class="hidden rounded-2xl border border-violet-100 p-4 sm:p-5">
           <form onsubmit="simpanPembayaranPinjaman(event)" class="space-y-4">
-            <div><label class="text-sm font-bold">Pinjaman Aktif</label><select id="payloan-id" class="field mt-1" onchange="previewPinjaman()" required><option value="">Pilih pinjaman...</option></select></div>
+            <div><label class="text-sm font-bold" for="payloan-id" data-f4-compact-caption="1" data-f4-compact-label="1">Pinjaman Aktif</label><select id="payloan-id" class="field mt-1" onchange="previewPinjaman()" required aria-label="Pinjaman Aktif" data-f4-field-label="Pinjaman Aktif"><option value="">Pilih pinjaman...</option></select></div>
             <div id="payloan-preview" class="rounded-xl bg-violet-50 border border-violet-100 p-4 text-sm text-slate-600">Pilih pinjaman untuk melihat sisa.</div>
             <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="text-sm font-bold">Tgl Bayar</label><input id="payloan-tanggal" type="date" class="field mt-1" required></div>
-              <div><label class="text-sm font-bold">Metode</label><select id="payloan-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div>
+              <div><label class="text-sm font-bold" for="payloan-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Bayar</label><input id="payloan-tanggal" type="date" class="field mt-1" required aria-label="Tgl Bayar" data-f4-field-label="Tgl Bayar"></div>
+              <div><label class="text-sm font-bold" for="payloan-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="payloan-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
             </div>
-            <div><label class="text-sm font-bold">Nominal Pembayaran</label><input id="payloan-nominal" type="text" inputmode="numeric" class="field mt-1" placeholder="0" oninput="formatNominalInput(this)" required></div>
-            <div><label class="text-sm font-bold">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="payloan-keterangan" class="field mt-1" placeholder="Contoh: Cicilan pinjaman"></div>
+            <div><label class="text-sm font-bold" for="payloan-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal Pembayaran</label><input id="payloan-nominal" type="text" inputmode="numeric" class="field mt-1" oninput="formatNominalInput(this)" required placeholder="Nominal Pembayaran" aria-label="Nominal Pembayaran" data-f4-field-label="Nominal Pembayaran"></div>
+            <div><label class="text-sm font-bold" for="payloan-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="payloan-keterangan" class="field mt-1" placeholder="Keterangan (opsional)" aria-label="Keterangan (opsional)" data-f4-field-label="Keterangan (opsional)"></div>
             <div id="payloan-status" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="payloan-btn-simpan" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Pembayaran</button>
           </form>
@@ -2183,14 +2165,14 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <div class="mb-5"><p class="text-sm text-slate-500">Talangan Iuran Bulanan dan Kebersihan ditahan selama 14 hari setelah setoran RT. Jika dibayar sebelum batas, tidak dibukukan sebagai pengeluaran kas.</p></div>
         <form id="form-talangan" onsubmit="simpanTalangan(event)" class="talangan-columns">
           <div class="talangan-left">
-            <div class="tal-name"><label class="text-sm font-bold">Nama Warga</label><select id="tal-warga" class="field mt-1" onchange="previewTalangan()"><option value="">Pilih warga...</option></select></div>
-            <div class="tal-period grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Bulan</label><select id="tal-bulan" class="field mt-1" onchange="previewTalangan()"></select></div><div><label class="text-sm font-bold">Tahun</label><input id="tal-tahun" type="number" min="2020" max="2100" class="field mt-1" onchange="previewTalangan()"></div></div>
-            <div class="tal-note"><label class="text-sm font-bold">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="tal-keterangan" class="field mt-1" placeholder="Contoh: Talangan setoran RT Oktober"></div>
+            <div class="tal-name"><label class="text-sm font-bold" for="tal-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="tal-warga" class="field mt-1" onchange="previewTalangan()" aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
+            <div class="tal-period grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="tal-bulan" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan</label><select id="tal-bulan" class="field mt-1" onchange="previewTalangan()" aria-label="Bulan" data-f4-field-label="Bulan"></select></div><div><label class="text-sm font-bold" for="tal-tahun" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="tal-tahun" type="number" min="2020" max="2100" class="field mt-1" onchange="previewTalangan()" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div></div>
+            <div class="tal-note"><label class="text-sm font-bold" for="tal-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="tal-keterangan" class="field mt-1" placeholder="Keterangan (opsional)" aria-label="Keterangan (opsional)" data-f4-field-label="Keterangan (opsional)"></div>
             <div id="tal-status" class="tal-status hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="tal-btn-simpan" class="tal-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Talangan</button>
           </div>
           <div class="talangan-right">
-            <div class="tal-date-source grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required></div><div><input type="text" value="Cash (Kas Warga)" class="field book-fixed-source" aria-label="Sumber Dana" readonly></div></div>
+            <div class="tal-date-source grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="tal-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required aria-label="Tgl Talangan" data-f4-field-label="Tgl Talangan"></div><div><input type="text" value="Cash (Kas Warga)" class="field book-fixed-source" aria-label="Sumber Dana" readonly></div></div>
             <div class="tal-preview-box rounded-xl border border-violet-200 bg-violet-50/60 p-4"><div class="font-black text-violet-950 mb-3">Rincian Talangan</div><div id="tal-preview" class="text-sm text-slate-500">Pilih warga untuk melihat nominal.</div></div>
           </div>
         </form>
@@ -2207,10 +2189,10 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
         <div id="denda-panel-catat" class="rounded-xl border border-violet-100 p-4 sm:p-5">
           <form id="form-denda-catat" onsubmit="simpanDenda(event)" class="space-y-4">
-            <div><label class="text-sm font-bold">Nama Warga</label><select id="denda-warga" class="field mt-1" required><option value="">Pilih warga...</option></select></div>
-            <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Tgl Kegiatan</label><input id="denda-tanggal" type="date" class="field mt-1" required></div><div><label class="text-sm font-bold">Kegiatan</label><input id="denda-kegiatan" class="field mt-1" value="Gorol / Kerja Bakti" required></div></div>
-            <div><label class="text-sm font-bold">Nominal Denda</label><input id="denda-nominal" type="text" inputmode="numeric" class="field mt-1" value="20.000" oninput="formatNominalInput(this)" required></div>
-            <div><label class="text-sm font-bold">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="denda-keterangan" class="field mt-1" placeholder="Contoh: Tidak hadir gorol rutin"></div>
+            <div><label class="text-sm font-bold" for="denda-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="denda-warga" class="field mt-1" required aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
+            <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="denda-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Kegiatan</label><input id="denda-tanggal" type="date" class="field mt-1" required aria-label="Tgl Kegiatan" data-f4-field-label="Tgl Kegiatan"></div><div><label class="text-sm font-bold" for="denda-kegiatan" data-f4-compact-caption="1" data-f4-compact-label="1">Kegiatan</label><input id="denda-kegiatan" class="field mt-1" value="Gorol / Kerja Bakti" required placeholder="Kegiatan" aria-label="Kegiatan" data-f4-field-label="Kegiatan"></div></div>
+            <div><label class="text-sm font-bold" for="denda-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal Denda</label><input id="denda-nominal" type="text" inputmode="numeric" class="field mt-1" value="20.000" oninput="formatNominalInput(this)" required placeholder="Nominal Denda" aria-label="Nominal Denda" data-f4-field-label="Nominal Denda"></div>
+            <div><label class="text-sm font-bold" for="denda-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="denda-keterangan" class="field mt-1" placeholder="Keterangan (opsional)" aria-label="Keterangan (opsional)" data-f4-field-label="Keterangan (opsional)"></div>
             <div id="denda-status" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="denda-btn-simpan" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Denda</button>
           </form>
@@ -2218,9 +2200,9 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
         <div id="denda-panel-bayar" class="hidden rounded-xl border border-violet-100 p-4 sm:p-5">
           <form id="form-denda-bayar" onsubmit="bayarDenda(event)" class="space-y-4">
-            <div><label class="text-sm font-bold">Denda Belum Dibayar</label><select id="bayar-denda-id" class="field mt-1" onchange="previewBayarDenda()"><option value="">Pilih denda...</option></select></div>
+            <div><label class="text-sm font-bold" for="bayar-denda-id" data-f4-compact-caption="1" data-f4-compact-label="1">Denda Belum Dibayar</label><select id="bayar-denda-id" class="field mt-1" onchange="previewBayarDenda()" aria-label="Denda Belum Dibayar" data-f4-field-label="Denda Belum Dibayar"><option value="">Pilih denda...</option></select></div>
             <div id="bayar-denda-preview" class="rounded-xl border border-violet-100 bg-violet-50/50 p-4 text-sm text-slate-500">Pilih denda untuk melihat detail.</div>
-            <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold">Tgl Bayar</label><input id="bayar-denda-tanggal" type="date" class="field mt-1" required></div><div><label class="text-sm font-bold">Metode</label><select id="bayar-denda-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div></div>
+            <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="bayar-denda-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Bayar</label><input id="bayar-denda-tanggal" type="date" class="field mt-1" required aria-label="Tgl Bayar" data-f4-field-label="Tgl Bayar"></div><div><label class="text-sm font-bold" for="bayar-denda-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="bayar-denda-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div></div>
             <div id="bayar-denda-status" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="bayar-denda-btn" class="w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5">Simpan Pembayaran Denda</button>
           </form>
@@ -2646,37 +2628,35 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 </main>
 
 <div id="modal-edit" role="dialog" aria-modal="true" aria-labelledby="f4-book-edit-title" class="hidden fixed inset-0 bg-slate-950/35 backdrop-blur-[1px] overflow-y-auto">
-  <div class="f4-book-edit-center min-h-full flex items-center justify-center">
+  <div class="f4-book-edit-center">
     <div class="f4-book-edit-card w-full max-w-2xl bg-white rounded-xl border border-violet-100 shadow-2xl overflow-hidden">
-      <div class="f4-book-edit-head px-5 py-4 border-b border-violet-100 flex items-center justify-between">
-        <div><div id="f4-book-edit-title" class="font-black text-lg text-violet-950">Edit Pembayaran</div><div id="edit-id-label" class="text-xs text-slate-400 mt-0.5"></div></div>
-        <button onclick="tutupEdit()" class="w-9 h-9 rounded-xl hover:bg-violet-50 text-slate-500 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div class="f4-book-edit-head flex items-center justify-between">
+        <div id="f4-book-edit-title" class="font-bold text-lg text-violet-950">Edit Pembayaran</div>
+        <button type="button" onclick="tutupEdit()" aria-label="Tutup" class="w-9 h-9 rounded-xl hover:bg-violet-50 text-slate-500 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="simpanEdit(event)" class="f4-book-edit-form p-5 space-y-4">
+      <form id="f4-book-edit-form" onsubmit="simpanEdit(event)" class="f4-book-edit-form">
         <input id="edit-id" type="hidden">
-        <div><label class="text-sm font-bold">Nama Warga</label><select id="edit-warga" class="field mt-1" onchange="updateEditPreview()"></select></div>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div><label class="text-sm font-bold">Tanggal Bayar</label><input id="edit-tanggal" type="date" class="field mt-1" required></div>
-          <div><label class="text-sm font-bold">Metode</label><select id="edit-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div>
+        <div id="edit-preview" class="f4-book-edit-preview rounded-xl bg-violet-50 border border-violet-100">
+          <div class="f4-book-edit-resident" id="edit-resident-name"></div>
+          <div class="f4-book-edit-summary"><div><div class="text-xs text-slate-500">Periode</div><div id="edit-period-text" class="font-bold"></div></div><div><div class="text-xs text-slate-500">Diterima</div><div id="edit-amount-text" class="font-bold text-violet-700"></div></div></div>
         </div>
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div><label class="text-sm font-bold">Bulan Awal</label><select id="edit-bulan" class="field mt-1" onchange="updateEditPreview()"></select></div>
-          <div><label class="text-sm font-bold">Tahun</label><input id="edit-tahun" type="number" min="2020" max="2100" class="field mt-1" onchange="updateEditPreview()"></div>
-          <div><label class="text-sm font-bold">Jml Bulan</label><select id="edit-jumlah" class="field mt-1" onchange="updateEditPreview()"><option value="1">1 bulan</option><option value="2">2 bulan</option><option value="3">3 bulan</option></select></div>
+        <div class="f4-book-edit-fields">
+          <div><input id="edit-tanggal" type="date" class="field" aria-label="Tanggal bayar" data-f4-field-label="Tanggal bayar" required></div>
+          <div><select id="edit-metode" class="field" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
         </div>
-        <div id="edit-preview" class="rounded-xl bg-violet-50 border border-violet-100 p-4 text-sm"></div>
-        <div><label class="text-sm font-bold">Catatan</label><input id="edit-catatan" class="field mt-1"></div>
-        <div id="edit-status" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
-        <div class="f4-book-edit-actions grid grid-cols-2 gap-3">
-          <button type="button" onclick="tutupEdit()" class="rounded-xl border border-slate-200 py-3 font-bold text-slate-600">Batal</button>
-          <button id="btn-edit-save" type="submit" class="rounded-xl bg-violet-600 hover:bg-violet-700 text-white py-3 font-black">Simpan Perubahan</button>
-        </div>
+        <div><input id="edit-catatan" class="field" placeholder="Catatan (opsional)" aria-label="Catatan"></div>
+        <p class="f4-book-edit-note">Warga, periode, dan nominal tidak dapat diubah melalui edit.</p>
+        <div id="edit-status" class="hidden" role="status" aria-live="polite"></div>
       </form>
+      <div class="f4-book-edit-actions grid grid-cols-2">
+        <button type="button" onclick="tutupEdit()" class="rounded-xl border border-slate-200 font-bold text-slate-600">Batal</button>
+        <button id="btn-edit-save" type="submit" form="f4-book-edit-form" class="rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold">Simpan</button>
+      </div>
     </div>
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261201-kebersihan-susulan-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261201-ui-audit-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261128-social-cash-category-v136"></script>
 
@@ -2737,7 +2717,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div><label class="text-sm font-bold">Kategori</label><select id="edit-kas-kategori" class="field mt-1" aria-label="Kategori transaksi"></select></div>
       <div><label class="text-sm font-bold">Nominal</label><input id="edit-kas-nominal" inputmode="numeric" class="field mt-1"></div>
       <div class="full"><label class="text-sm font-bold">Keterangan</label><input id="edit-kas-keterangan" class="field mt-1"></div>
-      <div><label class="text-sm font-bold">Metode</label><select id="edit-kas-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div>
+      <div><label class="text-sm font-bold">Metode</label><select id="edit-kas-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
       <div><label class="text-sm font-bold">Catatan</label><input id="edit-kas-catatan" class="field mt-1"></div>
     </div>
     <div class="edit-actions"><button type="button" onclick="tutupEditKas()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditKas()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan Perubahan</button></div>
@@ -2752,7 +2732,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     <div class="edit-grid">
       <div><label class="text-sm font-bold">Tanggal Pinjaman</label><input id="edit-pin-tanggal" type="date" class="field mt-1"></div>
       <div><label class="text-sm font-bold">Nominal Pinjaman</label><input id="edit-pin-nominal" inputmode="numeric" class="field mt-1"></div>
-      <div><label class="text-sm font-bold">Metode</label><select id="edit-pin-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option></select></div>
+      <div><label class="text-sm font-bold">Metode</label><select id="edit-pin-metode" class="field mt-1"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
       <div class="full"><label class="text-sm font-bold">Keterangan</label><input id="edit-pin-keterangan" class="field mt-1"></div>
     </div>
     <div class="edit-actions"><button type="button" onclick="tutupEditPinjaman()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditPinjaman()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan Perubahan</button></div>
@@ -3566,51 +3546,40 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   }
   /* Date/Method, Start/Year/Count: same top/bottom for every form control. */
   #form-iuran .f4-book-date-method>div,
-  #form-iuran .f4-book-period>div,
-  #modal-edit form>div:nth-child(3)>div,
-  #modal-edit form>div:nth-child(4)>div{
+  #form-iuran .f4-book-period>div>div{
     display:flex;flex-direction:column;justify-content:flex-start;
     align-items:stretch;min-width:0;min-height:0;
   }
   #form-iuran .f4-book-date-method>div>label,
-  #form-iuran .f4-book-period>div>label,
-  #modal-edit form>div:nth-child(3)>div>label,
-  #modal-edit form>div:nth-child(4)>div>label{
+  #form-iuran .f4-book-period>div>label>div>label{
     display:block;flex:0 0 20px;min-height:20px;
     max-height:20px;line-height:20px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;margin:0;
     font-size:13px;
   }
   #form-iuran .f4-book-date-method>div>:is(.mdc-wrap,.custom-select-wrap,.field),
-  #form-iuran .f4-book-period>div>:is(.mdc-wrap,.custom-select-wrap,.field),
-  #modal-edit form>div:nth-child(3)>div>:is(.mdc-wrap,.custom-select-wrap,.field),
-  #modal-edit form>div:nth-child(4)>div>:is(.mdc-wrap,.custom-select-wrap,.field){
+  #form-iuran .f4-book-period>div>:is(.mdc-wrap,.custom-select-wrap,.field)>div>:is(.mdc-wrap,.custom-select-wrap,.field){
     box-sizing:border-box;min-width:0;width:100%;
     max-width:100%;margin-top:4px;
   }
   #form-iuran .f4-book-date-method :is(.custom-select-btn,.field),
-  #form-iuran .f4-book-period :is(.custom-select-btn,.field),
-  #modal-edit form>div:nth-child(3) :is(.custom-select-btn,.field),
-  #modal-edit form>div:nth-child(4) :is(.custom-select-btn,.field){
+  #form-iuran .f4-book-period :is(.custom-select-btn,.field) :is(.custom-select-btn,.field){
     box-sizing:border-box;height:44px;min-height:44px;
     max-height:44px;line-height:1.2;
     border-radius:10px;
   }
-  #form-iuran #inp-tahun,#modal-edit #edit-tahun{
+  #form-iuran #inp-tahun{
     -webkit-appearance:none;appearance:textfield;
     padding:8px 7px;text-align:left;font-size:15px;
   }
-  #form-iuran #inp-tahun::-webkit-inner-spin-button,
-  #modal-edit #edit-tahun::-webkit-inner-spin-button{
+  #form-iuran #inp-tahun::-webkit-inner-spin-button{
     display:none;-webkit-appearance:none;
   }
   /* Dropdown trigger matches dates vertically and never overflows its grid cell. */
-  #form-iuran .f4-book-period .custom-select-btn,
-  #modal-edit form>div:nth-child(4) .custom-select-btn{
+  #form-iuran .f4-book-period .custom-select-btn .custom-select-btn{
     padding:8px 7px;font-size:var(--f4-input-font,14px);overflow:hidden;
   }
-  #form-iuran .f4-book-period .cs-value,
-  #modal-edit form>div:nth-child(4) .cs-value{
+  #form-iuran .f4-book-period .cs-value .cs-value{
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   /* Universal date-range calendars also reserve room for their calendar icon. */
