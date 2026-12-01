@@ -600,11 +600,11 @@ function populate(){
   const title=x.title||x.name||x.nama||x.contribution_type||x.setting_key||x.id;
   info.append(node('strong',active==='tariffs'?({IURAN_BULANAN:'Setoran RT',KEBERSIHAN:'Kebersihan',KAS_LORONG:'Kas Lorong',ARISAN:'Arisan'}[title]||title):title||'Tanpa judul'));
   const detail=active==='tariffs'
-    ?['Rp '+(0,__f4.globals.Number)(x.amount_rp||0).toLocaleString('id-ID'),title==='KEBERSIHAN'?'Tidak ditagih mulai Desember 2026':''].filter(__f4.globals.Boolean).join(' · ')
+    ?['Rp '+(0,__f4.globals.Number)(x.amount_rp||0).toLocaleString('id-ID'),title==='KEBERSIHAN'?'Rp20.000 s.d. Nov 2026 · Rp25.000 mulai Des 2026':''].filter(__f4.globals.Boolean).join(' · ')
     :[x.starts_on||x.event_on||x.meeting_on||x.rumah||'',x.status||x.visibility||''].filter(__f4.globals.Boolean).join(' • ');
   if(detail)info.append(node('small',detail));
   else item.classList.add('f4-inline-record');
-  item.append(info,def.section==='portal'?deletionActions(x):btn('Edit',()=>showForm(x)));list.append(item);
+  item.append(info);if(!(active==='tariffs'&&title==='KEBERSIHAN'))item.append(def.section==='portal'?deletionActions(x):btn('Edit',()=>showForm(x)));list.append(item);
  }
  if(!rows.length)list.append(node('p','Tidak ada data yang cocok.','f4-admin-note'));
 }
