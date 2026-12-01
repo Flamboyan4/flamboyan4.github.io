@@ -178,10 +178,9 @@
  #tab-input .f4-book-resident-debts p{margin:0;min-height:28px;font-size:11px;line-height:1.35;color:#64748b}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-input-column,.f4-book-result-column)>*{min-width:0;margin:0}
  #tab-input #form-iuran.f4-book-iuran-grid>#save-status{grid-column:1/-1}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--book-gap)}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--book-gap)}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.75fr);gap:8px;align-items:start}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--book-gap)}
- #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-date-method,.f4-book-period,.f4-book-money)>div{
+ #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-period,.f4-book-money)>div{
   display:flex;flex-direction:column;align-items:stretch;justify-content:start;min-width:0;max-width:100%
  }
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-title{grid-column:1/-1}
@@ -235,6 +234,57 @@
  #tab-input #form-iuran.f4-book-iuran-grid :where(.field,.custom-select-btn){
   width:100%;max-width:100%;min-width:0;min-height:var(--book-control)
  }
+ /* Payment workflow: one coherent layout, preserved resident panel on PC. */
+ #tab-input #form-iuran[hidden],#iuran-confirmation[hidden],#pv-month-detail[hidden],#inp-parsial-info[hidden]{display:none}
+ #tab-input #form-iuran.f4-book-iuran-grid[hidden]{display:none}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-input-column{display:contents}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-payment-column{gap:8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-result-column{display:contents}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-warga{order:1}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{order:2}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-column{order:3}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{order:4;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-methods{order:5}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:6}
+ #tab-input #form-iuran.f4-book-iuran-grid #inp-parsial-info{grid-column:1/-1;line-height:1.35}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:11px;text-transform:capitalize}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:13px;white-space:nowrap}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-range{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#6d28d9;margin-bottom:8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-range>span{color:#64748b}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-total{align-items:center;font-size:13px}
+ #tab-input #form-iuran.f4-book-iuran-grid #inp-period-picker{height:var(--book-control);min-width:0;padding:6px 8px;gap:3px}
+ #tab-input #form-iuran.f4-book-iuran-grid #inp-period-picker svg{width:16px;height:16px}
+ #tab-input #form-iuran.f4-book-iuran-grid #inp-period-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger{padding-inline:7px;gap:3px}
+ .f4-book-method-caption{font-size:12px;color:#475569;font-weight:650;display:block;margin-bottom:5px}
+ .f4-book-method-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .f4-book-method-options button,.f4-iuran-confirm-actions button,.f4-iuran-confirm-primary,.f4-iuran-history-shortcut{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:7px 6px;border:1px solid #ddd6fe;border-radius:10px;background:#fff;color:#6d28d9;font-size:var(--f4-input-font,14px);font-weight:650;white-space:nowrap;cursor:pointer}
+ .f4-book-method-options button[aria-pressed=true],.f4-iuran-confirm-primary{background:#7c3aed;color:#fff;border-color:#7c3aed}
+ .f4-book-method-options svg,.f4-iuran-confirm-actions svg,.f4-iuran-confirm-primary svg,.f4-iuran-history-shortcut svg{width:17px;height:17px;flex:none}
+ .f4-iuran-history-shortcut{margin-left:auto;min-height:36px;padding:5px 9px;font-size:12px}
+ .f4-iuran-history-shortcut.hidden{display:none}
+ .f4-iuran-month-detail{border-top:1px solid #ddd6fe;margin-top:8px;padding-top:5px;font-size:12px}
+ .f4-iuran-month-detail>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;color:#6d28d9;cursor:pointer;min-height:30px}
+ .f4-iuran-month-detail>summary::-webkit-details-marker{display:none}
+ .f4-iuran-month-detail svg{width:15px;height:15px}
+ .f4-iuran-month-detail[open] svg{transform:rotate(180deg)}
+ #pv-month-list>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+ .f4-iuran-confirmation{max-width:520px;margin:0 auto;display:grid;gap:14px;padding:10px 6px;color:#26344f}
+ .f4-iuran-confirm-hero{display:grid;justify-items:center;gap:6px;text-align:center}
+ .f4-iuran-success-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#15803d}
+ .f4-iuran-success-icon svg{width:30px;height:30px}
+ .f4-iuran-confirm-hero h2{font-size:18px;font-weight:750;margin:0}
+ #iuran-confirm-amount{font-size:30px;color:#6d28d9;font-weight:850;line-height:1.2}
+ #iuran-confirm-resident{font-size:14px;color:#475569}
+ .f4-iuran-confirmation dl{display:grid;gap:9px;margin:0;padding:12px 0;border-block:1px solid #ede9fe;font-size:13px}
+ .f4-iuran-confirmation dl>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+ .f4-iuran-confirmation dt{color:#64748b}.f4-iuran-confirmation dd{margin:0;text-align:right;font-weight:650;min-width:0}
+ #iuran-confirm-note,#iuran-confirm-feedback{font-size:12px;line-height:1.4;margin:0;color:#92400e}
+ .f4-iuran-confirm-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .f4-iuran-confirm-actions button{font-size:12px}
+ .f4-iuran-confirmation button:disabled{opacity:.5;cursor:wait}
  /* Filter tanggal, pencarian, dan status pada Riwayat Iuran. */
  #tab-riwayat #history-iuran-panel .history-iuran-filter{
   display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
@@ -347,20 +397,8 @@
 @media screen and (min-width:1024px){
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-payment-column{container:iuran-payment / inline-size}
  @container iuran-payment (min-width:600px){
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-input-column{
-   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row;
-   align-items:start;gap:12px
-  }
-  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-date-method,.f4-book-period,.f4-book-money){display:contents}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-warga{grid-column:1/6;grid-row:1}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method>.f4-book-date{grid-column:6/9;grid-row:1}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method>.f4-book-method{grid-column:9/13;grid-row:1}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period>.f4-book-month{grid-column:1/4;grid-row:2}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period>.f4-book-year{grid-column:4/6;grid-row:2}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period>.f4-book-duration{grid-column:6/9;grid-row:2}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money>.f4-book-nominal{grid-column:9/13;grid-row:2}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money>.f4-book-note{grid-column:1/-1}
-  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status{grid-row:3}
+  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-input-column{display:flex;flex-direction:column;gap:8px}
+
  }
 }
 @media screen and (max-width:1023px){
@@ -381,12 +419,12 @@
  #tab-input .f4-book-resident-profile{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){display:contents}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-warga{order:1}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method{order:2}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{order:3}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-column{order:4}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{order:5}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:7}
- #tab-input #form-iuran.f4-book-iuran-grid>#save-status{order:6}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{order:2}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-column{order:3}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{order:4}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-methods{order:5}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:6}
+ #tab-input #form-iuran.f4-book-iuran-grid>#save-status{order:7}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{grid-template-rows:var(--book-control);padding-top:0}
 
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -419,15 +457,14 @@
  #tab-input .f4-book-resident-profile{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){display:contents}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-warga{order:1}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method{order:2}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{order:3}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-column{order:4}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{order:5}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:7}
- #tab-input #form-iuran.f4-book-iuran-grid>#save-status{order:6}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-date-method{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{order:2}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-column{order:3}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{order:4}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-methods{order:5}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{order:6}
+ #tab-input #form-iuran.f4-book-iuran-grid>#save-status{order:7}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{grid-template-columns:minmax(0,1.15fr) minmax(0,.78fr) minmax(0,1fr);gap:6px}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{grid-template-columns:minmax(0,1fr);gap:8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-money{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{grid-template-rows:var(--book-control);padding-top:0}
 
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
@@ -550,7 +587,18 @@
  #tab-riwayat #history-iuran-panel .mhistory-entry>summary{min-height:46px;padding:6px 2px;gap:6px}
  #tab-riwayat #history-iuran-panel .mhistory-primary{line-height:1.2}
  #tab-riwayat #history-iuran-panel .mhistory-secondary{margin-top:2px}
- #tab-riwayat #history-iuran-panel .mhistory-right{max-width:46%}
+ #tab-riwayat #history-iuran-panel .mhistory-right{max-width:48%}
+ #tab-riwayat #history-iuran-panel .mhistory-right.has-receipt{grid-template-columns:minmax(0,1fr) 30px 16px;gap:3px 4px}
+ #tab-riwayat #history-iuran-panel .mhistory-right.has-receipt .mhistory-chevron{grid-column:3}
+ #tab-riwayat #history-iuran-panel .f4-history-quick-receipt{grid-column:2;grid-row:1/span 2;width:30px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#7c3aed;border-radius:7px;cursor:pointer}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{gap:5px 8px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:11px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:14px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,.76fr);gap:5px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger{font-size:12px;gap:2px;padding-inline:5px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger svg{width:14px;height:14px}
+
  #tab-riwayat>.mb-4{margin-bottom:10px}
  #tab-riwayat>.mb-4>.f4-book-filter-picker{margin-bottom:0}
  #tab-riwayat>.mb-4>.f4-book-filter-picker :is(select,.custom-select-btn){min-height:42px;height:42px}
