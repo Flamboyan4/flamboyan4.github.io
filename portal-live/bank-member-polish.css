@@ -47,12 +47,12 @@
    Satu komponen, tanpa aturan prioritas atau akordeon tambahan. */
 #dashboardView #pageDashboard.f4-member-dashboard #f4MemberFlow.f4-member-flow{
  box-sizing:border-box;display:flex;flex-direction:column;min-width:0;width:100%;height:100%;
- margin:0;border:0;border-radius:0;
- background:transparent;color:#193b2c;overflow:visible;box-shadow:none
+ margin:0;border:1px solid #dfeee6;border-radius:var(--f4-panel-radius,12px);
+ background:#fff;color:#193b2c;overflow:hidden;box-shadow:0 7px 19px #14734a0d
 }
 #dashboardView #f4MemberFlow>.f4-member-flow-head{
  display:flex;align-items:center;gap:10px;flex:none;min-width:0;
- margin:0;padding:0 0 14px;background:transparent;list-style:none;cursor:default
+ margin:0;padding:16px 17px;background:#fff;list-style:none;cursor:default
 }
 #dashboardView #f4MemberFlow>.f4-member-flow-head::-webkit-details-marker{display:none}
 #dashboardView #f4MemberFlow>.f4-member-flow-head::marker{content:''}
@@ -62,13 +62,13 @@
 }
 #dashboardView #f4MemberFlow .f4-member-flow-copy{display:grid;flex:1;min-width:0}
 #dashboardView #f4MemberFlow .f4-member-flow-copy strong{
- font-size:19px;line-height:1.3;font-weight:750;color:#193b2c
+ font-size:16px;line-height:1.3;font-weight:850;color:#193b2c
 }
 #dashboardView #f4MemberFlow .f4-member-flow-copy small,
 #dashboardView #f4MemberFlow .f4-member-flow-toggle{display:none}
 #dashboardView #f4MemberFlow .f4-member-flow-body{
  box-sizing:border-box;display:flex;flex:1;flex-direction:column;justify-content:center;gap:11px;
- min-height:0;padding:0;background:transparent
+ min-height:0;padding:0 15px 15px;background:#fff
 }
 #dashboardView #f4MemberFlow .f4-member-flow-steps{
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
@@ -77,8 +77,8 @@
 #dashboardView #f4MemberFlow .f4-member-flow-steps>li{
  --step-bg:#fff;--step-line:#dce9df;--step-icon:var(--f4-bank-leaf,#43a047);--step-ink:#fff;--step-label:var(--f4-bank-primary-dark,#086356);
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
- min-width:0;min-height:88px;margin:0;padding:8px 4px;
- border:0;border-radius:0;background:transparent;
+ min-width:0;min-height:108px;margin:0;padding:10px 5px;
+ border:1px solid var(--step-line);border-radius:var(--f4-panel-radius,12px);background:var(--step-bg);
  box-shadow:none;text-align:center
 }
 #dashboardView #f4MemberFlow .f4-member-flow-steps>li:nth-child(2){
@@ -101,39 +101,39 @@
 }
 #dashboardView #f4MemberFlow .f4-member-flow-number b{display:none}
 #dashboardView #f4MemberFlow .f4-member-flow-steps strong{
- display:block;margin:0;color:var(--step-label);font-size:14px;line-height:1.4;font-weight:700;overflow-wrap:anywhere
+ display:block;margin:0;color:var(--step-label);font-size:12px;line-height:1.3;font-weight:800
 }
 #dashboardView #f4MemberFlow .f4-member-flow-steps p,
 #dashboardView #f4MemberFlow .f4-member-flow-note{display:none}
 #dashboardView #f4MemberFlow .f4-member-flow-foot{display:none;margin:0}
 #dashboardView #f4MemberFlow .f4-member-flow-share{
  display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;
- min-width:0;margin:0;padding:0;border:0;background:transparent
+ min-width:0;margin:0;padding:0;border:0;background:#fff
 }
 #dashboardView #f4MemberFlow .f4-member-flow-share>span{
  display:inline-flex;align-items:center;gap:5px;padding:6px 9px;
  border:1px solid #d2e8d9;border-radius:var(--f4-panel-radius,12px);background:#eaf7ee;
- color:#24784b;font-size:13px;line-height:1.35;font-weight:650
+ color:#24784b;font-size:10px;line-height:1.25;font-weight:700
 }
 #dashboardView #f4MemberFlow .f4-member-flow-share>span:nth-child(2){
  background:#fff6df;border-color:#f2e3b7;color:#8b690b
 }
-#dashboardView #f4MemberFlow .f4-member-flow-share b{font-size:15px;color:inherit;font-weight:850}
-/* Responsive steps retain readable labels instead of shrinking text. */
+#dashboardView #f4MemberFlow .f4-member-flow-share b{font-size:12px;color:inherit;font-weight:850}
+/* Compact instruction card only on PC; the phone/tablet layout is unchanged. */
 @media(min-width:1024px){
- #dashboardView #f4MemberFlow>.f4-member-flow-head{padding:0 0 14px}
- #dashboardView #f4MemberFlow .f4-member-flow-body{padding:0}
+ #dashboardView #f4MemberFlow>.f4-member-flow-head{padding:11px 16px}
+ #dashboardView #f4MemberFlow .f4-member-flow-body{padding:0 13px 13px}
  #dashboardView #f4MemberFlow .f4-member-flow-steps>li{min-height:86px;padding:8px 4px;gap:5px}
  #dashboardView #f4MemberFlow .f4-member-flow-number{width:32px;height:32px}
  #dashboardView #f4MemberFlow .f4-member-flow-number svg{width:20px;height:20px}
- #dashboardView #f4MemberFlow .f4-member-flow-steps strong{font-size:14px;line-height:1.35}
+ #dashboardView #f4MemberFlow .f4-member-flow-steps strong{font-size:11px;line-height:1.2}
 }
 @media(max-width:570px){
- #dashboardView #f4MemberFlow>.f4-member-flow-head{padding:0 0 14px}
- #dashboardView #f4MemberFlow .f4-member-flow-body{padding:0}
- #dashboardView #f4MemberFlow .f4-member-flow-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- #dashboardView #f4MemberFlow .f4-member-flow-steps>li{min-height:64px;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 0;text-align:left}
+ #dashboardView #f4MemberFlow>.f4-member-flow-head{padding:13px}
+ #dashboardView #f4MemberFlow .f4-member-flow-body{padding:0 12px 12px}
+ #dashboardView #f4MemberFlow .f4-member-flow-steps{gap:5px}
+ #dashboardView #f4MemberFlow .f4-member-flow-steps>li{min-height:100px;gap:6px;padding:7px 2px}
  #dashboardView #f4MemberFlow .f4-member-flow-number{width:33px;height:33px}
- #dashboardView #f4MemberFlow .f4-member-flow-steps strong{font-size:14px;line-height:1.35}
+ #dashboardView #f4MemberFlow .f4-member-flow-steps strong{font-size:10px;line-height:1.2}
 }
 @media print{#dashboardView #f4MemberFlow{display:none}}
