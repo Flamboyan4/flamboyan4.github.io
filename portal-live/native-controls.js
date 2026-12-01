@@ -44,7 +44,8 @@ __f4.window.addEventListener('popstate',e=>{if(overlay){e.stopImmediatePropagati
 function bookSelectGeometry(r,v,minimum,natural,resident){
  const edge=8,gap=6;
  const usableW=Math.max(1,v.width-edge*2),usableH=Math.max(1,v.height-edge*2);
- const width=Math.min(usableW,Math.max(Math.min(r.width,resident?540:480),minimum,resident?300:168));
+ const limit=resident?560:480;
+ const width=Math.min(usableW,limit,Math.max(r.width,minimum,resident?300:168));
  const x=Math.max(v.left+edge,Math.min(r.left+r.width/2>v.left+v.width/2?r.right-width:r.left,v.left+v.width-edge-width));
  const desired=Math.min(Math.max(1,natural),resident?Math.min(620,Math.floor(usableH*.84)):Math.min(460,Math.floor(usableH*.84)));
  const below=Math.max(0,v.top+v.height-edge-r.bottom-gap),above=Math.max(0,r.top-v.top-edge-gap);
@@ -58,10 +59,11 @@ function bookSelectGeometry(r,v,minimum,natural,resident){
  const y=Math.max(v.top+edge,Math.min(anchor,v.top+v.height-edge-height));
  return {width,x,y,height};
 }
+function bookPickerFont(trigger){return __f4.window.getComputedStyle(trigger).getPropertyValue('--f4-input-font').trim()||'14px'}
 function bookSelectContentWidth(trigger,options,resident){
  const doc=__f4.globals.document;
  const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
- const style=__f4.window.getComputedStyle(trigger),size=style.fontSize||'14px';
+ const style=__f4.window.getComputedStyle(trigger),size=bookPickerFont(trigger);
  if(ctx)ctx.font='750 '+size+' '+(style.fontFamily||'system-ui, sans-serif');
  const measure=s=>ctx?ctx.measureText(String(s||'')).width:String(s||'').length*8;
  let max=0;
@@ -83,7 +85,7 @@ function start(trigger,title,dropdown=false,options={}){
  panel.setAttribute('role',options.kind==='calendar'?'dialog':dropdown?'region':'dialog');
  if(!dropdown)panel.setAttribute('aria-modal','true');
  if(dropdown)panel.classList.add('f4-bank-select-popover');
- if(options.bookSelect){panel.classList.add('f4-book-select-popover');if(options.resident)panel.classList.add('f4-book-resident-popover');panel.style.setProperty('--f4-picker-font',__f4.window.getComputedStyle(trigger).fontSize||'14px');}
+ if(options.bookSelect){panel.classList.add('f4-book-select-popover');if(options.resident)panel.classList.add('f4-book-resident-popover');panel.style.setProperty('--f4-picker-font',bookPickerFont(trigger));}
  if(options.kind==='calendar')panel.classList.add('f4-bank-calendar-popover');
  panel.setAttribute('aria-label',title);
  const head=__f4.globals.document.createElement('header');head.className='f4-control-header';
@@ -162,11 +164,11 @@ function selectPicker(field,trigger){
  const resident=isResident(field);
  const options=[...field.options].map(o=>({value:o.value,label:o.textContent,fullLabel:o.title,disabled:o.disabled||o.parentElement?.disabled,meta:resident&&o.value?residentMeta(field,o):null}));
  const dropdown=true;
- const bookSelect=__f4.globals.document.body.classList.contains('f4-direct-book')||!!field.closest('#tab-input,#tab-riwayat,#tab-laporan,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman,#tab-kas,#modal-edit,.edit-modal');
+ const bookSelect=__f4.globals.document.body.classList.contains('f4-direct-book')||/^\/pembukuan(?:\/|$)/.test(__f4.globals.location.pathname);
  const minWidth=Math.max(resident?220:0,Number(field.dataset.f4PickerMinWidth)||0,bookSelect?bookSelectContentWidth(trigger,options,resident):0);
  const panel=start(trigger,field.getAttribute('aria-label')||field.closest('label')?.querySelector('span')?.textContent||'Pilih pilihan',
   dropdown,{kind:'select',minWidth,resident,bookSelect});
- if(resident||(options.length>10&&field.dataset.noSearch!=='1')){
+ if(resident||(options.length>10&&(!bookSelect||field.dataset.noSearch!=='1'))){
   const searchRow=__f4.globals.document.createElement('div');searchRow.className='f4-bank-picker-search-row';
   const input=__f4.globals.document.createElement('input');input.type='search';input.className='f4-control-search';
   input.placeholder=resident?'Cari nama atau nomor rumah…':'Cari pilihan…';input.setAttribute('aria-label',resident?'Cari warga':'Cari pilihan');
