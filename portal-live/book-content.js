@@ -2043,10 +2043,27 @@ tfoot td{background:#f1f5f9;color:#1e293b;font-weight:800;border-top:1.5px solid
 }
 function printRtSepertiLamanUtama(){
   if(f4RtIsModern(REPORT_DATA_RT)){
-    const table=__f4.globals.document.querySelector('#report-rt-panel table');
+    const d=REPORT_DATA_RT||{},rows=sortedReportRtRows(d),sums=[0,0,0,0];
     const period=__f4.globals.document.getElementById('report-rt-period')?.textContent||'';
-    const note=__f4.globals.document.getElementById('report-rt-humas-note')?.textContent||'';
-    __f4.globals.F4Pdf.openHTML('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Setoran RT</title><style>@page{size:A4 portrait;margin:12mm}body{font:12px Arial,sans-serif;color:#202539}h1{font-size:18px}p{color:#526078}table{width:100%;border-collapse:collapse}th,td{border:1px solid #aab4c8;padding:8px;text-align:right}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}th{background:#eeeaff}small{display:block;color:#657086;margin-top:2px}tfoot{font-weight:bold;background:#f5f2ff}.note{margin-top:18px}</style></head><body><h1>Laporan Setoran RT</h1><p>'+escapePrint(period)+'</p>'+table.outerHTML+'<div class="note">'+escapePrint(note)+'</div><p style="text-align:right">Mengetahui,<br>Humas Flamboyan 4</p></body></html>');
+    const body=rows.map((x,i)=>{
+      const amounts=f4RtShares(x.nominalBulanan);
+      amounts.forEach((v,k)=>sums[k]+=v);
+      const home=x.rumah||[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/')||'-';
+      return '<tr><td class="c">'+(i+1)+'</td><td class="name">'+escapePrint(f4NamaCetak(x))+'</td><td class="c">'+escapePrint(home)+'</td><td class="remark">'+escapePrint(reportKeteranganRt(x)||'')+'</td>'+amounts.map(v=>'<td class="r">'+escapePrint(rupiah(v))+'</td>').join('')+'</tr>';
+    }).join('')||'<tr><td colspan="8" class="c">Belum ada data setoran.</td></tr>';
+    const bruto=sums.reduce((a,b)=>a+b,0),hasilRT=f4RtSettlement(d);
+    __f4.globals.F4Pdf.openHTML(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Setoran RT</title><style>
+@page{size:A4 portrait;margin:9mm 10mm 9mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font:11px/1.25 Arial,Helvetica,sans-serif;color:#1e293b;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rt-head{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid #5b21b6;padding-bottom:6px;margin-bottom:6px}
+.rt-logo{width:43px;height:43px;object-fit:contain;flex:none}.rt-brand{font-size:16px;font-weight:800;color:#2e1065;line-height:1.15}.rt-brand span{font-size:11px}.rt-address{font-size:10px;font-weight:600;color:#475569;margin-top:2px}
+.rt-title{text-align:center;margin:0 0 7px}.rt-title h1{font-size:14px;line-height:1.2;margin:0 0 2px}.rt-title p{font-size:10px;margin:0;color:#475569}
+.rt-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
+.rt-table th,.rt-table td{border:1px solid #94a3b8;padding:2.8px 4px;vertical-align:middle;overflow-wrap:break-word}
+.rt-table th{background:#eeeaff;color:#312e81;font-size:10.5px;font-weight:750;text-align:center}
+.rt-table .c{text-align:center}.rt-table .r{text-align:right;white-space:nowrap}.rt-table .name{font-weight:650}.rt-table .remark{font-size:10px;color:#475569}
+.rt-table tfoot td{background:#f5f2ff;font-weight:750;padding:3px 4px}
+.rt-handover{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:8px;break-inside:avoid;font-size:10px;line-height:1.35}.rt-note{flex:1;min-width:0}.rt-approval{flex:0 0 142px;text-align:right;font-weight:650}.rt-net-highlight{background:#fde68a;color:#422006;font-weight:750;padding:0 2px}
+</style></head><body><header class="rt-head"><img class="rt-logo" src="https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2" alt="Logo Flamboyan 4"><div><div class="rt-brand">FLAMBOYAN 4 <span>(HUMAS 3)</span></div><div class="rt-address">RT 001 RW 026 • Pesona Kahuripan 2</div></div></header><div class="rt-title"><h1>LAPORAN SETORAN IURAN WARGA</h1><p>${escapePrint(period)}</p></div><table class="rt-table"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:10%"><col style="width:17%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12%"><col style="width:13%"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Rumah</th><th>Keterangan</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">JUMLAH</td>${sums.map(v=>'<td class="r">'+escapePrint(rupiah(v))+'</td>').join('')}</tr><tr><td colspan="4">TOTAL SETORAN</td><td colspan="4" class="r">${escapePrint(rupiah(bruto))}</td></tr></tfoot></table><div class="rt-handover"><div class="rt-note">${f4RtSettlementNoteHtml(hasilRT)}</div><div class="rt-approval">Mengetahui,<br>Humas Flamboyan 4</div></div></body></html>`);
     return;
   }
   const d=REPORT_DATA_RT||{}; const rows=sortedReportRtRows(d); const periode=d.labelPeriode||[d.namaBulan,d.tahun].filter(__f4.globals.Boolean).join(' ');
