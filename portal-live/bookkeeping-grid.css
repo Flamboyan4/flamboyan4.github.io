@@ -231,6 +231,7 @@
   min-width:0;width:100%;min-height:var(--book-control);height:var(--book-control);
   padding:9px 14px;box-sizing:border-box
  }
+ #tab-input #form-iuran.f4-book-iuran-grid #btn-simpan:disabled{background:#d9c9ef;color:#68577f;box-shadow:none;cursor:not-allowed;opacity:1}
  #tab-input #form-iuran.f4-book-iuran-grid :where(.field,.custom-select-btn){
   width:100%;max-width:100%;min-width:0;min-height:var(--book-control)
  }
@@ -258,6 +259,9 @@
  #tab-input #form-iuran.f4-book-iuran-grid #inp-period-picker{height:var(--book-control);min-width:0;padding:6px 8px;gap:3px}
  #tab-input #form-iuran.f4-book-iuran-grid #inp-period-picker svg{width:16px;height:16px}
  #tab-input #form-iuran.f4-book-iuran-grid #inp-period-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period>div{align-self:start;margin:0;padding:0;gap:0}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period :is(.custom-select-wrap,.mdc-wrap){display:block;width:100%;min-width:0;margin:0;padding:0;height:var(--book-control);min-height:var(--book-control);max-height:var(--book-control)}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period :is(.f4-control-trigger,.custom-select-btn,.mdc-btn,.field:not(.f4-modern-native-hidden):not(.select-enhanced)){margin:0;height:var(--book-control);min-height:var(--book-control);max-height:var(--book-control);box-sizing:border-box;width:100%;border-radius:var(--f4-control-radius,10px);font-size:var(--f4-input-font,14px);line-height:1.35;align-items:center}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger{padding-inline:7px;gap:3px}
  .f4-book-method-caption{font-size:12px;color:#475569;font-weight:650;display:block;margin-bottom:5px}
  .f4-book-method-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
