@@ -65,8 +65,6 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
     }));
     el('components-caption').textContent = periodLabel;
     el('components').replaceChildren(...__f4.globals.Object.entries(names)
-      .filter(([type]) => type !== 'KEBERSIHAN' || model.period < '2026-12' ||
-        residents.some(r => (r.paid[type] || 0) > 0))
       .map(([type,name]) => {
         const div = node('div');
         div.append(node('dt',name),node('dd',rupiah.format(residents.reduce((sum,r) => sum+(r.paid[type]||0),0))));
