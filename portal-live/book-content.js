@@ -1717,24 +1717,11 @@ function badgeKeteranganRt(k){
   return t?esc(t):'<span class="text-slate-300">-</span>';
 }
 function reportKeteranganRt(x){
- const own=(0,__f4.globals.String)(x?.keterangan||x?.catatan||'').trim();
- if(own)return own;
- const members=__f4.globals.Array.isArray(DATA?.warga)?DATA.warga:[];
- const payer=(0,__f4.globals.String)(x?.idWarga||x?.payerId||x?.payer_id||'').trim();
- const home=(0,__f4.globals.String)(x?.rumah||[x?.blok,x?.noRumah].filter(__f4.globals.Boolean).join('/')).trim().toUpperCase().replace(/\s+/g,'');
- const resident=members.find(w=>payer&&(0,__f4.globals.String)(w.idWarga||'')===payer)
-   ||members.find(w=>home&&(0,__f4.globals.String)([w.blok,w.noRumah].filter(__f4.globals.Boolean).join('/')).toUpperCase().replace(/\s+/g,'')===home);
- const current=(0,__f4.globals.String)(resident?.keterangan||resident?.keterangan_warga||'').trim();
- if(current)return current;
- // Historical notes read from the uploaded original DATA_WARGA/DATA_RUMAH workbooks.
- // Only used if the D1 resident master has no note; no financial value is inferred.
- const legacy=[
-  ['W0011','A5/34','Ketua RT'],
-  ['W0016','A5/40','Kebersihan 2x'],
-  ['W0017','A5/41','Humas'],
-  ['W0018','A5/43','Tempat Belajar']
- ];
- return legacy.find(([id,rumah])=>(payer&&payer===id)||(home&&home===rumah))?.[2]||'';
+ if(x&&Object.prototype.hasOwnProperty.call(x,'keteranganMaster'))return String(x.keteranganMaster??'').trim();
+ const payer=String(x?.idWarga||x?.payerId||x?.payer_id||'').trim();
+ const resident=(DATA?.warga||[]).find(w=>payer&&String(w.idWarga||'')===payer);
+ if(resident)return String(resident.keterangan??resident.keterangan_warga??'').trim();
+ return String(x?.keterangan??'').trim();
 }
 
 /* RT: one deterministic house-number order for on-screen tables and PDF.
@@ -1841,10 +1828,12 @@ const F4_RT_POTONGAN_HUMAS=25000;
 function f4RtSettlement(d){
   const rows=sortedReportRtRows(d);
   const modern=f4RtIsModern(d);
-  const counted=rows.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.nominalBulanan||0)+(modern?0:(0,__f4.globals.Number)(x.nominalKebersihan||0)),0);
-  const bruto=modern?counted:__f4.globals.Math.max(0,(0,__f4.globals.Number)(d?.ringkasan?.totalSetoran??counted)||0);
+  const complete=d?.ringkasan?.kebersihanLengkap===true;
+  const counted=rows.reduce((sum,x)=>sum+Number(x.nominalBulanan||0)+Number(complete?x.nominalKebersihanRt||0:modern?0:x.nominalKebersihan||0),0);
+  const vendor=complete?rows.reduce((sum,x)=>sum+Number(x.nominalKebersihanVendor||0),0):0;
+  const bruto=complete||modern?counted:Math.max(0,Number(d?.ringkasan?.totalSetoran??counted)||0);
   const humas=bruto>=F4_RT_POTONGAN_HUMAS?F4_RT_POTONGAN_HUMAS:0;
-  return {bruto,humas,neto:bruto-humas};
+  return {bruto,humas,neto:bruto-humas,vendor,complete,modern};
 }
 function f4RtSettlementNote(t){
   return t.humas?'Catatan: Sudah dipotong untuk Humas '+rupiah(t.humas)+'. Total disetor ke RT '+rupiah(t.neto)+'.':
@@ -1852,10 +1841,10 @@ function f4RtSettlementNote(t){
     'Catatan: Tidak ada setoran maupun potongan Humas pada periode ini.';
 }
 function f4RtSettlementNoteHtml(t){
-  if(!t.humas)return escapePrint(f4RtSettlementNote(t));
-  return 'Catatan: Sudah dipotong untuk Humas '+escapePrint(rupiah(t.humas))+
-    '. Total disetor ke RT <mark class="rt-net-highlight">'+escapePrint(rupiah(t.neto))+'</mark>.';
+ const base=t.humas?'Catatan: Sudah dipotong untuk Humas '+escapePrint(rupiah(t.humas))+'. Total disetor ke RT <mark class="rt-net-highlight">'+escapePrint(rupiah(t.neto))+'</mark>.':escapePrint(f4RtSettlementNote(t));
+ return base+(t.vendor?' Kebersihan untuk vendor melalui Humas: '+escapePrint(rupiah(t.vendor))+'.':'')+(!t.complete&&t.modern?' Data kebersihan belum tersedia dari server terbaru; muat ulang laporan.':'');
 }
+
 
 function renderLaporanRt(d){d=d||{};if(!f4RtIsModern(d))f4RtRefreshColumns(d);const r=d.ringkasan||{},rows=sortedReportRtRows(d),set=(id,v)=>{const e=__f4.globals.document.getElementById(id);if(e)e.textContent=v};// Laporan Setoran RT menghitung UNIT SETORAN, bukan jumlah warga unik.
 const unit=(fromApi,total,tariff)=>{
@@ -1881,21 +1870,22 @@ function f4RtRefreshColumns(d){
  const table=__f4.globals.document.querySelector('#report-rt-panel table');
  if(!table)return;
  const head=table.tHead,foot=table.tFoot;
+ table.classList.toggle('rt-modern-table',f4RtIsModern(d));
  if(!table.dataset.legacyHead){table.dataset.legacyHead=head.innerHTML;table.dataset.legacyFoot=foot.innerHTML;}
  if(!f4RtIsModern(d)){
    head.innerHTML=table.dataset.legacyHead;foot.innerHTML=table.dataset.legacyFoot;
    return;
  }
- const rows=sortedReportRtRows(d),sums=[0,0,0,0];
- head.innerHTML='<tr><th>No</th><th>Warga / rumah</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th></tr>';
+ const rows=sortedReportRtRows(d),sums=[0,0,0,0,0],complete=d?.ringkasan?.kebersihanLengkap===true;
+ head.innerHTML='<tr><th>No</th><th>Warga / rumah</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th><th>Kebersihan</th></tr>';
  __f4.globals.document.getElementById('report-rt-tbody').innerHTML=rows.map((x,i)=>{
-   const values=f4RtShares(x.nominalBulanan);
+   const values=[...f4RtShares(x.nominalBulanan),Number(x.nominalKebersihan||0)];
    values.forEach((v,k)=>sums[k]+=v);
    const home=(0,__f4.globals.String)(x.rumah||[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/'));
    const description=reportKeteranganRt(x);
-   return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(f4NamaCetak(x))+'</strong><small>'+esc(home)+(description?' · '+esc(description):'')+'</small></td>'+values.map(v=>'<td>'+rupiah(v)+'</td>').join('')+'</tr>';
- }).join('')||'<tr><td colspan="6">Belum ada setoran pada periode ini.</td></tr>';
- foot.innerHTML='<tr><td colspan="2">Jumlah</td>'+sums.map(v=>'<td>'+rupiah(v)+'</td>').join('')+'</tr><tr><td colspan="2">Total disetor</td><td colspan="4">'+rupiah(sums.reduce((a,b)=>a+b,0))+'</td></tr>';
+   return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(f4NamaCetak(x))+'</strong><small>'+esc(home)+(description?' · '+esc(description):'')+'</small></td>'+values.map((v,k)=>'<td>'+(k===4&&!complete?'—':rupiah(v))+'</td>').join('')+'</tr>';
+ }).join('')||'<tr><td colspan="7">Belum ada setoran pada periode ini.</td></tr>';
+ foot.innerHTML='<tr><td colspan="2">Jumlah</td>'+sums.map((v,k)=>'<td>'+(k===4&&!complete?'—':rupiah(v))+'</td>').join('')+'</tr><tr><td colspan="2">Total penerimaan</td><td colspan="5">'+(complete?rupiah(sums.reduce((a,b)=>a+b,0)):'—')+'</td></tr>';
 }
 function renderLaporanArisan(d){
   d=d||{};
@@ -2043,14 +2033,15 @@ tfoot td{background:#f1f5f9;color:#1e293b;font-weight:800;border-top:1.5px solid
 }
 function printRtSepertiLamanUtama(){
   if(f4RtIsModern(REPORT_DATA_RT)){
-    const d=REPORT_DATA_RT||{},rows=sortedReportRtRows(d),sums=[0,0,0,0];
+    const d=REPORT_DATA_RT||{},rows=sortedReportRtRows(d),sums=[0,0,0,0,0];
+    if(d.ringkasan?.kebersihanLengkap!==true){reportMsg('Data kebersihan belum tersedia dari server terbaru. Muat ulang laporan sebelum mengunduh PDF.','error');return;}
     const period=__f4.globals.document.getElementById('report-rt-period')?.textContent||'';
     const body=rows.map((x,i)=>{
-      const amounts=f4RtShares(x.nominalBulanan);
+      const amounts=[...f4RtShares(x.nominalBulanan),Number(x.nominalKebersihan||0)];
       amounts.forEach((v,k)=>sums[k]+=v);
       const home=x.rumah||[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/')||'-';
       return '<tr><td class="c">'+(i+1)+'</td><td class="name">'+escapePrint(f4NamaCetak(x))+'</td><td class="c">'+escapePrint(home)+'</td><td class="remark">'+escapePrint(reportKeteranganRt(x)||'')+'</td>'+amounts.map(v=>'<td class="r">'+escapePrint(rupiah(v))+'</td>').join('')+'</tr>';
-    }).join('')||'<tr><td colspan="8" class="c">Belum ada data setoran.</td></tr>';
+    }).join('')||'<tr><td colspan="9" class="c">Belum ada data setoran.</td></tr>';
     const bruto=sums.reduce((a,b)=>a+b,0),hasilRT=f4RtSettlement(d);
     __f4.globals.F4Pdf.openHTML(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Setoran RT</title><style>
 @page{size:A4 portrait;margin:9mm 10mm 9mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font:11px/1.25 Arial,Helvetica,sans-serif;color:#1e293b;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -2063,7 +2054,7 @@ function printRtSepertiLamanUtama(){
 .rt-table .c{text-align:center}.rt-table .r{text-align:right;white-space:nowrap}.rt-table .name{font-weight:650}.rt-table .remark{font-size:10px;color:#475569}
 .rt-table tfoot td{background:#f5f2ff;font-weight:750;padding:3px 4px}
 .rt-handover{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:8px;break-inside:avoid;font-size:10px;line-height:1.35}.rt-note{flex:1;min-width:0}.rt-approval{flex:0 0 142px;text-align:right;font-weight:650}.rt-net-highlight{background:#fde68a;color:#422006;font-weight:750;padding:0 2px}
-</style></head><body><header class="rt-head"><img class="rt-logo" src="https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2" alt="Logo Flamboyan 4"><div><div class="rt-brand">FLAMBOYAN 4 <span>(HUMAS 3)</span></div><div class="rt-address">RT 001 RW 026 • Pesona Kahuripan 2</div></div></header><div class="rt-title"><h1>LAPORAN SETORAN IURAN WARGA</h1><p>${escapePrint(period)}</p></div><table class="rt-table"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:10%"><col style="width:17%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12%"><col style="width:13%"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Rumah</th><th>Keterangan</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">JUMLAH</td>${sums.map(v=>'<td class="r">'+escapePrint(rupiah(v))+'</td>').join('')}</tr><tr><td colspan="4">TOTAL SETORAN</td><td colspan="4" class="r">${escapePrint(rupiah(bruto))}</td></tr></tfoot></table><div class="rt-handover"><div class="rt-note">${f4RtSettlementNoteHtml(hasilRT)}</div><div class="rt-approval">Mengetahui,<br>Humas Flamboyan 4</div></div></body></html>`);
+</style></head><body><header class="rt-head"><img class="rt-logo" src="https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2" alt="Logo Flamboyan 4"><div><div class="rt-brand">FLAMBOYAN 4 <span>(HUMAS 3)</span></div><div class="rt-address">RT 001 RW 026 • Pesona Kahuripan 2</div></div></header><div class="rt-title"><h1>LAPORAN SETORAN IURAN WARGA</h1><p>${escapePrint(period)}</p></div><table class="rt-table"><colgroup><col style="width:4%"><col style="width:17%"><col style="width:8%"><col style="width:14%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:13%"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Rumah</th><th>Keterangan</th><th>Kas RT</th><th>Kas RW</th><th>Rukem</th><th>Keamanan</th><th>Kebersihan</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="4">JUMLAH</td>${sums.map(v=>'<td class="r">'+escapePrint(rupiah(v))+'</td>').join('')}</tr><tr><td colspan="4">TOTAL PENERIMAAN</td><td colspan="5" class="r">${escapePrint(rupiah(bruto))}</td></tr></tfoot></table><div class="rt-handover"><div class="rt-note">${f4RtSettlementNoteHtml(hasilRT)}</div><div class="rt-approval">Mengetahui,<br>Humas Flamboyan 4</div></div></body></html>`);
     return;
   }
   const d=REPORT_DATA_RT||{}; const rows=sortedReportRtRows(d); const periode=d.labelPeriode||[d.namaBulan,d.tahun].filter(__f4.globals.Boolean).join(' ');
