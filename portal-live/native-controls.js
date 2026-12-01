@@ -40,6 +40,38 @@ function close(fromBack=false){
  last?.focus?.({preventScroll:true});
 }
 __f4.window.addEventListener('popstate',e=>{if(overlay){e.stopImmediatePropagation();close(true)}},true);
+// Pembukuan: independent popup width and viewport-aware anchored placement.
+function bookSelectGeometry(r,v,minimum,natural,resident){
+ const edge=8,gap=6;
+ const usableW=Math.max(1,v.width-edge*2),usableH=Math.max(1,v.height-edge*2);
+ const width=Math.min(usableW,Math.max(Math.min(r.width,resident?540:480),minimum,resident?300:168));
+ const x=Math.max(v.left+edge,Math.min(r.left+r.width/2>v.left+v.width/2?r.right-width:r.left,v.left+v.width-edge-width));
+ const desired=Math.min(Math.max(1,natural),resident?Math.min(620,Math.floor(usableH*.84)):Math.min(460,Math.floor(usableH*.84)));
+ const below=Math.max(0,v.top+v.height-edge-r.bottom-gap),above=Math.max(0,r.top-v.top-edge-gap);
+ const up=below<desired&&above>below;
+ const side=up?above:below;
+ // Long lists remain floating dropdowns. If neither side is tall enough, use
+ // more of the viewport instead of leaving only a few resident rows visible.
+ const expand=side<desired&&(resident||side<Math.min(180,desired));
+ const height=Math.max(1,Math.min(desired,expand?usableH:side));
+ const anchor=up?r.top-gap-height:r.bottom+gap;
+ const y=Math.max(v.top+edge,Math.min(anchor,v.top+v.height-edge-height));
+ return {width,x,y,height};
+}
+function bookSelectContentWidth(trigger,options,resident){
+ const doc=__f4.globals.document;
+ const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
+ const style=__f4.window.getComputedStyle(trigger),size=style.fontSize||'14px';
+ if(ctx)ctx.font='750 '+size+' '+(style.fontFamily||'system-ui, sans-serif');
+ const measure=s=>ctx?ctx.measureText(String(s||'')).width:String(s||'').length*8;
+ let max=0;
+ for(const o of options){
+  const w=o.meta?measure(o.meta.name)+Math.max(68,measure(o.meta.house))+10:measure(o.label||'—');
+  max=Math.max(max,w);
+ }
+ // Outer list gutter, row padding, icon, inter-column gap and border.
+ return Math.ceil(max+58);
+}
 function start(trigger,title,dropdown=false,options={}){
  // Every portal uses the same anchored dropdown.
  const reuse=!!overlay;
@@ -51,6 +83,7 @@ function start(trigger,title,dropdown=false,options={}){
  panel.setAttribute('role',options.kind==='calendar'?'dialog':dropdown?'region':'dialog');
  if(!dropdown)panel.setAttribute('aria-modal','true');
  if(dropdown)panel.classList.add('f4-bank-select-popover');
+ if(options.bookSelect){panel.classList.add('f4-book-select-popover');if(options.resident)panel.classList.add('f4-book-resident-popover');panel.style.setProperty('--f4-picker-font',__f4.window.getComputedStyle(trigger).fontSize||'14px');}
  if(options.kind==='calendar')panel.classList.add('f4-bank-calendar-popover');
  panel.setAttribute('aria-label',title);
  const head=__f4.globals.document.createElement('header');head.className='f4-control-header';
@@ -67,6 +100,20 @@ function start(trigger,title,dropdown=false,options={}){
    const left=v?.offsetLeft||0,top=v?.offsetTop||0;
    const vw=v?.width||__f4.globals.innerWidth,vh=v?.height||__f4.globals.innerHeight;
    const minimum=typeof options.minWidth==='function'?options.minWidth():options.minWidth||0;
+   if(options.bookSelect){
+    const dock=__f4.globals.document.getElementById('f4-direct-dock');
+    const dr=dock?.getBoundingClientRect();
+    // Reserve the bottom menu only while it is visible in the visual viewport.
+    const usableBottom=dr&&dr.height>0&&dr.top>top&&dr.top<top+vh&&dr.bottom>=top+vh-16?dr.top:top+vh;
+    const vp={left,top,width:vw,height:Math.max(1,usableBottom-top)};
+    const measure=bookSelectGeometry(r,vp,minimum,1,options.resident);
+    panel.style.width=measure.width+'px';panel.style.maxHeight='none';
+    const list=panel.querySelector('.f4-control-list');
+    const natural=list?list.scrollHeight+Array.from(panel.children).filter(n=>n!==list).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+2:panel.scrollHeight;
+    const g=bookSelectGeometry(r,vp,minimum,natural,options.resident);
+    panel.style.left=g.x+'px';panel.style.top=g.y+'px';panel.style.maxHeight=g.height+'px';
+    return;
+   }
    const width=Math.min(Math.max(r.width,minimum),Math.max(0,vw-16));
    const origin=width>r.width&&r.left+r.width>left+vw/2?r.right-width:r.left;
    const x=Math.max(left+8,Math.min(origin,left+vw-width-8));
@@ -115,10 +162,11 @@ function selectPicker(field,trigger){
  const resident=isResident(field);
  const options=[...field.options].map(o=>({value:o.value,label:o.textContent,fullLabel:o.title,disabled:o.disabled||o.parentElement?.disabled,meta:resident&&o.value?residentMeta(field,o):null}));
  const dropdown=true;
- const goods=!!field.closest('#saleItems,#setBarang,#f4BankOwnLines');
+ const bookSelect=__f4.globals.document.body.classList.contains('f4-direct-book')||!!field.closest('#tab-input,#tab-riwayat,#tab-laporan,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman,#tab-kas,#modal-edit,.edit-modal');
+ const minWidth=Math.max(resident?220:0,Number(field.dataset.f4PickerMinWidth)||0,bookSelect?bookSelectContentWidth(trigger,options,resident):0);
  const panel=start(trigger,field.getAttribute('aria-label')||field.closest('label')?.querySelector('span')?.textContent||'Pilih pilihan',
-  dropdown,{kind:'select',minWidth:Math.max(resident?220:0,Number(field.dataset.f4PickerMinWidth)||0),resident});
- if(resident||options.length>10){
+  dropdown,{kind:'select',minWidth,resident,bookSelect});
+ if(resident||(options.length>10&&field.dataset.noSearch!=='1')){
   const searchRow=__f4.globals.document.createElement('div');searchRow.className='f4-bank-picker-search-row';
   const input=__f4.globals.document.createElement('input');input.type='search';input.className='f4-control-search';
   input.placeholder=resident?'Cari nama atau nomor rumah…':'Cari pilihan…';input.setAttribute('aria-label',resident?'Cari warga':'Cari pilihan');
@@ -135,7 +183,7 @@ function selectPicker(field,trigger){
    const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-choice';
    b.setAttribute('role','option');b.setAttribute('aria-selected',(0,__f4.globals.String)(o.value===field.value));
    b.disabled=o.disabled;if(o.fullLabel){b.title=o.fullLabel;b.setAttribute('aria-label',o.fullLabel)}
-   const label=__f4.globals.document.createElement('span');label.textContent=o.label||'—';
+   const label=__f4.globals.document.createElement('span');label.textContent=o.label||'—';if(bookSelect)label.title=o.meta?[o.meta.name,o.meta.house].filter(Boolean).join(' · '):o.label||'—';
    const mark=__f4.globals.document.createElement('span');mark.className='f4-control-check';
    mark.innerHTML=o.value===field.value?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>':'';
    if(o.meta){label.className='f4-control-resident-row';label.textContent='';const name=__f4.globals.document.createElement('span');name.textContent=o.meta.name;const house=__f4.globals.document.createElement('span');house.textContent=o.meta.house||'—';label.append(name,house)}
