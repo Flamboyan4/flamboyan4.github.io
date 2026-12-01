@@ -610,6 +610,15 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-11",function(__f4){
         if(oldOpen.has(key))details.open=true;
         const summary=__f4.globals.document.createElement('summary');
         summary.innerHTML='<div class="mhistory-main"><div class="mhistory-primary">'+escapeText(first)+'</div><div class="mhistory-secondary">'+escapeText(side)+'</div></div><div class="mhistory-right"><div class="mhistory-amount">'+escapeText(amount)+'</div>'+(status&&(!/^aktif$/i.test(status)||tbodyId==='tbody-riwayat-talangan')?'<div class="mhistory-status'+(tbodyId==='tbody-riwayat-denda'&&/^belum$/i.test(status)?' is-unpaid':tbodyId==='tbody-riwayat-talangan'&&/^aktif$/i.test(status)?' is-active':(tbodyId==='tbody-riwayat-denda'||tbodyId==='tbody-riwayat-talangan')&&/^batal$/i.test(status)?' is-cancelled':'')+'">'+escapeText(status)+'</div>':'')+'<span class="mhistory-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>';
+        if(tbodyId==='tbody-riwayat'){
+          const source=cells.at(-1)?.querySelector('button[title="Resi JPG"],button[aria-label="Resi JPG"]');
+          if(source){
+            const quick=source.cloneNode(true);quick.removeAttribute('id');quick.className='f4-history-quick-receipt';quick.setAttribute('aria-label','Lihat resi '+first);
+            quick.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v18l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2zM8 10h8m-8 4h8"/></svg>';
+            quick.addEventListener('click',event=>{event.preventDefault();event.stopPropagation()});
+            summary.querySelector('.mhistory-right').classList.add('has-receipt');summary.querySelector('.mhistory-right').prepend(quick);
+          }
+        }
         details.appendChild(summary);
         const body=__f4.globals.document.createElement('div');body.className='mhistory-detail';
         const visibleCells=tbodyId==='kas-tbody-batch'?[1,3,5]:tbodyId==='tbody-riwayat-denda'?[2,5,6]:tbodyId==='tbody-riwayat-talangan'?[0,3,4,6,7,8]:cells.map((_td,i)=>i);
