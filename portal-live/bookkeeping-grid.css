@@ -2,19 +2,19 @@
 @media screen{
  :root{--book-gap:var(--f4-grid-gap);--book-tight:var(--f4-grid-gap-compact);--book-control:44px;--f4-control-height:var(--book-control)}
  /* Shared field grid: labels and visible controls use the same baseline regardless of picker implementation. */
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal form,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger)){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger)){
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;min-width:0
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal form,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger))>label:not([data-f4-compact-caption="1"]){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger))>label:not([data-f4-compact-caption="1"]){
   display:block;min-height:18px;line-height:18px;margin:0;font-size:13px
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal form,.kas-batch-card) div:has(>label)>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger):not(.f4-modern-native-hidden):not(.select-enhanced){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label)>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger):not(.f4-modern-native-hidden):not(.select-enhanced){
   width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal form,.kas-batch-card) :is(.field:not(textarea):not(.f4-modern-native-hidden):not(.select-enhanced),.custom-select-btn,.mdc-btn,.f4-control-trigger){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) :is(.field:not(textarea):not(.f4-modern-native-hidden):not(.select-enhanced),.custom-select-btn,.mdc-btn,.f4-control-trigger){
   height:var(--book-control);min-height:var(--book-control);max-height:var(--book-control);border-radius:var(--f4-control-radius,10px);box-sizing:border-box;font-size:var(--f4-input-font,14px);line-height:1.35
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal form,.kas-batch-card) .f4-control-value{
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) .f4-control-value{
   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
  }
  /* Fixed funding sources are values, not separate labelled form rows. */
