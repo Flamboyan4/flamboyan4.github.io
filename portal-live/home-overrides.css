@@ -89,16 +89,16 @@
 .f4-home-slide-nav{display:none}
 #arisan #f4-arisan-slides>div{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:0}
 #arisan #f4-arisan-slides>div>div:first-child{position:relative;z-index:1;min-width:0;width:100%;display:grid;gap:3px}
-#arisan #f4-arisan-slides h4{margin:0;font-size:clamp(16px,2.1vw,22px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-#arisan #f4-arisan-slides .f4-arisan-period{margin:0;font-size:12px;font-weight:550;line-height:1.35}
-#arisan #f4-arisan-slides .f4-arisan-address{margin:0;font-size:12px;line-height:1.35}
+#arisan #f4-arisan-slides h4{margin:0;font-size:clamp(19px,2.1vw,24px);font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+#arisan #f4-arisan-slides .f4-arisan-period{margin:0;font-size:13px;font-weight:550;line-height:1.4}
+#arisan #f4-arisan-slides .f4-arisan-address{margin:0;font-size:13px;line-height:1.4}
 #arisan #f4-arisan-slides .f4-arisan-address[hidden]{display:none}
 #arisan #f4-arisan-slides>div>div:last-child{position:absolute;z-index:0;right:-9px;bottom:-15px;opacity:.14;pointer-events:none}
 #arisan #f4-arisan-slides>div>div:last-child svg{width:104px;height:104px;stroke-width:1.15}
 @media(max-width:767px){
  #arisan #f4-arisan-slides{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
- #arisan #f4-arisan-slides>div{padding:14px 12px;min-height:104px}
- #arisan #f4-arisan-slides h4{font-size:17px}
+ #arisan #f4-arisan-slides>div{padding:16px 12px;min-height:112px}
+ #arisan #f4-arisan-slides h4{font-size:19px}
 }
 /* Portal home: agenda cards and mobile calendar/compose disclosure. */
 .f4-home-mobile-action,#f4-upcoming-agenda,#f4-agenda-pagination{display:none}

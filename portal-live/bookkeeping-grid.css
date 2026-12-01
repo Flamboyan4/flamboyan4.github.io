@@ -453,7 +453,7 @@
  #tab-kas .kas-period-controls{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
  #tab-kas .kas-period-controls>button{grid-column:auto}
  #tab-kas .kas-summary.f4-grid>div{padding:10px 11px;min-height:72px}
- #tab-kas .kas-summary.f4-grid>div>div:last-child{font-size:clamp(16px,4.8vw,21px);line-height:1.2}
+ #tab-kas .kas-summary.f4-grid>div>div:last-child{font-size:clamp(18px,4.8vw,23px);line-height:1.25}
  #tab-input #form-iuran.f4-book-iuran-grid{grid-template-columns:minmax(0,1fr);gap:12px}
  #tab-input .f4-book-resident-profile{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){display:contents}
