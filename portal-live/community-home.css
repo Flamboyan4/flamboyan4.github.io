@@ -30,9 +30,9 @@
 .f4g-home-empty strong{font-size:13px;color:#3d335c}
 .f4g-home-empty a{margin-left:auto;font-weight:750;color:var(--f4-portal-primary-ink,#3730a3);text-decoration:underline}
 @media(max-width:760px){
- .f4g-home-options{width:100vw;margin-inline:calc(50% - 50vw);margin-bottom:0}
+ .f4g-home-options{box-sizing:border-box;width:calc(100% + 2 * var(--f4-home-inset,13px));margin-inline:calc(-1 * var(--f4-home-inset,13px));margin-bottom:0}
  .f4g-home-options> :is(button,a){font-size:12px}
- .f4g-home-grid{grid-template-columns:minmax(0,1fr);gap:0;width:100vw;margin-inline:calc(50% - 50vw);background:#fff}
+ .f4g-home-grid{grid-template-columns:minmax(0,1fr);gap:0;box-sizing:border-box;width:calc(100% + 2 * var(--f4-home-inset,13px));margin-inline:calc(-1 * var(--f4-home-inset,13px));background:#fff}
  .f4g-home-card{border:0;border-bottom:1px solid #e8ebf0;border-radius:0;box-shadow:none;background:#fff;overflow:visible;padding:0 0 15px;gap:0}
  .f4g-home-photo{position:relative;order:-1;width:100%;height:auto;aspect-ratio:1/1;border-radius:0;overflow:hidden}
  .f4g-home-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center}

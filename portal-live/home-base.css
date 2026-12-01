@@ -97,7 +97,7 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 
 @media(max-width:1023px){
  /* The shared shell owns viewport and scrolling. */
- #f4-portal-home-main{padding:8px 13px 24px;max-width:100%;min-width:0;gap:18px}
+ #f4-portal-home-main{--f4-home-inset:13px;box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;gap:18px}
  body>main>section{min-width:0;margin-bottom:0}
  /* Pakai rasio banner sumber 1600:500 agar visual tidak terpotong kiri/kanan. */
  #banner-slider-container{aspect-ratio:1600/500;min-height:0;max-height:none}
@@ -117,10 +117,10 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 /* Mobile banner bleeds to both viewport edges; keep the source artwork ratio. */
 @media(max-width:767px){
  #f4-portal-home-main{padding-top:0}
- #banner-slider-container{width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw);border:0;border-radius:0;box-shadow:none}
+ #banner-slider-container{box-sizing:border-box;width:calc(100% + 2 * var(--f4-home-inset,13px));max-width:none;margin-inline:calc(-1 * var(--f4-home-inset,13px));border:0;border-radius:0;box-shadow:none}
 }
 @media(max-width:380px){
- #f4-portal-home-main{padding-left:10px;padding-right:10px}
+ #f4-portal-home-main{--f4-home-inset:10px}
 
 
 }
