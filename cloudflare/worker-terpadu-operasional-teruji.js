@@ -5687,6 +5687,7 @@ async function createIuranPayment(request, env, who) {
   }
   const key = String(d.requestKey || ""), payerId = String(d.payerId || ""), date = String(d.tanggal || ""), method = String(d.metode || ""), note = String(d.catatan || "").trim();
   const sum = Number(d.jumlahRp), items = d.alokasi;
+  const deferredCleaning=d.kebersihanSusulan===true;
   const fineItems=Array.isArray(d.denda)?d.denda:[];
   if(fineItems.length>100||fineItems.some(x=>!x||typeof x.id!=="string"||x.id.length>150||!Number.isSafeInteger(x.nominal)||x.nominal<=0))
     return safeError("Rincian denda otomatis tidak valid.",400);
@@ -5708,7 +5709,7 @@ async function createIuranPayment(request, env, who) {
     if (!Number.isSafeInteger(total)) return safeError("Jumlah terlalu besar.", 400);
   }
   if (total+totalFineRp !== sum) return safeError("Total alokasi Iuran dan Denda tidak sama dengan uang diterima.", 400);
-  const iuranHash = await tokenHash(JSON.stringify({ payerId, date, method, note, sum, ...(settleAdvanceId?{settleAdvanceId}:{}), alokasi: items.map((a) => ({ tahun: a.tahun, bulan: a.bulan, jenis: a.jenis, nominal: a.nominal })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), ...(fineItems.length?{denda:fineItems.map(x=>({id:x.id,nominal:x.nominal})).sort((a,b)=>a.id.localeCompare(b.id))}:{}) }));
+  const iuranHash = await tokenHash(JSON.stringify({ payerId, date, method, note, sum, ...(deferredCleaning?{kebersihanSusulan:true}:{}), ...(settleAdvanceId?{settleAdvanceId}:{}), alokasi: items.map((a) => ({ tahun: a.tahun, bulan: a.bulan, jenis: a.jenis, nominal: a.nominal })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), ...(fineItems.length?{denda:fineItems.map(x=>({id:x.id,nominal:x.nominal})).sort((a,b)=>a.id.localeCompare(b.id))}:{}) }));
   const old = await env.DB.prepare("SELECT payment_id,payload_hash FROM bookkeeping_payment_request_keys WHERE request_key=?").bind(key).first();
   if (old) {
     if (!old.payload_hash || old.payload_hash !== iuranHash) return safeError("requestKey iuran sudah digunakan atau berasal dari data lama tanpa fingerprint.", 409);
@@ -5782,6 +5783,8 @@ async function createIuranPayment(request, env, who) {
   try{availableFines=await f4IuranFineDue(env.DB,payerId,date)}
   catch(e){return safeError(e.message||"Denda belum dapat dihitung.",409)}
   const fineTarget=Math.min(availableCleanRp,availableFines.reduce((sum,x)=>sum+x.sisaRp,0));
+  if(deferredCleaning&&(orderedPeriods.length!==1||orderedPeriods[0]!=="2026:12"||availableCleanRp<=0||fineTarget>0||activeAdvance))
+    return safeError("Kebersihan susulan hanya untuk Desember 2026 tanpa Denda atau Talangan aktif.",409);
   const expectedFines=[];
   let fineRemaining=fineTarget;
   for(const fine of availableFines){
@@ -5799,8 +5802,11 @@ async function createIuranPayment(request, env, who) {
       const key2=year+":"+month+":"+kind,amount=submitted.get(key2)??0,prior=paidByKey.get(key2)??0,due=required[kind]-prior;
       if(kind==="KEBERSIHAN"){
         const moved=Math.min(due,cleanRedirect);cleanRedirect-=moved;
-        if(amount!==due-moved)return safeError("Porsi Kebersihan harus dialihkan ke Denda lebih dahulu.",409);
+        if(deferredCleaning){
+          if(amount!==0)return safeError("Kebersihan susulan belum boleh dialokasikan.",409);
+        }else if(amount!==due-moved)return safeError("Porsi Kebersihan harus dialihkan ke Denda lebih dahulu.",409);
       }else if(kind==="KAS_LORONG"){
+        if(deferredCleaning&&amount!==due)return safeError("Kas Lorong harus lunas saat Kebersihan dibayar menyusul.",409);
         if(amount>due)return safeError("Pembayaran Kas Lorong melebihi sisa kewajiban.",409);
       }else if(amount!==due){
         return safeError("Iuran Bulanan dan Arisan wajib dibayar sesuai sisa periode.",409);
@@ -5919,7 +5925,7 @@ async function createIuranPayment(request, env, who) {
     q.push(env.DB.prepare("INSERT INTO bookkeeping_advance_repayments(id,advance_id,repaid_on,amount_rp,status,note,request_key,cash_transaction_id) VALUES(?,?,?,?,'aktif',?,?,?)")
       .bind(repayId,activeAdvance.id,date,talanganRepayRp,noteRepay,repayKey,cashRepay));
   }
-  q.push(env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,after_json) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(), who.id, "pembukuan", "create_iuran", "bookkeeping_payments", id, JSON.stringify({ tanggal: date, jumlahRp: sum, alokasi: items.length })));
+  q.push(env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,after_json) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(), who.id, "pembukuan", "create_iuran", "bookkeeping_payments", id, JSON.stringify({ tanggal: date, jumlahRp: sum, alokasi: items.length, ...(deferredCleaning?{kebersihanSusulan:true,sisaKebersihanRp:availableCleanRp}:{}) })));
   try {
     await env.DB.batch(q);
   } catch (e) {
