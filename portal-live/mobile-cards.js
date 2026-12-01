@@ -12,6 +12,7 @@ const ico={
  deactivate:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 8h5"/>',
  activate:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 10 2 2 4-4"/>',
  handover:'<path d="M16 3h5v5"/><path d="m21 3-6 6"/><path d="M8 7a4 4 0 1 0 0 8"/><path d="M2 21a6 6 0 0 1 9.8-4.6"/><path d="m16 16 3 3 3-3"/>',
+ archive:'<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
  delete:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>',
  cancel:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
  view:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/>',
@@ -40,6 +41,7 @@ function nameFor(label){
  if(/penghuni/.test(l))return'handover';
  if(/nonaktif|blokir/.test(l))return'deactivate';
  if(/aktifkan|siapkan akun/.test(l))return'activate';
+ if(/arsipkan/.test(l))return'archive';
  if(/hapus|buang/.test(l))return'delete';
  if(/batalkan|pembatalan|batal/.test(l))return'cancel';
  if(/edit|ubah/.test(l))return'edit';

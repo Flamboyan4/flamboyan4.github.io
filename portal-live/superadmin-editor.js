@@ -147,7 +147,7 @@ function btn(text,fn,cls='f4-admin-btn'){const short={'Simpan Perubahan':'Simpan
 function btnIcon(text,icon,fn,cls='f4-admin-btn'){
  const button=btn(icon==='plus'?'Tambah':text,fn,cls);
  if(icon==='plus'&&text!=='Tambah'){button.title=text;button.setAttribute('aria-label',text)}
- const paths={plus:['M12 5v14','M5 12h14'],'arrow-left':['m12 19-7-7 7-7','M5 12h14']};
+ const paths={plus:['M12 5v14','M5 12h14'],'arrow-left':['m12 19-7-7 7-7','M5 12h14'],print:['M6 9V3h12v6','M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2','M6 15h12v6H6z']};
  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','17');svg.setAttribute('height','17');
  svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
@@ -155,7 +155,7 @@ function btnIcon(text,icon,fn,cls='f4-admin-btn'){
  svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
  for(const d of (paths[icon]||[])){const path=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path)}
  if(!svg.childElementCount)throw (0,__f4.globals.Error)('Unknown Superadmin icon');
- button.classList.add('f4-admin-icon-label');button.prepend(svg);return button;
+ button.classList.add('f4-admin-icon-label');const caption=node('span',button.textContent,'f4-admin-button-caption');button.replaceChildren(svg,caption);return button;
 }
 function inContext(){return __f4.globals.document.body.classList.contains('role-superadmin')}
 function gotoOriginal(){if(__f4.window.f4SuperadminNavigate)__f4.window.f4SuperadminNavigate('overview');else __f4.window.openManagementHub?.();}
@@ -252,7 +252,7 @@ async function removeContentRecord(record,kind,button){
   'Konten akan dihapus permanen, salinan data sebelum penghapusan tercatat di audit.'),
   archived?'Arsipkan':'Ya, Hapus');
  if(!approved){button.disabled=false;return}
- button.textContent=archived?'Mengarsipkan…':'Menghapus…';
+ button.setAttribute('aria-busy','true');
  try{
   const url=bankType?bankApi+bankType+'/delete':base+kind;
   const payload=bankType?{id:record.id}:{action:'delete',id:record.id};
@@ -260,7 +260,7 @@ async function removeContentRecord(record,kind,button){
   if(kind.startsWith('bank_'))await openBankAdminEditor(kind);
   else await __f4.window.openSuperadminEditor(kind);
  }catch(error){
-  button.disabled=false;button.textContent='Hapus';
+  button.disabled=false;button.removeAttribute('aria-busy');
   await f4ContentDialog('Penghapusan gagal','Konten belum dihapus. '+error.message,'Tutup',false,false);
  }
 }
@@ -390,20 +390,20 @@ function viewList(){
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'+(active==='obligations'?' f4-obligation-toolbar':''));
  const search=node('input');search.placeholder='Cari data';search.value=filter;search.oninput=()=>{filter=search.value;populate();};
  tools.append(search);
- if(def.section==='portal')tools.append(btnIcon('Tambah '+def.label,'plus',()=>showForm(null)));
+ if(def.section==='portal')tools.append(btnIcon('Tambah '+def.label,'plus',()=>showForm(null),'f4-admin-btn f4-admin-primary'));
  if(active==='obligations'){
    tools.append(btnIcon('Tambah Warga/TPQ','plus',showAddObligationPayer,'f4-admin-btn f4-admin-primary'));
    tools.append(btn(showZeroObligations?'Lihat Aktif':'Tanpa Kewajiban',()=>{
      showZeroObligations=!showZeroObligations;viewList();
    }));
  }
- if(active==='jersey')tools.append(btn('Cetak Laporan Jersey',()=>printJerseyReport(),'f4-admin-primary'));
+ if(active==='jersey'){const print=btnIcon('Cetak Laporan Jersey','print',()=>printJerseyReport());print.dataset.saCompactAction='1';print.setAttribute('data-f4-keep-label','');tools.append(print);}
  tools.append(btn('Muat Ulang',()=>__f4.window.openSuperadminEditor(active)));
  main.append(tools);
  const obligationCount=records.filter(obligationActive).length;
  const summary=active==='obligations'
-   ?obligationCount+' aktif • '+(records.length-obligationCount)+' tanpa kewajiban'
-   :records.length+' data tersedia';
+   ?obligationCount+' aktif · '+(records.length-obligationCount)+' tanpa kewajiban'
+   :records.length+' data';
  const info=node('p',summary,'f4-admin-note');main.append(info);
  if(active==='jersey'){
   const t=jerseyPaymentSummary(records);
@@ -1130,7 +1130,7 @@ function showForm(record){
     ()=>__f4.window.F4ProjectModule?.open(record),'f4-admin-btn f4-admin-primary'));
  }
  if(active==='documentation'||active==='inventory'){
-  const msg=node('p',active==='documentation'?'Untuk banyak foto/video, gunakan satu tautan folder atau album Google Drive.':'Gunakan tautan Google Drive untuk foto barang. Foto tidak diunggah ke R2.','f4-admin-note');
+  const msg=node('p',active==='documentation'?'Gunakan tautan folder Google Drive untuk beberapa media.':'Gunakan tautan foto Google Drive.','f4-admin-note');
   form.append(msg);
   const valueInput=form.querySelector('[name="'+(active==='documentation'?'drive_url':'photo_ref')+'"]');
   const media=btn('Buka tautan media',()=>{
@@ -1473,7 +1473,7 @@ async function openBankAdminEditor(kind){
  const def=bankModules[kind];
  header(def.label.replace(' Bank Sampah',''),'Data dan publikasi khusus Bank Sampah.');
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'),q=node('input');
- q.placeholder='Cari data Bank Sampah';tools.append(q,btnIcon('Tambah '+({bank_albums:'album',bank_inventory:'barang',bank_progress:'kegiatan'}[kind]),'plus',()=>showBankForm(kind,null)),btn('Muat Ulang',()=>openBankAdminEditor(kind)));
+ q.placeholder='Cari data Bank Sampah';tools.append(q,btnIcon('Tambah '+({bank_albums:'album',bank_inventory:'barang',bank_progress:'kegiatan'}[kind]),'plus',()=>showBankForm(kind,null),'f4-admin-btn f4-admin-primary'),btn('Muat Ulang',()=>openBankAdminEditor(kind)));
  main.append(tools);
  const info=node('p','Memuat data Bank Sampah…','f4-admin-note');main.append(info);
  const box=node('div',__f4.globals.undefined,'f4-admin-list');main.append(box);
@@ -1564,7 +1564,7 @@ function showBankForm(kind,record){
    add('visibility','Akses','select');controls.visibility.add(new __f4.globals.Option('Publik','publik'),new __f4.globals.Option('Privat','privat'));controls.visibility.value=record.visibility||'publik';
    add('mediaUrl','Tambah tautan foto/video baru (opsional)','url','');
    add('mediaType','Jenis media baru','select');controls.mediaType.add(new __f4.globals.Option('Foto','foto'),new __f4.globals.Option('Video','video'));
-   form.append(node('p','Judul, tanggal, deskripsi, kategori, dan akses dapat diedit; media baru akan ditambahkan tanpa menghapus media lama.','f4-admin-note'));
+   form.append(node('p','Media baru ditambahkan tanpa menghapus media lama.','f4-admin-note'));
   }
  }else{
   add('name','Nama barang','text','',true);

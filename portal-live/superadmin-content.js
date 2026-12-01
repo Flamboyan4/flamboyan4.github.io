@@ -75,7 +75,8 @@ const title=(name,desc)=>{
  const category=group==='content'?'Portal Utama':group==='bank'?'Bank Sampah':group==='masters'?'Data & Aturan':'';
  const moduleName=submenu[group]?.find(([key])=>key===active)?.[1];
  const h=el('header',__f4.globals.undefined,'f4-work-heading');
- h.append(el('h2',moduleName||name),el('p',moduleName?category+' · Superadmin':desc));
+ h.append(el('h2',category||name));
+ if(!moduleName&&name==='Memuat Modul'&&desc)h.append(el('p',desc));
  main.append(h);
  renderTabs();
  // The active submenu tab already names the module. Do not repeat
@@ -195,8 +196,8 @@ function renderTabs(){
    moduleNav.append(item);
   }
   if(group==='content'&&activeGroup.id==='publikasi'){
-   const galleryButton=button('Unggahan Warga',()=>__f4.globals.location.assign('/dokumentasi/?kelola=1&f4ui=20261126-borderless-shell-v2'));
-   galleryButton.title='Tinjau, pindahkan dan hapus foto warga';
+   const galleryButton=button('Unggahan',()=>__f4.globals.location.assign('/dokumentasi/?kelola=1&f4ui=20261126-borderless-shell-v2'));
+   galleryButton.title='Unggahan Warga';galleryButton.setAttribute('aria-label','Unggahan Warga');
    moduleNav.append(galleryButton);
   }
   tabs.after(moduleNav);
@@ -400,11 +401,11 @@ function overview(){
  const state=el('span','Memeriksa koneksi…','sa-overview-state is-loading');
  status.append(state);main.querySelector('.f4-work-heading').append(status);
  const workspace=el('section',__f4.globals.undefined,'sa-work-menu');
- const head=el('header'),intro=el('div');intro.append(el('h3','Ruang kerja'),el('p','Pilih kelompok untuk mengelola data dan kegiatan.'));head.append(intro);
+ const head=el('header'),intro=el('div');intro.append(el('h3','Ruang kerja'));head.append(intro);
  const search=el('input');search.type='search';search.placeholder='Cari fitur…';search.setAttribute('aria-label','Cari menu pengelolaan');
  head.append(search);workspace.append(head);main.append(workspace);
  const list=el('div',__f4.globals.undefined,'sa-work-groups');
- const empty=el('p','Menu tidak ditemukan. Coba nama kegiatan atau jenis data.');empty.hidden=true;
+ const empty=el('p','Menu tidak ditemukan.');empty.hidden=true;
  workspace.append(list,empty);
  const workflows=[
   ['Warga & akses','accounts',[['Data warga dan rumah','residents'],['Akun & hak akses','accounts'],['Kewajiban iuran','obligations']]],
@@ -577,7 +578,7 @@ function accountsPage(){
  prepare.disabled=true;prepare.title='Memeriksa akun yang belum aktif';
  actions.append(prepare);
  heading.append(head);panel.append(heading);
- const noticeBox=el('p','Aktivasi dan reset akun anggota. Hak akses pengurus dikelola terpisah.','sa-account-note');
+ const noticeBox=el('p','Hak akses pengurus dikelola terpisah.','sa-account-note');
  panel.append(noticeBox);
  const listWrap=el('div',__f4.globals.undefined,'sa-account-table');
  const filters=el('div',__f4.globals.undefined,'sa-account-filters');
@@ -846,7 +847,7 @@ function auditPage(){
  get(url).then(()=>state.textContent='Terhubung').catch(e=>state.textContent='Perlu diperiksa');
  }
  const log=section('Audit & Cadangan');
- log.append(el('p','Riwayat perubahan dan cadangan belum tersedia untuk ditampilkan. Status ini tidak berarti data sudah dicadangkan.'));
+ log.append(el('p','Riwayat audit dan status cadangan belum tersedia.'));
  const btn=button('Periksa ulang koneksi',auditPage,'sa-action');status.append(btn);
 }
 __f4.window.openWarga=openWarga;

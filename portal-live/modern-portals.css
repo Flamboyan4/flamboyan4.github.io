@@ -14,8 +14,8 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page>aside button.active{background:var(--tint);color:var(--blue)}
 #f4-account-page>aside button:hover{background:#f1f4f8}
 .sa-nav-icon{display:block;width:18px;height:18px;padding:0;border-radius:0;background:transparent;flex:none;object-fit:contain}
-#f4-account-page>main .f4-work-heading{background:#fff;color:var(--navy);border:0;border-radius:0;margin:0 0 var(--f4-space-4,16px);padding:4px 0 12px}
-#f4-account-page>main .f4-work-heading h2{font-size:var(--f4-heading);line-height:1.22;letter-spacing:-.025em;font-weight:750;color:var(--navy)}
+#f4-account-page>main .f4-work-heading{background:#fff;color:var(--navy);border:0;border-radius:0;margin:0 0 var(--f4-space-2,8px);padding:0}
+#f4-account-page>main .f4-work-heading h2{font-size:clamp(20px,2.4vw,25px);line-height:1.25;letter-spacing:-.025em;font-weight:700;color:var(--navy);margin:0}
 #f4-account-page>main .f4-work-heading p{font-size:13px;margin:4px 0 0;color:var(--muted);line-height:1.45}
 #f4-account-page .sa-module-heading{background:transparent;border:0;padding:0;margin:18px 0 12px}
 #f4-account-page .sa-module-heading h3{font-size:18px;letter-spacing:-.25px;color:var(--modern-ink)}
@@ -31,11 +31,11 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .sa-card strong{font-size:clamp(24px,3vw,32px);font-weight:750;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:4px}
 #f4-account-page .sa-card .sa-metric-hint{display:block;margin-top:8px;color:var(--blue);font-size:12px;font-weight:600;line-height:1.35}
 @media(hover:hover) and (pointer:fine){#f4-account-page .sa-card:hover{border-color:var(--blue)}}
-#f4-account-page .f4-admin-controls{padding:8px 0 14px;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:#fff}
+#f4-account-page .f4-admin-controls{padding:0;margin:8px 0;gap:8px;border:0;border-radius:0;background:#fff;min-width:0}
 #f4-account-page .f4-admin-controls input{background:#fafbfc;border-color:var(--edge);font-size:14px}
 #f4-account-page .f4-admin-btn,#f4-account-page .sa-action{background:#fff;border:1px solid var(--edge);color:var(--blue);font-size:13px;min-height:var(--f4-control-height,42px);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1.3}
 #f4-account-page .f4-admin-primary{background:var(--blue);border-color:var(--blue);color:white;min-height:42px}
-#f4-account-page .f4-admin-controls>.f4-admin-btn:nth-child(2){background:var(--blue);color:#fff;border-color:var(--blue)}
+#f4-account-page .f4-admin-controls>.f4-admin-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 #f4-account-page .f4-admin-fields label{font-size:13px;color:var(--modern-ink)}
 #f4-account-page .f4-admin-fields input,#f4-account-page .f4-admin-fields select,#f4-account-page .f4-admin-fields textarea{border-color:#dce3e9;border-radius:10px;min-height:var(--f4-control-height,42px);font-size:var(--f4-input-font,14px)}
 #f4-account-page .f4-admin-fields :is(input,select,textarea):focus{outline:2px solid var(--blue);outline-offset:2px}
@@ -48,7 +48,7 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .f4-admin-action-set{gap:6px;flex-wrap:wrap}
 #f4-account-page .f4-admin-item strong{font-size:14px}#f4-account-page .f4-admin-item small{font-size:12px;margin-top:5px}
 
-#f4-account-page .sa-work-menu{margin-top:var(--f4-space-6,32px)}
+#f4-account-page .sa-work-menu{margin-top:var(--f4-space-5,24px)}
 .sa-work-menu header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sa-work-menu h3{font-size:18px;margin:0;color:var(--navy);font-weight:750}
 #f4-account-page>main .sa-work-menu header p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
@@ -99,9 +99,13 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
  #f4-account-page .sa-card{padding:12px;gap:8px}#f4-account-page .sa-card strong{font-size:24px}
  #f4-account-page .f4-admin-fields{grid-template-columns:1fr;gap:14px}
  #f4-account-page .f4-admin-editor{padding:15px}
- #f4-account-page .f4-admin-controls input{min-width:0;flex-basis:100%}
- #f4-account-page .f4-admin-controls button{flex:0 0 auto;white-space:nowrap}
- #f4-account-page .f4-admin-item{align-items:flex-start;flex-wrap:wrap;padding:13px}
+ #f4-account-page .f4-admin-controls input{min-width:0;flex:1 1 96px}
+ #f4-account-page .f4-admin-controls button{flex:0 0 auto;white-space:nowrap;padding-inline:10px}
+ #f4-account-page .f4-admin-controls>.f4-admin-icon-label{height:42px;min-height:42px;gap:4px;padding-inline:9px}
+ #f4-account-page .f4-admin-controls>.f4-admin-icon-label svg{width:16px;height:16px}
+ #f4-account-page .f4-admin-controls>.f4-admin-icon-label[data-sa-compact-action]{width:42px;min-width:42px;padding:0}
+ #f4-account-page .f4-admin-controls>.f4-admin-icon-label[data-sa-compact-action] .f4-admin-button-caption{display:none}
+ #f4-account-page .f4-admin-item{align-items:center;flex-wrap:wrap;padding:10px 12px}
  #f4-account-page .f4-admin-action-set{justify-content:flex-start}
    #v11Public .v17-section h2{font-size:18px}
  
@@ -796,7 +800,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record.f4-compact-super-card.f4-card-no-detail{
   display:grid;grid-template-columns:minmax(0,1fr) max-content;
   align-items:center;justify-content:stretch;gap:9px;
-  padding:13px 14px;min-height:68px;
+  padding:7px 10px;min-height:54px;
   flex-wrap:nowrap;overflow:hidden
  }
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record>div:first-child,
@@ -806,7 +810,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   flex:initial;order:0;align-self:center
  }
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record strong{
-  font-size:14px;line-height:1.42;font-weight:800;
+  font-size:14px;line-height:1.4;font-weight:650;
   display:-webkit-box;-webkit-line-clamp:2;
   -webkit-box-orient:vertical;overflow:hidden;
   white-space:normal;overflow-wrap:break-word
@@ -843,7 +847,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail{
    display:grid;grid-template-columns:minmax(0,1fr) max-content;
    align-items:center;column-gap:10px;row-gap:0;
-   min-width:0;min-height:64px
+   min-width:0;min-height:54px
  }
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>div:first-child{
    min-width:0;grid-column:1;grid-row:1

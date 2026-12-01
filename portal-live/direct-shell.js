@@ -1061,7 +1061,7 @@ window.F4PortalNavigation.initialSession=refreshSession().then(()=>{
   '.f4-inline-search-refresh>.f4-search-refresh-button .f4-action-symbol{display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0}',
   '.f4-inline-search-refresh>.f4-search-refresh-button svg{display:block;width:20px;height:20px;margin:auto}',
   '.f4-inline-search-refresh>.f4-search-refresh-button .f4-action-label{display:none}',
-  '@media(max-width:760px){#f4-account-page .f4-admin-controls:has(.f4-inline-search-refresh),#f4-account-page .sa-controls:has(.f4-inline-search-refresh){display:flex;flex-wrap:wrap;align-items:center;gap:8px}#f4-account-page .f4-inline-search-refresh{flex:1 1 100%;width:100%}#f4-account-page .sa-account-filters .f4-inline-search-refresh{flex:1 1 100%}#f4-account-page .sa-account-filters select{flex:1 1 100%;max-width:none}}'
+  '@media(max-width:760px){#f4-account-page .f4-admin-controls:has(.f4-inline-search-refresh),#f4-account-page .sa-controls:has(.f4-inline-search-refresh){display:flex;flex-wrap:wrap;align-items:center;gap:6px}#f4-account-page .f4-inline-search-refresh{flex:1 1 96px;width:auto}#f4-account-page .sa-account-filters .f4-inline-search-refresh{flex:1 1 100%}#f4-account-page .sa-account-filters select{min-width:0;max-width:100%}}'
  ].join('\n');
  css.textContent+=[
   'button.f4-global-refresh{display:inline-grid;place-items:center;flex:0 0 42px;width:42px;min-width:42px;max-width:42px;height:42px;min-height:42px;max-height:42px;padding:0;margin:0;border-radius:10px;line-height:1;vertical-align:middle}',
