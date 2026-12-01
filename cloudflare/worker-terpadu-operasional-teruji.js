@@ -4314,20 +4314,23 @@ async function f4ContributionReport(db, request) {
       entry.wajibKebersihanPeriode = wajibKebersihan.map(v => statusFor("KEBERSIHAN", v));
       // Informational only, never added to the cash totals or receipt detail:
       // a settled obligation paid in an earlier receipt month is marked clearly.
-      const advanceLabels = new Set();
+      const advanceLabels = new Set(), priorReceipts = [];
       for (const kind of ["IURAN_BULANAN", "KEBERSIHAN"]) {
         const due = kind === "IURAN_BULANAN" ? wajibBulanan : wajibKebersihan;
         for (const item of due) {
           const paid = paidPeriods.get(kind + "|" + item.periode);
-          if (!paid || Number(paid.dibayarRp) < item.wajibRp) continue;
+          if (!paid) continue;
           // Label bulan sebelumnya hanya jika uangnya memang telah masuk
           // siklus laporan RT yang lebih awal; tanggal 21-akhir bulan
           // dihitung pada siklus laporan berikutnya.
           const prior=[...(paid.penerimaanPerSiklus||new Map())].filter(([cycle])=>cycle<firstKey&&cycle<item.periode);
-          if(prior.reduce((sum,[,amount])=>sum+amount,0)<item.wajibRp)continue;
-          for(const [reportedMonth] of prior)advanceLabels.add(kind+"|"+item.periode+"|"+reportedMonth);
+          const priorTotal=prior.reduce((sum,[,amount])=>sum+amount,0);
+          if(priorTotal<=0)continue;
+          priorReceipts.push({jenis:kind,periode:item.periode,penerimaan:prior.map(([dibayarPada,nominalRp])=>({dibayarPada,nominalRp})),terbayarSebelumnyaRp:priorTotal,wajibRp:item.wajibRp,sisaRp:Math.max(0,item.wajibRp-Number(paid.dibayarRp||0))});
+          if(priorTotal>=item.wajibRp)for(const [reportedMonth] of prior)advanceLabels.add(kind+"|"+item.periode+"|"+reportedMonth);
         }
       }
+      entry.pembayaranSebelumnya=priorReceipts;
       entry.pelunasanDiMuka = [...advanceLabels].map(key => {
         const [jenis, periode, dibayarPada] = key.split("|");
         return { jenis, periode, dibayarPada };
