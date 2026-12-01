@@ -642,7 +642,8 @@ function monthKeyFromLabel(label){
   const idx=BULAN.findIndex(x=>x.toLowerCase()===m[1].trim().toLowerCase());return idx>0?`${m[2]}-${(0,__f4.globals.String)(idx).padStart(2,'0')}`:'';
 }
 function paymentMonthKeys(x){
-  let keys=(x?.periode||[]).map(monthKeyFromLabel).filter(__f4.globals.Boolean);
+  let keys=[...new __f4.globals.Set((x?.alokasi||[]).filter(a=>__f4.globals.Number.isInteger((0,__f4.globals.Number)(a.tahun))&&(0,__f4.globals.Number)(a.tahun)>=2000&&(0,__f4.globals.Number)(a.bulan)>=1&&(0,__f4.globals.Number)(a.bulan)<=12&&__f4.globals.Number.isInteger((0,__f4.globals.Number)(a.bulan))).map(a=>a.tahun+'-'+(0,__f4.globals.String)(a.bulan).padStart(2,'0')))];
+  if(!keys.length)keys=[...new __f4.globals.Set((x?.periode||[]).map(monthKeyFromLabel).filter(__f4.globals.Boolean))];
   if(!keys.length&&x?.tahunAwal&&x?.bulanAwal){
     let y=(0,__f4.globals.Number)(x.tahunAwal),m=(0,__f4.globals.Number)(x.bulanAwal),n=__f4.globals.Math.max(1,(0,__f4.globals.Number)(x.jumlahBulan)||1);
     for(let i=0;i<n;i++){keys.push(`${y}-${(0,__f4.globals.String)(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}
@@ -873,27 +874,46 @@ async function simpanKoreksiMigrasi(){
  }catch(e){msg.textContent=e.message||(0,__f4.globals.String)(e)}finally{btn.disabled=false;}
 }
 
-function isiEditOptions(){
-  __f4.globals.document.getElementById('edit-warga').innerHTML=DATA.warga.filter(w=>['ya','aktif'].includes((w.statusAktif||'').toLowerCase())).map(w=>`<option value="${w.idWarga}">${w.nama} (${w.blok}/${w.noRumah})</option>`).join('');
-  __f4.globals.document.getElementById('edit-bulan').innerHTML=BULAN.slice(1).map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');
-}
+function isiEditOptions(){/* Data warga dan periode dikunci; tidak lagi memakai dropdown. */}
 function bukaEdit(id){
-  const x=DATA.riwayat.find(r=>r.idPembayaran===id);if(!x||!x.canEdit){riwayatMsg('Transaksi ini tidak dapat diedit.','error');return}
-  isiEditOptions();__f4.globals.document.getElementById('edit-id').value=id;__f4.globals.document.getElementById('edit-id-label').textContent=id;__f4.globals.document.getElementById('edit-warga').value=x.idWarga;__f4.globals.document.getElementById('edit-tanggal').value=x.tanggalIso||'';__f4.globals.document.getElementById('edit-metode').value=x.metode||'Cash';__f4.globals.document.getElementById('edit-bulan').value=x.bulanAwal||1;__f4.globals.document.getElementById('edit-tahun').value=x.tahunAwal||new __f4.globals.Date().getFullYear();__f4.globals.document.getElementById('edit-jumlah').value=(0,__f4.globals.String)(x.jumlahBulan||1);__f4.globals.document.getElementById('edit-catatan').value=x.catatan||'';// Alokasi/periode/pembayar tetap agar jurnal dan kas tidak berubah diam-diam.
-  for(const key of ['edit-warga','edit-bulan','edit-tahun','edit-jumlah']){
-   const field=__f4.globals.document.getElementById(key);if(field){field.disabled=true;field.title='Nominal dan alokasi tidak dapat diganti melalui edit. Batalkan transaksi yang belum dibukukan lalu buat yang baru.';}
-  }
-  __f4.globals.document.getElementById('edit-status').classList.remove('hidden');
-  editMsg('Perubahan tanggal, metode, dan catatan dapat diedit. Untuk mengubah warga, periode, atau nominal, batalkan transaksi lalu input ulang.');
-  updateEditPreview();const modal=__f4.globals.document.getElementById('modal-edit');modal.classList.remove('hidden');modal.scrollTop=0;const form=modal.querySelector('.f4-book-edit-form');if(form)form.scrollTop=0;__f4.globals.document.body.style.overflow='hidden';__f4.globals.lucide.createIcons();
+  const x=DATA.riwayat.find(r=>r.idPembayaran===id);
+  if(!x||!x.canEdit){riwayatMsg('Transaksi ini tidak dapat diedit.','error');return}
+  const doc=__f4.globals.document;
+  doc.getElementById('edit-id').value=id;
+  doc.getElementById('edit-tanggal').value=x.tanggalIso||'';
+  doc.getElementById('edit-metode').value=x.metode||'Cash';
+  doc.getElementById('edit-catatan').value=x.catatan||'';
+  doc.getElementById('edit-status').classList.add('hidden');
+  updateEditPreview();
+  const modal=doc.getElementById('modal-edit');modal.classList.remove('hidden');modal.scrollTop=0;
+  const form=modal.querySelector('.f4-book-edit-form');if(form)form.scrollTop=0;
+  __f4.globals.document.body.style.overflow='hidden';
+  __f4.window.f4ModernControls?.scan(modal);
+  __f4.window.refreshAllCustomSelects?.();
+  __f4.globals.lucide.createIcons();
 }
 function tutupEdit(){__f4.globals.document.getElementById('modal-edit').classList.add('hidden');__f4.globals.document.body.style.overflow=''}
 function updateEditPreview(){
-  const w=DATA.warga.find(x=>x.idWarga===__f4.globals.document.getElementById('edit-warga').value);const box=__f4.globals.document.getElementById('edit-preview');if(!w){box.textContent='Pilih warga.';return}const c=DATA.config;const j=(0,__f4.globals.Number)(__f4.globals.document.getElementById('edit-jumlah').value||1);const startYear=(0,__f4.globals.Number)(__f4.globals.document.getElementById('edit-tahun').value),startMonth=(0,__f4.globals.Number)(__f4.globals.document.getElementById('edit-bulan').value);const base=(w.qtyIuranBulanan*(c.TARIF_BULANAN||0))+(w.qtyKasLorong*(c.TARIF_KAS_LORONG||0))+(w.qtyArisan*(c.TARIF_ARISAN||0));let total=0;for(let i=0;i<j;i++){const rate=startYear*12+startMonth-1+i>=2026*12+11?25000:20000;total+=base+w.qtyKebersihan*rate;}box.innerHTML=`<div class="flex flex-col sm:flex-row justify-between gap-2"><div><div class="text-xs text-slate-500">Periode</div><div class="font-bold">${periodeList(__f4.globals.document.getElementById('edit-bulan').value,__f4.globals.document.getElementById('edit-tahun').value,j).join(', ')}</div></div><div class="sm:text-right"><div class="text-xs text-slate-500">Total</div><div class="font-black text-xl text-violet-700">${rupiah(total)}</div></div></div>`;
+  const doc=__f4.globals.document,x=DATA.riwayat.find(r=>r.idPembayaran===doc.getElementById('edit-id').value);
+  if(!x)return;
+  const house=[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/');
+  doc.getElementById('edit-resident-name').textContent=[x.nama,house].filter(__f4.globals.Boolean).join(' · ');
+  const periods=paymentMonthKeys(x).sort().map(key=>BULAN[(0,__f4.globals.Number)(key.slice(5))]+' '+key.slice(0,4));
+  doc.getElementById('edit-period-text').textContent=periods.length?periods.join(', '):'Periode tidak tersedia';
+  doc.getElementById('edit-amount-text').textContent=rupiah(x.totalDiterima);
 }
-function editMsg(t,type='info'){const e=__f4.globals.document.getElementById('edit-status');e.className='rounded-xl border px-4 py-3 text-sm';if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else e.classList.add('bg-violet-50','border-violet-200','text-violet-700');e.textContent=t}
+function editMsg(t,type='info'){
+  const e=__f4.globals.document.getElementById('edit-status');e.className='f4-book-edit-status';e.dataset.state=type;e.textContent=t;
+}
 async function simpanEdit(ev){
-  ev.preventDefault();const btn=__f4.globals.document.getElementById('btn-edit-save');btn.disabled=true;btn.classList.add('opacity-60');editMsg('Menyimpan perubahan...');try{const p={action:'updatepembayaran',idPembayaran:__f4.globals.document.getElementById('edit-id').value,idWarga:__f4.globals.document.getElementById('edit-warga').value,tanggal:__f4.globals.document.getElementById('edit-tanggal').value,metode:__f4.globals.document.getElementById('edit-metode').value,bulan:__f4.globals.document.getElementById('edit-bulan').value,tahun:__f4.globals.document.getElementById('edit-tahun').value,jumlahBulan:__f4.globals.document.getElementById('edit-jumlah').value,catatan:__f4.globals.document.getElementById('edit-catatan').value,t:__f4.globals.Date.now()};const r=await jsonp(APPS_SCRIPT_URL,p);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal memperbarui.');try{await jsonp(BATCH_SCRIPT_URL,{action:'sinkrontalanganpembayaran',idPembayaran:p.idPembayaran,t:__f4.globals.Date.now()})}catch(te){__f4.globals.console.warn('Sinkron talangan edit:',te)}editMsg('Perubahan berhasil disimpan.','success');await loadRiwayat(true);(0,__f4.globals.setTimeout)(()=>{tutupEdit();renderRiwayat()},500)}catch(e){editMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+  ev.preventDefault();const doc=__f4.globals.document,btn=doc.getElementById('btn-edit-save');
+  btn.disabled=true;btn.classList.add('opacity-60');editMsg('Menyimpan perubahan...');
+  try{
+    const p={action:'updatepembayaran',idPembayaran:doc.getElementById('edit-id').value,tanggal:doc.getElementById('edit-tanggal').value,metode:doc.getElementById('edit-metode').value,catatan:doc.getElementById('edit-catatan').value,t:__f4.globals.Date.now()};
+    const r=await jsonp(APPS_SCRIPT_URL,p);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal memperbarui.');
+    try{await jsonp(BATCH_SCRIPT_URL,{action:'sinkrontalanganpembayaran',idPembayaran:p.idPembayaran,t:__f4.globals.Date.now()})}catch(te){__f4.globals.console.warn('Sinkron talangan edit:',te)}
+    tutupEdit();await loadRiwayat(true);riwayatMsg('Perubahan berhasil disimpan.','success');
+  }catch(e){editMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
 }
 async function batalkanPembayaran(id){
   const x=DATA.riwayat.find(r=>r.idPembayaran===id);if(!x||!x.canCancel){riwayatMsg('Transaksi ini tidak dapat dibatalkan.','error');return}if(!(0,__f4.globals.confirm)(`Batalkan pembayaran ${x.nama} untuk ${(x.periode||[]).join(', ')}?\n\nData tidak dihapus permanen dan tetap tersimpan sebagai riwayat BATAL.`))return;try{riwayatMsg('Membatalkan transaksi...');const r=await jsonp(APPS_SCRIPT_URL,{action:'batalkanpembayaran',idPembayaran:id,alasan:'Dibatalkan dari web',t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membatalkan.');try{await jsonp(BATCH_SCRIPT_URL,{action:'batalkanpelunasantalangan',idPembayaran:id,alasan:'Pembayaran iuran dibatalkan',t:__f4.globals.Date.now()})}catch(te){__f4.globals.console.warn('Reverse talangan:',te)}await loadRiwayat(true);renderRiwayat();riwayatMsg(r.message||'Pembayaran dibatalkan.','success')}catch(e){riwayatMsg(e.message||(0,__f4.globals.String)(e),'error')}
