@@ -629,7 +629,7 @@ main > section.card{overflow:visible}
 .edit-modal.open{display:flex}.edit-modal-card{width:min(560px,96vw);max-height:90vh;overflow:auto;background:#fff;border:1px solid #ddd6fe;border-radius:18px;box-shadow:0 22px 70px rgba(15,23,42,.22);padding:18px}
 .edit-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.edit-modal-head h3{font-weight:900;color:#2e1065;font-size:1.05rem}
 .edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.edit-grid .full{grid-column:1/-1}.edit-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-@media(max-width:640px){.edit-modal{align-items:flex-end;padding:10px}.edit-modal-card{width:100%;max-height:84vh;border-radius:18px}.edit-grid{grid-template-columns:1fr}.edit-grid .full{grid-column:auto}}
+@media(max-width:640px){.edit-modal{align-items:flex-end;padding:10px}.edit-modal-card{width:100%;max-height:84dvh;border-radius:18px;padding:12px;scrollbar-width:none}.edit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.edit-grid .full{grid-column:1/-1}.edit-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.edit-actions button{min-width:0;min-height:44px;font-size:var(--f4-input-font,14px);padding:8px 6px}}
 </style>
 
 <style id="v6205-loan-history-exact-fix">
@@ -2720,7 +2720,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div><label class="text-sm font-bold" for="edit-kas-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="edit-kas-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
       <div><label class="text-sm font-bold" for="edit-kas-catatan" data-f4-compact-caption="1" data-f4-compact-label="1">Catatan</label><input id="edit-kas-catatan" class="field mt-1" placeholder="Catatan" aria-label="Catatan" data-f4-field-label="Catatan"></div>
     </div>
-    <div class="edit-actions"><button type="button" onclick="tutupEditKas()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditKas()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan Perubahan</button></div>
+    <div class="edit-actions"><button type="button" onclick="tutupEditKas()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditKas()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan</button></div>
   </div>
 </div>
 
@@ -2735,7 +2735,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div><label class="text-sm font-bold" for="edit-pin-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="edit-pin-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div>
       <div class="full"><label class="text-sm font-bold" for="edit-pin-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="edit-pin-keterangan" class="field mt-1" placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
     </div>
-    <div class="edit-actions"><button type="button" onclick="tutupEditPinjaman()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditPinjaman()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan Perubahan</button></div>
+    <div class="edit-actions"><button type="button" onclick="tutupEditPinjaman()" class="px-4 py-2.5 rounded-xl border border-violet-200 font-bold">Batal</button><button type="button" onclick="simpanEditPinjaman()" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-black">Simpan</button></div>
   </div>
 </div>
 
