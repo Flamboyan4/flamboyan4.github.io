@@ -24,7 +24,7 @@ function requireInput(p){
   payerId:(0,__f4.globals.String)(p?.idWarga||''),tanggal:(0,__f4.globals.String)(p?.tanggal||''),
   tahun:i(p?.tahun),bulan:i(p?.bulan),jumlahBulan:i(p?.jumlahBulan),
   jumlahRp:i(p?.nominalDibayar),metode:(0,__f4.globals.String)(p?.metode||''),
-  catatan:(0,__f4.globals.String)(p?.catatan||'').trim()
+  catatan:(0,__f4.globals.String)(p?.catatan||'').trim(),kebersihanSusulan:p?.kebersihanSusulan==='1'
  };
  if(!data.payerId||data.payerId.length>150||!/^\d{4}-\d{2}-\d{2}$/.test(data.tanggal)||
  !__f4.globals.Number.isInteger(data.tahun)||data.tahun<2020||data.tahun>2100||!__f4.globals.Number.isInteger(data.bulan)||data.bulan<1||data.bulan>12||
@@ -89,11 +89,16 @@ async function buildPayment(p){
   fineRemaining-=nominal;
  }
  const settleAdvanceId=await checkAdvances(p.payerId,periods);
+ const deferred=p.kebersihanSusulan;
+ if(deferred&&(p.tahun!==2026||p.bulan!==12||p.jumlahBulan!==1||cleanTotal<=0||fineTarget>0||settleAdvanceId))
+  throw (0,__f4.globals.Error)('Kebersihan susulan hanya untuk Desember 2026 tanpa Denda atau Talangan aktif.');
  const fixed=periods.reduce((sum,row)=>sum+kinds.filter(x=>x!=='KAS_LORONG').reduce((s,k)=>s+row.items.get(k),0),0);
  const total=periods.reduce((sum,row)=>sum+kinds.reduce((s,k)=>s+row.items.get(k),0),0);
- if(!__f4.globals.Number.isSafeInteger(total)||p.jumlahRp<fixed||p.jumlahRp>total)
+ if(deferred&&p.jumlahRp!==total-cleanTotal)
+  throw (0,__f4.globals.Error)('Nominal harus melunasi seluruh sisa kewajiban selain Kebersihan.');
+ if(!__f4.globals.Number.isSafeInteger(total)||(!deferred&&p.jumlahRp<fixed)||p.jumlahRp>total)
   throw (0,__f4.globals.Error)('Nominal Rp '+p.jumlahRp.toLocaleString('id-ID')+' tidak sesuai sisa kewajiban. Komponen selain Kas Lorong harus lunas, sedangkan Kas Lorong boleh parsial.');
- let remainingKas=p.jumlahRp-fixed,remainingCleanRedirect=fineTarget;
+ let remainingKas=p.jumlahRp-fixed+(deferred?cleanTotal:0),remainingCleanRedirect=fineTarget;
  const alokasi=[];
  for(const row of periods){
   for(const jenis of kinds){
@@ -102,7 +107,7 @@ async function buildPayment(p){
    if(jenis==='KAS_LORONG'){amount=__f4.globals.Math.min(outstanding,remainingKas);remainingKas-=amount}
    if(jenis==='KEBERSIHAN'){
     const redirect=__f4.globals.Math.min(outstanding,remainingCleanRedirect);
-    amount=outstanding-redirect;remainingCleanRedirect-=redirect;
+    amount=deferred?0:outstanding-redirect;remainingCleanRedirect-=redirect;
    }
    if(amount>0)alokasi.push({tahun:row.year,bulan:row.month,jenis,nominal:amount});
   }
@@ -110,7 +115,7 @@ async function buildPayment(p){
  if(remainingKas!==0||remainingCleanRedirect!==0||
     alokasi.reduce((sum,a)=>sum+a.nominal,0)+denda.reduce((sum,x)=>sum+x.nominal,0)!==p.jumlahRp)
   throw (0,__f4.globals.Error)('Alokasi Iuran dan Denda tidak seimbang; transaksi tidak disimpan.');
- return {payerId:p.payerId,tanggal:p.tanggal,metode:p.metode,catatan:p.catatan,jumlahRp:p.jumlahRp,alokasi,denda,...(settleAdvanceId?{settleAdvanceId}:{})};
+ return {payerId:p.payerId,tanggal:p.tanggal,metode:p.metode,catatan:p.catatan,jumlahRp:p.jumlahRp,alokasi,denda,...(deferred?{kebersihanSusulan:true}:{}),...(settleAdvanceId?{settleAdvanceId}:{})};
 }
 async function saveIuran(params){
  const p=requireInput(params);
