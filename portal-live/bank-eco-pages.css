@@ -1200,9 +1200,9 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 #dashboardView .f4-bank-savings-page{min-width:0}
 #dashboardView .f4-bank-savings-page>.desc{display:none}
 #dashboardView .f4-bank-savings-hero{display:grid;gap:6px;padding:19px 18px;border-radius:var(--f4-panel-radius,12px);background:linear-gradient(112deg,#087a66,#07816b 56%,#0a8760);color:#fff}
-.f4-bank-savings-hero small{color:#d2eee1;font-size:11px;letter-spacing:.08em;font-weight:750}
-.f4-bank-savings-hero strong{font-size:27px;letter-spacing:-.025em;line-height:1.2;font-weight:850;color:#fff}
-.f4-bank-savings-hero span{font-size:11px;color:#e4f4eb}
+.f4-bank-savings-hero small{color:#e5f8ef;font-size:14px;letter-spacing:0;font-weight:650}
+.f4-bank-savings-hero strong{font-size:32px;letter-spacing:-.025em;line-height:1.2;font-weight:850;color:#fff}
+.f4-bank-savings-hero span{font-size:13px;color:#e4f4eb}
 /* Two financial states live ONLY on Tabungan; one thin divider, not nested cards. */
 #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-pending{
  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
@@ -1210,7 +1210,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  min-width:0;color:#fff
 }
 #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-pending small{
- min-width:0;max-width:60%;font-size:11px;line-height:1.35;font-weight:700;
+ min-width:0;max-width:60%;font-size:14px;line-height:1.4;font-weight:700;
  color:#e9fff3;letter-spacing:0
 }
 #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-pending b{
@@ -1231,7 +1231,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  padding-left:17px;padding-right:0;
  background:transparent;border:0;border-left:1px solid #dce9e1;border-radius:0
 }
-#dashboardView .f4-bank-savings-stat small{font-size:12px;color:#647c6d}
+#dashboardView .f4-bank-savings-stat small{font-size:14px;color:#526c5d}
 #dashboardView .f4-bank-savings-stat strong{
  font-size:19px;line-height:1.2;overflow-wrap:anywhere;
  color:#14794e;font-variant-numeric:tabular-nums
@@ -1240,12 +1240,12 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 /* Ringkasan setoran terakhir, akumulasi kategori, dan empat indikator tampil juga di desktop. */
 /* Tabungan pribadi — chart app style, one canonical set of selectors (no overrides). */
 #dashboardView #pagePribadi #f4BankSavingsChart{
- display:grid;gap:13px;margin:0 0 14px;padding:17px;
- min-width:0;background:#fff;border:1px solid #d7e7de;
- border-radius:19px;box-shadow:0 7px 22px #123e2710
+ display:grid;gap:16px;margin:0 0 22px;padding:8px 0 14px;
+ min-width:0;background:#fff;border:0;border-bottom:1px solid #e1ece3;
+ border-radius:0;box-shadow:none
 }
 #dashboardView #pagePribadi #f4BankSavingsChart h3{
- margin:0;font-size:17px;line-height:1.2;font-weight:850;letter-spacing:-.025em;color:#164832
+ margin:0;font-size:19px;line-height:1.3;font-weight:750;letter-spacing:-.025em;color:#164832
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-chart-filters{
  display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;
@@ -1286,14 +1286,14 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  display:grid;gap:4px;min-width:0
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-private-chart-summary>span{
- font-size:11px;font-weight:700;color:#6c8273
+ font-size:13px;font-weight:650;color:#526c5d
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-private-chart-summary>strong{
  font-size:clamp(25px,3vw,32px);font-weight:900;letter-spacing:-.045em;color:#095e40;
  line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-private-chart-summary>small{
- font-size:10px;font-weight:650;color:#829185
+ font-size:13px;font-weight:500;color:#526c5d
 }
 #dashboardView #pagePribadi #f4BankSavingsBars{
  display:flex;align-items:stretch;justify-content:flex-start;gap:7px;
@@ -1339,7 +1339,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-private-chart-legend{
  display:flex;flex-wrap:wrap;align-items:center;gap:10px 17px;
- font-size:11px;font-weight:650;color:#62806c
+ font-size:13px;font-weight:650;color:#526c5d
 }
 #dashboardView #pagePribadi #f4BankSavingsChart .f4-bank-private-chart-legend span{
  display:inline-flex;align-items:center;gap:6px
@@ -1672,20 +1672,20 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
   grid-column:1/-1
  }
  #dashboardView #pagePribadi #f4BankSavingsHero>small{
-  font-size:11px;line-height:1.3;letter-spacing:.09em;color:#d7f5e5;font-weight:800
+  font-size:14px;line-height:1.4;letter-spacing:0;color:#e5f8ef;font-weight:650
  }
  #dashboardView #pagePribadi #f4BankSavingsHero>strong{
   font-size:clamp(33px,9vw,43px);line-height:1.13;font-weight:900;
   letter-spacing:-.045em;color:#fff
  }
  #dashboardView #pagePribadi #f4BankSavingsHero>span{
-  font-size:11px;line-height:1.5;color:#e3f7ee;overflow-wrap:anywhere
+  font-size:13px;line-height:1.5;color:#e3f7ee;overflow-wrap:anywhere
  }
  #dashboardView #pagePribadi #f4BankSavingsHero>.f4-bank-savings-payout{
   grid-column:2;grid-row:1;align-self:center;justify-self:end;
-  width:auto;max-width:100%;min-height:36px;margin:0;
-  padding:7px 12px;border:0;border-radius:99px;white-space:nowrap;
-  background:#ffcc32;color:#16432d;font-weight:850;font-size:11px;
+  width:auto;max-width:100%;min-height:44px;margin:0;
+  padding:9px 12px;border:0;border-radius:99px;white-space:nowrap;
+  background:#ffcc32;color:#16432d;font-weight:750;font-size:13px;
   box-shadow:0 7px 14px #034b362b
  }
  #dashboardView #pagePribadi .f4-bank-savings-payout>.f4-bank-savings-payout-short{
@@ -1696,8 +1696,8 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  }
  #dashboardView #pagePribadi #f4BankSavingsStats{
   box-sizing:border-box;display:grid;position:relative;z-index:2;
-  grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
-  width:auto;min-width:0;margin:-36px 14px 17px;padding:12px 4px;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;
+  width:auto;min-width:0;margin:-36px 14px 22px;padding:14px 8px;
   border:1px solid #e3eee7;border-radius:var(--f4-panel-radius,12px);background:#fff;
   box-shadow:0 11px 24px #13553c1e
  }
@@ -1707,26 +1707,26 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
   border:0;border-right:1px solid #e4eee8;border-radius:0;
   text-align:center;background:transparent;box-shadow:none
  }
- #dashboardView #pagePribadi #f4BankSavingsStats>.f4-bank-savings-stat:last-child{
+ #dashboardView #pagePribadi #f4BankSavingsStats>.f4-bank-savings-stat:nth-child(even){
   border-right:0
  }
  #dashboardView #pagePribadi #f4BankSavingsStats .f4-bank-savings-stat small{
-  color:#657e70;font-size:10px;font-weight:700;line-height:1.25
+  color:#526c5d;font-size:13px;font-weight:650;line-height:1.35
  }
  #dashboardView #pagePribadi #f4BankSavingsStats .f4-bank-savings-stat strong{
-  color:#075c42;font-size:clamp(11px,3.05vw,15px);
-  font-weight:850;line-height:1.2;white-space:nowrap
+  color:#075c42;font-size:clamp(17px,4.4vw,21px);
+  font-weight:750;line-height:1.25;white-space:normal;overflow-wrap:anywhere
  }
  /* Two compact header rows; bar plot remains the visual priority. */
  #dashboardView #pagePribadi #f4BankSavingsChart{
   box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;
   column-gap:8px;row-gap:6px;
-  padding:12px 13px 11px;margin:0 14px 15px;
-  border-radius:var(--f4-panel-radius,12px);box-shadow:0 6px 19px #134b3110
+  padding:8px 0 16px;margin:0 14px 22px;
+  border:0;border-bottom:1px solid #e1ece3;border-radius:0;box-shadow:none
  }
  #dashboardView #pagePribadi #f4BankSavingsChart h3{
   grid-column:1;grid-row:1;align-self:center;
-  min-width:0;font-size:16px;line-height:1.2
+  min-width:0;font-size:19px;line-height:1.3
  }
  /* Unwrap filter layout so the title and Kg/Rp share one row,
     while the period picker sits beside the small summary. */
@@ -2274,7 +2274,7 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
  body.f4-bank-app-admin #dashboardView .section :is(#saleForm,#setoranForm)>.f4-entry-right>:is(.f4-sale-side,.f4-setoran-side){
   grid-column:1/-1;grid-row:auto;order:2
  }
- /* HP Penjualan: kartu ringkas dan ritme grid yang sama untuk semua bagian. */
+ /* HP Penjualan: bagian form terbuka dengan pemisah tipis. */
  body.f4-bank-app-admin #dashboardView #pagePenjualan{--bank-input-h:44px;--bank-form-gap:10px}
  body.f4-bank-app-admin #dashboardView #pagePenjualan>h2{
   margin:0 0 11px;font-size:22px;line-height:1.2;letter-spacing:-.025em
@@ -2282,8 +2282,8 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
  body.f4-bank-app-admin #dashboardView #pagePenjualan #saleForm>.f4-entry-right>.f4-sale-top-fields,
  body.f4-bank-app-admin #dashboardView #pagePenjualan #saleForm>.f4-sale-main,
  body.f4-bank-app-admin #dashboardView #pagePenjualan #saleForm>.f4-entry-right>.f4-sale-side{
-  box-sizing:border-box;min-width:0;padding:14px;border:1px solid #e3ebe5;
-  border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:none
+  box-sizing:border-box;min-width:0;padding:8px 0 16px;border:0;border-bottom:1px solid #e1ece3;
+  border-radius:0;background:#fff;box-shadow:none
  }
  body.f4-bank-app-admin #dashboardView #pagePenjualan #saleForm>.f4-entry-right>.f4-sale-top-fields{gap:10px}
  body.f4-bank-app-admin #dashboardView #pagePenjualan #saleForm .f4-sale-payment-fields{
@@ -2304,7 +2304,7 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
  body.f4-bank-app-admin #dashboardView .section :is(.f4-sale-side,.f4-setoran-side)>button[type=submit]{
   justify-self:stretch;width:100%
  }
- /* Mobile Setoran reference: existing live form, four cards and one CTA. */
+ /* Mobile Setoran: alur form, ringkasan hasil, dan satu CTA. */
  body.f4-bank-app-admin #dashboardView #pageSetoran{
   --bank-input-h:44px;--bank-form-gap:10px
  }
@@ -2312,14 +2312,14 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
   margin:2px 0 4px;font-size:20px;line-height:1.2;letter-spacing:-.025em
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran>.desc{
-  margin:0 0 15px;font-size:11px;color:#72837c
+  margin:0 0 18px;font-size:13px;color:#526c5d
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm){
   gap:14px;padding-bottom:14px
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm>.f4-entry-right>.f4-entry-top-fields{
-  box-sizing:border-box;padding:18px;border:1px solid #e9eff0;
-  border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 4px 15px #133e3310
+  box-sizing:border-box;padding:8px 0 16px;border:0;border-bottom:1px solid #e1ece3;
+  border-radius:0;background:#fff;box-shadow:none
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-entry-top-fields>.field.f4-field-stack>label{
   font-size:12px;font-weight:750;color:#627a6e
@@ -2332,8 +2332,8 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
  body.f4-bank-app-admin #dashboardView :is(
   #pageSetoran #setoranForm>.f4-setoran-main,
   #pagePenjualan #saleForm>.f4-sale-main){
-  padding:18px;border:1px solid #e9eff0;border-radius:var(--f4-panel-radius,12px);
-  background:#fff;box-shadow:0 4px 15px #133e3310;gap:10px
+  padding:8px 0 16px;border:0;border-bottom:1px solid #e1ece3;border-radius:0;
+  background:#fff;box-shadow:none;gap:12px
  }
  body.f4-bank-app-admin #dashboardView :is(
   #pageSetoran #setoranForm .f4-setoran-main,
@@ -2348,7 +2348,7 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
  body.f4-bank-app-admin #dashboardView :is(
   #pageSetoran #setoranForm .f4-setoran-main,
   #pagePenjualan #saleForm .f4-sale-main) .f4-entry-goods-heading h3{
-  font-size:15px;font-weight:850;color:#183a2c
+  font-size:18px;font-weight:750;color:#183a2c
  }
  body.f4-bank-app-admin #dashboardView :is(#setBarang,#saleItems){
   order:1;margin:0;overflow:visible
@@ -2403,18 +2403,18 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
   border-top:1px solid #ecf1ee
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-setoran-side>.summary-box small{
-  font-size:12px;color:#6a8077;font-weight:700
+  font-size:14px;color:#526c5d;font-weight:650
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-setoran-side>.summary-box strong{
-  font-size:18px;color:var(--f4-bank-primary,#087c6c);font-weight:850;text-align:right;white-space:nowrap
+  font-size:21px;color:var(--f4-bank-primary,#087c6c);font-weight:750;text-align:right;white-space:nowrap
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm #previewKg{
   color:#43a047
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-setoran-side>.field{
-  box-sizing:border-box;display:grid;gap:10px;margin:0;padding:17px 18px;
-  border:1px solid #e9eff0;border-radius:var(--f4-panel-radius,12px);background:#fff;
-  box-shadow:0 4px 15px #133e3310
+  box-sizing:border-box;display:grid;gap:10px;margin:0;padding:8px 0;
+  border:0;border-radius:0;background:#fff;
+  box-shadow:none
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm #setNotes{
   box-sizing:border-box;display:block;min-height:86px;max-height:none;
