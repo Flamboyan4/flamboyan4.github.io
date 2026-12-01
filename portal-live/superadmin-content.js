@@ -750,7 +750,8 @@ function wargaForm(mode,row={}){
  if(role!=='superadmin')return;
  const isHouse=mode.endsWith('house'),isNew=mode.startsWith('add_');
  title((isNew?'Tambah ':'Edit ')+(isHouse?'Rumah':'Warga'),'Kelola data warga dan rumah.');
- const card=section('Informasi '+(isHouse?'rumah':'warga')),form=el('form',__f4.globals.undefined,'f4-admin-editor'),grid=el('div',__f4.globals.undefined,'f4-admin-fields');
+ const card=main,form=el('form',__f4.globals.undefined,'f4-admin-editor'),grid=el('div',__f4.globals.undefined,'f4-admin-fields');
+ main.append(el('h3',(isNew?'Tambah ':'Edit ')+(isHouse?'Rumah':'Warga'),'sa-editor-title'));
  const houseFields=[['rumah','Nomor rumah','text',true],['nama_pemilik','Nama pemilik','text'],['kontak_pemilik','Nomor HP pemilik','tel'],['status_rumah','Status rumah','text'],['tipe_unit','Tipe unit','text'],['keterangan_rumah','Keterangan','textarea']];
  const residentFields=[['nama','Nama warga','text',true],['status_tinggal','Status tinggal','text'],['status_aktif','Status aktif','text'],['nomor_hp','Nomor HP','tel'],['keterangan_warga','Keterangan','textarea']];
  const fields=isHouse?houseFields:residentFields;
@@ -770,6 +771,11 @@ function wargaForm(mode,row={}){
   if(type==='textarea')control.rows=3;
   outer.append(control);grid.append(outer);
  }
+ grid.dataset.saLayout='rows';
+ const groups=isHouse?[[['rumah',1],['nama_pemilik',2]],['kontak_pemilik','status_rumah'],['tipe_unit'],['keterangan_rumah']]:[[['nama',2],['household_id',1]],['status_tinggal','status_aktif'],['nomor_hp'],['keterangan_warga']];
+ const map=new __f4.globals.Map([...grid.children].map(w=>[w.querySelector('[name]')?.name,w]));
+ for(const spec of groups){const line=el('div',__f4.globals.undefined,'sa-form-row');for(const item of spec){const [key,weight]=__f4.globals.Array.isArray(item)?item:[item,1];const field=map.get(key);if(field){field.style.flexGrow=(0,__f4.globals.String)(weight);line.append(field);map.delete(key);}}if(line.childElementCount)grid.append(line);}
+ for(const field of map.values()){const line=el('div',__f4.globals.undefined,'sa-form-row');line.append(field);grid.append(line);}
  form.append(grid);const note=el('p','','f4-admin-note'),actions=el('div',__f4.globals.undefined,'f4-warga-form-actions');
  const save=button(isNew?'Tambah':'Simpan Perubahan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary');
  actions.append(button('Batal',openWarga,'sa-action'),save);form.append(note,actions);card.append(form);
