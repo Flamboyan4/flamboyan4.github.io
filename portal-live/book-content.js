@@ -222,9 +222,9 @@ async function muatUlang(){status('Memuat data...');try{const r=await jsonp(APPS
   if(!__f4.globals.document.getElementById('tab-riwayat')?.classList.contains('hidden'))loadRiwayat(true).catch(()=>{});
 }catch(e){status(e.message,'error')}}
 function renderSemua(){const total=DATA.rumah.length,dihuni=DATA.rumah.filter(x=>(x.statusRumah||'').toLowerCase()==='dihuni').length,kosong=DATA.rumah.filter(x=>(x.statusRumah||'').toLowerCase()==='kosong').length,aktif=DATA.warga.filter(x=>['ya','aktif'].includes((x.statusAktif||'').toLowerCase())).length,kontrak=DATA.warga.filter(x=>['ya','aktif'].includes((x.statusAktif||'').toLowerCase())&&(x.statusTinggal||'').toLowerCase()==='kontrak').length;__f4.globals.document.getElementById('sum-unit').textContent=total;__f4.globals.document.getElementById('sum-dihuni').textContent=dihuni;__f4.globals.document.getElementById('sum-kosong').textContent=kosong;__f4.globals.document.getElementById('sum-warga').textContent=aktif;__f4.globals.document.getElementById('sum-kontrak').textContent=kontrak;__f4.globals.document.getElementById('ringkasan-hunian').innerHTML=`<div class="flex justify-between py-2 border-b border-violet-50"><span>Total unit terdata</span><b>${total}</b></div><div class="flex justify-between py-2 border-b border-violet-50"><span>Dihuni</span><b class="text-violet-700">${dihuni}</b></div><div class="flex justify-between py-2 border-b border-violet-50"><span>Kosong</span><b class="text-amber-600">${kosong}</b></div><div class="flex justify-between py-2"><span>Kontrak aktif</span><b class="text-fuchsia-700">${kontrak}</b></div>`;__f4.globals.document.getElementById('ringkasan-tarif').innerHTML=`<div class="rounded-xl bg-violet-50/60 p-3"><div class="text-[10px] font-bold text-slate-400">IURAN BULANAN</div><div class="font-black mt-1">${rupiah(DATA.config.TARIF_BULANAN)}</div></div><div class="rounded-xl bg-violet-50/60 p-3"><div class="text-[10px] font-bold text-slate-400">KEBERSIHAN</div><div class="font-black mt-1">${rupiah(DATA.config.TARIF_KEBERSIHAN)}</div></div><div class="rounded-xl bg-violet-50/60 p-3"><div class="text-[10px] font-bold text-slate-400">KAS LORONG</div><div class="font-black mt-1">${rupiah(DATA.config.TARIF_KAS_LORONG)}</div></div><div class="rounded-xl bg-violet-50/60 p-3"><div class="text-[10px] font-bold text-slate-400">ARISAN</div><div class="font-black mt-1">${rupiah(DATA.config.TARIF_ARISAN)}</div></div>`;renderRumah();renderWarga();renderConfig();isiForm();__f4.globals.lucide.createIcons();initPinjamanUi();}
-function isiForm(){const sel=__f4.globals.document.getElementById('inp-warga');const old=sel.value;sel.innerHTML='<option value="">Pilih warga...</option>'+DATA.warga.filter(w=>['ya','aktif'].includes((w.statusAktif||'').toLowerCase())&&[w.qtyIuranBulanan,w.qtyKebersihan,w.qtyKasLorong,w.qtyArisan].some(n=>(0,__f4.globals.Number)(n||0)>0)).map(w=>`<option value="${w.idWarga}">${w.nama} (${w.blok}/${w.noRumah})</option>`).join('');if(old)sel.value=old;const now=new __f4.globals.Date(__f4.globals.Date.now()+7*60*60*1000);__f4.globals.document.getElementById('inp-tanggal').value=now.toISOString().slice(0,10);__f4.globals.document.getElementById('inp-tahun').value=now.getUTCFullYear();__f4.globals.document.getElementById('inp-bulan').innerHTML=BULAN.slice(1).map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');__f4.globals.document.getElementById('inp-bulan').value=now.getUTCMonth()+1;pilihWargaIuran()}
+function isiForm(){const sel=__f4.globals.document.getElementById('inp-warga');const old=sel.value;sel.innerHTML='<option value="">Pilih warga...</option>'+DATA.warga.filter(w=>['ya','aktif'].includes((w.statusAktif||'').toLowerCase())&&[w.qtyIuranBulanan,w.qtyKebersihan,w.qtyKasLorong,w.qtyArisan].some(n=>(0,__f4.globals.Number)(n||0)>0)).map(w=>`<option value="${w.idWarga}">${w.nama} (${w.blok}/${w.noRumah})</option>`).join('');if(old)sel.value=old;const now=new __f4.globals.Date(__f4.globals.Date.now()+7*60*60*1000);__f4.globals.document.getElementById('inp-tanggal').value=now.toISOString().slice(0,10);__f4.globals.document.getElementById('inp-tahun').value=now.getUTCFullYear();__f4.globals.document.getElementById('inp-bulan').innerHTML=BULAN.slice(1).map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');__f4.globals.document.getElementById('inp-bulan').value=now.getUTCMonth()+1;__f4.window.f4ModernControls?.scan(__f4.globals.document.getElementById('form-iuran'));pilihWargaIuran()}
 function periodeList(b,y,j){const a=[];let m=(0,__f4.globals.Number)(b),yr=(0,__f4.globals.Number)(y);for(let i=0;i<(0,__f4.globals.Number)(j);i++){a.push(BULAN[m]+' '+yr);m++;if(m>12){m=1;yr++}}return a}
-let F4_IURAN_PREVIEW=null,F4_IURAN_PREVIEW_SEQUENCE=0;
+let F4_IURAN_PREVIEW=null,F4_IURAN_PREVIEW_SEQUENCE=0,F4_IURAN_SAVING=false;
 let F4_IURAN_SUGGEST_SEQ=0,F4_IURAN_PERIOD_BLOCKED=false;
 let F4_IURAN_PERIOD_NOTICE_TIMER=null;
 function f4IuranPeriodNotice(message,type='info'){
@@ -260,10 +260,25 @@ function f4IuranRange(month,year,count){
  const short=s=>s.split(' ')[0].slice(0,3)+' '+s.split(' ')[1];
  return short(a[0])+' – '+short(a[a.length-1]);
 }
+function f4IuranCanSave(){
+ const d=__f4.globals.document,s=F4_IURAN_PREVIEW;
+ const val=id=>d.getElementById(id)?.value||'';
+ if(F4_IURAN_SAVING||F4_IURAN_PERIOD_BLOCKED||!val('inp-warga')||!s||s.key!==f4IuranPreviewKey())return false;
+ if(!['Cash','QRIS','Transfer Mandiri'].includes(val('inp-metode')))return false;
+ const date=d.getElementById('inp-tanggal'),nominal=d.getElementById('inp-nominal-dibayar');
+ const paid=Number(val('inp-nominal-dibayar')),deferred=!!(s.canDefer&&d.getElementById('inp-kebersihan-susulan')?.checked);
+ if(!date?.value||date.validity?.valid===false||nominal?.validity?.valid===false)return false;
+ return Number.isSafeInteger(paid)&&paid>0&&paid<=s.total&&(deferred?paid===s.total-s.keb:paid>=s.fixed);
+}
+function f4SyncIuranSave(){
+ const btn=__f4.globals.document.getElementById('btn-simpan');
+ if(btn)btn.disabled=!f4IuranCanSave();
+}
 function f4IuranMethod(value){
  const d=__f4.globals.document;
  d.getElementById('inp-metode').value=value;
  d.querySelectorAll('[data-iuran-method]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.iuranMethod===value)));
+ f4SyncIuranSave();
 }
 function f4IuranManualPeriod(){
  ++F4_IURAN_SUGGEST_SEQ;
@@ -328,6 +343,10 @@ async function pilihWargaIuran(){
  const ticket=++F4_IURAN_SUGGEST_SEQ;
  ++F4_IURAN_PREVIEW_SEQUENCE;
  F4_IURAN_PREVIEW=null;
+ f4IuranMethod('');
+ const nominal=__f4.globals.document.getElementById('inp-nominal-dibayar');
+ if(nominal){nominal.value='';delete nominal.dataset.edited;delete nominal.dataset.lastTotal}
+ updateNominalParsialInfo();
  const id=(0,__f4.globals.String)(__f4.globals.document.getElementById('inp-warga')?.value||'');
  const bulan=__f4.globals.document.getElementById('inp-bulan'),tahun=__f4.globals.document.getElementById('inp-tahun');
  void f4IuranProfile(id);
@@ -403,6 +422,7 @@ async function updatePreview(){
  const w=DATA.warga.find(x=>(0,__f4.globals.String)(x.idWarga)===(0,__f4.globals.String)(__f4.globals.document.getElementById('inp-warga').value));
  const empty=__f4.globals.document.getElementById('preview-empty'),detail=__f4.globals.document.getElementById('preview-detail');
  F4_IURAN_PREVIEW=null;
+ updateNominalParsialInfo();
  if(!w){empty.textContent='Pilih warga untuk melihat rincian.';empty.classList.remove('hidden');detail.classList.add('hidden');return}
  if(F4_IURAN_PERIOD_BLOCKED){
    empty.textContent='Tentukan periode pembayaran berdasarkan riwayat. Pilih ulang warga atau pilih Bulan Awal secara manual.';
@@ -493,6 +513,7 @@ async function updatePreview(){
  }
 }
 function updateNominalParsialInfo(){
+ f4SyncIuranSave();
  const input=__f4.globals.document.getElementById('inp-nominal-dibayar'),info=__f4.globals.document.getElementById('inp-parsial-info');
  if(!input||!info)return;
  const state=F4_IURAN_PREVIEW;
@@ -542,6 +563,7 @@ function resetIuranFormAfterSave(){
   const nominal=__f4.globals.document.getElementById('inp-nominal-dibayar');if(nominal){nominal.value='';delete nominal.dataset.edited}
   updatePreview();
   updateNominalParsialInfo();
+  __f4.window.f4ModernControls?.scan(__f4.globals.document.getElementById('form-iuran'));
   __f4.window.refreshAllCustomSelects?.();
 }
 async function simpanIuran(ev){
@@ -558,7 +580,7 @@ async function simpanIuran(ev){
   }
   const method=__f4.globals.document.getElementById('inp-metode').value;
   if(!['Cash','QRIS','Transfer Mandiri'].includes(method)){saveStatus('Pilih metode pembayaran terlebih dahulu.','error',3500);__f4.globals.document.querySelector('[data-iuran-method]')?.focus();return}
-  const btn=__f4.globals.document.getElementById('btn-simpan');if(btn.disabled)return;btn.disabled=true;btn.classList.add('opacity-60');
+  const btn=__f4.globals.document.getElementById('btn-simpan');if(!f4IuranCanSave())return;F4_IURAN_SAVING=true;f4SyncIuranSave();
   saveStatus('Menyimpan pembayaran...');
   try{
     const p={action:'simpaniuran',idWarga,tanggal:__f4.globals.document.getElementById('inp-tanggal').value,tahun:__f4.globals.document.getElementById('inp-tahun').value,bulan:__f4.globals.document.getElementById('inp-bulan').value,jumlahBulan:__f4.globals.document.getElementById('inp-jumlah').value,kebersihanSusulan:deferred?'1':'0',nominalDibayar:__f4.globals.document.getElementById('inp-nominal-dibayar').value,metode:__f4.globals.document.getElementById('inp-metode').value,catatan:__f4.globals.document.getElementById('inp-catatan').value,t:__f4.globals.Date.now()};
@@ -570,7 +592,7 @@ async function simpanIuran(ev){
     resetIuranFormAfterSave();
     void f4PrepareIuranReceipt(r.idPembayaran);
   }catch(e){saveStatus(e.message||(0,__f4.globals.String)(e),'error',4200)}
-  finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+  finally{F4_IURAN_SAVING=false;f4SyncIuranSave()}
 }
 
 let f4LastIuranId='',f4IuranReceiptTicket=0;
@@ -610,7 +632,7 @@ async function f4PrepareIuranReceipt(id){
 }
 function f4CloseIuranConfirmation(){
  ++f4IuranReceiptTicket;f4LastIuranId='';
- const d=__f4.globals.document;d.getElementById('iuran-confirmation').hidden=true;d.getElementById('form-iuran').hidden=false;
+ const d=__f4.globals.document;d.getElementById('iuran-confirmation').hidden=true;d.getElementById('form-iuran').hidden=false;f4SyncIuranSave();
 }
 {
  const d=__f4.globals.document;
@@ -619,7 +641,14 @@ function f4CloseIuranConfirmation(){
   const value=year.value+'-'+String(month.value).padStart(2,'0');
   __f4.window.f4ModernControls?.openDate({value,type:'month',min:'2020-01',max:'2100-12'},d.getElementById('inp-period-picker'),{kind:'month',onChoose(v){if(!/^\d{4}-\d{2}$/.test(v))return;year.value=v.slice(0,4);month.value=String(Number(v.slice(5,7)));f4IuranManualPeriod()}});
  });
- d.querySelectorAll('[data-iuran-method]').forEach(b=>b.addEventListener('click',()=>f4IuranMethod(b.dataset.iuranMethod)));
+ d.querySelectorAll('[data-iuran-method]').forEach(b=>b.addEventListener('click',()=>{if(!F4_IURAN_SAVING)f4IuranMethod(b.dataset.iuranMethod)}));
+ // Opening the resident chooser itself invalidates the previous method,
+ // including when the user reselects the same resident or dismisses it.
+ d.getElementById('form-iuran')?.addEventListener('click',event=>{
+  const trigger=event.target.closest('.f4-book-warga :is(.f4-control-trigger,.custom-select-btn,#inp-warga)');
+  if(trigger&&!trigger.disabled&&!F4_IURAN_SAVING)f4IuranMethod('');
+ },true);
+ f4SyncIuranSave();
  d.getElementById('iuran-confirm-next')?.addEventListener('click',()=>{f4CloseIuranConfirmation();__f4.window.scrollTo({top:0,behavior:'auto'})});
  d.getElementById('iuran-confirm-history')?.addEventListener('click',()=>{f4CloseIuranConfirmation();pilihMenu('riwayat')});
  d.getElementById('iuran-confirm-share')?.addEventListener('click',()=>__f4.window.F4BookExtras?.sharePrepared(f4LastIuranId));
@@ -631,7 +660,7 @@ function f4CloseIuranConfirmation(){
 }
 __f4.globals.document.getElementById('inp-kebersihan-susulan')?.addEventListener('change',()=>{
  const state=F4_IURAN_PREVIEW,box=__f4.globals.document.getElementById('inp-kebersihan-susulan'),input=__f4.globals.document.getElementById('inp-nominal-dibayar');
- if(!state||!state.canDefer||state.key!==f4IuranPreviewKey()||!input){if(box)box.checked=false;return}
+ if(!state||!state.canDefer||state.key!==f4IuranPreviewKey()||!input){if(box)box.checked=false;f4SyncIuranSave();return}
  input.value=(0,__f4.globals.String)(box.checked?state.total-state.keb:state.total);
  input.dataset.edited=box.checked?'1':'';
  updateNominalParsialInfo();
@@ -639,7 +668,7 @@ __f4.globals.document.getElementById('inp-kebersihan-susulan')?.addEventListener
 __f4.globals.document.getElementById('inp-tanggal')?.addEventListener('change',()=>{void updatePreview()});
 ['inp-warga','inp-tanggal','inp-metode','inp-bulan','inp-tahun','inp-jumlah','inp-nominal-dibayar','inp-catatan'].forEach(id=>{
   const el=__f4.globals.document.getElementById(id);
-  if(el){const clear=()=>{if(!__f4.globals.document.getElementById('save-status')?.classList.contains('hidden'))hideSaveStatus()};el.addEventListener('change',clear);el.addEventListener('input',clear)}
+  if(el){const clear=()=>{f4SyncIuranSave();if(!__f4.globals.document.getElementById('save-status')?.classList.contains('hidden'))hideSaveStatus()};el.addEventListener('change',clear);el.addEventListener('input',clear)}
 });
 
 
