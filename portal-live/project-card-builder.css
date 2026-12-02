@@ -51,3 +51,5 @@
 .f4-project-template-preview p.f4-project-builder-caption{font-size:12px;color:#64748b;margin:0;text-align:center}
 @media(max-width:900px){.f4-project-template-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}.f4c-card{padding:13px}}
+
+#f4-account-page .f4-project-editor .f4-admin-fields[hidden],#f4-account-page .f4-project-template-preview[hidden]{display:none}
