@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,7 @@ jobs:
       - name: Install browser test runner
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.57.0
+          npx playwright-core install --with-deps firefox
           command -v google-chrome || command -v chromium
       - name: Test actual agenda component with read-only fixture
         run: |
@@ -93,7 +94,7 @@ jobs:
       - name: Test existing shared floating controls in browser
         run: |
           node --input-type=module <<'JS'
-          import {chromium} from 'playwright-core';
+          import {chromium,firefox} from 'playwright-core';
           import {readFileSync,existsSync} from 'node:fs';
           import assert from 'node:assert/strict';
           const source=readFileSync('portal-live/direct-shell.js','utf8');
@@ -103,7 +104,8 @@ jobs:
           assert.ok(start>=0&&end>start);
           const component=source.slice(start,end);
           const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
-          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          for(const [engine,launch] of [['chromium',()=>chromium.launch({headless:true,executablePath,args:['--no-sandbox']})],['firefox',()=>firefox.launch({headless:true})]]){
+          const browser=await launch();
           try{
             for(const width of [390,1366]){
               const page=await browser.newPage({viewport:{width,height:780},hasTouch:width===390});
@@ -120,6 +122,7 @@ jobs:
               const rail=page.locator('#f4-resident-tools'),arrow=page.locator('#f4-resident-top');
               const pay=page.locator('[data-action=payment]'),feedback=page.locator('[data-action=feedback]');
               const state=()=>rail.getAttribute('data-tools-visible');
+              const right=await rail.evaluate(e=>e.getBoundingClientRect().right);
               const x=()=>pay.evaluate(e=>e.getBoundingClientRect().left);
               const opacity=()=>arrow.evaluate(e=>Number(getComputedStyle(e).opacity));
               await page.locator('#other').click();await page.waitForTimeout(350);
@@ -131,38 +134,47 @@ jobs:
               assert.equal(await state(),'true');
               assert.equal(await pay.getAttribute('data-expanded'),'false');
               await page.waitForTimeout(330);
-              assert.ok(Math.abs(await x()-(width-21))<=2,'21px preview');
+              assert.ok(Math.abs(await x()-(right-21))<=2,'21px preview');
               assert.equal(await opacity(),1);
               assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform),'none');
-              await page.mouse.click(width-10,(await pay.boundingBox()).y+24);
+              await page.mouse.click(right-10,(await pay.boundingBox()).y+24);
               assert.equal(await pay.getAttribute('data-expanded'),'true');
               assert.equal(await page.locator('#f4-resident-pay-panel').getAttribute('hidden'),'');
               await page.waitForTimeout(330);
-              assert.ok(Math.abs(await x()-(width-136))<=2,'full slide');
+              assert.ok(Math.abs(await x()-(right-136))<=2,'full slide');
               await page.locator('#blank').click();
               assert.equal(await pay.getAttribute('data-expanded'),'false');
               assert.equal(await state(),'true','full -> preview before hide');
               await page.waitForTimeout(325);
-              assert.ok(Math.abs(await x()-(width-21))<=2);
+              assert.ok(Math.abs(await x()-(right-21))<=2);
               assert.equal(await opacity(),1);
-              await page.waitForTimeout(180);
-              assert.equal(await state(),'false');
-              const fading=await opacity();
-              assert.ok(fading>0&&fading<1,'arrow fade intermediate');
-              await page.waitForTimeout(300);
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
+              // Sample the painted exit, not merely the final CSS state.
+              const samples=await page.evaluate(async()=>{
+                const rail=document.querySelector('#f4-resident-tools'),a=document.querySelector('#f4-resident-top'),p=document.querySelector('[data-action=payment]'),f=document.querySelector('[data-action=feedback]');
+                const out=[],start=performance.now();
+                while(performance.now()-start<410){await new Promise(requestAnimationFrame);out.push({t:performance.now()-start,x:p.getBoundingClientRect().left,fx:f.getBoundingClientRect().left,o:+getComputedStyle(a).opacity,visible:getComputedStyle(p).visibility,inert:rail.inert});}
+                return out;
+              });
+              assert.ok(samples.filter(s=>s.x>right-20&&s.x<right-1&&s.o>0&&s.o<1&&!s.inert&&s.visible==='visible').length>=8,'exit must be continuously painted');
+              assert.ok(samples.every(s=>Math.abs(s.x-s.fx)<2),'both tabs exit together');
+              assert.ok(samples.every((s,i)=>!i||s.x>=samples[i-1].x-1&&s.o<=samples[i-1].o+.01),'no reversal or flash');
+              await page.waitForTimeout(170);
               assert.equal(await opacity(),0);
-              assert.ok(await x()>=width,'slide fully off screen');
+              assert.ok(await x()>=right-1,'slide fully off screen');
+              assert.equal(await rail.evaluate(e=>e.inert),true);
               await page.mouse.move(260,400);await page.mouse.wheel(0,240);
               await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='true');
               await page.waitForTimeout(330);
               assert.equal(await pay.getAttribute('data-expanded'),'false');
               assert.equal(await feedback.getAttribute('data-expanded'),'false');
               await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
-              await page.waitForTimeout(320);
+              await page.waitForTimeout(570);
               assert.equal(await opacity(),0);
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-              console.log('SMOOTH_RAIL_OK width='+width);
+              console.log('SMOOTH_RAIL_OK '+engine+' width='+width);
               await page.close();
             }
           }finally{await browser.close()}
+          }
           JS

@@ -241,9 +241,9 @@ const residentTools=(()=>{
  suggestion.innerHTML='<div class="f4-resident-feedback-head"><h2 id="f4-resident-feedback-title">Kotak Saran</h2><button type="button" data-close-feedback aria-label="Tutup">'+glyph('close')+'</button></div><form><p>Saran dikirim ke pengurus. Tak perlu nama atau data pribadi.</p><textarea name="pesan" rows="5" minlength="5" maxlength="2000" required placeholder="Tulis saran atau keluhan..."></textarea><div class="f4-resident-feedback-trap" aria-hidden="true"><label>Website (kosongkan)<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+glyph('send')+'Kirim Saran</button><p class="f4-resident-feedback-status" role="status" aria-live="polite"></p></form>';
  document.body.append(suggestion);
  const form=suggestion.querySelector('form'),send=form.querySelector('[type="submit"]'),feedbackStatus=form.querySelector('.f4-resident-feedback-status');
- let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,collapseTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
- const idleMs=2000,collapseMs=460;
- edge.hidden=false;top.hidden=false;top.dataset.available='false';
+ let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,collapseTimer=0,exitTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
+ const idleMs=2000,collapseMs=460,exitMs=520;
+ edge.hidden=false;top.hidden=false;top.dataset.available='false';top.tabIndex=-1;
  function closePayment(){pay.hidden=true;paymentButton.setAttribute('aria-expanded','false');payStatus.textContent=''}
  const edgeButtons=[paymentButton,feedbackButton];
  const isExpanded=button=>button.dataset.expanded==='true';
@@ -292,7 +292,14 @@ const residentTools=(()=>{
    return;
   }
   resetShortcuts();closePayment();
-  root.dataset.toolsVisible='false';root.inert=true;
+  clearTimeout(exitTimer);exitTimer=0;
+  root.dataset.toolsVisible='false';
+  // Never remove/hide/inert the visual layer in the middle of its exit.
+  // CSS disables hit testing immediately; inert follows the last painted frame.
+  top.tabIndex=-1;
+  for(const button of edgeButtons)button.tabIndex=-1;
+  if(!enabled||reducedMotion()||document.hidden){root.inert=true;return}
+  exitTimer=setTimeout(()=>{exitTimer=0;if(root.dataset.toolsVisible==='false')root.inert=true},exitMs);
  }
  function queueIdle(){
   clearIdle();
@@ -305,7 +312,10 @@ const residentTools=(()=>{
  function wakeTools(){
   if(!enabled||document.hidden)return;
   if(root.dataset.toolsVisible!=='true')resetShortcuts();
+  clearTimeout(exitTimer);exitTimer=0;
   top.dataset.available=String(shellScroll.y>0);
+  top.tabIndex=shellScroll.y>0?0:-1;
+  for(const button of edgeButtons)button.tabIndex=0;
   root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
  }
@@ -317,6 +327,7 @@ const residentTools=(()=>{
   if(!enabled)return;
   const scroller=shellScroll.element(),y=Math.max(0,shellScroll.y);
   top.dataset.available=String(y>0);
+  top.tabIndex=y>0&&root.dataset.toolsVisible==='true'?0:-1;
   if(reset||scroller!==topScrollRoot){
    topScrollRoot=scroller;topScrollY=y;scrollIntentUntil=0;hideTools(true);return;
   }
