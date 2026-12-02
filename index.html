@@ -72,7 +72,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261127-first-paint-v5"></script>
 
   
-  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261202-viewport-repair-v1"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261202-quiet-tools-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261202-viewport-repair-v1"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261202-tap-slide-v2"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261127-history-spacing-v39">
 <link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261202-quiet-tools-v1">
 
@@ -334,36 +334,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
       </div><!-- /f4-cash-overview -->
     </section>
 
-    <!-- SECTION 2: JADWAL ARISAN -->
-    <section id="arisan" class="scroll-mt-20 w-full" aria-label="Jadwal Arisan">
-      <span id="loading-status-arisan" class="text-xs text-indigo-700" role="status">Memuat Jadwal...</span>
-
-      <div id="f4-arisan-slides" class="grid f4-grid w-full" data-cols="2" role="group" aria-label="Arisan bulan ini dan berikutnya">
-        <div onclick="openModalArisan('current')" class="bg-indigo-600 hover:bg-indigo-700 text-white p-5 rounded-card flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 group">
-          <div>
-            <p id="arisan-bulan-ini-tgl" class="f4-arisan-period text-indigo-200">Arisan</p>
-            <h4 id="arisan-bulan-ini-nama" class="text-white">Memuat data...</h4>
-            <p id="arisan-bulan-ini-alamat" class="f4-arisan-address text-indigo-200" hidden></p>
-          </div>
-          <div id="arisan-bulan-ini-icon-bg" class="shrink-0 text-white">
-            <i id="arisan-bulan-ini-icon" data-lucide="home" class="w-6 h-6 text-white"></i>
-          </div>
-        </div>
-
-        <div onclick="openModalArisan('next')" class="bg-white hover:bg-indigo-50 p-5 rounded-card border border-slate-200 hover:border-indigo-300 flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 group">
-          <div>
-            <p id="arisan-selanjutnya-tgl" class="f4-arisan-period text-slate-500">Arisan berikutnya</p>
-            <h4 id="arisan-selanjutnya-nama" class="text-slate-800">-</h4>
-            <p id="arisan-selanjutnya-alamat" class="f4-arisan-address text-slate-500" hidden></p>
-          </div>
-          <div class="shrink-0 text-indigo-600">
-            <i data-lucide="calendar" class="w-6 h-6"></i>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: KALENDER KEGIATAN -->
+    <!-- SECTION 2: KALENDER KEGIATAN -->
     <section id="rencana" class="scroll-mt-20 w-full" aria-label="Kalender Kegiatan" data-calendar-open="false" data-mobile-date-strip="true">
 
       <div class="f4-calendar-layout grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -431,6 +402,35 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
             <button type="button" aria-label="Agenda sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
             <span aria-live="polite"></span>
             <button type="button" aria-label="Agenda berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: JADWAL ARISAN -->
+    <section id="arisan" class="scroll-mt-20 w-full" aria-label="Jadwal Arisan">
+      <span id="loading-status-arisan" class="text-xs text-indigo-700" role="status">Memuat Jadwal...</span>
+
+      <div id="f4-arisan-slides" class="grid f4-grid w-full" data-cols="2" role="group" aria-label="Arisan bulan ini dan berikutnya">
+        <div onclick="openModalArisan('current')" class="bg-indigo-600 hover:bg-indigo-700 text-white p-5 rounded-card flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 group">
+          <div>
+            <p id="arisan-bulan-ini-tgl" class="f4-arisan-period text-indigo-200">Arisan</p>
+            <h4 id="arisan-bulan-ini-nama" class="text-white">Memuat data...</h4>
+            <p id="arisan-bulan-ini-alamat" class="f4-arisan-address text-indigo-200" hidden></p>
+          </div>
+          <div id="arisan-bulan-ini-icon-bg" class="shrink-0 text-white">
+            <i id="arisan-bulan-ini-icon" data-lucide="home" class="w-6 h-6 text-white"></i>
+          </div>
+        </div>
+
+        <div onclick="openModalArisan('next')" class="bg-white hover:bg-indigo-50 p-5 rounded-card border border-slate-200 hover:border-indigo-300 flex items-center justify-between gap-4 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 group">
+          <div>
+            <p id="arisan-selanjutnya-tgl" class="f4-arisan-period text-slate-500">Arisan berikutnya</p>
+            <h4 id="arisan-selanjutnya-nama" class="text-slate-800">-</h4>
+            <p id="arisan-selanjutnya-alamat" class="f4-arisan-address text-slate-500" hidden></p>
+          </div>
+          <div class="shrink-0 text-indigo-600">
+            <i data-lucide="calendar" class="w-6 h-6"></i>
           </div>
         </div>
       </div>
@@ -1027,7 +1027,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   <!-- SCRIPT KONTROL LOGIKA PORTAL -->
   <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261202-mobile-agenda-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/payment-footer.js" data-f4-src="/portal-live/payment-footer.js?v=20261127-desktop-payment-v54" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261202-content-preview-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261127-unified-controls-v25"></script><script src="/portal-live/direct-shell.js?v=20261202-quiet-tools-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script>
+<script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261202-content-preview-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261127-unified-controls-v25"></script><script src="/portal-live/direct-shell.js?v=20261202-tap-slide-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/home-accessibility.js" data-f4-src="/portal-live/home-accessibility.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/media-viewer.js" data-f4-src="/portal-live/dokumentasi/media-viewer.js?v=20261127-sheet-anchor-motion-v113" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/community-gallery.js" data-f4-src="/portal-live/dokumentasi/community-gallery.js?v=20261202-content-preview-v2" data-f4-defer></script>
