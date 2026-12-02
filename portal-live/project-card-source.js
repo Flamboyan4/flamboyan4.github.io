@@ -3,8 +3,11 @@ export const projectType=v=>String(v||'').trim().toLowerCase().replace(/[^a-z0-9
 export function projectModule(row){
  const key=projectType(row.linked_key),title=projectType(row.title);
  if(key==='project')return '';
- if(key==='jersey'||['jersey','pemesananjersey'].includes(title))return 'jersey';
- if(key==='banksampah'||['banksampah','banksampahlorong','banksampahflamboyan4','banksampahlorongflamboyan4'].includes(title))return 'bank-sampah';
+ if(key==='jersey')return 'jersey';
+ if(key==='banksampah')return 'bank-sampah';
+ if(key&&key!=='gapura')return '';
+ if(['jersey','pemesananjersey'].includes(title))return 'jersey';
+ if(['banksampah','banksampahlorong','banksampahflamboyan4','banksampahlorongflamboyan4'].includes(title))return 'bank-sampah';
  return title==='gapura'?'gapura':'';
 }
 export function projectFinance(row){
