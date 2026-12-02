@@ -130,21 +130,22 @@ jobs:
               await page.locator('#field').fill('abc');await page.locator('#field').press('ArrowLeft');
               await page.locator('#combo').click();await page.locator('#option').click();
               assert.equal(await state(),'false','controls and detached dropdown must not wake');
+              // Empty-area tap expands payment immediately and keeps feedback in preview.
               await page.locator('#blank').click();
               assert.equal(await state(),'true');
-              assert.equal(await pay.getAttribute('data-expanded'),'false');
-              await page.waitForTimeout(330);
-              assert.ok(Math.abs(await x()-(right-21))<=2,'21px preview');
-              assert.equal(await opacity(),1);
-              assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform),'none');
-              await page.mouse.click(right-10,(await pay.boundingBox()).y+24);
               assert.equal(await pay.getAttribute('data-expanded'),'true');
+              assert.equal(await feedback.getAttribute('data-expanded'),'false');
               assert.equal(await page.locator('#f4-resident-pay-panel').getAttribute('hidden'),'');
               await page.waitForTimeout(330);
-              assert.ok(Math.abs(await x()-(right-136))<=2,'full slide');
+              assert.ok(Math.abs(await x()-(right-136))<=2,'empty area opens full payment');
+              assert.equal(await opacity(),1);
+              assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform),'none');
+              // A second empty-area tap collapses; a rapid third tap cannot reopen.
               await page.locator('#blank').click();
               assert.equal(await pay.getAttribute('data-expanded'),'false');
               assert.equal(await state(),'true','full -> preview before hide');
+              await page.locator('#blank').click();
+              assert.equal(await pay.getAttribute('data-expanded'),'false','repeat tap must not reopen');
               await page.waitForTimeout(325);
               assert.ok(Math.abs(await x()-(right-21))<=2);
               assert.equal(await opacity(),1);
@@ -163,6 +164,27 @@ jobs:
               assert.equal(await opacity(),0);
               assert.ok(await x()>=right-1,'slide fully off screen');
               assert.equal(await rail.evaluate(e=>e.inert),true);
+              // No further interaction: the full shortcut must automatically
+              // collapse and hide even when keyboard focus remains on it.
+              await page.locator('#blank').click();
+              await page.waitForTimeout(330);
+              assert.equal(await pay.getAttribute('data-expanded'),'true');
+              await page.keyboard.press('Tab');
+              await pay.focus();
+              await page.waitForFunction(()=>document.querySelector('[data-action=payment]').dataset.expanded==='false',{},{timeout:3500});
+              assert.equal(await state(),'true','idle must collapse before hide');
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false',{},{timeout:2000});
+              await page.waitForTimeout(570);
+              assert.equal(await opacity(),0);
+              assert.equal(await rail.evaluate(e=>e.inert),true);
+              // Explicit payment button still opens the account/QRIS panel.
+              await page.locator('#blank').click();
+              await page.waitForTimeout(330);
+              await pay.click();
+              assert.equal(await page.locator('#f4-resident-pay-panel').isVisible(),true);
+              await page.locator('[data-close-payment]').click();
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
+              await page.waitForTimeout(570);
               await page.mouse.move(260,400);await page.mouse.wheel(0,240);
               await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='true');
               await page.waitForTimeout(330);
