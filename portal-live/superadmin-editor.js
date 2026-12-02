@@ -815,7 +815,6 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
  const returnToList=()=>__f4.window.f4SuperadminSwitchModule?__f4.window.f4SuperadminSwitchModule(listKind):__f4.window.openSuperadminEditor(listKind);
  const label=isDoc?'Dokumentasi':'Inventaris';
  header((record?'Edit ':'Tambah ')+label,'Lengkapi data untuk '+(source==='bank-sampah'?'Bank Sampah.':'Portal Utama.'));
- let collectProjectOrderFields=null;
  const form=node('form',__f4.globals.undefined,'f4-admin-editor');main.append(form);
  const scopeWrap=node('label',__f4.globals.undefined,'f4-content-destination'),scopeLabel=node('span','Tujuan publikasi'),
   scope=node('select');
@@ -978,6 +977,7 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
 }
 
 function showForm(record){
+ let collectProjectOrderFields=null;
  if(!inContext())return;
  if(active==='documentation'||active==='inventory')return showUnifiedForm(active,record);
  editing=true;
