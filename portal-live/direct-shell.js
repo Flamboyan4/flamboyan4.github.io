@@ -213,7 +213,7 @@ const residentTools=(()=>{
  const glyph=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
  const root=el('div');root.id='f4-resident-tools';root.dataset.f4Persistent='shell';root.hidden=true;
  root.setAttribute('aria-label','Akses cepat');root.dataset.toolsVisible='false';root.inert=true;
- root.innerHTML='<button type="button" id="f4-resident-top" aria-label="Kembali ke atas" hidden>'+glyph('up')+'</button><div id="f4-resident-edge" hidden><button type="button" class="f4-resident-edge-btn" data-action="payment" data-expanded="false" aria-label="Tampilkan tombol pembayaran" aria-expanded="false">'+glyph('wallet')+'<span>Pembayaran</span></button><button type="button" class="f4-resident-edge-btn" data-action="feedback" data-expanded="false" aria-label="Tampilkan tombol kirim masukan" aria-expanded="false">'+glyph('feedback')+'<span>Masukan</span></button></div><section id="f4-resident-pay-panel" aria-label="Metode pembayaran" hidden><div class="f4-resident-pay-head"><strong>Pembayaran</strong><button type="button" data-close-payment aria-label="Tutup pembayaran">'+glyph('close')+'</button></div><a class="f4-resident-qr" href="'+qris+'" download="QRIS_Flamboyan4.jpg">'+glyph('qr')+'Unduh QRIS</a><div class="f4-resident-pay-accounts"></div><p class="f4-resident-pay-status" role="status" aria-live="polite"></p></section>';
+ root.innerHTML='<button type="button" id="f4-resident-top" aria-label="Kembali ke atas" hidden>'+glyph('up')+'</button><div id="f4-resident-edge" hidden><button type="button" class="f4-resident-edge-btn" data-action="payment" data-expanded="true" aria-label="Pembayaran" aria-expanded="false">'+glyph('wallet')+'<span>Pembayaran</span></button><button type="button" class="f4-resident-edge-btn" data-action="feedback" data-expanded="false" aria-label="Tampilkan tombol kirim masukan" aria-expanded="false">'+glyph('feedback')+'<span>Masukan</span></button></div><section id="f4-resident-pay-panel" aria-label="Metode pembayaran" hidden><div class="f4-resident-pay-head"><strong>Pembayaran</strong><button type="button" data-close-payment aria-label="Tutup pembayaran">'+glyph('close')+'</button></div><a class="f4-resident-qr" href="'+qris+'" download="QRIS_Flamboyan4.jpg">'+glyph('qr')+'Unduh QRIS</a><div class="f4-resident-pay-accounts"></div><p class="f4-resident-pay-status" role="status" aria-live="polite"></p></section>';
  document.body.append(root);
  const edge=root.querySelector('#f4-resident-edge'),top=root.querySelector('#f4-resident-top'),pay=root.querySelector('#f4-resident-pay-panel'),payStatus=pay.querySelector('.f4-resident-pay-status');
  const paymentButton=edge.querySelector('[data-action="payment"]'),feedbackButton=edge.querySelector('[data-action="feedback"]');
@@ -234,13 +234,12 @@ const residentTools=(()=>{
  const isExpanded=button=>button.dataset.expanded==='true';
  function setExpanded(value,only=null){
   for(const button of edgeButtons){
-   const expanded=!!value&&(!only||only===button);
+   const payment=button===paymentButton;
+   const expanded=payment||!!value&&(!only||only===button);
    button.dataset.expanded=String(expanded);button.style.removeProperty('--f4-edge-drag-width');
-   const label=button===paymentButton?'Pembayaran':'Masukan';
-   button.setAttribute('aria-label',expanded?label:'Tampilkan '+label.toLowerCase());
-   button.setAttribute('aria-expanded',String(expanded));
+   button.setAttribute('aria-label',payment?'Pembayaran':expanded?'Masukan':'Tampilkan masukan');
+   if(!payment)button.setAttribute('aria-expanded',String(expanded));
   }
-  if(!isExpanded(paymentButton))closePayment();
  }
  function openPayment(){
   if(!enabled)return false;
@@ -310,7 +309,8 @@ const residentTools=(()=>{
   else {syncScroll(true);scheduleScroll();}
  }
  top.addEventListener('click',()=>shellScroll.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
- for(const button of edge.querySelectorAll('button')){
+ paymentButton.addEventListener('click',()=>{if(pay.hidden)openPayment();else closePayment()});
+ for(const button of [feedbackButton]){
   button.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary)return;
    drag={id:e.pointerId,x:e.clientX,start:isExpanded(button)?136:21,moved:false,button};
@@ -332,8 +332,7 @@ const residentTools=(()=>{
   button.addEventListener('click',e=>{
    if(Date.now()<suppressClickUntil){e.preventDefault();return}
    if(!isExpanded(button)){setExpanded(true,button);return}
-   if(button===paymentButton){if(pay.hidden)openPayment();else closePayment()}
-   else openFeedback();
+   openFeedback();
   });
  }
  pay.querySelector('[data-close-payment]').onclick=()=>{closePayment();wakeTools()};
@@ -359,7 +358,7 @@ const residentTools=(()=>{
   if(root.contains(e.target)||suggestion.contains(e.target))return;
   if(!(e.target instanceof Element)||e.target.closest('button,a,input,textarea,select,label,summary,[role="button"],[role="link"],[role="tab"],[contenteditable],[onclick],dialog,[role="dialog"],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,#f4-direct-sideback'))return;
   if(window.getSelection()?.toString())return;
-  if(manualTools){hideTools();return}
+  if(root.dataset.toolsVisible==='true'){hideTools();return}
   showPaymentShortcut();
  });
  document.addEventListener('keydown',wakeTools,{capture:true});
