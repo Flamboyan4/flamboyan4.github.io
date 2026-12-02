@@ -140,7 +140,7 @@ const cashNote=r=>{
  return note.replace(/(\s*•\s*\d+\s+pembayaran)\1\s*$/i,'$1');
 };
 function financeHeading(view){
- const heading=el('div','rp-heading');heading.append(el('h1','','Keuangan'));
+ const heading=el('div','rp-heading');heading.classList.add('rp-module-heading');heading.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8V6a2 2 0 0 1 2-2h12"/><path d="M21 11h-5a3 3 0 0 0 0 6h5M16 14h.01"/></svg>');heading.append(el('h1','','Keuangan'));
  const tabs=el('div','rp-finance-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Jenis keuangan');
  for(const [key,label] of [['environment','Lingkungan'],['personal','Pribadi']]){
   const b=btn(label,()=>{if(key!==view)void load(key)},'rp-tab');b.setAttribute('aria-pressed',String(key===view));tabs.append(b);
