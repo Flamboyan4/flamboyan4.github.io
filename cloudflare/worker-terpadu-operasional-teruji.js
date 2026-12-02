@@ -46,7 +46,7 @@ async function publicPortal(db) {
   const [agenda, banners, projects, inventory, meetings, documentation, orderSummary, contributionSummary, cashSummary] = await Promise.all([
     list(db, `SELECT id,title,starts_on,ends_on,location,description,status FROM portal_agenda WHERE visibility='publik' ORDER BY starts_on DESC LIMIT 40`),
     list(db, `SELECT id,title,image_ref,target_url FROM portal_banners WHERE active=1 ORDER BY sort_order,id LIMIT 20`),
-    list(db, `SELECT id,title,description,image_ref,target_url,project_kind,fund_source,fund_target_rp,linked_key,sort_order FROM portal_project_cards WHERE active=1 ORDER BY sort_order,id LIMIT 60`),
+    list(db, `SELECT id,title,description,image_ref,target_url,project_kind,fund_source,fund_target_rp,linked_key,display_source,photo_source,display_fields,finance_source,sort_order FROM portal_project_cards WHERE active=1 ORDER BY sort_order,id LIMIT 60`),
     list(db, `SELECT id,name,description,quantity,unit,photo_ref,category FROM portal_inventory WHERE visibility='publik' ORDER BY rowid DESC LIMIT 250`),
     list(db, `SELECT id,title,meeting_on,summary,document_ref FROM portal_meeting_records WHERE visibility='publik' ORDER BY meeting_on DESC LIMIT 50`),
     list(db, `SELECT id,event_on,title,description,drive_url,category FROM portal_documentation WHERE visibility='publik' AND active=1 ORDER BY event_on DESC,sort_order LIMIT 100`),
@@ -1089,7 +1089,7 @@ __name(addBankMedia, "addBankMedia");
 var contentModel = {
   agenda: { table: "portal_agenda", fields: { title: "text", starts_on: "date", ends_on: "date", location: "text", description: "long", image_ref: "url", status: "text", visibility: "visibility", sort_order: "order" }, required: ["title"] },
   banners: { table: "portal_banners", fields: { title: "text", image_ref: "url", target_url: "urlOrAnchor", sort_order: "order", active: "bool" }, required: ["image_ref"] },
-  projects: { table: "portal_project_cards", fields: { title: "text", description: "long", image_ref: "url", target_url: "urlOrAnchor", sort_order: "order", active: "bool", project_kind: "projectKind", fund_source: "text", fund_target_rp: "fundTarget", linked_key: "text" }, required: ["title"] },
+  projects: { table: "portal_project_cards", fields: { title: "text", description: "long", image_ref: "url", target_url: "urlOrAnchor", sort_order: "order", active: "bool", project_kind: "projectKind", fund_source: "text", fund_target_rp: "fundTarget", linked_key: "text", display_source: "text", photo_source: "text", display_fields: "text", finance_source: "text" }, required: ["title"] },
   inventory: { table: "portal_inventory", fields: { name: "text", description: "long", quantity: "quantity", unit: "text", photo_ref: "url", category: "text", visibility: "visibility" }, required: ["name"] },
   meetings: { table: "portal_meeting_records", fields: { title: "text", meeting_on: "date", summary: "long", document_ref: "url", visibility: "visibility" }, required: ["title"] },
   documentation: { table: "portal_documentation", fields: { event_on: "date", title: "text", description: "long", drive_url: "url", category: "text", sort_order: "order", visibility: "visibility", active: "bool" }, required: ["title"] },
@@ -1434,7 +1434,13 @@ async function handleAdminContent(request, env, who, url) {
       if(!Object.hasOwn(value,key))continue;
       // Kolom relasi proyek memakai NOT NULL DEFAULT ''; kosong adalah nilai sah,
       // bukan NULL. Proyek pesanan tidak wajib punya relasi kas atau portal.
-      if(kind==="projects"&&["fund_source","linked_key"].includes(key)){
+      if(kind==="projects"&&["display_source","photo_source","display_fields","finance_source"].includes(key)){
+        const raw=String(value[key]??"").trim();
+        const allowed={display_source:["","auto","bank-progress","summary","information"],photo_source:["","auto","manual","latest","none"],finance_source:["","auto","none","category","total"],display_fields:["","auto","latest","stage","status","next","count","date","orders","paid","received","remaining","balance","target","contributors"]};
+        const entries=key==="display_fields"?raw.split(",").filter(Boolean):[raw];
+        if(entries.some(x=>!allowed[key].includes(x))||raw.length>250)throw Error("Konfigurasi kartu projek tidak valid.");
+        clean[key]=raw;
+      }else if(kind==="projects"&&["fund_source","linked_key"].includes(key)){
         const raw=String(value[key]??"").trim();
         if(raw.length>500)throw Error("Kategori kas atau portal terlalu panjang.");
         clean[key]=raw;
@@ -1476,7 +1482,7 @@ async function handleAdminContent(request, env, who, url) {
   }
   for (const k of fields) if (!(k in clean)) clean[k] =
     kind==="projects"&&k==="project_kind"?"informasi":
-    kind==="projects"&&["fund_source","linked_key"].includes(k)?"": 
+    kind==="projects"&&["fund_source","linked_key","display_source","photo_source","display_fields","finance_source"].includes(k)?"": 
     model.fields[k]==="bool"?1:["order","fundTarget"].includes(model.fields[k])?0:null;
   if (model.required.some((k) => !clean[k])) return err("Kolom wajib belum diisi.", 400);
   if (kind==="jersey" && !["atasan","set"].includes(clean.package_type))
