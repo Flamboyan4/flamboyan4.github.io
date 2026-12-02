@@ -31,6 +31,25 @@ jobs:
           node --check cloudflare/worker-terpadu-operasional-teruji.js
           node --check donatur/donatur.js
           node --check donatur/admin.js
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const code=fs.readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
+          const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+          const env={ASSETS:{fetch:()=>{throw Error('Retired static portal must not be served')}}};
+          for (const host of ['api','foto','s']) {
+            for(const path of ['/','/index.html','/bank-sampah/?view=public']) {
+              const result=await worker.fetch(new Request('https://'+host+'.flamboyan4.web.id'+path),env);
+              assert.equal(result.status,301);
+              assert.equal(result.headers.get('location'),'https://flamboyan4.web.id'+(path==='/index.html'?'/':path));
+            }
+          }
+          const head=await worker.fetch(new Request('https://api.flamboyan4.web.id/',{method:'HEAD'}),env);
+          assert.equal(head.status,301);
+          const options=await worker.fetch(new Request('https://api.flamboyan4.web.id/api/health',{method:'OPTIONS',headers:{Origin:'https://flamboyan4.web.id'}}),{ALLOWED_ORIGINS:'https://flamboyan4.web.id'});
+          assert.equal(options.status,204);
+          console.log('DUPLICATE_PORTAL_ROUTE_TEST_OK');
+          JS
       - name: Publish Worker source, strictly inherit all production bindings
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -341,6 +360,7 @@ jobs:
           if not write_flags or any(v not in ("true","false") for v in write_flags.values()):
               raise RuntimeError("Missing or unrecognized Worker write flags")
           metadata={"main_module":"main.js","keep_assets":True,
+                    "assets":{"config":{"run_worker_first":True}},
                     "compatibility_date":settings.get("compatibility_date") or "2026-10-21",
                     "bindings":[{"name":item["name"],"type":"inherit"} for item in bindings],
                     "annotations":{"workers/message":"F4: 41-check isolated Iuran guard release; preserve production configuration"}}
@@ -377,4 +397,17 @@ jobs:
                   obj=json.load(response)
                   if response.status!=200 or obj.get("ok") is False:raise RuntimeError("Smoke failed: "+path)
                   print("LIVE GET OK "+path)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          opener=urllib.request.build_opener(NoRedirect())
+          for path,expected in [("/","/"),("/index.html","/"),("/bank-sampah/","/bank-sampah/")]:
+              try:
+                  opener.open(urllib.request.Request(origin+path,headers={"Cache-Control":"no-cache","User-Agent":"F4-Canonical-Check"}),timeout=20)
+                  raise RuntimeError("Retired website still returns content: "+path)
+              except urllib.error.HTTPError as exc:
+                  if exc.code!=301 or exc.headers.get("Location")!="https://flamboyan4.web.id"+expected:raise
+                  print("LEGACY_WEB_301_OK "+path)
+          with urllib.request.urlopen("https://flamboyan4.web.id/",timeout=20) as response:
+              if response.status!=200:raise RuntimeError("Main portal unavailable")
+              print("CANONICAL_PORTAL_OK")
           PY
