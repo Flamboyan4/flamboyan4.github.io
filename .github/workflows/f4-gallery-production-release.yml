@@ -136,8 +136,8 @@ jobs:
           uuid=str(names["DB"].get("id") or "")
           if not re.fullmatch(r"[a-fA-F0-9-]{36}",uuid):
               raise RuntimeError("Live D1 binding has invalid UUID. No deployment.")
-          if names.get("PHOTOS",{}).get("type")!="r2_bucket" or names.get("ASSETS",{}).get("type")!="assets":
-              raise RuntimeError("Required R2/ASSETS binding not recognized. No deployment.")
+          if names.get("PHOTOS",{}).get("type")!="r2_bucket":
+              raise RuntimeError("Required R2 binding not recognized. No deployment.")
           databases=call("/d1/database")
           production=next((d for d in databases if d.get("uuid")==uuid),None)
           if not production:
@@ -146,24 +146,10 @@ jobs:
           script=pathlib.Path("cloudflare/worker-terpadu-operasional-teruji.js").read_bytes()
           if len(script)<200000:raise RuntimeError("Worker source truncated")
           flags={k:v.get("text") for k,v in names.items() if k.endswith("_WRITE_ENABLED")}
-          metadata={"main_module":"main.js","keep_assets":True,
-                    "compatibility_date":settings.get("compatibility_date") or "2026-10-21",
-                    "bindings":[{"name":b["name"],"type":"inherit"} for b in bindings],
-                    "annotations":{"workers/message":"F4 gallery tags + album categories; preserve bindings"}}
-          boundary="----F4GallerySafeDeploy"
-          def part(name,raw,mime):
-              return (("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+name+"\"; filename=\""+name+"\"\r\nContent-Type: "+mime+"\r\n\r\n").encode()+raw+b"\r\n")
-          body=part("metadata",json.dumps(metadata).encode(),"application/json")+part("main.js",script,"application/javascript+module")+("--"+boundary+"--\r\n").encode()
-          call("/workers/scripts/"+worker+"?bindings_inherit=strict","PUT",body,"multipart/form-data; boundary="+boundary)
-          after=call("/workers/scripts/"+worker+"/settings")
-          after_names={b.get("name"):b for b in after.get("bindings") or []}
-          if set(after_names)!=set(names) or after_names.get("DB",{}).get("id")!=uuid:
-              raise RuntimeError("CRITICAL: post-deployment binding mismatch")
-          if any(after_names.get(k,{}).get("text")!=value for k,value in flags.items()):
-              raise RuntimeError("CRITICAL: post-deployment write flag mismatch")
-          print("GALLERY_PRODUCTION_DEPLOY_OK worker="+worker+" d1="+uuid)
-          print("SOURCE_SHA256="+hashlib.sha256(script).hexdigest())
-          print("BINDINGS_PRESERVED="+str(len(names)))
+          import sys
+          sys.path.insert(0,".github/scripts")
+          from f4_api_release import deploy_asset_free
+          deploy_asset_free(call,worker,script)
           PY
       - name: Verify live tag endpoints after release (read-only)
         run: |
