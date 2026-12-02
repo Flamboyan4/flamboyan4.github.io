@@ -67,7 +67,7 @@ async function open(record){
  const contributions=record.project_kind==='penggalangan';
  if(!orders&&!contributions)return;
  current={id:record.id};
- const mode=orders?'orders':'contributions';
+ const mode=orders?'orders':'contributions';let customFields=[],cachedRows=[];const route=mode+'?projectId='+encodeURIComponent(record.id);
  mount.replaceChildren();
  const panel=el('section','f4-pm-panel');
  const head=el('div','f4-pm-head'),left=el('div');
@@ -84,12 +84,16 @@ async function open(record){
  const list=el('div','f4-pm-list');panel.append(list);
  const editor=el('section','f4-pm-editor');panel.append(editor);
  mount.append(panel);
+ const baseOrderColumns=[['resident','Pemesan'],['item_name','Barang'],['quantity','Jumlah'],['unit_price_rp','Harga satuan'],['amount_due_rp','Tagihan'],['paid_rp','Diterima'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']];
+ const reportColumns=()=>orders?[...baseOrderColumns.slice(0,2),...customFields.map(f=>[f.key,f.label]),...baseOrderColumns.slice(2)]:[['contributor','Kontributor'],['contributed_on','Tanggal'],['amount_rp','Jumlah'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']];
+ const reportRows=()=>cachedRows.map(r=>({...r,...r.extra}));
  async function reload(){
   list.replaceChildren();stats.replaceChildren();
   try{
    const data=await api(mode+'?projectId='+(0,__f4.globals.encodeURIComponent)(record.id));
    if(current?.id!==record.id||!panel.isConnected)return;
    const rows=__f4.globals.Array.isArray(data.data)?data.data:[];
+   cachedRows=rows;customFields=Array.isArray(data.fields)?data.fields:[];
    const active=rows.filter(r=>r.status==='aktif');
    if(orders){
     const totalDue=active.reduce((n,r)=>n+(0,__f4.globals.Number)(r.amount_due_rp||0),0);
@@ -104,14 +108,10 @@ async function open(record){
     stats.append(text('Kontributor',active.length),text('Dana tercatat',rupiah(amount)),text('Target dana',rupiah(record.fund_target_rp||0)));
     description.textContent='Kontribusi disimpan di buku dana proyek. Ini bukan jurnal kas lorong dan tidak membuat transaksi kas otomatis.';
    }
-   controls.replaceChildren(
-    button(orders?'Tambah':'Catat',()=>edit(null),'f4-pm-btn f4-pm-primary'),
-    button('Unduh CSV',()=>downloadCsv(record.title,rows,orders?
-      [['resident','Nama pemesan'],['item_name','Barang'],['quantity','Jumlah'],['unit_price_rp','Harga satuan'],['amount_due_rp','Tagihan'],['paid_rp','Diterima'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']]:
-      [['contributor','Nama kontributor'],['contributed_on','Tanggal'],['amount_rp','Jumlah'],['payment_method','Metode'],['status','Status'],['notes','Keterangan']])),
-    button('Perbarui',reload)
-   );
+   controls.replaceChildren(button(orders?'Tambah pesanan':'Catat kontribusi',()=>edit(null),'f4-pm-btn f4-pm-primary'),button('Unduh CSV',()=>downloadCsv(record.title,reportRows(),reportColumns())),button('Laporan',showReport),button('Perbarui',reload));
+   if(orders)controls.insertBefore(button('Atur kolom',configureFields),controls.children[1]);
    if(!rows.length)list.append(el('p','f4-pm-empty','Belum ada catatan. Gunakan tombol tambah untuk mulai.'));
+   if(rows.length&&orders){const scroll=el('div','f4-pm-table-wrap'),table=el('table','f4-pm-table'),head=el('thead'),tr=el('tr');const columns=reportColumns();for(const [,label] of columns)tr.append(el('th','',label));tr.append(el('th','','Aksi'));head.append(tr);table.append(head);const body=el('tbody');for(const r of reportRows()){const row=el('tr');for(const [key] of columns)row.append(el('td','',r[key]??'—'));const cell=el('td');if(r.status==='aktif')cell.append(button('Edit',()=>edit(cachedRows.find(x=>x.id===r.id))),button('Batalkan',()=>cancelRow(r),'f4-pm-btn f4-pm-danger'));row.append(cell);body.append(row)}table.append(body);scroll.append(table);list.append(scroll);return;}
    for(const r of rows){
     const card=el('article','f4-pm-record'+(r.status!=='aktif'?' is-canceled':''));
     const title=el('div','f4-pm-record-head');
@@ -143,6 +143,30 @@ async function open(record){
    }
   }catch(error){description.textContent='Belum bisa memuat modul proyek: '+error.message}
  }
+ async function cancelRow(row){if(!await confirmCancel(row.resident||row.contributor))return;try{await api(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'cancel',id:row.id})});editor.replaceChildren();await reload()}catch(e){description.textContent=e.message}}
+ function showReport(){
+  editor.replaceChildren();const h=el('h3','','Laporan '+record.title),wrap=el('div','f4-pm-table-wrap'),table=el('table','f4-pm-table'),head=el('tr'),columns=reportColumns();
+  for(const [,label] of columns)head.append(el('th','',label));const thead=el('thead');thead.append(head);table.append(thead);const tbody=el('tbody');
+  for(const r of reportRows()){const tr=el('tr');for(const [key] of columns)tr.append(el('td','',r[key]??'—'));tbody.append(tr)}table.append(tbody);wrap.append(table);
+  const actions=el('div','f4-pm-actions');actions.append(button('Unduh CSV',()=>downloadCsv(record.title,reportRows(),columns)),button('Tutup',()=>editor.replaceChildren()));editor.append(h,stats.cloneNode(true),wrap,actions);editor.scrollIntoView({block:'nearest'});
+ }
+ function configureFields(){
+  editor.replaceChildren();const h=el('h3','','Struktur tabel pesanan'),form=el('form','f4-pm-form'),rows=el('div','f4-pm-schema-list'),message=el('p','f4-pm-message');
+  let draft=customFields.map(f=>({...f,options:[...f.options]}));const used=cachedRows.length>0;
+  const paint=()=>{rows.replaceChildren();for(const [i,f] of draft.entries()){
+   const line=el('div','f4-pm-schema-row');const name=field(line,'label','Nama kolom','text',f.label,true);name.maxLength=60;name.oninput=()=>f.label=name.value;
+   const typeWrap=el('label','f4-pm-field');typeWrap.append(el('span','','Jenis isian'));const type=el('select');for(const [v,l] of [['text','Teks'],['number','Angka'],['date','Tanggal'],['select','Dropdown']])type.add(new Option(l,v));type.value=f.type;const existing=used&&customFields.some(x=>x.key===f.key);type.disabled=existing;type.onchange=()=>{f.type=type.value;paint()};typeWrap.append(type);line.append(typeWrap);
+   if(f.type==='select'){const choices=field(line,'options','Pilihan (pisahkan dengan koma)','text',f.options.join(', '),true);choices.oninput=()=>f.options=choices.value.split(',').map(v=>v.trim()).filter(Boolean)}
+   const reqWrap=el('label','f4-pm-required'),req=el('input');req.type='checkbox';req.checked=f.required;req.onchange=()=>f.required=req.checked;reqWrap.append(req,el('span','','Wajib'));line.append(reqWrap);
+   const remove=button('Hapus',()=>{draft.splice(i,1);paint()});remove.disabled=existing;line.append(remove);rows.append(line)
+  }};
+  const add=button('Tambah kolom',()=>{if(draft.length>=20)return;draft.push({key:'x_'+crypto.randomUUID().replaceAll('-','').slice(0,16),label:'',type:'text',options:[],required:false});paint()});
+  const save=el('button','f4-pm-btn f4-pm-primary','Simpan struktur');save.type='submit';
+  const actions=el('div','f4-pm-actions');actions.append(add,button('Batal',()=>editor.replaceChildren()),save);
+  form.append(el('p','f4-pm-message','Kolom pemesan, barang, jumlah, harga, tagihan, pembayaran dan status tetap tersedia. Tambahkan ukuran, warna, pilihan paket, atau informasi lainnya.'),rows,message,actions);paint();
+  form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;save.disabled=true;try{await api(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'schema',fields:draft})});editor.replaceChildren();await reload()}catch(e){message.textContent=e.message;save.disabled=false}};
+  editor.append(h,form);editor.scrollIntoView({block:'nearest'});
+ }
  function edit(row){
   editor.replaceChildren();
   const heading=el('h3','',row?'Edit catatan':'Tambah catatan baru');
@@ -159,6 +183,10 @@ async function open(record){
    field(fields,'amount_rp','Nominal kontribusi (Rp)','number',row?.amount_rp??0,true);
    field(fields,'contributed_on','Tanggal','date',row?.contributed_on||new __f4.globals.Date().toLocaleDateString('sv-SE'),true);
   }
+  if(orders)for(const f of customFields){
+   if(f.type==='select'){const wrap=el('label','f4-pm-field'),select=el('select');wrap.append(el('span','',f.label));select.name=f.key;select.required=f.required;select.add(new Option(f.label,''));for(const v of f.options)select.add(new Option(v,v));select.value=row?.extra?.[f.key]||'';wrap.append(select);fields.append(wrap)}
+   else field(fields,f.key,f.label,f.type,row?.extra?.[f.key]||'',f.required);
+  }
   field(fields,'payment_method','Cara bayar','select',row?.payment_method||'');
   field(fields,'notes','Keterangan (opsional)','text',row?.notes||'');
   const message=el('p','f4-pm-message');
@@ -170,6 +198,7 @@ async function open(record){
    event.preventDefault();
    if(!form.reportValidity())return;
    const values=__f4.globals.Object.fromEntries(new __f4.globals.FormData(form).entries());
+   if(orders){values.extra=Object.fromEntries(customFields.map(f=>[f.key,values[f.key]||'']));for(const f of customFields)delete values[f.key]}
    for(const key of (orders?['quantity','unit_price_rp','paid_rp']:['amount_rp']))values[key]=(0,__f4.globals.Number)(values[key]);
    save.disabled=true;message.textContent='Menyimpan dan memverifikasi data…';
    try{
@@ -212,6 +241,16 @@ style.textContent=`
 .f4-pm-record-head span{font-size:11px;color:#43745a;background:#eff8ef;border-radius:8px;padding:3px 7px;white-space:nowrap}
 .f4-pm-record p{font-size:12px;line-height:1.55;color:#5c7464;margin:8px 0}
 .f4-pm-record>small{display:block;margin:7px 0;color:#75897d}
+.f4-pm-table-wrap{grid-column:1/-1;max-width:100%;overflow-x:auto;min-width:0}
+.f4-pm-table{width:100%;border-collapse:collapse;font-size:12px;color:#334155;white-space:nowrap}
+.f4-pm-table th,.f4-pm-table td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left}
+.f4-pm-table th{background:#f3f2fa;color:#5145cd;font-weight:650}
+.f4-pm-table td .f4-pm-btn{padding:5px 8px;margin:0 3px;font-size:11px}
+.f4-pm-schema-list{display:grid;gap:10px;margin:12px 0}
+.f4-pm-schema-row{display:grid;grid-template-columns:2fr 1.3fr 2fr auto auto;gap:8px;align-items:end;min-width:0}
+.f4-pm-schema-row>.f4-pm-field{min-width:0}
+.f4-pm-required{display:flex;gap:6px;align-items:center;min-height:42px;font-size:12px}
+@media(max-width:700px){.f4-pm-schema-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid #e2e8f0}}
 .f4-pm-editor{scroll-margin-top:96px}
 .f4-pm-editor:not(:empty){border:1px solid #dce9de;border-radius:15px;background:#fff;padding:17px}
 .f4-pm-editor h3{font-size:17px;margin:0 0 12px}
