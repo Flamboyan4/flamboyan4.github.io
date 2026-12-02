@@ -639,7 +639,7 @@ body.f4-resident-tools-active #f4-portal-float-actions{display:none}
 #f4-resident-tools button,#f4-resident-feedback button{font:inherit;cursor:pointer}
 #f4-resident-tools svg,#f4-resident-feedback svg{display:block;width:22px;height:22px;flex:none}
 #f4-resident-top:not([hidden]){display:grid;place-items:center;width:39px;height:39px;margin-right:8px;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;pointer-events:auto}
-#f4-resident-edge{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#f4-resident-edge:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 #f4-resident-edge .f4-resident-edge-btn{--f4-edge-width:21px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:max(48px,var(--f4-edge-drag-width,var(--f4-edge-width)));height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;background:transparent;color:#fff;overflow:hidden;pointer-events:auto;touch-action:pan-y;transition:width .2s ease;font:650 12px/1.2 system-ui;white-space:nowrap}
 #f4-resident-edge .f4-resident-edge-btn::before{content:'';position:absolute;z-index:-1;inset:0 0 0 auto;width:var(--f4-edge-drag-width,var(--f4-edge-width));border-radius:24px 0 0 24px;transition:width .2s ease,background .15s ease;box-shadow:0 2px 8px #211b5020}
 #f4-resident-edge .f4-resident-edge-btn[data-expanded="true"]{--f4-edge-width:136px}

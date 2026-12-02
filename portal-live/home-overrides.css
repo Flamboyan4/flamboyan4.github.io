@@ -202,7 +202,7 @@
  }
  /* Home-only date strip and inline activity disclosure. */
  #rencana[data-mobile-date-strip] #f4-upcoming-agenda,#rencana[data-mobile-date-strip] #f4-agenda-pagination{display:none}
- #rencana[data-mobile-date-strip] #f4-mobile-agenda{display:grid;gap:12px;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+ #rencana[data-mobile-date-strip] #f4-mobile-agenda{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
  #f4-mobile-agenda *{box-sizing:border-box}
  .f4-mobile-agenda-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
  .f4-mobile-agenda-head p{margin:0;color:#64748b;font-size:13px;line-height:1.35}
@@ -212,7 +212,7 @@
  .f4-mobile-agenda-controls button[data-agenda-today]{background:transparent;padding-inline:5px}
  .f4-mobile-agenda-controls button[aria-expanded="true"]{background:#5145cd;color:#fff}
  .f4-mobile-agenda-controls svg{width:17px;height:17px;flex:none}
- .f4-mobile-agenda-strip{position:relative;display:flex;gap:7px;min-width:0;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 1px;touch-action:pan-x pan-y}
+ .f4-mobile-agenda-strip{position:relative;display:flex;gap:8px;min-width:0;width:calc(100% + 2 * var(--f4-home-inset,13px));max-width:none;margin-inline:calc(-1 * var(--f4-home-inset,13px));overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:4px var(--f4-home-inset,13px);touch-action:pan-x pan-y}
  .f4-mobile-agenda-strip::-webkit-scrollbar{display:none}
  .f4-mobile-agenda-day{flex:0 0 clamp(43px,13.6vw,51px);display:grid;justify-items:center;align-content:center;gap:4px;min-height:69px;padding:7px 3px;border:1px solid transparent;border-radius:999px;background:#f3f4f7;color:#26334b;scroll-snap-align:center;font-family:inherit}
  .f4-mobile-day-week{font-size:12px;line-height:1.25;color:#64748b}
@@ -225,22 +225,22 @@
  .f4-mobile-agenda-day[aria-pressed="true"]{background:#5145cd;color:#fff}
  .f4-mobile-agenda-day[aria-pressed="true"] .f4-mobile-day-week{color:#fff}
  .f4-mobile-agenda-day[aria-pressed="true"] i{outline:1px solid #fff}
- .f4-mobile-agenda-results{display:grid;gap:0;min-width:0}
+ .f4-mobile-agenda-results{display:grid;gap:4px;min-width:0;padding:2px 0 8px}
  .f4-mobile-agenda-results>p{margin:0;font-size:13px;color:#64748b}
  .f4-mobile-event{--event-ink:#5145cd;--event-soft:#eeebfc;min-width:0;border-bottom:1px solid #e8eaf0}
  .f4-mobile-event[data-kind="bank"]{--event-ink:#087c6c;--event-soft:#e4f5eb}
  .f4-mobile-event[data-kind="gorol"]{--event-ink:#9b5608;--event-soft:#fff3df}
- .f4-mobile-event-summary{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;background:transparent;border:0;padding:9px 0 12px;color:#26334b;font-family:inherit}
+ .f4-mobile-event-summary{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:13px;width:100%;min-width:0;text-align:left;background:transparent;border:0;padding:13px 5px 17px;color:#26334b;font-family:inherit}
  .f4-mobile-event-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--event-soft);color:var(--event-ink)}
  .f4-mobile-event-icon svg{width:24px;height:24px}
- .f4-mobile-event-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+ .f4-mobile-event-copy{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
  .f4-mobile-event-category{font-size:12px;line-height:1.35;color:var(--event-ink)}
- .f4-mobile-event-copy strong{font-size:16px;line-height:1.35;font-weight:700}
+ .f4-mobile-event-copy strong{font-size:16px;line-height:1.45;font-weight:650}
  .f4-mobile-event-copy small{font-size:13px;line-height:1.4;color:#64748b}
  .f4-mobile-event-arrow{color:#64748b}
  .f4-mobile-event-arrow svg{width:18px;height:18px}
  .f4-mobile-event-summary[aria-expanded="true"] .f4-mobile-event-arrow svg{transform:rotate(180deg)}
- .f4-mobile-event-detail{padding:0 0 12px 54px;min-width:0}
+ .f4-mobile-event-detail{padding:0 5px 16px 62px;min-width:0}
  .f4-mobile-event-detail[hidden]{display:none}
  .f4-mobile-event-detail p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#475569;white-space:pre-wrap;overflow-wrap:anywhere}
  .f4-mobile-event-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
