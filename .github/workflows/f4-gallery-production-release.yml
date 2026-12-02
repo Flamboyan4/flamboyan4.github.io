@@ -35,6 +35,21 @@ jobs:
         run: |
           node --check cloudflare/worker-terpadu-operasional-teruji.js
           node --check portal-live/dokumentasi/community-gallery.js
+          node --check portal-live/resident-profile.js
+          node --check portal-live/dokumentasi/media-viewer.js
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const src=fs.readFileSync('portal-live/resident-profile.js','utf8');
+          const start=src.indexOf('function groupUploads('),end=src.indexOf("let profileTab=",start);
+          const groupUploads=new Function(src.slice(start,end)+'; return groupUploads;')();
+          const photo=(id,batchId,position,date)=>({id,batchId,position,date,url:'https://example.invalid/'+id,albumId:'a',caption:''});
+          const groups=groupUploads([photo('b','one',1,'2026-12-02 12:01:00'),photo('a','one',0,'2026-12-02 12:00:00'),photo('c','two',0,'2026-12-02 11:59:00')]);
+          assert.deepEqual(groups.map(g=>g.items.map(p=>p.id)),[['a','b'],['c']]);
+          assert.equal(groupUploads([photo('d','',null,'2026-12-02 10:00:20'),photo('e','',null,'2026-12-02 10:00:00')]).length,1);
+          assert.equal(groupUploads([photo('f','',null,'2026-12-02 11:00:00'),photo('g','',null,'2026-12-02 10:00:00')]).length,2);
+          console.log('PROFILE_UPLOAD_GROUP_TESTS_OK');
+          JS
           python3 - <<'PY'
           from pathlib import Path
           source=Path("cloudflare/worker-terpadu-operasional-teruji.js").read_text()
