@@ -1103,14 +1103,18 @@ function showForm(record){
   const linked=form.elements.namedItem('linked_key');
   const fields=form.elements.namedItem('display_fields');
   if(fields){
-   const choices=[['latest','Judul terbaru'],['stage','Tahap terbaru'],['status','Status'],['next','Agenda berikutnya'],['count','Jumlah tahap'],['date','Tanggal'],['orders','Jumlah pesanan'],['paid','Pesanan lunas'],['received','Dana diterima'],['remaining','Kekurangan'],['balance','Saldo dana'],['target','Target dana'],['contributors','Kontributor']];
-   const details=node('details');details.append(node('summary','Pilih informasi satu per satu'));const list=node('div',undefined,'sa-form-row');list.style.flexWrap='wrap';
+   const choices=[['latest','Judul kegiatan'],['stage','Nomor tahap'],['status','Status kegiatan'],['next','Agenda berikutnya'],['count','Progress selesai / total'],['date','Tanggal kegiatan'],['orders','Jumlah pesanan'],['paid','Pesanan lunas'],['received','Dana diterima'],['remaining','Kekurangan'],['balance','Saldo dana'],['target','Target dana'],['contributors','Kontributor']];
+   const fieldLabel=fields.parentElement;
+   const list=node('div');list.style.display='grid';list.style.gridTemplateColumns='repeat(auto-fit,minmax(130px,1fr))';list.style.gap='8px 12px';list.style.marginTop='8px';
    const checks=[];
-   for(const [key,label] of choices){const item=node('label');item.style.display='inline-flex';item.style.alignItems='center';item.style.gap='5px';item.style.flex='1 1 145px';const box=node('input');box.type='checkbox';box.value=key;box.style.width='auto';item.append(box,node('span',label));list.append(item);checks.push(box)}
-   const sync=()=>{const set=new Set(fields.value.split(','));checks.forEach(box=>box.checked=set.has(box.value))};
-   fields.addEventListener('change',sync);sync();
-   for(const box of checks)box.addEventListener('change',()=>{const value=checks.filter(c=>c.checked).map(c=>c.value).join(',');if(![...fields.options].some(o=>o.value===value))fields.add(new __f4.globals.Option('Pilihan sendiri ('+checks.filter(c=>c.checked).length+')',value));fields.value=value;fields.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}))});
-   details.append(list);fields.parentElement.append(details);
+   for(const [key,label] of choices){const item=node('label');item.style.display='flex';item.style.alignItems='center';item.style.gap='7px';const box=node('input');box.type='checkbox';box.value=key;box.style.width='auto';item.append(box,node('span',label));list.append(item);checks.push(box)}
+   const source=form.elements.namedItem('display_source'),finance=form.elements.namedItem('finance_source');
+   const relevant=()=>{const kind=typeField?.value,mode=source?.value||'',bank=mode==='bank-progress'||(!mode&&linked?.value==='bank-sampah');const keys=bank?['latest','stage','status','next','count','date']:mode==='information'?[]:kind==='pesanan'?['orders','paid','received','remaining']:kind==='kas'?['balance','target','remaining']:kind==='penggalangan'?['received','target','remaining','contributors']:[];if(['total','category'].includes(finance?.value))keys.push('balance','target','remaining');return new Set(keys)};
+   const sync=()=>{const valid=relevant(),raw=fields.value,selected=new Set(raw.split(','));checks.forEach(box=>{box.parentElement.hidden=!valid.has(box.value);box.parentElement.style.display=valid.has(box.value)?'flex':'none';box.checked=valid.has(box.value)&&(!raw||raw==='auto'||selected.has(box.value))});};
+   const change=()=>{const valid=relevant(),selected=checks.filter(c=>valid.has(c.value)&&c.checked).map(c=>c.value);const value=selected.length?selected.join(','):'auto';if(![...fields.options].some(o=>o.value===value))fields.add(new __f4.globals.Option('Pilihan sendiri ('+selected.length+')',value));fields.value=value;};
+   fields.addEventListener('change',sync);for(const control of [source,finance,typeField,linked])control?.addEventListener('change',sync);
+   for(const box of checks)box.addEventListener('change',()=>{if(!checks.some(c=>relevant().has(c.value)&&c.checked)){box.checked=true;return}change()});
+   fieldLabel.append(list);sync();
   }
   const note=node('p','', 'f4-admin-note');form.append(note);
   const refreshKind=()=>{
