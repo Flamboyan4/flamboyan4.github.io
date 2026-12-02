@@ -751,6 +751,7 @@ function updateAccountIdentity(){
  identityName.textContent=greeting;identityName.title=greeting;
  menuName.textContent=name+' · '+(role==='warga'?'Anggota':role==='superadmin'?'Superadmin':role==='admin'?'Admin':role==='donatur'?'Donatur':'Publik');
  avatar.title=name;avatar.setAttribute('aria-label','Buka menu akun: '+name);
+ document.dispatchEvent(new Event('f4:sidebar-identity'));
 }
 window.addEventListener('f4-account-profile-updated',event=>{
  const nama=String(event.detail?.nama||'').trim();
@@ -1018,6 +1019,92 @@ hamburger.addEventListener('click',()=>{
  else if(portal==='superadmin')window.f4ToggleSuperadminMenu?.();
 });
 makePortalSide();
+/* One desktop sidebar controller: explicit toggle, saved mode, keyboard tooltip,
+   and role-aware account footer. Dynamic legacy navigation may rebuild its DOM. */
+(()=>{
+ const html=document.documentElement,media=matchMedia('(min-width:1024px)'),key='f4-premium-sidebar-mode';
+ const sideSelector='#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer';
+ const brandSelector='.f4-direct-brand,.f4-sa-brand,#v16Brand,.v17-public-logo,.f4-book-brand';
+ let mode='compact',queued=false,tooltip=null,anchor=null;
+ try{if(localStorage.getItem(key)==='expanded')mode='expanded'}catch{}
+ const expanded=()=>mode==='expanded';
+ const toggleIcon=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m'+(expanded()?'7-11-3 3 3 3':'4-11 3 3-3 3')+'"/></svg>';
+ function hideTip(){if(tooltip)tooltip.hidden=true;anchor=null}
+ function renderToggle(button){
+  const label=expanded()?'Ringkas menu':'Buka menu';
+  button.setAttribute('aria-label',label);button.setAttribute('aria-expanded',String(expanded()));
+  button.innerHTML=toggleIcon()+'<span>'+label+'</span>';
+ }
+ function setMode(next){
+  mode=next;html.dataset.f4SidebarMode=mode;hideTip();
+  try{localStorage.setItem(key,mode)}catch{}
+  document.querySelectorAll('.f4-premium-sidebar-toggle').forEach(renderToggle);
+ }
+ function labelOf(node){
+  return (node.getAttribute('aria-label')||node.querySelector('.f4-direct-menu-label,.f4-bank-nav-label,.f4-premium-profile-copy strong')?.textContent||node.textContent||node.title||'').trim().replace(/\s+/g,' ');
+ }
+ function sync(){
+  queued=false;html.dataset.f4SidebarMode=mode;
+  if(!media.matches){hideTip();document.querySelectorAll('.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile').forEach(n=>n.remove());return}
+  for(const side of document.querySelectorAll(sideSelector)){
+   const host=side.id==='side-drawer'?side.querySelector('.drawer-panel'):side;
+   if(!host)continue;
+   const brand=host.querySelector(brandSelector);
+   if(!brand)continue;
+   let toggle=host.querySelector('.f4-premium-sidebar-toggle');
+   if(!toggle){
+    toggle=document.createElement('button');toggle.type='button';toggle.className='f4-premium-sidebar-toggle';
+    toggle.setAttribute('aria-controls',side.id);
+    renderToggle(toggle);
+    toggle.addEventListener('click',()=>setMode(expanded()?'compact':'expanded'));
+    const menu=side.id==='side-drawer'?host.querySelector('.f4-book-menu-wrap'):null;
+    if(menu)menu.prepend(toggle);else brand.after(toggle);
+   }
+   if(!side.matches('#v18PublicSide,#sideNav')){
+    let profile=host.querySelector('.f4-premium-sidebar-profile');
+    if(!profile){
+     profile=document.createElement('button');profile.type='button';profile.className='f4-premium-sidebar-profile';profile.hidden=true;
+     profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span>';
+     profile.addEventListener('click',()=>{if(session?.account&&!avatar.hidden)avatar.click()});host.append(profile);
+    }
+    profile.hidden=!session?.account;
+    const name=session?.account?displayAccountName():'';
+    const roleName=({warga:'Anggota',admin:'Admin',superadmin:'Superadmin',donatur:'Donatur'})[role]||'';
+    const title=profile.querySelector('strong'),subtitle=profile.querySelector('small');
+    if(title.textContent!==name)title.textContent=name;
+    if(subtitle.textContent!==roleName)subtitle.textContent=roleName;
+    profile.setAttribute('aria-label','Menu akun'+(name?': '+name:''));
+   }
+  }
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
+ function showTip(event){
+  if(!media.matches||expanded()||!(event.target instanceof Element))return;
+  const node=event.target.closest('button,a[href]');if(!node||!node.closest(sideSelector)||node.hidden||node.disabled)return;
+  if(anchor===node)return;
+  const label=labelOf(node);if(!label)return;
+  if(!tooltip||!tooltip.isConnected){tooltip=document.createElement('div');tooltip.id='f4-premium-sidebar-tooltip';tooltip.dataset.f4Persistent='shell';tooltip.setAttribute('role','tooltip');tooltip.hidden=true;document.body.append(tooltip)}
+  anchor=node;tooltip.textContent=label;tooltip.hidden=false;
+  const rect=node.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();
+  tooltip.style.left=Math.min(innerWidth-tip.width-8,rect.right+10)+'px';
+  tooltip.style.top=Math.max(8,Math.min(innerHeight-tip.height-8,rect.top+(rect.height-tip.height)/2))+'px';
+ }
+ function leaveTip(event){if(anchor&&(!event.relatedTarget||!anchor.contains(event.relatedTarget)))hideTip()}
+ document.addEventListener('pointerover',showTip,{passive:true});
+ document.addEventListener('pointerout',leaveTip,{passive:true});
+ document.addEventListener('focusin',showTip);
+ document.addEventListener('focusout',leaveTip);
+ document.addEventListener('scroll',hideTip,{capture:true,passive:true});
+ window.addEventListener('resize',hideTip,{passive:true});
+ media.addEventListener('change',schedule);
+ document.addEventListener('f4:portal-changed',schedule);
+ document.addEventListener('f4:sidebar-identity',schedule);
+ const observer=new MutationObserver(records=>{
+  if(records.some(r=>r.target instanceof Element&&(r.target.closest(sideSelector)||[...r.addedNodes].some(n=>n instanceof Element&&(n.matches(sideSelector)||n.querySelector(sideSelector))))))schedule();
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ sync();
+})();
 if(portal==='portal'){
  // Align the real scroll order of Kalender before Inventaris, without
  // rebuilding the existing forms, cards or their event listeners.
