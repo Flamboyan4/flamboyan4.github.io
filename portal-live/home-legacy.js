@@ -3402,7 +3402,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           if(special==='bank-sampah'||configured){
             if(special==='bank-sampah'&&(!row.display_source||row.display_source==='auto'))row={...row,display_source:'bank-progress'};
             const wantsBank=row.display_source==='bank-progress'||((!row.display_source||row.display_source==='auto')&&f4ProjectType(row.linked_key)==='banksampah');
-            if(wantsBank&&!bankPromise)bankPromise=(0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/bank',{credentials:'omit',cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false||!Array.isArray(d.progress))throw Error('Progres belum tersedia');return d}).catch(()=>null);
+            if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261202-isolated-v1').then(m=>m.readBankProgress()).catch(()=>null);
             if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
             const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
             if(generation!==f4ProjectLoadGeneration)return;
