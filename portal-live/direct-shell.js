@@ -56,8 +56,12 @@ const el=(tag,cl)=>{const n=document.createElement(tag);if(cl)n.className=cl;ret
 const bar=el('div');bar.id='f4-direct-bar';bar.dataset.f4Persistent='shell';
 const hamburger=el('button');hamburger.id='f4-mobile-menu';hamburger.type='button';hamburger.innerHTML=svg('menu');hamburger.setAttribute('aria-label','Buka menu halaman');
 const links=el('nav','f4-nav-links');links.setAttribute('aria-label','Pindah portal');
+// Navbar uses the same silhouettes as the mobile dock for cross-portal destinations.
+const navbarPaths={"bank":"<path d=\"M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5\"/><path d=\"M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12\"/><path d=\"m14 16-3 3 3 3\"/><path d=\"M8.293 13.596 7.196 9.5 3.1 10.598\"/><path d=\"m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843\"/><path d=\"m13.378 9.633 4.096 1.098 1.097-4.096\"/>","book":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","superadmin":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>"};
+const navbarIcon=key=>navbarPaths[key]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'+navbarPaths[key]+'</svg>':svg(key);
+function appendNavLabel(node,label){const text=el('span','f4-navbar-label');text.textContent=label;node.append(text)}
 function navButton(key,url,label){
- const a=el('a');a.dataset.f4PortalTarget=key==='home'?'portal':key;a.href=shellUrl(url);a.title=label;a.setAttribute('aria-label',label);a.innerHTML=svg(key);
+ const a=el('a');a.dataset.f4PortalTarget=key==='home'?'portal':key;a.href=shellUrl(url);a.title=label;a.setAttribute('aria-label',label);a.innerHTML=navbarIcon(key);appendNavLabel(a,label);
  const selected=(key==='home'?'portal':key)===(['dokumentasi',...residentKeys].includes(initialKey)?'portal':initialKey);
  a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');
  links.append(a);return a;
@@ -66,6 +70,7 @@ const portalMainLink=navButton('home',paths.portal,'Portal Utama');
 // One shared Portal Utama icon on every portal and for every role:
 // exactly the globe pictogram used by Bank Sampah; not the Beranda house.
 portalMainLink.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"></path></svg>';
+appendNavLabel(portalMainLink,'Portal Utama');
 navButton('bank',paths.bank,'Bank Sampah');
 const bookLink=navButton('book',paths.book,'Pembukuan');const adminLink=navButton('superadmin',paths.superadmin,'Superadmin');const donorLink=navButton('donor',paths.donor,'Laporan Donatur');
 bookLink.hidden=true;adminLink.hidden=true;donorLink.hidden=true;
@@ -79,8 +84,9 @@ const logout=el('button');logout.type='button';logout.textContent='Keluar';logou
 menu.append(menuName,socialProfile,settings,logout);
 const identity=el('div','f4-direct-identity');identity.id='f4-direct-identity';identity.hidden=true;
 const identityName=el('strong');identity.append(identityName);
-const meeting=el('a');meeting.id='f4-direct-meeting';meeting.href=shellUrl(paths.rapat);meeting.title='Rapat';meeting.setAttribute('aria-label','Rapat');
- meeting.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h8"/></svg>';
+const meeting=el('a');meeting.id='f4-direct-meeting';meeting.href=shellUrl(paths.rapat);meeting.title='Rapat & hasil rapat';meeting.setAttribute('aria-label','Rapat dan hasil rapat');
+ meeting.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6M17 14a5 5 0 0 1 4 5v1"/></svg>';
+ appendNavLabel(meeting,'Rapat');
  meeting.setAttribute('aria-current',initialKey==='rapat'?'page':'false');meeting.classList.toggle('f4-selected',initialKey==='rapat');
  bar.append(hamburger,identity,links,meeting,login,avatar,menu);
  const barHost=el('div');barHost.id='f4-shell-top';barHost.dataset.f4Persistent='shell';
