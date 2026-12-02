@@ -234,13 +234,15 @@ const residentTools=(()=>{
  const isExpanded=button=>button.dataset.expanded==='true';
  function setExpanded(value,only=null){
   for(const button of edgeButtons){
+   if(only&&only!==button)continue;
    const payment=button===paymentButton;
-   const expanded=payment||!!value&&(!only||only===button);
+   const expanded=!!value;
    button.dataset.expanded=String(expanded);button.style.removeProperty('--f4-edge-drag-width');
    button.setAttribute('aria-label',payment?'Pembayaran':expanded?'Masukan':'Tampilkan masukan');
    if(!payment)button.setAttribute('aria-expanded',String(expanded));
   }
  }
+ function resetShortcuts(){setExpanded(true,paymentButton);setExpanded(false,feedbackButton)}
  function openPayment(){
   if(!enabled)return false;
   wakeTools();setExpanded(true,paymentButton);pay.hidden=false;paymentButton.setAttribute('aria-expanded','true');return true;
@@ -272,7 +274,7 @@ const residentTools=(()=>{
  }
  function wakeTools(){
   if(!enabled||document.hidden)return;
-  if(root.dataset.toolsVisible!=='true')setExpanded(false);
+  if(root.dataset.toolsVisible!=='true')resetShortcuts();
   edge.hidden=false;
   top.hidden=shellScroll.y<=0;
   root.inert=false;root.dataset.toolsVisible='true';
@@ -288,7 +290,7 @@ const residentTools=(()=>{
   if(reset||scroller!==topScrollRoot){
    topScrollRoot=scroller;topScrollY=y;hideTools();return;
   }
-  if(y!==topScrollY){topScrollY=y;if(manualTools){manualTools=false;if(pay.hidden&&!suggestion.open)setExpanded(false)}wakeTools();}
+  if(y!==topScrollY){topScrollY=y;manualTools=false;wakeTools();}
   else if(y<=0)top.hidden=true;
  }
  function scheduleScroll(){
@@ -303,34 +305,48 @@ const residentTools=(()=>{
   document.body.classList.toggle('f4-resident-tools-active',allowed);
   root.hidden=!allowed;
   if(enabled===allowed&&toolsIdentity===identity)return;
-  window.F4Pdf.close();toolsIdentity=identity;enabled=allowed;setExpanded(false);lastRoute='';drag=null;
+  window.F4Pdf.close();toolsIdentity=identity;enabled=allowed;resetShortcuts();lastRoute='';drag=null;
   if(suggestion.open)suggestion.close();form.reset();feedbackStatus.textContent='';
   if(!enabled){hideTools();topScrollRoot=null;topScrollY=0}
   else {syncScroll(true);scheduleScroll();}
  }
  top.addEventListener('click',()=>shellScroll.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
- paymentButton.addEventListener('click',()=>{if(pay.hidden)openPayment();else closePayment()});
- for(const button of [feedbackButton]){
+ // Payment has three user-controlled positions: full, compact icon, and hidden rail.
+ // A new activity session starts full, but never overrides a compact selection mid-session.
+ for(const button of edgeButtons){
   button.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary)return;
-   drag={id:e.pointerId,x:e.clientX,start:isExpanded(button)?136:21,moved:false,button};
+   const minimum=button===paymentButton?48:21;
+   drag={id:e.pointerId,x:e.clientX,start:isExpanded(button)?136:minimum,minimum,moved:false,button};
+   queueIdle();
    button.setPointerCapture?.(e.pointerId);
   });
   button.addEventListener('pointermove',e=>{
    if(!drag||drag.id!==e.pointerId)return;
    const dx=drag.x-e.clientX;
    if(Math.abs(dx)>5)drag.moved=true;
-   if(drag.moved)button.style.setProperty('--f4-edge-drag-width',Math.max(21,Math.min(136,drag.start+dx))+'px');
+   if(drag.moved){button.dataset.dragging='true';button.style.setProperty('--f4-edge-drag-width',Math.max(drag.minimum,Math.min(136,drag.start+dx))+'px')}
   });
   button.addEventListener('pointerup',e=>{
    if(!drag||drag.id!==e.pointerId)return;
    const d=drag;drag=null;
-   if(d.moved){suppressClickUntil=Date.now()+350;setExpanded(d.x-e.clientX>6?true:e.clientX-d.x>6?false:isExpanded(button),button)}
-   else button.style.removeProperty('--f4-edge-drag-width');
+   delete button.dataset.dragging;
+   const dx=e.clientX-d.x;
+   if(d.moved){
+    suppressClickUntil=Date.now()+350;
+    if(button===paymentButton){
+     if(Math.abs(dx)<12){button.style.removeProperty('--f4-edge-drag-width');return}
+     if(dx>0&&(d.start===d.minimum||dx>=110)){button.style.removeProperty('--f4-edge-drag-width');hideTools();return}
+     manualTools=true;clearTimeout(activityTimer);activityTimer=0;
+     if(dx>0)closePayment();
+     setExpanded(dx<0,button);
+    }else setExpanded(dx< -6?true:dx>6?false:isExpanded(button),button);
+   }else button.style.removeProperty('--f4-edge-drag-width');
   });
-  button.addEventListener('pointercancel',()=>{drag=null;button.style.removeProperty('--f4-edge-drag-width')});
+  button.addEventListener('pointercancel',()=>{drag=null;delete button.dataset.dragging;button.style.removeProperty('--f4-edge-drag-width')});
   button.addEventListener('click',e=>{
    if(Date.now()<suppressClickUntil){e.preventDefault();return}
+   if(button===paymentButton){if(pay.hidden)openPayment();else closePayment();return}
    if(!isExpanded(button)){setExpanded(true,button);return}
    openFeedback();
   });
