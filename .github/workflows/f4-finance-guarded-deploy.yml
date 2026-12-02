@@ -12,6 +12,11 @@ on:
       - cloudflare/migrations/20261113_donatur_pendanaan.sql
       - .github/workflows/f4-finance-guarded-deploy.yml
       - .github/scripts/f4_api_release.py
+  pull_request:
+    paths:
+      - cloudflare/worker-terpadu-operasional-teruji.js
+      - .github/scripts/f4_api_release.py
+      - .github/workflows/f4-finance-guarded-deploy.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +38,24 @@ jobs:
           node --check donatur/donatur.js
           node --check donatur/admin.js
           python3 -m py_compile .github/scripts/f4_api_release.py
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0,".github/scripts")
+          from f4_api_release import validate_bindings
+          baseline={"DB":{"type":"d1","id":"db"},"PHOTOS":{"type":"r2_bucket","bucket_name":"photos"},"ASSETS":{"type":"assets"},"FINANCE_WRITE_ENABLED":{"type":"plain_text","text":"true"},"DRIVE":{"type":"secret_text"}}
+          expected={k:dict(v) for k,v in baseline.items() if k!="ASSETS"}
+          validate_bindings(baseline,expected)
+          for key in ("DB","PHOTOS","FINANCE_WRITE_ENABLED","DRIVE"):
+              bad={k:dict(v) for k,v in expected.items()}
+              del bad[key]
+              try:validate_bindings(baseline,bad)
+              except AssertionError:pass
+              else:raise RuntimeError("Missing binding accepted: "+key)
+          try:validate_bindings(baseline,baseline)
+          except AssertionError:pass
+          else:raise RuntimeError("Legacy static assets accepted")
+          print("ASSET_FREE_BINDING_GUARDS_OK")
+          PY
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
@@ -53,6 +76,7 @@ jobs:
           console.log('DUPLICATE_PORTAL_ROUTE_TEST_OK');
           JS
       - name: Publish Worker source, strictly inherit all production bindings
+        if: github.event_name != 'pull_request'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -365,6 +389,7 @@ jobs:
           deploy_asset_free(call,worker,script)
           PY
       - name: Live read-only health and public data smoke
+        if: github.event_name != 'pull_request'
         run: |
           python3 - <<'PY'
           import urllib.request,json
