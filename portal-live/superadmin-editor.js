@@ -1204,7 +1204,7 @@ function showForm(record){
   form.addEventListener('submit',event=>{if(!chosen){event.preventDefault();event.stopImmediatePropagation();note.textContent='Pilih template kartu terlebih dahulu.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261203-templates-v2'),import('/portal-live/project-card-renderer.js?v=20261203-templates-v2')]).then(([a,r])=>{adapter=a;renderer=r;drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261203-templates-v2'),import('/portal-live/project-card-renderer.js?v=20261203-order-setup-v1')]).then(([a,r])=>{adapter=a;renderer=r;drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});
