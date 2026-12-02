@@ -646,7 +646,7 @@ function ledger(){
   const iso=(0,__f4.globals.String)(x.tanggal||""),credit=(0,__f4.globals.Number)(x.kredit)||0,debit=(0,__f4.globals.Number)(x.debit)||0;
   const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?
    new __f4.globals.Date(iso+"T12:00:00Z").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):iso;
-  return {date,iso,type:(0,__f4.globals.String)(x.jenis||"Transaksi"),correction:isBankCorrection(x),credit,debit,
+  return {date,iso,type:(0,__f4.globals.String)(x.jenis||"Transaksi"),correction:isBankCorrection(x),correctionValue:(0,__f4.globals.Number)(x.koreksi)||0,credit,debit,
    balance:rupiah((0,__f4.globals.Number)(x.saldo)||0),month:iso.slice(0,7)};
  }).sort((a,b)=>b.iso.localeCompare(a.iso));
 }
@@ -684,48 +684,67 @@ function populateMonths(host,values,current,onChange){
  if(host.tagName==="SELECT")host.onchange=()=>onChange(host.value);
 }
 function openMemberHistory(kind,month="all",id=""){historyKind=kind;historyMonth=month;historyFocusId=id;navigate("bank-history");}
+function memberHistoryTitle(line){
+ if(line.kind==="deposit")return "Setoran sampah";
+ if(line.kind==="correction")return line.type;
+ if(line.kind==="out")return /pencairan/i.test(line.type)?"Pencairan tabungan":line.type;
+ return /hasil penjualan/i.test(line.type)?"Hasil penjualan":line.type;
+}
+function memberHistoryAmount(line){
+ if(line.kind==="deposit")return line.amountText;
+ const amount=line.kind==="correction"?line.correctionValue:line.credit-line.debit;
+ return (amount<0?"− ":amount>0?"+ ":"")+rupiah(__f4.globals.Math.abs(amount));
+}
+function memberHistoryIcon(line){
+ const kind=line.kind;
+ const icon=savingsStatIcon(kind==="deposit"?"deposit":kind==="out"?"payout":kind==="correction"?"history":"incoming");
+ icon.classList.add("f4-bank-history-icon","is-"+kind);return icon;
+}
 function showHistory(){
  const page=ensureScreen("bank-history","Riwayat Transaksi");
  if(!$("f4BankHistoryList")){
-  const filter=el("div","f4-bank-month-filter");filter.id="f4BankHistoryMonths";
-  const list=el("div","f4-bank-history-list");list.id="f4BankHistoryList";
   const panel=el("section","f4-bank-history-panel");
-  const types=el("div","f4-bank-history-types");types.id="f4BankHistoryTypes";panel.append(types,filter,list);
-  page.append(el("p","f4-bank-screen-status","Memuat transaksi..."),panel);
+  const types=el("div","f4-bank-history-types");types.id="f4BankHistoryTypes";
+  const tools=el("div","f4-bank-history-tools");tools.append(el("span","","Aktivitas"));
+  const filter=el("select","f4-bank-history-period");filter.id="f4BankHistoryMonths";filter.dataset.noCustom="1";filter.setAttribute("aria-label","Periode transaksi");tools.append(filter);
+  const list=el("div","f4-bank-history-list");list.id="f4BankHistoryList";
+  panel.append(types,tools,list);page.append(el("p","f4-bank-screen-status","Memuat transaksi…"),panel);
  }
- const types=$("f4BankHistoryTypes");if(types){types.replaceChildren();for(const [key,label] of [["all","Semua"],["deposit","Setoran"],["out","Pencairan"],["in","Saldo masuk"]]){const b=el("button","f4-bank-month-chip"+(historyKind===key?" is-active":""),label);b.type="button";b.setAttribute("aria-pressed",(0,__f4.globals.String)(historyKind===key));b.onclick=()=>{historyKind=key;historyMonth="all";historyFocusId="";showHistory()};types.append(b)}}
- const rows=historyLines().filter(x=>historyKind==="all"||x.kind===historyKind),available=months(rows);
- if(historyMonth==="latest"||!available.includes(historyMonth)&&historyMonth!=="all")
-  historyMonth=available[0]||"all";
- populateMonths($("f4BankHistoryMonths"),available,historyMonth,key=>{historyMonth=key;historyFocusId="";showHistory();});
- const host=$("f4BankHistoryList");host.replaceChildren();
+ const types=$("f4BankHistoryTypes");
+ types.replaceChildren();for(const [key,label] of [["all","Semua"],["deposit","Setoran"],["out","Pencairan"],["in","Saldo masuk"]]){
+  const btn=el("button","f4-bank-history-tab"+(historyKind===key?" is-active":""),label);btn.type="button";btn.setAttribute("aria-pressed",(0,__f4.globals.String)(historyKind===key));btn.onclick=()=>{historyKind=key;historyFocusId="";showHistory()};types.append(btn);
+ }
+ const all=historyLines(),rows=all.filter(x=>historyKind==="all"||x.kind===historyKind),available=months(all);
+ if(historyMonth==="latest"||!available.includes(historyMonth)&&historyMonth!=="all")historyMonth="all";
+ const filter=$("f4BankHistoryMonths");populateMonths(filter,available,historyMonth,key=>{historyMonth=key;historyFocusId="";showHistory()});
+ if(filter.options[0])filter.options[0].textContent="Semua periode";
+ const host=$("f4BankHistoryList");host.replaceChildren();let lastDate="";
  for(const line of rows.filter(x=>historyMonth==="all"||x.month===historyMonth)){
-  const deposit=line.kind==="deposit",out=line.debit>0,amount=out?line.debit:line.credit;
-  const item=el("article","f4-bank-history-line");
-  const badge=el("span","f4-bank-history-icon "+(deposit?"is-deposit":out?"is-out":"is-in"));
-  badge.setAttribute("aria-hidden","true");
-  badge.innerHTML=deposit?'<img src="/assets/icons/bank.svg" alt="">':
-   out?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>':
-   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m7-7-7 7-7-7"/></svg>';
-  item.append(badge);
-  const desc=el("span","f4-bank-history-copy");desc.append(el("strong","",line.type),el("small","",line.date));
-  const total=el("span","f4-bank-history-amount "+(deposit?"is-deposit":out?"is-out":"is-in"));
-  total.append(el("strong","",deposit?line.amountText:(out?"− ":"+ ")+rupiah(amount)),
-   el("small","",deposit?line.note:"Saldo "+line.balance));
-  item.append(desc,total);host.append(item);
-  if(deposit&&line.deposit){
-   const detail=el("details","f4-bank-history-deposit-detail");detail.open=historyFocusId===line.deposit.id;
-   detail.ontoggle=()=>{if(detail.open)historyFocusId=line.deposit.id;else if(historyFocusId===line.deposit.id)historyFocusId=""};
-   const title=el("summary","","Rincian setoran");detail.append(title);
-   for(const part of line.deposit.rincian||[]){const row=el("div","f4-bank-history-deposit-line");row.append(el("span","",part.barang||"Jenis sampah"),el("strong","",f4PrivateKg(part.beratKg)));detail.append(row)}
+  if(line.iso!==lastDate){host.append(el("h3","f4-bank-history-date",line.date||"Tanggal tidak tersedia"));lastDate=line.iso}
+  const deposit=line.kind==="deposit",kind=line.kind;
+  const item=el(deposit?"details":"article","f4-bank-history-item");
+  const row=el(deposit?"summary":"div","f4-bank-history-line");
+  const copy=el("span","f4-bank-history-copy");copy.append(el("strong","",memberHistoryTitle(line)));
+  const sub=deposit?(/terkonfirmasi/i.test(line.deposit?.status||"")?"Sudah terjual":"Belum terjual"):kind==="correction"?"Penyesuaian saldo":kind==="out"?"Dana keluar":"Saldo bertambah";
+  copy.append(el("small","",sub));
+  const total=el("span","f4-bank-history-amount is-"+kind);total.append(el("strong","",memberHistoryAmount(line)));
+  if(deposit){const amount=line.deposit?.nilaiSahRp;total.append(el("small","",/terkonfirmasi/i.test(line.deposit?.status||"")?(amount==null?"Nilai belum tersedia":rupiah(amount)):"Est. "+rupiah(line.deposit?.estimasiRp)))}
+  else total.append(el("small","","Saldo "+line.balance));
+  row.append(memberHistoryIcon(line),copy,total);
+  if(deposit){
+   row.append(bankUiSvg("chevron-right"));item.open=historyFocusId===line.deposit.id;
+   item.ontoggle=()=>{if(item.open)historyFocusId=line.deposit.id;else if(historyFocusId===line.deposit.id)historyFocusId=""};
+   const detail=el("div","f4-bank-history-deposit-detail");
+   for(const part of line.deposit.rincian||[]){const partRow=el("div","f4-bank-history-deposit-line");partRow.append(el("span","",part.barang||"Jenis sampah"),el("strong","",f4PrivateKg(part.beratKg)));detail.append(partRow)}
    const receipt=el("button","f4-bank-history-receipt","Lihat resi");receipt.type="button";receipt.onclick=()=>{
-    const rows=(memberStatement?.setoran||[]).filter(x=>x.status!=="Dibatalkan");const index=rows.findIndex(x=>x.id===line.deposit.id);
+    const records=(memberStatement?.setoran||[]).filter(x=>x.status!=="Dibatalkan");const index=records.findIndex(x=>x.id===line.deposit.id);
     const original=$("v12Deposits")?.querySelectorAll(".f4-member-tx")[index]?.querySelector(".f4-member-deposit-receipt");
     if(original)original.click();else {receipt.textContent="Resi belum tersedia";receipt.disabled=true}
-   };detail.append(receipt);host.append(detail);
-  }
+   };detail.append(receipt);item.append(row,detail);
+  }else item.append(row);
+  host.append(item);
  }
- if(!host.childElementCount)host.append(el("p","f4-bank-empty",rows.length?"Tidak ada transaksi pada bulan ini.":"Belum ada transaksi tercatat."));
+ if(!host.childElementCount)host.append(el("p","f4-bank-empty",memberStatement?"Tidak ada transaksi pada pilihan ini.":"Memuat transaksi…"));
  statusFor(page);
 }
 function showReport(){
@@ -1341,8 +1360,8 @@ function renderSavingsActivity(){
  const rows=historyLines().slice(0,4);
  for(const line of rows){const btn=el("button","f4-bank-savings-activity-row");btn.type="button";
   const deposit=line.kind==="deposit",out=line.debit>0;
-  const icon=savingsStatIcon(deposit?"deposit":out?"payout":"incoming");const copy=el("span","f4-bank-activity-copy");copy.append(el("strong","",line.type),el("small","",line.date));
-  const value=el("span","f4-bank-activity-value");value.append(el("strong","",deposit?line.amountText:(out?"− ":"+ ")+rupiah(out?line.debit:line.credit)));if(deposit)value.append(el("small","",line.note));
+  const icon=memberHistoryIcon(line);const copy=el("span","f4-bank-activity-copy");copy.append(el("strong","",memberHistoryTitle(line)),el("small","",line.date));
+  const value=el("span","f4-bank-activity-value");value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",/terkonfirmasi/i.test(line.deposit?.status||"")?"Sudah terjual":"Belum terjual"));
   btn.append(icon,copy,value);btn.onclick=()=>openMemberHistory(deposit?"deposit":out?"out":"all",line.month,line.deposit?.id||"");host.append(btn);
  }
  if(!rows.length)host.append(el("p","f4-bank-empty","Belum ada aktivitas tabungan."));
@@ -1370,13 +1389,13 @@ function ensureMemberPages(){
 function buildRequestPage(){
  const page=ensureScreen("bank-payout","Pengajuan Pencairan");
  const form=el("form","f4-bank-request-form");form.id="f4BankMemberRequestForm";
- form.innerHTML='<div class="f4-payout-available"><span>Saldo tersedia</span><strong id="f4BankPayoutBalance">—</strong></div><div id="f4BankPayoutEntry" class="f4-payout-step"><div class="f4-payout-nominal"><label for="f4BankPayoutAmount">Nominal pencairan</label><div class="f4-payout-amount-line"><span>Rp</span><input id="f4BankPayoutAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Nominal pencairan dalam rupiah"></div><small id="f4BankPayoutRemaining"></small></div><div class="f4-bank-quick-amounts" id="f4BankQuickAmounts"></div><div class="f4-payout-keypad" id="f4BankPayoutKeypad" aria-label="Papan angka"></div><button class="f4-bank-gold-action" id="f4BankRequestSubmit" type="submit" disabled>Lanjutkan</button></div><div id="f4BankPayoutConfirm" class="f4-payout-step" hidden></div><div id="f4BankPayoutSuccess" class="f4-payout-step" hidden></div>';
+ form.innerHTML='<div class="f4-payout-available"><span>Saldo tersedia</span><strong id="f4BankPayoutBalance">—</strong></div><div id="f4BankPayoutEntry" class="f4-payout-step"><div class="f4-payout-nominal" data-f4-keep-label><label for="f4BankPayoutAmount">Nominal pencairan</label><div class="f4-payout-amount-line"><input id="f4BankPayoutAmount" type="text" inputmode="numeric" autocomplete="off" value="Rp 0" aria-label="Nominal pencairan dalam rupiah"></div><small id="f4BankPayoutRemaining"></small></div><div class="f4-bank-quick-amounts" id="f4BankQuickAmounts"></div><div class="f4-payout-keypad" id="f4BankPayoutKeypad" aria-label="Papan angka"></div><button class="f4-bank-gold-action" id="f4BankRequestSubmit" type="submit" disabled>Lanjutkan</button></div><div id="f4BankPayoutConfirm" class="f4-payout-step" hidden></div><div id="f4BankPayoutSuccess" class="f4-payout-step" hidden></div>';
  form.onsubmit=submitRequest;
  const status=el("p","f4-bank-request-status","Memeriksa layanan pengajuan…");status.id="f4BankRequestStatus";status.setAttribute("role","status");
  const list=el("div","f4-bank-request-history");list.id="f4BankMemberRequests";
  const formPanel=el("section","f4-bank-payout-flow");formPanel.append(form,status);
  const historyPanel=el("details","f4-bank-request-history-panel f4-bank-payout-history");historyPanel.id="f4BankPayoutHistory";
- historyPanel.append(el("summary","f4-bank-screen-subhead","Riwayat pengajuan"),list);
+ const historyTitle=el("summary","f4-bank-screen-subhead");historyTitle.append(savingsStatIcon("history"),el("span","","Riwayat pengajuan"),bankUiSvg("chevron-right"));historyPanel.append(historyTitle,list);
  page.append(el("p","f4-bank-screen-status","Memuat saldo…"),formPanel,historyPanel);
  const input=$("f4BankPayoutAmount");
  input.addEventListener("input",()=>setPayoutAmount(money(input.value)));
@@ -1394,8 +1413,8 @@ function buildRequestPage(){
 }
 function setPayoutAmount(n){
  const input=$("f4BankPayoutAmount");if(!input)return;
- const safe=__f4.globals.Number.isSafeInteger(n)&&n>0?__f4.globals.Math.min(n,999999999999):0;
- input.value=safe>0?safe.toLocaleString("id-ID"):"";input.style.width=__f4.globals.Math.max(2,input.value.length+1)+"ch";syncPayoutControls();
+ const safe=__f4.globals.Number.isSafeInteger(n)&&n>0?__f4.globals.Math.min(n,100000000):0;
+ input.value=rupiah(safe);input.removeAttribute("style");syncPayoutControls();
 }
 function syncPayoutControls(){
  if(!$("f4BankMemberRequestForm"))return;
@@ -1459,10 +1478,11 @@ function renderPayoutCards(){
 function renderPayoutHistory(){
  const list=$("f4BankMemberRequests");if(!list)return;list.replaceChildren();
  for(const item of payoutItems){
-  const row=el("div","f4-bank-request-entry");const left=el("span");
-  left.append(el("strong","",rupiah(item.amount_rp)),el("small","",(0,__f4.globals.String)(item.requested_at||"").slice(0,10)));
+  const row=el("div","f4-bank-request-entry");const left=el("span","f4-bank-request-copy");
+  const iso=(0,__f4.globals.String)(item.requested_at||"").slice(0,10);const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?new __f4.globals.Date(iso+"T12:00:00Z").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):iso;
+  left.append(el("strong","","Tarik tunai"),el("small","",date));
   const state=el("span","f4-bank-request-state is-"+item.status,({dibayar:"Selesai",disetujui:"Disetujui",ditolak:"Ditolak",diajukan:"Ditinjau"})[item.status]||item.status);
-  row.append(left,state);list.append(row);
+  const amount=el("span","f4-bank-request-value");amount.append(el("strong","",rupiah(item.amount_rp)),state);row.append(savingsStatIcon("payout"),left,amount);list.append(row);
  }
  if(!payoutItems.length)list.append(el("p","f4-bank-empty",payoutLoaded?"Belum ada pengajuan.":"Memuat pengajuan…"));
 }
