@@ -43,6 +43,7 @@ jobs:
           node --check portal-live/home-legacy.js
           node --check portal-live/superadmin-editor.js
           node --check portal-live/project-modules.js
+          node --check portal-live/native-controls.js
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
@@ -54,6 +55,20 @@ jobs:
           assert.throws(()=>api.normalizeProjectOrderExtras(fields,{x_abcdef1234:'XL'}));
           assert.throws(()=>api.normalizeProjectOrderExtras(fields,{x_abcdef1234:''}));
           console.log('PROJECT_ORDER_SCHEMA_VALIDATION_OK');
+          const start=src.indexOf('async function handleAdminContent'),end=src.indexOf('__name(handleAdminContent',start),normEnd=src.indexOf('function normalizeProjectOrderExtras',a);
+          const statements=[];
+          const db={prepare(sql){return {bind(...args){return {sql,args}}}},async batch(rows){statements.push(...rows)}};
+          const model={projects:{table:'portal_project_cards',fields:{title:'text',project_kind:'projectKind',linked_key:'text'},required:['title']}};
+          const handler=new Function('superadmin','contentPath','contentModel','body','err','ok','normalizeContent','projectOrderSchema','crypto',src.slice(a,normEnd)+src.slice(start,end)+';return handleAdminContent')(()=>null,'/admin/',model,async req=>req.payload,(message,status)=>({message,status}),(data,status)=>({...data,status}),(_,v)=>v,async()=>{},{randomUUID:()=>'fixture'});
+          const req={method:'POST',headers:{get:()=>''},payload:{values:{title:'Pemesanan lampu',project_kind:'pesanan',linked_key:'project'},orderFields:fields}};
+          const saved=await handler(req,{DB:db},{id:'admin'},{pathname:'/admin/projects'});
+          assert.equal(saved.orderFieldsSaved,true);
+          assert.ok(statements.some(x=>x.sql.includes('f4_project_order_fields')&&x.args[0]===saved.id));
+          const count=statements.length;
+          req.payload.orderFields=[{key:'invalid',label:'Bad',type:'text'}];
+          assert.equal((await handler(req,{DB:db},{id:'admin'},{pathname:'/admin/projects'})).status,400);
+          assert.equal(statements.length,count);
+          console.log('PROJECT_ORDER_ATOMIC_CREATE_OK');
           JS
           node --input-type=module <<'JS'
           import fs from 'node:fs';
