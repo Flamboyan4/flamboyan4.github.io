@@ -74,7 +74,15 @@ function bankSaleCartIcon(){
  return svg;
 }
 // One native fixed dock; no JS writes to its position during browser scroll.
+function syncSavingsNavbar(){
+ const bar=$("f4-direct-bar"),hero=$("f4BankSavingsHero"),page=$("pagePribadi");
+ if(!bar)return;
+ const active=roleType()==="member"&&screen==="pribadi"&&page&&!page.classList.contains("hidden");
+ const green=active&&(!hero?.getClientRects().length||hero.getBoundingClientRect().bottom>bar.getBoundingClientRect().bottom+24);
+ bar.classList.toggle("f4-bank-savings-header",!!green);
+}
 function markDock(){
+ syncSavingsNavbar();
  __f4.window.dispatchEvent(new __f4.globals.CustomEvent("f4-shared-bank-route",{detail:screen}));
  for(const b of __f4.globals.document.querySelectorAll("#v16NavList .f4-bank-desktop-nav-link")){
   const selected=b.dataset.bankAppRoute===screen;
@@ -545,9 +553,9 @@ function savingsStatIcon(kind){
  svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
  const paths={
   incoming:'M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
-  payout:'M3 4h18v7H3zM6 8h12M8 11v8l4 2 4-2v-8M12 14v4m-2-2 2 2 2-2',
-  history:'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2',
-  deposit:'M3 7h18l-2 13H5L3 7Zm3 0 2-4h8l2 4M9 12h6m-3-3v6',
+  payout:'M5 3h14a2 2 0 0 1 2 2v4H3V5a2 2 0 0 1 2-2zM6 6h12M7 9v11h10V9M12 12v5m-2-2 2 2 2-2',
+  history:'M3 12a9 9 0 1 0 2.7-6.4L3 8M3 3v5h5M12 7v5l4 2',
+  deposit:'M5 8h14l2 5v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6zM3 13h18M12 3v6m-3-3 3 3 3-3M10 17h4',
   pending:'M12 7v5l3 2M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z'
  };
  const path=__f4.globals.document.createElementNS("http://www.w3.org/2000/svg","path");
@@ -1368,7 +1376,7 @@ function renderSavingsActivity(){
  const all=el("button","f4-bank-activity-all","Lihat semua");all.type="button";all.onclick=()=>openMemberHistory("all");host.append(all);
 }
 function syncSavings(){
- syncSavingsBalance();renderSavingsActivity();
+ syncSavingsNavbar();syncSavingsBalance();renderSavingsActivity();
  renderLatestComposition();
  renderCategoryTotals();
  syncPayoutControls();
@@ -1398,6 +1406,8 @@ function buildRequestPage(){
  const historyTitle=el("summary","f4-bank-screen-subhead");historyTitle.append(savingsStatIcon("history"),el("span","","Riwayat pengajuan"),bankUiSvg("chevron-right"));historyPanel.append(historyTitle,list);
  page.append(el("p","f4-bank-screen-status","Memuat saldo…"),formPanel,historyPanel);
  const input=$("f4BankPayoutAmount");
+ const syncKeyboard=()=>{input.inputMode=__f4.window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"none":"numeric"};syncKeyboard();
+ input.addEventListener("focus",syncKeyboard);
  input.addEventListener("input",()=>setPayoutAmount(money(input.value)));
  for(const value of [10000,25000,50000,"all"]){
   const btn=el("button","f4-bank-quick-amount",value==="all"?"Semua":value.toLocaleString("id-ID"));btn.type="button";
@@ -3293,6 +3303,9 @@ function init(){
  __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();requestsMember(true);}});
  __f4.globals.document.addEventListener("visibilitychange",()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();}}});
  (0,__f4.globals.setInterval)(()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();requestsMember();}}},45000);
+ __f4.window.addEventListener("scroll",syncSavingsNavbar,{passive:true});
+ __f4.globals.document.addEventListener("scroll",event=>{if(event.target===__f4.window.F4ShellScroll?.element())syncSavingsNavbar()},{capture:true,passive:true});
+ __f4.window.addEventListener("resize",syncSavingsNavbar,{passive:true});
  const original=__f4.window.goPage;
  if(typeof original==="function")__f4.window.goPage=function(route,...args){
     // Internal Bank routes render their own loading state; do not block the page on background requests.
