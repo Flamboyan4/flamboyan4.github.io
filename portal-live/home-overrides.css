@@ -119,6 +119,9 @@
  #rencana #calendar-wrapper{display:flex;flex-direction:column}
  #rencana #calendar-days-grid{flex:1;grid-auto-rows:minmax(44px,1fr)}
  #rencana #calendar-days-grid .f4-calendar-day{height:100%}
+}
+@media(min-width:768px){
+ #rencana #f4-agenda-panel{height:auto;min-width:0}
  #rencana #container-rencana{min-width:0;max-height:none;overflow:visible;padding:0;margin:0}
  #rencana #container-rencana>.f4-agenda-row{margin:0;padding:12px 4px}
  #rencana #f4-agenda-desktop-pages:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;color:#586477;font-size:13px}

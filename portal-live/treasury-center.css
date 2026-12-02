@@ -146,7 +146,8 @@ body:has(#f4-account-page){
 .tc-history-table .tc-table th:nth-child(6){width:19%}
 .tc-history-table .tc-table td:nth-child(5){text-align:right;white-space:nowrap}
 .tc-section-head,.tc-opening-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tc-section-head h3,.tc-opening-heading h3{margin:0}
+.tc-section-head h3,.tc-opening-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.tc-recent>.tc-section-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tc-secondary,.tc-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:var(--f4-control-radius,10px);padding:9px 13px;min-height:var(--f4-control-height,42px);font-size:12px;line-height:1.3;font-weight:750;cursor:pointer;white-space:nowrap}
 .tc-primary{background:var(--tc-accent);color:#fff}
 .tc-secondary{background:var(--tc-soft);color:var(--tc-accent)}

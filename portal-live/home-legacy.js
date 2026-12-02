@@ -1228,7 +1228,7 @@ async function salinLinkAgenda(date) {
         prev.disabled=slider.scrollLeft<=2;
         next.disabled=slider.scrollLeft>=max-2;
       };
-      const update=()=>{if(!scheduled){scheduled=true;__f4.window.requestAnimationFrame(updateNow)}};
+      const update=()=>{if(!scheduled){scheduled=true;(0,__f4.globals.requestAnimationFrame)(updateNow)}};
       slider.addEventListener('scroll',update,{passive:true});
       __f4.window.addEventListener('resize',update,{passive:true});
       if(typeof __f4.globals.ResizeObserver==='function')new __f4.globals.ResizeObserver(update).observe(slider);
