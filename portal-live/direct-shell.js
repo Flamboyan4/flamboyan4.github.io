@@ -523,6 +523,9 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
  }catch(error){
   try{await prepared?.dispose?.()}catch{}
   console.error('Navigasi portal:',error);
+  if(error?.code==='F4_RELEASE_MISMATCH'&&(!current.canLeave||await current.canLeave())&&stillAllowed()){
+   const fresh=new URL(target.href);fresh.searchParams.delete('f4ui');fresh.searchParams.delete('f4content');fresh.searchParams.set('f4recover',String(Date.now()));location.replace(fresh.href);return false;
+  }
   if(!detached){if(pop)restoreActiveUrl();showSessionNotice('Portal belum dapat dimuat.','Coba Lagi',()=>{void navigatePortal(target.href,{replace})});return false;}
   // A hard reload is only an error recovery after the old content has been disposed.
   location.replace(shellUrl(canAccessPortal(key)?target.href:'/'));return false;
