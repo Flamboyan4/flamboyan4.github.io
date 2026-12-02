@@ -206,7 +206,7 @@ const residentTools=(()=>{
  };
  const glyph=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
  const root=el('div');root.id='f4-resident-tools';root.dataset.f4Persistent='shell';root.hidden=true;
- root.setAttribute('aria-label','Akses cepat');
+ root.setAttribute('aria-label','Akses cepat');root.dataset.toolsVisible='false';root.inert=true;
  root.innerHTML='<button type="button" id="f4-resident-top" aria-label="Kembali ke atas" hidden>'+glyph('up')+'</button><div id="f4-resident-edge" hidden><button type="button" class="f4-resident-edge-btn" data-action="payment" data-expanded="false" aria-label="Tampilkan tombol pembayaran" aria-expanded="false">'+glyph('wallet')+'<span>Pembayaran</span></button><button type="button" class="f4-resident-edge-btn" data-action="feedback" data-expanded="false" aria-label="Tampilkan tombol kirim masukan" aria-expanded="false">'+glyph('feedback')+'<span>Masukan</span></button></div><section id="f4-resident-pay-panel" aria-label="Metode pembayaran" hidden><div class="f4-resident-pay-head"><strong>Pembayaran</strong><button type="button" data-close-payment aria-label="Tutup pembayaran">'+glyph('close')+'</button></div><a class="f4-resident-qr" href="'+qris+'" download="QRIS_Flamboyan4.jpg">'+glyph('qr')+'Unduh QRIS</a><div class="f4-resident-pay-accounts"></div><p class="f4-resident-pay-status" role="status" aria-live="polite"></p></section>';
  document.body.append(root);
  const edge=root.querySelector('#f4-resident-edge'),top=root.querySelector('#f4-resident-top'),pay=root.querySelector('#f4-resident-pay-panel'),payStatus=pay.querySelector('.f4-resident-pay-status');
@@ -253,8 +253,8 @@ const residentTools=(()=>{
  }
  // One inactivity timer for the entire action rail.
  function hideTools(){
-  clearTimeout(activityTimer);activityTimer=0;top.hidden=true;edge.hidden=true;
-  setExpanded(false);
+  clearTimeout(activityTimer);activityTimer=0;
+  root.dataset.toolsVisible='false';root.inert=true;closePayment();
  }
  function queueIdle(){
   clearTimeout(activityTimer);
@@ -266,8 +266,10 @@ const residentTools=(()=>{
  }
  function wakeTools(){
   if(!enabled||document.hidden)return;
+  if(root.dataset.toolsVisible!=='true')setExpanded(false);
   edge.hidden=false;
   top.hidden=shellScroll.y<=0;
+  root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
  }
  function syncScroll(reset=false){
@@ -340,8 +342,17 @@ const residentTools=(()=>{
   }catch(error){feedbackStatus.textContent='Saran belum berhasil disimpan: '+error.message}
   finally{sending=false;send.disabled=false}
  });
- document.addEventListener('click',e=>{if(!pay.hidden&&!root.contains(e.target))closePayment();wakeTools()});
- document.addEventListener('pointerdown',wakeTools,{capture:true,passive:true});
+ const touchLayout=()=>matchMedia('(max-width:1023px)').matches;
+ document.addEventListener('click',e=>{
+  if(!enabled||suggestion.open)return;
+  if(!pay.hidden&&!root.contains(e.target)){closePayment();wakeTools();return}
+  if(!touchLayout()){wakeTools();return}
+  if(root.contains(e.target)||suggestion.contains(e.target))return;
+  if(!(e.target instanceof Element)||e.target.closest('button,a,input,textarea,select,label,summary,[role="button"],[role="link"],[role="tab"],[contenteditable],[onclick],dialog,[role="dialog"],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,#f4-direct-sideback'))return;
+  if(window.getSelection()?.toString())return;
+  if(root.dataset.toolsVisible==='true')hideTools();else wakeTools();
+ });
+ document.addEventListener('pointerdown',()=>{if(!touchLayout())wakeTools()},{capture:true,passive:true});
  document.addEventListener('keydown',wakeTools,{capture:true});
  document.addEventListener('focusin',e=>{if(root.contains(e.target))wakeTools()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools()});
