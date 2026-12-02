@@ -1903,24 +1903,24 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView .f4-bank-month-chip:not(.is-active):hover{background:#f0f8f6;border-color:#9fd6c8;color:#087c70}
 #dashboardView .f4-bank-month-chip:focus-visible{outline:2px solid var(--f4-bank-teal,var(--f4-bank-primary,#087c6c));outline-offset:2px}
 .f4-bank-history-list{display:grid;gap:0}
-.f4-bank-history-line{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:13px 1px;border-bottom:1px solid #edf2ee}
+.f4-bank-history-line{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,43%);min-width:0;gap:10px;align-items:center;padding:14px 1px;border-bottom:1px solid #edf2ee}
 .f4-bank-history-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
 .f4-bank-history-icon :is(svg,img){display:block;width:19px;height:19px;object-fit:contain}
 .f4-bank-history-icon.is-in{background:var(--f4-bank-leaf,#43a047);color:#fff}
 .f4-bank-history-icon.is-out{background:var(--f4-bank-orange,#eb6a48);color:#fff}
 .f4-bank-history-copy{display:grid;gap:4px;min-width:0}
-.f4-bank-history-copy strong{font-size:12px;color:#264b36;font-weight:750;overflow-wrap:anywhere}
-.f4-bank-history-copy small{font-size:11px;color:#829387}
-.f4-bank-history-amount{display:grid;gap:4px;text-align:right}
-.f4-bank-history-amount strong{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.f4-bank-history-amount small{font-size:10px;color:#809184}
+.f4-bank-history-copy strong{font-size:15px;line-height:1.35;color:#264b36;font-weight:700;overflow-wrap:anywhere}
+.f4-bank-history-copy small{font-size:13px;line-height:1.4;color:#526c5d;overflow-wrap:anywhere}
+.f4-bank-history-amount{display:grid;gap:4px;min-width:0;text-align:right;overflow-wrap:anywhere}
+.f4-bank-history-amount strong{font-size:16px;line-height:1.3;font-weight:750;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.f4-bank-history-amount small{font-size:12px;line-height:1.4;color:#526c5d}
 .f4-bank-history-amount.is-in strong{color:#079252}
 .f4-bank-history-amount.is-out strong{color:#d84740}
 .f4-bank-empty{margin:7px 0;color:#718278;font-size:12px}
 #dashboardView .f4-bank-payout-hero{display:grid;gap:7px;border-radius:var(--f4-panel-radius,12px);padding:17px;background:var(--f4-bank-primary,#087c6c);color:#fff}
-.f4-bank-payout-hero small{font-size:11px;color:#dcf4e4}
-.f4-bank-payout-hero strong{font-size:27px;color:#fff}
-#dashboardView .f4-bank-request-form{display:grid;gap:8px}
+.f4-bank-payout-hero small{font-size:14px;line-height:1.4;color:#e4f6eb}
+.f4-bank-payout-hero strong{font-size:clamp(27px,7vw,34px);line-height:1.2;min-width:0;overflow-wrap:anywhere;color:#fff}
+#dashboardView .f4-bank-request-form{display:grid;gap:12px;min-width:0}
 .f4-bank-request-form label,.f4-bank-report-period label{display:block;font-size:12px;font-weight:700;color:#22583c;margin:4px 0 0}
 #dashboardView .f4-bank-request-form input,
 #dashboardView .f4-bank-request-form select,
@@ -1931,13 +1931,13 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView .f4-bank-gold-action{background:#ffc411;color:#243b29;border:0;padding:10px 13px;min-height:42px;border-radius:var(--f4-panel-radius,12px);font-weight:800;font-size:12px}
 #dashboardView .f4-bank-gold-action:disabled{opacity:.55;cursor:not-allowed}
 #dashboardView .f4-bank-secondary-action{background:#fff;color:#175f40;border:1px solid #ccdfd2;padding:10px 13px;min-height:42px;border-radius:var(--f4-panel-radius,12px);font-weight:750;font-size:12px}
-.f4-bank-request-status{margin:1px 0;font-size:11px;color:#6c8170;line-height:1.45}
-.f4-bank-request-history{display:grid;gap:8px}
-.f4-bank-request-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid #e8efea;border-radius:11px}
-.f4-bank-request-entry>span:first-child{display:grid;gap:4px}
-.f4-bank-request-entry strong{font-size:13px;color:#24543a}
-.f4-bank-request-entry small{font-size:10px;color:#7c8e80}
-.f4-bank-request-state{display:inline-flex;justify-content:center;align-items:center;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;color:#755b21;background:#fff3d4;white-space:nowrap;text-transform:capitalize}
+.f4-bank-request-status{margin:1px 0;font-size:13px;color:#526c5d;line-height:1.45}
+.f4-bank-request-history{display:grid;gap:0;min-width:0}
+.f4-bank-request-entry{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;min-width:0;gap:10px;padding:13px 0;border:0;border-bottom:1px solid #e8efea;border-radius:0}
+.f4-bank-request-entry>span:first-child{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.f4-bank-request-entry strong{font-size:17px;color:#24543a}
+.f4-bank-request-entry small{font-size:13px;color:#526c5d}
+.f4-bank-request-state{display:inline-flex;justify-content:center;align-items:center;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#755b21;background:#fff3d4;white-space:nowrap;text-transform:capitalize}
 .f4-bank-request-state.is-dibayar{background:#ddf4e4;color:#08613c}
 .f4-bank-request-state.is-ditolak{background:#ffebe7;color:#c4493d}
 .f4-bank-request-state.is-disetujui{background:#e6f1ff;color:#287ab0}
@@ -1952,29 +1952,29 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 .f4-bank-report-tile:nth-child(4){border-top:1px solid #e5eee8;border-left:1px solid #e5eee8}
 .f4-bank-report-tile:nth-child(4) strong{color:#a47500}
 .f4-bank-report-tile:nth-child(even) :is(small,strong){color:#287ab0}
-.f4-bank-report-tile small{font-size:12px;color:#607768;font-weight:500}
-.f4-bank-report-tile strong{font-size:19px;line-height:1.2;color:#08775e}
+.f4-bank-report-tile small{font-size:14px;line-height:1.35;color:#526c5d;font-weight:500;overflow-wrap:anywhere}
+.f4-bank-report-tile strong{font-size:21px;line-height:1.3;color:#08775e;min-width:0;overflow-wrap:anywhere}
 #dashboardView .f4-bank-report-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:var(--f4-control-gap,10px)}
 #dashboardView .f4-bank-report-list{display:grid;gap:0}
-#dashboardView .f4-bank-report-transaction{display:flex;justify-content:space-between;align-items:center;gap:11px;padding:12px 3px;border-bottom:1px solid #e8f0ea}
+#dashboardView .f4-bank-report-transaction{display:flex;justify-content:space-between;align-items:center;gap:11px;min-width:0;padding:14px 3px;border-bottom:1px solid #e8f0ea}
 #dashboardView .f4-bank-report-transaction>span:first-child{display:grid;gap:3px;min-width:0}
-#dashboardView .f4-bank-report-transaction strong{font-size:12px;color:#214e37;overflow-wrap:anywhere}
-#dashboardView .f4-bank-report-transaction small{font-size:10px;color:#7b8b7d}
-#dashboardView .f4-bank-report-transaction>span:last-child{font-size:12px;font-weight:800;white-space:nowrap;color:#168453}
+#dashboardView .f4-bank-report-transaction strong{font-size:15px;color:#214e37;overflow-wrap:anywhere}
+#dashboardView .f4-bank-report-transaction small{font-size:13px;color:#526c5d;overflow-wrap:anywhere}
+#dashboardView .f4-bank-report-transaction>span:last-child{font-size:16px;font-weight:750;min-width:0;max-width:43%;white-space:normal;overflow-wrap:anywhere;text-align:right;color:#168453}
 #dashboardView .f4-bank-report-transaction>span.is-out{color:#d45145}
 
-#dashboardView .f4-bank-manager-requests{display:grid;gap:12px;min-width:0;margin:0;padding:17px 18px;border:1px solid #dce8e1;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 4px 18px #153e3209}
+#dashboardView .f4-bank-manager-requests{display:grid;gap:12px;min-width:0;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .f4-bank-mobile-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .f4-bank-mobile-section-head h3{font-size:16px;font-weight:850;line-height:1.3;margin:0;color:#1b4c3a}
 #dashboardView .f4-bank-refresh-button{min-height:35px;padding:7px 12px;font-size:11px;font-weight:750;border:1px solid #d6e6dd;border-radius:10px;background:#fff;color:var(--f4-bank-primary,#087c6c)}
-.f4-bank-manager-request-list{display:grid;gap:8px}
-.f4-bank-manager-request{display:grid;gap:9px;padding:13px 14px;border:1px solid #e0ebe5;border-radius:12px;background:#fff}
+.f4-bank-manager-request-list{display:grid;gap:0;min-width:0}
+.f4-bank-manager-request{display:grid;gap:10px;min-width:0;padding:14px 0;border:0;border-bottom:1px solid #e0ebe5;border-radius:0;background:transparent}
 .f4-bank-manager-request-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.f4-bank-manager-request-head strong{font-size:12px;color:#24533a}
+.f4-bank-manager-request-head strong{font-size:15px;min-width:0;overflow-wrap:anywhere;color:#24533a}
 .f4-bank-manager-request-details{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.f4-bank-manager-request-details b{color:#16583a;font-size:17px}
-.f4-bank-manager-request-details small{color:#7a8d7c;font-size:11px}
-.f4-bank-manager-request>small{font-size:11px;color:#718174}
+.f4-bank-manager-request-details b{color:#16583a;font-size:20px;min-width:0;overflow-wrap:anywhere}
+.f4-bank-manager-request-details small{color:#526c5d;font-size:13px;overflow-wrap:anywhere}
+.f4-bank-manager-request>small{font-size:13px;color:#526c5d;overflow-wrap:anywhere}
 .f4-bank-manager-request-actions{display:flex;gap:8px}
 .f4-bank-manager-request-actions button{flex:1}
 /* Pengurus: satu sistem formulir dan aksi, tanpa menimpa scroll. */
@@ -3224,16 +3224,16 @@ body.f4-bank-app-admin #bank-admin-cash{width:100%;max-width:none;align-content:
 }
 .f4-bank-admin-cash-panel{
  box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-width:0;
- padding:15px;border:1px solid #dae9df;border-radius:var(--f4-panel-radius,12px);
- background:#fff;box-shadow:0 4px 18px #153e3209
+ padding:12px 0;border:0;border-radius:0;
+ background:transparent;box-shadow:none
 }
 .f4-bank-cash-panel-heading{
  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
- flex:0 0 42px;height:42px;min-height:42px;gap:10px;
+ flex:0 0 auto;min-height:44px;gap:10px;flex-wrap:wrap;
  min-width:0;margin:0;padding:0 0 9px;border-bottom:1px solid #e5eee8
 }
 .f4-bank-admin-cash-panel-title{
- margin:0;padding:0;font-size:15px;font-weight:850;line-height:1.3;color:#17563c
+ margin:0;padding:0;font-size:18px;font-weight:750;line-height:1.35;color:#17563c
 }
 /* This component owns its button height rather than inheriting the global 40px control minimum. */
 #dashboardView .f4-bank-cash-add-button{
@@ -3319,11 +3319,11 @@ body.f4-bank-app-admin #bank-admin-cash{width:100%;max-width:none;align-content:
 }
 .f4-bank-admin-cash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .f4-bank-admin-cash-stat{
- display:grid;gap:5px;min-width:0;padding:12px;
- border:1px solid #dce9df;border-radius:12px;background:#fff
+ display:grid;gap:5px;min-width:0;padding:12px 10px;
+ border:0;border-bottom:1px solid #dce9df;border-radius:0;background:transparent
 }
-.f4-bank-admin-cash-stat small{font-size:11px;color:#668070}
-.f4-bank-admin-cash-stat strong{font-size:17px;color:#165c3c}
+.f4-bank-admin-cash-stat small{font-size:13px;line-height:1.35;color:#526c5d;overflow-wrap:anywhere}
+.f4-bank-admin-cash-stat strong{font-size:21px;line-height:1.25;color:#165c3c;min-width:0;overflow-wrap:anywhere}
 .f4-bank-admin-cash-table{
  flex:1 1 auto;min-height:0;min-width:0;max-width:100%;
  overflow-x:auto;overscroll-behavior:contain;
@@ -3331,7 +3331,7 @@ body.f4-bank-app-admin #bank-admin-cash{width:100%;max-width:none;align-content:
 }
 .f4-bank-admin-cash-table::-webkit-scrollbar{display:none}
 .f4-bank-admin-cash-ledger{
- width:100%;border-collapse:collapse;min-width:0;table-layout:fixed;font-size:11.5px
+ width:100%;border-collapse:collapse;min-width:0;table-layout:fixed;font-size:13px
 }
 .f4-bank-admin-cash-ledger th,.f4-bank-admin-cash-ledger td{
  padding:9px 6px;text-align:left;vertical-align:top;
@@ -3341,7 +3341,7 @@ body.f4-bank-app-admin #bank-admin-cash{width:100%;max-width:none;align-content:
 .f4-bank-admin-cash-ledger :is(th,td):first-child{width:90px;white-space:nowrap}
 .f4-bank-admin-cash-ledger :is(th,td):nth-child(3){width:82px}
 .f4-bank-admin-cash-ledger :is(th,td):last-child{
- width:100px;text-align:right;white-space:nowrap;font-weight:750;color:#176a4b
+ width:112px;text-align:right;white-space:normal;overflow-wrap:anywhere;font-weight:750;color:#176a4b
 }
 @media(min-width:1100px){
  .f4-bank-cash-toolbar{display:none}
@@ -3357,9 +3357,10 @@ body.f4-bank-app-admin #bank-admin-cash{width:100%;max-width:none;align-content:
 }
 @media(max-width:760px){
  .f4-bank-own-fields{grid-template-columns:minmax(0,1fr)}
- .f4-bank-admin-cash-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .f4-bank-admin-cash-stat{padding:9px}
- .f4-bank-admin-cash-stat strong{font-size:13px}
+ .f4-bank-admin-cash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .f4-bank-admin-cash-stat{padding:10px 4px}
+ .f4-bank-admin-cash-stat:last-child{grid-column:1/-1;padding:12px;background:#f3f8f4;border-radius:10px}
+ .f4-bank-admin-cash-stat strong{font-size:19px}
 }
 @media(min-width:1024px){
 }
@@ -4325,20 +4326,20 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-status.is-error{background:#fff2e8;color:#985321}
 #pageLaporan .f4-analisis-results{display:grid;gap:12px;min-width:0}
 #pageLaporan .f4-analisis-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
-#pageLaporan .f4-analisis-metric{min-width:0;padding:13px 14px;border:1px solid #deebe2;border-top:3px solid var(--f4-bank-leaf,#43a047);border-radius:var(--f4-panel-radius,12px);background:#fff}
+#pageLaporan .f4-analisis-metric{min-width:0;padding:13px 10px;border:0;border-top:3px solid var(--f4-bank-leaf,#43a047);border-radius:0;background:transparent}
 #pageLaporan .f4-analisis-metric:nth-child(2){border-top-color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
 #pageLaporan .f4-analisis-metric:nth-child(3){border-top-color:var(--f4-bank-gold,#fdc010)}
 #pageLaporan .f4-analisis-metric:nth-child(4){border-top-color:var(--f4-bank-blue,#5969da)}
-#pageLaporan .f4-analisis-metric-head{display:flex;align-items:center;gap:7px;color:#477360;font-size:11px;line-height:1.3;font-weight:650}
+#pageLaporan .f4-analisis-metric-head{display:flex;align-items:center;gap:7px;color:#477360;font-size:13px;line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 #pageLaporan .f4-analisis-metric-head svg{width:17px;height:17px;flex:none;color:var(--f4-bank-leaf,#43a047)}
 #pageLaporan .f4-analisis-metric:nth-child(2) .f4-analisis-metric-head svg{color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
 #pageLaporan .f4-analisis-metric:nth-child(3) .f4-analisis-metric-head svg{color:#b58400}
 #pageLaporan .f4-analisis-metric:nth-child(4) .f4-analisis-metric-head svg{color:var(--f4-bank-blue,#5969da)}
-#pageLaporan .f4-analisis-metric strong{display:block;overflow-wrap:anywhere;color:#116a47;font-size:19px;line-height:1.3;margin-top:7px;font-weight:800}
+#pageLaporan .f4-analisis-metric strong{display:block;overflow-wrap:anywhere;color:#116a47;font-size:21px;line-height:1.3;margin-top:7px;font-weight:750}
 #pageLaporan .f4-analisis-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;align-items:stretch}
 #pageLaporan .f4-analisis-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;align-items:stretch}
-#pageLaporan .f4-analisis-panel{min-width:0;border:1px solid #e2eee6;border-radius:var(--f4-panel-radius,12px);padding:13px;background:#fff}
-#pageLaporan .f4-analisis-panel h3{margin:0;color:#174d34;font-size:17px;line-height:1.35;font-weight:800}
+#pageLaporan .f4-analisis-panel{min-width:0;border:0;border-bottom:1px solid #e2eee6;border-radius:0;padding:13px 8px;background:transparent}
+#pageLaporan .f4-analisis-panel h3{margin:0;color:#174d34;font-size:19px;line-height:1.35;font-weight:750}
 #pageLaporan .f4-analisis-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:12px}
 #pageLaporan .f4-analisis-panel-head small{color:#698173;font-size:12px;line-height:1.4}
 #pageLaporan .f4-analisis-empty{padding:24px 10px;color:#708477;text-align:center;font-size:12px}
@@ -4435,8 +4436,8 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
  #pageLaporan .f4-analisis-ranking button{flex:1;min-width:0;padding:9px 6px;font-size:10px;white-space:normal}
  #pageLaporan .f4-analisis-mode-row>.f4-analisis-filter{width:100%}
  #pageLaporan .f4-analisis-metric{padding:11px}
- #pageLaporan .f4-analisis-metric strong{font-size:16px}
- #pageLaporan .f4-analisis-panel{padding:12px}
+ #pageLaporan .f4-analisis-metric strong{font-size:20px}
+ #pageLaporan .f4-analisis-panel{padding:12px 0}
  #pageLaporan .f4-analisis-trend-panel{height:auto}
  #pageLaporan .f4-analisis-types{height:auto;min-height:400px;max-height:460px}
  #pageLaporan .f4-analisis-type-layout{grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden}
