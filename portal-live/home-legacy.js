@@ -3202,106 +3202,6 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const names={informasi:'Kegiatan',kas:'Dana Kas',penggalangan:'Penggalangan Dana',pesanan:'Pemesanan Barang',portal:'Portal Terhubung'};
       return names[row.project_kind]||'Aktif';
     }
-    function f4ProjectGeneric(row,bankData=null,fullCash=null){
-      const container=f4ProjectCardEl('article',
-        'f4-project-card bg-white rounded-card border border-slate-200 p-4 flex flex-col self-start');
-      container.dataset.dynamicProject='true';
-      container.dataset.projectId=(0,__f4.globals.String)(row.id||'');
-      container.style.order=(0,__f4.globals.String)((0,__f4.globals.Number)(row.sort_order)||0);
-      const header=f4ProjectCardEl('div','flex items-center justify-between gap-2 mb-2');
-      header.append(
-        f4ProjectCardEl('h4','font-bold text-slate-900 text-base min-w-0',row.title||'Proyek warga'),
-        f4ProjectCardEl('span','text-[10px] font-semibold rounded-full px-2 py-1 shrink-0 max-w-[40%] break-words text-center leading-tight '+f4ProjectBadge(f4ProjectStatus(row)),f4ProjectStatus(row))
-      );
-      container.append(header);
-      const source=row.display_source&&row.display_source!=='auto'?row.display_source:(f4ProjectType(row.linked_key)==='banksampah'?'bank-progress':'summary');
-      const isBank=source==='bank-progress';
-      const items=Array.isArray(bankData?.progress)?bankData.progress:[];
-      // Project milestone order is defined by its stage number, not API row order or date.
-      const latest=items.filter(Boolean).slice().sort((a,b)=>{const stage=x=>Number(String(x.stage||'').match(/\d+/)?.[0]||0);return stage(b)-stage(a)||String(b.happened_on||'').localeCompare(String(a.happened_on||''))})[0];
-      const completed=items.filter(x=>/selesai|tuntas|rampung/i.test(String(x.status||''))).length;
-      const fields=new Set(String(row.display_fields||'').split(',').filter(Boolean));const show=key=>!fields.size||fields.has('auto')||fields.has(key);
-      const photoMode=row.photo_source||'auto';
-      const latestPhoto=isBank&&['auto','latest'].includes(photoMode)?f4BankProjectPhotoCandidates(latest?.photoUrl||latest?.photo_url)[0]:'';
-      const photo=photoMode==='none'?'':latestPhoto||row._cover||f4ProjectImage(row.image_ref)||(isBank&&['auto','latest'].includes(photoMode)?'/assets/banner-bank-sampah.jpg':'');
-      if(photo){
-        const img=f4ProjectCardEl('img','w-full h-28 object-cover rounded-lg mb-2.5');
-        img.src=photo;img.loading='lazy';img.alt='Foto proyek '+(0,__f4.globals.String)(row.title||'');img.onerror=()=>{img.onerror=null;const fallback=row._cover||f4ProjectImage(row.image_ref);if(fallback&&fallback!==photo)img.src=fallback;else if(isBank&&photoMode==='auto')img.src='/assets/banner-bank-sampah.jpg';else img.remove()};if(extractFolderId(row.image_ref)){const cover=f4ProjectCardEl('button','w-full block overflow-hidden rounded-lg mb-2.5');cover.type='button';cover.setAttribute('aria-label','Lihat foto '+row.title);cover.onclick=()=>openGalleryGridModal(row.image_ref,row.title);img.classList.remove('mb-2.5');cover.append(img);container.append(cover)}else container.append(img);
-      }
-      const desc=(0,__f4.globals.String)(row.description||'').trim();
-      if(!isBank&&desc&&desc!==f4ProjectStatus(row))container.append(f4ProjectCardEl('p','text-xs text-slate-600 leading-relaxed mb-3',desc));
-      const kind=(0,__f4.globals.String)(row.project_kind||'informasi');
-      const stat=row._module==='jersey'?(row._orderSummary||{}):(row.ringkasan||{}),fundStat=row.ringkasan||{},goal=f4ProjectNumber(row.fund_target_rp);
-      const finance=row.finance_source||'auto';const explicitFinance=['category','total'].includes(finance);
-      const canMoney=f4CanReadKas()&&finance!=='none';
-      const money=finance==='total'?fullCash:finance==='category'||kind==='kas'?f4ProjectNumber(fundStat.danaMasukRp)-f4ProjectNumber(fundStat.danaKeluarRp):f4ProjectNumber(stat.danaMasukRp);
-      const panel=f4ProjectCardEl('div','space-y-1.5');
-      const add=(name,value)=>{const line=f4ProjectCardEl('div','flex justify-between items-start gap-2 text-xs py-0.5');
-        line.append(f4ProjectCardEl('span','text-slate-600',name),f4ProjectCardEl('strong','text-right font-semibold text-slate-800',value));panel.append(line)};
-      if(isBank){
-        if(!bankData)add('Perkembangan','Belum dapat dimuat');
-        else if(!latest)add('Perkembangan','Belum ada kegiatan publik');
-        else{
-         if(show('latest'))panel.append(f4ProjectCardEl('strong','block text-sm text-slate-900 mb-1',latest.title||'Perkembangan terbaru'));
-         const meta=[];
-         if(show('stage')&&latest.stage)meta.push(/^tahap/i.test(String(latest.stage))?String(latest.stage):'Tahap '+String(latest.stage));
-         if(show('count')){
-          const line=f4ProjectCardEl('div','flex items-center justify-between gap-2 text-xs');line.append(f4ProjectCardEl('span','text-slate-600','Progres kegiatan'),f4ProjectCardEl('strong','text-emerald-700 font-bold',completed+' dari '+items.length+' selesai'));panel.append(line);
-          const track=f4ProjectCardEl('div','w-full bg-slate-100 rounded-full h-2 overflow-hidden');const bar=f4ProjectCardEl('div','h-full rounded-full bg-emerald-600');bar.style.width=(items.length?completed/items.length*100:0)+'%';track.append(bar);panel.append(track);
-         }
-         if(show('status')&&latest.status)meta.push(latest.status);
-         if(show('date')&&latest.happened_on){const d=new Date(String(latest.happened_on).slice(0,10)+'T00:00:00');if(!Number.isNaN(d.getTime()))meta.push(d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}));}
-         if(meta.length)panel.append(f4ProjectCardEl('p','text-xs text-slate-500 leading-relaxed mb-1',meta.join(' · ')));
-         if(show('next')&&latest.next_step){const next=f4ProjectCardEl('p','text-xs text-slate-600 leading-snug');next.append(f4ProjectCardEl('span','font-semibold text-slate-700','Berikutnya: '),__f4.globals.document.createTextNode(latest.next_step));panel.append(next);}
-        }
-      }else if(source==='information'){}
-      else if(kind==='pesanan'){
-        if(row._module==='jersey'&&!row._orderSummary){add('Pesanan','Data belum tersedia')}
-        else{
-         const metrics=f4ProjectCardEl('div','grid grid-cols-3 gap-2 text-center');
-         for(const [key,label,value,color] of [['orders','Pemesan',stat.jumlahPesanan,'text-indigo-700'],['paid','Lunas',stat.lunas,'text-emerald-700'],['dp','DP / Cicil',stat.dp,'text-amber-700']]){if(!show(key)||value==null)continue;const m=f4ProjectCardEl('div','bg-slate-50 rounded-lg px-1 py-2 min-w-0');m.append(f4ProjectCardEl('p','text-[10px] text-slate-500',label),f4ProjectCardEl('strong','text-sm '+color,String(value)));metrics.append(m)}
-         if(metrics.childElementCount)panel.append(metrics);
-         if(canMoney&&!explicitFinance&&show('received')){const amount=f4ProjectCardEl('div','flex items-center justify-between gap-2 bg-emerald-800 text-white rounded-lg p-2.5');amount.append(f4ProjectCardEl('span','text-xs','Dana terkumpul'),f4ProjectCardEl('strong','text-sm',f4ProjectRp(money)));panel.append(amount)}
-         if(canMoney&&!explicitFinance&&show('remaining'))add('Sisa tagihan',f4ProjectRp(stat.sisaTagihanRp??Math.max(0,f4ProjectNumber(stat.totalTagihanRp)-money)));
-        }
-      }else if((kind==='kas'||kind==='penggalangan')&&!explicitFinance){
-        if(!canMoney){if(finance!=='none')add('Keuangan','Login untuk lihat')}
-        else if(finance==='total'&&money===null)add('Saldo kas','Belum dapat dimuat');
-        else if((kind==='kas'||finance==='category')&&finance!=='total'&&!(0,__f4.globals.String)(row.fund_source||'').trim())add('Sumber kas','Belum diatur');
-        else{
-        if(show('balance')||show('received'))add(kind==='kas'?'Saldo dana terkait':'Dana terkumpul',f4ProjectRp(money));
-        if(goal>0){
-          if(show('target'))add('Target',f4ProjectRp(goal));if(show('remaining'))add('Kekurangan',f4ProjectRp(__f4.globals.Math.max(0,goal-money)));
-          const line=f4ProjectCardEl('div','w-full h-2 rounded-full bg-emerald-100 mt-2 overflow-hidden');
-          const fill=f4ProjectCardEl('div','h-full rounded-full bg-emerald-600');
-          fill.style.width=__f4.globals.Math.max(0,__f4.globals.Math.min(100,money/goal*100))+'%';line.append(fill);panel.append(line);
-        }
-        }
-        if(kind==='penggalangan'&&show('contributors'))add('Kontributor',f4ProjectNumber(stat.jumlahKontributor)+' orang');
-      }else if(kind==='portal'){
-        add('Jenis','Terhubung portal');
-      }else if(!explicitFinance){
-        add('Informasi','Proyek lingkungan');
-      }
-      if(explicitFinance){
-        if(!canMoney)add('Keuangan','Login untuk lihat');
-        else if(finance==='category'&&!String(row.fund_source||'').trim())add('Sumber kas','Belum diatur');
-        else if(money===null)add('Saldo dana','Belum tersedia');
-        else {
-          if(goal>0){const pct=Math.min(100,Math.max(0,money/goal*100)),line=f4ProjectCardEl('div','flex justify-between text-xs font-semibold text-slate-700');line.append(f4ProjectCardEl('span','',finance==='total'?'Kas / Target':'Progres dana'),f4ProjectCardEl('span','text-indigo-700',Math.round(pct)+'%'));panel.append(line);const track=f4ProjectCardEl('div','w-full bg-slate-100 rounded-full h-2 overflow-hidden'),bar=f4ProjectCardEl('div','h-full rounded-full bg-indigo-600');bar.style.width=pct+'%';track.append(bar);panel.append(track)}
-          const grid=f4ProjectCardEl('div','grid grid-cols-3 gap-1 text-center');
-          for(const [visible,label,val,color] of [[goal>0&&show('target'),'Target',goal,'text-slate-800'],[show('balance')||show('received'),finance==='total'?'Saldo Kas':'Saldo dana',money,'text-emerald-700'],[goal>0&&show('remaining'),'Kekurangan',Math.max(0,goal-money),'text-rose-700']]){if(!visible)continue;const m=f4ProjectCardEl('div','bg-slate-50 rounded-lg py-2 px-1 min-w-0');m.append(f4ProjectCardEl('p','text-[10px] text-slate-500',label),f4ProjectCardEl('strong','text-[11px] break-words '+color,f4ProjectRp(val)));grid.append(m)}if(grid.childElementCount)panel.append(grid)
-        }
-      }
-      if(panel.childElementCount)container.append(panel);
-      const link=f4ProjectLink(row.target_url)||(isBank?'/bank-sampah/':'')||
-        ((0,__f4.globals.String)(row.linked_key||'')==='bank-sampah'?'/bank-sampah/':'');
-      if(row._module==='jersey'){const action=f4ProjectCardEl('button','mt-2 w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 rounded-lg border border-indigo-100 text-xs text-center','Lihat Pesanan');action.type='button';action.onclick=()=>openModalJersey();container.append(action)}else if(link){
-        const action=f4ProjectCardEl('a','mt-2 w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 rounded-lg border border-indigo-100 text-xs text-center','Buka Projek');
-        action.href=link;container.append(action);
-      }
-      return container;
-    }
     // Sumber Gapura adalah saldo akhir seluruh jurnal aktif Pembukuan, termasuk
     // saldo awal serah terima. Permintaan tetap membutuhkan sesi login server.
     function f4ProjectCashMessage(message){
@@ -3396,20 +3296,20 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const adapter=await import('/portal-live/project-card-source.js?v=20261203-project-source-v1');
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261203-builder-v1'),import('/portal-live/project-card-renderer.js?v=20261203-builder-v1')]);
         for(let row of rows){
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};
           if(module==='jersey'){row._orderSummary=adapter.jerseySummary(data);if(!row.image_ref&&(!row.photo_source||row.photo_source==='auto'))row.image_ref=FOLDER_JERSEY_URL}
           if(module==='gapura'&&!row.image_ref&&(!row.photo_source||row.photo_source==='auto'))row.image_ref=FOLDER_GAPURA_URL;
-          if(row.photo_source!=='none'&&!row._cover&&extractFolderId(row.image_ref)){try{const photos=await f4LoadProjectFolderItems(extractFolderId(row.image_ref));row._cover=photos.find(p=>p.type==='image')?.thumb||''}catch{}}
+          if(!row._cover)row._cover=await adapter.resolveProjectCover(row).catch(()=> '');
           if(module==='bank-sampah'&&(!row.display_source||row.display_source==='auto'))row.display_source='bank-progress';
           const wantsBank=row.display_source==='bank-progress';
           if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261202-isolated-v1').then(m=>m.readBankProgress()).catch(()=>null);
           if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
           const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
           if(generation!==f4ProjectLoadGeneration)return;
-          const card=f4ProjectGeneric(row,bankData,fullCash);f4ProjectShareControl(card,row);slider.append(card);
+          const card=renderer.renderProjectCard(row,{bankData,fullCash,canMoney:f4CanReadKas()&&row.finance_source!=='none',onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null,onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});slider.append(card);
         }
         empty.textContent=rows.length?'':'Belum ada projek.';
         empty.hidden=rows.length>0;
