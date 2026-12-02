@@ -3,9 +3,16 @@ on:
   push:
     branches: [main]
     paths:
+      - portal-live/direct-shell.js
+      - portal-live/direct-shell.css
       - portal-live/home-legacy.js
       - portal-live/home-overrides.css
       - index.html
+      - .github/workflows/f4-mobile-agenda-check.yml
+  pull_request:
+    paths:
+      - portal-live/direct-shell.js
+      - portal-live/direct-shell.css
       - .github/workflows/f4-mobile-agenda-check.yml
   workflow_dispatch:
 permissions:
@@ -20,7 +27,9 @@ jobs:
         with:
           node-version: '22'
       - name: Check actual source syntax
-        run: node --check portal-live/home-legacy.js
+        run: |
+          node --check portal-live/home-legacy.js
+          node --check portal-live/direct-shell.js
       - name: Install browser test runner
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.57.0
@@ -78,5 +87,82 @@ jobs:
             await page.setViewportSize({width:1366,height:768});
             assert.equal(await page.locator('#f4-mobile-agenda').isVisible(),false);
             console.log('MOBILE_AGENDA_COMPONENT_OK');
+          }finally{await browser.close()}
+          JS
+
+      - name: Test existing shared floating controls in browser
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const source=readFileSync('portal-live/direct-shell.js','utf8');
+          const css=readFileSync('portal-live/direct-shell.css','utf8');
+          const start=source.indexOf('const residentTools=(()=>{');
+          const end=source.indexOf('window.F4ResidentTools=residentTools;',start);
+          assert.ok(start>=0&&end>start);
+          const component=source.slice(start,end);
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          try{
+            for(const width of [390,1366]){
+              const page=await browser.newPage({viewport:{width,height:780},hasTouch:width===390});
+              await page.setContent('<style>'+css+'</style><div style="position:fixed;left:10px;top:20px;z-index:10"><button id="other">Action</button><input id="field"><div role="combobox" id="combo">Choice</div><div class="f4-control-overlay" id="dropdown"><div role="option" id="option">Option</div></div><div id="blank" style="width:180px;height:50px">Empty area</div></div><main style="height:3000px"></main>');
+              await page.evaluate(({component})=>{
+                const el=(tag,cl)=>{const n=document.createElement(tag);if(cl)n.className=cl;return n};
+                const shellScroll={element:()=>document.scrollingElement,get y(){return window.scrollY},scrollTo:o=>window.scrollTo(o)};
+                const canAccessPortal=()=>true,activePortalKey='portal',session=null;
+                window.F4Pdf={close(){}};
+                eval(component+'\nwindow.testRail=residentTools;residentTools.syncRole("public");');
+                document.querySelector('#other').onclick=()=>window.scrollTo(0,300);
+                document.querySelector('#option').onclick=()=>document.querySelector('#dropdown').remove();
+              },{component});
+              const rail=page.locator('#f4-resident-tools'),arrow=page.locator('#f4-resident-top');
+              const pay=page.locator('[data-action=payment]'),feedback=page.locator('[data-action=feedback]');
+              const state=()=>rail.getAttribute('data-tools-visible');
+              const x=()=>pay.evaluate(e=>e.getBoundingClientRect().left);
+              const opacity=()=>arrow.evaluate(e=>Number(getComputedStyle(e).opacity));
+              await page.locator('#other').click();await page.waitForTimeout(350);
+              assert.equal(await state(),'false','programmatic scroll must not wake shortcuts');
+              await page.locator('#field').fill('abc');await page.locator('#field').press('ArrowLeft');
+              await page.locator('#combo').click();await page.locator('#option').click();
+              assert.equal(await state(),'false','controls and detached dropdown must not wake');
+              await page.locator('#blank').click();
+              assert.equal(await state(),'true');
+              assert.equal(await pay.getAttribute('data-expanded'),'false');
+              await page.waitForTimeout(330);
+              assert.ok(Math.abs(await x()-(width-21))<=2,'21px preview');
+              assert.equal(await opacity(),1);
+              assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform),'none');
+              await page.mouse.click(width-10,(await pay.boundingBox()).y+24);
+              assert.equal(await pay.getAttribute('data-expanded'),'true');
+              assert.equal(await page.locator('#f4-resident-pay-panel').getAttribute('hidden'),'');
+              await page.waitForTimeout(330);
+              assert.ok(Math.abs(await x()-(width-136))<=2,'full slide');
+              await page.locator('#blank').click();
+              assert.equal(await pay.getAttribute('data-expanded'),'false');
+              assert.equal(await state(),'true','full -> preview before hide');
+              await page.waitForTimeout(325);
+              assert.ok(Math.abs(await x()-(width-21))<=2);
+              assert.equal(await opacity(),1);
+              await page.waitForTimeout(180);
+              assert.equal(await state(),'false');
+              const fading=await opacity();
+              assert.ok(fading>0&&fading<1,'arrow fade intermediate');
+              await page.waitForTimeout(300);
+              assert.equal(await opacity(),0);
+              assert.ok(await x()>=width,'slide fully off screen');
+              await page.mouse.move(260,400);await page.mouse.wheel(0,240);
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='true');
+              await page.waitForTimeout(330);
+              assert.equal(await pay.getAttribute('data-expanded'),'false');
+              assert.equal(await feedback.getAttribute('data-expanded'),'false');
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
+              await page.waitForTimeout(320);
+              assert.equal(await opacity(),0);
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+              console.log('SMOOTH_RAIL_OK width='+width);
+              await page.close();
+            }
           }finally{await browser.close()}
           JS
