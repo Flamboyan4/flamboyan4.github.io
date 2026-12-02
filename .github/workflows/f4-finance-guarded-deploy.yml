@@ -11,6 +11,7 @@ on:
       - cloudflare/migrations/20261105_jersey_back_fields.sql
       - cloudflare/migrations/20261113_donatur_pendanaan.sql
       - .github/workflows/f4-finance-guarded-deploy.yml
+      - .github/scripts/f4_api_release.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +32,7 @@ jobs:
           node --check cloudflare/worker-terpadu-operasional-teruji.js
           node --check donatur/donatur.js
           node --check donatur/admin.js
+          python3 -m py_compile .github/scripts/f4_api_release.py
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
@@ -76,8 +78,6 @@ jobs:
           by_name={x.get("name"):x for x in bindings}
           if by_name.get("DB",{}).get("type")!="d1" or by_name.get("PHOTOS",{}).get("type")!="r2_bucket":
               raise RuntimeError("Missing D1 / R2 bindings: deployment aborted")
-          if by_name.get("ASSETS",{}).get("type")!="assets":
-              raise RuntimeError("Missing ASSETS binding: deployment aborted")
           databases=call("/d1/database")
           target=next((d for d in databases if d.get("name")=="flamboyan4-staging"),None)
           if not target or by_name["DB"].get("id")!=target.get("uuid"):
@@ -359,32 +359,10 @@ jobs:
           write_flags={k:by_name[k].get("text") for k in by_name if k.endswith("_WRITE_ENABLED")}
           if not write_flags or any(v not in ("true","false") for v in write_flags.values()):
               raise RuntimeError("Missing or unrecognized Worker write flags")
-          metadata={"main_module":"main.js","keep_assets":True,
-                    "assets":{"config":{"run_worker_first":True}},
-                    "compatibility_date":settings.get("compatibility_date") or "2026-10-21",
-                    "bindings":[{"name":item["name"],"type":"inherit"} for item in bindings],
-                    "annotations":{"workers/message":"F4: 41-check isolated Iuran guard release; preserve production configuration"}}
-          boundary="----F4SafeFinance20261025"
-          def part(name,data,mime):
-              h=("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+name+"\"; filename=\""+name+"\"\r\nContent-Type: "+mime+"\r\n\r\n").encode()
-              return h+data+b"\r\n"
-          body=part("metadata",json.dumps(metadata).encode(),"application/json")+part("main.js",script,"application/javascript+module")+("--"+boundary+"--\r\n").encode()
-          result=call("/workers/scripts/"+worker+"?bindings_inherit=strict","PUT",body,"multipart/form-data; boundary="+boundary)
-          after=call("/workers/scripts/"+worker+"/settings")
-          new={x.get("name"):x for x in after.get("bindings") or []}
-          if set(new)!=set(by_name) or new.get("DB",{}).get("id")!=by_name["DB"].get("id") or new.get("PHOTOS",{}).get("type")!="r2_bucket":
-              raise RuntimeError("CRITICAL: binding mismatch after deployment")
-          for key,value in write_flags.items():
-              if new.get(key,{}).get("text")!=value:
-                  raise RuntimeError("CRITICAL: write flag modified: "+key)
-          deploy=call("/workers/scripts/"+worker+"/deployments")
-          latest=(deploy.get("deployments") or [{}])[0].get("id")
-          print("DEPLOY_OK target="+worker+" deployment="+str(latest))
-          print("SOURCE_SHA256="+hashlib.sha256(script).hexdigest())
-          print("BINDINGS_PRESERVED="+str(len(new)))
-          print("WRITE_FLAGS_UNCHANGED="+str(len(write_flags)))
-          print("WRITE_FLAGS_ACTIVE="+",".join(sorted(k for k,v in write_flags.items() if v=="true")))
-          print("WRITE_FLAGS_INACTIVE="+",".join(sorted(k for k,v in write_flags.items() if v=="false")))
+          import sys
+          sys.path.insert(0,".github/scripts")
+          from f4_api_release import deploy_asset_free
+          deploy_asset_free(call,worker,script)
           PY
       - name: Live read-only health and public data smoke
         run: |
