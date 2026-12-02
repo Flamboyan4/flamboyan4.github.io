@@ -3217,8 +3217,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const source=row.display_source&&row.display_source!=='auto'?row.display_source:(f4ProjectType(row.linked_key)==='banksampah'?'bank-progress':'summary');
       const isBank=source==='bank-progress';
       const items=Array.isArray(bankData?.progress)?bankData.progress:[];
-      // Preserve the API order used by F4BankProgressApp.render; do not re-sort by date.
-      const latest=items[0];
+      // Project milestone order is defined by its stage number, not API row order or date.
+      const latest=items.filter(Boolean).slice().sort((a,b)=>{const stage=x=>Number(String(x.stage||'').match(/\d+/)?.[0]||0);return stage(b)-stage(a)||String(b.happened_on||'').localeCompare(String(a.happened_on||''))})[0];
       const completed=items.filter(x=>/selesai|tuntas|rampung/i.test(String(x.status||''))).length;
       const fields=new Set(String(row.display_fields||'').split(',').filter(Boolean));const show=key=>!fields.size||fields.has('auto')||fields.has(key);
       const photoMode=row.photo_source||'auto';
