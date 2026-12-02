@@ -85,7 +85,7 @@
  .rp-finance-programs>.rp-finance-card{align-content:start}
  .rp-finance-programs .rp-cash-metric strong{font-size:16px}
  .rp-finance-programs .rp-dues-row{font-size:13px}
- .rp-finance-programs .rp-finance-program-detail,.rp-finance-programs .rp-finance-project{gap:8px}
+
  .rp-personal-layout .rp-bank{padding:16px}
  .rp-personal-layout .rp-split b{font-size:14px}
  .rp-personal-layout .rp-bank-actions{gap:8px}
@@ -156,7 +156,44 @@
 #f4-resident-content .rp-finance-page-buttons button:disabled{opacity:.4;cursor:default}
 .rp-finance-page-label{min-width:35px;text-align:center}
 .rp-finance-program-metrics{border-top:0;margin:0;padding:12px 0;border-radius:0;background:#fff;color:#16633e}
-.rp-finance-program-detail,.rp-finance-project{display:grid;gap:10px;padding:10px 0;border-top:1px solid var(--rp-line)}
+.rp-finance-program-detail,.rp-finance-project{display:grid;gap:14px;min-width:0;padding:0}
+.rp-finance-programs{gap:24px}
+.rp-finance-programs>.rp-finance-card{border:0;box-shadow:none;padding:0;gap:14px}
+.rp-finance-programs .rp-finance-project+.rp-finance-project{margin-top:12px}
+.rp-program-hero,.rp-program-project-hero,.rp-program-pending,.rp-program-sales,.rp-program-orders,.rp-program-ledger{display:grid;gap:12px;min-width:0}
+.rp-program-hero{padding:16px;border-radius:18px;background:#137e55;color:#fff}
+.rp-program-project-hero{padding:15px;border-radius:16px;background:#f2f0ff;color:#4336b4}
+.rp-program-pending{padding:15px;border-radius:16px;background:#edf8f1;color:#176845}
+.rp-program-sales,.rp-program-orders,.rp-program-ledger{padding:4px 0}
+.rp-program-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.rp-program-metric{display:grid;align-content:start;gap:4px;min-width:0}
+.rp-program-metric small{font-size:12px;line-height:1.4;opacity:.88}
+.rp-program-metric strong{font-size:clamp(15px,3.8vw,20px);font-weight:750;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rp-program-primary strong{font-size:clamp(25px,6.5vw,34px);letter-spacing:-.03em}
+.rp-program-metric.is-out strong{color:#bd3953}
+.rp-program-hero .rp-program-pair{margin-top:3px}
+.rp-program-meter{display:grid;gap:7px}
+.rp-program-meter-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;line-height:1.4}
+.rp-program-meter-head strong{font-size:13px;white-space:nowrap}
+.rp-program-track,.rp-program-segments{display:flex;height:8px;overflow:hidden;border-radius:99px;background:#dedcf1}
+.rp-program-track>span{display:block;background:#5145cd;height:100%;border-radius:99px}
+.rp-program-segments{background:#edf0f5;gap:2px;height:10px}
+.rp-program-segments>span{flex-basis:0;min-width:0}
+.rp-program-order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-program-order-grid .rp-program-metric{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:5px;align-items:center}
+.rp-program-order-grid .rp-finance-dot{width:8px;height:8px}
+.rp-program-order-grid strong{grid-column:2}
+.rp-program-distribution{display:grid;gap:8px}
+.rp-program-distribution-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:13px}
+.rp-program-distribution-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rp-program-disclosure{color:var(--rp-muted);font-size:12px}
+.rp-program-disclosure summary{cursor:pointer;color:var(--rp-primary);font-weight:600;padding:6px 0}
+.rp-program-detail-body{display:grid;gap:8px;padding:8px 0}
+.rp-program-empty{color:var(--rp-muted);font-size:13px;line-height:1.45;margin:0}
+.rp-finance-programs :is(.rp-program-pending,.rp-program-sales,.rp-program-ledger)>h3{font-size:14px;line-height:1.35;margin:0;font-weight:700}
+.rp-finance-programs .rp-finance-project>strong{font-size:17px}
+@media(min-width:1024px){.rp-finance-programs{gap:24px}}
+
 .rp-finance-project>strong{color:#27334d;font-size:14px;overflow-wrap:anywhere}
 .rp-finance-card>a.rp-small,.rp-finance-card>button.rp-small{justify-self:start}
 @media(max-width:600px){
