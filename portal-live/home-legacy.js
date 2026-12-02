@@ -3295,7 +3295,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261203-templates-v2'),import('/portal-live/project-card-renderer.js?v=20261203-order-setup-v1')]);
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261203-connected-catalog-v1'),import('/portal-live/project-card-renderer.js?v=20261203-connected-catalog-v1')]);
         for(let row of rows){
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};
@@ -3308,7 +3308,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
           const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
           if(generation!==f4ProjectLoadGeneration)return;
-          const detailOptions={bankData,fullCash,canMoney:f4CanReadKas()&&row.finance_source!=='none',onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
+          const detailOptions={bankData,portalData:data,fullCash,canMoney:f4CanReadKas()&&row.finance_source!=='none',onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
           const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});slider.append(card);
         }
         empty.textContent=rows.length?'':'Belum ada projek.';

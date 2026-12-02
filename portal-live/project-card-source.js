@@ -80,3 +80,34 @@ export async function resolveProjectCover(row){
  }
  return folderCache.get(id);
 }
+
+/* Shared catalog: only actual public data collections and non-recursive project records.
+ * Target links are navigation metadata, not data sources. */
+const connectedCollections=[
+ {key:'portal:agenda',dataset:'agenda',label:'Agenda warga',url:'/agenda/',title:'Agenda terbaru',count:'Agenda tersedia',name:'title',date:'starts_on'},
+ {key:'portal:documentation',dataset:'documentation',label:'Dokumentasi kegiatan',url:'/dokumentasi/',title:'Dokumentasi terbaru',count:'Dokumentasi tersedia',name:'title',date:'event_on'},
+ {key:'portal:meetings',dataset:'meetings',label:'Hasil rapat',url:'/rapat/',title:'Rapat terbaru',count:'Hasil rapat tersedia',name:'title',date:'meeting_on'},
+ {key:'portal:inventory',dataset:'inventory',label:'Inventaris warga',url:'/inventaris/ringkasan/',count:'Jenis inventaris tersedia'}
+];
+export function connectedProjectSources(data,excludeId=''){
+ const sources=[{key:'bank-sampah',label:'Bank Sampah · perkembangan',url:'/bank-sampah/progres/',kind:'bank'}];
+ for(const item of connectedCollections)if(Array.isArray(data?.[item.dataset]))sources.push({...item,kind:'collection'});
+ for(const p of Array.isArray(data?.projects)?data.projects:[]){
+  if(!p?.id||!p.title||String(p.id)===String(excludeId)||p.project_kind==='portal'||p.active===false||String(p.active)==='0'||projectModule(p)==='bank-sampah')continue;
+  sources.push({key:'project:'+p.id,label:'Projek · '+p.title,url:'/?project='+encodeURIComponent(p.id),kind:'project',record:p});
+ }
+ return sources;
+}
+export function connectedProjectData(row,data){
+ if(row.project_kind!=='portal'||!row.linked_key||row.linked_key==='project')return null;
+ const found=connectedProjectSources(data,row.id).find(s=>s.key===row.linked_key);
+ if(!found)return {unavailable:true,label:'Sumber data tidak tersedia'};
+ if(found.kind==='bank')return found;
+ if(found.kind==='collection'){
+  const items=data[found.dataset],latest=items[0];
+  return {...found,heading:found.name?(latest?.[found.name]||'Belum ada data'):'',meta:found.date?String(latest?.[found.date]||'').slice(0,10):'',stats:[[found.count,items.length]]};
+ }
+ const p=found.record,order=projectModule(p)==='jersey'?jerseySummary(data):p.ringkasan;
+ const stats=p.project_kind==='pesanan'&&order?[['Pemesan',order.jumlahPesanan],['Lunas',order.lunas],['DP / Cicil',order.dp]]:p.project_kind==='penggalangan'&&p.ringkasan?[['Kontributor',p.ringkasan.jumlahKontributor]]:[];
+ return {...found,heading:p.title,meta:String(p.description||'').trim(),stats:stats.filter(([,v])=>v!=null&&Number.isFinite(Number(v)))};
+}

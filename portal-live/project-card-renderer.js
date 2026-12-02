@@ -1,4 +1,4 @@
-import {projectModule,projectSource,projectFinance,projectPhoto} from './project-card-source.js?v=20261203-templates-v2';
+import {projectModule,projectSource,projectFinance,projectPhoto,connectedProjectData} from './project-card-source.js?v=20261203-connected-catalog-v1';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n};
 const n=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
 const rp=v=>v===null?'—':'Rp '+v.toLocaleString('id-ID');
@@ -8,11 +8,12 @@ function action(label,fn,preview){const b=el('button','f4c-action');b.type='butt
 function stat(label,value,color=''){const x=el('div','f4c-stat '+color);x.append(el('span','',label),el('strong','',value));return x}
 function meter(label,value,target,color=''){const x=el('div','f4c-meter '+color),line=el('div','f4c-line');const pct=target>0&&value!==null?Math.min(100,Math.max(0,value/target*100)):null;line.append(el('span','',label),el('strong','',pct===null?'—':Math.round(pct)+'%'));const track=el('div','f4c-track'),fill=el('span');fill.style.width=(pct??0)+'%';track.append(fill);x.append(line,track);return x}
 function status(row,kind){let d=String(row.description||'').trim();if(kind==='pesanan')d=({'Pemesanan dibuka':'Pemesanan','Tahap DP':'DP','Tahap pencetakan':'Produksi','Cetak':'Produksi','Siap dibagikan':'Produksi'}[d]||d);return d&&d.length<=34?d:({pesanan:'Pemesanan',penggalangan:'Penggalangan Dana',kas:'Pendanaan',informasi:'Kegiatan',portal:'Aktif'}[kind]||'Aktif')}
-export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=false,preview=false,onGallery,onOrders,onLink,onShare,onDetails}={}){
+export function renderProjectCard(row,{bankData=null,portalData=null,fullCash=null,canMoney=false,preview=false,onGallery,onOrders,onLink,onShare,onDetails}={}){
  const mod=projectModule(row),source=projectSource(row),finance=projectFinance(row),kind=row.project_kind||'informasi',bank=source==='bank-progress',title=row.title||'Nama proyek';
+ const connection=connectedProjectData(row,portalData);
  const order=kind==='pesanan',funding=kind==='kas'||kind==='penggalangan',layout=bank?'bank':order?'pesanan':funding?'penggalangan':kind;
  const card=el('article','f4-project-card f4c-card f4c-template-'+layout);card.dataset.dynamicProject='true';card.dataset.projectId=String(row.id||'');card.style.order=String(Number(row.sort_order)||0);
- const head=el('div','f4c-head'),heading=el('div','f4c-heading');heading.append(icon(layout in paths?layout:'informasi'),el('h4','',title));const badge=status(row,kind);head.append(heading,el('span','f4c-badge',badge));
+ const head=el('div','f4c-head'),heading=el('div','f4c-heading');heading.append(icon(layout in paths?layout:'informasi'),el('h4','',title));const badge=connection?(connection.unavailable?'Data tidak tersedia':'Terhubung'):status(row,kind);head.append(heading,el('span','f4c-badge',badge));
  if(preview||onShare){const b=el('button','f4c-share');b.type='button';b.setAttribute('aria-label','Bagikan '+title);b.append(icon('share'));if(preview)b.disabled=true;else b.onclick=onShare;head.append(b)}card.append(head);
  const rows=Array.isArray(bankData?.progress)?bankData.progress.filter(Boolean):[],latest=rows.slice().sort((a,b)=>Number(String(b.stage||'').match(/\d+/)?.[0]||0)-Number(String(a.stage||'').match(/\d+/)?.[0]||0)||String(b.happened_on||'').localeCompare(String(a.happened_on||'')))[0],done=rows.filter(x=>/^(selesai|tuntas|rampung)$/i.test(String(x.status||'').trim())).length;
  const mode=row.photo_source||'auto',latestImage=bank&&['auto','latest'].includes(mode)?projectPhoto({image_ref:latest?.photoUrl||latest?.photo_url}):'';
@@ -25,6 +26,13 @@ export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=fals
  if(bank){
   body.append(el('strong','f4c-latest',latest?.title||(bankData?'Belum ada kegiatan':'Perkembangan belum tersedia')));
   if(rows.length){body.append(meter(done+' dari '+rows.length+' selesai',done,rows.length,'is-green'));const date=String(latest?.happened_on||'').slice(0,10),d=new Date(date+'T00:00:00'),meta=[latest?.stage,latest?.status,!Number.isNaN(d.getTime())?d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):''].filter(Boolean);if(meta.length)body.append(el('p','f4c-meta',meta.join(' · ')));if(latest?.next_step)body.append(el('p','f4c-note','Berikutnya: '+latest.next_step))}
+ }else if(connection){
+  if(connection.unavailable)body.append(el('p','f4c-note','Sumber data tidak tersedia.'));
+  else{
+   if(connection.heading)body.append(el('strong','f4c-latest',connection.heading));
+   if(connection.meta)body.append(el('p','f4c-meta',connection.meta));
+   if(connection.stats?.length){const grid=el('div','f4c-stats');grid.style.gridTemplateColumns='repeat('+connection.stats.length+',minmax(0,1fr))';for(const [label,value] of connection.stats)grid.append(stat(label,value,'is-indigo'));body.append(grid)}
+  }
  }else if(order){
   const grid=el('div','f4c-stats');
   const count=n(orders?.jumlahPesanan),paid=n(orders?.lunas),dp=n(orders?.dp);
@@ -37,7 +45,7 @@ export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=fals
   }else if(finance!=='none')body.append(el('p','f4c-note','Login untuk melihat pendanaan'));
  }else{const desc=String(row.description||'').trim();if(desc)body.append(el('p','f4c-description',desc))}
  if(body.childElementCount)card.append(body);
- const target=String(row.target_url||'').trim()||(bank?'/bank-sampah/':'');
+ const target=String(row.target_url||'').trim()||connection?.url||(bank?'/bank-sampah/':'');
  if(order&&mod==='jersey')card.append(action('Lihat Pesanan',onOrders,preview));
  else if(target&&(preview||onLink))card.append(action(order?'Lihat Pesanan':bank?'Buka Projek':funding?'Lihat Projek':'Lihat Kegiatan',()=>onLink(target),preview));
  else if(funding||order||onDetails||preview)card.append(action(order?'Lihat Pesanan':'Lihat Projek',onDetails,preview));
