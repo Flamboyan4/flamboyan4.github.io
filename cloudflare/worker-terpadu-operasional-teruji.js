@@ -2426,6 +2426,8 @@ async function f4GallerySchema(db){
     "CREATE TABLE IF NOT EXISTS f4_gallery_albums(id TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',created_by TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'aktif',drive_folder_id TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
     "CREATE TABLE IF NOT EXISTS f4_gallery_photos(id TEXT PRIMARY KEY,album_ref TEXT NOT NULL,drive_file_id TEXT NOT NULL UNIQUE,drive_folder_id TEXT NOT NULL,uploader_id TEXT NOT NULL,filename TEXT NOT NULL,caption TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'baru',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
     "CREATE INDEX IF NOT EXISTS idx_f4_gallery_photos_album ON f4_gallery_photos(album_ref,status,created_at)",
+    "CREATE TABLE IF NOT EXISTS f4_gallery_upload_groups(photo_ref TEXT PRIMARY KEY, uploader_id TEXT NOT NULL, batch_id TEXT NOT NULL, position INTEGER NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS idx_f4_gallery_upload_groups_batch ON f4_gallery_upload_groups(uploader_id,batch_id,position)",
     "CREATE TABLE IF NOT EXISTS f4_gallery_reactions(target_type TEXT NOT NULL,target_id TEXT NOT NULL,account_id TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(target_type,target_id,account_id))",
     "CREATE TABLE IF NOT EXISTS f4_gallery_comments(id TEXT PRIMARY KEY,target_type TEXT NOT NULL,target_id TEXT NOT NULL,account_id TEXT NOT NULL,message TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'aktif',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
     "CREATE INDEX IF NOT EXISTS idx_f4_gallery_comments_target ON f4_gallery_comments(target_type,target_id,status,created_at)",
@@ -2689,6 +2691,9 @@ async function f4GalleryUpload(req,env,who,url){
   if(!album.folder)return err("Folder album warga belum siap.",409);
  }
  const photoCategory=personal?String(url.searchParams.get("photoCategory")||""):"";
+ const batchId=String(url.searchParams.get("batchId")||"");
+ const position=Number(url.searchParams.get("position")||0);
+ if(batchId&&(!/^[a-f0-9-]{36}$/i.test(batchId)||!Number.isInteger(position)||position<0||position>11))return err("ID unggahan tidak valid.",400);
  if(!["","bank_sampah","kerja_bakti","rapat","kegiatan"].includes(photoCategory))return err("Kategori tidak tersedia.",400);
  const targetFolder=personal?album.folder:f4GalleryUploadFolder(env);
  const name=String(url.searchParams.get("name")||"Foto warga").trim().slice(0,120).replace(/[<>\/\\]/g,"_");
@@ -2743,8 +2748,10 @@ async function f4GalleryUpload(req,env,who,url){
   });
   const id="f4photo:"+crypto.randomUUID();
   const insert=env.DB.prepare("INSERT INTO f4_gallery_photos(id,album_ref,drive_file_id,drive_folder_id,uploader_id,filename,caption) VALUES(?,?,?,?,?,?,?)").bind(id,albumId,uploaded.id,targetFolder,who.id,name,caption);
-  if(photoCategory)await env.DB.batch([insert,env.DB.prepare("INSERT INTO f4_gallery_photo_categories(photo_ref,category,updated_by) VALUES(?,?,?)").bind(id,photoCategory,who.id)]);
-  else await insert.run();
+  const statements=[insert];
+  if(photoCategory)statements.push(env.DB.prepare("INSERT INTO f4_gallery_photo_categories(photo_ref,category,updated_by) VALUES(?,?,?)").bind(id,photoCategory,who.id));
+  if(batchId)statements.push(env.DB.prepare("INSERT INTO f4_gallery_upload_groups(photo_ref,uploader_id,batch_id,position) VALUES(?,?,?,?)").bind(id,who.id,batchId,position));
+  await env.DB.batch(statements);
   return ok({id,albumId,url:f4GalleryImageUrl(uploaded.id),created:true},201);
  }catch(e){
   await f4GalleryDriveRequest(token,"files/"+encodeURIComponent(uploaded.id)+"?fields=id",{
@@ -3303,7 +3310,7 @@ async function f4GalleryApi(req,env,who,url){
   if(!who?.id||!who.member_id)return err("Silakan login sebagai warga.",401);
   const db=env.DB;
   const [own,tagged,bankTags]=await Promise.all([
-   list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date FROM f4_gallery_photos p WHERE p.uploader_id=? AND p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC LIMIT 500",[who.id]),
+   list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,g.batch_id AS batchId,g.position AS position FROM f4_gallery_photos p LEFT JOIN f4_gallery_upload_groups g ON g.photo_ref=p.id AND g.uploader_id=p.uploader_id WHERE p.uploader_id=? AND p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC,p.id LIMIT 500",[who.id]),
    list(db,`SELECT t.target_id AS id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,
     COALESCE((SELECT s.album_ref FROM f4_gallery_share_links s WHERE s.photo_ref=t.target_id LIMIT 1),'') AS archiveAlbum
     FROM f4_gallery_tags t LEFT JOIN f4_gallery_photos p ON p.id=t.target_id AND p.status IN ('baru','ditinjau')
@@ -3327,7 +3334,7 @@ async function f4GalleryApi(req,env,who,url){
    if(row.albumId&&!album)return null;
    if(!row.albumId&&!/^gdrive:[A-Za-z0-9_-]{12,100}$/.test(row.id))return null;
    const driveId=row.driveId||row.id.slice(7);
-   return {id:row.id,albumId:album?.id||"",title:album?.title||"Dokumentasi Warga",caption:row.caption||"",date:row.date||"",url:f4GalleryImageUrl(driveId),driveId};
+   return {id:row.id,albumId:album?.id||"",title:album?.title||"Dokumentasi Warga",caption:row.caption||"",date:row.date||"",url:f4GalleryImageUrl(driveId),driveId,batchId:row.batchId||"",position:row.position??null};
   }
   const uploads=(await Promise.all(own.map(media))).filter(Boolean);
   const tags=(await Promise.all(tagged.map(media))).filter(Boolean);
