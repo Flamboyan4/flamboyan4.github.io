@@ -38,6 +38,10 @@ jobs:
           node --check portal-live/resident-profile.js
           node --check portal-live/dokumentasi/media-viewer.js
           node --input-type=module --check < portal-live/bank-progress-source.js
+          node --input-type=module --check < portal-live/project-card-source.js
+          node --input-type=module --check < portal-live/project-card-renderer.js
+          node --check portal-live/home-legacy.js
+          node --check portal-live/superadmin-editor.js
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
@@ -191,6 +195,8 @@ jobs:
           progress=get("/api/v2/public/bank/progress")
           assert progress.get("ok") is True and isinstance(progress.get("progress"),list),"Independent Bank progress unavailable"
           print("LIVE_INDEPENDENT_BANK_PROGRESS_OK count="+str(len(progress["progress"])))
+          portal=get("/api/v2/public/portal")
+          assert all(isinstance(p.get('ringkasan',{}).get('dp'),int) for p in portal.get('projects',[]) if p.get('project_kind')=='pesanan'), 'Missing generic order DP aggregate'
           bank=get("/api/v2/public/bank")
           assert sorted(p["id"] for p in progress["progress"])==sorted(p["id"] for p in bank.get("progress",[])),"Bank progress sources differ"
           assert bank.get("ok") is True and isinstance(bank.get("albums"),list),"Bank gallery unavailable"
