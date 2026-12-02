@@ -1370,7 +1370,8 @@ function buildRequestPage(){
 }
 function setPayoutAmount(n){
  const input=$("f4BankPayoutAmount");if(!input)return;
- input.value=n>0?n.toLocaleString("id-ID"):"";syncPayoutControls();
+ const safe=__f4.globals.Number.isSafeInteger(n)&&n>0?__f4.globals.Math.min(n,999999999999):0;
+ input.value=safe>0?safe.toLocaleString("id-ID"):"";input.style.width=__f4.globals.Math.max(2,input.value.length+1)+"ch";syncPayoutControls();
 }
 function syncPayoutControls(){
  if(!$("f4BankMemberRequestForm"))return;
@@ -1414,6 +1415,7 @@ function renderPayoutCards(){
  for(const [anchor,id] of [[home,"f4BankHomePayoutStatus"],[shortcuts,"f4BankSavingsPayoutStatus"]]){
   if(!anchor)continue;
   let card=$(id);if(!card){card=el("button","f4-member-payout-status");card.type="button";card.id=id;card.onclick=()=>{navigate("bank-payout");const h=$("f4BankPayoutHistory");if(h){h.open=true;h.scrollIntoView({block:"nearest",behavior:"smooth"})}};anchor.after(card)}
+  if(card.previousElementSibling!==anchor)anchor.after(card);
   card.hidden=!active||!payoutLoaded;
   if(card.hidden){card.replaceChildren();continue}
   const state=active.status;
@@ -1443,15 +1445,17 @@ async function requestsMember(force=false){
  if(roleType()!=="member")return;
  if(payoutFetch)return payoutFetch;
  if(!force&&payoutLoaded&&__f4.globals.Date.now()-payoutLastFetch<15000)return;
- const generation=payoutGeneration,identity=memberID();
+ const generation=payoutGeneration,identity=memberID();if(!identity||identity==="Administrator")return;
  requestEnabled=false;syncPayoutControls();
  const work=(async()=>{
   try{
    const response=await api("/api/member/bank/payout-requests");
    if(generation!==payoutGeneration||roleType()!=="member"||identity!==memberID())return;
    if(!__f4.globals.Array.isArray(response.items))throw (0,__f4.globals.Error)("Data pengajuan belum tersedia.");
+   const previous=payoutItems;
    payoutItems=response.items.slice().sort((a,b)=>(0,__f4.globals.String)(b.requested_at||"").localeCompare((0,__f4.globals.String)(a.requested_at||"")));
-   payoutLoaded=true;requestEnabled=true;payoutLastFetch=__f4.globals.Date.now();payoutStatus("");
+   if(previous.some(old=>["diajukan","disetujui"].includes(old.status)&&payoutItems.some(next=>next.id===old.id&&next.status==="dibayar"))){__f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));}
+   payoutLoaded=true;requestEnabled=true;payoutLastFetch=__f4.globals.Date.now();if(!payoutBusy)payoutStatus("");
    renderPayoutHistory();renderPayoutCards();syncSavingsBalance();
   }catch(error){if(generation===payoutGeneration){requestEnabled=false;payoutStatus(error.message+" · Pengajuan belum dapat dikirim.")}}
   finally{if(generation===payoutGeneration){payoutFetch=null;syncPayoutControls()}}
@@ -1472,7 +1476,7 @@ async function sendPayoutRequest(){
  try{
   await requestsMember(true);
   if(generation!==payoutGeneration||roleType()!=="member")return;
-  if(!requestEnabled||amount>availablePayout()){payoutStatus("Saldo tersedia berubah. Periksa nominal kembali.");return}
+  if(!requestEnabled||amount>availablePayout()){payoutStatus("Saldo tersedia berubah atau belum terverifikasi. Periksa nominal kembali.");return}
   if(!requestNonce)requestNonce="PR"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
   payoutStatus("Mengirim pengajuan…");
   await api("/api/member/bank/payout-requests",{requestKey:requestNonce,amountRp:amount,method:"tunai",note:""});
@@ -2939,7 +2943,7 @@ function handleRoute(route,old,args){
   markDock();
   if(route==="bank-history")showHistory();
   if(route==="bank-report")showReport();
-  if(route==="bank-payout"){if(!payoutBusy&&payoutStep!=="success"){renderPayoutStep("amount");setPayoutAmount(0)}requestsMember(true);}
+  if(route==="bank-payout"){if(!payoutBusy){renderPayoutStep("amount");setPayoutAmount(0)}requestsMember(true);}
   return;
  }
  hideCustom();
