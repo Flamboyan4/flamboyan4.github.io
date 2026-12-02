@@ -157,7 +157,7 @@ function prepareShare(target){
 async function share(target){
  const code=await prepareShare(target);
  if(!code){toast('Tautan pendek foto belum tersedia.');return}
- const shared=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');
+ const shared=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');
  let url;try{url=await shared.preferredShareURL(code)}catch{toast('Tautan pendek foto belum tersedia.');return}
  if(!url)return;
  if(__f4.globals.navigator.share){try{await __f4.globals.navigator.share({title:target.title||'Dokumentasi Flamboyan 4',url});return}catch(e){if(e.name==='AbortError')return}}
