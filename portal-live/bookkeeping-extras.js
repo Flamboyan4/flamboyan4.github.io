@@ -26,7 +26,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   ['qtyIuranBulanan','qtyKebersihan','qtyKasLorong','qtyArisan'].some(k=>(0,__f4.globals.Number)(w[k]||0)>0));
  const payments=()=>typeof __f4.globals.DATA==='undefined'?[]:(__f4.globals.DATA.riwayat||[]).filter(r=>(0,__f4.globals.String)(r.status||'').toUpperCase()==='AKTIF');
  const resident=id=>residents().find(w=>(0,__f4.globals.String)(w.idWarga)===(0,__f4.globals.String)(id));
- const feedback=msg=>{if(typeof __f4.globals.riwayatMsg==='function')(0,__f4.globals.riwayatMsg)(msg,'error');else (0,__f4.globals.alert)(msg);};
+ const feedback=msg=>{if(typeof __f4.globals.riwayatMsg==='function')(0,__f4.globals.riwayatMsg)(msg,'error');else ((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))(msg);};
  let requestId=0,controller=null,receiptBlob=null,receiptUrl='',receiptName='',openList=false;
  let unpaidPreviousOverflow='';
  const list=()=>__f4.globals.document.getElementById('f4-book-unpaid-list');
@@ -195,7 +195,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    catch(e){if(e.name==='AbortError')return;}
   }
   download();
-  (0,__f4.globals.alert)('Resi JPG sudah disimpan. Lampirkan file tersebut pada chat WhatsApp warga.');
+  ((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Resi JPG sudah disimpan. Lampirkan file tersebut pada chat WhatsApp warga.');
  }
  function line(ctx,x1,y1,x2,y2,color='#e8e1f4'){
   ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();

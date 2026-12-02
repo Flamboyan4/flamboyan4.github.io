@@ -47,7 +47,7 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
   const settings=$("f4MasterSettings");if(settings)settings.append(card);else page.append(card);
   form.onsubmit=async event=>{
    event.preventDefault();if(loading)return;
-   if(!__f4.window.confirm("Aturan baru berlaku untuk penjualan yang disiapkan setelah tanggal efektif. Data sah lama tidak berubah. Simpan?"))return;
+   if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Aturan baru berlaku untuk penjualan yang disiapkan setelah tanggal efektif. Data sah lama tidak berubah. Simpan?"))return;
    const payload={method:method.value,effectiveFrom:effective.value,wargaPercent:method.value==="percentage"?(0,__f4.globals.Number)(pct.value):50};
    loading=true;submit.disabled=true;message.textContent="Menyimpan versi kebijakan...";
    try{

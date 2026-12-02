@@ -1485,19 +1485,19 @@ async function loadManagerRequests(){
 async function reviewRequest(item,action){
  let note="";
  if(action==="tolak"){
-  note=__f4.window.prompt("Alasan penolakan (minimal 5 karakter):","")||"";
+  note=(await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
   if(note.length<5)return;
- }else if(!__f4.window.confirm("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
+ }else if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
  try{await api("/api/admin/bank/payout-requests/review",{id:item.id,action,note});await loadManagerRequests();}
- catch(error){__f4.window.alert(error.message);}
+ catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))(error.message);}
 }
 async function paidRequest(item){
- if(!__f4.window.confirm("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
+ if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
  try{
   await api("/api/admin/bank/payout-requests/paid",{id:item.id,paidOn:today()});
   await loadManagerRequests();
   if(typeof __f4.window.v9Load==="function")__f4.window.v9Load();
- }catch(error){__f4.window.alert("Belum berhasil mencatat pembayaran: "+error.message);}
+ }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
 }
 
 /* Reuse existing public graph/report nodes, never duplicate their data or listeners. */
@@ -2072,7 +2072,7 @@ async function submitOwnDeposit(event){
   status.textContent="Lengkapi jenis dan berat barang.";return;
  }
  if(new __f4.globals.Set(items.map(x=>x.itemId)).size!==items.length){status.textContent="Jenis sampah yang sama cukup satu baris.";return;}
- if(!__f4.window.confirm("Catat setoran milik Bank sebagai stok? Belum menambah kas sebelum penjualan sah."))return;
+ if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Catat setoran milik Bank sebagai stok? Belum menambah kas sebelum penjualan sah."))return;
  if(!ownRequestKey)ownRequestKey="own"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
  button.disabled=true;status.textContent="Menyimpan stok...";
  try{
@@ -3095,7 +3095,7 @@ function updateProfileCard(){
   button.onclick=async()=>{
    const id=memberID();if(!id||id==="—")return;
    try{await __f4.globals.navigator.clipboard.writeText(id);button.textContent="Nomor tersalin";}
-   catch{__f4.window.prompt("Nomor anggota:",id);}
+   catch{await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).copyDialog(id,"Nomor anggota");}
   };
   wrapper.append(copy,button);
   target.prepend(wrapper);

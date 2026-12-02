@@ -532,7 +532,7 @@ window.F4PortalNavigation={
  function canReload(){return !mountedContent?.canLeave||mountedContent.canLeave();}
  async function reloadDocument(root){
   if(!canReload()){reset();noticeBusy();return;}
-  if(dirty.has(root)&&!window.confirm('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
+  if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
   const url=location.href;
   refreshing=true;gesture=null;indicator.hidden=false;indicator.setAttribute('data-loading','');
   // Give the spinner a visible paint before initiating a native document reload.
