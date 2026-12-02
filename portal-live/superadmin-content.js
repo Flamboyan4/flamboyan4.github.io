@@ -195,11 +195,6 @@ function renderTabs(){
    if(chosen)item.setAttribute('aria-current','page');
    moduleNav.append(item);
   }
-  if(group==='content'&&activeGroup.id==='publikasi'){
-   const galleryButton=button('Unggahan',()=>__f4.globals.location.assign('/dokumentasi/?kelola=1&f4ui=20261126-borderless-shell-v2'));
-   galleryButton.title='Unggahan Warga';galleryButton.setAttribute('aria-label','Unggahan Warga');
-   moduleNav.append(galleryButton);
-  }
   tabs.after(moduleNav);
  }
 }

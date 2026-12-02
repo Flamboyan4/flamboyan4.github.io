@@ -1760,10 +1760,27 @@ function showBankForm(kind,record){
  };
 }
 
+async function openUnifiedDocumentation(kind){
+ active=kind;editing=false;filter='';page.hidden=false;if(resident)resident.hidden=true;
+ const serial=++requestSerial;sideMenu();header('Dokumentasi','');
+ const mount=node('section',undefined,'f4-unified-docs');main.append(mount);
+ mount.append(node('p','Memuat dokumentasi…','f4-admin-note'));
+ const current=()=>serial===requestSerial&&mount.isConnected;
+ try{
+  const mod=await import('/portal-live/superadmin-documentation.js?v=20261203-unified-docs-v1');
+  if(!current())return;
+  await mod.mountDocumentation(mount,{send,base,bankApi,bankScoped,bankFolderLink,current,
+   initialPortal:kind==='bank_albums'?'bank-sampah':'',
+   confirm:f4ContentDialog,create:portal=>showUnifiedForm('documentation',null,portal==='bank-sampah'?'bank-sampah':'portal'),
+   edit:row=>showUnifiedForm('documentation',row),
+   reload:()=>openUnifiedDocumentation(kind)});
+ }catch(error){if(current())mount.replaceChildren(node('p','Dokumentasi tidak dapat dimuat: '+error.message,'f4-admin-note'),btn('Muat Ulang',()=>openUnifiedDocumentation(kind)))}
+}
 __f4.window.f4CancelSuperadminEditor=()=>{requestSerial++;};
 __f4.window.openSuperadminEditor=async(kind)=>{
  if(!inContext())return;
  if(kind==='residents'){nav(kind);return}
+ if(['documentation','bank_albums'].includes(kind))return openUnifiedDocumentation(kind);
  if(bankModules[kind])return openBankAdminEditor(kind);
  if(!types[kind])return;
  active=kind;filter='';page.hidden=false;if(resident)resident.hidden=true;
