@@ -747,7 +747,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -3214,7 +3214,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         f4ProjectCardEl('span','text-[10px] font-semibold rounded-full px-2 py-1 shrink-0 max-w-[40%] break-words text-center leading-tight '+f4ProjectBadge(f4ProjectStatus(row)),f4ProjectStatus(row))
       );
       container.append(header);
-      const source=row.display_source|| (f4ProjectType(row.linked_key)==='banksampah'?'bank-progress':'summary');
+      const source=row.display_source&&row.display_source!=='auto'?row.display_source:(f4ProjectType(row.linked_key)==='banksampah'?'bank-progress':'summary');
       const isBank=source==='bank-progress';
       const items=Array.isArray(bankData?.progress)?bankData.progress:[];
       const stageNumber=x=>Number(String(x.stage||'').match(/\d+/)?.[0]||0);
@@ -3222,7 +3222,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const fields=new Set(String(row.display_fields||'').split(',').filter(Boolean));const show=key=>!fields.size||fields.has('auto')||fields.has(key);
       const photoMode=row.photo_source||'auto';
       const latestPhoto=isBank&&['auto','latest'].includes(photoMode)?f4BankProjectPhotoCandidates(latest?.photoUrl||latest?.photo_url)[0]:'';
-      const photo=photoMode==='none'?'':latestPhoto||f4ProjectImage(row.image_ref)||(isBank&&photoMode==='auto'?'/assets/banner-bank-sampah.jpg':'');
+      const photo=photoMode==='none'?'':latestPhoto||f4ProjectImage(row.image_ref)||(isBank&&['auto','latest'].includes(photoMode)?'/assets/banner-bank-sampah.jpg':'');
       if(photo){
         const img=f4ProjectCardEl('img','w-full h-28 object-contain rounded-lg bg-slate-50 mb-3');
         img.src=photo;img.loading='lazy';img.alt='Foto proyek '+(0,__f4.globals.String)(row.title||'');img.onerror=()=>{img.onerror=null;const fallback=f4ProjectImage(row.image_ref);if(fallback&&fallback!==photo)img.src=fallback;else if(isBank&&photoMode==='auto')img.src='/assets/banner-bank-sampah.jpg';else img.remove()};container.append(img);
@@ -3231,7 +3231,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       if(!isBank&&desc&&desc!==f4ProjectStatus(row))container.append(f4ProjectCardEl('p','text-xs text-slate-600 leading-relaxed mb-3',desc));
       const kind=(0,__f4.globals.String)(row.project_kind||'informasi');
       const stat=row.ringkasan||{},goal=f4ProjectNumber(row.fund_target_rp);
-      const finance=row.finance_source||'auto';
+      const finance=row.finance_source||'auto';const explicitFinance=['category','total'].includes(finance);
       const canMoney=f4CanReadKas()&&finance!=='none';
       const money=finance==='total'?fullCash:finance==='category'||kind==='kas'?f4ProjectNumber(stat.danaMasukRp)-f4ProjectNumber(stat.danaKeluarRp):f4ProjectNumber(stat.danaMasukRp);
       const panel=f4ProjectCardEl('div','rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-3 mt-auto');
@@ -3252,9 +3252,9 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       else if(kind==='pesanan'){
         if(show('orders'))add('Pesanan',f4ProjectNumber(stat.jumlahPesanan)+' orang');
         if(show('paid'))add('Lunas',f4ProjectNumber(stat.lunas)+' pesanan');
-        if(canMoney&&show('received'))add('Dana diterima',f4ProjectRp(money));
-        if(canMoney&&show('remaining'))add('Sisa tagihan',f4ProjectRp(__f4.globals.Math.max(0,f4ProjectNumber(stat.totalTagihanRp)-money)));
-      }else if(kind==='kas'||kind==='penggalangan'){
+        if(canMoney&&!explicitFinance&&show('received'))add('Dana diterima',f4ProjectRp(money));
+        if(canMoney&&!explicitFinance&&show('remaining'))add('Sisa tagihan',f4ProjectRp(__f4.globals.Math.max(0,f4ProjectNumber(stat.totalTagihanRp)-money)));
+      }else if((kind==='kas'||kind==='penggalangan')&&!explicitFinance){
         if(!canMoney){if(finance!=='none')add('Keuangan','Login untuk lihat')}
         else if(finance==='total'&&money===null)add('Saldo kas','Belum dapat dimuat');
         else if((kind==='kas'||finance==='category')&&finance!=='total'&&!(0,__f4.globals.String)(row.fund_source||'').trim())add('Sumber kas','Belum diatur');
@@ -3273,7 +3273,12 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       }else{
         add('Informasi','Proyek lingkungan');
       }
-      if(isBank&&canMoney&&['category','total'].includes(finance)&&(show('balance')||show('received')))add('Saldo dana',money===null?'Belum tersedia':f4ProjectRp(money));
+      if(explicitFinance){
+        if(!canMoney)add('Keuangan','Login untuk lihat');
+        else if(finance==='category'&&!String(row.fund_source||'').trim())add('Sumber kas','Belum diatur');
+        else if(money===null)add('Saldo dana','Belum tersedia');
+        else {if(show('balance')||show('received'))add(finance==='total'?'Saldo Kas Lorong':'Saldo dana terkait',f4ProjectRp(money));if(goal>0&&show('target'))add('Target',f4ProjectRp(goal));if(goal>0&&show('remaining'))add('Kekurangan',f4ProjectRp(Math.max(0,goal-money)))}
+      }
       if(panel.childElementCount)container.append(panel);
       const link=f4ProjectLink(row.target_url)||(isBank?'/bank-sampah/':'')||
         ((0,__f4.globals.String)(row.linked_key||'')==='bank-sampah'?'/bank-sampah/':'');
@@ -3338,7 +3343,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const button=f4ProjectCardEl('button','f4-share-icon','');
       button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg>';
-      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
       const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
       if(!header)return;
@@ -3381,8 +3386,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           // Bank and any explicitly configured project use the same reusable renderer.
           const configured=!!(row.display_source||row.photo_source||row.display_fields||row.finance_source);
           if(special==='bank-sampah'||configured){
-            if(special==='bank-sampah'&&!row.display_source)row={...row,display_source:'bank-progress'};
-            const wantsBank=row.display_source==='bank-progress'||(!row.display_source&&f4ProjectType(row.linked_key)==='banksampah');
+            if(special==='bank-sampah'&&(!row.display_source||row.display_source==='auto'))row={...row,display_source:'bank-progress'};
+            const wantsBank=row.display_source==='bank-progress'||((!row.display_source||row.display_source==='auto')&&f4ProjectType(row.linked_key)==='banksampah');
             if(wantsBank&&!bankPromise)bankPromise=(0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/bank',{credentials:'omit',cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||d.ok===false||!Array.isArray(d.progress))throw Error('Progres belum tersedia');return d}).catch(()=>null);
             if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
             const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
