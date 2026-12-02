@@ -983,7 +983,7 @@ function showForm(record){
  if(record?._f4_bank_kind)return showBankForm(record._f4_bank_kind,record);
  const def=types[active],isNew=!record;
  header((isNew?'Tambah ':'Edit ')+def.label,active==='obligations'?'Perubahan berlaku untuk pembayaran yang belum dicatat. Riwayat lama tetap.':active==='jersey'?'Isi data pemesan, ukuran, nama dan nomor punggung, serta pembayaran.':'Formulir ini mengubah data master yang ditampilkan di portal. Tautan foto/video tetap berada di Google Drive.');
- const form=node('form',__f4.globals.undefined,'f4-admin-editor'+(active==='obligations'?' f4-obligation-form':active==='jersey'?' f4-jersey-order-form':''));form.noValidate=true;main.append(form);
+ const form=node('form',__f4.globals.undefined,'f4-admin-editor'+(active==='obligations'?' f4-obligation-form':active==='jersey'?' f4-jersey-order-form':active==='projects'?' f4-project-editor':''));form.noValidate=true;main.append(form);
  if(active==='documentation'||active==='inventory'){
   const scopeField=node('label'),caption=node('span','Tujuan publikasi'),scope=node('select');
   scope.append(new __f4.globals.Option('Portal Utama','portal'),new __f4.globals.Option('Bank Sampah','bank-sampah'));
@@ -1083,7 +1083,7 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[['title'],['description'],['project_kind','linked_key'],['display_source','display_fields'],['photo_source','image_ref'],['finance_source','fund_source','fund_target_rp'],['target_url'],[['sort_order',1],['active',2]]],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[['title'],['description'],['project_kind','linked_key'],['display_source'],['display_fields'],['photo_source','image_ref'],['finance_source'],['fund_source','fund_target_rp'],['target_url'],[['sort_order',1],['active',2]]],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');
@@ -1105,20 +1105,20 @@ function showForm(record){
   if(fields){
    const choices=[['latest','Judul kegiatan'],['stage','Nomor tahap'],['status','Status kegiatan'],['next','Agenda berikutnya'],['count','Progress selesai / total'],['date','Tanggal kegiatan'],['orders','Jumlah pesanan'],['paid','Pesanan lunas'],['received','Dana diterima'],['remaining','Kekurangan'],['balance','Saldo dana'],['target','Target dana'],['contributors','Kontributor']];
    const fieldLabel=fields.parentElement;
-   const list=node('div');list.style.display='grid';list.style.gridTemplateColumns='repeat(auto-fit,minmax(130px,1fr))';list.style.gap='8px 12px';list.style.marginTop='8px';
+   const picker=node('fieldset',__f4.globals.undefined,'f4-project-field-picker');picker.append(node('legend','Informasi yang ditampilkan'));const list=node('div',__f4.globals.undefined,'f4-project-field-options');picker.append(list);
    const checks=[];
-   for(const [key,label] of choices){const item=node('label');item.style.display='flex';item.style.alignItems='center';item.style.gap='7px';const box=node('input');box.type='checkbox';box.value=key;box.style.width='auto';item.append(box,node('span',label));list.append(item);checks.push(box)}
+   for(const [key,label] of choices){const item=node('label',__f4.globals.undefined,'f4-project-field-option');const box=node('input');box.type='checkbox';box.value=key;item.append(box,node('span',label));list.append(item);checks.push(box)}
    const source=form.elements.namedItem('display_source'),finance=form.elements.namedItem('finance_source');
    const relevant=()=>{const kind=typeField?.value,mode=source?.value||'',bank=mode==='bank-progress'||((!mode||mode==='auto')&&linked?.value==='bank-sampah');const keys=bank?['latest','stage','status','next','count','date']:mode==='information'?[]:kind==='pesanan'?['orders','paid','received','remaining']:kind==='kas'?['balance','target','remaining']:kind==='penggalangan'?['received','target','remaining','contributors']:[];if(['total','category'].includes(finance?.value))keys.push('balance','target','remaining');return new Set(keys)};
-   const sync=()=>{const valid=relevant(),raw=fields.value,selected=new Set(raw.split(','));checks.forEach(box=>{box.parentElement.hidden=!valid.has(box.value);box.parentElement.style.display=valid.has(box.value)?'flex':'none';box.checked=valid.has(box.value)&&(!raw||raw==='auto'||selected.has(box.value))});};
+   const sync=()=>{const valid=relevant(),raw=fields.value,selected=new Set(raw.split(','));picker.hidden=!valid.size;checks.forEach(box=>{box.parentElement.hidden=!valid.has(box.value);box.checked=valid.has(box.value)&&(!raw||raw==='auto'||selected.has(box.value))});};
    const change=()=>{const valid=relevant(),selected=checks.filter(c=>valid.has(c.value)&&c.checked).map(c=>c.value);const value=selected.length?selected.join(','):'auto';if(![...fields.options].some(o=>o.value===value))fields.add(new __f4.globals.Option('Pilihan sendiri ('+selected.length+')',value));fields.value=value;};
    fields.addEventListener('change',sync);for(const control of [source,finance,typeField,linked])control?.addEventListener('change',sync);
    for(const box of checks)box.addEventListener('change',()=>{if(!checks.some(c=>relevant().has(c.value)&&c.checked)){box.checked=true;return}change()});
-   fieldLabel.append(list);sync();
+   fieldLabel.closest('.sa-form-row').after(picker);sync();
   }
   // Read-only visual preview: never invent project statistics or write to D1.
-  const previewWrap=node('section');previewWrap.style.margin='16px 0';previewWrap.append(node('strong','Pratinjau kartu'));
-  const preview=node('article');preview.style.cssText='max-width:340px;margin:10px auto 0;padding:13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;display:grid;gap:8px;';previewWrap.append(preview);form.append(previewWrap);
+  const previewWrap=node('section',__f4.globals.undefined,'f4-project-preview-wrap');previewWrap.append(node('strong','Pratinjau kartu'));
+  const preview=node('article',__f4.globals.undefined,'f4-project-preview-card');previewWrap.append(preview);form.append(previewWrap);
   let bankPreview=null,bankPending=null,bankFailed=false;
   const value=key=>form.elements.namedItem(key)?.value||'';
   const previewImage=raw=>{if(!raw)return '';try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
