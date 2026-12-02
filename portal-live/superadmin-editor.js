@@ -1170,7 +1170,7 @@ function showForm(record){
    fields.value='';
    setOptions(finance,order?[['','Dana pesanan'],['none','Tanpa nominal']]:fund?[['','Penggalangan dana · kontribusi sendiri'],['category','Kas · kategori Pembukuan'],['total','Kas · saldo seluruh Kas Lorong'],['none','Tanpa nominal']]:[['none','Tanpa keuangan']],oldFinance==='auto'?'':oldFinance);
    if(fund&&finance.value!=='none'){kind=finance.value===''?'penggalangan':'kas';typeField.value=kind;}
-   if(order){const aliases={'Pemesanan dibuka':'Pemesanan','Tahap DP':'DP','Tahap pencetakan':'Produksi','Cetak':'Produksi','Siap dibagikan':'Selesai'};statusField.value=aliases[statusField.value]||statusField.value;}
+   if(order){const aliases={'Pemesanan dibuka':'Pemesanan','Tahap DP':'DP','Tahap pencetakan':'Produksi','Cetak':'Produksi','Siap dibagikan':'Produksi'};statusField.value=aliases[statusField.value]||statusField.value;}
    const statuses=order?['Pemesanan','DP','Produksi','Selesai']:fund?['Penggalangan Dana','Persiapan','Dalam pengerjaan','Selesai']:connected?['Aktif','Dalam pengembangan','Selesai']:[];
    const existing=statusField.value,custom=statusSelect.value==='__custom'&&!statusSelect.hidden;statusSelect.hidden=!statuses.length;statusField.hidden=!!statuses.length&&!custom;
    if(statuses.length){if(!order&&existing&&!statuses.includes(existing)&&!custom)statuses.push(existing);setOptions(statusSelect,[['','Status / progres'],...statuses.map(x=>[x,x]),...(!order?[['__custom','Status lainnya…']]:[])],!order&&custom?'__custom':existing);if(order){statusField.hidden=true;statusField.value=statusSelect.value;}}
