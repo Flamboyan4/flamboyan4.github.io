@@ -8778,28 +8778,10 @@ var worker_default = {
     }
     if(["/login-staging","/activate-members-staging","/activate-admin-staging","/member-savings-staging","/setup-superadmin"].includes(pathname.replace(/\/+$/,"")))return new Response("Tidak tersedia.",{status:404,headers:{"cache-control":"no-store"}});
     if (!pathname.startsWith("/api/") && !pathname.startsWith("/s/") && !f4ShareRoute(pathname)) {
-      if (pathname.includes("/legacy.html")) return new Response("Tidak tersedia", { status: 404 });
-      if (pathname === "/pembukuan/" || pathname === "/pembukuan" || pathname === "/pembukuan/index.html") {
-        const current = await identity(request, env.DB);
-        if (!current) return Response.redirect(new URL("/akun/?next=%2Fpembukuan%2F", request.url), 302);
-        if (current.role !== "superadmin") return new Response("Akses khusus superadmin.", { status: 403, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
-      }
-      // Non-API routes require static assets, which may not be bound in the
-      // Cloudflare editor Preview. Keep all API routes unchanged.
-      if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
-        return new Response("Halaman ini tersedia melalui GitHub Pages; Worker ini melayani API.", {
-          status: 404,
-          headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
-        });
-      }
-      const asset = await env.ASSETS.fetch(request);
-      if (pathname.startsWith("/pembukuan")) {
-        const h = new Headers(asset.headers);
-        h.set("cache-control", "no-store");
-        h.set("x-robots-tag", "noindex");
-        return new Response(asset.body, { status: asset.status, headers: h });
-      }
-      return asset;
+      // The production frontend is served exclusively by GitHub Pages.
+      // Do not attach or fall back to a second static website in this Worker.
+      return new Response("Tidak tersedia.", {status:404,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","x-robots-tag":"noindex"}});
+
     }
     const origin = allowedOrigin(request, env), requestedOrigin = request.headers.get("origin");
     if (requestedOrigin && !origin) return safeError("Origin tidak diizinkan.", 403);
