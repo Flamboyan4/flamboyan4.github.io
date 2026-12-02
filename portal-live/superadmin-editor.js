@@ -1127,7 +1127,7 @@ function showForm(record){
    const bank=value('display_source')==='bank-progress'||((!value('display_source')||value('display_source')==='auto')&&value('linked_key')==='bank-sampah');
    const keys=new Set(value('display_fields').split(',').filter(Boolean));const show=k=>!keys.size||keys.has('auto')||keys.has(k);
    const head=node('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';head.append(node('strong',value('title')||'Nama projek'));const badge=node('small',value('active')==='0'?'Nonaktif':'Aktif');badge.style.cssText='color:#5145cd;background:#eeecfa;padding:3px 8px;border-radius:99px';head.append(badge);preview.replaceChildren(head);
-   const rows=bankPreview?.progress||[],latest=rows[0],mode=value('photo_source')||'auto';
+   const rows=bankPreview?.progress||[],latest=rows.filter(Boolean).slice().sort((a,b)=>{const stage=x=>Number(String(x.stage||'').match(/\d+/)?.[0]||0);return stage(b)-stage(a)||String(b.happened_on||'').localeCompare(String(a.happened_on||''))})[0],mode=value('photo_source')||'auto';
    const photo=mode==='none'?'':previewImage((bank&&['auto','latest'].includes(mode)?latest?.photoUrl||latest?.photo_url:'')||value('image_ref')||(bank&&mode!=='manual'?'/assets/banner-bank-sampah.jpg':''));
    if(photo){const img=node('img');img.src=photo;img.alt='Pratinjau foto';img.style.cssText='width:100%;height:112px;object-fit:cover;border-radius:8px';img.onerror=()=>img.remove();preview.append(img)}
    if(bank){
