@@ -3362,6 +3362,14 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       let fullCashPromise;
       const slider=__f4.globals.document.getElementById('slider-projek');
       if(!slider)return;
+      const mobile=__f4.window.matchMedia('(max-width:767px)').matches;
+      // Preserve the selected project on refresh; center the middle project only on first load.
+      if(mobile&&slider.dataset.projectPositionReady==='true'){
+        const center=slider.getBoundingClientRect().left+slider.clientWidth/2;
+        const visible=Array.from(slider.querySelectorAll(':scope > .f4-project-card')).filter(card=>card.getClientRects().length);
+        const nearest=visible.sort((a,b)=>{const distance=card=>{const rect=card.getBoundingClientRect();return Math.abs(rect.left+rect.width/2-center)};return distance(a)-distance(b)})[0];
+        if(nearest?.dataset.projectId)slider.dataset.projectSelectedId=nearest.dataset.projectId;
+      }
       const known={
         'bank-sampah':__f4.globals.document.getElementById('bank-sampah'),
         gapura:__f4.globals.document.getElementById('gapura'),
@@ -3458,6 +3466,16 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         const target=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('project');
         if(target&&target!==f4ProjectOpened){const card=Array.from(slider.querySelectorAll('[data-project-id]')).find(n=>n.dataset.projectId===target&&n.dataset.f4ProjectInactive!=='true');if(card){f4ProjectOpened=target;card.scrollIntoView({block:'center',inline:'center',behavior:'instant'});card.setAttribute('tabindex','-1');card.focus({preventScroll:true});}}
         if(__f4.window.lucide)__f4.window.lucide.createIcons();
+        if(mobile)(0,__f4.globals.requestAnimationFrame)(()=>{
+          if(generation!==f4ProjectLoadGeneration||!slider.isConnected||!slider.clientWidth)return;
+          const cards=Array.from(slider.querySelectorAll(':scope > .f4-project-card')).filter(card=>card.getClientRects().length)
+            .sort((a,b)=>Number(__f4.window.getComputedStyle(a).order)-Number(__f4.window.getComputedStyle(b).order));
+          if(!cards.length)return;
+          const selected=cards.find(card=>card.dataset.projectId===(target||slider.dataset.projectSelectedId))||cards[Math.floor(cards.length/2)];
+          const bounds=slider.getBoundingClientRect(),rect=selected.getBoundingClientRect();
+          slider.scrollTo({left:Math.max(0,Math.min(slider.scrollWidth-slider.clientWidth,slider.scrollLeft+rect.left+rect.width/2-bounds.left-slider.clientLeft-slider.clientWidth/2)),behavior:'instant'});
+          slider.dataset.projectPositionReady='true';slider.dataset.projectSelectedId=selected.dataset.projectId||'';
+        });
       }catch(error){
         if(generation!==f4ProjectLoadGeneration)return;
         // No stale project and no ghost card after a failed public D1 request.
