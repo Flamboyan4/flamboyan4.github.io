@@ -47,6 +47,23 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .sa-form-row>label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px}
 #f4-account-page .sa-form-row input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none;padding:0}
 #f4-account-page .sa-form-row .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+/* Project card controls are separate field groups, never nested labels. */
+#f4-account-page .f4-project-editor{min-width:0;max-width:100%;box-sizing:border-box}
+#f4-account-page .f4-project-editor .f4-admin-fields{gap:10px}
+#f4-account-page .f4-project-field-picker{display:block;box-sizing:border-box;min-width:0;width:100%;margin:4px 0 8px;padding:0;border:0}
+#f4-account-page .f4-project-field-picker[hidden],#f4-account-page .f4-project-field-option[hidden]{display:none}
+#f4-account-page .f4-project-field-picker legend{font-size:13px;font-weight:650;color:var(--navy);padding:0;margin-bottom:8px}
+#f4-account-page .f4-project-field-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;min-width:0}
+#f4-account-page .f4-project-field-options>.f4-project-field-option:not([hidden]){display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;min-height:38px;font-size:13px;font-weight:500;line-height:1.35;cursor:pointer}
+#f4-account-page .f4-project-field-option>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#f4-account-page .f4-project-field-option>input[type=checkbox]{width:18px;min-width:18px;max-width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0;margin:0;accent-color:var(--blue)}
+#f4-account-page .f4-project-editor .sa-form-row>label :is(input,select,textarea,.f4-control-trigger){box-sizing:border-box;min-width:0;max-width:100%;width:100%}
+#f4-account-page .f4-project-preview-wrap{min-width:0;margin:20px 0}
+#f4-account-page .f4-project-preview-wrap>strong{font-size:15px}
+#f4-account-page .f4-project-preview-card{display:grid;gap:10px;box-sizing:border-box;width:100%;max-width:340px;margin:10px auto 0;padding:14px;border:1px solid var(--edge);border-radius:14px;background:#fff;overflow-wrap:anywhere}
+#f4-account-page .f4-project-preview-card img{display:block;max-width:100%}
+@media(max-width:700px){#f4-account-page .f4-project-field-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){#f4-account-page .f4-project-field-options{grid-template-columns:minmax(0,1fr)}}
 #f4-account-page .sa-editor-title{font-size:16px;line-height:1.4;font-weight:650;margin:10px 0;color:var(--navy)}
 #f4-account-page .f4-content-destination select:disabled{opacity:1;color:var(--blue);background:var(--tint);border:0;font-weight:700}
 .f4-transfer-options{border:1px dashed var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:13px;color:var(--muted)}
