@@ -180,7 +180,7 @@ void refreshGallery();void refreshRanking();
 (async()=>{
  try{
   const [p,archived]=await __f4.globals.Promise.allSettled([retryRead(API+'/api/v2/public/portal',x=>x?.ok!==false&&__f4.globals.Array.isArray(x?.documentation)),publicPhotoIndex()]);
-  if(p.status==='fulfilled')portal=p.value;
+  if(p.status==='fulfilled'){portal=p.value;reconcile()}
   if(archived.status==='fulfilled')index=archived.value;
   const docs=(portal.documentation||[]).filter(x=>(0,__f4.globals.String)(x.title||'').trim())
    .filter(x=>x.active===__f4.globals.undefined||x.active===null||x.active===true||x.active===1||(0,__f4.globals.String)(x.active)==='1')
