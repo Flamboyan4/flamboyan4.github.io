@@ -47,6 +47,8 @@ const routeHistory=[];let returningFromBack=false;
 let homeSource=null,summaryExtra=null,memberSource=null,managerQueue=null;
 let primaryNode=null,extraNode=null;
 let ready=false,requestNonce="",requestEnabled=false;
+let payoutItems=[],payoutLoaded=false,payoutBusy=false,payoutFetch=null,payoutGeneration=0,payoutLastFetch=0,payoutStep="amount",payoutDraft=0,payoutSuccess=0;
+let historyKind="all",savingsHidden=true;
 let memberStatement=null,memberChartMode="kg",memberChartGroup="period";
 let memberAward={badge:null,memberId:"",loadedAt:0,pending:null,generation:0};
 let memberHomeChartGroup="month";
@@ -266,7 +268,7 @@ function ensureHome(){
   balanceEye.append(balanceEyeSvg);
   balanceEye.onclick=event=>{
    event.preventDefault();event.stopPropagation();
-   memberBalancePrivacy.hidden=!memberBalancePrivacy.hidden;updateDashboard();
+   memberBalancePrivacy.hidden=!memberBalancePrivacy.hidden;updateDashboard();renderPayoutCards();
   };
   balanceHead.append(el("span","f4-bank-member-balance-label","Total Saldo"),balanceEye);
   const balanceLink=el("button","f4-bank-balance-cta","Buka Tabungan");balanceLink.type="button";
@@ -543,7 +545,8 @@ function savingsStatIcon(kind){
  svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
  const paths={
   incoming:'M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
-  payout:'M12 21V9m-4 4 4-4 4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2',
+  payout:'M3 4h18v7H3zM6 8h12M8 11v8l4 2 4-2v-8M12 14v4m-2-2 2 2 2-2',
+  history:'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2',
   deposit:'M3 7h18l-2 13H5L3 7Zm3 0 2-4h8l2 4M9 12h6m-3-3v6',
   pending:'M12 7v5l3 2M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z'
  };
@@ -577,32 +580,25 @@ function mountSavings(){
  if(revised?.tagName==="H2")revised.textContent="Riwayat Setoran";
  if(!$("f4BankSavingsHero")){
   const hero=el("section","f4-bank-savings-hero");hero.id="f4BankSavingsHero";
-  hero.append(el("h2","f4-bank-savings-title","Tabungan saya"),
-   el("small","","SALDO BISA DICAIRKAN"),el("strong","","—"),
-   el("span","","Saldo yang sudah masuk tabungan bisa dicairkan. Setoran yang belum terjual masih berupa perkiraan."));
-  priv.insertBefore(hero,priv.firstChild);hero.querySelector("strong").id="f4BankSavingsBalance";
+  hero.append(el("h2","f4-bank-savings-title","Tabungan saya"),el("small","","Saldo bisa dicairkan"));
+  const amountRow=el("div","f4-bank-savings-amount-row");
+  const amount=el("strong","","—");amount.id="f4BankSavingsBalance";
+  const eye=el("button","f4-bank-savings-eye");eye.type="button";eye.id="f4BankSavingsEye";
+  eye.onclick=()=>{savingsHidden=!savingsHidden;syncSavingsBalance();renderPayoutCards()};
+  amountRow.append(amount,eye);hero.append(amountRow);
   const pending=el("div","f4-bank-savings-pending");
-  pending.append(el("small","","Estimasi menunggu penjualan"),
+  pending.append(el("small","","Menunggu penjualan"),
    __f4.globals.Object.assign(el("b","","—"),{id:"f4BankSavingsPending"}));
-  hero.append(pending);
-  const payout=el("button","f4-bank-gold-action f4-bank-savings-payout");
-  payout.type="button";payout.setAttribute("aria-label","Ajukan Pencairan");
-  payout.append(
-   savingsStatIcon("payout").querySelector("svg"),
-   el("span","f4-bank-savings-payout-short","Cairkan"),
-   el("span","f4-bank-savings-payout-long","Ajukan Pencairan")
-  );
-  payout.onclick=()=>navigate("bank-payout");hero.append(payout);
+  hero.append(pending);priv.insertBefore(hero,priv.firstChild);
  }
  if(!$("f4BankSavingsStats")){
-  const mini=el("div","f4-bank-savings-stats");mini.id="f4BankSavingsStats";
-  for(const [title,key] of [["Masuk","f4BankSavingsCredit"],["Dicairkan","f4BankSavingsDebit"],
-    ["Setoran","f4BankSavingsDepositCount"],["Belum terjual","f4BankSavingsPendingWeight"]]){
-   const tile=el("div","f4-bank-savings-stat"+(["f4BankSavingsDepositCount","f4BankSavingsPendingWeight"].includes(key)?" is-mobile-extra":""));
-   const iconType=key==="f4BankSavingsCredit"?"incoming":key==="f4BankSavingsDebit"?"payout":
-    key==="f4BankSavingsDepositCount"?"deposit":"pending";
-   tile.append(savingsStatIcon(iconType),el("small","",title));
-   const value=el("strong","","—");value.id=key;tile.append(value);mini.append(tile);
+  const mini=el("nav","f4-bank-savings-stats");mini.id="f4BankSavingsStats";mini.setAttribute("aria-label","Aksi tabungan");
+  for(const [title,iconType,action] of [
+   ["Tarik tunai","payout",()=>navigate("bank-payout")],
+   ["Setoran","deposit",()=>openMemberHistory("deposit")],
+   ["Riwayat","history",()=>openMemberHistory("all")]]){
+   const button=el("button","f4-bank-savings-action is-"+iconType);button.type="button";
+   button.append(savingsStatIcon(iconType),el("span","",title));button.onclick=action;mini.append(button);
   }
   $("f4BankSavingsHero")?.after(mini);
  }
@@ -618,8 +614,8 @@ function mountSavings(){
  }
  if(!$("f4BankCategoryTotals")){
   const totals=el("section","f4-bank-category-totals");totals.id="f4BankCategoryTotals";
-  // HP: setoran terakhir -> total per jenis -> perkembangan; PC keeps its grid areas.
-  $("f4BankLatestComposition")?.after(totals);
+  // Keep the charts, with the trend before cumulative categories on mobile.
+  $("f4BankSavingsChart")?.after(totals);
  }
  // Riwayat becomes the right-hand panel on PC, and remains below the chart on HP.
  const deposits=$("v12Deposits");
@@ -687,16 +683,18 @@ function populateMonths(host,values,current,onChange){
  }
  if(host.tagName==="SELECT")host.onchange=()=>onChange(host.value);
 }
+function openMemberHistory(kind,month="all"){historyKind=kind;historyMonth=month;navigate("bank-history");}
 function showHistory(){
  const page=ensureScreen("bank-history","Riwayat Transaksi");
  if(!$("f4BankHistoryList")){
   const filter=el("div","f4-bank-month-filter");filter.id="f4BankHistoryMonths";
   const list=el("div","f4-bank-history-list");list.id="f4BankHistoryList";
   const panel=el("section","f4-bank-history-panel");
-  panel.append(filter,list);
+  const types=el("div","f4-bank-history-types");types.id="f4BankHistoryTypes";panel.append(types,filter,list);
   page.append(el("p","f4-bank-screen-status","Memuat transaksi..."),panel);
  }
- const rows=historyLines(),available=months(rows);
+ const types=$("f4BankHistoryTypes");if(types){types.replaceChildren();for(const [key,label] of [["all","Semua"],["deposit","Setoran"],["out","Pencairan"],["in","Saldo masuk"]]){const b=el("button","f4-bank-month-chip"+(historyKind===key?" is-active":""),label);b.type="button";b.setAttribute("aria-pressed",(0,__f4.globals.String)(historyKind===key));b.onclick=()=>{historyKind=key;historyMonth="all";showHistory()};types.append(b)}}
+ const rows=historyLines().filter(x=>historyKind==="all"||x.kind===historyKind),available=months(rows);
  if(historyMonth==="latest"||!available.includes(historyMonth)&&historyMonth!=="all")
   historyMonth=available[0]||"all";
  populateMonths($("f4BankHistoryMonths"),available,historyMonth,key=>{historyMonth=key;showHistory();});
@@ -1050,6 +1048,7 @@ function f4PrivateChartSummary(host,entries,mode){
 }
 /* Latest-deposit composition is a read-only visual of the member's actual item rows.
    It never estimates category weights or modifies the settlement / payout ledger. */
+function isoForLatest(row){return (0,__f4.globals.String)(row?.tanggal||"").slice(0,7)}
 function renderLatestComposition(){
  const host=$("f4BankLatestComposition");if(!host)return;
  host.replaceChildren();
@@ -1069,6 +1068,7 @@ function renderLatestComposition(){
  }
  const isFinal=/terkonfirmasi|confirmed|^sah$|^sudah sah$/i.test((0,__f4.globals.String)(latest.status||"").trim());
  heading.append(el("span","f4-bank-latest-status"+(isFinal?" is-final":""),isFinal?"Sudah sah":"Belum terjual"));
+ const open=el("button","f4-bank-latest-detail","Rincian");open.type="button";open.append(bankUiSvg("chevron-right"));open.onclick=()=>{openMemberHistory("deposit",isoForLatest(latest))};heading.append(open);
  const iso=(0,__f4.globals.String)(latest.tanggal||"").slice(0,10);
  if(/^\d{4}-\d{2}-\d{2}$/.test(iso)){
   const date=new __f4.globals.Date(iso+"T12:00:00Z");
@@ -1312,28 +1312,23 @@ function chartSavings(){
  if(previousView===currentView)host.scrollLeft=oldScroll;
  else host.scrollLeft=memberChartGroup==="period"?host.scrollWidth:0;
 }
-function syncSavings(){
+function availablePayout(){
+ const confirmed=__f4.globals.Math.max(0,(0,__f4.globals.Number)(memberStatement?.saldo)||0);
+ const reserved=payoutItems.filter(x=>["diajukan","disetujui"].includes(x.status)).reduce((sum,x)=>sum+__f4.globals.Math.max(0,(0,__f4.globals.Number)(x.amount_rp)||0),0);
+ return __f4.globals.Math.max(0,confirmed-reserved);
+}
+function syncSavingsBalance(){
  const preview=memberBalancePreview();
- text("f4BankSavingsBalance",preview?rupiah(preview.confirmed):"—");
- text("f4BankSavingsPending",preview?rupiah(preview.pending):"—");
- const hero=$("f4BankSavingsHero");
- const title=hero?.querySelector(":scope > small");
- if(title)title.textContent="SALDO BISA DICAIRKAN";
- const description=hero?.querySelector(":scope > span");
- if(description)description.textContent="Saldo yang sudah masuk tabungan bisa dicairkan. Setoran yang belum terjual masih berupa perkiraan."
- text("f4BankSavingsCredit",memberStatement?rupiah(memberStatement.totalMasuk):"—");
- text("f4BankSavingsDebit",memberStatement?rupiah(memberStatement.totalCair):"—");
- const activeDeposits=(__f4.globals.Array.isArray(memberStatement?.setoran)?memberStatement.setoran:[])
-  .filter(row=>!/batal/i.test((0,__f4.globals.String)(row?.status||"")));
- const pendingWeight=activeDeposits.filter(row=>!/terkonfirmasi|confirmed|^sah$|^sudah sah$/i.test((0,__f4.globals.String)(row.status||"").trim()))
-  .reduce((sum,row)=>sum+__f4.globals.Math.max(0,(0,__f4.globals.Number)(row.beratKg)||0),0);
- text("f4BankSavingsDepositCount",memberStatement?(0,__f4.globals.String)(activeDeposits.length):"—");
- text("f4BankSavingsPendingWeight",memberStatement?f4PrivateKg(pendingWeight):"—");
+ text("f4BankSavingsBalance",preview?(savingsHidden?"••••••":payoutLoaded?rupiah(availablePayout()):"—"):"—");
+ text("f4BankSavingsPending",preview?(savingsHidden?"••••••":rupiah(preview.pending)):"—");
+ const eye=$("f4BankSavingsEye");
+ if(eye){eye.setAttribute("aria-label",savingsHidden?"Tampilkan saldo":"Sembunyikan saldo");eye.setAttribute("aria-pressed",(0,__f4.globals.String)(!savingsHidden));eye.innerHTML=savingsHidden?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.5 5.1A10 10 0 0 1 12 5c5.4 0 9.2 5.5 9.2 7a15 15 0 0 1-3 3.6M6.6 6.6C4.4 8 2.8 10.5 2.8 12s3.8 7 9.2 7c1.5 0 2.9-.4 4.1-1"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6.6 5 12 5s9.2 7 9.2 7-3.8 7-9.2 7-9.2-7-9.2-7Z"/><circle cx="12" cy="12" r="3"/></svg>'}
+}
+function syncSavings(){
+ syncSavingsBalance();
  renderLatestComposition();
  renderCategoryTotals();
- text("f4BankPayoutBalance",memberStatement?rupiah(memberStatement.saldo):"—");
- const requestButton=$("f4BankRequestSubmit");
- if(requestButton)requestButton.disabled=!requestEnabled||!memberStatement;
+ syncPayoutControls();
  chartSavings();
  if($("bank-history"))showHistory();
  if($("bank-report"))showReport();
@@ -1350,56 +1345,143 @@ function ensureMemberPages(){
 }
 function buildRequestPage(){
  const page=ensureScreen("bank-payout","Pengajuan Pencairan");
- const amount=el("strong","f4-bank-payout-balance","—");amount.id="f4BankPayoutBalance";
- const balance=el("div","f4-bank-payout-hero");balance.append(el("small","","Saldo terkonfirmasi"),amount);
  const form=el("form","f4-bank-request-form");form.id="f4BankMemberRequestForm";
- form.innerHTML='<label for="f4BankPayoutAmount">Nominal pencairan (Rp)</label><input id="f4BankPayoutAmount" type="number" min="1" step="1" inputmode="numeric" required placeholder="Masukkan nominal"><div class="f4-bank-quick-amounts" id="f4BankQuickAmounts"></div><label for="f4BankPayoutMethod">Metode</label><select id="f4BankPayoutMethod"><option value="tunai">Tunai (melalui pengelola)</option></select><label for="f4BankPayoutNote">Catatan (opsional)</label><input id="f4BankPayoutNote" maxlength="180" placeholder="Contoh: keperluan sekolah"><button class="f4-bank-gold-action" id="f4BankRequestSubmit" type="submit" disabled>Ajukan Pencairan</button>';
+ form.innerHTML='<div class="f4-payout-available"><span>Saldo tersedia</span><strong id="f4BankPayoutBalance">—</strong></div><div id="f4BankPayoutEntry" class="f4-payout-step"><div class="f4-payout-nominal"><label for="f4BankPayoutAmount">Nominal pencairan</label><div class="f4-payout-amount-line"><span>Rp</span><input id="f4BankPayoutAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Nominal pencairan dalam rupiah"></div><small id="f4BankPayoutRemaining"></small></div><div class="f4-bank-quick-amounts" id="f4BankQuickAmounts"></div><div class="f4-payout-keypad" id="f4BankPayoutKeypad" aria-label="Papan angka"></div><button class="f4-bank-gold-action" id="f4BankRequestSubmit" type="submit" disabled>Lanjutkan</button></div><div id="f4BankPayoutConfirm" class="f4-payout-step" hidden></div><div id="f4BankPayoutSuccess" class="f4-payout-step" hidden></div>';
  form.onsubmit=submitRequest;
- const status=el("p","f4-bank-request-status","Memeriksa layanan pengajuan...");status.id="f4BankRequestStatus";status.setAttribute("role","status");
+ const status=el("p","f4-bank-request-status","Memeriksa layanan pengajuan…");status.id="f4BankRequestStatus";status.setAttribute("role","status");
  const list=el("div","f4-bank-request-history");list.id="f4BankMemberRequests";
- const formPanel=el("section","f4-bank-form-panel");
- formPanel.append(el("h3","f4-bank-screen-subhead","Ajukan pencairan"),form,status);
- const historyPanel=el("section","f4-bank-request-history-panel");
- historyPanel.append(el("h3","f4-bank-screen-subhead","Riwayat Pengajuan"),list);
- page.append(el("p","f4-bank-screen-status","Memuat saldo..."),balance,formPanel,historyPanel);
- for(const [label,value] of [["25% ",.25],["50% ",.5],["100% ",1]]){
-  const b=el("button","f4-bank-quick-amount",label.trim());b.type="button";
-  b.onclick=()=>{const n=(0,__f4.globals.Number)(memberStatement?.saldo||0);$("f4BankPayoutAmount").value=(0,__f4.globals.String)(__f4.globals.Math.floor(n*value));};
-  $("f4BankQuickAmounts").append(b);
+ const formPanel=el("section","f4-bank-payout-flow");formPanel.append(form,status);
+ const historyPanel=el("details","f4-bank-request-history-panel f4-bank-payout-history");historyPanel.id="f4BankPayoutHistory";
+ historyPanel.append(el("summary","f4-bank-screen-subhead","Riwayat pengajuan"),list);
+ page.append(el("p","f4-bank-screen-status","Memuat saldo…"),formPanel,historyPanel);
+ const input=$("f4BankPayoutAmount");
+ input.addEventListener("input",()=>setPayoutAmount(money(input.value)));
+ for(const value of [10000,25000,50000,"all"]){
+  const btn=el("button","f4-bank-quick-amount",value==="all"?"Semua":value.toLocaleString("id-ID"));btn.type="button";
+  btn.onclick=()=>setPayoutAmount(value==="all"?availablePayout():value);$("f4BankQuickAmounts").append(btn);
+ }
+ for(const key of ["1","2","3","4","5","6","7","8","9","000","0","hapus"]){
+  const btn=el("button","f4-payout-key",key==="hapus"?"":key);btn.type="button";
+  if(key==="hapus"){btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9L2 12zM12 9l6 6m0-6-6 6"/></svg>';btn.setAttribute("aria-label","Hapus angka")}
+  btn.onclick=()=>{const raw=(0,__f4.globals.String)(money(input.value)||"");setPayoutAmount(money(key==="hapus"?raw.slice(0,-1):(raw+key).slice(0,12)))};
+  $("f4BankPayoutKeypad").append(btn);
+ }
+ renderPayoutStep("amount");syncPayoutControls();
+}
+function setPayoutAmount(n){
+ const input=$("f4BankPayoutAmount");if(!input)return;
+ input.value=n>0?n.toLocaleString("id-ID"):"";syncPayoutControls();
+}
+function syncPayoutControls(){
+ if(!$("f4BankMemberRequestForm"))return;
+ const balance=availablePayout(),n=money($("f4BankPayoutAmount")?.value);
+ text("f4BankPayoutBalance",memberStatement&&payoutLoaded?rupiah(balance):"—");
+ text("f4BankPayoutRemaining",!payoutLoaded?"Memeriksa saldo tersedia…":n>balance?"Nominal melebihi saldo tersedia":"Sisa saldo "+rupiah(__f4.globals.Math.max(0,balance-n)));
+ const btn=$("f4BankRequestSubmit");if(btn)btn.disabled=!requestEnabled||!memberStatement||payoutBusy||n<=0||n>balance;
+ const confirm=$("f4BankPayoutSend");if(confirm)confirm.disabled=!requestEnabled||payoutBusy||payoutDraft<=0||payoutDraft>balance;
+ for(const b of $("f4BankQuickAmounts")?.children||[]){b.disabled=!payoutLoaded||balance<=0}
+}
+function payoutStatus(message){text("f4BankRequestStatus",message)}
+function renderPayoutStep(step){
+ payoutStep=step;
+ for(const [id,key] of [["f4BankPayoutEntry","amount"],["f4BankPayoutConfirm","confirm"],["f4BankPayoutSuccess","success"]]){const node=$(id);if(node)node.hidden=step!==key}
+ const form=$("f4BankMemberRequestForm");if(!form)return;
+ form.dataset.step=step;
+ if(step==="confirm"){
+  const host=$("f4BankPayoutConfirm");host.replaceChildren();
+  const icon=savingsStatIcon("payout");icon.classList.add("f4-payout-step-icon");
+  host.append(icon,el("h3","","Konfirmasi pencairan"),el("strong","f4-payout-big",rupiah(payoutDraft)));
+  const details=el("div","f4-payout-confirm-details");
+  for(const [label,value] of [["Penerima",displayWargaName($("pName")?.textContent||"Anggota")],["Metode","Tunai · diantar pengelola"],["Sisa saldo",rupiah(__f4.globals.Math.max(0,availablePayout()-payoutDraft))]]){
+   const line=el("div");line.append(el("span","",label),el("strong","",value));details.append(line);
+  }
+  host.append(details,el("p","f4-payout-explanation","Pengelola akan meninjau pengajuan sebelum dana diantarkan."));
+  const send=el("button","f4-bank-gold-action","Konfirmasi pengajuan");send.type="button";send.id="f4BankPayoutSend";send.onclick=sendPayoutRequest;
+  const back=el("button","f4-payout-back","Ubah nominal");back.type="button";back.onclick=()=>{if(!payoutBusy){renderPayoutStep("amount");payoutStatus("")}};
+  host.append(send,back);
+ }else if(step==="success"){
+  const host=$("f4BankPayoutSuccess");host.replaceChildren();
+  const icon=el("span","f4-payout-success-icon");icon.append(bankUiSvg("check"));
+  host.append(icon,el("h3","","Pengajuan berhasil terkirim"),el("strong","f4-payout-big",rupiah(payoutSuccess)),el("p","f4-payout-explanation","Pengajuan sedang ditinjau oleh pengelola Bank Sampah."));
+  const home=el("button","f4-bank-gold-action","Kembali ke beranda");home.type="button";home.onclick=()=>{navigate("dashboard");renderPayoutStep("amount");setPayoutAmount(0)};
+  host.append(home);
+ }
+ syncPayoutControls();
+}
+function renderPayoutCards(){
+ const active=payoutItems.find(x=>["diajukan","disetujui"].includes(x.status))||payoutItems.find(x=>["dibayar","ditolak"].includes(x.status));
+ const home=$("f4BankAppMemberBalance"),shortcuts=$("f4BankSavingsStats");
+ for(const [anchor,id] of [[home,"f4BankHomePayoutStatus"],[shortcuts,"f4BankSavingsPayoutStatus"]]){
+  if(!anchor)continue;
+  let card=$(id);if(!card){card=el("button","f4-member-payout-status");card.type="button";card.id=id;card.onclick=()=>{navigate("bank-payout");const h=$("f4BankPayoutHistory");if(h){h.open=true;h.scrollIntoView({block:"nearest",behavior:"smooth"})}};anchor.after(card)}
+  card.hidden=!active||!payoutLoaded;
+  if(card.hidden){card.replaceChildren();continue}
+  const state=active.status;
+  const caption=state==="diajukan"?"Sedang ditinjau":state==="disetujui"?"Pengajuan disetujui":state==="dibayar"?"Pencairan selesai":"Pengajuan ditolak";
+  const note=state==="diajukan"?"Menunggu persetujuan pengelola":state==="disetujui"?"Dana akan diantarkan":state==="dibayar"?"Dana telah diserahkan":"Lihat riwayat pengajuan";
+  const signature=(0,__f4.globals.String)(active.id)+":"+state+":"+active.amount_rp+":"+savingsHidden+":"+memberBalancePrivacy.hidden;
+  if(card.dataset.signature===signature&&card.childElementCount)continue;
+  card.dataset.signature=signature;card.dataset.state=state;card.replaceChildren();
+  const glyph=savingsStatIcon(state==="diajukan"?"pending":"payout");const copy=el("span","f4-payout-status-copy");copy.append(el("strong","",caption),el("small","",note));
+  const top=el("span","f4-payout-status-top");top.append(glyph,copy,bankUiSvg("chevron-right"));
+  const bottom=el("span","f4-payout-status-bottom");bottom.append(el("strong","",savingsHidden&&id==="f4BankSavingsPayoutStatus"||memberBalancePrivacy.hidden&&id==="f4BankHomePayoutStatus"?"••••••":rupiah(active.amount_rp)),el("small","","Pengajuan pencairan"));
+  const progress=el("span","f4-payout-status-progress");for(let i=0;i<3;i++){const bar=el("i");bar.classList.toggle("is-done",state!=="ditolak"&&i<=(state==="diajukan"?0:state==="disetujui"?1:2));progress.append(bar)}
+  card.append(top,bottom,progress);
  }
 }
-async function requestsMember(){
- const list=$("f4BankMemberRequests"),status=$("f4BankRequestStatus"),button=$("f4BankRequestSubmit");
- if(!list)return;
- requestEnabled=false;if(button)button.disabled=true;status.textContent="Memeriksa pengajuan...";list.textContent="";
- text("f4BankPayoutBalance",memberStatement?rupiah(memberStatement.saldo):"—");
- try{
-  const response=await api("/api/member/bank/payout-requests");
-  requestEnabled=true;if(button)button.disabled=!memberStatement;
-  status.textContent="Pengajuan diperiksa pengelola. Saldo berkurang setelah uang dibayar.";
-  list.replaceChildren(...response.items.map(item=>{
-   const row=el("div","f4-bank-request-entry");
-   const left=el("span");left.append(el("strong","",rupiah(item.amount_rp)),el("small","",(0,__f4.globals.String)(item.requested_at||"").slice(0,10)));
-   const state=el("span","f4-bank-request-state is-"+item.status,item.status==="dibayar"?"Dibayar":item.status==="disetujui"?"Disetujui":item.status==="ditolak"?"Ditolak":item.status==="diajukan"?"Diajukan":item.status);
-   row.append(left,state);return row;
-  }));
-  if(!response.items.length)list.append(el("p","f4-bank-empty","Belum ada pengajuan."));
- }catch(error){status.textContent=error.message+" Pengajuan belum dapat dikirim.";list.append(el("p","f4-bank-empty","Layanan pengajuan belum tersedia."));}
+function renderPayoutHistory(){
+ const list=$("f4BankMemberRequests");if(!list)return;list.replaceChildren();
+ for(const item of payoutItems){
+  const row=el("div","f4-bank-request-entry");const left=el("span");
+  left.append(el("strong","",rupiah(item.amount_rp)),el("small","",(0,__f4.globals.String)(item.requested_at||"").slice(0,10)));
+  const state=el("span","f4-bank-request-state is-"+item.status,({dibayar:"Selesai",disetujui:"Disetujui",ditolak:"Ditolak",diajukan:"Ditinjau"})[item.status]||item.status);
+  row.append(left,state);list.append(row);
+ }
+ if(!payoutItems.length)list.append(el("p","f4-bank-empty",payoutLoaded?"Belum ada pengajuan.":"Memuat pengajuan…"));
 }
-async function submitRequest(event){
- event.preventDefault();if(!requestEnabled)return;
- const button=$("f4BankRequestSubmit"),amount=(0,__f4.globals.Number)($("f4BankPayoutAmount").value);
- const balance=(0,__f4.globals.Number)(memberStatement?.saldo||0);
- if(!__f4.globals.Number.isSafeInteger(amount)||amount<=0||amount>balance){$("f4BankRequestStatus").textContent="Nominal harus sesuai saldo terkonfirmasi.";return;}
- if(!requestNonce)requestNonce="PR"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
- const original=button.textContent;button.disabled=true;button.textContent="Mengirim...";
+async function requestsMember(force=false){
+ if(roleType()!=="member")return;
+ if(payoutFetch)return payoutFetch;
+ if(!force&&payoutLoaded&&__f4.globals.Date.now()-payoutLastFetch<15000)return;
+ const generation=payoutGeneration,identity=memberID();
+ requestEnabled=false;syncPayoutControls();
+ const work=(async()=>{
+  try{
+   const response=await api("/api/member/bank/payout-requests");
+   if(generation!==payoutGeneration||roleType()!=="member"||identity!==memberID())return;
+   if(!__f4.globals.Array.isArray(response.items))throw (0,__f4.globals.Error)("Data pengajuan belum tersedia.");
+   payoutItems=response.items.slice().sort((a,b)=>(0,__f4.globals.String)(b.requested_at||"").localeCompare((0,__f4.globals.String)(a.requested_at||"")));
+   payoutLoaded=true;requestEnabled=true;payoutLastFetch=__f4.globals.Date.now();payoutStatus("");
+   renderPayoutHistory();renderPayoutCards();syncSavingsBalance();
+  }catch(error){if(generation===payoutGeneration){requestEnabled=false;payoutStatus(error.message+" · Pengajuan belum dapat dikirim.")}}
+  finally{if(generation===payoutGeneration){payoutFetch=null;syncPayoutControls()}}
+ })();
+ payoutFetch=work;return work;
+}
+function submitRequest(event){
+ event.preventDefault();if(payoutStep!=="amount"||!requestEnabled||payoutBusy)return;
+ const n=money($("f4BankPayoutAmount").value);
+ if(!__f4.globals.Number.isSafeInteger(n)||n<=0||n>availablePayout()){payoutStatus("Nominal harus sesuai saldo tersedia.");return}
+ if(payoutDraft!==n)requestNonce="";
+ payoutDraft=n;payoutStatus("");renderPayoutStep("confirm");
+}
+async function sendPayoutRequest(){
+ if(!requestEnabled||payoutBusy||payoutStep!=="confirm")return;
+ const generation=payoutGeneration,amount=payoutDraft;
+ payoutBusy=true;syncPayoutControls();payoutStatus("Memeriksa pengajuan…");
  try{
-  const result=await api("/api/member/bank/payout-requests",{requestKey:requestNonce,amountRp:amount,method:"tunai",note:$("f4BankPayoutNote").value.trim()});
-  requestNonce="";event.target.reset();
-  $("f4BankRequestStatus").textContent=result.duplicate?"Pengajuan sudah tercatat.":"Pengajuan berhasil dikirim.";
-  await requestsMember();
- }catch(err){$("f4BankRequestStatus").textContent=err.message;}
- finally{button.textContent=original;button.disabled=!requestEnabled;}
+  await requestsMember(true);
+  if(generation!==payoutGeneration||roleType()!=="member")return;
+  if(!requestEnabled||amount>availablePayout()){payoutStatus("Saldo tersedia berubah. Periksa nominal kembali.");return}
+  if(!requestNonce)requestNonce="PR"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
+  payoutStatus("Mengirim pengajuan…");
+  await api("/api/member/bank/payout-requests",{requestKey:requestNonce,amountRp:amount,method:"tunai",note:""});
+  if(generation!==payoutGeneration||roleType()!=="member")return;
+  requestNonce="";payoutSuccess=amount;renderPayoutStep("success");payoutStatus("");
+  // Do not present a new request as saved until the server acknowledges it.
+  await requestsMember(true);
+ }catch(error){if(generation===payoutGeneration)payoutStatus(error.message)}
+ finally{if(generation===payoutGeneration){payoutBusy=false;syncPayoutControls()}}
 }
 function managerRequestsPanel(){
  if(role!=="admin")return;
@@ -2857,7 +2939,7 @@ function handleRoute(route,old,args){
   markDock();
   if(route==="bank-history")showHistory();
   if(route==="bank-report")showReport();
-  if(route==="bank-payout")requestsMember();
+  if(route==="bank-payout"){if(!payoutBusy&&payoutStep!=="success"){renderPayoutStep("amount");setPayoutAmount(0)}requestsMember(true);}
   return;
  }
  hideCustom();
@@ -2872,6 +2954,7 @@ function handleRoute(route,old,args){
  screen=route;markDock();
  if(route==="tabungan"&&roleType()==="admin")managerRequestsPanel();
  if(route==="pribadi")ensureMemberPages();
+ if(role==="member"&&["dashboard","pribadi"].includes(route)){renderPayoutCards();requestsMember();}
  if(role==="admin")syncAdminPageFrames();
  return result;
 }
@@ -2922,6 +3005,8 @@ function resetRoleSurface(){
  memberStatement=null;adminOverview=null;adminOverviewError='';memberSnapshotsLoaded=false;
  weighingRequestId++;weighingRequest=null;weighingWeekday=0;weighingLastFetched=0;weighingReady=false;
  requestNonce="";requestEnabled=false;memberSnapshotsLoaded=false;
+ payoutGeneration++;payoutItems=[];payoutLoaded=false;payoutBusy=false;payoutFetch=null;payoutLastFetch=0;payoutStep="amount";payoutDraft=0;payoutSuccess=0;savingsHidden=true;historyKind="all";historyMonth="latest";
+ for(const id of ["f4BankHomePayoutStatus","f4BankSavingsPayoutStatus","bank-payout"]){$(id)?.remove()}
 }
 __f4.window.f4BankResetForAccountSwitch=()=>{
  resetRoleSurface();
@@ -2970,7 +3055,7 @@ function sync(){
  ensureHome();
  if(role==="member"){
   ensureMemberPages();ensureBankDrawer();progressPreview();infoShortcut();orderMemberHome();ensureMemberHowtoBanner();publicSnapshot();
-  loadMemberAward();
+  loadMemberAward();renderPayoutCards();requestsMember();
  }else{
   managerRequestsPanel();
   ensureAdminHome();
@@ -3115,6 +3200,7 @@ function acceptMemberStatement(event){
  const received=normalize(data.wargaId||data.memberId||data.member_id);
  if(!received||!expected||expected==="Administrator"||received!==expected)return;
  memberStatement=data;
+ requestsMember();
  updateCardNumber();updateDashboard();syncSavings();progressPreview();
  loadMemberAward();
 }
@@ -3152,11 +3238,11 @@ function init(){
  __f4.window.addEventListener("f4-bank-data-changed",()=>{
   
   if(roleType()==="admin"&&$("f4BankAdminInsights"))adminInsightFetch(true);
-  if(roleType()==="member"){loadMemberPublicMini(true);loadMemberAward(true);}
+  if(roleType()==="member"){loadMemberPublicMini(true);loadMemberAward(true);requestsMember(true);}
  });
- __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();}});
+ __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();requestsMember(true);}});
  __f4.globals.document.addEventListener("visibilitychange",()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();}}});
- (0,__f4.globals.setInterval)(()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();}}},45000);
+ (0,__f4.globals.setInterval)(()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();requestsMember();}}},45000);
  const original=__f4.window.goPage;
  if(typeof original==="function")__f4.window.goPage=function(route,...args){
     // Internal Bank routes render their own loading state; do not block the page on background requests.
