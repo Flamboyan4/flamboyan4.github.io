@@ -65,8 +65,8 @@ function visiblePanel(){
   const landmarks=[
    ['beranda',sectionTargets.beranda],
    ['keuangan',current.role==='public'?null:sectionTargets.keuangan],
-   ['keuangan',current.role==='public'?null:__f4.globals.document.getElementById('arisan')],
    ['kalender',sectionTargets.kalender],
+   ['kalender',__f4.globals.document.getElementById('arisan')],
    ['projek',sectionTargets.projek],
    ['inventaris',__f4.globals.document.getElementById('kegiatan')],
    ['komentar',sectionTargets.komentar]

@@ -25,7 +25,8 @@ const pathFor=x=>{const u=new __f4.globals.URL('/dokumentasi/',__f4.globals.loca
  if(x.albumId)u.searchParams.set('album',x.albumId);
  if(x.id)u.searchParams.set('foto',x.id);
  return u.href};
-let newest=[],popularRows=[],mode='terbaru',rankingAvailable=false,rankingPending=false;
+let newest=[],popularRows=[],mode='terbaru',rankingAvailable=false,rankingPending=false,galleryPending=false,galleryAvailable=false;
+let gallery={highlights:[],photos:[],popular:[],albums:[]},portal={documentation:[]},ranking={popular:[]},index={folders:{},albums:[]},past=[];
 const hasInteraction=photo=>(0,__f4.globals.Number)(photo.likes||0)>0||(0,__f4.globals.Number)(photo.commentCount||0)>0;
 const sortPopular=(a,b)=>(0,__f4.globals.Number)(b.likes||0)-(0,__f4.globals.Number)(a.likes||0)||(0,__f4.globals.Number)(b.commenterCount||0)-(0,__f4.globals.Number)(a.commenterCount||0)||(0,__f4.globals.Number)(b.commentCount||0)-(0,__f4.globals.Number)(a.commentCount||0)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||''));
 function card(item){
@@ -64,7 +65,7 @@ function empty(){
  const node=el('div','f4g-home-empty');
  if(mode==='populer'){
   node.append(el('strong','',rankingPending?'Memuat peringkat foto…':rankingAvailable?'Belum ada foto populer.':'Peringkat belum dapat dimuat.'),el('span','',rankingPending?'':rankingAvailable?'Foto akan muncul setelah mendapat suka atau komentar.':'Coba buka tab Populer kembali.'));
- }else node.append(el('strong','','Belum ada foto yang dapat ditampilkan.'),el('span','','Lihat album kegiatan yang sudah tersedia di Dokumentasi.'));
+ }else node.append(el('strong','',galleryPending?'Memuat foto warga…':galleryAvailable?'Belum ada foto yang dapat ditampilkan.':'Foto warga belum dapat dimuat.'),el('span','',galleryPending?'':galleryAvailable?'Lihat album kegiatan di Dokumentasi.':'Klik tab Foto terbaru untuk mencoba kembali.'));
  const link=el('a','','Buka Dokumentasi');link.href='/dokumentasi/';node.append(link);
  return node;
 }
@@ -81,9 +82,9 @@ function render(){
  latest.setAttribute('aria-pressed',(0,__f4.globals.String)(mode==='terbaru'));
  popular.setAttribute('aria-pressed',(0,__f4.globals.String)(mode==='populer'));
 }
-latest.addEventListener('click',()=>{mode='terbaru';render()});
+latest.addEventListener('click',()=>{mode='terbaru';render();if(!galleryAvailable)void refreshGallery()});
 popular.addEventListener('click',()=>{mode='populer';render();void refreshRanking()});
-async function json(url,timeout=7000){
+async function json(url,timeout=20000){
  const controller=new __f4.globals.AbortController(),timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),timeout);
  try{const response=await (0,__f4.globals.fetch)(url,{cache:'no-store',signal:controller.signal});
   if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
@@ -91,28 +92,52 @@ async function json(url,timeout=7000){
  }finally{(0,__f4.globals.clearTimeout)(timer)}
 }
 function fromNew(photo,titles){
- return {...photo,title:titles.get(photo.albumId)||photo.caption||'Dokumentasi Warga',
+ return {...photo,title:titles.get(photo.albumId)||photo.title||photo.caption||'Dokumentasi Warga',
   id:photo.id||'',
   comments:photo.comments||[],likes:(0,__f4.globals.Number)(photo.likes||0),commentCount:(0,__f4.globals.Number)(photo.commentCount??photo.comments?.length??0)}
 }
+function validGallery(value){return value?.ok!==false&&__f4.globals.Array.isArray(value?.photos)&&__f4.globals.Array.isArray(value?.albums)}
+async function retryRead(url,validate){
+ let error;
+ for(let attempt=0;attempt<2;attempt++){
+  try{const data=await json(url,20000);if(!validate(data))throw (0,__f4.globals.Error)('Respons tidak lengkap');return data}catch(e){error=e}
+ }
+ throw error;
+}
+function reconcile(){
+ const titles=new __f4.globals.Map((gallery.albums||[]).map(x=>[x.id,x.title]));
+ for(const x of portal.documentation||[])if(x.id&&x.title)titles.set(x.id,x.title);
+ const hidden=new __f4.globals.Set(gallery.suppressedDriveIds||[]),rows=new __f4.globals.Map();
+ const add=(item,source)=>{
+  if(!item?.id||!item.url||!item.albumId||hidden.has(item.driveId||fileId(item.url)))return;
+  const old=rows.get(item.id);
+  // Live uploads are authoritative; archive ranking may add counts but cannot replace uploader/date.
+  if(!old){rows.set(item.id,{...item,_source:source});return}
+  rows.set(item.id,{...old,likes:item.likes??old.likes,commentCount:item.commentCount??old.commentCount,commenterCount:item.commenterCount??old.commenterCount,comments:item.comments?.length?item.comments:old.comments});
+ };
+ for(const p of gallery.photos||[])add(fromNew(p,titles),'upload');
+ for(const p of gallery.highlights||[])add(fromNew(p,titles),'upload');
+ for(const p of past)add(p,'archive');
+ for(const p of gallery.popular||[])add(fromNew(p,titles),'upload');
+ for(const p of ranking.popular||[])add(fromNew(p,titles),p.id?.startsWith('f4photo:')?'upload':'rank');
+ const all=[...rows.values()];
+ newest=all.filter(x=>x._source!=='rank').sort((a,b)=>(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||'')));
+ popularRows=all.filter(hasInteraction).sort(sortPopular);
+ render();
+}
+async function refreshGallery(){
+ if(galleryPending)return;
+ galleryPending=true;render();
+ try{gallery=await retryRead(API+'/api/v2/gallery',validGallery);galleryAvailable=true;reconcile()}
+ catch(e){__f4.globals.console.warn('Galeri warga:',e.message)}
+ finally{galleryPending=false;render()}
+}
 async function refreshRanking(){
  if(rankingPending)return;
- rankingPending=true;if(mode==='populer'&&!popularRows.length)render();
- try{
-  const data=await json(API+'/api/v2/gallery/popular',8500);
-  if(data.ok===false||!__f4.globals.Array.isArray(data.popular))throw (0,__f4.globals.Error)('Peringkat tidak tersedia');
-  const known=new __f4.globals.Map(newest.map(x=>[x.id,x]));
-  const titles=new __f4.globals.Map(newest.map(x=>[x.albumId,x.title]));
-  const refreshed=data.popular.map(x=>{
-   const base=known.get(x.id),item=fromNew(x,titles);
-   return {...base,...item,comments:item.comments.length?item.comments:base?.comments||[]};
-  });
-  const fresh=new __f4.globals.Map(refreshed.map(x=>[x.id,x]));
-  newest=newest.map(x=>fresh.get(x.id)||x);
-  popularRows=refreshed.filter(hasInteraction).sort(sortPopular);
-  rankingAvailable=true;
- }catch(e){__f4.globals.console.warn('Peringkat foto:',e.message)}
- finally{rankingPending=false;if(mode==='populer')render()}
+ rankingPending=true;render();
+ try{ranking=await retryRead(API+'/api/v2/gallery/popular',x=>x?.ok!==false&&__f4.globals.Array.isArray(x?.popular));rankingAvailable=true;reconcile()}
+ catch(e){__f4.globals.console.warn('Peringkat foto:',e.message)}
+ finally{rankingPending=false;render()}
 }
 // Sumber yang sama dengan halaman Dokumentasi; hanya album publik yang terdaftar.
 async function publicPhotoIndex(){
@@ -139,7 +164,7 @@ async function fromLegacy(doc,index){
   uploader:'Dokumentasi Flamboyan 4',likes:0,commentCount:0,comments:[]};
  if(!item.id)return null;
  try{
-  const reactions=await json(API+'/api/v2/gallery/social?type=photo&id='+(0,__f4.globals.encodeURIComponent)(item.id),2500);
+  const reactions=await json(API+'/api/v2/gallery/social?type=photo&id='+(0,__f4.globals.encodeURIComponent)(item.id),12000);
   if(reactions.ok!==false){
    item.likes=(0,__f4.globals.Number)(reactions.likes||0);
    item.commentCount=(0,__f4.globals.Number)(reactions.commentCount??reactions.comments?.length??0);
@@ -149,64 +174,27 @@ async function fromLegacy(doc,index){
  }catch{}
  return item;
 }
+// Uploads and popularity load independently from the archive. Slow archive
+// requests cannot erase or postpone a successful resident response.
+void refreshGallery();void refreshRanking();
 (async()=>{
- let gallery={highlights:[],photos:[],popular:[],albums:[]},portal={documentation:[]},ranking={popular:[]};
  try{
-  const [g,p,r,archived]=await __f4.globals.Promise.allSettled([
-   json(API+'/api/v2/gallery',6500),
-   json(API+'/api/v2/public/portal',6500),
-   json(API+'/api/v2/gallery/popular',8500),
-   publicPhotoIndex()
-  ]);
-  if(g.status==='fulfilled')gallery=g.value;
-  if(p.status==='fulfilled')portal=p.value;
-  if(r.status==='fulfilled'&&r.value.ok!==false&&__f4.globals.Array.isArray(r.value.popular)){ranking=r.value;rankingAvailable=true;}
-  const index=archived.status==='fulfilled'?archived.value:{folders:{},albums:[]};
-  const titles=new __f4.globals.Map((gallery.albums||[]).map(x=>[x.id,x.title]));
+  const [p,archived]=await __f4.globals.Promise.allSettled([retryRead(API+'/api/v2/public/portal',x=>x?.ok!==false&&__f4.globals.Array.isArray(x?.documentation)),publicPhotoIndex()]);
+  if(p.status==='fulfilled'){portal=p.value;reconcile()}
+  if(archived.status==='fulfilled')index=archived.value;
   const docs=(portal.documentation||[]).filter(x=>(0,__f4.globals.String)(x.title||'').trim())
    .filter(x=>x.active===__f4.globals.undefined||x.active===null||x.active===true||x.active===1||(0,__f4.globals.String)(x.active)==='1')
-   .filter(x=>!x.visibility||x.visibility==='publik')
-   .filter(x=>!/^Bank Sampah\s*[:/]/i.test(x.category||''));
-  const knownFolders=new __f4.globals.Set(docs.map(x=>folderId(x.drive_url||x.folder)).filter(__f4.globals.Boolean));
-  // Arsip terverifikasi tetap ditampilkan jika belum seluruhnya termigrasi ke D1.
-  for(const album of index.albums||[]){
-   const folder=album.folderId;
-   if(!/^[A-Za-z0-9_-]{12,110}$/.test(folder||'')||!index.folders?.[folder]?.length||knownFolders.has(folder))continue;
-   docs.push({title:album.title,date:album.date,event_on:album.date,
-    drive_url:'https://drive.google.com/drive/folders/'+folder});
-   knownFolders.add(folder);
+   .filter(x=>!x.visibility||x.visibility==='publik').filter(x=>!/^Bank Sampah\s*[:/]/i.test(x.category||''));
+  const known=new __f4.globals.Set(docs.map(x=>folderId(x.drive_url||x.folder)).filter(__f4.globals.Boolean));
+  // Only supplement the published archive if the portal request itself failed.
+  if(p.status!=='fulfilled')for(const album of index.albums||[]){
+   const folder=album.folderId;if(!/^[A-Za-z0-9_-]{12,110}$/.test(folder||'')||!index.folders?.[folder]?.length||known.has(folder))continue;
+   docs.push({title:album.title,event_on:album.date,drive_url:'https://drive.google.com/drive/folders/'+folder});known.add(folder);
   }
   docs.sort((a,b)=>(0,__f4.globals.String)(b.event_on||b.date||'').localeCompare((0,__f4.globals.String)(a.event_on||a.date||'')));
-  for(const d of docs)titles.set(docId(d),d.title);
-  const byId=new __f4.globals.Map();
-  for(const p of [...(gallery.highlights||[]),...(gallery.photos||[])]){
-   const item=fromNew(p,titles);
-   if(item.id&&!byId.has(item.id))byId.set(item.id,item);
-  }
-  const newPhotos=[...byId.values()];
-  const rankedPhotos=(ranking.popular||[]).map(x=>fromNew(x,titles));
-  const popPhotos=(gallery.popular||[]).map(x=>fromNew(x,titles));
-  // Maksimal satu unggulan per album lama, tetapi semua album publik
-  // dapat menyumbang satu kartu saat unggahan baru masih sedikit.
   const legacy=await __f4.globals.Promise.allSettled(docs.slice(0,35).map(x=>fromLegacy(x,index)));
-  const past=legacy.filter(x=>x.status==='fulfilled'&&x.value).map(x=>x.value);
-  const all=new __f4.globals.Map();
-  for(const item of [...newPhotos,...past,...popPhotos,...rankedPhotos]){
-   if(!item.id||!item.url||!item.albumId)continue;
-   const existing=all.get(item.id);
-   if(!existing){all.set(item.id,item);continue}
-   all.set(item.id,{...existing,...item,
-    likes:__f4.globals.Math.max((0,__f4.globals.Number)(existing.likes||0),(0,__f4.globals.Number)(item.likes||0)),
-    commentCount:__f4.globals.Math.max((0,__f4.globals.Number)(existing.commentCount||0),(0,__f4.globals.Number)(item.commentCount||0)),
-    commenterCount:__f4.globals.Math.max((0,__f4.globals.Number)(existing.commenterCount||0),(0,__f4.globals.Number)(item.commenterCount||0)),
-    date:item.date||existing.date});
-  }
-  const candidates=[...all.values()];
-  newest=candidates.slice().sort((a,b)=>(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||'')));
-  // No zero-interaction filler; real engagement only.
-  popularRows=candidates.filter(hasInteraction).sort(sortPopular);
-  render();
- }catch(e){__f4.globals.console.warn('Cerita Warga:',e.message);render()}
+  past=legacy.filter(x=>x.status==='fulfilled'&&x.value).map(x=>x.value);reconcile();
+ }catch(e){__f4.globals.console.warn('Arsip Cerita Warga:',e.message)}
 })();
 })();
 });

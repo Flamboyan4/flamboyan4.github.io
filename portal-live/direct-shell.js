@@ -1057,8 +1057,8 @@ function makePortalSide(){
  // Dokumentasi and Inventaris are two tabs of the same page.
  // Payments remain in the shortcut; Rapat belongs to the shared navbar.
  const items=[
-  ['beranda','Beranda','home'],['keuangan','Kas Warga','cash'],['projek','Projek','project'],
-  ['kalender','Kalender','calendar'],['komentar','Obrolan','message'],
+  ['beranda','Beranda','home'],['keuangan','Kas Warga','cash'],['kalender','Kalender','calendar'],
+  ['projek','Projek','project'],['komentar','Obrolan','message'],
   ['dokumentasi','Dokumentasi','image'],['inventaris','Inventaris','inventory'],
   ['finance','Keuangan Saya','pay'],['agenda','Agenda','clock'],['profile','Profil Saya','user']
  ];
@@ -1205,14 +1205,7 @@ makePortalSide();
  observer.observe(document.body,{childList:true,subtree:true});
  sync();
 })();
-if(portal==='portal'){
- // Align the real scroll order of Kalender before Inventaris, without
- // rebuilding the existing forms, cards or their event listeners.
- const calendarSection=document.getElementById('rencana');
- const inventorySection=document.getElementById('kegiatan');
- if(calendarSection&&inventorySection&&calendarSection.parentElement===inventorySection.parentElement)
-   inventorySection.before(calendarSection);
-}
+// Home section order is owned by index.html, including Kalender before Projek.
 // Utility bar is transparent at the top and becomes solid when scrolling.
 // Bank memakai header solid, tanpa render ulang untuk setiap scroll.
 const syncBarScroll=()=>bar.classList.toggle('f4-scrolled',portal!=='bank'&&shellScroll.y>12);

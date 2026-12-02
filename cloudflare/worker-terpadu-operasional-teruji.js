@@ -2509,7 +2509,7 @@ async function f4GallerySchema(db){
     "CREATE TABLE IF NOT EXISTS f4_gallery_photo_categories(photo_ref TEXT PRIMARY KEY,category TEXT NOT NULL DEFAULT '',updated_by TEXT NOT NULL)",
     "CREATE INDEX IF NOT EXISTS idx_f4_gallery_photo_categories_category ON f4_gallery_photo_categories(category,photo_ref)"
    ];
-   for(const statement of statements)await db.prepare(statement).run();
+   await db.batch(statements.map(statement=>db.prepare(statement)));
   })().catch(e=>{f4GallerySetup=null;throw e});
  }
  return f4GallerySetup;
@@ -2616,20 +2616,18 @@ async function f4GalleryPublic(db,env){
   list(db,"SELECT drive_file_id AS id FROM f4_gallery_photos WHERE status NOT IN ('baru','ditinjau') LIMIT 3000")
  ]);
  const data=photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)}));
- const highlights=[];
- for(const p of data.slice(0,8)){
+ const highlights=await Promise.all(data.slice(0,8).map(async p=>{
   const count=await one(db,"SELECT COUNT(*) AS n FROM f4_gallery_reactions WHERE target_type='photo' AND target_id=?",[p.id]);
   const comments=await list(db,"SELECT c.message,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS nama FROM f4_gallery_comments c LEFT JOIN accounts a ON a.id=c.account_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE c.target_type='photo' AND c.target_id=? AND c.status='aktif' ORDER BY c.created_at DESC LIMIT 2",[p.id]);
-  highlights.push({...p,likes:Number(count?.n||0),comments});
- }
+  return {...p,likes:Number(count?.n||0),comments};
+ }));
  const popularRanks=await list(db,"SELECT p.id, (SELECT COUNT(*) FROM f4_gallery_reactions r WHERE r.target_type='photo' AND r.target_id=p.id) AS likes, (SELECT COUNT(*) FROM f4_gallery_comments c WHERE c.target_type='photo' AND c.target_id=p.id AND c.status='aktif') AS commentCount FROM f4_gallery_photos p WHERE p.status IN ('baru','ditinjau') AND p.created_at>=datetime('now','-30 days') ORDER BY (likes*2+commentCount*3) DESC,p.created_at DESC LIMIT 8");
- const popular=[];
- for(const row of popularRanks){
-  const p=data.find(x=>x.id===row.id);if(!p)continue;
+ const popular=(await Promise.all(popularRanks.map(async row=>{
+  const p=data.find(x=>x.id===row.id);if(!p)return null;
   const fromLatest=highlights.find(x=>x.id===p.id);
   const comments=fromLatest?.comments||await list(db,"SELECT c.message,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS nama FROM f4_gallery_comments c LEFT JOIN accounts a ON a.id=c.account_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE c.target_type='photo' AND c.target_id=? AND c.status='aktif' ORDER BY c.created_at DESC LIMIT 2",[p.id]);
-  popular.push({...p,likes:Number(row.likes||0),commentCount:Number(row.commentCount||0),comments});
- }
+  return {...p,likes:Number(row.likes||0),commentCount:Number(row.commentCount||0),comments};
+ }))).filter(Boolean);
  const categories=await list(db,"SELECT album_ref AS albumId,category FROM f4_gallery_categories");
  return ok({albums,photos:data,highlights,popular,categories,suppressedDriveIds:suppressed.map(x=>x.id),uploadEnabled:f4GalleryDriveReady(env),uploadStorage:"drive",maxFiles:12,maxFileMb:5});
 }
