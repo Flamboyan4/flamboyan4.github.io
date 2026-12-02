@@ -449,30 +449,27 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-superadmin #f4-account-page>main{max-width:var(--f4-content-max);margin-inline:auto}
 }
 
-/* Portal Utama desktop: stable 72px icon rail; expand over content on hover
-   or keyboard focus, never change the content coordinate system. */
-@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine){
+/* Shared desktop sidebar: explicit persisted compact/expanded state. Mobile layout stays independent. */
+@media screen and (min-width:1024px){
  html[data-f4-shell]{--f4-rail-width:72px;--f4-side-row-height:42px;--f4-side-row-margin:1px;--f4-side-icon-size:22px;--f4-side-row-radius:10px;--f4-side-row-inset:15px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar){
   overflow-x:hidden;transition:width .18s ease,box-shadow .18s ease;z-index:210
  }
- body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar):is(:hover,:has(:focus-visible)){
-  width:var(--f4-rail-open);box-shadow:8px 0 20px rgba(30,35,50,.08)
- }
+
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a){
   box-sizing:border-box;height:var(--f4-side-row-height);min-height:var(--f4-side-row-height);margin:var(--f4-side-row-margin) 0;gap:var(--f4-side-row-gap);padding:0 var(--f4-side-row-inset);border-radius:var(--f4-side-row-radius);white-space:nowrap
  }
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a) :is(.f4-svg-icon,svg){width:var(--f4-side-icon-size);height:var(--f4-side-icon-size)}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand{margin-bottom:var(--f4-side-brand-gap);padding-inline:14px;white-space:nowrap}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div,.f4-direct-group-label){white-space:nowrap}
- body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar):not(:hover):not(:has(:focus-visible)) :is(.f4-direct-menu-label,.f4-direct-brand>div){opacity:0;pointer-events:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div){opacity:0;pointer-events:none}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-group-label{box-sizing:border-box;height:20px;padding:4px 12px;font:800 10px/12px system-ui;letter-spacing:.055em}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-other-pages{height:var(--f4-side-group-height);margin:var(--f4-side-group-margin) 0 0;padding:6px 12px 4px}
- body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar):not(:hover):not(:has(:focus-visible)) .f4-direct-group-label{color:transparent}
- body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar):not(:hover):not(:has(:focus-visible)) .f4-direct-other-pages{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-group-label{color:transparent}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-other-pages{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a):focus-visible{outline:2px solid var(--f4-nav);outline-offset:-2px}
 
- /* The three operational portals share the same rail dimensions and overlay behavior. */
+ /* All portals share the same rail dimensions and explicit mode. */
  body.f4-direct-bank #v11Public #v18PublicSide,
  body.f4-direct-bank #dashboardView #sideNav.side,
  body.f4-direct-book > #side-drawer,
@@ -484,43 +481,74 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-bank #dashboardView #sideNav.side,
  body.f4-direct-book > #side-drawer,
  body.f4-direct-superadmin #f4-account-page > aside{z-index:210}
- body.f4-direct-bank #v11Public #v18PublicSide:is(:hover,:has(:focus-visible)),
- body.f4-direct-bank #dashboardView #sideNav.side:is(:hover,:has(:focus-visible)),
- body.f4-direct-book > #side-drawer:is(:hover,:has(:focus-visible)),
- body.f4-direct-superadmin #f4-account-page > aside:is(:hover,:has(:focus-visible)){
-  --f4-side-width:var(--f4-rail-open);box-shadow:8px 0 20px rgba(30,35,50,.08)
- }
+
  body.f4-direct-bank #v11Public #v18PublicSide button,
  body.f4-direct-bank #dashboardView #sideNav #v16NavList>.v16-item,
  body.f4-direct-book > #side-drawer .drawer-item,
  body.f4-direct-superadmin #f4-account-page > aside :is(button,.sa-donor-link){
   white-space:nowrap;overflow:hidden
  }
- body.f4-direct-bank :is(#v18PublicSide,#sideNav.side):not(:hover):not(:has(:focus-visible)){
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank :is(#v18PublicSide,#sideNav.side){
   --f4-bank-nav-align:center;--f4-bank-nav-gap:0px;--f4-bank-nav-padding:0px;--f4-bank-nav-caption:transparent;--f4-bank-nav-icon:22px
  }
- body.f4-direct-bank :is(#v18PublicSide,#sideNav.side):not(:hover):not(:has(:focus-visible)) .f4-bank-nav-label{display:none}
- body.f4-direct-book > #side-drawer:not(:hover):not(:has(:focus-visible)) .drawer-item{
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank :is(#v18PublicSide,#sideNav.side) .f4-bank-nav-label{display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .drawer-item{
   justify-content:center;gap:0;padding-inline:0
  }
- body.f4-direct-book > #side-drawer:not(:hover):not(:has(:focus-visible)) .drawer-item>span{
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .drawer-item>span{
   width:0;min-width:0;overflow:hidden;opacity:0
  }
  body.f4-direct-bank #v11Public #v18PublicSide .v17-public-logo,
  body.f4-direct-bank #dashboardView #sideNav .v16-brand,
  body.f4-direct-book > #side-drawer .f4-book-brand,
  body.f4-direct-superadmin #f4-account-page > aside .f4-sa-brand{white-space:nowrap;overflow:hidden}
- body.f4-direct-bank #v11Public #v18PublicSide:not(:hover):not(:has(:focus-visible)) :is(.v17-public-logo>span,#v19PublicAccountText),
- body.f4-direct-bank #dashboardView #sideNav.side:not(:hover):not(:has(:focus-visible)) .v16-brand :is(strong,small),
- body.f4-direct-book > #side-drawer:not(:hover):not(:has(:focus-visible)) .f4-book-brand-copy,
- body.f4-direct-superadmin #f4-account-page > aside:not(:hover):not(:has(:focus-visible)) .f4-sa-brand>span{opacity:0;pointer-events:none}
- body.f4-direct-book > #side-drawer:not(:hover):not(:has(:focus-visible)) :is(.f4-book-menu-label,.f4-book-menu-other){color:transparent;white-space:nowrap;overflow:hidden}
- body.f4-direct-book > #side-drawer:not(:hover):not(:has(:focus-visible)) .f4-book-menu-other,
- body.f4-direct-bank #dashboardView #sideNav.side:not(:hover):not(:has(:focus-visible)) #v16NavList .f4-bank-nav-divider{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #v11Public #v18PublicSide :is(.v17-public-logo>span,#v19PublicAccountText),
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side .v16-brand :is(strong,small),
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-brand-copy,
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-superadmin #f4-account-page > aside .f4-sa-brand>span{opacity:0;pointer-events:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer :is(.f4-book-menu-label,.f4-book-menu-other){color:transparent;white-space:nowrap;overflow:hidden}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-menu-other,
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
  body.f4-direct-superadmin #f4-account-page > aside{--f4-side-width:var(--f4-rail-width)}
- body.f4-direct-superadmin #f4-account-page > aside:is(:hover,:has(:focus-visible)){--f4-side-width:var(--f4-rail-open)}
+
  body.f4-direct-superadmin #f4-account-page > main{grid-column:2}
+
+ html[data-f4-shell][data-f4-sidebar-mode="expanded"]{--f4-rail-width:var(--f4-rail-open)}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer .drawer-panel){border-right:1px solid #eef0f5}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar):not([hidden]){display:flex;flex-direction:column}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div),body .f4-book-brand-copy{transition:opacity .18s ease}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle{
+  box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-width:0;height:34px;min-height:34px;margin:0 0 10px;padding:0 8px;border:0;border-radius:9px;
+  color:var(--f4-nav);background:var(--f4-nav-tint);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:none
+ }
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle svg{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+ html:not([data-f4-sidebar-mode="expanded"]) .f4-premium-sidebar-toggle span{display:none}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar) button:is([aria-current=page],.active),
+ body.f4-direct-bank #v11Public #v18PublicSide button:is(.active,[aria-current=page]),
+ body.f4-direct-bank #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current=page]),
+ body.f4-direct-book #side-drawer .f4-book-menu-list .drawer-item.active{
+  background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:0 3px 8px color-mix(in srgb,var(--f4-nav) 22%,transparent)
+ }
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;min-width:0;height:auto;min-height:58px;
+  margin:auto 0 0;padding:10px 4px;border:0;border-top:1px solid #eef0f5;border-radius:0;background:#fff;color:#333b54;text-align:left;box-shadow:none
+ }
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile[hidden]{display:none}
+ .f4-premium-sidebar-profile .f4-premium-profile-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--f4-nav);color:#fff}
+ .f4-premium-profile-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+ .f4-premium-profile-copy{min-width:0;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;gap:3px}
+ .f4-premium-profile-copy strong{font:700 12px/1.2 system-ui;overflow:hidden;text-overflow:ellipsis}
+ .f4-premium-profile-copy small{font:500 10px/1.2 system-ui;color:#64748b}
+ html:not([data-f4-sidebar-mode="expanded"]) .f4-premium-sidebar-profile .f4-premium-profile-copy{display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{justify-content:center;padding-inline:0}
+ #f4-premium-sidebar-tooltip{position:fixed;z-index:260;max-width:220px;padding:7px 10px;border-radius:7px;background:#26344f;color:#fff;font:600 12px/1.35 system-ui;box-shadow:0 3px 12px #26344f26;pointer-events:none;white-space:nowrap}
+ #f4-premium-sidebar-tooltip[hidden]{display:none}
+ body.f4-direct-book > #side-drawer .drawer-panel{display:flex;flex-direction:column}
+ body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{width:calc(100% - 20px);margin-inline:10px}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{padding-inline:0}
 }
+@media(max-width:1023px){.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile,#f4-premium-sidebar-tooltip{display:none}}
 @media (prefers-reduced-motion:reduce){
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar),body.f4-direct-bank :is(#v18PublicSide,#sideNav),body.f4-direct-book #side-drawer,body.f4-direct-superadmin #f4-account-page>aside{transition-duration:0s}
 }
