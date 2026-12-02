@@ -203,7 +203,7 @@ const residentTools=(()=>{
  const qris='/assets/qris-flamboyan4.jpg';
  const icons={
   wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18m0 3h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/>',
-  feedback:'<path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM12 7v6m-3-3h6"/>',
+  feedback:'<path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.4-3.7a8.5 8.5 0 1 1 14.1-4.8Z"/><path d="M12 8v7m-3.5-3.5h7"/>',
   up:'<path d="M12 19V5m-6 6 6-6 6 6"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   qr:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h3m-6 3h3m3-6v-3m-9-9v3m0 6h-3m3 0v3"/>',
