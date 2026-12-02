@@ -141,6 +141,11 @@ function f4BankGalleryAlbumMatch(a,c){
 function f4BankGalleryPhotoMatch(p,pc){
  return "("+pc+".category='bank_sampah' OR LOWER(COALESCE("+p+".caption,'')) LIKE '%bank sampah%' OR LOWER(COALESCE("+p+".caption,'')) LIKE '%bank_sampah%' OR LOWER(COALESCE("+p+".caption,'')) LIKE '%bank-sampah%' OR LOWER(COALESCE("+p+".caption,'')) LIKE '%#banksampah%')";
 }
+// Public milestones are independent of gallery, finance and weighing queries.
+async function publicBankProgressRows(db){
+  const rows=await list(db, `SELECT p.id,p.happened_on,p.title,p.stage,p.description,p.status,p.next_step,pm.photo_url AS photoUrl FROM progress_entries p LEFT JOIN bank_progress_photos pm ON pm.progress_id=p.id WHERE p.public_visible=1 ORDER BY p.happened_on DESC,p.id DESC LIMIT 70`);
+  return rows.map(p=>({...p,photoUrl:urlSafe(p.photoUrl)}));
+}
 async function publicBank(db) {
   await f4GallerySchema(db);
   const [catalog, albums, progress, inventory, overview, monthlyWeights, monthlyDeposits, depositPeriods, itemWeights] = await Promise.all([
@@ -156,7 +161,7 @@ async function publicBank(db) {
       FROM albums a LEFT JOIN album_media m ON m.album_id=a.id AND m.status='aktif'
       WHERE a.visibility='publik' AND a.status='aktif'
       GROUP BY a.id ORDER BY a.event_on DESC,a.id DESC LIMIT 80`),
-    list(db, `SELECT p.id,p.happened_on,p.title,p.stage,p.description,p.status,p.next_step,pm.photo_url AS photoUrl FROM progress_entries p LEFT JOIN bank_progress_photos pm ON pm.progress_id=p.id WHERE p.public_visible=1 ORDER BY p.happened_on DESC,p.id DESC LIMIT 70`),
+    publicBankProgressRows(db),
     list(db, `SELECT i.id,i.name,i.quantity,i.unit,i.condition,im.external_url AS photoUrl
     FROM inventory i LEFT JOIN inventory_external_media im ON im.inventory_id=i.id
     WHERE i.active=1 AND i.category='bank_sampah' ORDER BY i.name LIMIT 150`),
@@ -212,7 +217,7 @@ async function publicBank(db) {
      AND ${f4BankGalleryPhotoMatch('pf','pcf')}
    ))
    GROUP BY g.id ORDER BY g.created_at DESC LIMIT 80`);
-  return ok({ catalog, albums:[...taggedGalleryAlbums.map(a=>({...a,coverUrl:a.coverDriveId?f4GalleryImageUrl(a.coverDriveId):null})),...albums.map(a=>({...a,coverUrl:urlSafe(a.coverUrl)}))], progress:progress.map(p=>({...p,photoUrl:urlSafe(p.photoUrl)})), monthlyWeights: monthlyWeights.slice().reverse(), monthlyDeposits:monthlyDeposits.slice().reverse(), depositPeriods:depositPeriods.slice().reverse(), itemWeights, inventory: inventory.map((x) => ({
+  return ok({ catalog, albums:[...taggedGalleryAlbums.map(a=>({...a,coverUrl:a.coverDriveId?f4GalleryImageUrl(a.coverDriveId):null})),...albums.map(a=>({...a,coverUrl:urlSafe(a.coverUrl)}))], progress, monthlyWeights: monthlyWeights.slice().reverse(), monthlyDeposits:monthlyDeposits.slice().reverse(), depositPeriods:depositPeriods.slice().reverse(), itemWeights, inventory: inventory.map((x) => ({
     ...x,
     photoUrl: urlSafe(x.photoUrl)
   })), overview });
@@ -8279,6 +8284,10 @@ async function handle(request, env) {
   if (path === "/api/public/summary" && request.method === "GET") return json(await publicSummary(env.DB));
   if (path === "/api/public/overview" && request.method === "GET") return json(await publicOverview(env.DB));
   if (path === "/api/public/albums" && request.method === "GET") return json(await publicAlbums(env.DB));
+  if (path === "/api/v2/public/bank/progress" && request.method === "GET"){
+    try{return json({ok:true,progress:await publicBankProgressRows(env.DB)},200,{"cache-control":"no-store"})}
+    catch{return safeError("Perkembangan Bank Sampah belum tersedia.",503)}
+  }
   if (path === "/api/public/progress" && request.method === "GET") return json(await publicProgress(env.DB));
   if (path === "/api/auth/bootstrap-superadmin" && request.method === "POST") return bootstrapSuperadmin(request, env);
   if (path === "/api/auth/login" && request.method === "POST") return login(request, env);
