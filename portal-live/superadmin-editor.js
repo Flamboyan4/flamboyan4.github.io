@@ -1002,7 +1002,8 @@ function showForm(record){
   if(active==='jersey')field.dataset.jerseyField=key;
   else field.append(node('span',label));
   let input;
-  if(type==='textarea'){input=node('textarea');input.rows=3;}
+  if(type==='textarea'&&active==='projects'&&key==='description'){input=node('input');input.type='text';}
+  else if(type==='textarea'){input=node('textarea');input.rows=3;}
   else if(active==='jersey'&&key==='group_key'){
    input=node('select');
    input.append(new __f4.globals.Option('Bapak','bapak'),new __f4.globals.Option('Ibu','ibu'),new __f4.globals.Option('Anak','anak'));
@@ -1084,7 +1085,7 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[['title'],['description'],['project_kind','linked_key'],['display_source'],['display_fields'],['photo_source','image_ref'],['finance_source'],['fund_source','fund_target_rp'],['target_url'],[['sort_order',1],['active',2]]],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');
@@ -1111,13 +1112,12 @@ function showForm(record){
   picker.append(node('h3','Pilih template kartu'),options);grid.before(picker);
   const templates=[
    ['pesanan','Pemesanan','Pemesan, lunas, DP dan dana masuk'],
-   ['penggalangan','Penggalangan dana','Target, dana terkumpul dan progres'],
-   ['kas','Pendanaan kas','Saldo kas, target dan sisa'],
+   ['penggalangan','Pendanaan','Target, dana terkumpul dan sisa'],
    ['informasi','Kegiatan','Foto, informasi dan tautan'],
    ['portal','Proyek terhubung','Perkembangan dari modul lain']
   ];
-  let chosen=!!record;const buttons=[];
-  const previewWrap=node('section',undefined,'f4-project-template-preview'),preview=node('div');previewWrap.append(node('h3','Pratinjau kartu'),preview);form.append(previewWrap);
+  let chosen=!!record;const buttons=[];const templateKey=()=>['kas','penggalangan'].includes(typeField.value)?'penggalangan':typeField.value;
+  const previewWrap=node('section',undefined,'f4-project-template-preview'),preview=node('div');previewWrap.append(node('h3','Pratinjau kartu'),preview);const workspace=node('div',undefined,'f4-project-settings-layout');grid.before(workspace);workspace.append(grid,previewWrap);
   const note=node('p','', 'f4-admin-note');form.append(note);
   let adapter,renderer,portalData=null,cashData=null,bankData=null,bankTask=null,bankFailed=false,ready=false,coverKey='',cover='',coverSeq=0;
   const value=key=>form.elements.namedItem(key)?.value||'';
@@ -1128,8 +1128,11 @@ function showForm(record){
   if(record&&isLegacyJerseyProject(record)){typeField.value='pesanan';linked.value='jersey'}
   if(record&&typeField.value==='kas'&&(!value('finance_source')||value('finance_source')==='auto')&&record.linked_key!=='project'&&String(record.title||'').trim().toLowerCase()==='gapura')finance.value='total';
   const setOptions=(control,items,preferred)=>{if(!control)return;control.replaceChildren(...items.map(([v,l])=>new __f4.globals.Option(l,v)));control.value=items.some(([v])=>v===preferred)?preferred:items[0][0]};
+  const statusField=form.elements.namedItem('description'),statusLabel=statusField.parentElement,statusSelect=node('select');statusSelect.setAttribute('aria-label','Status / progres');statusSelect.dataset.f4FieldLabel='Status / progres';statusLabel.append(statusSelect);
+  statusField.placeholder='Status atau keterangan singkat';statusField.setAttribute('aria-label','Status atau keterangan singkat');
+  statusSelect.addEventListener('change',()=>{if(statusSelect.value==='__custom'){statusField.hidden=false;statusField.focus()}else{statusField.value=statusSelect.value;statusField.hidden=true}drawPreview()});
   const refreshKind=()=>{
-   const kind=typeField.value,oldLink=linked.value,oldFinance=finance.value,oldPhoto=photo.value;
+   let kind=typeField.value;const oldLink=linked.value,oldFinance=finance.value,oldPhoto=photo.value;
    const order=kind==='pesanan',fund=kind==='kas'||kind==='penggalangan',connected=kind==='portal';
    setOptions(linked,order?[['project','Pesanan proyek ini'],['jersey','Data pesanan Jersey yang sudah ada']]:connected?[['project','Tautan modul / halaman'],['bank-sampah','Data perkembangan Bank Sampah']]:[['project','Data proyek ini']],oldLink);
    if(record&&kind==='kas'&&oldFinance==='total')finance.value='total';
@@ -1137,14 +1140,19 @@ function showForm(record){
    source.value=bank?'bank-progress':kind==='informasi'||connected?'information':'summary';
    // Fixed templates always display their own prescribed summary, not old free-order presets.
    fields.value='';
-   setOptions(finance,order?[['','Dana pesanan'],['none','Tanpa nominal']]:fund?[...(kind==='penggalangan'?[['','Dana kontribusi proyek']]:[]),['category','Kategori kas Pembukuan'],['total','Saldo seluruh Kas Lorong'],['none','Tanpa nominal']]:[['none','Tanpa keuangan']],oldFinance);
+   setOptions(finance,order?[['','Dana pesanan'],['none','Tanpa nominal']]:fund?[['','Penggalangan dana · kontribusi sendiri'],['category','Kas · kategori Pembukuan'],['total','Kas · saldo seluruh Kas Lorong'],['none','Tanpa nominal']]:[['none','Tanpa keuangan']],fund&&kind==='kas'&&!oldFinance?'category':oldFinance==='auto'?'':oldFinance);
+   if(fund&&finance.value!=='none'){kind=finance.value===''?'penggalangan':'kas';typeField.value=kind;}
+   const statuses=order?['Pemesanan dibuka','Tahap DP','Tahap pencetakan','Siap dibagikan','Selesai']:fund?['Penggalangan Dana','Persiapan','Dalam pengerjaan','Selesai']:connected?['Aktif','Dalam pengembangan','Selesai']:[];
+   const existing=statusField.value;statusSelect.hidden=!statuses.length;statusField.hidden=!!statuses.length;
+   if(statuses.length){if(existing&&!statuses.includes(existing))statuses.push(existing);setOptions(statusSelect,[['','Pilih status / progres'],...statuses.map(x=>[x,x]),['__custom','Status lainnya…']],existing);}
+   statusLabel.dataset.projectStatus=statuses.length?'true':'false';
    setOptions(photo,[['','Otomatis'],['manual','Foto / folder pilihan'],...(bank?[['latest','Foto perkembangan terbaru']]:[]),['none','Tanpa foto']],oldPhoto);
    hide(linked,!order&&!connected);hide(finance,!order&&!fund);hide(category,finance.value!=='category');hide(goal,!fund||finance.value==='none');hide(image,photo.value==='none');
-   grid.hidden=!chosen;previewWrap.hidden=!chosen;
-   for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(chosen&&key===kind));
+   workspace.hidden=!chosen;grid.hidden=!chosen;previewWrap.hidden=!chosen;
+   for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(chosen&&key===templateKey()));
    note.textContent=!chosen?'':order&&linked.value==='jersey'?'Menggunakan tabel pesanan Jersey yang sudah ada.':order?'Tabel pesanan dibuat terpisah untuk proyek ini.':kind==='penggalangan'?'Kontribusi dikelola per proyek.':finance.value==='total'?'Menggunakan saldo Kas Lorong, bukan dana khusus proyek.':'';
   };
-  for(const [key,label,details] of templates){const b=node('button',undefined,'f4-project-template-option');b.type='button';const mini=node('span',undefined,'f4-template-mini');mini.dataset.kind=key;mini.setAttribute('aria-hidden','true');mini.append(node('i'),node('b'),node('em'));b.append(mini,node('strong',label),node('small',details));b.onclick=()=>{const changed=!chosen||typeField.value!==key;chosen=true;if(changed){typeField.value=key;linked.value='project';finance.value='';source.value='';fields.value='';}refreshKind();drawPreview()};buttons.push([key,b]);options.append(b)}
+  for(const [key,label,details] of templates){const b=node('button',undefined,'f4-project-template-option');b.type='button';const mini=node('span',undefined,'f4-template-mini');mini.dataset.kind=key;mini.setAttribute('aria-hidden','true');mini.append(node('i'),node('b'),node('em'));b.append(mini,node('strong',label),node('small',details));b.onclick=()=>{const changed=!chosen||templateKey()!==key;chosen=true;if(changed){typeField.value=key;linked.value='project';finance.value='';source.value='';fields.value='';}refreshKind();drawPreview()};buttons.push([key,b]);options.append(b)}
   const drawPreview=()=>{
    if(!chosen||!form.isConnected)return;
    if(!adapter||!renderer){preview.replaceChildren(node('p','Memuat pratinjau…','f4-project-builder-caption'));return}
@@ -1166,7 +1174,7 @@ function showForm(record){
   form.addEventListener('submit',event=>{if(!chosen){event.preventDefault();event.stopImmediatePropagation();note.textContent='Pilih template kartu terlebih dahulu.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261203-templates-v1'),import('/portal-live/project-card-renderer.js?v=20261203-templates-v1')]).then(([a,r])=>{adapter=a;renderer=r;drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261203-templates-v2'),import('/portal-live/project-card-renderer.js?v=20261203-templates-v2')]).then(([a,r])=>{adapter=a;renderer=r;drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});
@@ -1179,30 +1187,15 @@ function showForm(record){
     if(!item||seen.has(lower))continue;
     seen.add(lower);labels.push(item);
    }
-   const popular=/^(kas lorong|perbaikan\s*\/\s*fasilitas|donasi)$/i;
-   const important=labels.filter(x=>popular.test(x)||x===chosen);
-   const remaining=labels.filter(x=>!important.includes(x));
-   function refill(expanded){
-    category.replaceChildren(new __f4.globals.Option('Pilih kategori kas terkait',''));
-    for(const item of [...important,...(expanded?remaining:[])])category.add(new __f4.globals.Option(item,item));
-    if(chosen&&!labels.includes(chosen))category.add(new __f4.globals.Option(chosen+' (kategori lama)',chosen));
-    category.value=chosen;
-   }
-   refill(false);
-   if(remaining.length){
-    const more=btn('Lainnya ('+remaining.length+')',()=>{
-     const selected=category.value;
-     refill(true);category.value=selected;
-     more.remove();
-    },'f4-admin-btn');
-    more.setAttribute('aria-label','Tampilkan semua kategori kas Pembukuan');
-    category.parentElement.append(more);
-   }
+   category.replaceChildren(new __f4.globals.Option('Pilih kategori kas',''));
+   for(const item of labels)category.add(new __f4.globals.Option(item,item));
+   if(chosen&&!labels.includes(chosen))category.add(new __f4.globals.Option(chosen+' (kategori lama)',chosen));
+   category.value=chosen;
   }).catch(error=>{if(form.isConnected)note.textContent+=' Kategori kas tidak dapat dimuat: '+error.message});
   if(record&&isLegacyJerseyProject(record))
    form.append(btn('Buka Tabel Jersey Lama',()=>__f4.window.openSuperadminEditor?.('jersey'),'f4-admin-btn f4-admin-primary'));
   else if(record&&['pesanan','penggalangan'].includes(record.project_kind))
-   form.append(btn(record.project_kind==='pesanan'?'Buka Tabel Pesanan':'Buka Tabel Kontribusi',
+   form.append(btn(record.project_kind==='pesanan'?'Kelola Tabel & Laporan':'Kelola Kontribusi & Laporan',
     ()=>__f4.window.F4ProjectModule?.open(record),'f4-admin-btn f4-admin-primary'));
  }
  if(active==='documentation'||active==='inventory'){
