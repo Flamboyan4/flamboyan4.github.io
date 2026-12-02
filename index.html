@@ -187,7 +187,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     
     <!-- Public totals only; the original authenticated section is unchanged. -->
     <section id="f4-public-cash" aria-label="Ringkasan keuangan lingkungan">
-      <div class="flex items-center justify-between gap-2"><h2>Keuangan Lingkungan</h2><button type="button" data-public-cash-share class="f4-share-icon" data-icon-only title="Bagikan ringkasan kas" aria-label="Bagikan ringkasan kas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button></div>
+      <div class="flex items-center justify-between gap-2"><h2>Keuangan Lingkungan</h2><button type="button" data-public-cash-share class="f4-share-icon" data-icon-only title="Bagikan ringkasan kas" aria-label="Bagikan ringkasan kas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="f4-public-cash-card">
         <div><small>Saldo Kas Lorong</small><strong data-public-cash-value="saldoRp">—</strong></div>
         <div><small>Total pemasukan</small><strong data-public-cash-value="totalMasukRp">—</strong></div>
@@ -533,7 +533,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <div>
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center space-x-1.5">
-                <i data-lucide="recycle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-emerald-600 shrink-0"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598M9.344 5.811l1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843M13.378 9.633l4.096 1.098 1.097-4.096"/></svg>
                 <h4 id="project-title-banksampah" class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition">Bank Sampah Lorong</h4>
               </div>
               <span id="bs-status-badge" class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">Aktif</span>
@@ -669,7 +669,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <h3 id="modal-event-date" class="font-bold text-slate-800 text-sm md:text-base">Detail Kegiatan</h3>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" id="btn-copy-agenda" class="f4-share-icon" data-icon-only title="Bagikan agenda" aria-label="Bagikan agenda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></button>
+          <button type="button" id="btn-copy-agenda" class="f4-share-icon" data-icon-only title="Bagikan agenda" aria-label="Bagikan agenda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button onclick="closeModalDirect('modal-event-detail')" class="p-1 text-slate-400 hover:text-slate-600 rounded-full transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
