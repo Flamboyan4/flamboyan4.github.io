@@ -2633,7 +2633,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function f4MobileAddDate(iso,days){const d=f4ScheduleDate(iso);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
     function f4MobileAgendaIcon(kind){
       const n=f4MobileEl('span','f4-mobile-event-icon');
-      const paths=kind==='bank'?'<path d="M7 6l3-4 4 6m-4-6 6 1M18 10l4 6-3 4h-7m10-4-5-1M9 20H4l-2-4 4-6m-4 6 6 1"/>':kind==='gorol'?'<path d="m14 3 7 7-3 3-7-7zM3 21l10-10m-7 5 3 3"/>':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/>';
+      const paths=kind==='bank'?'<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598M9.344 5.811l1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843M13.378 9.633l4.096 1.098 1.097-4.096"/>':kind==='gorol'?'<path d="m14 3 7 7-3 3-7-7zM3 21l10-10m-7 5 3 3"/>':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/>';
       n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';return n
     }
     function f4MobileAgendaPick(iso,manual=true,closeCalendar=false){
