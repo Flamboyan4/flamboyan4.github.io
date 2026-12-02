@@ -94,3 +94,35 @@ jobs:
           }
           console.log('Public share metadata and removal of obsolete staging pages passed.');
           JS
+
+      - name: Read-only browser check of deployed public links and custom dialogs
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlparse, parse_qs
+          base='https://flamboyan4.web.id'
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':390,'height':844})
+              for code,path,query in [
+                  ('a20261212','/','event'),
+                  ('ra05c7b86e6a0ccdb','/rapat/','record'),
+                  ('vzud-FqI','/dokumentasi/','album'),
+                  ('b','/bank-sampah/','bagian'),
+                  ('i','/dokumentasi/','halaman')]:
+                  page.goto(base+'/s/?c='+code,wait_until='commit',timeout=30000)
+                  page.wait_for_url(lambda u: urlparse(u).netloc=='flamboyan4.web.id' and urlparse(u).path==path and query in parse_qs(urlparse(u).query),timeout=30000)
+                  if code=='a20261212': assert parse_qs(urlparse(page.url).query)['event']==['2026-12-12']
+                  print('LIVE_SHARE_OK',code,path,flush=True)
+              page.goto(base+'/s/',wait_until='domcontentloaded')
+              page.evaluate("async () => { const m=await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1'); window.f4DialogResult='pending'; m.confirmDialog('Konfirmasi pengujian tanpa transaksi').then(v=>window.f4DialogResult=v); }")
+              page.get_by_role('button',name='Batal',exact=True).click()
+              page.wait_for_function('window.f4DialogResult === false')
+              page.evaluate("async () => { const m=await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1'); window.f4DialogResult='pending'; m.confirmDialog('Konfirmasi pengujian tanpa transaksi').then(v=>window.f4DialogResult=v); }")
+              page.get_by_role('button',name='Lanjutkan',exact=True).click()
+              page.wait_for_function('window.f4DialogResult === true')
+              print('CUSTOM_DIALOG_CANCEL_AND_CONFIRM_OK',flush=True)
+              browser.close()
+          PY
