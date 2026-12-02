@@ -42,6 +42,19 @@ jobs:
           node --input-type=module --check < portal-live/project-card-renderer.js
           node --check portal-live/home-legacy.js
           node --check portal-live/superadmin-editor.js
+          node --check portal-live/project-modules.js
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const src=fs.readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
+          const a=src.indexOf('function normalizeProjectOrderFields'),b=src.indexOf('async function handleProjectModule',a);
+          const api=new Function(src.slice(a,b)+';return {normalizeProjectOrderFields,normalizeProjectOrderExtras}')();
+          const fields=api.normalizeProjectOrderFields([{key:'x_abcdef1234',label:'Ukuran',type:'select',options:['M','L'],required:true},{key:'x_abcdef5678',label:'Tanggal',type:'date'},{key:'x_abcdef9999',label:'Nomor',type:'number'}]);
+          assert.deepEqual(api.normalizeProjectOrderExtras(fields,{x_abcdef1234:'M',x_abcdef5678:'2026-12-03',x_abcdef9999:29}),{x_abcdef1234:'M',x_abcdef5678:'2026-12-03',x_abcdef9999:'29'});
+          assert.throws(()=>api.normalizeProjectOrderExtras(fields,{x_abcdef1234:'XL'}));
+          assert.throws(()=>api.normalizeProjectOrderExtras(fields,{x_abcdef1234:''}));
+          console.log('PROJECT_ORDER_SCHEMA_VALIDATION_OK');
+          JS
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
