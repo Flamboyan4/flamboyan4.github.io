@@ -47,7 +47,7 @@ function bankDates(rule,month){
  return rows;
 }
 async function load(){
- const seq=++serial;root.replaceChildren();const head=el('div','rp-heading');head.append(el('h1','','Agenda'));root.append(head);
+ const seq=++serial;root.replaceChildren();const head=el('div','rp-heading');head.classList.add('rp-module-heading');head.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h2m4 0h2"/></svg>');head.append(el('h1','','Agenda'));root.append(head);
  const layout=el('div','rp-agenda-layout'),calendar=el('section','rp-agenda-calendar'),nav=el('div','rp-agenda-nav'),title=el('h2'),grid=el('div','rp-calendar'),list=el('section','rp-agenda-list');let month=today().slice(0,7),selected='',events=[],rule=null,loaded=false;
  const move=n=>{const d=parse(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);selected='';paint()};
  const arrow=(dir,fn)=>{const b=btn('',fn,'rp-arrow');b.setAttribute('aria-label',dir<0?'Bulan sebelumnya':'Bulan berikutnya');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';return b};
