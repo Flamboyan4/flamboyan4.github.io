@@ -4,7 +4,7 @@ export function projectModule(row){
  const key=projectType(row.linked_key),title=projectType(row.title);
  if(key==='project')return '';
  if(key==='jersey')return 'jersey';
- if(key==='banksampah')return 'bank-sampah';
+ if(key==='banksampah'||String(row.linked_key||'').startsWith('bank-sampah#'))return 'bank-sampah';
  if(key&&key!=='gapura')return '';
  if(['jersey','pemesananjersey'].includes(title))return 'jersey';
  if(['banksampah','banksampahlorong','banksampahflamboyan4','banksampahlorongflamboyan4'].includes(title))return 'bank-sampah';
@@ -81,13 +81,12 @@ export async function resolveProjectCover(row){
  return folderCache.get(id);
 }
 
-/* Shared catalog: only actual public data collections and non-recursive project records.
- * Target links are navigation metadata, not data sources. */
+/* Source selection uses stable record IDs. Whole-module summaries are explicit. */
 const connectedCollections=[
- {key:'portal:agenda',dataset:'agenda',label:'Agenda warga',url:'/agenda/',title:'Agenda terbaru',count:'Agenda tersedia',name:'title',date:'starts_on'},
- {key:'portal:documentation',dataset:'documentation',label:'Dokumentasi kegiatan',url:'/dokumentasi/',title:'Dokumentasi terbaru',count:'Dokumentasi tersedia',name:'title',date:'event_on'},
- {key:'portal:meetings',dataset:'meetings',label:'Hasil rapat',url:'/rapat/',title:'Rapat terbaru',count:'Hasil rapat tersedia',name:'title',date:'meeting_on'},
- {key:'portal:inventory',dataset:'inventory',label:'Inventaris warga',url:'/inventaris/ringkasan/',count:'Jenis inventaris tersedia'}
+ {key:'portal:agenda',dataset:'agenda',label:'Agenda warga',url:'/agenda/',count:'Agenda tersedia',name:'title',date:'starts_on'},
+ {key:'portal:documentation',dataset:'documentation',label:'Dokumentasi kegiatan',url:'/dokumentasi/',count:'Dokumentasi tersedia',name:'title',date:'event_on'},
+ {key:'portal:meetings',dataset:'meetings',label:'Hasil rapat',url:'/rapat/',count:'Hasil rapat tersedia',name:'title',date:'meeting_on'},
+ {key:'portal:inventory',dataset:'inventory',label:'Inventaris warga',url:'/inventaris/ringkasan/',count:'Jenis inventaris tersedia',name:'name'}
 ];
 export function connectedProjectSources(data,excludeId=''){
  const sources=[{key:'bank-sampah',label:'Bank Sampah · perkembangan',url:'/bank-sampah/progres/',kind:'bank'}];
@@ -98,14 +97,60 @@ export function connectedProjectSources(data,excludeId=''){
  }
  return sources;
 }
-export function connectedProjectData(row,data){
- if(row.project_kind!=='portal'||!row.linked_key||row.linked_key==='project')return null;
- const found=connectedProjectSources(data,row.id).find(s=>s.key===row.linked_key);
- if(!found)return {unavailable:true,label:'Sumber data tidak tersedia'};
- if(found.kind==='bank')return found;
- if(found.kind==='collection'){
-  const items=data[found.dataset],latest=items[0];
-  return {...found,heading:found.name?(latest?.[found.name]||'Belum ada data'):'',meta:found.date?String(latest?.[found.date]||'').slice(0,10):'',stats:[[found.count,items.length]]};
+export function connectedModuleChoices(data,excludeId=''){
+ const sources=connectedProjectSources(data,excludeId),modules=sources.filter(s=>s.kind!=='project');
+ if(Array.isArray(data?.projects))modules.push({key:'portal:projects',label:'Projek warga',kind:'projects',url:'/#projek'});
+ return modules;
+}
+export function splitConnectedKey(key){
+ key=String(key||'');
+ if(key.startsWith('project:'))return {module:'portal:projects',selection:key};
+ const i=key.indexOf('#');
+ if(i>=0)return {module:key.slice(0,i),selection:key.slice(i+1)};
+ return {module:key,selection:key==='bank-sampah'||connectedCollections.some(x=>x.key===key)?'all':''};
+}
+export function connectedRecordChoices(module,data,bankData,excludeId=''){
+ if(module==='portal:projects')return connectedProjectSources(data,excludeId).filter(s=>s.kind==='project').map(s=>({value:s.key,label:s.record.title}));
+ const source=connectedModuleChoices(data,excludeId).find(s=>s.key===module);
+ if(!source)return [];
+ const rows=source.kind==='bank'?bankData?.progress:data?.[source.dataset];
+ if(!Array.isArray(rows))return [];
+ const choices=[{value:'all',label:source.kind==='bank'?'Seluruh perkembangan (otomatis terbaru)':'Ringkasan seluruh data'}];
+ const seen=new Set();
+ for(const item of rows){
+  if(item?.id==null||String(item.id)===''||seen.has(String(item.id)))continue;
+  seen.add(String(item.id));
+  const title=String(item[source.name||'title']||'').trim();
+  if(!title)continue;
+  const date=String(item[source.date||'happened_on']||'').slice(0,10);
+  const stage=source.kind==='bank'?String(item.stage||'').trim():'';
+  const caption=[stage,title,date].filter(Boolean).join(' · ');
+  choices.push({value:'item:'+encodeURIComponent(String(item.id)),label:caption});
+ }
+ return choices;
+}
+export function joinConnectedKey(module,selection){
+ if(!module||!selection)return '';
+ return module==='portal:projects'?selection:module+'#'+selection;
+}
+export function connectedProjectData(row,data,bankData){
+ if(row.project_kind!=='portal'||row.linked_key==='project')return null;
+ if(!row.linked_key)return {pending:true,label:'Pilih data yang dihubungkan'};
+ const {module,selection}=splitConnectedKey(row.linked_key);
+ const found=connectedProjectSources(data,row.id).find(s=>s.key===(module==='portal:projects'?selection:module));
+ if(!found||!selection)return {unavailable:true,label:'Sumber data tidak tersedia'};
+ if(found.kind==='bank'||found.kind==='collection'){
+  const items=found.kind==='bank'?bankData?.progress:data?.[found.dataset];
+  if(!Array.isArray(items))return {unavailable:true,label:'Sumber data belum tersedia'};
+  if(selection==='all')return {...found,aggregate:true,stats:found.kind==='bank'?[]:[[found.count,items.length]]};
+  const item=items.find(x=>x?.id!=null&&'item:'+encodeURIComponent(String(x.id))===selection);
+  if(!item)return {unavailable:true,label:'Data yang dipilih tidak tersedia'};
+  const date=String(item[found.date||'happened_on']||'').slice(0,10);
+  const formatted=/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'';
+  const meta=[found.kind==='bank'?item.stage:'',item.status,formatted].filter(Boolean).join(' · ');
+  const stats=found.dataset==='inventory'&&item.quantity!=null?[[item.unit?'Jumlah ('+item.unit+')':'Jumlah',item.quantity]]:[];
+  const url=found.dataset==='meetings'?found.url+'?record='+encodeURIComponent(String(item.id)):found.url;
+  return {...found,item,heading:item[found.name||'title'],meta,stats,url,description:String(item.description||item.summary||'').trim(),photoRef:item.photoUrl||item.photo_ref||''};
  }
  const p=found.record,order=projectModule(p)==='jersey'?jerseySummary(data):p.ringkasan;
  const stats=p.project_kind==='pesanan'&&order?[['Pemesan',order.jumlahPesanan],['Lunas',order.lunas],['DP / Cicil',order.dp]]:p.project_kind==='penggalangan'&&p.ringkasan?[['Kontributor',p.ringkasan.jumlahKontributor]]:[];
