@@ -1121,7 +1121,7 @@ function showForm(record){
   const preview=node('article');preview.style.cssText='max-width:340px;margin:10px auto 0;padding:13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;display:grid;gap:8px;';previewWrap.append(preview);form.append(previewWrap);
   let bankPreview=null,bankPending=null,bankFailed=false;
   const value=key=>form.elements.namedItem(key)?.value||'';
-  const previewImage=raw=>{if(!raw)return '';try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\\/d\\/([\\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
+  const previewImage=raw=>{if(!raw)return '';try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
   const drawPreview=()=>{
    if(!form.isConnected)return;
    const bank=value('display_source')==='bank-progress'||((!value('display_source')||value('display_source')==='auto')&&value('linked_key')==='bank-sampah');
