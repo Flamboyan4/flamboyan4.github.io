@@ -37,6 +37,7 @@ jobs:
           node --check portal-live/dokumentasi/community-gallery.js
           node --check portal-live/resident-profile.js
           node --check portal-live/dokumentasi/media-viewer.js
+          node --input-type=module --check < portal-live/bank-progress-source.js
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
@@ -187,7 +188,11 @@ jobs:
               assert tagged.get("ok") is True and isinstance(tagged.get("tags"),list),"Tag endpoint failed"
               category=get("/api/v2/gallery/category?"+urllib.parse.urlencode({"album":album}))
               assert category.get("ok") is True,"Category endpoint failed"
+          progress=get("/api/v2/public/bank/progress")
+          assert progress.get("ok") is True and isinstance(progress.get("progress"),list),"Independent Bank progress unavailable"
+          print("LIVE_INDEPENDENT_BANK_PROGRESS_OK count="+str(len(progress["progress"])))
           bank=get("/api/v2/public/bank")
+          assert sorted(p["id"] for p in progress["progress"])==sorted(p["id"] for p in bank.get("progress",[])),"Bank progress sources differ"
           assert bank.get("ok") is True and isinstance(bank.get("albums"),list),"Bank gallery unavailable"
           # Existing Portal photo categories remain read-only for visitors.
           if gallery.get("photos"):
