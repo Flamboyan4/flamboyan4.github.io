@@ -5,6 +5,7 @@ on:
     paths:
       - portal-live/public-share.js
       - portal-live/site-dialog.js
+      - 's/**/index.html'
       - s/index.html
       - .github/workflows/f4-public-content-share.yml
   pull_request:
@@ -74,18 +75,24 @@ jobs:
           assert.equal((await fetchPath('/agenda/a-20261399')).status,404);
           const shareSrc=fs.readFileSync('portal-live/public-share.js','utf8');
           const share=await import(pathToFileURL(process.cwd()+'/portal-live/public-share.js').href);
-          assert.equal(share.shareURL('a20261212'),'https://flamboyan4.web.id/s/?c=a20261212');
+          assert.equal(share.shareURL('a20261212'),'https://flamboyan4.web.id/s/a20261212/');
           assert.equal(await share.resolveShare('a20261212'),'https://flamboyan4.web.id/?event=2026-12-12');
           await assert.rejects(()=>share.resolveShare('a20261399'));
           assert.throws(()=>share.shareURL('https://other.example/'));
           for(const [code,path] of [['k','/#f4-public-cash'],['b','/bank-sampah/?bagian=setoran'],['g','/bank-sampah/?bagian=informasi'],['i','/dokumentasi/?halaman=inventaris'],['d','/bank-sampah/?bagian=dokumentasi']]){
             assert.equal(await share.resolveShare(code),share.origin+path);
-            assert.equal(new URL(share.shareURL(code)).pathname,'/s/');
+            assert.equal(new URL(share.shareURL(code)).pathname,'/s/'+code+'/');
           }
           assert.match(fs.readFileSync('s/index.html','utf8'),/resolveShare/);
+          for(const code of fs.readdirSync('s').filter(c=>fs.existsSync('s/'+c+'/index.html'))){
+            const html=fs.readFileSync('s/'+code+'/index.html','utf8');
+            assert.match(html,/property="og:title"/);assert.match(html,/property="og:image"/);
+            assert.ok(html.includes('https://flamboyan4.web.id/s/'+code+'/'));
+            assert.ok(!html.includes('property="og:title" content="Flamboyan 4"'));
+          }
           assert.equal(share.origin,'https://flamboyan4.web.id');
           const gallery=fs.readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
-          assert.ok(gallery.includes('shared.shareURL(match[1])'));
+          assert.ok(gallery.includes('shared.preferredShareURL(code)'));
           assert.ok(!gallery.includes('https://foto.flamboyan4.web.id'));
           assert.ok(!shareSrc.includes('https://s.flamboyan4.web.id'));
           for(const path of ['/login-staging','/activate-members-staging','/activate-admin-staging','/member-savings-staging','/setup-superadmin']){
@@ -112,7 +119,7 @@ jobs:
                   ('vzud-FqI','/dokumentasi/','album'),
                   ('b','/bank-sampah/','bagian'),
                   ('i','/dokumentasi/','halaman')]:
-                  page.goto(base+'/s/?c='+code,wait_until='commit',timeout=30000)
+                  page.goto(base+'/s/'+code+'/',wait_until='commit',timeout=30000)
                   page.wait_for_url(lambda u: urlparse(u).netloc=='flamboyan4.web.id' and urlparse(u).path==path and query in parse_qs(urlparse(u).query),timeout=30000)
                   if code=='a20261212': assert parse_qs(urlparse(page.url).query)['event']==['2026-12-12']
                   print('LIVE_SHARE_OK',code,path,flush=True)

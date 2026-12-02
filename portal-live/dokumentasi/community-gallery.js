@@ -147,9 +147,7 @@ function prepareShare(target){
     const short=new __f4.globals.URL(data.url);
     const match=/^\/(?:s|foto)\/([A-Za-z0-9_-]{8})\/?$/.exec(short.pathname);
     if(!match)return null;
-    const shared=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');
-    await shared.resolveShare(match[1]);
-    return shared.shareURL(match[1]);
+    return match[1];
    }).catch(()=>null);
   shareLinks.set(key,ready);
   void ready.then(url=>{if(!url)shareLinks.delete(key)});
@@ -157,8 +155,11 @@ function prepareShare(target){
  return shareLinks.get(key);
 }
 async function share(target){
- const url=await prepareShare(target);
- if(!url){toast('Tautan pendek foto belum tersedia.');return}
+ const code=await prepareShare(target);
+ if(!code){toast('Tautan pendek foto belum tersedia.');return}
+ const shared=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');
+ let url;try{url=await shared.preferredShareURL(code)}catch{toast('Tautan pendek foto belum tersedia.');return}
+ if(!url)return;
  if(__f4.globals.navigator.share){try{await __f4.globals.navigator.share({title:target.title||'Dokumentasi Flamboyan 4',url});return}catch(e){if(e.name==='AbortError')return}}
  try{await __f4.globals.navigator.clipboard.writeText(url);toast('Tautan berhasil disalin.')}catch{manualCopy(url)}
 }

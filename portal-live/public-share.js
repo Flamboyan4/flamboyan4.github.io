@@ -1,5 +1,5 @@
 /* Canonical public share URLs served by GitHub Pages, independent of apex DNS proxy. */
-import {notify,copyDialog} from './site-dialog.js?v=20261202-share-repair-v1';
+import {notify,copyDialog,confirmDialog} from './site-dialog.js?v=20261202-share-repair-v1';
 export {notify,copyDialog};
 export const origin='https://flamboyan4.web.id';
 const api='https://api.flamboyan4.web.id';
@@ -16,7 +16,7 @@ export function agendaCode(date){
 }
 export function shareURL(code){
  if(!valid(code))throw Error('Referensi tidak valid');
- const url=new URL('/s/',origin);url.searchParams.set('c',code);return url.href;
+ return new URL('/s/'+encodeURIComponent(code)+'/',origin).href;
 }
 export async function resolveShare(code){
  if(!valid(code))throw Error('Referensi tidak valid');
@@ -40,8 +40,25 @@ export async function resolveShare(code){
  if(!allowed)throw Error('Tujuan tautan tidak valid');
  return dest.href;
 }
+// A crawler must receive the actual Open Graph metadata in its first HTML response.
+// Never silently replace a specific preview with the portal homepage preview.
+export async function preferredShareURL(code){
+ const canonical=shareURL(code);
+ try{
+  const response=await fetch(canonical,{cache:'no-store',credentials:'omit'});
+  if(response.ok){
+   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   const meta=name=>doc.querySelector('meta[property="'+name+'"]')?.getAttribute('content')||'';
+   const image=meta('og:image'),title=meta('og:title'),ogUrl=meta('og:url');
+   if(title&&title!=='Flamboyan 4'&&image&&image!==origin+'/assets/og-flamboyan4.png'&&ogUrl&&new URL(ogUrl).origin===origin&&new URL(ogUrl).pathname.replace(/\/$/,'')===new URL(canonical).pathname.replace(/\/$/,''))return canonical;
+  }
+ }catch{}
+ await resolveShare(code);
+ if(!await confirmDialog('Pratinjau khusus konten belum tersedia. Bagikan tautan dengan pratinjau umum sementara?',{title:'Pratinjau tautan',okText:'Bagikan'}))return null;
+ const fallback=new URL('/s/',origin);fallback.searchParams.set('c',code);return fallback.href;
+}
 export async function share(code,title='Flamboyan 4'){
- const url=shareURL(code);await resolveShare(code);
+ const url=await preferredShareURL(code);if(!url)return false;
  if(navigator.share){try{await navigator.share({title,url});return true}catch(e){if(e.name==='AbortError')return false}}
  try{await navigator.clipboard.writeText(url);await notify('Tautan berhasil disalin.');return true}
  catch{return !!(await copyDialog(url))}

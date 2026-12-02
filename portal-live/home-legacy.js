@@ -747,7 +747,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -3187,7 +3187,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const button=f4ProjectCardEl('button','f4-share-icon','');
       button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
-      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
       const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
       if(!header)return;

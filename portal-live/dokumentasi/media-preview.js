@@ -461,7 +461,7 @@ function tab(value,writeHash){
 }
 $('media-tab-albums').onclick=()=>tab('dokumentasi',true);
 $('media-tab-inventory').onclick=()=>tab('inventaris',true);
-$('f4ShareInventory').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await api.share('i','Inventaris Lingkungan')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
+$('f4ShareInventory').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');await api.share('i','Inventaris Lingkungan')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
 $('media-search').oninput=drawAlbums;
 (0,__f4.globals.addEventListener)('popstate',()=>tab(new __f4.globals.URLSearchParams(__f4.globals.location.search).get('halaman')==='inventaris'?'inventaris':'dokumentasi',false));
 // Links from Beranda/share are handled once; remove photo and album query

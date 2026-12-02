@@ -36,7 +36,7 @@ async function loadPublicCash(){
   status.textContent='Ringkasan kas belum tersedia.';retry.hidden=false;
  }
 }
-if(publicCash){publicCash.querySelector('[data-public-cash-retry]').onclick=loadPublicCash;const share=publicCash.querySelector('[data-public-cash-share]');if(share)share.onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await api.share('k','Ringkasan Kas Lorong')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};void loadPublicCash();if(__f4.globals.location.hash==='#f4-public-cash')(0,__f4.globals.requestAnimationFrame)(()=>publicCash.scrollIntoView({block:'start',behavior:'instant'}));}
+if(publicCash){publicCash.querySelector('[data-public-cash-retry]').onclick=loadPublicCash;const share=publicCash.querySelector('[data-public-cash-share]');if(share)share.onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');await api.share('k','Ringkasan Kas Lorong')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};void loadPublicCash();if(__f4.globals.location.hash==='#f4-public-cash')(0,__f4.globals.requestAnimationFrame)(()=>publicCash.scrollIntoView({block:'start',behavior:'instant'}));}
 let scrollScheduled=false,lastVisible='';
 const sectionTargets={
  beranda:__f4.globals.document.querySelector('body>main>section:first-of-type'),
