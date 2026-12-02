@@ -73,7 +73,20 @@ portalMainLink.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="
 appendNavLabel(portalMainLink,'Portal Utama');
 navButton('bank',paths.bank,'Bank Sampah');
 const bookLink=navButton('book',paths.book,'Pembukuan');const adminLink=navButton('superadmin',paths.superadmin,'Superadmin');const donorLink=navButton('donor',paths.donor,'Laporan Donatur');
-bookLink.hidden=true;adminLink.hidden=true;donorLink.hidden=true;
+// Restricted destinations are not mounted until the server has verified the role.
+// CSS display rules must never be able to expose unauthorized navigation.
+for(const item of [bookLink,adminLink,donorLink])item.remove();
+function syncRestrictedPortalLinks(){
+ for(const [key,item] of [['book',bookLink],['superadmin',adminLink],['donor',donorLink]]){
+  const allowed=canAccessPortal(key);
+  item.hidden=!allowed;
+  if(!allowed){item.remove();continue}
+  if(item.parentNode!==links)links.append(item);
+  const selected=activePortalKey===key;
+  item.classList.toggle('f4-selected',selected);
+  if(selected)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+ }
+}
 const login=el('button','f4-direct-login');login.type='button';login.textContent='LOGIN';
 const avatar=el('button');avatar.id='f4-direct-avatar';avatar.type='button';avatar.innerHTML=svg('user');avatar.hidden=true;avatar.setAttribute('aria-label','Buka menu akun');
 const menu=el('div');menu.id='f4-direct-account-menu';menu.hidden=true;
@@ -846,7 +859,7 @@ async function refreshSession(){
  const tagAccount=authed&&['warga','admin','superadmin'].includes(role)?String(session.account.id||''):'';
  if(avatar.dataset.f4TagRole!==role)avatar.dataset.f4TagRole=role;
  if(avatar.dataset.f4TagAccount!==tagAccount)avatar.dataset.f4TagAccount=tagAccount;
- login.hidden=authed;avatar.hidden=!authed;bookLink.hidden=role!=='superadmin';adminLink.hidden=role!=='superadmin';donorLink.hidden=role!=='donatur';
+ login.hidden=authed;avatar.hidden=!authed;syncRestrictedPortalLinks();
  updateAccountIdentity();rememberDockHint(authed?role:'');updateSharedDock();
  syncAccountMenu();
  if(authed&&role!=='donatur')avatarLoad();
