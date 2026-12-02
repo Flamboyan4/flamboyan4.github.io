@@ -2,6 +2,7 @@
 export const projectType=v=>String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');
 export function projectModule(row){
  const key=projectType(row.linked_key),title=projectType(row.title);
+ if(key==='project')return '';
  if(key==='jersey'||['jersey','pemesananjersey'].includes(title))return 'jersey';
  if(key==='banksampah'||['banksampah','banksampahlorong','banksampahflamboyan4','banksampahlorongflamboyan4'].includes(title))return 'bank-sampah';
  return title==='gapura'?'gapura':'';
@@ -59,7 +60,7 @@ export function projectFields(row){
 }
 export function selectedProjectFields(row){
  const available=projectFields(row),raw=String(row.display_fields||'').split(',').filter(Boolean);
- return raw.length&&!raw.includes('auto')?[...new Set(raw)].filter(k=>available.includes(k)):available;
+ const chosen=[...new Set(raw)].filter(k=>available.includes(k));return raw.length&&!raw.includes('auto')&&chosen.length?chosen:available;
 }
 const folderCache=new Map();
 export async function resolveProjectCover(row){
