@@ -151,7 +151,8 @@ async function renderRtVector(s,d){
  const title=norm(d.querySelector('.rt-title h1,.headtext h1')?.textContent||'LAPORAN SETORAN IURAN WARGA');
  const period=norm(d.querySelector('.rt-title p,.periode')?.textContent||'');
  const noteNode=d.querySelector('.rt-note,.handover .note'),note=norm(noteNode?.textContent||'');
- const mark=norm(noteNode?.querySelector('.rt-net-highlight')?.textContent||'');
+ const notePoints=[...noteNode?.querySelectorAll('[data-rt-note-point]')||[]];
+ const noteItems=notePoints.length?notePoints.map(el=>({text:norm(el.textContent),mark:norm(el.querySelector('.rt-net-highlight')?.textContent||'')})):[{text:note,mark:norm(noteNode?.querySelector('.rt-net-highlight')?.textContent||'')}];
  const src=head?.querySelector('img')?.getAttribute('src');
  if(!src)throw Error('Logo kop laporan tidak tersedia.');
  const response=await fetch(new URL(src,location.origin),{credentials:'same-origin'});
@@ -198,12 +199,14 @@ async function renderRtVector(s,d){
  text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,'#5b21b6');
  y=M;text(title,W/2,y,11,true,'#172033','center');y+=14;text(period,W/2,y,8,false,'#475569','center');y+=15;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
- const noteLines=wrap(note,BW-112,7.4,false),tail=Math.max(24,noteLines.length*9)+8;
+ const noteGroups=noteItems.map(item=>({lines:wrap(item.text,BW-112,7.4,false),mark:item.mark}));
+ const noteHeight=noteGroups.reduce((sum,g)=>sum+g.lines.length*9,0)+Math.max(0,noteGroups.length-1)*3;
+ const tail=Math.max(24,noteHeight)+8;
  const footH=model.foot.reduce((n,r)=>n+r.height,0);
  start();for(let i=0;i<model.body.length;i++){const r=model.body[i],last=i===model.body.length-1;if(y+r.height+(last?footH+tail:0)>H-M){flush();start()}if(y+r.height>H-M)throw Error('Baris laporan terlalu tinggi.');draw(r)}
  if(y+footH+tail>H-M){flush();start()}for(const r of model.foot)draw(r);flush();y+=8;
  const approvalY=y;
- for(const t of noteLines){if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),7.4,false);rect(xx,y,measure(mark,7.4,false),9,'#fde68a')}text(t,M,y,7.4,false,'#334155');y+=9}
+ for(const [i,g] of noteGroups.entries()){if(i)y+=3;for(const t of g.lines){const mark=g.mark;if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),7.4,false);rect(xx,y,measure(mark,7.4,false),9,'#fde68a')}text(t,M,y,7.4,false,'#334155');y+=9}}
  text('Mengetahui,',W-M,approvalY,8,true,'#172033','right');text('Humas Flamboyan 4',W-M,approvalY+10,8,true,'#172033','right');
  // PDF 1.4: Type1 fonts, content streams and the small logo XObject.
  const chunks=[],offset=[0];let pos=0;function put(v){const b=typeof v==='string'?enc.encode(v):v;chunks.push(b);pos+=b.byteLength}
