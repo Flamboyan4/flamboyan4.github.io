@@ -370,6 +370,13 @@ function openMediaViewer(title,records,index=0){
  ensure();items=(records||[]).map(normalize).filter(x=>x?.url);if(!items.length)return;
  albumTitle=title||'Dokumentasi';currentAlbumId='';mediaContext='inventory';openPhoto(index);
 }
+function openStandalonePost(records,index=0,origin=null){
+ const group=(records||[]).map(normalize).filter(x=>x?.url);
+ if(!group.length)return false;
+ ensure();if(isOpen(photo)||isOpen(album))return false;
+ items=group;albumTitle=group[0].title||'Dokumentasi';currentAlbumId='';mediaContext='gallery';lastTile=null;standaloneOrigin=origin||__f4.globals.document.activeElement;
+ openPhoto(index);return true;
+}
 function openStandalonePhoto(record,origin=null){
  const item=normalize(record);if(!item?.url)return false;
  ensure();if(isOpen(photo)||isOpen(album))return false;
@@ -430,6 +437,6 @@ function openMediaGallery(title,records,opts={}){
  __f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:gallery:album',{detail:{id:currentAlbumId,title:albumTitle}}));
  album.querySelector('.f4p-close')?.focus({preventScroll:true});
 }
-__f4.window.f4MediaGallery={openMediaViewer,openMediaGallery,openStandalonePhoto,openPhotoById:(id)=>{const n=items.findIndex(x=>x.id===id);if(n>=0)openPhoto(n);return n>=0;}};
+__f4.window.f4MediaGallery={openMediaViewer,openMediaGallery,openStandalonePhoto,openStandalonePost,openPhotoById:(id)=>{const n=items.findIndex(x=>x.id===id);if(n>=0)openPhoto(n);return n>=0;}};
 })();
 });
