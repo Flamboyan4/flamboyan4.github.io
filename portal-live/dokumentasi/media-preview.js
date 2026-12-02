@@ -88,7 +88,7 @@ function publishRecentMedia(){
   if(!media.length&&doc.cover)media.push({url:driveImage(doc.cover),type:'foto',caption:doc.title});
   let count=0;
   for(const item of media){
-   if(count>=3)break;
+   if(count>=3&&!(doc.communityPhotos||[]).includes(item))break;
    if(item.type==='video'||!item.url)continue;
    const id=mediaId(item),key=id||item.url;
    if(seen.has(key))continue;
@@ -97,7 +97,7 @@ function publishRecentMedia(){
     caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4'});
   }
  }
- recentMedia=rows.slice(0,30);
+ recentMedia=rows.sort((a,b)=>parseDate(b.date)-parseDate(a.date)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||''))).slice(0,30);
  __f4.window.f4GalleryRecentMedia=()=>recentMedia.slice();
  __f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:gallery:recent',{detail:{photos:recentMedia}}));
 }
@@ -191,10 +191,42 @@ async function hydrateArchiveCovers(){
  publishRecentMedia();
 }
 
+async function readCommunityCollection(){
+ for(let attempt=0;attempt<2;attempt++){
+  const controller=new __f4.globals.AbortController(),timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),20000);
+  try{
+   const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/gallery',{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
+   const collection=await response.json();
+   if(collection.ok===false||!__f4.globals.Array.isArray(collection.photos)||!__f4.globals.Array.isArray(collection.albums))throw (0,__f4.globals.Error)('Galeri belum lengkap');
+   return collection;
+  }catch(e){__f4.globals.console.warn('Galeri warga:',e.message)}
+  finally{(0,__f4.globals.clearTimeout)(timer)}
+ }
+ return null;
+}
+function applyCommunityCollection(collection){
+ __f4.window.f4GalleryCommunity=collection;
+ const byId=new __f4.globals.Map(docs.filter(d=>d.id).map(d=>[d.id,d]));
+ const byFolder=new __f4.globals.Map(docs.filter(d=>folderId(d.folder)).map(d=>[folderId(d.folder),d]));
+ for(const a of collection.albums){
+  if(byId.has(a.id))continue;
+  const album={id:a.id,date:a.date,title:a.title,description:a.description||'',folder:a.folder?('https://drive.google.com/drive/folders/'+a.folder):'',cover:'',category:'Lainnya',communityPhotos:[]};
+  docs.push(album);byId.set(a.id,album);
+ }
+ for(const d of docs){d.communityPhotos=[];delete d.media}
+ for(const p of collection.photos){
+  const a=byId.get(p.albumId)||byFolder.get((0,__f4.globals.String)(p.albumId||'').replace(/^gfolder:/,''));
+  if(!a)continue;
+  a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date});
+  if(!a.cover)a.cover=p.url;
+ }
+}
 async function loadPortalArchive(){
  const indicator=__f4.window.F4Loading?.begin('feedback','Memeriksa pembaruan dokumentasi…');
  // Try the public D1 read model first, just like the Portal Utama bridge.
  // Fall back to its own original published Sheets source, never Bank Sampah.
+ const galleryPromise=readCommunityCollection();
  let rows;
  try{
   const controller=new __f4.globals.AbortController();
@@ -218,7 +250,7 @@ async function loadPortalArchive(){
      return asPortal({tanggal:cells[0],judul:cells[1],deskripsi:cells[2],foto:cells[3]});
     }));
    },error:reject});
-  }),new __f4.globals.Promise((_,reject)=>(0,__f4.globals.setTimeout)(()=>reject((0,__f4.globals.Error)('CSV Sheets tidak merespons')),7000))]);
+  }),new __f4.globals.Promise((_,reject)=>(0,__f4.globals.setTimeout)(()=>reject((0,__f4.globals.Error)('CSV Sheets tidak merespons')),7000))]).catch(()=>[]);
   rows=parsed.filter(a=>a.title&&portalOnly(a));
  }
  // Keep original historical albums until every D1 record is migrated.
@@ -239,28 +271,9 @@ async function loadPortalArchive(){
  docs=[...byKey.values()].map(a=>({
   ...a,id:a.id||(folderId(a.folder)?'gfolder:'+folderId(a.folder):'')
  })).sort((a,b)=>parseDate(b.date)-parseDate(a.date));
- // Lapisan unggahan baru dipisahkan dari arsip Google Drive lama; tidak membuat album ganda.
- try{
-  const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/gallery',{cache:'no-store'});
-  if(response.ok){
-   const collection=await response.json();
-   if(collection.ok!==false){
-    __f4.window.f4GalleryCommunity=collection;
-    const docById=new __f4.globals.Map(docs.filter(d=>d.id).map(d=>[d.id,d]));
-    for(const a of collection.albums||[]){
-     if(docById.has(a.id))continue;
-     const album={id:a.id,date:a.date,title:a.title,description:a.description||'',folder:a.folder?('https://drive.google.com/drive/folders/'+a.folder):'',cover:'',category:'Lainnya',communityPhotos:[]};
-     docs.push(album);docById.set(a.id,album);
-    }
-    for(const p of collection.photos||[]){
-     const a=docById.get(p.albumId);if(!a)continue;
-     if(!a.communityPhotos)a.communityPhotos=[];
-     a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date});
-     if(!a.cover)a.cover=p.url;
-    }
-   }
-  }
- }catch(e){__f4.globals.console.warn('Galeri interaktif belum tersedia:',e.message)}
+ // Public uploads are independent from the legacy archive and its fallback.
+ const collection=await galleryPromise;
+ if(collection)applyCommunityCollection(collection);
  docs.sort((a,b)=>parseDate(b.date)-parseDate(a.date));
  __f4.window.f4GalleryAlbums=()=>docs.filter(d=>d.id&&!d.id.startsWith('gfolder:')).map(d=>({id:d.id,title:d.title}));
  publishRecentMedia();
@@ -269,7 +282,8 @@ async function loadPortalArchive(){
  // Shared links are one-shot; refresh must not reopen an old media overlay.
  await openIncomingMedia();
  await hydrateArchiveCovers();
- __f4.window.F4Loading?.success('feedback',indicator);
+ if(collection)__f4.window.F4Loading?.success('feedback',indicator);
+ else status('Unggahan warga belum dapat dimuat. Muat ulang untuk mencoba kembali.','error',indicator);
 }
 const $=id=>__f4.globals.document.getElementById(id);
 const el=(tag,cls,text)=>{const x=__f4.globals.document.createElement(tag);if(cls)x.className=cls;if(text!==__f4.globals.undefined)x.textContent=(0,__f4.globals.String)(text);return x};

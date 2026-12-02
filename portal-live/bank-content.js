@@ -2327,7 +2327,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     {id:'memberdocs',label:'Dokumentasi',icon:'image',member:true,tabs:[['bank-member-docs','Dokumentasi']]}
   ];
   const v16SvgPaths={
-    home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     back:'<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>',
     edit:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M7 13h5M7 17h8"/>',
     wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2M7 3h12"/>',
