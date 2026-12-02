@@ -72,10 +72,10 @@ async function publicPortal(db) {
       jumlahPesanan:kind==="pesanan"?Number(order?.jumlah||0):0,
       lunas:kind==="pesanan"?Number(order?.lunas||0):0,
       totalTagihanRp:kind==="pesanan"?Number(order?.tagihanRp||0):0,
-      danaMasukRp:kind==="pesanan"?Number(order?.diterimaRp||0):
+      danaMasukRp:p.finance_source==="none"?0:p.finance_source==="category"&&p.fund_source?Number(cash?.masukRp||0):kind==="pesanan"?Number(order?.diterimaRp||0):
         kind==="penggalangan"?Number(funds?.diterimaRp||0):
         kind==="kas"&&p.fund_source?Number(cash?.masukRp||0):0,
-      danaKeluarRp:kind==="kas"&&p.fund_source?Number(cash?.keluarRp||0):0,
+      danaKeluarRp:p.finance_source==="none"?0:(kind==="kas"||p.finance_source==="category")&&p.fund_source?Number(cash?.keluarRp||0):0,
       jumlahKontributor:kind==="penggalangan"?Number(funds?.jumlah||0):0
     }};
   });
