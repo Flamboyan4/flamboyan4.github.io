@@ -1,0 +1,82 @@
+name: F4 Mobile Agenda Content Check
+on:
+  push:
+    branches: [main]
+    paths:
+      - portal-live/home-legacy.js
+      - portal-live/home-overrides.css
+      - index.html
+      - .github/workflows/f4-mobile-agenda-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check actual source syntax
+        run: node --check portal-live/home-legacy.js
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.57.0
+          command -v google-chrome || command -v chromium
+      - name: Test actual agenda component with read-only fixture
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const source=readFileSync('portal-live/home-legacy.js','utf8');
+          const css=readFileSync('portal-live/home-overrides.css','utf8');
+          const html=readFileSync('index.html','utf8');
+          const start=source.indexOf('    // Home-only mobile date strip.');
+          const end=source.indexOf('    let f4DesktopAgendaPage=0;',start);
+          assert.ok(start>=0&&end>start);
+          const component=source.slice(start,end);
+          const markup=html.slice(html.indexOf('<div id="f4-mobile-agenda">'),html.indexOf('<div id="f4-upcoming-agenda" role="region"'));
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          try{
+            const page=await browser.newPage({viewport:{width:360,height:780}});
+            await page.setContent('<style>body{margin:0;padding:13px;font:15px system-ui}'+css+'</style><section id="rencana" data-mobile-date-strip="true" data-calendar-open="false"><div id="f4-agenda-panel">'+markup+'</div><div id="calendar-wrapper">Kalender</div></section>');
+            await page.evaluate(({component})=>{
+              const f4AgendaTodayKey=()=> '2026-12-02';
+              const f4ScheduleDate=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso)&&Number.isFinite(Date.parse(iso+'T00:00:00Z'))?new Date(iso+'T00:00:00Z'):null;
+              const f4AgendaKey=x=>x.parsedDate+'|'+x.judul;
+              const salinLinkAgenda=iso=>window.testSharedDate=iso;
+              let calendarDate;
+              const renderCalendar=()=>{};
+              const __f4={window,globals:window};
+              eval(component+'\nwindow.testUpdate=f4MobileAgendaUpdate;window.testPick=f4MobileAgendaPick;');
+              window.testUpdate([{parsedDate:'2026-12-06',judul:'Penimbangan Bank Sampah',isBank:true,status:'Direncanakan',deskripsi:'Jadwal penimbangan'},{parsedDate:'2026-12-12',judul:'Arisan Warga',status:'Direncanakan',deskripsi:'Tuan rumah: Pak Wahyu'},{parsedDate:'2027-01-02',judul:'Kerja Bakti',isGorol:true,status:'Direncanakan'}],'2026-12-02');
+            },{component});
+            await page.waitForTimeout(100);
+            assert.equal(await page.locator('[data-date="2026-12-06"]').getAttribute('aria-pressed'),'true');
+            assert.equal(await page.locator('.f4-mobile-event-copy strong').textContent(),'Penimbangan Bank Sampah');
+            assert.equal(await page.locator('.f4-mobile-event-detail').isVisible(),false);
+            await page.locator('.f4-mobile-event-summary').click();
+            assert.equal(await page.locator('.f4-mobile-event-detail').isVisible(),true);
+            await page.locator('.f4-mobile-event-share').click();
+            assert.equal(await page.evaluate(()=>window.testSharedDate),'2026-12-06');
+            await page.locator('[data-agenda-today]').click();
+            assert.equal(await page.locator('[data-date="2026-12-02"]').getAttribute('aria-pressed'),'true');
+            assert.ok((await page.locator('[data-agenda-results]').textContent()).includes('Tidak ada agenda'));
+            await page.locator('[data-agenda-calendar]').click();
+            assert.equal(await page.locator('#calendar-wrapper').isVisible(),true);
+            await page.evaluate(()=>window.testPick('2027-01-02',true,true));
+            assert.equal(await page.locator('#calendar-wrapper').isVisible(),false);
+            assert.equal(await page.locator('.f4-mobile-event-copy strong').textContent(),'Kerja Bakti');
+            for(const width of [320,360,390,430]){
+              await page.setViewportSize({width,height:780});
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal overflow '+width);
+            }
+            await page.setViewportSize({width:1366,height:768});
+            assert.equal(await page.locator('#f4-mobile-agenda').isVisible(),false);
+            console.log('MOBILE_AGENDA_COMPONENT_OK');
+          }finally{await browser.close()}
+          JS

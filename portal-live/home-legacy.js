@@ -2680,7 +2680,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         const kinds=new __f4.globals.Set(items.map(x=>x.isBank?'bank':x.isGorol?'gorol':'activity')),dots=button.lastElementChild;
         dots.replaceChildren(...[...kinds].map(kind=>{const dot=f4MobileEl('i','f4-calendar-dot');dot.dataset.kind=kind;return dot}));
       }
-      if(center){(0,__f4.globals.requestAnimationFrame)(()=>{const button=strip.querySelector('[data-date="'+selected+'"]');if(button&&strip.clientWidth)strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2})}
+      if(center){(0,__f4.globals.requestAnimationFrame)(()=>{if(f4MobileDate!==selected)return;const button=strip.querySelector('[data-date="'+selected+'"]');if(button&&strip.clientWidth)strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2})}
       const items=byDate.get(selected)||[],nodes=[];
       for(const [index,item] of items.entries()){
         const kind=item.isBank?'bank':item.isGorol?'gorol':'activity',key=f4AgendaKey(item)+'|'+index,expanded=f4MobileExpanded.has(key);
@@ -2717,7 +2717,13 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     if(f4MobileAgendaRoot){
       f4MobileAgendaRoot.querySelector('[data-agenda-today]').onclick=()=>f4MobileAgendaPick(f4AgendaTodayKey(),true,true);
       f4MobileAgendaRoot.querySelector('[data-agenda-calendar]').onclick=()=>f4MobileAgendaCalendar(__f4.globals.document.getElementById('rencana').dataset.calendarOpen!=='true');
-      __f4.window.addEventListener('resize',()=>{if(f4MobileDate&&__f4.window.matchMedia('(max-width:767px)').matches)f4MobileAgendaPaint(true)},{passive:true});
+      const mobileMedia=__f4.window.matchMedia('(max-width:767px)');
+      let lastStripWidth=0,lastMobile=mobileMedia.matches;
+      __f4.window.addEventListener('resize',()=>{
+        const strip=f4MobileAgendaRoot.querySelector('[data-agenda-strip]'),width=strip.clientWidth,mobile=mobileMedia.matches;
+        if(mobile!==lastMobile){lastMobile=mobile;renderCalendar()}
+        if(mobile&&f4MobileDate&&width&&width!==lastStripWidth){lastStripWidth=width;const b=strip.querySelector('[data-date="'+f4MobileDate+'"]');if(b)strip.scrollLeft=b.offsetLeft-(width-b.offsetWidth)/2}
+      },{passive:true});
     }
 
     let f4DesktopAgendaPage=0;
@@ -2797,7 +2803,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           if(event.isArisan||(!event.isGorol&&!event.isBank)||((event.judul||'')+' '+(event.deskripsi||'')).toLowerCase().includes('arisan'))kinds.add('activity');
         }
         const safeDateStr=`${day} ${monthNames[month]} ${year}`;
-        const clickAttr=(hasEvent||f4MobileAgendaRoot)?`data-agenda-date="${dateKey}" data-has-event="${hasEvent}" ${hasEvent||__f4.window.matchMedia('(max-width:767px)').matches?'role="button" tabindex="0"':''} aria-label="${safeDateStr}, ${dayEvents.length} kegiatan"`:'';
+        const clickAttr=(hasEvent||(f4MobileAgendaRoot&&__f4.window.matchMedia('(max-width:767px)').matches))?`role="button" tabindex="0" data-agenda-date="${dateKey}" data-has-event="${hasEvent}" aria-label="${safeDateStr}, ${dayEvents.length} kegiatan"`:'';
         const dots=['gorol','activity','bank'].filter(kind=>kinds.has(kind)).map(kind=>`<span class="f4-calendar-dot" data-kind="${kind}"></span>`).join('');
         gridHTML+=`
           <div class="f4-calendar-day${isToday?' f4-calendar-today':''}" ${clickAttr} ${isToday?'aria-current="date"':''}>
