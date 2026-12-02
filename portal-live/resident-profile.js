@@ -26,13 +26,33 @@ function roleChanged(e){
 win.addEventListener('message',roleChanged);
 __f4.cleanup(()=>{serial++;identity=null;account='';});
 
+// Explicit server batch IDs take precedence. Older uploads have no batch metadata.
+function groupUploads(rows){
+ const groups=[],byBatch=new Map();let legacy=null;
+ for(const item of rows){
+  if(!item?.url)continue;
+  if(item.batchId){
+   legacy=null;const key=item.batchId+'|'+(item.albumId||'');
+   let group=byBatch.get(key);if(!group){group={items:[],explicit:true};byBatch.set(key,group);groups.push(group)}
+   group.items.push(item);continue;
+  }
+  const t=Date.parse(String(item.date||'').replace(' ','T')+(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(String(item.date||''))?'Z':''));
+  // Conservative presentation-only fallback for old files: same album, caption, and adjacent upload times.
+  if(!legacy||!item.albumId||legacy.albumId!==item.albumId||legacy.caption!==(item.caption||'')||!Number.isFinite(t)||!Number.isFinite(legacy.time)||Math.abs(legacy.time-t)>90000||legacy.items.length>=12){
+   legacy={items:[],albumId:item.albumId,caption:item.caption||'',time:t};groups.push(legacy);
+  }
+  legacy.items.push(item);legacy.time=t;
+ }
+ for(const group of groups){if(group.explicit)group.items.sort((a,b)=>(a.position??0)-(b.position??0));else group.items.reverse()}
+ return groups;
+}
 let profileTab='uploads';
 function renderPage(){if(!identity)return;if(pageMode==='edit')renderSettings();else void load()}
 win.f4ProfileSetMode=next=>{const mode=next==='edit'||currentRole!=='warga'&&currentRole!=='public'?'edit':'social';if(busy||mode===pageMode)return;pageMode=mode;renderPage()};
 async function load(){
  const seq=++serial;message('Memuat profil…');
  try{const data=await read('/api/v2/gallery/my-profile');if(seq!==serial)return;
- const uploads=Array.isArray(data.uploads)?data.uploads:[],tagged=Array.isArray(data.tagged)?data.tagged:[];
+ const uploads=groupUploads(Array.isArray(data.uploads)?data.uploads:[]),tagged=Array.isArray(data.tagged)?data.tagged:[];
  root.replaceChildren();const heading=el('div','rp-heading');heading.append(el('h1','','Profil'));root.append(heading);
  const head=el('section','rp-profile-head'),avatar=el('img','rp-avatar');avatar.alt='Foto profil';avatar.width=76;avatar.height=76;avatar.src=API+'/api/member/avatar?v='+Date.now();avatar.onerror=()=>{const fallback=el('span','rp-avatar rp-avatar-fallback');fallback.innerHTML='<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';avatar.replaceWith(fallback)};
  const who=el('div','rp-who');who.append(el('h2','',identity.nama||'Warga'),el('p','',identity.rumah?'Rumah '+identity.rumah:'Flamboyan 4'));const counts=el('div','rp-counts');for(const [n,label] of [[uploads.length,'Unggahan'],[tagged.length,'Ditandai']]){const cell=el('div');cell.append(el('b','',n),el('small','',label));counts.append(cell)}who.append(counts);head.append(avatar,who);root.append(head);
@@ -41,7 +61,12 @@ async function load(){
  const icons={uploads:'<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',tagged:'<path d="M7 4H5a2 2 0 0 0-2 2v14a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V6a2 2 0 0 0-2-2h-2l-3-2h-4L7 4Z"/><circle cx="12" cy="10" r="3"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/>'};
  for(const [key,label] of [['uploads','Unggahan saya'],['tagged','Ditandai']]){const b=btn('',()=>{profileTab=key;paint()},'rp-profile-tab');b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+icons[key]+'</svg>';b.title=label;b.setAttribute('aria-label',label);b.dataset.kind=key;tabs.append(b)}
  function paint(){for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.kind===profileTab));photos.replaceChildren();const rows=profileTab==='uploads'?uploads:tagged;if(!rows.length){photos.append(el('p','rp-empty',profileTab==='uploads'?'Belum ada unggahan.':'Belum ada foto yang menandai Anda.'));return}
- for(const item of rows){if(!item.url)continue;const tile=btn('',()=>{win.f4MediaGallery?.openStandalonePhoto({...item,type:'foto'},tile)},'rp-photo');tile.setAttribute('aria-label',item.caption||item.title||'Buka foto');const img=el('img');img.src=item.url;img.alt=item.caption||item.title||'Foto warga';img.loading='lazy';img.onerror=()=>{img.replaceWith(el('span','rp-empty','Foto tidak tersedia'))};tile.append(img);photos.append(tile)}}
+ for(const row of rows){const items=profileTab==='uploads'?row.items:[row];const item=items[0];if(!item?.url)continue;const multi=items.length>1;
+ const tile=btn('',()=>{const viewer=win.f4MediaGallery;if(multi&&viewer?.openStandalonePost)viewer.openStandalonePost(items.map(x=>({...x,type:'foto'})),0,tile);else viewer?.openStandalonePhoto({...item,type:'foto'},tile)},'rp-photo');
+ tile.setAttribute('aria-label',(item.caption||item.title||'Buka foto')+(multi?', '+items.length+' foto':''));
+ const img=el('img');img.src=item.url;img.alt=item.caption||item.title||'Foto warga';img.loading='lazy';img.onerror=()=>{img.replaceWith(el('span','rp-empty','Foto tidak tersedia'))};tile.append(img);
+ if(multi){const icon=el('span','rp-photo-stack');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2" fill="white" stroke="none"/><path d="M7 3h12a2 2 0 0 1 2 2v12" /></svg>';tile.append(icon)}
+ photos.append(tile)}}
  paint();
  }catch(e){if(seq===serial){message('Profil belum dapat dimuat.');root.append(btn('Coba lagi',()=>void load()))}}
 }
