@@ -138,7 +138,11 @@ jobs:
               "project_kind":"TEXT NOT NULL DEFAULT 'informasi'",
               "fund_source":"TEXT NOT NULL DEFAULT ''",
               "fund_target_rp":"INTEGER NOT NULL DEFAULT 0",
-              "linked_key":"TEXT NOT NULL DEFAULT ''"
+              "linked_key":"TEXT NOT NULL DEFAULT ''",
+              "display_source":"TEXT NOT NULL DEFAULT ''",
+              "photo_source":"TEXT NOT NULL DEFAULT ''",
+              "display_fields":"TEXT NOT NULL DEFAULT ''",
+              "finance_source":"TEXT NOT NULL DEFAULT ''"
           }
           project_existing={x.get("name") for x in d1query("PRAGMA table_info(portal_project_cards)")}
           if not {"id","title","active"}.issubset(project_existing):
