@@ -48,7 +48,7 @@ jobs:
           base='https://api.flamboyan4.web.id'
           def get(path):
               start=time.monotonic()
-              req=urllib.request.Request(base+path,headers={'Origin':'https://flamboyan4.web.id','Cache-Control':'no-cache','Accept':'application/json'})
+              req=urllib.request.Request(base+path,headers={'Origin':'https://flamboyan4.web.id','Cache-Control':'no-cache','Accept':'application/json','User-Agent':'Mozilla/5.0 Flamboyan4-Gallery-Smoke/1.0'})
               with urllib.request.urlopen(req,timeout=45) as response:
                   data=json.load(response)
                   assert response.status==200 and data.get('ok') is True
@@ -63,10 +63,12 @@ jobs:
           print('PUBLIC_RANKED_WITH_INTERACTIONS',sum(bool(x.get('likes',0) or x.get('commentCount',0)) for x in r['popular']))
           PY
       - name: Install browser automation
+        if: always()
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.57.0
           command -v google-chrome || command -v chromium || command -v chromium-browser
       - name: Test actual home feed with slow archive, retry and distinct rankings
+        if: always()
         run: |
           node --input-type=module <<'JS'
           import {chromium} from 'playwright-core';
