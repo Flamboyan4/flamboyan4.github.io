@@ -1123,10 +1123,10 @@ function showForm(record){
   const value=key=>form.elements.namedItem(key)?.value||'';
   const draftRow=()=>({...Object.fromEntries(['title','description','project_kind','linked_key','image_ref','photo_source','finance_source','fund_target_rp','fund_source','display_source','display_fields','target_url','active','sort_order'].map(k=>[k,value(k)])),id:record?.id||''});
   // Keep existing relations when opening an old record, not when choosing a different template.
-  const knownBank=record&&(record.linked_key==='bank-sampah'||record.display_source==='bank-progress');
+  const knownBank=record&&(record.linked_key==='bank-sampah'||record.display_source==='bank-progress'||(!record.linked_key&&/^bank sampah/i.test(record.title||'')));
   if(knownBank){typeField.value='portal';linked.value='bank-sampah'}
   if(record&&isLegacyJerseyProject(record)){typeField.value='pesanan';linked.value='jersey'}
-  if(record&&typeField.value==='kas'&&!value('finance_source')&&!record.linked_key&&String(record.title||'').trim().toLowerCase()==='gapura')finance.value='total';
+  if(record&&typeField.value==='kas'&&(!value('finance_source')||value('finance_source')==='auto')&&record.linked_key!=='project'&&String(record.title||'').trim().toLowerCase()==='gapura')finance.value='total';
   const setOptions=(control,items,preferred)=>{if(!control)return;control.replaceChildren(...items.map(([v,l])=>new __f4.globals.Option(l,v)));control.value=items.some(([v])=>v===preferred)?preferred:items[0][0]};
   const refreshKind=()=>{
    const kind=typeField.value,oldLink=linked.value,oldFinance=finance.value,oldPhoto=photo.value;
