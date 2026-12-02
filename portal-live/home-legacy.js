@@ -2624,6 +2624,102 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     const f4InitialBankAgenda=f4RefreshBankAgenda(true);
     __f4.window.addEventListener('focus',()=>{if(f4AgendaReady)f4RefreshBankAgenda();});
     __f4.globals.document.addEventListener('visibilitychange',()=>{if(!__f4.globals.document.hidden&&f4AgendaReady)f4RefreshBankAgenda();});
+
+    // Home-only mobile date strip. Reuses the official agenda data and share handler.
+    const f4MobileAgendaRoot=__f4.globals.document.getElementById('f4-mobile-agenda');
+    let f4MobileDate='',f4MobileDateManual=false,f4MobileRange='',f4MobileAgendaItems=[],f4MobileExpanded=new __f4.globals.Set();
+    const f4MobileEl=(tag,cls,text)=>{const n=__f4.globals.document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+    const f4MobileFormat=(iso,opts)=>new __f4.globals.Intl.DateTimeFormat('id-ID',{...opts,timeZone:'UTC'}).format(new __f4.globals.Date(iso+'T00:00:00Z'));
+    function f4MobileAddDate(iso,days){const d=f4ScheduleDate(iso);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+    function f4MobileAgendaIcon(kind){
+      const n=f4MobileEl('span','f4-mobile-event-icon');
+      const paths=kind==='bank'?'<path d="m7 7 3-5 4 7m-4-7 6 1M17 11l5 7h-8m8 0-3 4M10 18H2l4-7m-4 7 2 4"/>':kind==='gorol'?'<path d="m14 3 7 7-3 3-7-7zM3 21l10-10m-7 5 3 3"/>':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/>';
+      n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';return n
+    }
+    function f4MobileAgendaPick(iso,manual=true,closeCalendar=false){
+      if(!f4MobileAgendaRoot||!f4ScheduleDate(iso))return;
+      if(manual)f4MobileDateManual=true;
+      if(f4MobileDate!==iso)f4MobileExpanded.clear();
+      f4MobileDate=iso;
+      if(closeCalendar)f4MobileAgendaCalendar(false);
+      f4MobileAgendaPaint(true);
+    }
+    function f4MobileAgendaCalendar(open){
+      if(!f4MobileAgendaRoot)return;
+      const section=__f4.globals.document.getElementById('rencana');
+      section.dataset.calendarOpen=open?'true':'false';
+      f4MobileAgendaRoot.querySelector('[data-agenda-calendar]').setAttribute('aria-expanded',open?'true':'false');
+      if(open&&f4MobileDate){
+        const d=f4ScheduleDate(f4MobileDate);calendarDate=new __f4.globals.Date(d.getUTCFullYear(),d.getUTCMonth(),1);renderCalendar();
+      }
+    }
+    function f4MobileAgendaPaint(center=false){
+      if(!f4MobileAgendaRoot||!f4MobileDate)return;
+      const root=f4MobileAgendaRoot,strip=root.querySelector('[data-agenda-strip]'),results=root.querySelector('[data-agenda-results]');
+      const today=f4AgendaTodayKey(),selected=f4MobileDate;
+      root.querySelector('[data-agenda-month]').textContent=f4MobileFormat(selected,{month:'long',year:'numeric'});
+      const byDate=new __f4.globals.Map();
+      for(const item of f4MobileAgendaItems){if(!f4ScheduleDate(item.parsedDate))continue;if(!byDate.has(item.parsedDate))byDate.set(item.parsedDate,[]);byDate.get(item.parsedDate).push(item)}
+      const first=strip.firstElementChild?.dataset.date,last=strip.lastElementChild?.dataset.date;
+      const rebuild=!first||selected<f4MobileAddDate(first,7)||selected>f4MobileAddDate(last,-7);
+      if(rebuild){
+        f4MobileRange=f4MobileAddDate(selected,-45);
+        const days=[];
+        for(let i=0;i<=90;i++){
+          const iso=f4MobileAddDate(f4MobileRange,i),button=f4MobileEl('button','f4-mobile-agenda-day');button.type='button';button.dataset.date=iso;
+          button.append(f4MobileEl('span','f4-mobile-day-week',f4MobileFormat(iso,{weekday:'short'})),f4MobileEl('strong','f4-mobile-day-number',f4ScheduleDate(iso).getUTCDate()),f4MobileEl('span','f4-mobile-day-dots'));
+          button.onclick=()=>f4MobileAgendaPick(iso,true,false);days.push(button);
+        }
+        strip.replaceChildren(...days);center=true;
+      }
+      for(const button of strip.children){
+        const iso=button.dataset.date,items=byDate.get(iso)||[],active=iso===selected;
+        button.setAttribute('aria-pressed',active?'true':'false');
+        button.setAttribute('aria-label',f4MobileFormat(iso,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(items.length?', '+items.length+' kegiatan':''));
+        if(iso===today)button.setAttribute('aria-current','date');else button.removeAttribute('aria-current');
+        const kinds=new __f4.globals.Set(items.map(x=>x.isBank?'bank':x.isGorol?'gorol':'activity')),dots=button.lastElementChild;
+        dots.replaceChildren(...[...kinds].map(kind=>{const dot=f4MobileEl('i','f4-calendar-dot');dot.dataset.kind=kind;return dot}));
+      }
+      if(center){(0,__f4.globals.requestAnimationFrame)(()=>{const button=strip.querySelector('[data-date="'+selected+'"]');if(button&&strip.clientWidth)strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2})}
+      const items=byDate.get(selected)||[],nodes=[];
+      for(const [index,item] of items.entries()){
+        const kind=item.isBank?'bank':item.isGorol?'gorol':'activity',key=f4AgendaKey(item)+'|'+index,expanded=f4MobileExpanded.has(key);
+        const section=f4MobileEl('article','f4-mobile-event');section.dataset.kind=kind;
+        const button=f4MobileEl('button','f4-mobile-event-summary');button.type='button';button.setAttribute('aria-expanded',expanded?'true':'false');
+        const detail=f4MobileEl('div','f4-mobile-event-detail');detail.id='f4-mobile-detail-'+index;button.setAttribute('aria-controls',detail.id);detail.hidden=!expanded;
+        const copy=f4MobileEl('span','f4-mobile-event-copy');
+        copy.append(f4MobileEl('span','f4-mobile-event-category',item.isBank?'Bank Sampah':item.isGorol?'Kerja Bakti':/arisan/i.test(item.judul||'')?'Arisan':'Kegiatan warga'),f4MobileEl('strong','',item.judul||'Kegiatan warga'),f4MobileEl('small','',f4MobileFormat(selected,{weekday:'long',day:'numeric',month:'short',year:'numeric'})));
+        const arrow=f4MobileEl('span','f4-mobile-event-arrow');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        button.append(f4MobileAgendaIcon(kind),copy,arrow);
+        button.onclick=()=>{const open=detail.hidden;detail.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');if(open)f4MobileExpanded.add(key);else f4MobileExpanded.delete(key)};
+        if(item.deskripsi)detail.append(f4MobileEl('p','',item.deskripsi));
+        const actions=f4MobileEl('div','f4-mobile-event-actions');
+        if(item.status)actions.append(f4MobileEl('span','f4-mobile-event-status',item.status));
+        const share=f4MobileEl('button','f4-mobile-event-share');share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg><span>Bagikan</span>';share.onclick=()=>salinLinkAgenda(selected);actions.append(share);detail.append(actions);
+        section.append(button,detail);nodes.push(section);
+      }
+      if(!nodes.length){
+        const empty=f4MobileEl('div','f4-mobile-agenda-empty');empty.append(f4MobileEl('p','','Tidak ada agenda pada tanggal ini.'));
+        const upcoming=f4MobileAgendaItems.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
+        if(upcoming){const link=f4MobileEl('button','','Agenda terdekat');link.type='button';link.onclick=()=>f4MobileAgendaPick(upcoming.parsedDate,true,false);empty.append(link)}nodes.push(empty);
+      }
+      results.replaceChildren(...nodes);
+    }
+    function f4MobileAgendaUpdate(items,today){
+      if(!f4MobileAgendaRoot)return;
+      f4MobileAgendaItems=items;
+      const next=items.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
+      const date=f4MobileDateManual&&f4MobileDate?f4MobileDate:next?.parsedDate||today;
+      const changed=date!==f4MobileDate;
+      if(changed)f4MobileExpanded.clear();
+      f4MobileDate=date;f4MobileAgendaPaint(changed);
+    }
+    if(f4MobileAgendaRoot){
+      f4MobileAgendaRoot.querySelector('[data-agenda-today]').onclick=()=>f4MobileAgendaPick(f4AgendaTodayKey(),true,true);
+      f4MobileAgendaRoot.querySelector('[data-agenda-calendar]').onclick=()=>f4MobileAgendaCalendar(__f4.globals.document.getElementById('rencana').dataset.calendarOpen!=='true');
+      __f4.window.addEventListener('resize',()=>{if(f4MobileDate&&__f4.window.matchMedia('(max-width:767px)').matches)f4MobileAgendaPaint(true)},{passive:true});
+    }
+
     let f4DesktopAgendaPage=0;
     function f4RenderAgenda(displayData,todayKey){
       const list=__f4.globals.document.getElementById('container-rencana'),preview=__f4.globals.document.getElementById('f4-upcoming-agenda');
@@ -2636,6 +2732,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         if(paging){const [prev,next]=paging.querySelectorAll('button');paging.hidden=total<=1;prev.disabled=f4DesktopAgendaPage===0;next.disabled=f4DesktopAgendaPage>=total-1;paging.querySelector('span').textContent=(f4DesktopAgendaPage+1)+' / '+total;prev.onclick=()=>{if(f4DesktopAgendaPage>0){f4DesktopAgendaPage--;renderDesktop()}};next.onclick=()=>{if(f4DesktopAgendaPage<total-1){f4DesktopAgendaPage++;renderDesktop()}}}
       };
       renderDesktop();
+      if(f4MobileAgendaRoot){f4MobileAgendaUpdate(globalRencanaData,todayKey);return;}
       const next=globalRencanaData.filter(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.parsedDate)&&item.parsedDate>=todayKey&&!/selesai/i.test(item.status))
        .sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate));
       const signature=__f4.globals.JSON.stringify(next.map(x=>[f4AgendaKey(x),x.tanggalStr,x.status,x.isBank]));
@@ -2700,7 +2797,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           if(event.isArisan||(!event.isGorol&&!event.isBank)||((event.judul||'')+' '+(event.deskripsi||'')).toLowerCase().includes('arisan'))kinds.add('activity');
         }
         const safeDateStr=`${day} ${monthNames[month]} ${year}`;
-        const clickAttr=hasEvent?`role="button" tabindex="0" data-agenda-date="${dateKey}" aria-label="${safeDateStr}, ${dayEvents.length} kegiatan"`:'';
+        const clickAttr=(hasEvent||f4MobileAgendaRoot)?`data-agenda-date="${dateKey}" data-has-event="${hasEvent}" ${hasEvent||__f4.window.matchMedia('(max-width:767px)').matches?'role="button" tabindex="0"':''} aria-label="${safeDateStr}, ${dayEvents.length} kegiatan"`:'';
         const dots=['gorol','activity','bank'].filter(kind=>kinds.has(kind)).map(kind=>`<span class="f4-calendar-dot" data-kind="${kind}"></span>`).join('');
         gridHTML+=`
           <div class="f4-calendar-day${isToday?' f4-calendar-today':''}" ${clickAttr} ${isToday?'aria-current="date"':''}>
@@ -2724,7 +2821,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
 
       const grid=__f4.globals.document.getElementById('calendar-days-grid');grid.innerHTML=gridHTML;
       for(const cell of grid.querySelectorAll('[data-agenda-date]')){
-        const activate=()=>{const iso=cell.dataset.agendaDate;openModalEventDetail(new __f4.globals.Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new __f4.globals.Date(iso+'T00:00:00Z')),globalRencanaData.filter(x=>x.parsedDate===iso),iso);};
+        const activate=()=>{const iso=cell.dataset.agendaDate;if(f4MobileAgendaRoot&&__f4.window.matchMedia('(max-width:767px)').matches){f4MobileAgendaPick(iso,true,true);return;}if(cell.dataset.hasEvent==='false')return;openModalEventDetail(new __f4.globals.Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new __f4.globals.Date(iso+'T00:00:00Z')),globalRencanaData.filter(x=>x.parsedDate===iso),iso);};
         cell.addEventListener('click',activate);cell.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}});
       }
       __f4.window.lucide?.createIcons?.();
@@ -2863,6 +2960,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           }
           const preview=__f4.globals.document.getElementById('f4-upcoming-agenda');
           if(preview)preview.textContent='Agenda gagal dimuat. Muat ulang halaman.';
+          if(f4MobileAgendaRoot)f4MobileAgendaRoot.querySelector('[data-agenda-results]').textContent='Agenda gagal dimuat. Muat ulang halaman.';
           renderCalendar();
         }
       });
@@ -2871,6 +2969,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       f4InitialBankAgenda.then(()=>{if(f4BankAgenda.length)f4UpdateUnifiedAgenda();});
       const preview=__f4.globals.document.getElementById('f4-upcoming-agenda');
       if(preview)preview.textContent='Agenda belum tersedia.';
+      if(f4MobileAgendaRoot)f4MobileAgendaRoot.querySelector('[data-agenda-results]').textContent='Agenda belum tersedia.';
       const area=__f4.globals.document.getElementById('container-rencana');
       if(area)area.textContent='Agenda belum tersedia.';
       renderCalendar();

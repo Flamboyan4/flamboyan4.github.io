@@ -74,7 +74,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   
   <link rel="stylesheet" href="/portal-live/home-base.css?v=20261202-viewport-repair-v1"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261202-viewport-repair-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261127-history-spacing-v39">
-<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261202-content-layout-v8">
+<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261202-mobile-agenda-v1">
 
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -364,7 +364,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     </section>
 
     <!-- SECTION 3: KALENDER KEGIATAN -->
-    <section id="rencana" class="scroll-mt-20 w-full" aria-label="Kalender Kegiatan" data-calendar-open="false">
+    <section id="rencana" class="scroll-mt-20 w-full" aria-label="Kalender Kegiatan" data-calendar-open="false" data-mobile-date-strip="true">
 
       <div class="f4-calendar-layout grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div id="calendar-wrapper" class="lg:col-span-6 bg-white p-5 rounded-card shadow-sm border border-slate-200 select-none touch-pan-y h-full">
@@ -411,6 +411,17 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
             <span>Agenda Berikutnya</span>
           </h4>
 
+          <div id="f4-mobile-agenda">
+            <div class="f4-mobile-agenda-head">
+              <div><p data-agenda-month>Agenda warga</p><h3>Agenda warga</h3></div>
+              <div class="f4-mobile-agenda-controls">
+                <button type="button" data-agenda-today>Hari ini</button>
+                <button type="button" data-agenda-calendar aria-expanded="false" aria-controls="calendar-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/></svg> Kalender</button>
+              </div>
+            </div>
+            <div class="f4-mobile-agenda-strip" data-agenda-strip role="group" aria-label="Pilih tanggal agenda, geser untuk tanggal lainnya"></div>
+            <div class="f4-mobile-agenda-results" data-agenda-results aria-live="polite"><p>Memuat agenda terdekat…</p></div>
+          </div>
           <div id="f4-upcoming-agenda" role="region" aria-label="Geser untuk melihat agenda berikutnya"><p class="text-slate-400 text-xs">Memuat agenda terdekat...</p></div>
           <div id="f4-agenda-pagination" aria-live="polite"></div>
           <div id="container-rencana" class="min-w-0">
@@ -1014,7 +1025,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   
 
   <!-- SCRIPT KONTROL LOGIKA PORTAL -->
-  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261202-content-layout-v9"></script>
+  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261202-mobile-agenda-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/payment-footer.js" data-f4-src="/portal-live/payment-footer.js?v=20261127-desktop-payment-v54" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261202-content-preview-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261127-unified-controls-v25"></script><script src="/portal-live/direct-shell.js?v=20261202-share-repair-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/home-accessibility.js" data-f4-src="/portal-live/home-accessibility.js?v=20261127-first-paint-v5"></script>
