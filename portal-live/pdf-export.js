@@ -4,6 +4,36 @@
 'use strict';
 const LIB='/portal-live/vendor/html2pdf-0.12.1.bundle.min.js';
 const px=96/25.4,pt=72/25.4;
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+function isStandardReport(parsed,options){
+ if(options.standardReport===false)return false;
+ if(options.standardReport===true)return true;
+ const title=String(options.title||parsed.title||'').trim();
+ return /^(laporan\b|rekap\b|tutup buku\b)/i.test(title)||!!parsed.querySelector('#report-print-area,#v10Print,#v27PrintReport,.report-letterhead,.v29-kop');
+}
+function standardReportParts(d,source){
+ // Remove only known report letterheads and approvals. Keep headings, period,
+ // financial notes, charts and source tables intact.
+ for(const kop of [...source.querySelectorAll('.report-letterhead,.v29-kop')])kop.remove();
+ for(const old of [...source.querySelectorAll('.f4-report-approval,.f4-bank-report-signature,section.approval')])old.remove();
+ // Standalone cash and sales templates combine a report title with a logo.
+ // Preserve the title/period while replacing their institutional letterhead.
+ for(const old of [...source.querySelectorAll('header')]){
+  if(!old.querySelector('img[src*="logo-flamboyan"]'))continue;
+  const heading=old.querySelector('h1,h2'),period=old.querySelector('.periode');
+  if(!heading)continue;
+  const title=el(d,'div','f4-standard-title');
+  const h=el(d,'h1');h.textContent=heading.textContent.trim();title.append(h);
+  if(period){const sub=el(d,'p');sub.textContent=period.textContent.trim();title.append(sub)}
+  old.replaceWith(title);
+ }
+ const header=el(d,'div','f4-standard-letterhead'),logo=el(d,'img'),words=el(d,'div'),brand=el(d,'strong'),address=el(d,'small');
+ logo.src=reportPaper.logoURL;logo.alt='Logo Flamboyan 4';logo.loading='eager';
+ brand.textContent=reportPaper.brand;address.textContent=reportPaper.address;words.append(brand,address);header.append(logo,words);
+ const approval=el(d,'div','f4-standard-approval'),first=el(d,'div'),second=el(d,'div');
+ first.textContent='Mengetahui,';second.textContent='Humas Flamboyan 4';approval.append(first,second);source.append(approval);
+ return header;
+}
 let active=null;
 const el=(d,t,c)=>{const n=d.createElement(t);if(c)n.className=c;return n};
 const safeName=s=>String(s||'Laporan Flamboyan 4').replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim().slice(0,150)+'.pdf';
@@ -58,7 +88,8 @@ async function assets(s,d){
 async function makeFrame(s,html,options){
  const parsed=new DOMParser().parseFromString(html,'text/html');
  const raw=[...parsed.querySelectorAll('style')].map(n=>n.textContent).join('\n');
- const spec=paperSpec(raw,options);
+ const standard=isStandardReport(parsed,options);
+ const spec=paperSpec(raw,standard?{...options,margins:reportPaper.margin+'mm'}:options);
  const frame=el(document,'iframe','f4-pdf-render-frame');frame.title='Pengolah PDF';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
  frame.style.width=spec.w*px+'px';frame.style.height=spec.h*px+'px';document.body.append(frame);s.frame=frame;
  const d=frame.contentDocument;d.open();d.write('<!doctype html><html lang="id"><head><meta charset="utf-8"></head><body></body></html>');d.close();
@@ -69,12 +100,20 @@ async function makeFrame(s,html,options){
  '\n.f4-pdf-flow{display:flow-root;position:relative;box-sizing:border-box;height:100%;width:100%;overflow:visible;visibility:visible}'+
  '\n.f4-pdf-flow #report-print-area,.f4-pdf-flow #v10Print,.f4-pdf-flow #v27PrintReport{display:block;position:static;inset:auto;transform:none;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible;visibility:visible}'+
  '\n.f4-pdf-flow table{max-width:100%;min-width:0}.f4-pdf-flow .report-table-wrap{overflow:visible;max-width:100%}.f4-pdf-flow .no-print,.f4-pdf-flow .bar{display:none}';
+ if(standard)style.textContent+=
+ '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid #5b21b6;padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#2e1065;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead img{display:block;width:33pt;height:33pt;max-width:none;max-height:none;object-fit:contain;flex:none;margin:0;padding:0}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#2e1065}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
+ '\n.f4-pdf-flow .f4-standard-title{text-align:center;margin:0 0 7pt;padding:0}.f4-pdf-flow .f4-standard-title h1{font:700 11pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 3pt;color:#172033}.f4-pdf-flow .f4-standard-title p{font:400 8pt/1.2 Arial,Helvetica,sans-serif;margin:0;color:#475569}'+
+ '\n.f4-pdf-flow .f4-standard-approval{display:block;width:100%;text-align:right;font:700 8pt/1.3 Arial,Helvetica,sans-serif;color:#172033;margin:8pt 0 0;padding:0;break-inside:avoid;page-break-inside:avoid;white-space:normal}'+
+ '\n.f4-standard-paper .f4-pdf-flow :is(#report-print-area,#v10Print,#v27PrintReport){box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0}';
  d.head.append(style);d.body.className=parsed.body.className;
  clean(parsed.body);parsed.body.querySelectorAll('style,link,base').forEach(n=>n.remove());
  const source=el(d,'div');for(const n of [...parsed.body.childNodes])source.append(d.importNode(n,true));
  // Source is laid out at the exact paper content width, with images decoded.
- source.style.width=(spec.w-spec.l-spec.r)*px+'px';d.body.append(source);
- await assets(s,d);
+ const header=standard?standardReportParts(d,source):null;
+ source.style.width=(spec.w-spec.l-spec.r)*px+'px';d.body.append(source);if(header)d.body.append(header);
+ await assets(s,d);if(header){header.remove();spec.header=header;}
  const script=el(d,'script');script.src=LIB;
  await new Promise((ok,bad)=>{const timer=setTimeout(()=>bad(Error('Pustaka PDF belum siap.')),20000);script.onload=()=>{clearTimeout(timer);ok()};script.onerror=()=>{clearTimeout(timer);bad(Error('Pustaka PDF tidak dapat dimuat.'))};d.head.append(script)});
  check(s);if(typeof frame.contentWindow.html2pdf!=='function')throw Error('Pustaka PDF tidak siap.');
@@ -83,7 +122,7 @@ async function makeFrame(s,html,options){
 function paginate(d,source,spec){
  const pages=[];let page,flow,wrappers;
  const contentH=(spec.h-spec.t-spec.b)*px;
- function next(){page=el(d,'section','f4-pdf-paper');flow=el(d,'div','f4-pdf-flow');page.append(flow);d.body.append(page);pages.push(page);wrappers=new Map()}
+ function next(){page=el(d,'section','f4-pdf-paper');flow=el(d,'div','f4-pdf-flow');if(spec.header){page.classList.add('f4-standard-paper');page.append(spec.header.cloneNode(true))}page.append(flow);d.body.append(page);pages.push(page);wrappers=new Map()}
  function host(path){let h=flow;for(const n of path){let c=wrappers.get(n);if(!c){c=n.cloneNode(false);h.append(c);wrappers.set(n,c)}h=c}return h}
  const hasContent=()=>!!flow.textContent.trim()||!!flow.querySelector('img,table,svg');
  function fit(){return flow.getClientRects().length>0&&flow.scrollHeight<=Math.ceil(contentH)+1&&flow.scrollWidth<=Math.ceil((spec.w-spec.l-spec.r)*px)+2}
@@ -137,7 +176,7 @@ function pdfBlob(pages,wmm,hmm){
 }
 
 async function renderRtVector(s,d){
- const W=210*pt,H=297*pt,M=72,BW=W-2*M,headerX=12.7*pt,headerTop=9*pt,enc=new TextEncoder();
+ const W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt,enc=new TextEncoder();
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
  const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
  const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
