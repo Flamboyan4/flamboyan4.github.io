@@ -12,7 +12,7 @@ const base='https://api.flamboyan4.web.id/api/v2/admin/content/';
 const types={
  arisan:{label:'Jadwal Arisan',section:'portal',columns:[['period_on','Tanggal pelaksanaan','date',true],['host_name','Tuan rumah dan nomor rumah','text',true],['status','Status','text']]},
  jersey:{label:'Pesanan Jersey',section:'portal',columns:[['group_key','Kelompok pemesan','text',true],['package_type','Jenis pesanan','text',true],['resident','Nama dan rumah','text',true],['sort_order','Nomor urut','number'],['sleeves','Lengan','text'],['size','Ukuran','text'],['back_name','Nama Punggung','text'],['back_number','Nomor Punggung','text'],['nominal_rp','Harga (Rp)','number'],['payment_status','Status pembayaran','text'],['method','Metode','text']]},
- projects:{label:'Project Card',section:'portal',columns:[['title','Nama projek','text',true],['description','Deskripsi','textarea'],['image_ref','Foto / gambar Google Drive','url'],['target_url','Link tujuan / #bagian','text'],['project_kind','Jenis proyek','projectKind',true],['fund_source','Kategori kas terkait','text'],['fund_target_rp','Target dana (Rp)','number'],['linked_key','Portal / modul terhubung','projectModule'],['sort_order','Urutan','number'],['active','Aktif','boolean']]},
+ projects:{label:'Project Card',section:'portal',columns:[['title','Nama projek','text',true],['description','Deskripsi','textarea'],['image_ref','Foto / gambar Google Drive','url'],['target_url','Link tujuan / #bagian','text'],['project_kind','Jenis proyek','projectKind',true],['fund_source','Kategori kas terkait','text'],['fund_target_rp','Target dana (Rp)','number'],['linked_key','Portal / modul terhubung','projectModule'],['display_source','Sumber data kartu','projectDisplay'],['photo_source','Sumber foto','projectPhoto'],['display_fields','Data yang ditampilkan','projectFields'],['finance_source','Sumber keuangan','projectFinance'],['sort_order','Urutan','number'],['active','Aktif','boolean']]},
  agenda:{label:'Rencana Kegiatan',section:'portal',columns:[['title','Nama kegiatan','text',true],['starts_on','Tanggal mulai','date'],['ends_on','Tanggal selesai','date'],['location','Lokasi','text'],['description','Deskripsi','textarea'],['image_ref','Foto Google Drive','url'],['status','Status kegiatan','text'],['visibility','Tampilkan ke publik','visibility'],['sort_order','Urutan','number']]},
  documentation:{label:'Dokumentasi',section:'portal',columns:[['title','Judul dokumentasi','text',true],['event_on','Tanggal','date'],['description','Deskripsi','textarea'],['drive_url','Tautan album/folder Google Drive (foto dan video)','url'],['category','Kategori dokumentasi','category'],['sort_order','Urutan','number'],['visibility','Akses','visibility'],['active','Aktif','boolean']]},
  inventory:{label:'Inventaris',section:'portal',columns:[['name','Nama barang','text',true],['quantity','Jumlah','number'],['unit','Satuan','text'],['description','Kondisi, lokasi dan keterangan barang','textarea'],['category','Kategori barang','text'],['photo_ref','Tautan foto barang (Google Drive)','url'],['visibility','Akses','visibility']]},
@@ -1018,6 +1018,17 @@ function showForm(record){
     ['penggalangan','Penggalangan Dana'],['pesanan','Pemesanan Barang'],
     ['portal','Terhubung portal lain']])input.add(new __f4.globals.Option(caption,value));
   }
+  else if(active==='projects'&&['display_source','photo_source','finance_source','display_fields'].includes(key)){
+   input=node('select');
+   const options={
+    display_source:[['','Otomatis (sesuai jenis projek)'],['bank-progress','Perkembangan Bank Sampah'],['summary','Ringkasan modul / keuangan'],['information','Informasi saja']],
+    photo_source:[['','Otomatis'],['manual','Foto pilihan'],['latest','Foto perkembangan terbaru'],['none','Tanpa foto']],
+    finance_source:[['','Otomatis (sesuai jenis)'],['none','Tanpa keuangan'],['category','Kategori kas Pembukuan'],['total','Saldo seluruh Kas Lorong']],
+    display_fields:[['','Otomatis'],['latest,stage,status,next,count,date','Perkembangan lengkap'],['latest,stage,status','Judul, tahap, status'],['latest,count,date','Judul, jumlah, tanggal'],['orders,paid,received,remaining','Pesanan lengkap'],['orders,paid','Jumlah pesanan dan lunas'],['balance,target,remaining','Saldo, target, kekurangan'],['received,contributors,target,remaining','Penggalangan lengkap'],['balance','Saldo saja']]
+   };
+   for(const [value,label] of options[key])input.add(new __f4.globals.Option(label,value));
+   if(record?.[key]&&!options[key].some(x=>x[0]===record[key]))input.add(new __f4.globals.Option(record[key],record[key]));
+  }
   else if(active==='projects'&&key==='fund_source'){
    input=node('select');
    input.add(new __f4.globals.Option('Pilih kategori kas Pembukuan',''));
@@ -1072,7 +1083,7 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[['title'],['description'],['image_ref'],['target_url'],['project_kind','linked_key'],['fund_source','fund_target_rp'],[['sort_order',1],['active',2]]],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[['title'],['description'],['project_kind','linked_key'],['display_source','display_fields'],['photo_source','image_ref'],['finance_source','fund_source','fund_target_rp'],['target_url'],[['sort_order',1],['active',2]]],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');
@@ -1093,9 +1104,10 @@ function showForm(record){
   const note=node('p','', 'f4-admin-note');form.append(note);
   const refreshKind=()=>{
    const kind=typeField?.value||'informasi';
-   const isGapuraKas=kind==='kas'&&(0,__f4.globals.String)(form.elements.namedItem('title')?.value||'').trim().toLowerCase()==='gapura';
-   if(category?.parentElement)category.parentElement.hidden=kind!=='kas'||isGapuraKas;
-   if(goal?.parentElement)goal.parentElement.hidden=!['kas','penggalangan'].includes(kind);
+   const finance=form.elements.namedItem('finance_source')?.value||'';
+   const isGapuraKas=kind==='kas'&&!finance&&(0,__f4.globals.String)(form.elements.namedItem('title')?.value||'').trim().toLowerCase()==='gapura';
+   if(category?.parentElement)category.parentElement.hidden=finance==='total'||finance==='none'||(finance!=='category'&&(kind!=='kas'||isGapuraKas));
+   if(goal?.parentElement)goal.parentElement.hidden=finance==='none'||(!['kas','penggalangan'].includes(kind)&&!['category','total'].includes(finance));
    if(linked?.parentElement)linked.parentElement.hidden=!['informasi','portal','pesanan'].includes(kind);
    note.textContent=isLegacyJerseyProject({title:form.elements.namedItem('title')?.value,linked_key:linked?.value})
     ?'Terhubung ke data pesanan Jersey.'
@@ -1109,6 +1121,7 @@ function showForm(record){
     ?'Menghubungkan portal tanpa menyalin transaksi.'
     :'';
   };
+  form.elements.namedItem('finance_source')?.addEventListener('change',refreshKind);
   typeField?.addEventListener('change',refreshKind);
   linked?.addEventListener('change',refreshKind);
   form.elements.namedItem('title')?.addEventListener('input',refreshKind);
