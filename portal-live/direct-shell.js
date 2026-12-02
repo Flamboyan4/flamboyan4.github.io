@@ -1051,15 +1051,18 @@ makePortalSide();
    if(!host)continue;
    const brand=host.querySelector(brandSelector);
    if(!brand)continue;
+   const menu=side.id==='side-drawer'?host.querySelector('.f4-book-menu-wrap'):side.id==='sideNav'?host.querySelector('#v16Navigation'):null;
+   if(side.id==='sideNav'&&!menu)continue;
    let toggle=host.querySelector('.f4-premium-sidebar-toggle');
    if(!toggle){
     toggle=document.createElement('button');toggle.type='button';toggle.className='f4-premium-sidebar-toggle';
     toggle.setAttribute('aria-controls',side.id);
     renderToggle(toggle);
     toggle.addEventListener('click',()=>setMode(expanded()?'compact':'expanded'));
-    const menu=side.id==='side-drawer'?host.querySelector('.f4-book-menu-wrap'):null;
     if(menu)menu.prepend(toggle);else brand.after(toggle);
    }
+   if(menu&&toggle.parentElement!==menu){menu.prepend(toggle);toggle.classList.remove('hidden')}
+   host.querySelectorAll('button.drawer-item,button[data-sa-group],button[data-group],button[data-public-menu],button[data-f4-panel],.sa-donor-link').forEach(node=>{if(!node.hasAttribute('aria-label')){const name=labelOf(node);if(name)node.setAttribute('aria-label',name)}});
    if(!side.matches('#v18PublicSide,#sideNav')){
     let profile=host.querySelector('.f4-premium-sidebar-profile');
     if(!profile){
@@ -1079,8 +1082,9 @@ makePortalSide();
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
  function showTip(event){
-  if(!media.matches||expanded()||!(event.target instanceof Element))return;
+  if(!media.matches||!(event.target instanceof Element))return;
   const node=event.target.closest('button,a[href]');if(!node||!node.closest(sideSelector)||node.hidden||node.disabled)return;
+  if(expanded()&&!node.classList.contains('f4-premium-sidebar-toggle'))return;
   if(anchor===node)return;
   const label=labelOf(node);if(!label)return;
   if(!tooltip||!tooltip.isConnected){tooltip=document.createElement('div');tooltip.id='f4-premium-sidebar-tooltip';tooltip.dataset.f4Persistent='shell';tooltip.setAttribute('role','tooltip');tooltip.hidden=true;document.body.append(tooltip)}
@@ -1097,7 +1101,7 @@ makePortalSide();
  document.addEventListener('scroll',hideTip,{capture:true,passive:true});
  window.addEventListener('resize',hideTip,{passive:true});
  media.addEventListener('change',schedule);
- document.addEventListener('f4:portal-changed',schedule);
+ document.addEventListener('f4:portal-changed',()=>{html.dataset.f4SidebarMode=mode;hideTip();schedule()});
  document.addEventListener('f4:sidebar-identity',schedule);
  const observer=new MutationObserver(records=>{
   if(records.some(r=>r.target instanceof Element&&(r.target.closest(sideSelector)||[...r.addedNodes].some(n=>n instanceof Element&&(n.matches(sideSelector)||n.querySelector(sideSelector))))))schedule();
