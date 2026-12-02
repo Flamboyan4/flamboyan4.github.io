@@ -1107,7 +1107,7 @@ function showForm(record){
   const category=form.elements.namedItem('fund_source');
   const goal=form.elements.namedItem('fund_target_rp');
   const linked=form.elements.namedItem('linked_key');
-  const persistedLink=node('input');persistedLink.type='hidden';persistedLink.name='linked_key';persistedLink.value=linked.value;linked.removeAttribute('name');form.append(persistedLink);
+  const persistedLink=node('input');persistedLink.type='hidden';persistedLink.hidden=true;persistedLink.name='linked_key';persistedLink.value=linked.value;linked.removeAttribute('name');form.append(persistedLink);
   const selectionLabel=node('label'),selection=node('select');selection.setAttribute('aria-label','Pilih data dari sumber');selectionLabel.append(selection);const selectionRow=node('div',undefined,'sa-form-row');selectionRow.append(selectionLabel);linked.parentElement.parentElement.after(selectionRow);
   let savedSelection='',savedModule='';
   const fields=form.elements.namedItem('display_fields');
@@ -1231,7 +1231,7 @@ function showForm(record){
   form.addEventListener('submit',event=>{const invalidConnection=typeField.value==='portal'&&(!linked.value||(linked.value==='project'?!targetField.value.trim():!catalog().some(s=>s.key===linked.value)||!recordChoices().some(x=>x.value===selection.value)));if(!chosen||invalidConnection){event.preventDefault();event.stopImmediatePropagation();note.textContent=!chosen?'Pilih template kartu terlebih dahulu.':linked.value==='project'?'Isi tautan tujuan.':'Pilih modul dan data yang ingin dihubungkan.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261203-record-selection-v1'),import('/portal-live/project-card-renderer.js?v=20261203-record-selection-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261203-record-selection-v2'),import('/portal-live/project-card-renderer.js?v=20261203-record-selection-v2')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d;refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});
