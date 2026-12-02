@@ -264,7 +264,7 @@ async function prepare(key,target){
  let scope=null,mounted=null;
  return {async mount(){
   markPermanent();
-  copyAttributes(parsed.documentElement,document.documentElement,['data-f4-release','data-f4-spa','data-f4-swapping']);
+  copyAttributes(parsed.documentElement,document.documentElement,['data-f4-release','data-f4-spa','data-f4-swapping','data-f4-sidebar-mode']);
   const nextClasses=new Set(parsed.body.classList);
   if(document.body.classList.contains('f4-shared-dock'))nextClasses.add('f4-shared-dock');
   copyAttributes(parsed.body,document.body,['class']);
