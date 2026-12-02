@@ -1,5 +1,12 @@
 name: F4 Public Content Share Checks
 on:
+  push:
+    branches: [main]
+    paths:
+      - portal-live/public-share.js
+      - portal-live/site-dialog.js
+      - s/index.html
+      - .github/workflows/f4-public-content-share.yml
   pull_request:
     paths:
       - cloudflare/worker-terpadu-operasional-teruji.js
@@ -29,11 +36,14 @@ jobs:
           node --check portal-live/resident-agenda.js
           node --check portal-live/public-share.js
           node --check portal-live/dokumentasi/community-gallery.js
+          node --check portal-live/site-dialog.js
+          for f in portal-live/{book-content,book-inline,bookkeeping-extras,bank-mobile-app,bank-policy-admin,resident-finance,resident-profile,direct-shell,bank-content,portal-panels}.js portal-live/dokumentasi/media-preview.js; do node --check "$f"; done
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
           import {inflateSync} from 'node:zlib';
+          import {pathToFileURL} from 'node:url';
           const src=fs.readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
           const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
           const meeting={id:'meeting:stable-01',title:'Rapat Warga & Lingkungan',meeting_on:'2026-11-07',summary:'Pembahasan kas dan kegiatan warga.'};
@@ -63,10 +73,19 @@ jobs:
           assert.equal((await fetchPath('/rapat/r-'+code(hidden.id).slice(1))).status,404);
           assert.equal((await fetchPath('/agenda/a-20261399')).status,404);
           const shareSrc=fs.readFileSync('portal-live/public-share.js','utf8');
-          const share=await import('data:text/javascript;base64,'+Buffer.from(shareSrc).toString('base64'));
+          const share=await import(pathToFileURL(process.cwd()+'/portal-live/public-share.js').href);
+          assert.equal(share.shareURL('a20261212'),'https://flamboyan4.web.id/s/?c=a20261212');
+          assert.equal(await share.resolveShare('a20261212'),'https://flamboyan4.web.id/?event=2026-12-12');
+          await assert.rejects(()=>share.resolveShare('a20261399'));
+          assert.throws(()=>share.shareURL('https://other.example/'));
+          for(const [code,path] of [['k','/#f4-public-cash'],['b','/bank-sampah/?bagian=setoran'],['g','/bank-sampah/?bagian=informasi'],['i','/dokumentasi/?halaman=inventaris'],['d','/bank-sampah/?bagian=dokumentasi']]){
+            assert.equal(await share.resolveShare(code),share.origin+path);
+            assert.equal(new URL(share.shareURL(code)).pathname,'/s/');
+          }
+          assert.match(fs.readFileSync('s/index.html','utf8'),/resolveShare/);
           assert.equal(share.origin,'https://flamboyan4.web.id');
           const gallery=fs.readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
-          assert.ok(gallery.includes('/foto/'));
+          assert.ok(gallery.includes('shared.shareURL(match[1])'));
           assert.ok(!gallery.includes('https://foto.flamboyan4.web.id'));
           assert.ok(!shareSrc.includes('https://s.flamboyan4.web.id'));
           for(const path of ['/login-staging','/activate-members-staging','/activate-admin-staging','/member-savings-staging','/setup-superadmin']){
