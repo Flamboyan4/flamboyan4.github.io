@@ -1,4 +1,4 @@
-import {projectModule,projectSource,projectFinance,projectPhoto} from './project-card-source.js?v=20261203-templates-v1';
+import {projectModule,projectSource,projectFinance,projectPhoto} from './project-card-source.js?v=20261203-templates-v2';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n};
 const n=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
 const rp=v=>v===null?'—':'Rp '+v.toLocaleString('id-ID');
@@ -8,7 +8,7 @@ function action(label,fn,preview){const b=el('button','f4c-action');b.type='butt
 function stat(label,value,color=''){const x=el('div','f4c-stat '+color);x.append(el('span','',label),el('strong','',value));return x}
 function meter(label,value,target,color=''){const x=el('div','f4c-meter '+color),line=el('div','f4c-line');const pct=target>0&&value!==null?Math.min(100,Math.max(0,value/target*100)):null;line.append(el('span','',label),el('strong','',pct===null?'—':Math.round(pct)+'%'));const track=el('div','f4c-track'),fill=el('span');fill.style.width=(pct??0)+'%';track.append(fill);x.append(line,track);return x}
 function status(row,kind){const d=String(row.description||'').trim();return d&&d.length<=34?d:({pesanan:'Pemesanan',penggalangan:'Penggalangan Dana',kas:'Pendanaan',informasi:'Kegiatan',portal:'Aktif'}[kind]||'Aktif')}
-export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=false,preview=false,onGallery,onOrders,onLink,onShare}={}){
+export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=false,preview=false,onGallery,onOrders,onLink,onShare,onDetails}={}){
  const mod=projectModule(row),source=projectSource(row),finance=projectFinance(row),kind=row.project_kind||'informasi',bank=source==='bank-progress',title=row.title||'Nama proyek';
  const order=kind==='pesanan',funding=kind==='kas'||kind==='penggalangan',layout=bank?'bank':order?'pesanan':funding?'penggalangan':kind;
  const card=el('article','f4-project-card f4c-card f4c-template-'+layout);card.dataset.dynamicProject='true';card.dataset.projectId=String(row.id||'');card.style.order=String(Number(row.sort_order)||0);
@@ -39,6 +39,20 @@ export function renderProjectCard(row,{bankData=null,fullCash=null,canMoney=fals
  if(body.childElementCount)card.append(body);
  const target=String(row.target_url||'').trim()||(bank?'/bank-sampah/':'');
  if(order&&mod==='jersey')card.append(action('Lihat Pesanan',onOrders,preview));
- else if(target&&(preview||onLink))card.append(action(order?'Lihat Pesanan':bank?'Buka Projek':funding?'Lihat Rincian':'Lihat Kegiatan',()=>onLink(target),preview));
+ else if(target&&(preview||onLink))card.append(action(order?'Lihat Pesanan':bank?'Buka Projek':funding?'Lihat Projek':'Lihat Kegiatan',()=>onLink(target),preview));
+ else if(funding||order||onDetails||preview)card.append(action(order?'Lihat Pesanan':'Lihat Projek',onDetails,preview));
  return card;
+}
+
+export function showProjectDetails(row,options={}){
+ const previous=document.activeElement,dialog=el('dialog','f4-project-detail-dialog');
+ const head=el('header','f4-project-detail-head');head.append(el('h2','',row.title||'Proyek'));
+ const close=el('button','f4-project-detail-close');close.type='button';close.setAttribute('aria-label','Tutup');close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.onclick=()=>dialog.close();head.append(close);
+ const card=renderProjectCard(row,{...options,preview:true});card.querySelectorAll('.f4c-action,.f4c-share').forEach(x=>x.remove());card.querySelector('.f4c-head')?.remove();
+ dialog.append(head,card);
+ if(options.onGallery)dialog.append(action('Lihat dokumentasi',()=>{dialog.close();options.onGallery()},false));
+ if(row.project_kind==='pesanan'&&projectModule(row)!=='jersey')dialog.append(el('p','f4c-note','Ringkasan pesanan. Daftar nama dan pembayaran dikelola di Superadmin.'));
+ if(row.project_kind==='kas'&&projectFinance(row)==='total')dialog.append(el('p','f4c-note','Sumber: saldo seluruh Kas Lorong, bukan rekening khusus proyek.'));
+ const cleanup=()=>{window.removeEventListener('popstate',navigate);dialog.remove();if(previous?.isConnected)previous.focus({preventScroll:true})};
+ const navigate=()=>{if(dialog.open)dialog.close()};dialog.addEventListener('close',cleanup,{once:true});window.addEventListener('popstate',navigate);document.body.append(dialog);dialog.showModal();
 }
