@@ -528,7 +528,14 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
   color:var(--f4-nav);background:var(--f4-nav-tint);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:none
  }
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle svg{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
- html:not([data-f4-sidebar-mode="expanded"]) .f4-premium-sidebar-toggle span{display:none}
+ .f4-premium-sidebar-toggle span{display:none}
+ html[data-f4-sidebar-mode="expanded"] body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle{position:absolute;top:11px;right:9px;width:34px;min-width:34px;margin:0;padding:0;z-index:2}
+ html[data-f4-sidebar-mode="expanded"] body :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand,
+ html[data-f4-sidebar-mode="expanded"] body.f4-direct-bank #v11Public #v18PublicSide .v17-public-logo,
+ html[data-f4-sidebar-mode="expanded"] body.f4-direct-bank #dashboardView #sideNav #v16Brand{padding-right:44px}
+ html[data-f4-sidebar-mode="expanded"] body.f4-direct-book > #side-drawer .drawer-panel>div:first-child{padding-right:44px}
+ html[data-f4-sidebar-mode="expanded"] body :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand>div{min-width:0}
+ html[data-f4-sidebar-mode="expanded"] body :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand h2{overflow:hidden;text-overflow:ellipsis}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar) button:is([aria-current=page],.active),
  body.f4-direct-bank #v11Public #v18PublicSide button:is(.active,[aria-current=page]),
  body.f4-direct-bank #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current=page]),
