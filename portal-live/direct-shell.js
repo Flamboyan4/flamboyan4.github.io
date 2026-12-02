@@ -228,7 +228,7 @@ const residentTools=(()=>{
  suggestion.innerHTML='<div class="f4-resident-feedback-head"><h2 id="f4-resident-feedback-title">Kotak Saran</h2><button type="button" data-close-feedback aria-label="Tutup">'+glyph('close')+'</button></div><form><p>Saran dikirim ke pengurus. Tak perlu nama atau data pribadi.</p><textarea name="pesan" rows="5" minlength="5" maxlength="2000" required placeholder="Tulis saran atau keluhan..."></textarea><div class="f4-resident-feedback-trap" aria-hidden="true"><label>Website (kosongkan)<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+glyph('send')+'Kirim Saran</button><p class="f4-resident-feedback-status" role="status" aria-live="polite"></p></form>';
  document.body.append(suggestion);
  const form=suggestion.querySelector('form'),send=form.querySelector('[type="submit"]'),feedbackStatus=form.querySelector('.f4-resident-feedback-status');
- let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,topScrollY=0,topScrollRoot=null;
+ let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,topScrollY=0,topScrollRoot=null,manualTools=false;
  function closePayment(){pay.hidden=true;paymentButton.setAttribute('aria-expanded','false');payStatus.textContent=''}
  const edgeButtons=[paymentButton,feedbackButton];
  const isExpanded=button=>button.dataset.expanded==='true';
@@ -259,11 +259,12 @@ const residentTools=(()=>{
  }
  // One inactivity timer for the entire action rail.
  function hideTools(){
-  clearTimeout(activityTimer);activityTimer=0;
+  clearTimeout(activityTimer);activityTimer=0;manualTools=false;
   root.dataset.toolsVisible='false';root.inert=true;closePayment();
  }
  function queueIdle(){
-  clearTimeout(activityTimer);
+  clearTimeout(activityTimer);activityTimer=0;
+  if(manualTools)return;
   activityTimer=setTimeout(()=>{
    activityTimer=0;
    if(drag||!pay.hidden||suggestion.open||root.querySelector(':focus-visible')){queueIdle();return}
@@ -278,13 +279,17 @@ const residentTools=(()=>{
   root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
  }
+ function showPaymentShortcut(){
+  if(!enabled||document.hidden)return;
+  manualTools=true;wakeTools();setExpanded(true,paymentButton);
+ }
  function syncScroll(reset=false){
   if(!enabled)return;
   const scroller=shellScroll.element(),y=Math.max(0,shellScroll.y);
   if(reset||scroller!==topScrollRoot){
    topScrollRoot=scroller;topScrollY=y;hideTools();return;
   }
-  if(y!==topScrollY){topScrollY=y;wakeTools();}
+  if(y!==topScrollY){topScrollY=y;if(manualTools){manualTools=false;if(pay.hidden&&!suggestion.open)setExpanded(false)}wakeTools();}
   else if(y<=0)top.hidden=true;
  }
  function scheduleScroll(){
@@ -348,22 +353,21 @@ const residentTools=(()=>{
   }catch(error){feedbackStatus.textContent='Saran belum berhasil disimpan: '+error.message}
   finally{sending=false;send.disabled=false}
  });
- const touchLayout=()=>matchMedia('(max-width:1023px)').matches;
  document.addEventListener('click',e=>{
   if(!enabled||suggestion.open)return;
   if(!pay.hidden&&!root.contains(e.target)){closePayment();wakeTools();return}
-  if(!touchLayout()){wakeTools();return}
   if(root.contains(e.target)||suggestion.contains(e.target))return;
   if(!(e.target instanceof Element)||e.target.closest('button,a,input,textarea,select,label,summary,[role="button"],[role="link"],[role="tab"],[contenteditable],[onclick],dialog,[role="dialog"],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,#f4-direct-sideback'))return;
   if(window.getSelection()?.toString())return;
-  if(root.dataset.toolsVisible==='true')hideTools();else wakeTools();
+  if(manualTools){hideTools();return}
+  showPaymentShortcut();
  });
- document.addEventListener('pointerdown',()=>{if(!touchLayout())wakeTools()},{capture:true,passive:true});
  document.addEventListener('keydown',wakeTools,{capture:true});
  document.addEventListener('focusin',e=>{if(root.contains(e.target))wakeTools()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pay.hidden){closePayment();paymentButton.focus()}});
  window.addEventListener('scroll',scheduleScroll,{passive:true});
+ document.addEventListener('scroll',e=>{if(e.target===shellScroll.element())scheduleScroll()},{capture:true,passive:true});
  window.addEventListener('resize',scheduleScroll,{passive:true});
  window.visualViewport?.addEventListener('resize',scheduleScroll,{passive:true});
  if(window.ResizeObserver){const observer=new ResizeObserver(scheduleScroll);observer.observe(document.body);observer.observe(document.documentElement)}
