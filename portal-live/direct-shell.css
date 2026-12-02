@@ -704,12 +704,13 @@ body.f4-resident-tools-active #f4-portal-float-actions{display:none}
 #f4-resident-edge:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 #f4-resident-edge .f4-resident-edge-btn{--f4-edge-width:21px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:max(48px,var(--f4-edge-drag-width,var(--f4-edge-width)));height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;background:transparent;color:#fff;overflow:hidden;pointer-events:auto;touch-action:pan-y;transition:width .2s ease;font:650 12px/1.2 system-ui;white-space:nowrap}
 #f4-resident-edge .f4-resident-edge-btn::before{content:'';position:absolute;z-index:-1;inset:0 0 0 auto;width:var(--f4-edge-drag-width,var(--f4-edge-width));border-radius:24px 0 0 24px;transition:width .2s ease,background .15s ease;box-shadow:0 2px 8px #211b5020}
-#f4-resident-edge .f4-resident-edge-btn:is([data-expanded="true"],[data-action="payment"]){--f4-edge-width:136px}
-#f4-resident-edge .f4-resident-edge-btn[data-action="payment"]{width:136px;touch-action:manipulation}
+#f4-resident-edge .f4-resident-edge-btn[data-action="payment"]{--f4-edge-width:48px;padding-inline:13px;touch-action:pan-y}
+#f4-resident-edge .f4-resident-edge-btn[data-expanded="true"]{--f4-edge-width:136px}
+#f4-resident-edge .f4-resident-edge-btn[data-dragging="true"],#f4-resident-edge .f4-resident-edge-btn[data-dragging="true"]::before{transition:none}
 #f4-resident-edge .f4-resident-edge-btn[data-action="feedback"]::before{background:rgba(81,69,205,.76)}
 #f4-resident-edge .f4-resident-edge-btn[data-action="payment"]::before{width:100%;background:#059669}
 #f4-resident-edge .f4-resident-edge-btn :is(svg,span){visibility:hidden;opacity:0;transition:opacity .15s ease}
-#f4-resident-edge .f4-resident-edge-btn:is([data-expanded="true"],[data-action="payment"]) :is(svg,span){visibility:visible;opacity:1}
+#f4-resident-edge .f4-resident-edge-btn[data-expanded="true"] :is(svg,span),#f4-resident-edge .f4-resident-edge-btn[data-action="payment"] svg{visibility:visible;opacity:1}
 #f4-resident-edge .f4-resident-edge-btn:focus-visible{outline:2px solid #26344f;outline-offset:-2px}
 @media (hover:hover) and (pointer:fine){
  #f4-resident-edge .f4-resident-edge-btn[data-expanded="true"][data-action="feedback"]:hover::before{background:#5145cd}
