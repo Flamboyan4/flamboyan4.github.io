@@ -241,7 +241,9 @@ const residentTools=(()=>{
  suggestion.innerHTML='<div class="f4-resident-feedback-head"><h2 id="f4-resident-feedback-title">Kotak Saran</h2><button type="button" data-close-feedback aria-label="Tutup">'+glyph('close')+'</button></div><form><p>Saran dikirim ke pengurus. Tak perlu nama atau data pribadi.</p><textarea name="pesan" rows="5" minlength="5" maxlength="2000" required placeholder="Tulis saran atau keluhan..."></textarea><div class="f4-resident-feedback-trap" aria-hidden="true"><label>Website (kosongkan)<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+glyph('send')+'Kirim Saran</button><p class="f4-resident-feedback-status" role="status" aria-live="polite"></p></form>';
  document.body.append(suggestion);
  const form=suggestion.querySelector('form'),send=form.querySelector('[type="submit"]'),feedbackStatus=form.querySelector('.f4-resident-feedback-status');
- let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,topScrollY=0,topScrollRoot=null,manualTools=false;
+ let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,collapseTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
+ const idleMs=2000,collapseMs=460;
+ edge.hidden=false;top.hidden=false;top.dataset.available='false';
  function closePayment(){pay.hidden=true;paymentButton.setAttribute('aria-expanded','false');payStatus.textContent=''}
  const edgeButtons=[paymentButton,feedbackButton];
  const isExpanded=button=>button.dataset.expanded==='true';
@@ -251,7 +253,7 @@ const residentTools=(()=>{
    const payment=button===paymentButton;
    const expanded=!!value;
    button.dataset.expanded=String(expanded);button.style.removeProperty('--f4-edge-drag-width');
-   button.setAttribute('aria-label',payment?'Pembayaran':expanded?'Masukan':'Tampilkan masukan');
+   button.setAttribute('aria-label',payment?(expanded?'Pembayaran':'Tampilkan pembayaran'):(expanded?'Masukan':'Tampilkan masukan'));
    if(!payment)button.setAttribute('aria-expanded',String(expanded));
   }
  }
@@ -271,44 +273,61 @@ const residentTools=(()=>{
   const input=el('textarea');input.value=value;input.readOnly=true;input.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(input);input.select();
   let ok=false;try{ok=document.execCommand('copy')}catch{}input.remove();return ok;
  }
- // One inactivity timer for the entire action rail.
- function hideTools(){
-  clearTimeout(activityTimer);activityTimer=0;manualTools=false;
-  root.dataset.toolsVisible='false';root.inert=true;closePayment();
+ // Keep the rail mounted. Full -> preview -> hidden, with cancellable timers.
+ const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const overlaySelector='.f4-control-overlay,.f4-bank-select-popover,.f4-bank-calendar-popover,[role="dialog"],dialog[open],[aria-modal="true"],[role="menu"],[role="listbox"],#f4-direct-sideback,#f4-direct-dialog,.f4g-overlay,.v21-modal,.f4-sheet-overlay';
+ const interactiveSelector='button,a,input,textarea,select,label,summary,option,[role="button"],[role="link"],[role="tab"],[role="combobox"],[role="option"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"],[contenteditable]:not([contenteditable="false"]),[onclick],[tabindex]:not([tabindex="-1"]),[aria-haspopup],[aria-controls],[data-action],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,'+overlaySelector;
+ function eventMatches(event,selector){
+  return event.composedPath().some(node=>node instanceof Element&&node.matches(selector));
+ }
+ function clearIdle(){
+  clearTimeout(activityTimer);clearTimeout(collapseTimer);activityTimer=collapseTimer=0;
+ }
+ function hideTools(immediate=false){
+  clearIdle();
+  if(!immediate&&root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){
+   resetShortcuts();
+   closePayment();
+   collapseTimer=setTimeout(()=>hideTools(true),reducedMotion()?0:collapseMs);
+   return;
+  }
+  resetShortcuts();closePayment();
+  root.dataset.toolsVisible='false';root.inert=true;
  }
  function queueIdle(){
-  clearTimeout(activityTimer);activityTimer=0;
-  if(manualTools)return;
+  clearIdle();
   activityTimer=setTimeout(()=>{
    activityTimer=0;
    if(drag||!pay.hidden||suggestion.open||root.querySelector(':focus-visible')){queueIdle();return}
    hideTools();
-  },2000);
+  },idleMs);
  }
  function wakeTools(){
   if(!enabled||document.hidden)return;
   if(root.dataset.toolsVisible!=='true')resetShortcuts();
-  edge.hidden=false;
-  top.hidden=shellScroll.y<=0;
+  top.dataset.available=String(shellScroll.y>0);
   root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
  }
- function showPaymentShortcut(){
-  if(!enabled||document.hidden)return;
-  manualTools=true;wakeTools();setExpanded(true,paymentButton);
+ function markScrollIntent(event){
+  if(root.contains(event.target)||suggestion.open||!pay.hidden||eventMatches(event,overlaySelector))return;
+  scrollIntentUntil=performance.now()+900;
  }
  function syncScroll(reset=false){
   if(!enabled)return;
   const scroller=shellScroll.element(),y=Math.max(0,shellScroll.y);
+  top.dataset.available=String(y>0);
   if(reset||scroller!==topScrollRoot){
-   topScrollRoot=scroller;topScrollY=y;hideTools();return;
+   topScrollRoot=scroller;topScrollY=y;scrollIntentUntil=0;hideTools(true);return;
   }
-  if(y!==topScrollY){
-   topScrollY=y;manualTools=false;
-   if(!drag&&pay.hidden&&!suggestion.open)resetShortcuts();
-   wakeTools();
-  }
-  else if(y<=0)top.hidden=true;
+  if(y===topScrollY)return;
+  topScrollY=y;
+  // Only user scrolling reveals the rail. Dropdown/layout/programmatic scroll
+  // changes still update the arrow's availability but cannot wake shortcuts.
+  if(performance.now()>scrollIntentUntil||!pay.hidden||suggestion.open)return;
+  scrollIntentUntil=performance.now()+900;
+  if(!drag)resetShortcuts();
+  wakeTools();
  }
  function scheduleScroll(){
   if(scrollFrame)return;
@@ -324,10 +343,10 @@ const residentTools=(()=>{
   if(enabled===allowed&&toolsIdentity===identity)return;
   window.F4Pdf.close();toolsIdentity=identity;enabled=allowed;resetShortcuts();lastRoute='';drag=null;
   if(suggestion.open)suggestion.close();form.reset();feedbackStatus.textContent='';
-  if(!enabled){hideTools();topScrollRoot=null;topScrollY=0}
+  if(!enabled){hideTools(true);topScrollRoot=null;topScrollY=0}
   else {syncScroll(true);scheduleScroll();}
  }
- top.addEventListener('click',()=>shellScroll.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+ top.addEventListener('click',()=>{scrollIntentUntil=0;hideTools();shellScroll.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})});
  // Scroll reveals only a small edge preview. A deliberate tap or left swipe expands it.
  // Right swipe immediately restores the small preview; another right swipe hides the rail.
  for(const button of edgeButtons){
@@ -351,27 +370,28 @@ const residentTools=(()=>{
    const dx=e.clientX-d.x;
    if(d.moved){
     suppressClickUntil=Date.now()+350;
-    if(button===paymentButton){
-     if(Math.abs(dx)<12){button.style.removeProperty('--f4-edge-drag-width');return}
-     if(dx>0&&(d.start===d.minimum||dx>=110)){button.style.removeProperty('--f4-edge-drag-width');hideTools();return}
-     manualTools=true;clearTimeout(activityTimer);activityTimer=0;
-     if(dx>0)closePayment();
-     setExpanded(dx<0,button);
-    }else setExpanded(dx< -6?true:dx>6?false:isExpanded(button),button);
-   }else button.style.removeProperty('--f4-edge-drag-width');
+    button.style.removeProperty('--f4-edge-drag-width');
+    if(Math.abs(dx)<12){queueIdle();return}
+    if(dx>0){
+     closePayment();
+     if(d.start===d.minimum){hideTools();return}
+     hideTools();return;
+    }
+    wakeTools();setExpanded(true,button);
+   }else{button.style.removeProperty('--f4-edge-drag-width');queueIdle()}
   });
-  button.addEventListener('pointercancel',()=>{drag=null;delete button.dataset.dragging;button.style.removeProperty('--f4-edge-drag-width')});
+  button.addEventListener('pointercancel',()=>{drag=null;delete button.dataset.dragging;button.style.removeProperty('--f4-edge-drag-width');queueIdle()});
   button.addEventListener('click',e=>{
    if(Date.now()<suppressClickUntil){e.preventDefault();return}
-   if(button===paymentButton){if(pay.hidden)openPayment();else closePayment();return}
-   if(!isExpanded(button)){setExpanded(true,button);return}
+   if(!isExpanded(button)){wakeTools();setExpanded(true,button);return}
+   if(button===paymentButton){if(pay.hidden)openPayment();else{closePayment();hideTools()}return}
    openFeedback();
   });
  }
- pay.querySelector('[data-close-payment]').onclick=()=>{closePayment();wakeTools()};
+ pay.querySelector('[data-close-payment]').onclick=()=>{closePayment();hideTools()};
  suggestion.querySelector('[data-close-feedback]').onclick=()=>suggestion.close();
  suggestion.addEventListener('click',e=>{if(e.target===suggestion){const r=suggestion.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)suggestion.close()}});
- suggestion.addEventListener('close',()=>{if(enabled){wakeTools();feedbackButton.focus({preventScroll:true})}});
+ suggestion.addEventListener('close',()=>{if(enabled)hideTools()});
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(!enabled||sending||form.elements.website.value)return;
   if(Date.now()-lastSuggestionAt<60000){feedbackStatus.textContent='Saran baru dapat dikirim lagi setelah satu menit.';return}
@@ -385,19 +405,29 @@ const residentTools=(()=>{
   }catch(error){feedbackStatus.textContent='Saran belum berhasil disimpan: '+error.message}
   finally{sending=false;send.disabled=false}
  });
+ // Capture before a dropdown/overlay can remove its own target from the DOM.
  document.addEventListener('click',e=>{
-  if(!enabled||suggestion.open||Date.now()<suppressClickUntil)return;
-  if(!pay.hidden&&!root.contains(e.target)){closePayment();wakeTools();return}
-  if(root.contains(e.target)||suggestion.contains(e.target))return;
-  if(!(e.target instanceof Element)||e.target.closest('button,a,input,textarea,select,label,summary,[role="button"],[role="link"],[role="tab"],[contenteditable],[onclick],dialog,[role="dialog"],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,#f4-direct-sideback'))return;
-  if(window.getSelection()?.toString())return;
-  if(root.dataset.toolsVisible==='true'&&isExpanded(paymentButton)){hideTools();return}
-  showPaymentShortcut();
- });
- document.addEventListener('keydown',wakeTools,{capture:true});
- document.addEventListener('focusin',e=>{if(root.contains(e.target))wakeTools()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pay.hidden){closePayment();paymentButton.focus()}});
+  if(!enabled||suggestion.open||Date.now()<suppressClickUntil||root.contains(e.target)||suggestion.contains(e.target))return;
+  const interactive=eventMatches(e,interactiveSelector);
+  if(!pay.hidden){closePayment();hideTools();return}
+  if(interactive||!(e.target instanceof Element)||window.getSelection()?.toString())return;
+  if(root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){hideTools();return}
+  wakeTools();
+ },true);
+ document.addEventListener('pointerdown',e=>{
+  if(eventMatches(e,interactiveSelector)){scrollIntentUntil=0;return}
+  const scroller=shellScroll.element();
+  if((e.target===scroller||e.target===document.documentElement||e.target===document.body)&&e.clientX>=document.documentElement.clientWidth-16)markScrollIntent(e);
+ },{capture:true,passive:true});
+ document.addEventListener('wheel',markScrollIntent,{capture:true,passive:true});
+ document.addEventListener('touchmove',markScrollIntent,{capture:true,passive:true});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!pay.hidden){closePayment();hideTools();return}
+  if(eventMatches(e,interactiveSelector)){scrollIntentUntil=0;return}
+  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))markScrollIntent(e);
+ },true);
+ document.addEventListener('focusin',e=>{if(root.contains(e.target)&&e.target.matches(':focus-visible'))queueIdle()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools(true)});
  window.addEventListener('scroll',scheduleScroll,{passive:true});
  document.addEventListener('scroll',e=>{if(e.target===shellScroll.element())scheduleScroll()},{capture:true,passive:true});
  window.addEventListener('resize',scheduleScroll,{passive:true});
