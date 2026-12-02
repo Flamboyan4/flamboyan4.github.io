@@ -1493,6 +1493,11 @@ async function handleAdminContent(request, env, who, url) {
   if (model.required.some((k) => !clean[k])) return err("Kolom wajib belum diisi.", 400);
   if (kind==="jersey" && !["atasan","set"].includes(clean.package_type))
     return err("Pilih jenis pesanan Jersey terlebih dahulu.",400);
+  let orderFields=null;
+  if(kind==="projects"&&Object.hasOwn(payload,"orderFields")){
+    if(clean.project_kind!=="pesanan"||clean.linked_key!=="project")return err("Struktur tabel hanya untuk pesanan proyek sendiri.",400);
+    try{orderFields=normalizeProjectOrderFields(payload.orderFields);await projectOrderSchema(db)}catch(e){return err(e.message,400)}
+  }
   const newId = kind + ":web:" + crypto.randomUUID(), cols = ["id", ...fields];
   const jerseyPaid=kind==="jersey"?treasuryJerseyPaid(clean):0;
   const jerseyObserved=jerseyPaid>0?treasuryReceiptObservation(db,"jersey",newId,"jersey",jerseyPaid,
@@ -1500,9 +1505,13 @@ async function handleAdminContent(request, env, who, url) {
   await db.batch([
     db.prepare("INSERT INTO " + model.table + "(" + cols.join(",") + ") VALUES(" + cols.map(() => "?").join(",") + ")").bind(newId, ...fields.map((k) => clean[k])),
     ...(jerseyObserved?[jerseyObserved]:[]),
+    ...(orderFields!==null?[
+      db.prepare("INSERT INTO f4_project_order_fields(project_id,fields_json) VALUES(?,?)").bind(newId,JSON.stringify(orderFields)),
+      db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind("audit:"+crypto.randomUUID(),who.id,"project_module","schema","project_order_fields",newId,null,JSON.stringify(orderFields))
+    ]:[]),
     db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind("audit:" + crypto.randomUUID(), who.id, "portal_content", "create", model.table, newId, null, JSON.stringify(clean))
   ]);
-  return ok({ id: newId, created: true }, 201);
+  return ok({ id: newId, created: true, ...(orderFields!==null?{orderFieldsSaved:true}:{}) }, 201);
 }
 __name(handleAdminContent, "handleAdminContent");
 // Pusat Keuangan: dua dimensi per rupiah (pos dana + tempat uang).
