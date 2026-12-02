@@ -1116,6 +1116,32 @@ function showForm(record){
    for(const box of checks)box.addEventListener('change',()=>{if(!checks.some(c=>relevant().has(c.value)&&c.checked)){box.checked=true;return}change()});
    fieldLabel.append(list);sync();
   }
+  // Read-only visual preview: never invent project statistics or write to D1.
+  const previewWrap=node('section');previewWrap.style.margin='16px 0';previewWrap.append(node('strong','Pratinjau kartu'));
+  const preview=node('article');preview.style.cssText='max-width:340px;margin:10px auto 0;padding:13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;display:grid;gap:8px;';previewWrap.append(preview);form.append(previewWrap);
+  let bankPreview=null,bankPending=null,bankFailed=false;
+  const value=key=>form.elements.namedItem(key)?.value||'';
+  const previewImage=raw=>{try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\\/d\\/([\\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
+  const drawPreview=()=>{
+   if(!form.isConnected)return;
+   const bank=value('display_source')==='bank-progress'||(!value('display_source')&&value('linked_key')==='bank-sampah');
+   const keys=new Set(value('display_fields').split(',').filter(Boolean));const show=k=>!keys.size||keys.has('auto')||keys.has(k);
+   const head=node('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';head.append(node('strong',value('title')||'Nama projek'));const badge=node('small',value('active')==='0'?'Nonaktif':'Aktif');badge.style.cssText='color:#5145cd;background:#eeecfa;padding:3px 8px;border-radius:99px';head.append(badge);preview.replaceChildren(head);
+   const rows=bankPreview?.progress||[],latest=rows[0],mode=value('photo_source')||'auto';
+   const photo=mode==='none'?'':previewImage((bank&&['auto','latest'].includes(mode)?latest?.photoUrl||latest?.photo_url:'')||value('image_ref')||(bank&&mode!=='manual'?'/assets/banner-bank-sampah.jpg':''));
+   if(photo){const img=node('img');img.src=photo;img.alt='Pratinjau foto';img.style.cssText='width:100%;height:112px;object-fit:cover;border-radius:8px';img.onerror=()=>img.remove();preview.append(img)}
+   if(bank){
+    if(!bankPreview)preview.append(node('small',bankFailed?'Data perkembangan belum tersedia':'Memuat perkembangan…'));
+    else if(latest){
+     if(show('latest'))preview.append(node('strong',latest.title||'Perkembangan'));
+     if(show('count')){const done=rows.filter(x=>/selesai|tuntas|rampung/i.test(x.status||'')).length;preview.append(node('small','Progres kegiatan · '+done+' dari '+rows.length+' selesai'));const track=node('div');track.style.cssText='height:8px;border-radius:8px;background:#f1f5f9;overflow:hidden';const bar=node('div');bar.style.cssText='height:100%;background:#059669;border-radius:8px;width:'+(rows.length?done/rows.length*100:0)+'%';track.append(bar);preview.append(track)}
+     const meta=[show('stage')&&latest.stage,show('status')&&latest.status,show('date')&&latest.happened_on].filter(Boolean);if(meta.length)preview.append(node('small',meta.join(' · ')));if(show('next')&&latest.next_step)preview.append(node('small','Berikutnya: '+latest.next_step));
+    }else preview.append(node('small','Belum ada kegiatan publik'));
+    if(!bankPreview&&!bankPending&&!bankFailed)bankPending=fetch('https://api.flamboyan4.web.id/api/v2/public/bank',{credentials:'omit',cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!Array.isArray(d.progress))throw Error('Data tidak tersedia');bankPreview=d}).catch(()=>{bankFailed=true}).finally(()=>{bankPending=null;drawPreview()});
+   }else{if(value('description'))preview.append(node('small',value('description')));if(value('display_source')!=='information'&&['pesanan','kas','penggalangan'].includes(value('project_kind')))preview.append(node('small','Ringkasan mengikuti data modul saat kartu diterbitkan.'))}
+   if(bank||value('target_url')){const action=node('div','Buka Projek');action.style.cssText='text-align:center;padding:7px;border-radius:8px;background:#eef2ff;color:#4338ca;font-weight:600;font-size:13px';preview.append(action)}
+  };
+  form.addEventListener('input',drawPreview);form.addEventListener('change',drawPreview);drawPreview();
   const note=node('p','', 'f4-admin-note');form.append(note);
   const refreshKind=()=>{
    const kind=typeField?.value||'informasi';
