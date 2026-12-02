@@ -192,7 +192,6 @@ __f4.expose("f4ProjectCardEl",()=>f4ProjectCardEl,value=>f4ProjectCardEl=value);
 __f4.expose("f4ProjectImage",()=>f4ProjectImage,value=>f4ProjectImage=value);
 __f4.expose("f4ProjectLink",()=>f4ProjectLink,value=>f4ProjectLink=value);
 __f4.expose("f4ProjectStatus",()=>f4ProjectStatus,value=>f4ProjectStatus=value);
-__f4.expose("f4ProjectGeneric",()=>f4ProjectGeneric,value=>f4ProjectGeneric=value);
 __f4.expose("f4ProjectCashMessage",()=>f4ProjectCashMessage,value=>f4ProjectCashMessage=value);
 __f4.expose("f4ProjectFullCashBalance",()=>f4ProjectFullCashBalance,value=>f4ProjectFullCashBalance=value);
 __f4.expose("f4ProjectLoadGeneration",()=>f4ProjectLoadGeneration,value=>f4ProjectLoadGeneration=value);
