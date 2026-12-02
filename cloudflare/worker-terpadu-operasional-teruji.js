@@ -2330,7 +2330,7 @@ function normalizeProjectOrderExtras(fields,input,old={}){
   if(f.required&&!v)throw Error(f.label+" wajib diisi.");
   if(v.length>500)throw Error(f.label+" terlalu panjang.");
   if(v&&f.type==="number"&&(!Number.isFinite(Number(v))||Math.abs(Number(v))>1e12))throw Error(f.label+" harus angka.");
-  if(v&&f.type==="date"&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v)||!Number.isFinite(Date.parse(v+"T12:00:00Z"))))throw Error(f.label+" harus tanggal.");
+  if(v&&f.type==="date"&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v+"T12:00:00Z"))))throw Error(f.label+" harus tanggal.");
   if(v&&f.type==="select"&&!f.options.includes(v))throw Error(f.label+" tidak sesuai pilihan.");
   clean[f.key]=v;
  }return clean;
