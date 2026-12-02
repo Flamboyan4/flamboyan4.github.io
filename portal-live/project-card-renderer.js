@@ -1,4 +1,4 @@
-import {projectModule,projectSource,projectFinance,projectPhoto,connectedProjectData} from './project-card-source.js?v=20261203-record-selection-v2';
+import {projectModule,projectSource,projectFinance,projectPhoto,connectedProjectData} from './project-card-source.js?v=20261203-template-source-split-v1';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n};
 const n=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
 const rp=v=>v===null?'—':'Rp '+v.toLocaleString('id-ID');
@@ -13,7 +13,7 @@ export function renderProjectCard(row,{bankData=null,portalData=null,fullCash=nu
  const connection=connectedProjectData(row,portalData,bankData);
  const order=kind==='pesanan',funding=kind==='kas'||kind==='penggalangan',layout=bank?'bank':order?'pesanan':funding?'penggalangan':kind;
  const card=el('article','f4-project-card f4c-card f4c-template-'+layout);card.dataset.dynamicProject='true';card.dataset.projectId=String(row.id||'');card.style.order=String(Number(row.sort_order)||0);
- const head=el('div','f4c-head'),heading=el('div','f4c-heading');heading.append(icon(layout in paths?layout:'informasi'),el('h4','',title));const badge=connection?(connection.pending?'Pilih data':connection.unavailable?'Data tidak tersedia':'Terhubung'):status(row,kind);head.append(heading,el('span','f4c-badge',badge));
+ const head=el('div','f4c-head'),heading=el('div','f4c-heading');heading.append(icon(layout in paths?layout:'informasi'),el('h4','',title));const badge=connection?(connection.pending?'Pilih data':connection.unavailable?'Data tidak tersedia':kind==='informasi'?(connection.item?.status||'Kegiatan'):'Terhubung'):status(row,kind);head.append(heading,el('span','f4c-badge',badge));
  if(preview||onShare){const b=el('button','f4c-share');b.type='button';b.setAttribute('aria-label','Bagikan '+title);b.append(icon('share'));if(preview)b.disabled=true;else b.onclick=onShare;head.append(b)}card.append(head);
  const rows=Array.isArray(bankData?.progress)?bankData.progress.filter(Boolean):[],latest=rows.slice().sort((a,b)=>Number(String(b.stage||'').match(/\d+/)?.[0]||0)-Number(String(a.stage||'').match(/\d+/)?.[0]||0)||String(b.happened_on||'').localeCompare(String(a.happened_on||'')))[0],done=rows.filter(x=>/^(selesai|tuntas|rampung)$/i.test(String(x.status||'').trim())).length;
  const mode=row.photo_source||'auto',selectedPhoto=connection?.item?projectPhoto({image_ref:connection.photoRef}):'',latestImage=bank&&(!connection||connection.aggregate)&&['auto','latest'].includes(mode)?projectPhoto({image_ref:latest?.photoUrl||latest?.photo_url}):'';

@@ -59,6 +59,7 @@
 #f4-account-page .f4-project-settings-layout>.f4-admin-fields{width:100%;min-width:0;gap:8px}
 #f4-account-page .f4-project-settings-layout .sa-form-row>label{flex-basis:0;min-width:0;gap:8px}
 #f4-account-page .f4-project-settings-layout .sa-form-row{align-items:start}
+#f4-account-page .f4-project-settings-layout .sa-form-row[hidden],#f4-account-page .f4-project-settings-layout .sa-form-row>label[hidden],#f4-account-page .f4-project-settings-layout .sa-form-row:not(:has(>label:not([hidden]))){display:none}
 #f4-account-page .f4-project-settings-layout .sa-form-row>label :is(input:not([type=checkbox]),select,.f4-control-trigger){height:var(--f4-control-height,42px);min-height:var(--f4-control-height,42px);margin:0;box-sizing:border-box}
 #f4-account-page .f4-project-editor [data-project-status] input[hidden]{display:none}
 #f4-account-page>main .f4-project-template-preview .f4c-card :is(p.f4c-meta,p.f4c-note,p.f4c-description){margin:0;color:#64748b;font-size:11px;line-height:1.5}

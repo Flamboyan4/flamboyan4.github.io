@@ -97,10 +97,10 @@ export function connectedProjectSources(data,excludeId=''){
  }
  return sources;
 }
-export function connectedModuleChoices(data,excludeId=''){
+export function connectedModuleChoices(data,excludeId='',template=''){
  const sources=connectedProjectSources(data,excludeId),modules=sources.filter(s=>s.kind!=='project');
  if(Array.isArray(data?.projects))modules.push({key:'portal:projects',label:'Projek warga',kind:'projects',url:'/#projek'});
- return modules;
+ return template==='informasi'?modules.filter(m=>m.kind==='collection'):template==='portal'?modules.filter(m=>m.kind!=='collection'):modules;
 }
 export function splitConnectedKey(key){
  key=String(key||'');
@@ -134,8 +134,8 @@ export function joinConnectedKey(module,selection){
  return module==='portal:projects'?selection:module+'#'+selection;
 }
 export function connectedProjectData(row,data,bankData){
- if(row.project_kind!=='portal'||row.linked_key==='project')return null;
- if(!row.linked_key)return {pending:true,label:'Pilih data yang dihubungkan'};
+ if(!['portal','informasi'].includes(row.project_kind)||row.linked_key==='project')return null;
+ if(!row.linked_key)return row.project_kind==='informasi'?null:{pending:true,label:'Pilih data yang dihubungkan'};
  const {module,selection}=splitConnectedKey(row.linked_key);
  const found=connectedProjectSources(data,row.id).find(s=>s.key===(module==='portal:projects'?selection:module));
  if(!found||!selection)return {unavailable:true,label:'Sumber data tidak tersedia'};

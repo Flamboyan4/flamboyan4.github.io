@@ -1109,7 +1109,7 @@ function showForm(record){
   const linked=form.elements.namedItem('linked_key');
   const persistedLink=node('input');persistedLink.type='hidden';persistedLink.hidden=true;persistedLink.name='linked_key';persistedLink.value=linked.value;linked.removeAttribute('name');form.append(persistedLink);
   const selectionLabel=node('label'),selection=node('select');selection.setAttribute('aria-label','Pilih data dari sumber');selectionLabel.append(selection);const selectionRow=node('div',undefined,'sa-form-row');selectionRow.append(selectionLabel);linked.parentElement.parentElement.after(selectionRow);
-  let savedSelection='',savedModule='';
+  let savedSelection='',savedModule='',connectionTouched=false;
   const fields=form.elements.namedItem('display_fields');
   // Choose a designed card template first; no free-form layout or block editor.
   const source=form.elements.namedItem('display_source'),finance=form.elements.namedItem('finance_source'),photo=form.elements.namedItem('photo_source'),image=form.elements.namedItem('image_ref');
@@ -1120,8 +1120,8 @@ function showForm(record){
   const templates=[
    ['pesanan','Pemesanan','Pemesan, lunas, DP dan dana masuk'],
    ['penggalangan','Pendanaan','Target, dana terkumpul dan sisa'],
-   ['informasi','Kegiatan','Foto, informasi dan tautan'],
-   ['portal','Proyek terhubung','Perkembangan dari modul lain']
+   ['informasi','Kegiatan','Agenda, dokumentasi, rapat dan inventaris'],
+   ['portal','Projek terhubung','Perkembangan dan data projek lain']
   ];
   let chosen=!!record;const buttons=[];const templateKey=()=>['kas','penggalangan'].includes(typeField.value)?'penggalangan':typeField.value;
   const previewWrap=node('section',undefined,'f4-project-template-preview'),preview=node('div');previewWrap.append(node('h3','Pratinjau kartu'),preview);const workspace=node('div',undefined,'f4-project-settings-layout');grid.before(workspace);workspace.append(grid,previewWrap);
@@ -1131,6 +1131,7 @@ function showForm(record){
   const draftRow=()=>({...Object.fromEntries(['title','description','project_kind','linked_key','image_ref','photo_source','finance_source','fund_target_rp','fund_source','display_source','display_fields','target_url','active','sort_order'].map(k=>[k,value(k)])),id:record?.id||''});
   // Keep existing relations when opening an old record, not when choosing a different template.
   const knownBank=record&&(record.linked_key==='bank-sampah'||String(record.linked_key||'').startsWith('bank-sampah#')||record.display_source==='bank-progress'||(!record.linked_key&&/^bank sampah/i.test(record.title||'')));
+  if(record&&typeField.value==='portal'&&/^portal:(agenda|documentation|meetings|inventory)(?:#|$)/.test(record.linked_key||''))typeField.value='informasi';
   if(knownBank){typeField.value='portal';persistedLink.value=String(record.linked_key||'').startsWith('bank-sampah#')?record.linked_key:'bank-sampah';linked.value='bank-sampah'}
   if(record&&isLegacyJerseyProject(record)){typeField.value='pesanan';linked.value='jersey'}
   if(record&&typeField.value==='kas'&&(!value('finance_source')||value('finance_source')==='auto')&&record.linked_key!=='project'&&String(record.title||'').trim().toLowerCase()==='gapura')finance.value='total';
@@ -1163,27 +1164,27 @@ function showForm(record){
    if(record||typeField.value!=='pesanan'||linked.value!=='project')return null;
    return columns.map(f=>{const label=f.label.trim();if(!label)throw Error('Isi nama semua kolom tambahan.');const options=[...new Set(f.options)];if(f.type==='select'&&(!options.length||options.length>30||options.some(v=>v.length>80)))throw Error('Isi 1–30 pilihan dropdown untuk '+label+'.');return {...f,label,options:f.type==='select'?options:[]}});
   };
-  const catalog=()=>adapter?.connectedModuleChoices(portalData,record?.id)||[];
+  const catalog=()=>adapter?.connectedModuleChoices(portalData,record?.id,typeField.value)||[];
   const recordChoices=()=>adapter?.connectedRecordChoices(linked.value,portalData,bankData,record?.id)||[];
-  const restoreConnection=()=>{if(!adapter||!record||typeField.value!=='portal')return;const split=adapter.splitConnectedKey(persistedLink.value||record.linked_key);savedModule=split.module;savedSelection=split.selection;};
+  const restoreConnection=()=>{if(!adapter||!record||connectionTouched||!['portal','informasi'].includes(typeField.value))return;const split=adapter.splitConnectedKey(knownBank?(String(record.linked_key||'').startsWith('bank-sampah#')?record.linked_key:'bank-sampah'):record.linked_key);savedModule=split.module||'project';savedSelection=split.selection;};
   const targetField=form.elements.namedItem('target_url');
   const refreshKind=()=>{
    let kind=typeField.value;const oldLink=linked.value,oldFinance=finance.value,oldPhoto=photo.value;
-   const order=kind==='pesanan',fund=kind==='kas'||kind==='penggalangan',connected=kind==='portal';
+   const order=kind==='pesanan',fund=kind==='kas'||kind==='penggalangan',connected=kind==='portal',activity=kind==='informasi',sourceEnabled=connected||activity;
    const sources=catalog(),legacyLink=!!record&&record.project_kind==='portal'&&(!record.linked_key||record.linked_key==='project');
-   const connectedOptions=[['',adapter?'Pilih modul sumber':'Memuat sumber data…'],...sources.map(s=>[s.key,s.label])];
-   if(legacyLink)connectedOptions.push(['project','Tautan saja (tanpa data)']);
-   const preferred=connected?(savedModule|| (oldLink==='project'&&!legacyLink?'':oldLink)):oldLink;
-   if(connected&&record&&preferred&&preferred!=='project'&&!connectedOptions.some(([v])=>v===preferred))connectedOptions.push([preferred,'Modul tersimpan · belum tersedia']);
-   setOptions(linked,order?[['project','Pesanan proyek ini'],['jersey','Data pesanan Jersey yang sudah ada']]:connected?connectedOptions:[['project','Data proyek ini']],preferred);
-   linked.setAttribute('aria-label',connected?'Pilih modul sumber':'Modul pesanan');
-   const selected=sources.find(s=>s.key===linked.value);
-   selectionRow.hidden=!connected||!linked.value||linked.value==='project';
-   if(connected){
+   const connectedOptions=[activity?['project','Isi kegiatan sendiri']:['',adapter?'Pilih modul sumber':'Memuat sumber data…'],...sources.map(s=>[s.key,s.label])];
+   if(connected&&legacyLink)connectedOptions.push(['project','Tautan saja (tanpa data)']);
+   const preferred=sourceEnabled?(savedModule||(activity?'project':oldLink==='project'&&!legacyLink?'':oldLink)):oldLink;
+   if(sourceEnabled&&record&&!connectionTouched&&preferred&&preferred!=='project'&&!connectedOptions.some(([v])=>v===preferred))connectedOptions.push([preferred,'Modul tersimpan · belum tersedia']);
+   setOptions(linked,order?[['project','Pesanan proyek ini'],['jersey','Data pesanan Jersey yang sudah ada']]:sourceEnabled?connectedOptions:[['project','Data proyek ini']],preferred);
+   linked.setAttribute('aria-label',activity?'Sumber kegiatan':connected?'Pilih modul sumber':'Modul pesanan');
+   const selected=sources.find(s=>s.key===linked.value),needsRecord=sourceEnabled&&!!linked.value&&linked.value!=='project';
+   selectionRow.hidden=!needsRecord;selectionLabel.hidden=!needsRecord;selection.hidden=!needsRecord;selection.disabled=!needsRecord;
+   if(sourceEnabled){
     const choices=recordChoices(),items=[['',choices.length?'Pilih data yang dihubungkan':linked.value==='bank-sampah'&&!bankFailed?'Memuat perkembangan…':'Data belum tersedia'],...choices.map(x=>[x.value,x.label])];
     if(savedSelection&&savedModule===linked.value&&!items.some(([v])=>v===savedSelection))items.push([savedSelection,'Data tersimpan · belum tersedia']);
     setOptions(selection,items,savedModule===linked.value?savedSelection:'');
-    if(adapter)persistedLink.value=linked.value==='project'?'project':adapter.joinConnectedKey(linked.value,selection.value);
+    if(linked.value==='project')persistedLink.value='project';else if(adapter)persistedLink.value=adapter.joinConnectedKey(linked.value,selection.value);
    }else{persistedLink.value=linked.value;setOptions(selection,[['','Pilih data yang dihubungkan']],'');}
    const connection=adapter?.connectedProjectData(draftRow(),portalData,bankData);
    targetField.placeholder=connection?.url?'Tautan tujuan (opsional) · '+connection.url:'Tautan tujuan (opsional)';
@@ -1199,15 +1200,15 @@ function showForm(record){
    const existing=statusField.value,custom=statusSelect.value==='__custom'&&!statusSelect.hidden;statusSelect.hidden=!statuses.length;statusField.hidden=!!statuses.length&&!custom;
    if(statuses.length){if(!order&&existing&&!statuses.includes(existing)&&!custom)statuses.push(existing);setOptions(statusSelect,[['','Status / progres'],...statuses.map(x=>[x,x]),...(!order?[['__custom','Status lainnya…']]:[])],!order&&custom?'__custom':existing);if(order){statusField.hidden=true;statusField.value=statusSelect.value;}}
    statusLabel.dataset.projectStatus=statuses.length?'true':'false';
-   statusLabel.hidden=connected&&linked.value!=='project';
+   statusLabel.hidden=sourceEnabled&&linked.value!=='project';
    setOptions(photo,[['','Otomatis'],['manual','Foto / folder pilihan'],...(bank?[['latest','Foto perkembangan terbaru']]:[]),['none','Tanpa foto']],oldPhoto);
-   hide(linked,!order&&!connected);hide(finance,!order&&!fund);hide(category,finance.value!=='category');hide(goal,!fund||finance.value==='none');hide(image,photo.value==='none');
+   hide(linked,!order&&!sourceEnabled);hide(finance,!order&&!fund);hide(category,finance.value!=='category');hide(goal,!fund||finance.value==='none');hide(image,photo.value==='none');
    schemaSection.hidden=!!record||!order||linked.value!=='project';hide(form.elements.namedItem('target_url'),order);
    workspace.hidden=!chosen;grid.hidden=!chosen;previewWrap.hidden=!chosen;
    for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(chosen&&key===templateKey()));
-   note.textContent=!chosen?'':connected?linked.value==='project'?'Tautan saja, tanpa data otomatis.':selected&&selection.value&&recordChoices().some(x=>x.value===selection.value)?'Data terhubung · '+selected.label:selected?'Pilih data yang ingin dihubungkan.':adapter?'Pilih modul sumber.':'Memuat daftar sumber…':order&&linked.value==='jersey'?'Menggunakan tabel pesanan Jersey yang sudah ada.':order?'Tabel terhubung otomatis ke proyek ini. Tidak perlu tautan.':kind==='penggalangan'?'Kontribusi dikelola per proyek.':finance.value==='total'?'Menggunakan saldo Kas Lorong, bukan dana khusus proyek.':'';
+   note.textContent=!chosen?'':sourceEnabled?linked.value==='project'?(activity?'':'Tautan saja, tanpa data otomatis.'):selected&&selection.value&&recordChoices().some(x=>x.value===selection.value)?'Data terhubung · '+selected.label:selected?'Pilih data yang ingin dihubungkan.':adapter?'Pilih modul sumber.':'Memuat daftar sumber…':order&&linked.value==='jersey'?'Menggunakan tabel pesanan Jersey yang sudah ada.':order?'Tabel terhubung otomatis ke proyek ini. Tidak perlu tautan.':kind==='penggalangan'?'Kontribusi dikelola per proyek.':finance.value==='total'?'Menggunakan saldo Kas Lorong, bukan dana khusus proyek.':'';
   };
-  for(const [key,label,details] of templates){const b=node('button',undefined,'f4-project-template-option');b.type='button';const mini=node('span',undefined,'f4-template-mini');mini.dataset.kind=key;mini.setAttribute('aria-hidden','true');mini.append(node('i'),node('b'),node('em'));b.append(mini,node('strong',label),node('small',details));b.onclick=()=>{const changed=!chosen||templateKey()!==key;chosen=true;if(changed){typeField.value=key;linked.value='project';persistedLink.value='project';savedModule='';savedSelection='';finance.value='';source.value='';fields.value='';}refreshKind();drawPreview()};buttons.push([key,b]);options.append(b)}
+  for(const [key,label,details] of templates){const b=node('button',undefined,'f4-project-template-option');b.type='button';const mini=node('span',undefined,'f4-template-mini');mini.dataset.kind=key;mini.setAttribute('aria-hidden','true');mini.append(node('i'),node('b'),node('em'));b.append(mini,node('strong',label),node('small',details));b.onclick=()=>{const changed=!chosen||templateKey()!==key;chosen=true;if(changed){connectionTouched=true;typeField.value=key;linked.value='project';persistedLink.value='project';savedModule='';savedSelection='';finance.value='';source.value='';fields.value='';}refreshKind();drawPreview()};buttons.push([key,b]);options.append(b)}
   const drawPreview=()=>{
    if(!chosen||!form.isConnected)return;
    if(!adapter||!renderer){preview.replaceChildren(node('p','Memuat pratinjau…','f4-project-builder-caption'));return}
@@ -1224,14 +1225,14 @@ function showForm(record){
    else if(bank&&!bankData)preview.append(node('p',bankFailed?'Data perkembangan belum tersedia.':'Memuat perkembangan…','f4-project-builder-caption'));
    if(bank&&!bankData&&!bankTask&&!bankFailed)bankTask=import('/portal-live/bank-progress-source.js?v=20261202-isolated-v1').then(m=>m.readBankProgress()).then(d=>{bankData=d}).catch(()=>{bankFailed=true}).finally(()=>{bankTask=null;refreshKind();drawPreview()});
   };
-  linked.addEventListener('change',()=>{savedModule=linked.value;savedSelection='';refreshKind();drawPreview()});
-  selection.addEventListener('change',()=>{savedModule=linked.value;savedSelection=selection.value;refreshKind();drawPreview()});
+  linked.addEventListener('change',()=>{connectionTouched=true;savedModule=linked.value;savedSelection='';refreshKind();drawPreview()});
+  selection.addEventListener('change',()=>{connectionTouched=true;savedModule=linked.value;savedSelection=selection.value;refreshKind();drawPreview()});
   for(const control of [finance,photo])control?.addEventListener('change',()=>{refreshKind();drawPreview()});
   form.addEventListener('input',drawPreview);form.addEventListener('change',drawPreview);
-  form.addEventListener('submit',event=>{const invalidConnection=typeField.value==='portal'&&(!linked.value||(linked.value==='project'?!targetField.value.trim():!catalog().some(s=>s.key===linked.value)||!recordChoices().some(x=>x.value===selection.value)));if(!chosen||invalidConnection){event.preventDefault();event.stopImmediatePropagation();note.textContent=!chosen?'Pilih template kartu terlebih dahulu.':linked.value==='project'?'Isi tautan tujuan.':'Pilih modul dan data yang ingin dihubungkan.';picker.scrollIntoView({block:'nearest'})}},true);
+  form.addEventListener('submit',event=>{const connected=typeField.value==='portal',activity=typeField.value==='informasi';const invalidConnection=(connected||activity)&&(!linked.value||(linked.value==='project'?connected&&!targetField.value.trim():!catalog().some(s=>s.key===linked.value)||!recordChoices().some(x=>x.value===selection.value)));if(!chosen||invalidConnection){event.preventDefault();event.stopImmediatePropagation();note.textContent=!chosen?'Pilih template kartu terlebih dahulu.':linked.value==='project'?'Isi tautan tujuan.':'Pilih modul dan data yang ingin dihubungkan.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261203-record-selection-v2'),import('/portal-live/project-card-renderer.js?v=20261203-record-selection-v2')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261203-template-source-split-v1'),import('/portal-live/project-card-renderer.js?v=20261203-template-source-split-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d;refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});
