@@ -137,7 +137,7 @@ function pdfBlob(pages,wmm,hmm){
 }
 
 async function renderRtVector(s,d){
- const W=210*pt,H=297*pt,M=72,BW=W-2*M,enc=new TextEncoder();
+ const W=210*pt,H=297*pt,M=72,BW=W-2*M,headerX=12.7*pt,headerTop=9*pt,enc=new TextEncoder();
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
  const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
  const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
@@ -181,7 +181,7 @@ async function renderRtVector(s,d){
  const hr=[...table.tHead.rows],br=[...table.tBodies].flatMap(t=>[...t.rows]),fr=[...table.tFoot?.rows||[]];
  let fs=8.1;const build=()=>({head:hr.map(r=>modelRow(r,'head',fs)),body:br.map(r=>modelRow(r,'body',fs)),foot:fr.map(r=>modelRow(r,'foot',fs))});
  let model=build();const height=m=>[...m.head,...m.body,...m.foot].reduce((n,r)=>n+r.height,0);
- while(fs>7.1&&height(model)>H-2*M-125){fs=Math.max(7.1,fs-.2);model=build()}
+ while(fs>7.1&&height(model)>H-2*M-65){fs=Math.max(7.1,fs-.2);model=build()}
  const pages=[];let pg,y;
  function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
  pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
@@ -191,9 +191,12 @@ async function renderRtVector(s,d){
  // Paint fills and text first, then draw each shared grid edge exactly once.
  function draw(r){for(const c of r.cells){if(c.bg)rect(c.l,y,c.r-c.l,r.height,c.bg);let t=y+(r.height-c.lines.length*r.fs*1.16)/2;const x=c.align==='right'?c.r-2:c.align==='center'?(c.l+c.r)/2:c.l+2;for(const l of c.lines){text(l,x,t,r.fs,c.bold,c.ink,c.align);t+=r.fs*1.16}}
  pg.edges.push([M,y,W-M,y]);for(const c of r.cells)pg.edges.push([c.l,y,c.l,y+r.height]);pg.edges.push([W-M,y,W-M,y+r.height]);y+=r.height;pg.edges.push([M,y,W-M,y])}
- function start(){pg={pdf:[],svg:[],edges:[]};pages.push(pg);y=M;
- pg.pdf.push('q 33 0 0 33 '+fmt(M)+' '+fmt(H-y-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+M+'" y="'+y+'" width="33" height="33"/>');
- text(brand,M+40,y+1,12,true,'#2e1065');text(address,M+40,y+16,8,false,'#475569');y+=37;line(M,y,W-M,y,.65,'#5b21b6');y+=5;text(title,W/2,y,11,true,'#172033','center');y+=14;text(period,W/2,y,8,false,'#475569','center');y+=15;model.head.forEach(draw)}
+ function start(){pg={pdf:[],svg:[],edges:[]};pages.push(pg);
+ // Letterhead occupies its own header band, outside the normal body margins.
+ const hy=headerTop;
+ pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-hy-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
+ text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,'#5b21b6');
+ y=M;text(title,W/2,y,11,true,'#172033','center');y+=14;text(period,W/2,y,8,false,'#475569','center');y+=15;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
  const noteLines=wrap(note,BW-112,7.4,false),tail=Math.max(24,noteLines.length*9)+8;
  const footH=model.foot.reduce((n,r)=>n+r.height,0);
