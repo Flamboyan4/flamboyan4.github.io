@@ -44,7 +44,12 @@
  * sekarang sidebar/menu + utility bar berasal dari shell terpadu. */
 body>header, body>section:first-of-type { display:none; }
 body {background:#fff;color:var(--f4-portal-text)}
-#f4-portal-home-main {padding:10px 16px 24px;max-width:var(--f4-content-max,1040px)}
+/* Beranda: whitespace within a group, a thin divider between content groups. */
+#f4-portal-home-main {--f4-home-section-gap:24px;display:flex;flex-direction:column;gap:var(--f4-home-section-gap);padding:10px 16px 24px;max-width:var(--f4-content-max,1040px)}
+#f4-portal-home-main>section{min-width:0;margin-block:0}
+#f4-portal-home-main>:is(#rencana,#projek,#cerita-warga,#komentar-warga){border-top:1px solid #e5e7eb;padding-top:var(--f4-home-section-gap)}
+/* Agenda and Arisan belong to one activity group. Hidden sections take no space. */
+#f4-portal-home-main>#arisan{margin-top:0}
 #banner-slider-container {border-radius:var(--f4-portal-card-radius)}
 /* Public cash summary: totals only; private journal remains a separate section. */
 #f4-public-cash[hidden]{display:none}
@@ -97,7 +102,7 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 
 @media(max-width:1023px){
  /* The shared shell owns viewport and scrolling. */
- #f4-portal-home-main{--f4-home-inset:13px;box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;gap:18px}
+ #f4-portal-home-main{--f4-home-inset:13px;box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;--f4-home-section-gap:18px}
  body>main>section{min-width:0;margin-bottom:0}
  /* Pakai rasio banner sumber 1600:500 agar visual tidak terpotong kiri/kanan. */
  #banner-slider-container{aspect-ratio:1600/500;min-height:0;max-height:none}
