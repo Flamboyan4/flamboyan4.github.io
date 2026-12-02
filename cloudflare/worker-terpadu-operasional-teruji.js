@@ -2304,6 +2304,37 @@ async function treasuryApi(request,env,who,url){
 __name(treasuryApi,"treasuryApi");
 
 // Reusable project data modules. Financial history is never deleted or cross-posted to the cash journal.
+// Additive per-project order columns. Core quantities and payments remain in the existing ledger.
+async function projectOrderSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS f4_project_order_fields(project_id TEXT PRIMARY KEY, fields_json TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS f4_project_order_extras(order_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, values_json TEXT NOT NULL)"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_f4_project_order_extras_project ON f4_project_order_extras(project_id)")
+ ]);
+}
+function normalizeProjectOrderFields(input){
+ if(!Array.isArray(input)||input.length>20)throw Error("Maksimal 20 kolom tambahan.");
+ const seen=new Set();return input.map(f=>{
+  const key=String(f.key||""),label=String(f.label||"").trim(),type=String(f.type||"");
+  if(!/^x_[a-z0-9]{8,32}$/.test(key)||seen.has(key)||!label||label.length>60||!["text","number","date","select"].includes(type))throw Error("Kolom tambahan tidak valid.");
+  seen.add(key);
+  const options=type==="select"?[...new Set((Array.isArray(f.options)?f.options:[]).map(x=>String(x).trim()).filter(Boolean))]:[];
+  if(type==="select"&&(!options.length||options.length>30||options.some(x=>x.length>80)))throw Error("Dropdown harus memiliki 1–30 pilihan.");
+  return {key,label,type,options,required:f.required===true};
+ });
+}
+function normalizeProjectOrderExtras(fields,input,old={}){
+ const value=input??{};if(typeof value!=="object"||Array.isArray(value))throw Error("Data kolom tidak valid.");
+ const clean={...old};for(const f of fields){
+  const v=String(Object.hasOwn(value,f.key)?value[f.key]??"":old[f.key]??"").trim();
+  if(f.required&&!v)throw Error(f.label+" wajib diisi.");
+  if(v.length>500)throw Error(f.label+" terlalu panjang.");
+  if(v&&f.type==="number"&&(!Number.isFinite(Number(v))||Math.abs(Number(v))>1e12))throw Error(f.label+" harus angka.");
+  if(v&&f.type==="date"&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v)||!Number.isFinite(Date.parse(v+"T12:00:00Z"))))throw Error(f.label+" harus tanggal.");
+  if(v&&f.type==="select"&&!f.options.includes(v))throw Error(f.label+" tidak sesuai pilihan.");
+  clean[f.key]=v;
+ }return clean;
+}
 async function handleProjectModule(request,env,who,url){
   const denied=superadmin(who);if(denied)return denied;
   const mode=url.pathname.endsWith("/orders")?"orders":"contributions";
@@ -2315,10 +2346,13 @@ async function handleProjectModule(request,env,who,url){
   if(!project)return err("Proyek tidak ditemukan.",404);
   if(project.project_kind!==(mode==="orders"?"pesanan":"penggalangan"))
     return err("Jenis proyek tidak mendukung tabel ini.",409);
+  let customFields=[];
+  if(mode==="orders"){await projectOrderSchema(db);const schema=await one(db,"SELECT fields_json FROM f4_project_order_fields WHERE project_id=?",[projectId]);customFields=normalizeProjectOrderFields(JSON.parse(schema?.fields_json||"[]"));}
   if(request.method==="GET"){
     const data=await list(db,"SELECT * FROM "+table+" WHERE project_id=? ORDER BY created_at DESC,id DESC LIMIT 501",[projectId]);
     if(data.length>500)return err("Daftar melebihi 500 baris. Tidak menampilkan laporan terpotong.",503);
-    return ok({projectId,projectTitle:project.title,data});
+    if(mode==="orders"){const extras=await list(db,"SELECT order_id,values_json FROM f4_project_order_extras WHERE project_id=?",[projectId]);const byId=new Map(extras.map(x=>[x.order_id,JSON.parse(x.values_json)]));for(const row of data)row.extra=byId.get(row.id)||{};}
+    return ok({projectId,projectTitle:project.title,data,fields:customFields});
   }
   if(request.method!=="POST")return err("Metode tidak didukung.",405);
   const origin=request.headers.get("origin")||"";
@@ -2326,6 +2360,15 @@ async function handleProjectModule(request,env,who,url){
     return err("Asal permintaan tidak diizinkan.",403);
   let payload;try{payload=await body(request)}catch(e){return err(e.message,400)}
   const action=String(payload.action||"save"),id=String(payload.id||"");
+  if(action==="schema"&&mode==="orders"){
+   let next;try{next=normalizeProjectOrderFields(payload.fields);
+    const count=await one(db,"SELECT COUNT(*) AS n FROM portal_project_orders WHERE project_id=?",[projectId]);
+    if(Number(count?.n||0)>0)for(const before of customFields){const after=next.find(f=>f.key===before.key);if(!after||after.type!==before.type||before.options.some(v=>!after.options.includes(v)))throw Error("Kolom yang sudah dipakai tidak boleh dihapus, diganti jenis, atau dikurangi pilihannya. Data lama harus tetap terbaca.")}
+   }catch(e){return err(e.message,400)}
+   await db.batch([db.prepare("INSERT INTO f4_project_order_fields(project_id,fields_json) VALUES(?,?) ON CONFLICT(project_id) DO UPDATE SET fields_json=excluded.fields_json,updated_at=CURRENT_TIMESTAMP").bind(projectId,JSON.stringify(next)),
+    db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind("audit:"+crypto.randomUUID(),who.id,"project_module","schema","project_order_fields",projectId,JSON.stringify(customFields),JSON.stringify(next))]);
+   return ok({fields:next});
+  }
   if(!["save","cancel"].includes(action)||id.length>150)return err("Aksi atau ID tidak valid.",400);
   const old=id?await one(db,"SELECT * FROM "+table+" WHERE id=? AND project_id=?",[id,projectId]):null;
   if(id&&!old)return err("Catatan tidak ditemukan dalam proyek ini.",404);
@@ -2346,9 +2389,11 @@ async function handleProjectModule(request,env,who,url){
   const method=limitText(val.payment_method,70);
   if(method.length>70)return err("Metode pembayaran terlalu panjang.",400);
   const notes=limitText(val.notes,500);
-  let clean,cols;
+  let clean,cols,extra=null,oldExtra={};
   try{
     if(mode==="orders"){
+      if(old){const saved=await one(db,"SELECT values_json FROM f4_project_order_extras WHERE order_id=? AND project_id=?",[id,projectId]);oldExtra=JSON.parse(saved?.values_json||"{}")}
+      extra=normalizeProjectOrderExtras(customFields,val.extra,oldExtra);
       const resident=limitText(val.resident,160),item=limitText(val.item_name,180);
       const quantity=Number(val.quantity),price=rupiahField(val.unit_price_rp),paid=rupiahField(val.paid_rp);
       if(!resident||!item||!Number.isSafeInteger(quantity)||quantity<1||quantity>10000)
@@ -2365,17 +2410,19 @@ async function handleProjectModule(request,env,who,url){
       cols=["contributor","amount_rp","payment_method","contributed_on","notes"];
     }
   }catch(e){return err(e.message||"Isian tidak valid.",400)}
+  const extraWrite=orderId=>db.prepare("INSERT INTO f4_project_order_extras(order_id,project_id,values_json) VALUES(?,?,?) ON CONFLICT(order_id) DO UPDATE SET values_json=excluded.values_json").bind(orderId,projectId,JSON.stringify(extra));
   if(old){
-    const next={...old,...clean};
+    const next={...old,...clean,...(extra?{extra}:{})};
     const increase=mode==="orders"?Number(clean.paid_rp)-Number(old.paid_rp||0):0;
     const observed=increase>0?treasuryReceiptObservation(db,"project_order",id,"project:"+projectId,increase,
       "Pembayaran barang — "+String(clean.resident||"").slice(0,95)):null;
     await db.batch([
       db.prepare("UPDATE "+table+" SET "+cols.map(k=>k+"=?").join(",")+",updated_at=CURRENT_TIMESTAMP WHERE id=? AND project_id=?")
         .bind(...cols.map(k=>clean[k]),id,projectId),
+      ...(extra?[extraWrite(id)]:[]),
       ...(observed?[observed]:[]),
       db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)")
-        .bind("audit:"+crypto.randomUUID(),who.id,"project_module","edit",table,id,JSON.stringify(old),JSON.stringify(next))
+        .bind("audit:"+crypto.randomUUID(),who.id,"project_module","edit",table,id,JSON.stringify({...old,...(extra?{extra:oldExtra}:{})}),JSON.stringify(next))
     ]);
     return ok({id,updated:true});
   }
@@ -2386,9 +2433,10 @@ async function handleProjectModule(request,env,who,url){
   await db.batch([
     db.prepare("INSERT INTO "+table+"(id,project_id,"+cols.join(",")+") VALUES("+Array(cols.length+2).fill("?").join(",")+")")
       .bind(newId,projectId,...cols.map(k=>clean[k])),
+    ...(extra?[extraWrite(newId)]:[]),
     ...(observed?[observed]:[]),
     db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)")
-      .bind("audit:"+crypto.randomUUID(),who.id,"project_module","create",table,newId,null,JSON.stringify({project_id:projectId,...clean}))
+      .bind("audit:"+crypto.randomUUID(),who.id,"project_module","create",table,newId,null,JSON.stringify({project_id:projectId,...clean,...(extra?{extra}:{})}))
   ]);
   return ok({id:newId,created:true},201);
 }
