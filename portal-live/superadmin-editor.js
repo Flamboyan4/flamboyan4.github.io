@@ -1197,7 +1197,7 @@ function showForm(record){
    form.append(btn('Buka Tabel Jersey Lama',()=>__f4.window.openSuperadminEditor?.('jersey'),'f4-admin-btn f4-admin-primary'));
   else if(record&&['pesanan','penggalangan'].includes(record.project_kind))
    form.append(btn(record.project_kind==='pesanan'?'Kelola Tabel & Laporan':'Kelola Kontribusi & Laporan',
-    ()=>__f4.window.F4ProjectModule?.open(record),'f4-admin-btn f4-admin-primary'));
+    ()=>__f4.window.F4ProjectModule?.open(record,{configure:record.project_kind==='pesanan'}),'f4-admin-btn f4-admin-primary'));
  }
  if(active==='documentation'||active==='inventory'){
   const msg=node('p',active==='documentation'?'Gunakan tautan folder Google Drive untuk beberapa media.':'Gunakan tautan foto Google Drive.','f4-admin-note');
@@ -1309,7 +1309,7 @@ function showForm(record){
  }
  const notice=node('p','','f4-admin-message');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
- actions.append(btn('Batal',viewList),btn(record?'Simpan Perubahan':'Tambah Pesanan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary'));
+ actions.append(btn('Batal',viewList),btn(record?'Simpan Perubahan':active==='projects'?'Simpan Proyek':active==='jersey'?'Tambah Pesanan':'Simpan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary'));
  form.append(actions);
  form.addEventListener('submit',async(e)=>{
   e.preventDefault();
@@ -1459,7 +1459,7 @@ function showForm(record){
    if(active==='projects'&&!record&&saved?.id){
     const newest=records.find(x=>(0,__f4.globals.String)(x.id)===(0,__f4.globals.String)(saved.id));
     if(newest&&['pesanan','penggalangan'].includes(newest.project_kind)){
-     await __f4.window.F4ProjectModule?.open(newest);
+     await __f4.window.F4ProjectModule?.open(newest,{configure:newest.project_kind==='pesanan'&&!isLegacyJerseyProject(newest)});
     }
    }
    if(active==='jersey'){
