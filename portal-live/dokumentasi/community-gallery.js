@@ -621,6 +621,7 @@ async function uploadDialog(onUploaded){
  const notifyProfile=()=>{if(fromProfile&&uploaded){uploaded=false;onUploaded()}};
  const viewGallery=button(fromProfile?'Lihat unggahan':'Lihat di Galeri','arrow',fromProfile?()=>dlg.close():refreshGallery,'primary');
  let files=[],urls=[],completedFiles=new __f4.globals.Set(),stage=1,sending=false;
+ let batchId=__f4.globals.crypto.randomUUID();
  const title=dlg.head.querySelector('strong'),closeButton=dlg.head.querySelector('button');
  const back=button(null,null,()=>{if(!sending&&!completedFiles.size)showStage(1)},'f4g-upload-back');
  back.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
@@ -650,7 +651,7 @@ async function uploadDialog(onUploaded){
  const update=()=>{
   urls.forEach(x=>__f4.globals.URL.revokeObjectURL(x));urls=[];
   preview.replaceChildren();files=__f4.globals.Array.from(picker.files||[]).slice(0,12);
-  completedFiles.clear();viewGallery.remove();
+  completedFiles.clear();batchId=__f4.globals.crypto.randomUUID();viewGallery.remove();
   message(footer,picker.files.length>12?'Maksimal 12 foto diproses dalam satu kiriman.':'',picker.files.length>12);
   drop.classList.toggle('has-files',files.length>0);
   drop.querySelector('strong').textContent=files.length?'Ganti Pilihan Foto':'Pilih Foto';
@@ -701,7 +702,7 @@ async function uploadDialog(onUploaded){
     message(footer,'Mengunggah foto '+(completedFiles.size+1)+' dari '+files.length+'…');
     try{
      const blob=await imageBlob(file);
-     const params=new __f4.globals.URLSearchParams({album:albumId,name:file.name.replace(/\.[^.]+$/,'')+'.jpg',caption:caption.value.trim()});
+     const params=new __f4.globals.URLSearchParams({album:albumId,name:file.name.replace(/\.[^.]+$/,'')+'.jpg',caption:caption.value.trim(),batchId,position:String(i)});
      if(personal&&category.value)params.set('photoCategory',category.value);
      const response=await (0,__f4.globals.fetch)(endpoint('/upload?'+params),{
       method:'POST',body:blob,headers:{'content-type':'image/jpeg'},credentials:'include',cache:'no-store'
