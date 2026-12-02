@@ -2631,7 +2631,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const paging=__f4.globals.document.getElementById('f4-agenda-desktop-pages'),perPage=4,total=__f4.globals.Math.max(1,__f4.globals.Math.ceil(displayData.length/perPage));
       f4DesktopAgendaPage=__f4.globals.Math.min(f4DesktopAgendaPage,total-1);
       const renderDesktop=()=>{
-        const items=displayData.slice(f4DesktopAgendaPage*perPage,(f4DesktopAgendaPage+1)*perPage);
+        const items=paging?displayData.slice(f4DesktopAgendaPage*perPage,(f4DesktopAgendaPage+1)*perPage):displayData;
         list.replaceChildren(...(items.length?items.map(item=>f4AgendaRow(item)):[empty('Belum ada agenda.')]));
         if(paging){const [prev,next]=paging.querySelectorAll('button');paging.hidden=total<=1;prev.disabled=f4DesktopAgendaPage===0;next.disabled=f4DesktopAgendaPage>=total-1;paging.querySelector('span').textContent=(f4DesktopAgendaPage+1)+' / '+total;prev.onclick=()=>{if(f4DesktopAgendaPage>0){f4DesktopAgendaPage--;renderDesktop()}};next.onclick=()=>{if(f4DesktopAgendaPage<total-1){f4DesktopAgendaPage++;renderDesktop()}}}
       };
