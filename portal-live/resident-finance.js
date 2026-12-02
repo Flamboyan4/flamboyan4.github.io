@@ -174,9 +174,16 @@ function programPair(...metrics){const grid=el('div','rp-program-pair');grid.app
 function programDistribution(total){
  const box=el('div','rp-program-distribution');
  const parts=[['Hak warga',total.hakWarga,'#159b69'],['Bagian lingkungan',total.kasLorong,'#6550dd'],['Operasional',total.operasional,'#0e9dcc'],['Cadangan',total.cadangan,'#f4a622']];
- const sum=parts.reduce((a,p)=>a+p[1],0);
- if(sum>0){const track=el('div','rp-program-segments');track.setAttribute('role','img');track.setAttribute('aria-label','Komposisi pembagian dana');for(const [label,value,color] of parts){if(!value)continue;const segment=el('span');segment.style.flexGrow=String(value);segment.style.backgroundColor=color;segment.title=label+' '+money(value);track.append(segment)}box.append(track)}
- for(const [label,value,color] of parts){const row=el('div','rp-program-distribution-row'),dot=el('span','rp-finance-dot');dot.style.backgroundColor=color;row.append(dot,el('span','',label),el('strong','',money(value)));box.append(row)}
+ const sum=parts.reduce((a,p)=>a+p[1],0),circ=2*Math.PI*43;
+ const graph=el('div','rp-program-donut'),legend=el('div','rp-program-distribution-legend');
+ let offset=0;
+ let svg='<svg viewBox="0 0 116 116" role="img" aria-label="'+cashEsc(sum>0?'Diagram pembagian hasil penjualan':'Belum ada hasil penjualan untuk dibagikan')+'" xmlns="http://www.w3.org/2000/svg"><circle cx="58" cy="58" r="43" fill="none" stroke="#e8ebf1" stroke-width="15"/>';
+ for(const [label,value,color] of parts){
+  if(sum>0&&value>0){const length=circ*value/sum;svg+='<circle cx="58" cy="58" r="43" fill="none" stroke="'+color+'" stroke-width="15" stroke-dasharray="'+length+' '+(circ-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 58 58)"><title>'+cashEsc(label+' '+money(value))+'</title></circle>';offset+=length}
+  const row=el('div','rp-program-distribution-row'),dot=el('span','rp-finance-dot'),info=el('div');dot.style.backgroundColor=color;info.append(el('span','',label),el('small','',sum>0?(value/sum*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—'));row.append(dot,info,el('strong','',money(value)));legend.append(row)
+ }
+ graph.innerHTML=svg+'</svg>';
+ const center=el('div','rp-program-donut-center');center.append(el('small','','Dibagikan'),el('strong','',cashCompact(sum)));graph.append(center);box.append(graph,legend);
  return box;
 }
 function cashChart(title,buckets,line,year,month){
@@ -352,7 +359,6 @@ async function loadEnvironment(seq){
    for(const m of report.bulanan){const o=el('option','',m.periode);o.value=m.periode;filter.append(o)}
    const top=el('div','rp-finance-toolbar rp-program-period');top.append(el('h3','','Aktivitas keuangan'),filter);bank.append(top);
    const detail=el('div','rp-finance-program-detail');bank.append(detail);
-   const fields=[['hasilPenjualan','Hasil penjualan'],['hakWarga','Hak warga'],['kasLorong','Bagian lingkungan'],['operasional','Operasional'],['cadangan','Cadangan'],['pengeluaran','Pengeluaran']];
    function paint(){
     const total=bankReportTotals(report,filter.value);detail.replaceChildren();
     if(!total){detail.append(el('p','rp-empty','Data periode belum tersedia.'));return}
@@ -364,10 +370,9 @@ async function loadEnvironment(seq){
     }
     const sales=el('section','rp-program-sales');
     const salesHead=el('div','rp-program-sales-head');salesHead.append(el('h3','','Hasil penjualan'),el('strong','rp-program-sales-amount',money(total.hasilPenjualan)));sales.append(salesHead);
-    if(total.batch===0){const empty=el('div','rp-program-empty-state'),icon=el('span','rp-program-status-icon');icon.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V5m5 10V8"/></svg>';empty.append(icon,el('p','rp-program-empty','Belum ada penjualan disahkan'));sales.append(empty);}
-    else{sales.append(programDistribution(total))}
-    const detailRows=total.batch===0?fields.filter(([key])=>key!=='hasilPenjualan'):fields.filter(([key])=>key==='pengeluaran');
-    sales.append(programDetails(total.batch===0?'Rincian pembagian & pengeluaran':'Rincian pengeluaran',detailRows.map(([key,label])=>[label,total[key]]),'Estimasi setoran belum menjadi saldo sah.'));detail.append(sales);
+    sales.append(el('h4','rp-program-chart-title','Pembagian hasil'),programDistribution(total));
+    if(total.batch===0)sales.append(el('p','rp-program-empty','Belum ada penjualan disahkan. Diagram terisi otomatis setelah pengesahan.'));
+    sales.append(programDetails('Rincian pengeluaran',[['Pengeluaran',total.pengeluaran]],'Estimasi setoran belum menjadi saldo sah.'));detail.append(sales);
    }
    filter.onchange=paint;paint();
   }else bank.append(el('p','rp-empty','Laporan pembagian hasil belum dapat dimuat.'));
