@@ -2633,7 +2633,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function f4MobileAddDate(iso,days){const d=f4ScheduleDate(iso);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
     function f4MobileAgendaIcon(kind){
       const n=f4MobileEl('span','f4-mobile-event-icon');
-      const paths=kind==='bank'?'<path d="m7 7 3-5 4 7m-4-7 6 1M17 11l5 7h-8m8 0-3 4M10 18H2l4-7m-4 7 2 4"/>':kind==='gorol'?'<path d="m14 3 7 7-3 3-7-7zM3 21l10-10m-7 5 3 3"/>':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/>';
+      const paths=kind==='bank'?'<path d="M7 6l3-4 4 6m-4-6 6 1M18 10l4 6-3 4h-7m10-4-5-1M9 20H4l-2-4 4-6m-4 6 6 1"/>':kind==='gorol'?'<path d="m14 3 7 7-3 3-7-7zM3 21l10-10m-7 5 3 3"/>':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/>';
       n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';return n
     }
     function f4MobileAgendaPick(iso,manual=true,closeCalendar=false){
@@ -2695,7 +2695,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         if(item.deskripsi)detail.append(f4MobileEl('p','',item.deskripsi));
         const actions=f4MobileEl('div','f4-mobile-event-actions');
         if(item.status)actions.append(f4MobileEl('span','f4-mobile-event-status',item.status));
-        const share=f4MobileEl('button','f4-mobile-event-share');share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg><span>Bagikan</span>';share.onclick=()=>salinLinkAgenda(selected);actions.append(share);detail.append(actions);
+        const share=f4MobileEl('button','f4-mobile-event-share');share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg><span>Bagikan</span>';share.onclick=()=>salinLinkAgenda(selected);actions.append(share);detail.append(actions);
         section.append(button,detail);nodes.push(section);
       }
       if(!nodes.length){
@@ -3311,7 +3311,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       card.querySelector('[data-f4-project-share]')?.remove();
       const button=f4ProjectCardEl('button','f4-share-icon','');
       button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
-      button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
+      button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>';
       button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
       const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
@@ -3452,57 +3452,37 @@ function f4SetBankProjectPhoto(item){
  };
  photo.onerror=next;next();
 }
+let f4BankProjectRequest=0;
 async function loadProgresBankSampahIndex(){
  const target=__f4.globals.document.getElementById('bs-step-title');if(!target)return;
+ const seq=++f4BankProjectRequest;
  const set=(id,value)=>{const el=__f4.globals.document.getElementById(id);if(el)el.textContent=(0,__f4.globals.String)(value||'—')};
- const fallback=message=>{set('bs-step-tag','Bank Sampah');set('bs-step-title',message);set('bs-info-1','—');set('bs-info-2','—');f4SetBankProjectPhoto(null);};
- const read=async(path,key,timeout)=>{
-  const controller=new __f4.globals.AbortController();
-  const timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),timeout);
-  try{
-   const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id'+path,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
-   if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
-   const data=await response.json();
-   if(data.ok===false||!__f4.globals.Array.isArray(data[key]))throw (0,__f4.globals.Error)(data.error||'Data perkembangan tidak tersedia');
-   return data[key];
+ const read=async(path,key)=>{
+  const controller=new __f4.globals.AbortController();const timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),10000);
+  try{const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id'+path,{credentials:'omit',cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();
+   if(data.ok===false||!__f4.globals.Array.isArray(data[key]))throw Error('Data tidak tersedia');return data[key];
   }finally{(0,__f4.globals.clearTimeout)(timer)}
  };
- const normalize=row=>({
-   title:(0,__f4.globals.String)(row.title||row.judul||row.name||'Perkembangan Bank Sampah'),
-   stage:(0,__f4.globals.String)(row.stage||row.langkah||row.tahap||''),
-   description:(0,__f4.globals.String)(row.description||row.deskripsi||row.keterangan||''),
-   status:(0,__f4.globals.String)(row.status||''),
-   date:(0,__f4.globals.String)(row.happened_on||row.tanggal||row.date||''),
-   next:(0,__f4.globals.String)(row.next_step||row.nextStep||row.agenda||row.nextAgenda||row.berikutnya||''),
-   photo:(0,__f4.globals.String)(row.photo_url||row.photoUrl||row.foto||row.imageUrl||'')
- });
- const paint=rows=>{
-  if(!target.isConnected)return false;
-  const items=rows.filter(row=>row&&typeof row==='object').map(normalize).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!items.length)return false;
-  const active=items[0];
-  set('bs-step-tag','Terbaru');
-  set('bs-step-title',active.title);
-  set('bs-info-1',active.stage?'Tahap: '+active.stage.replace(/^Tahap:\s*/i,''):active.description||'Perkembangan tercatat');
-  set('bs-info-2',active.next?'Agenda: '+active.next.replace(/^Agenda:\s*/i,''):'Status: '+(active.status||'Dicatat'));
-  f4SetBankProjectPhoto(active);
-  if(active.status)set('bs-status-badge',active.status);
-  return true;
- };
- // Both endpoints read the same public_visible progress_entries records.
- // Render the lightweight response immediately; enrich with the full bank data/photo.
- let displayed=false,success=false;
- const basic=read('/api/public/progress','perkembangan',6500).then(rows=>{
-  success=true;if(!displayed)displayed=paint(rows);
- }).catch(error=>__f4.globals.console.warn('Progres publik:',error.message));
- const full=read('/api/v2/public/bank','progress',9500).then(rows=>{
-  success=true;if(paint(rows))displayed=true;
- }).catch(error=>__f4.globals.console.warn('Progres bank:',error.message));
- await __f4.globals.Promise.all([basic,full]);
- if(!target.isConnected||displayed)return;
- fallback(success?'Belum ada perkembangan yang dipublikasikan':'Perkembangan gagal dimuat');
+ const normalize=row=>({title:row.title||row.judul||'Perkembangan Bank Sampah',stage:row.stage||row.langkah||row.tahap||'',description:row.description||row.deskripsi||row.keterangan||'',status:row.status||'',date:row.happened_on||row.tanggal||'',next:row.next_step||row.berikutnya||'',photo:row.photoUrl||row.photo_url||row.foto||''});
+ let rows,partial=false;
+ try{rows=await read('/api/v2/public/bank','progress')}catch{try{rows=await read('/api/public/progress','perkembangan');partial=true}catch{rows=null}}
+ if(seq!==f4BankProjectRequest||!target.isConnected)return;
+ const items=(rows||[]).filter(Boolean).map(normalize);
+ if(!items.length){set('bs-step-title',rows?'Belum ada perkembangan publik':'Perkembangan belum dapat dimuat');set('bs-step-tag','Bank Sampah');set('bs-info-1','—');set('bs-info-2','—');f4SetBankProjectPhoto(null);return}
+ // Same canonical collection as the Bank Sampah activity page. Dates tied on the
+ // same day use the numbered stage, rather than arbitrary random record IDs.
+ const stageNumber=item=>Number(String(item.stage).match(/\d+/)?.[0]||0);
+ const active=items.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||stageNumber(b)-stageNumber(a))[0];
+ set('bs-step-tag',partial?'Perkembangan terbaru':items.length+' tahap kegiatan');
+ set('bs-step-title',active.title);
+ set('bs-info-1',active.stage?(/^tahap/i.test(active.stage)?active.stage:'Tahap '+active.stage):'Perkembangan terbaru');
+ set('bs-info-2',active.next?'Agenda: '+active.next.replace(/^Agenda:\s*/i,''):'Status: '+(active.status||'Dicatat'));
+ set('bs-status-badge','Aktif');f4SetBankProjectPhoto(active);
 }
-__f4.globals.document.addEventListener('DOMContentLoaded', loadProgresBankSampahIndex);
+if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',loadProgresBankSampahIndex,{once:true});else loadProgresBankSampahIndex();
+__f4.window.addEventListener('focus',loadProgresBankSampahIndex);
+__f4.globals.document.addEventListener('visibilitychange',()=>{if(!__f4.globals.document.hidden)loadProgresBankSampahIndex()});
     
   
 
