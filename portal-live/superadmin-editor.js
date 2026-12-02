@@ -1000,6 +1000,7 @@ function showForm(record){
   const field=node('label');
   const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'Urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
   if(active==='jersey')field.dataset.jerseyField=key;
+  else if(active==='projects')field.dataset.projectField=key;
   else field.append(node('span',label));
   let input;
   if(type==='textarea'&&active==='projects'&&key==='description'){input=node('input');input.type='text';}
@@ -1069,6 +1070,7 @@ function showForm(record){
    if(type==='readonly')input.readOnly=true;
   }
   input.name=key;input.required=!!required;
+  if(active==='projects')input.setAttribute('aria-label',key==='description'?'Status atau keterangan singkat':key==='sort_order'?'Urutan kartu':label);
   const examples={title:'Contoh: Kerja Bakti Lingkungan',description:'Contoh: Kegiatan membersihkan lorong bersama warga',drive_url:'Contoh: https://drive.google.com/drive/folders/...',photo_ref:'Contoh: https://drive.google.com/file/d/.../view',rumah:'Contoh: A5/41',nama:'Contoh: Pak Heri',qty_iuran_bulanan:'Contoh: 1 (kali)',qty_kebersihan:'Contoh: 1 (kali)',qty_kas_lorong:'Contoh: 1 (kali)',qty_arisan:'Contoh: 0 (tidak ikut)',setting_value:'Contoh: 10 (tanggal setiap bulan)',amount_rp:'Contoh: 25000',summary:'Contoh: Hasil kesepakatan rapat warga',event_on:'Pilih tanggal kegiatan',back_name:'Contoh: H.J.',back_number:'Contoh: 29'};
   if(input.tagName!=='SELECT'&&type!=='readonly')input.placeholder=examples[key]||'Isi '+label.toLowerCase();
   if(active==='jersey'&&record&&(key==='back_name'||key==='back_number'))input.value=jerseyBackParts(record)[key==='back_name'?'name':'number'];
@@ -1129,7 +1131,7 @@ function showForm(record){
   if(record&&typeField.value==='kas'&&(!value('finance_source')||value('finance_source')==='auto')&&record.linked_key!=='project'&&String(record.title||'').trim().toLowerCase()==='gapura')finance.value='total';
   if(record&&typeField.value==='kas'&&(!finance.value||finance.value==='auto'))finance.value='category';
   const setOptions=(control,items,preferred)=>{if(!control)return;const same=control.options.length===items.length&&items.every(([v,l],i)=>control.options[i].value===v&&control.options[i].textContent===l);if(!same)control.replaceChildren(...items.map(([v,l])=>new __f4.globals.Option(l,v)));control.value=items.some(([v])=>v===preferred)?preferred:items[0][0]};
-  const statusField=form.elements.namedItem('description'),statusLabel=statusField.parentElement,statusSelect=node('select');statusSelect.setAttribute('aria-label','Status / progres');statusSelect.dataset.f4FieldLabel='Status / progres';statusLabel.append(statusSelect);
+  const statusField=form.elements.namedItem('description'),statusLabel=statusField.parentElement,statusSelect=node('select');statusSelect.setAttribute('aria-label','Status / progres');statusSelect.dataset.f4FieldLabel='Status / progres';statusField.before(statusSelect);
   statusField.placeholder='Status atau keterangan singkat';statusField.setAttribute('aria-label','Status atau keterangan singkat');
   statusSelect.addEventListener('change',()=>{if(statusSelect.value==='__custom'){statusField.hidden=false;statusField.focus()}else{statusField.value=statusSelect.value;statusField.hidden=true}drawPreview()});
   const refreshKind=()=>{
@@ -1144,8 +1146,8 @@ function showForm(record){
    setOptions(finance,order?[['','Dana pesanan'],['none','Tanpa nominal']]:fund?[['','Penggalangan dana · kontribusi sendiri'],['category','Kas · kategori Pembukuan'],['total','Kas · saldo seluruh Kas Lorong'],['none','Tanpa nominal']]:[['none','Tanpa keuangan']],oldFinance==='auto'?'':oldFinance);
    if(fund&&finance.value!=='none'){kind=finance.value===''?'penggalangan':'kas';typeField.value=kind;}
    const statuses=order?['Pemesanan dibuka','Tahap DP','Tahap pencetakan','Siap dibagikan','Selesai']:fund?['Penggalangan Dana','Persiapan','Dalam pengerjaan','Selesai']:connected?['Aktif','Dalam pengembangan','Selesai']:[];
-   const existing=statusField.value;statusSelect.hidden=!statuses.length;statusField.hidden=!!statuses.length;
-   if(statuses.length){if(existing&&!statuses.includes(existing))statuses.push(existing);setOptions(statusSelect,[['','Pilih status / progres'],...statuses.map(x=>[x,x]),['__custom','Status lainnya…']],existing);}
+   const existing=statusField.value,custom=statusSelect.value==='__custom'&&!statusSelect.hidden;statusSelect.hidden=!statuses.length;statusField.hidden=!!statuses.length&&!custom;
+   if(statuses.length){if(existing&&!statuses.includes(existing)&&!custom)statuses.push(existing);setOptions(statusSelect,[['','Pilih status / progres'],...statuses.map(x=>[x,x]),['__custom','Status lainnya…']],custom?'__custom':existing);}
    statusLabel.dataset.projectStatus=statuses.length?'true':'false';
    setOptions(photo,[['','Otomatis'],['manual','Foto / folder pilihan'],...(bank?[['latest','Foto perkembangan terbaru']]:[]),['none','Tanpa foto']],oldPhoto);
    hide(linked,!order&&!connected);hide(finance,!order&&!fund);hide(category,finance.value!=='category');hide(goal,!fund||finance.value==='none');hide(image,photo.value==='none');
