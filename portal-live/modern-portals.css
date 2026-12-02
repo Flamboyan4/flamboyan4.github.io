@@ -62,6 +62,10 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .f4-project-preview-wrap>strong{font-size:15px}
 #f4-account-page .f4-project-preview-card{display:grid;gap:10px;box-sizing:border-box;width:100%;max-width:340px;margin:10px auto 0;padding:14px;border:1px solid var(--edge);border-radius:14px;background:#fff;overflow-wrap:anywhere}
 #f4-account-page .f4-project-preview-card img{display:block;max-width:100%}
+#f4-account-page .f4-project-preview-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.45}
+#f4-account-page .f4-project-preview-line strong{text-align:right;font-variant-numeric:tabular-nums}
+#f4-account-page .f4-project-preview-track{height:8px;border-radius:99px;background:#edf0f5;overflow:hidden}
+#f4-account-page .f4-project-preview-track span{display:block;height:100%;border-radius:99px;background:#5145cd}
 @media(max-width:700px){#f4-account-page .f4-project-field-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:340px){#f4-account-page .f4-project-field-options{grid-template-columns:minmax(0,1fr)}}
 #f4-account-page .sa-editor-title{font-size:16px;line-height:1.4;font-weight:650;margin:10px 0;color:var(--navy)}
