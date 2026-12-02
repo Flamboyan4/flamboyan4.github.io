@@ -1,0 +1,26 @@
+name: F4 Public Project Progress Check
+on:
+  push:
+    paths:
+      - '.github/workflows/f4-project-progress-readonly.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read published Bank Sampah activity stages
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          req=urllib.request.Request('https://api.flamboyan4.web.id/api/v2/public/bank',headers={'Cache-Control':'no-cache','Accept':'application/json','Origin':'https://flamboyan4.web.id','User-Agent':'Mozilla/5.0 F4-ReadOnly-Check'})
+          with urllib.request.urlopen(req,timeout=25) as response:
+              data=json.load(response)
+          assert data.get('ok') is not False and isinstance(data.get('progress'),list)
+          rows=data['progress']
+          print('PUBLIC_STAGE_COUNT='+str(len(rows)))
+          for row in rows[:10]:
+              print(json.dumps({key:row.get(key) for key in ('stage','title','happened_on','status')},ensure_ascii=False))
+          PY
