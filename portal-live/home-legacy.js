@@ -1193,11 +1193,12 @@ async function salinLinkAgenda(date) {
     });
 
     function f4ProjectSnapPositions(slider) {
-      const origin=slider.getBoundingClientRect().left+slider.clientLeft+(parseFloat(__f4.window.getComputedStyle(slider).scrollPaddingLeft)||0);
+      const bounds=slider.getBoundingClientRect(),mobile=__f4.window.matchMedia('(max-width:767px)').matches;
+      const origin=bounds.left+slider.clientLeft+(mobile?slider.clientWidth/2:(parseFloat(__f4.window.getComputedStyle(slider).scrollPaddingLeft)||0));
       const max=__f4.globals.Math.max(0,slider.scrollWidth-slider.clientWidth);
       const positions=[0,max,...__f4.globals.Array.from(slider.querySelectorAll(':scope > .f4-project-card'))
         .filter(card=>card.getClientRects().length)
-        .map(card=>__f4.globals.Math.max(0,__f4.globals.Math.min(max,slider.scrollLeft+card.getBoundingClientRect().left-origin)))];
+        .map(card=>{const rect=card.getBoundingClientRect();return __f4.globals.Math.max(0,__f4.globals.Math.min(max,slider.scrollLeft+rect.left+(mobile?rect.width/2:0)-origin))})];
       return positions.sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>1);
     }
     function scrollProjek(direction) {
@@ -1211,12 +1212,23 @@ async function salinLinkAgenda(date) {
       const slider=__f4.globals.document.getElementById('slider-projek'),nav=__f4.globals.document.getElementById('f4-project-nav');
       if(!slider||!nav)return;
       const [prev,next]=nav.querySelectorAll('button');
-      const update=()=>{
+      let scheduled=false;
+      const updateNow=()=>{
+        scheduled=false;
+        const cards=__f4.globals.Array.from(slider.querySelectorAll(':scope > .f4-project-card')).filter(card=>card.getClientRects().length);
+        if(!slider.clientWidth)return;
+        slider.dataset.projectSingle=cards.length===1?'true':'false';
+        const mobile=__f4.window.matchMedia('(max-width:767px)').matches;
+        const bounds=slider.getBoundingClientRect(),center=bounds.left+slider.clientWidth/2;
+        let nearest=null,distance=Infinity;
+        if(mobile)for(const card of cards){const r=card.getBoundingClientRect(),d=__f4.globals.Math.abs(r.left+r.width/2-center);if(d<distance){distance=d;nearest=card}}
+        for(const card of cards){const current=mobile&&card===nearest?'true':'false';if(card.dataset.projectCurrent!==current)card.dataset.projectCurrent=current}
         const max=__f4.globals.Math.max(0,slider.scrollWidth-slider.clientWidth);
         nav.hidden=max<=2;
         prev.disabled=slider.scrollLeft<=2;
         next.disabled=slider.scrollLeft>=max-2;
       };
+      const update=()=>{if(!scheduled){scheduled=true;__f4.window.requestAnimationFrame(updateNow)}};
       slider.addEventListener('scroll',update,{passive:true});
       __f4.window.addEventListener('resize',update,{passive:true});
       if(typeof __f4.globals.ResizeObserver==='function')new __f4.globals.ResizeObserver(update).observe(slider);
@@ -2612,10 +2624,18 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     const f4InitialBankAgenda=f4RefreshBankAgenda(true);
     __f4.window.addEventListener('focus',()=>{if(f4AgendaReady)f4RefreshBankAgenda();});
     __f4.globals.document.addEventListener('visibilitychange',()=>{if(!__f4.globals.document.hidden&&f4AgendaReady)f4RefreshBankAgenda();});
+    let f4DesktopAgendaPage=0;
     function f4RenderAgenda(displayData,todayKey){
       const list=__f4.globals.document.getElementById('container-rencana'),preview=__f4.globals.document.getElementById('f4-upcoming-agenda');
       const empty=text=>{const p=__f4.globals.document.createElement('p');p.className='text-slate-500 text-xs';p.textContent=text;return p};
-      list.replaceChildren(...(displayData.length?displayData.map(item=>f4AgendaRow(item)):[empty('Belum ada agenda.')]));
+      const paging=__f4.globals.document.getElementById('f4-agenda-desktop-pages'),perPage=4,total=__f4.globals.Math.max(1,__f4.globals.Math.ceil(displayData.length/perPage));
+      f4DesktopAgendaPage=__f4.globals.Math.min(f4DesktopAgendaPage,total-1);
+      const renderDesktop=()=>{
+        const items=displayData.slice(f4DesktopAgendaPage*perPage,(f4DesktopAgendaPage+1)*perPage);
+        list.replaceChildren(...(items.length?items.map(item=>f4AgendaRow(item)):[empty('Belum ada agenda.')]));
+        if(paging){const [prev,next]=paging.querySelectorAll('button');paging.hidden=total<=1;prev.disabled=f4DesktopAgendaPage===0;next.disabled=f4DesktopAgendaPage>=total-1;paging.querySelector('span').textContent=(f4DesktopAgendaPage+1)+' / '+total;prev.onclick=()=>{if(f4DesktopAgendaPage>0){f4DesktopAgendaPage--;renderDesktop()}};next.onclick=()=>{if(f4DesktopAgendaPage<total-1){f4DesktopAgendaPage++;renderDesktop()}}}
+      };
+      renderDesktop();
       const next=globalRencanaData.filter(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.parsedDate)&&item.parsedDate>=todayKey&&!/selesai/i.test(item.status))
        .sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate));
       const signature=__f4.globals.JSON.stringify(next.map(x=>[f4AgendaKey(x),x.tanggalStr,x.status,x.isBank]));
