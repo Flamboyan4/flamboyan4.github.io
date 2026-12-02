@@ -1199,7 +1199,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 #dashboardView #f4BankAppHome #v14Recent{font-size:12px}
 #dashboardView .f4-bank-savings-page{min-width:0}
 #dashboardView .f4-bank-savings-page>.desc{display:none}
-#dashboardView .f4-bank-savings-hero{display:grid;gap:6px;padding:19px 18px;border-radius:var(--f4-panel-radius,12px);background:linear-gradient(112deg,#087a66,#07816b 56%,#0a8760);color:#fff}
+#dashboardView .f4-bank-savings-hero{display:grid;gap:6px;padding:19px 18px;border-radius:var(--f4-panel-radius,12px);background:#086b58;color:#fff}
 .f4-bank-savings-hero small{color:#d2eee1;font-size:11px;letter-spacing:.08em;font-weight:750}
 .f4-bank-savings-hero strong{font-size:27px;letter-spacing:-.025em;line-height:1.2;font-weight:850;color:#fff}
 .f4-bank-savings-hero span{font-size:11px;color:#e4f4eb}
@@ -1607,12 +1607,12 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  #dashboardView #pagePribadi #v12Private:not(.hidden){position:relative;display:block;box-sizing:border-box;min-width:0;max-width:100%}
  #dashboardView #pagePribadi #f4BankSavingsHero{
   box-sizing:border-box;position:relative;display:grid;justify-items:center;align-content:center;min-width:0;
-  width:100%;min-height:228px;padding:24px 20px 55px;margin:0;
-  border:0;border-radius:0;color:#fff;box-shadow:none;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;
-  background:linear-gradient(0deg,#fff 0%,#fff0 31%),
-   radial-gradient(circle 143px at 96% 4%,transparent 71%,#ffffff14 71.6%,#ffffff14 72.7%,transparent 73.3%),
-   radial-gradient(circle 103px at 96% 4%,transparent 70%,#ffffff18 70.7%,#ffffff18 72%,transparent 72.7%),
-   linear-gradient(180deg,#086b58 0%,#087e67 45%,#13a584 78%,#b6e5d3 100%)
+  width:100%;min-height:205px;padding:23px 20px 39px;margin:0;
+  border:0;border-radius:0 0 34px 34px;color:#fff;box-shadow:none;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;
+  background:
+   radial-gradient(circle 143px at 100% 4%,transparent 70%,#ffffff10 70.6%,#ffffff10 71.4%,transparent 72%),
+   radial-gradient(circle 103px at 100% 4%,transparent 70%,#ffffff16 70.6%,#ffffff16 71.4%,transparent 72%),
+   #086b58
  }
  #dashboardView #pagePribadi .f4-bank-savings-title{display:none}
  #dashboardView #pagePribadi #f4BankSavingsHero>small{font-size:14px;line-height:1.3;letter-spacing:0;color:#e1f6ee;font-weight:500}
@@ -1622,10 +1622,10 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  }
  #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-pending small{max-width:none;font-size:11px;font-weight:500}
  #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-pending b{font-size:13px;font-weight:650}
- #dashboardView #pagePribadi #f4BankSavingsStats{position:relative;z-index:1;margin:-28px 15px 20px;padding:0;gap:10px}
+ #dashboardView #pagePribadi #f4BankSavingsStats{position:relative;z-index:1;margin:-18px 15px 22px;padding:0;gap:10px}
  #dashboardView #pagePribadi #f4BankSavingsStats>.f4-bank-savings-action{padding:4px 0;min-height:78px}
  #dashboardView #pagePribadi #f4BankLatestComposition{
-  margin:0 14px 22px;padding:16px 14px;border:0;border-radius:18px;background:#f2f9f5;box-shadow:none
+  margin:0 14px 22px;padding:16px 14px;border:1px solid #e7eee9;border-radius:18px;background:#fff;box-shadow:0 5px 16px #143b2508
  }
  #dashboardView #pagePribadi #f4BankSavingsHistoryPanel{background:#fff}
  /* Two compact header rows; bar plot remains the visual priority. */
@@ -1813,20 +1813,27 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView .f4-bank-month-chip.is-active{background:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c));color:#fff;border-color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
 #dashboardView .f4-bank-month-chip:not(.is-active):hover{background:#f0f8f6;border-color:#9fd6c8;color:#087c70}
 #dashboardView .f4-bank-month-chip:focus-visible{outline:2px solid var(--f4-bank-teal,var(--f4-bank-primary,#087c6c));outline-offset:2px}
-.f4-bank-history-list{display:grid;gap:0}
-.f4-bank-history-line{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,43%);min-width:0;gap:10px;align-items:center;padding:14px 1px;border-bottom:1px solid #edf2ee}
-.f4-bank-history-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
-.f4-bank-history-icon :is(svg,img){display:block;width:19px;height:19px;object-fit:contain}
-.f4-bank-history-icon.is-in{background:var(--f4-bank-leaf,#43a047);color:#fff}
-.f4-bank-history-icon.is-out{background:var(--f4-bank-orange,#eb6a48);color:#fff}
-.f4-bank-history-copy{display:grid;gap:4px;min-width:0}
-.f4-bank-history-copy strong{font-size:15px;line-height:1.35;color:#264b36;font-weight:700;overflow-wrap:anywhere}
-.f4-bank-history-copy small{font-size:13px;line-height:1.4;color:#526c5d;overflow-wrap:anywhere}
-.f4-bank-history-amount{display:grid;gap:4px;min-width:0;text-align:right;overflow-wrap:anywhere}
-.f4-bank-history-amount strong{font-size:16px;line-height:1.3;font-weight:750;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.f4-bank-history-amount small{font-size:12px;line-height:1.4;color:#526c5d}
-.f4-bank-history-amount.is-in strong{color:#079252}
-.f4-bank-history-amount.is-out strong{color:#d84740}
+#dashboardView #bank-history .f4-bank-history-list{display:grid;gap:0;min-width:0}
+#dashboardView #bank-history .f4-bank-history-date{font-size:12px;line-height:1.4;font-weight:550;color:#789084;margin:17px 0 5px;padding:0}
+#dashboardView #bank-history .f4-bank-history-item{display:block;min-width:0;padding:0;border:0;background:transparent;box-shadow:none}
+#dashboardView #bank-history .f4-bank-history-line{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,42%);align-items:center;gap:10px;min-width:0;padding:12px 0;border:0;border-bottom:1px solid #edf2ee;text-align:left;list-style:none;cursor:default}
+#dashboardView #bank-history details>.f4-bank-history-line{grid-template-columns:40px minmax(0,1fr) minmax(0,42%) 13px;cursor:pointer;gap:8px}
+#dashboardView #bank-history summary::-webkit-details-marker{display:none}
+#dashboardView #bank-history .f4-bank-history-line>svg{width:13px;height:13px;stroke:#718d7d;fill:none;transition:transform .2s}
+#dashboardView #bank-history details[open]>.f4-bank-history-line>svg{transform:rotate(90deg)}
+#dashboardView .f4-bank-history-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eaf4ed;color:#087560}
+#dashboardView .f4-bank-history-icon svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none}
+#dashboardView .f4-bank-history-icon.is-in{background:#e2f5e7;color:#07854f}
+#dashboardView .f4-bank-history-icon.is-out{background:#fff1d0;color:#976a00}
+#dashboardView .f4-bank-history-icon.is-correction{background:#edf0f2;color:#657580}
+#dashboardView .f4-bank-history-copy{display:grid;gap:4px;min-width:0}
+#dashboardView .f4-bank-history-copy strong{font-size:14px;line-height:1.3;color:#234a3c;font-weight:650;overflow-wrap:anywhere}
+#dashboardView .f4-bank-history-copy small{font-size:11px;line-height:1.3;color:#718478;overflow-wrap:anywhere}
+#dashboardView .f4-bank-history-amount{display:grid;gap:4px;min-width:0;text-align:right;overflow-wrap:anywhere}
+#dashboardView .f4-bank-history-amount strong{font-size:14px;line-height:1.3;font-weight:650;color:#173f31;font-variant-numeric:tabular-nums}
+#dashboardView .f4-bank-history-amount small{font-size:11px;line-height:1.3;color:#718478}
+#dashboardView .f4-bank-history-amount.is-in strong{color:#07854f}
+#dashboardView .f4-bank-history-amount.is-correction strong{color:#657580}
 .f4-bank-empty{margin:7px 0;color:#718278;font-size:12px}
 /* Member withdrawal: an unboxed amount entry, confirmation and server-acknowledged success. */
 #dashboardView #bank-payout .f4-bank-payout-flow{width:100%;max-width:480px;margin-inline:auto;padding:6px 8px 16px;min-width:0;background:transparent;border:0;box-shadow:none}
@@ -1837,8 +1844,8 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView #bank-payout .f4-payout-available strong{font-size:17px;font-weight:700;color:#087560}
 #dashboardView #bank-payout .f4-payout-nominal{display:grid;justify-items:center;gap:9px;padding:18px 0 8px;text-align:center}
 #dashboardView #bank-payout .f4-payout-nominal label{font-size:14px;color:#617d70}
-#dashboardView #bank-payout .f4-payout-amount-line{display:flex;align-items:baseline;justify-content:center;gap:7px;width:100%;color:#173f31;font-size:clamp(27px,7.8vw,42px);font-weight:650}
-#dashboardView #bank-payout #f4BankPayoutAmount{field-sizing:content;box-sizing:border-box;width:auto;min-width:55px;max-width:78%;padding:0;margin:0;height:auto;border:0;border-radius:0;background:transparent;box-shadow:none;font:inherit;color:#173f31;outline-offset:5px;text-align:center}
+#dashboardView #bank-payout .f4-payout-amount-line{display:block;width:100%;min-width:0;color:#173f31;text-align:center}
+#dashboardView #bank-payout #f4BankPayoutAmount{field-sizing:fixed;box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;padding:2px 0;margin:0;height:auto;border:0;border-radius:0;background:transparent;box-shadow:none;font:650 clamp(26px,7.4vw,38px)/1.3 system-ui,sans-serif;letter-spacing:-.035em;color:#173f31;outline-offset:4px;text-align:center;font-variant-numeric:tabular-nums}
 #dashboardView #bank-payout .f4-payout-nominal small{font-size:12px;color:#087560}
 #dashboardView #bank-payout .f4-bank-quick-amounts{display:flex;gap:7px;justify-content:center;max-width:none;margin:0}
 #dashboardView #bank-payout .f4-bank-quick-amount{flex:1;min-width:0;min-height:35px;padding:8px 4px;border:0;border-radius:24px;background:#edf5f0;color:#246645;font-size:12px;font-weight:600;box-shadow:none}
@@ -1861,9 +1868,24 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView #bank-payout .f4-payout-back{background:transparent;border:0;color:#087560;box-shadow:none;font-size:13px}
 #dashboardView #bank-payout .f4-bank-request-status{margin:12px 0 0;text-align:center;color:#83561f}
 #dashboardView #bank-payout .f4-bank-request-status:empty{display:none}
-#dashboardView #bank-payout .f4-bank-payout-history>summary{cursor:pointer;font-size:14px}
+#dashboardView #bank-payout .f4-bank-payout-history>summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;list-style:none;margin:0}
+#dashboardView #bank-payout .f4-bank-payout-history>summary::-webkit-details-marker{display:none}
+#dashboardView #bank-payout .f4-bank-payout-history>summary>svg{width:16px;height:16px;stroke:#718d7d;fill:none;margin-left:auto;transition:transform .2s}
+#dashboardView #bank-payout .f4-bank-payout-history[open]>summary>svg{transform:rotate(90deg)}
+#dashboardView #bank-payout .f4-bank-payout-history .f4-bank-savings-stat-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eaf4ed;color:#087560;flex:none}
+#dashboardView #bank-payout .f4-bank-request-entry{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0}
+#dashboardView #bank-payout :is(.f4-bank-request-copy,.f4-bank-request-value){display:grid;gap:4px;min-width:0}
+#dashboardView #bank-payout .f4-bank-request-value{justify-items:end;text-align:right}
+#dashboardView #bank-payout .f4-bank-request-entry strong{font-size:14px;font-weight:650}
+#dashboardView #bank-payout .f4-bank-request-entry small{font-size:11px;color:#718478}
+#dashboardView #bank-payout .f4-bank-request-state{font-size:11px;font-weight:550;padding:3px 7px}
 #dashboardView #bank-payout .f4-bank-payout-history:not([open])>.f4-bank-request-history{display:none}
-#dashboardView .f4-bank-history-types{display:flex;flex-wrap:wrap;gap:5px}
+#dashboardView #bank-history .f4-bank-history-types{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid #e5ede8}
+#dashboardView #bank-history .f4-bank-history-tab{flex:1;min-width:0;white-space:nowrap;padding:10px 2px 12px;margin:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:#718478;font:550 clamp(11px,3.2vw,14px)/1.3 system-ui,sans-serif}
+#dashboardView #bank-history .f4-bank-history-tab.is-active{color:#087560;border-bottom-color:#087560;font-weight:700}
+#dashboardView #bank-history .f4-bank-history-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 0;font-size:14px;font-weight:650;color:#234a3c}
+#dashboardView #bank-history .f4-bank-history-period{width:auto;max-width:60%;min-height:34px;border:0;border-radius:18px;padding:5px 8px;background:#f0f6f2;color:#087560;font:600 12px/1.3 system-ui,sans-serif;box-shadow:none}
+
 #dashboardView .f4-member-payout-status{box-sizing:border-box;position:relative;display:grid;width:100%;min-width:0;padding:15px;border:1px solid #dcece3;border-radius:16px;background:#f3faf6;color:#234a3c;box-shadow:none;text-align:left}
 #dashboardView .f4-payout-status-action{display:grid;gap:12px;width:100%;min-width:0;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;box-shadow:none}
 #dashboardView .f4-payout-status-dismiss{position:absolute;right:9px;top:9px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:50%;background:#e3efe8;color:#416b57;box-shadow:none}
@@ -1880,8 +1902,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView #pagePribadi :is(.f4-bank-activity-copy,.f4-bank-activity-value) strong{font-size:13px;font-weight:650;overflow-wrap:anywhere}
 #dashboardView #pagePribadi :is(.f4-bank-activity-copy,.f4-bank-activity-value) small{font-size:11px;color:#6b8174;overflow-wrap:anywhere}
 #dashboardView #pagePribadi .f4-bank-activity-all,#dashboardView #bank-history .f4-bank-history-receipt{justify-self:end;width:auto;padding:8px 0;border:0;background:transparent;color:#087560;font-size:12px;font-weight:600;box-shadow:none}
-#dashboardView #bank-history .f4-bank-history-deposit-detail{margin:0 0 8px;padding:2px 12px 8px;border-bottom:1px solid #e4eee8;color:#406655;font-size:12px}
-#dashboardView #bank-history .f4-bank-history-deposit-detail>summary{cursor:pointer;padding:5px 0;color:#087560;font-weight:600}
+#dashboardView #bank-history .f4-bank-history-deposit-detail{margin:6px 0 8px 48px;padding:9px 12px;border:0;border-radius:12px;background:#f6f9f7;color:#406655;font-size:12px}
 #dashboardView #bank-history .f4-bank-history-deposit-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 #dashboardView #bank-history .f4-bank-history-deposit-line strong{font-weight:600;color:#234a3c}
 #dashboardView .f4-member-payout-status[hidden]{display:none}
