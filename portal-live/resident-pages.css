@@ -183,9 +183,19 @@
 .rp-program-order-grid .rp-program-metric{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:5px;align-items:center}
 .rp-program-order-grid .rp-finance-dot{width:8px;height:8px}
 .rp-program-order-grid strong{grid-column:2}
-.rp-program-distribution{display:grid;gap:8px}
-.rp-program-distribution-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:13px}
-.rp-program-distribution-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rp-program-chart-title{font-size:14px;font-weight:700;margin:3px 0 0;color:#27334d}
+.rp-program-distribution{display:grid;grid-template-columns:minmax(100px,135px) minmax(0,1fr);align-items:center;gap:14px}
+.rp-program-donut{position:relative;min-width:0;aspect-ratio:1}
+.rp-program-donut svg{display:block;width:100%;height:100%}
+.rp-program-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.rp-program-donut-center small{font-size:11px;color:var(--rp-muted)}
+.rp-program-donut-center strong{font-size:clamp(14px,3.5vw,19px);color:#25334b;font-weight:750;font-variant-numeric:tabular-nums}
+.rp-program-distribution-legend{display:grid;gap:9px;min-width:0}
+.rp-program-distribution-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;line-height:1.3}
+.rp-program-distribution-row>div{min-width:0;overflow-wrap:anywhere}
+.rp-program-distribution-row small{display:block;font-size:10px;color:var(--rp-muted);margin-top:2px}
+.rp-program-distribution-row strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px}
+@media(max-width:350px){.rp-program-distribution{grid-template-columns:minmax(0,1fr)}.rp-program-donut{width:130px;justify-self:center}}
 .rp-program-disclosure{color:var(--rp-muted);font-size:13px}
 .rp-program-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;box-sizing:border-box;cursor:pointer;color:var(--rp-primary);font-weight:650;padding:9px 12px;background:#f5f6f9;border-radius:10px;list-style:none}
 .rp-program-disclosure summary::-webkit-details-marker{display:none}
