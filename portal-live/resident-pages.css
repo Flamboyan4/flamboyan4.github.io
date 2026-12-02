@@ -5,12 +5,14 @@
 #f4-resident-main [hidden]{display:none}
 #f4-resident-content{display:grid;gap:16px;min-width:0;max-width:900px;margin:auto}
 #f4-resident-content h1,#f4-resident-content h2,#f4-resident-content p{margin:0}
-#f4-resident-content h1{font-size:clamp(21px,4.8vw,28px);font-weight:800;line-height:1.25;color:#27334d}
+#f4-resident-content h1{font-size:clamp(18px,2vw,20px);font-weight:750;line-height:1.3;letter-spacing:-.02em;color:#24203a}
 #f4-resident-content h2{font-size:16px;font-weight:750;line-height:1.35}
 #f4-resident-content button,#f4-resident-content input{font:inherit}
 #f4-resident-content button{cursor:pointer}
 #f4-resident-content a{color:inherit;text-decoration:none}
 .rp-heading,.rp-between,.rp-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.rp-heading.rp-module-heading{justify-content:flex-start;gap:8px}
+.rp-module-heading>svg{flex:none;color:var(--rp-primary);width:20px;height:20px}
 .rp-button,.rp-small,.rp-arrow,.rp-tab{border:1px solid var(--rp-line);border-radius:10px;background:#fff;color:var(--rp-primary);padding:10px 14px;font-weight:650;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .rp-small{font-size:12px;padding:7px 10px;min-height:34px;white-space:nowrap}
 .rp-card{border:1px solid var(--rp-line);border-radius:var(--f4-panel-radius,12px);padding:16px;min-width:0;background:#fff}
