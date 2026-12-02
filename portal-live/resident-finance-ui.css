@@ -89,10 +89,10 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   border-bottom:1px solid #e7eaf2;background:#fff;
 }
 #keuangan .f4-cash-table-heading {display:flex;flex-direction:column;gap:3px;min-width:0}
-#keuangan .f4-cash-table-heading h3 {margin:0;color:#28364d;font-size:14px;font-weight:800;line-height:1.3}
+#keuangan .f4-cash-table-heading h3 {margin:0;color:#28364d;font-size:18px;font-weight:750;line-height:1.35}
 #keuangan .f4-cash-overview .f4-cash-last-update {
-  color:#64708a;font-size:11px;line-height:1.25;font-weight:600;
-  white-space:nowrap;
+  color:#586477;font-size:13px;line-height:1.35;font-weight:500;
+  white-space:normal;overflow-wrap:anywhere;
 }
 #keuangan .f4-cash-overview .f4-cash-table-actions {
   display:flex;align-items:center;justify-content:flex-end;gap:7px;
@@ -286,26 +286,26 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-pair .f4-cash-card-footer>span:last-child {white-space:nowrap;margin-left:auto}
   #keuangan .f4-cash-card-main {display:contents}
   #keuangan .f4-cash-card-heading {grid-row:1;margin:0;min-width:0;align-items:center}
-  #keuangan .f4-cash-card-heading>p {font-size:12px;line-height:1.3}
+  #keuangan .f4-cash-card-heading>p {font-size:13px;line-height:1.4;text-transform:none;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
   #keuangan .f4-cash-card-value {grid-row:2;align-self:center;margin:0;min-width:0}
   #keuangan .f4-cash-card-footer {grid-row:3;align-self:stretch;margin:0;padding-top:6px;min-width:0;font-size:11px}
   #keuangan .f4-cash-overview>.f4-home-slide-nav:not(:empty) {display:flex;grid-column:1/-1;margin:0;justify-content:center;align-items:center;gap:3px;height:12px;min-height:0;padding:0}
   #keuangan .f4-home-slide-nav button {display:grid;place-items:center;width:22px;height:12px;padding:0;border:0;background:transparent;cursor:pointer}
   #keuangan .f4-home-slide-nav button::before {content:"";display:block;width:5px;height:5px;border-radius:5px;background:#c7cde0}
   #keuangan .f4-home-slide-nav button[aria-current="true"]::before {width:14px;background:var(--f4-portal-primary,#4f46e5)}
-  #keuangan .f4-cash-card-footer #label-saldo-bulan {font-size:10px}
-  #keuangan .f4-cash-card-footer #saldo-bulan {font-size:11px}
+  #keuangan .f4-cash-card-footer #label-saldo-bulan {font-size:12px}
+  #keuangan .f4-cash-card-footer #saldo-bulan {font-size:13px}
   #keuangan .f4-cash-summary :is(#sisa-saldo,#pemasukan-bulan-ini,#pengeluaran-bulan-ini) {
-    display:block;line-height:1.18;white-space:nowrap;overflow-wrap:normal;
-    font-size:clamp(20px,6.5vw,29px);font-weight:900;letter-spacing:-.025em;
+    display:block;min-width:0;max-width:100%;line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+    font-size:clamp(24px,7vw,31px);font-weight:800;letter-spacing:-.025em;
     font-variant-numeric:tabular-nums;
   }
   #keuangan .f4-cash-summary .f4-cash-card-heading {gap:5px;align-items:center}
   #keuangan .f4-cash-summary :is(#label-pemasukan-bulan,#label-pengeluaran-bulan) {
-    font-size:clamp(10px,2.9vw,12px);line-height:1.25;white-space:normal;min-width:0;
+    font-size:13px;line-height:1.35;white-space:normal;min-width:0;overflow-wrap:anywhere;
   }
   #keuangan .f4-cash-pair :is(#pemasukan-bulan-ini,#pengeluaran-bulan-ini) {
-    font-size:clamp(15px,5.25vw,23px);
+    font-size:clamp(17px,5.25vw,23px);
   }
   #keuangan .f4-cash-summary .space-x-1 {display:flex;flex:none;gap:0}
   #keuangan .f4-cash-summary .space-x-1 button {padding:2px}
@@ -314,23 +314,23 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-summary #total-pengeluaran-all {font-size:11px}
   /* Mobile: the original journal becomes a compact recent-activity list. */
   body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {
-    display:flex;height:auto;max-height:none;margin-top:6px;
+    display:flex;height:auto;max-height:none;margin-top:10px;border:0;border-radius:0;box-shadow:none;
   }
   #keuangan .f4-cash-overview #f4-private-transactions>div.overflow-x-auto {overflow:visible;flex:none}
   #keuangan .f4-cash-overview #f4-private-transactions table,
   #keuangan .f4-cash-overview #f4-private-transactions tbody {display:block;min-width:0;width:100%;table-layout:auto}
   #keuangan .f4-cash-overview #f4-private-transactions thead {display:none}
   #keuangan .f4-cash-overview #f4-private-transactions tbody tr {
-    display:grid;grid-template-columns:minmax(0,1fr) max-content;
-    grid-template-areas:"note amount" "date amount";gap:3px 10px;
-    align-items:center;padding:10px 13px;min-width:0;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);
+    grid-template-areas:"note amount" "date amount";gap:4px 10px;
+    align-items:center;padding:13px 0;min-width:0;
   }
   #keuangan .f4-cash-overview #f4-private-transactions :is(th,td):nth-child(n) {width:auto;min-width:0;padding:0}
   #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(1):not([colspan]),
   #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(4) {display:none}
-  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(2) {grid-area:date;font-size:11px;color:#64708a}
-  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(3) {grid-area:note;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(5) {grid-area:amount;font-size:12px;font-variant-numeric:tabular-nums}
+  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(2) {grid-area:date;font-size:13px;line-height:1.35;color:#586477}
+  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(3) {grid-area:note;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  #keuangan .f4-cash-overview #f4-private-transactions tbody td:nth-child(5) {grid-area:amount;font-size:15px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
   #keuangan .f4-cash-overview #f4-private-transactions td.f4-cash-no-results {grid-column:1/-1;padding:10px 0}
   #keuangan .f4-cash-overview .f4-cash-table-print {display:none}
   #keuangan .f4-cash-overview .f4-cash-table-toolbar {gap:8px;align-items:center}
