@@ -2630,10 +2630,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
     $('f4PublicSeeReport').onclick=()=>$('v17Transparansi')?.scrollIntoView({behavior:'smooth',block:'start'});
-    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(code,title)}catch{__f4.window.alert('Tautan pendek belum tersedia.')}};
+    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
-    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{__f4.window.alert('Tautan pendek jadwal belum tersedia.')}};
+    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicSeeProgress').onclick=()=>$('v17WasteTypes')?.scrollIntoView({behavior:'smooth',block:'start'});
     v17PublicAccount();
   }
@@ -3767,12 +3767,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     share.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5M8 13l8 5"/></svg>';
     share.onclick=async()=>{
       const label=v21OpenedAlbum?.judul||'Dokumentasi Bank Sampah';
-      const url=new __f4.globals.URL('/bank-sampah/',__f4.globals.location.origin);
-      try{
-        if(__f4.globals.navigator.share){await __f4.globals.navigator.share({title:label,url:url.href});return}
-        if(__f4.globals.navigator.clipboard?.writeText){await __f4.globals.navigator.clipboard.writeText(url.href);$('v21SocialStatus').textContent='Tautan dokumentasi disalin.';return}
-        __f4.window.prompt('Salin tautan dokumentasi',url.href);
-      }catch(error){if(error?.name!=='AbortError')$('v21SocialStatus').textContent='Tautan belum dapat dibagikan.'}
+      try{const shared=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await shared.share('d',label)}catch(error){if(error?.name!=='AbortError')$('v21SocialStatus').textContent='Tautan belum dapat dibagikan.'}
     };
     actions.append(like,talk,share);
     const count=v21Node('div','v21-social-likes','Memuat suka...');count.id='v21SocialLikes';

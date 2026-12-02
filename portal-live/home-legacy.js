@@ -383,7 +383,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
           btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
         }, 2000);
       }).catch(err => {
-        (0,__f4.globals.alert)("Gagal menyalin nomor rekening.");
+        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Gagal menyalin nomor rekening.");
       });
     }
 
@@ -605,14 +605,14 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
       const btn=__f4.globals.document.getElementById('btn-submit-chat');
       if(!nama||!pesan)return;
       if(nama.length<2||nama.length>60||pesan.length<2||pesan.length>1000){
-        (0,__f4.globals.alert)('Nama maksimal 60 karakter, pesan maksimal 1000 karakter.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Nama maksimal 60 karakter, pesan maksimal 1000 karakter.');
         return;
       }
       if(__f4.globals.Date.now()-f4LastChatAt<30000){
-        (0,__f4.globals.alert)('Mohon beri jeda 30 detik sebelum mengirim komentar berikutnya.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Mohon beri jeda 30 detik sebelum mengirim komentar berikutnya.');
         return;
       }
-      if(!dbRef){(0,__f4.globals.alert)('Firebase belum tersambung. Periksa jaringan, kemudian coba lagi.');return}
+      if(!dbRef){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Firebase belum tersambung. Periksa jaringan, kemudian coba lagi.');return}
       const oldHtml=btn?.innerHTML;
       if(btn){btn.disabled=true;btn.textContent='Mengirim…'}
       try{
@@ -624,7 +624,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         __f4.globals.document.getElementById('komentar-pesan').value='';
         f4SetChatCompose(false);
         // Realtime listener updates the visible chat; no D1 write or page reset.
-      }catch(error){(0,__f4.globals.alert)('Gagal mengirim pesan ke Firebase: '+error.message)}
+      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Gagal mengirim pesan ke Firebase: '+error.message)}
       finally{
         if(btn){btn.disabled=false;btn.innerHTML=oldHtml;__f4.window.lucide?.createIcons?.()}
       }
@@ -747,7 +747,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{(0,__f4.globals.alert)('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -1231,7 +1231,7 @@ async function salinLinkAgenda(date) {
       event.preventDefault();
       if(formSaran.elements.website?.value)return;
       if(__f4.globals.Date.now()-f4LastSuggestionAt<60000){
-        (0,__f4.globals.alert)('Saran baru dapat dikirim lagi setelah satu menit.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Saran baru dapat dikirim lagi setelah satu menit.');
         return;
       }
       const button=formSaran.querySelector('button[type="submit"]');
@@ -1247,7 +1247,7 @@ async function salinLinkAgenda(date) {
         __f4.globals.document.getElementById('saran-status').classList.remove('hidden');
         formSaran.reset();
         (0,__f4.globals.setTimeout)(()=>closeModalDirect('modal-saran'),2500);
-      }catch(error){(0,__f4.globals.alert)('Saran belum berhasil disimpan: '+error.message)}
+      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Saran belum berhasil disimpan: '+error.message)}
       finally{if(button)button.disabled=false}
     });
 
@@ -1596,7 +1596,7 @@ async function salinLinkAgenda(date) {
 
     function cetakLaporanKas() {
       if (!__f4.globals.Array.isArray(globalKeuanganData) || globalKeuanganData.length === 0) {
-        (0,__f4.globals.alert)('Data keuangan belum tersedia. Tunggu data selesai dimuat lalu coba kembali.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Data keuangan belum tersedia. Tunggu data selesai dimuat lalu coba kembali.');
         return;
       }
 
@@ -1622,7 +1622,7 @@ async function salinLinkAgenda(date) {
         const awal = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-bulan-awal').value);
         const akhir = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-bulan-akhir').value);
         const year = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-tahun-rentang').value);
-        if (awal > akhir) return (0,__f4.globals.alert)('Bulan awal tidak boleh lebih besar dari bulan akhir.');
+        if (awal > akhir) return ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Bulan awal tidak boleh lebih besar dari bulan akhir.');
         periode = `Periode ${bulanNamaCetakKas[awal]} s.d. ${bulanNamaCetakKas[akhir]} ${year}`;
         labelSaldoAkhir = `Saldo Akhir ${bulanNamaCetakKas[awal]}–${bulanNamaCetakKas[akhir]} ${year}`;
         labelSaldoKasPeriode = `Saldo Kas ${bulanNamaCetakKas[awal]}–${bulanNamaCetakKas[akhir]} ${year}`;
@@ -3187,7 +3187,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const button=f4ProjectCardEl('button','f4-share-icon','');
       button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
-      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261129-general-v4');await api.share(await api.contentCode('p',row.id),row.title)}catch{(0,__f4.globals.alert)('Tautan pendek projek belum tersedia.')}};
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
       const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
       if(!header)return;

@@ -147,11 +147,9 @@ function prepareShare(target){
     const short=new __f4.globals.URL(data.url);
     const match=/^\/(?:s|foto)\/([A-Za-z0-9_-]{8})\/?$/.exec(short.pathname);
     if(!match)return null;
-    const canonical='https://flamboyan4.web.id/foto/'+match[1];
-    const response=await (0,__f4.globals.fetch)(canonical,{cache:'no-store',credentials:'omit'});
-    if(!response.ok)return null;
-    if(response.headers.get('x-f4-share')!=='photo'&&!/<meta name="f4-share" content="photo">/.test(await response.text()))return null;
-    return new __f4.globals.URL(response.url).origin==='https://flamboyan4.web.id'?response.url:null;
+    const shared=await import('/portal-live/public-share.js?v=20261202-share-repair-v1');
+    await shared.resolveShare(match[1]);
+    return shared.shareURL(match[1]);
    }).catch(()=>null);
   shareLinks.set(key,ready);
   void ready.then(url=>{if(!url)shareLinks.delete(key)});

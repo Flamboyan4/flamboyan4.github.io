@@ -1,29 +1,55 @@
-/* One public sharing service. Photo and private-file sharing are intentionally separate. */
+/* Canonical public share URLs served by GitHub Pages, independent of apex DNS proxy. */
+import {notify,copyDialog} from './site-dialog.js?v=20261202-share-repair-v1';
+export {notify,copyDialog};
 export const origin='https://flamboyan4.web.id';
+const api='https://api.flamboyan4.web.id';
+const fixed={k:'/#f4-public-cash',b:'/bank-sampah/?bagian=setoran',g:'/bank-sampah/?bagian=informasi',i:'/dokumentasi/?halaman=inventaris',d:'/bank-sampah/?bagian=dokumentasi'};
+const valid=code=>typeof code==='string'&&/^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbigd]|[A-Za-z0-9_-]{8})$/.test(code);
 export async function contentCode(kind,id){
  if(!['r','p'].includes(kind)||!id)throw Error('Referensi tidak valid');
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(id))));
  return kind+Array.from(bytes.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
 }
 export function agendaCode(date){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Tanggal tidak valid');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('Tanggal tidak valid');
  return 'a'+date.replaceAll('-','');
 }
+export function shareURL(code){
+ if(!valid(code))throw Error('Referensi tidak valid');
+ const url=new URL('/s/',origin);url.searchParams.set('c',code);return url.href;
+}
+export async function resolveShare(code){
+ if(!valid(code))throw Error('Referensi tidak valid');
+ if(/^a[0-9]{8}$/.test(code)){
+  const date=code.slice(1,5)+'-'+code.slice(5,7)+'-'+code.slice(7,9);agendaCode(date);
+  const u=new URL('/',origin);u.searchParams.set('event',date);return u.href;
+ }
+ if(Object.hasOwn(fixed,code))return new URL(fixed[code],origin).href;
+ // The existing Worker checks publication status before exposing a destination.
+ const response=await fetch(api+'/s/'+encodeURIComponent(code),{cache:'no-store',credentials:'omit',redirect:'error'});
+ if(!response.ok)throw Error('Konten tidak tersedia untuk publik');
+ const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+ const href=doc.querySelector('body a[href]')?.getAttribute('href');
+ if(!href||!doc.querySelector('meta[property="og:title"]'))throw Error('Tautan tidak valid');
+ const dest=new URL(href,origin);
+ if(dest.origin!==origin||dest.username||dest.password)throw Error('Tautan tidak valid');
+ const meeting=/^r[0-9a-f]{16}$/.test(code),project=/^p[0-9a-f]{16}$/.test(code);
+ const allowed=meeting?dest.pathname==='/rapat/'&&!!dest.searchParams.get('record'):
+  project?dest.pathname==='/'&&dest.searchParams.get('halaman')==='projek'&&!!dest.searchParams.get('project'):
+  dest.pathname==='/dokumentasi/'&&!!dest.searchParams.get('album');
+ if(!allowed)throw Error('Tujuan tautan tidak valid');
+ return dest.href;
+}
 export async function share(code,title='Flamboyan 4'){
- if(!/^(?:[rp][0-9a-f]{16}|a[0-9]{8}|[kbig])$/.test(code))throw Error('Referensi tidak valid');
- const path=code[0]==='r'?'/rapat/r-'+code.slice(1):code[0]==='a'?'/agenda/a-'+code.slice(1):code[0]==='p'?'/projek/p-'+code.slice(1):({k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'})[code];
- const url=origin+path;
- const check=await fetch(url,{cache:'no-store',credentials:'omit'});
- if(!check.ok)throw Error('Tautan publik belum tersedia');
- const marker=check.headers.get('x-f4-share');
- if(marker!=='content'&&!/<meta name="f4-share" content="content">/.test(await check.text()))throw Error('Tautan publik belum tersedia');
+ const url=shareURL(code);await resolveShare(code);
  if(navigator.share){try{await navigator.share({title,url});return true}catch(e){if(e.name==='AbortError')return false}}
- try{await navigator.clipboard.writeText(url);return true}catch{window.prompt('Salin tautan pendek:',url);return false}
+ try{await navigator.clipboard.writeText(url);await notify('Tautan berhasil disalin.');return true}
+ catch{return !!(await copyDialog(url))}
 }
 export function button(doc,label,code,title){
  const b=doc.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
  b.className='f4-content-share-button';b.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid currentColor;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;color:inherit;background:transparent;cursor:pointer;white-space:nowrap';
  b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg><span>Bagikan</span>';
- b.addEventListener('click',async e=>{e.stopPropagation();e.preventDefault();b.disabled=true;try{const key=typeof code==='function'?await code():code;const done=await share(key,title);if(done){b.querySelector('span').textContent='Dibagikan';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Bagikan'},1800)}}catch{window.alert('Tautan pendek belum tersedia. Coba lagi.')}finally{b.disabled=false}});
+ b.addEventListener('click',async e=>{e.stopPropagation();e.preventDefault();b.disabled=true;try{const key=typeof code==='function'?await code():code;const done=await share(key,title);if(done){b.querySelector('span').textContent='Dibagikan';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Bagikan'},1800)}}catch{await notify('Tautan belum dapat dibagikan. Periksa koneksi lalu coba lagi.')}finally{b.disabled=false}});
  return b;
 }
