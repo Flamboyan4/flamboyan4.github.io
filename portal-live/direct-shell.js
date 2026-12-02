@@ -284,6 +284,8 @@ const residentTools=(()=>{
   clearTimeout(activityTimer);clearTimeout(collapseTimer);activityTimer=collapseTimer=0;
  }
  function hideTools(immediate=false){
+  // A repeated tap during collapse must not restart the sequence or reopen it.
+  if(!immediate&&collapseTimer)return;
   clearIdle();
   if(!immediate&&root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){
    resetShortcuts();
@@ -305,7 +307,9 @@ const residentTools=(()=>{
   clearIdle();
   activityTimer=setTimeout(()=>{
    activityTimer=0;
-   if(drag||!pay.hidden||suggestion.open||root.querySelector(':focus-visible')){queueIdle();return}
+   // Only an active gesture or an actually open panel suspends auto-hide.
+   // Browser focus can stay on a button indefinitely after a click.
+   if(drag||!pay.hidden||suggestion.open){queueIdle();return}
    hideTools();
   },idleMs);
  }
@@ -422,11 +426,17 @@ const residentTools=(()=>{
   const interactive=eventMatches(e,interactiveSelector);
   if(!pay.hidden){closePayment();hideTools();return}
   if(interactive||!(e.target instanceof Element)||window.getSelection()?.toString())return;
+  if(collapseTimer||exitTimer&&root.dataset.toolsVisible==='false')return;
   if(root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){hideTools();return}
-  wakeTools();
+  // Restore the original empty-area shortcut: payment opens fully, feedback
+  // remains a preview. Unlike the former manual mode, it always times out.
+  wakeTools();setExpanded(true,paymentButton);
  },true);
  document.addEventListener('pointerdown',e=>{
-  if(eventMatches(e,interactiveSelector)){scrollIntentUntil=0;return}
+  // Any tap ends a prior wheel/touch scroll intent before a control can
+  // trigger a programmatic scroll. Empty taps own their own visibility state.
+  scrollIntentUntil=0;
+  if(eventMatches(e,interactiveSelector))return;
   const scroller=shellScroll.element();
   if((e.target===scroller||e.target===document.documentElement||e.target===document.body)&&e.clientX>=document.documentElement.clientWidth-16)markScrollIntent(e);
  },{capture:true,passive:true});
@@ -437,7 +447,7 @@ const residentTools=(()=>{
   if(eventMatches(e,interactiveSelector)){scrollIntentUntil=0;return}
   if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))markScrollIntent(e);
  },true);
- document.addEventListener('focusin',e=>{if(root.contains(e.target)&&e.target.matches(':focus-visible'))queueIdle()});
+ document.addEventListener('focusin',e=>{if(root.dataset.toolsVisible==='true'&&!collapseTimer&&root.contains(e.target)&&e.target.matches(':focus-visible'))queueIdle()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools(true)});
  window.addEventListener('scroll',scheduleScroll,{passive:true});
  document.addEventListener('scroll',e=>{if(e.target===shellScroll.element())scheduleScroll()},{capture:true,passive:true});
