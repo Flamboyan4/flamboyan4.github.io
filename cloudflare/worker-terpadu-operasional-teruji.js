@@ -8763,7 +8763,19 @@ async function handle(request, env) {
 __name(handle, "handle");
 var worker_default = {
   async fetch(request, env) {
-    const pathname = new URL(request.url).pathname;
+    const requestUrl = new URL(request.url);
+    const pathname = requestUrl.pathname;
+    const retiredWebHost = ["api.flamboyan4.web.id", "foto.flamboyan4.web.id", "s.flamboyan4.web.id"].includes(requestUrl.hostname);
+    // The API host is not a second website. Keep API/media and previously shared
+    // URLs working, but never serve the old static portal from a retired host.
+    if (retiredWebHost && !pathname.startsWith("/api/") && !pathname.startsWith("/s/") && !f4ShareRoute(pathname)) {
+      if (pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /\n", {headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+      if (!["GET","HEAD"].includes(request.method)) return new Response("Tidak tersedia.", {status:405,headers:{"allow":"GET, HEAD","x-robots-tag":"noindex","cache-control":"no-store"}});
+      const destination = new URL("https://flamboyan4.web.id");
+      destination.pathname = pathname === "/index.html" ? "/" : pathname;
+      destination.search = requestUrl.search;
+      return new Response(null, {status:301,headers:{"location":destination.href,"cache-control":"no-store"}});
+    }
     if(["/login-staging","/activate-members-staging","/activate-admin-staging","/member-savings-staging","/setup-superadmin"].includes(pathname.replace(/\/+$/,"")))return new Response("Tidak tersedia.",{status:404,headers:{"cache-control":"no-store"}});
     if (!pathname.startsWith("/api/") && !pathname.startsWith("/s/") && !f4ShareRoute(pathname)) {
       if (pathname.includes("/legacy.html")) return new Response("Tidak tersedia", { status: 404 });
@@ -8797,6 +8809,7 @@ var worker_default = {
       const headers = new Headers(result.headers);
       Object.entries(cors(origin)).forEach(([k, v]) => headers.set(k, v));
       headers.set("referrer-policy", "no-referrer");
+      if (retiredWebHost) headers.set("x-robots-tag", "noindex");
       return new Response(result.body, { status: result.status, headers });
     } catch (_error) {
       console.error("flamboyan4-api failure", {
