@@ -66,7 +66,7 @@ export async function share(code,title='Flamboyan 4'){
 export function button(doc,label,code,title){
  const b=doc.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
  b.className='f4-content-share-button';b.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid currentColor;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;color:inherit;background:transparent;cursor:pointer;white-space:nowrap';
- b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bagikan</span>';
+ b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bagikan</span>';
  b.addEventListener('click',async e=>{e.stopPropagation();e.preventDefault();b.disabled=true;try{const key=typeof code==='function'?await code():code;const done=await share(key,title);if(done){b.querySelector('span').textContent='Dibagikan';setTimeout(()=>{if(b.isConnected)b.querySelector('span').textContent='Bagikan'},1800)}}catch{await notify('Tautan belum dapat dibagikan. Periksa koneksi lalu coba lagi.')}finally{b.disabled=false}});
  return b;
 }
