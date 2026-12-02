@@ -1109,7 +1109,7 @@ function showForm(record){
    const checks=[];
    for(const [key,label] of choices){const item=node('label');item.style.display='flex';item.style.alignItems='center';item.style.gap='7px';const box=node('input');box.type='checkbox';box.value=key;box.style.width='auto';item.append(box,node('span',label));list.append(item);checks.push(box)}
    const source=form.elements.namedItem('display_source'),finance=form.elements.namedItem('finance_source');
-   const relevant=()=>{const kind=typeField?.value,mode=source?.value||'',bank=mode==='bank-progress'||(!mode&&linked?.value==='bank-sampah');const keys=bank?['latest','stage','status','next','count','date']:mode==='information'?[]:kind==='pesanan'?['orders','paid','received','remaining']:kind==='kas'?['balance','target','remaining']:kind==='penggalangan'?['received','target','remaining','contributors']:[];if(['total','category'].includes(finance?.value))keys.push('balance','target','remaining');return new Set(keys)};
+   const relevant=()=>{const kind=typeField?.value,mode=source?.value||'',bank=mode==='bank-progress'||((!mode||mode==='auto')&&linked?.value==='bank-sampah');const keys=bank?['latest','stage','status','next','count','date']:mode==='information'?[]:kind==='pesanan'?['orders','paid','received','remaining']:kind==='kas'?['balance','target','remaining']:kind==='penggalangan'?['received','target','remaining','contributors']:[];if(['total','category'].includes(finance?.value))keys.push('balance','target','remaining');return new Set(keys)};
    const sync=()=>{const valid=relevant(),raw=fields.value,selected=new Set(raw.split(','));checks.forEach(box=>{box.parentElement.hidden=!valid.has(box.value);box.parentElement.style.display=valid.has(box.value)?'flex':'none';box.checked=valid.has(box.value)&&(!raw||raw==='auto'||selected.has(box.value))});};
    const change=()=>{const valid=relevant(),selected=checks.filter(c=>valid.has(c.value)&&c.checked).map(c=>c.value);const value=selected.length?selected.join(','):'auto';if(![...fields.options].some(o=>o.value===value))fields.add(new __f4.globals.Option('Pilihan sendiri ('+selected.length+')',value));fields.value=value;};
    fields.addEventListener('change',sync);for(const control of [source,finance,typeField,linked])control?.addEventListener('change',sync);
@@ -1121,10 +1121,10 @@ function showForm(record){
   const preview=node('article');preview.style.cssText='max-width:340px;margin:10px auto 0;padding:13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;display:grid;gap:8px;';previewWrap.append(preview);form.append(previewWrap);
   let bankPreview=null,bankPending=null,bankFailed=false;
   const value=key=>form.elements.namedItem(key)?.value||'';
-  const previewImage=raw=>{try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\\/d\\/([\\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
+  const previewImage=raw=>{if(!raw)return '';try{const u=new URL(raw,'https://flamboyan4.web.id');if(u.protocol!=='https:')return '';if(u.hostname==='drive.google.com'){const id=u.pathname.match(/\\/d\\/([\\w-]+)/)?.[1]||u.searchParams.get('id');return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800':''}return u.href}catch{return ''}};
   const drawPreview=()=>{
    if(!form.isConnected)return;
-   const bank=value('display_source')==='bank-progress'||(!value('display_source')&&value('linked_key')==='bank-sampah');
+   const bank=value('display_source')==='bank-progress'||((!value('display_source')||value('display_source')==='auto')&&value('linked_key')==='bank-sampah');
    const keys=new Set(value('display_fields').split(',').filter(Boolean));const show=k=>!keys.size||keys.has('auto')||keys.has(k);
    const head=node('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';head.append(node('strong',value('title')||'Nama projek'));const badge=node('small',value('active')==='0'?'Nonaktif':'Aktif');badge.style.cssText='color:#5145cd;background:#eeecfa;padding:3px 8px;border-radius:99px';head.append(badge);preview.replaceChildren(head);
    const rows=bankPreview?.progress||[],latest=rows[0],mode=value('photo_source')||'auto';
