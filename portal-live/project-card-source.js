@@ -40,3 +40,39 @@ export function projectPhoto(row){
  if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800';
  return /^https:\/\//i.test(raw)?raw:'';
 }
+
+export function projectSource(row){
+ const explicit=row.display_source;
+ if(explicit&&explicit!=='auto')return explicit;
+ return projectModule(row)==='bank-sampah'?'bank-progress':row.project_kind==='informasi'?'information':'summary';
+}
+export const fieldNames={latest:'Judul kegiatan',stage:'Nomor tahap',status:'Status kegiatan',next:'Agenda berikutnya',count:'Progres kegiatan',date:'Tanggal kegiatan',orders:'Jumlah pesanan',paid:'Status pembayaran',received:'Dana terkumpul',remaining:'Kekurangan',balance:'Saldo dana',target:'Target dana',contributors:'Jumlah kontributor'};
+export function projectFields(row){
+ const source=projectSource(row),kind=row.project_kind,finance=projectFinance(row);
+ const out=source==='bank-progress'?['latest','count','stage','status','date','next']:source==='information'?[]:kind==='pesanan'?['orders','paid']:kind==='penggalangan'?['contributors']:[]; 
+ if(finance!=='none'&&source!=='information'){
+  if(['total','category'].includes(finance)||kind==='kas')out.push('balance','target','remaining');
+  else if(kind==='pesanan')out.push('received','remaining');
+  else if(kind==='penggalangan')out.push('received','target','remaining');
+ }
+ return [...new Set(out)];
+}
+export function selectedProjectFields(row){
+ const available=projectFields(row),raw=String(row.display_fields||'').split(',').filter(Boolean);
+ return raw.length&&!raw.includes('auto')?[...new Set(raw)].filter(k=>available.includes(k)):available;
+}
+const folderCache=new Map();
+export async function resolveProjectCover(row){
+ const direct=projectPhoto(row);if(direct||row.photo_source==='none')return direct;
+ const id=String(row.image_ref||'').match(/drive\.google\.com\/drive\/folders\/([\w-]+)/i)?.[1];if(!id)return '';
+ if(!folderCache.has(id)){
+  const read=async(url)=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),5000);try{const res=await fetch(url,{credentials:'omit',cache:'no-store',signal:ctrl.signal});if(!res.ok)throw Error('Foto belum tersedia');return await res.json()}finally{clearTimeout(timer)}};
+  const task=(async()=>{let rows=[];try{rows=(await read('/assets/data/portal-photo-index.json')).folders?.[id]||[]}catch{}
+   if(!rows.length)try{rows=(await read('https://api.flamboyan4.web.id/api/v2/gallery/folder?album='+encodeURIComponent('gfolder:'+id))).media||[]}catch{}
+   const item=rows.find(x=>String(x.type||'').toLowerCase()!=='video');const file=String(item?.id||'').replace(/^gdrive:/,'');
+   const cover=/^[A-Za-z0-9_-]{12,110}$/.test(file)?'https://drive.google.com/thumbnail?id='+encodeURIComponent(file)+'&sz=w800':projectPhoto({image_ref:item?.url||''});
+   return cover||'';
+  })();folderCache.set(id,task);task.then(x=>{if(!x)folderCache.delete(id)},()=>folderCache.delete(id));
+ }
+ return folderCache.get(id);
+}
