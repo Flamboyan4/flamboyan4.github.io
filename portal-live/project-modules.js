@@ -60,7 +60,7 @@ async function confirmCancel(label){
   shade.addEventListener('click',e=>{if(e.target===shade)done(false)});
  });
 }
-async function open(record){
+async function open(record,options={}){
  if(!__f4.globals.document.body.classList.contains('role-superadmin'))return;
  if(!record?.id)return;
  const orders=record.project_kind==='pesanan';
@@ -212,6 +212,7 @@ async function open(record){
   editor.append(heading,form);editor.scrollIntoView({block:'nearest',behavior:'smooth'});
  }
  await reload();
+ if(orders&&options.configure&&panel.isConnected)configureFields();
 }
 __f4.window.F4ProjectModule={open};
 const style=__f4.globals.document.createElement('style');style.id='f4-project-module-style-20261028';
