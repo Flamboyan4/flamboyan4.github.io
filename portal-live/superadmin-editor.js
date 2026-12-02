@@ -1101,6 +1101,17 @@ function showForm(record){
   const category=form.elements.namedItem('fund_source');
   const goal=form.elements.namedItem('fund_target_rp');
   const linked=form.elements.namedItem('linked_key');
+  const fields=form.elements.namedItem('display_fields');
+  if(fields){
+   const choices=[['latest','Judul terbaru'],['stage','Tahap terbaru'],['status','Status'],['next','Agenda berikutnya'],['count','Jumlah tahap'],['date','Tanggal'],['orders','Jumlah pesanan'],['paid','Pesanan lunas'],['received','Dana diterima'],['remaining','Kekurangan'],['balance','Saldo dana'],['target','Target dana'],['contributors','Kontributor']];
+   const details=node('details');details.append(node('summary','Pilih informasi satu per satu'));const list=node('div',undefined,'sa-form-row');list.style.flexWrap='wrap';
+   const checks=[];
+   for(const [key,label] of choices){const item=node('label');item.style.display='inline-flex';item.style.alignItems='center';item.style.gap='5px';item.style.flex='1 1 145px';const box=node('input');box.type='checkbox';box.value=key;box.style.width='auto';item.append(box,node('span',label));list.append(item);checks.push(box)}
+   const sync=()=>{const set=new Set(fields.value.split(','));checks.forEach(box=>box.checked=set.has(box.value))};
+   fields.addEventListener('change',sync);sync();
+   for(const box of checks)box.addEventListener('change',()=>{const value=checks.filter(c=>c.checked).map(c=>c.value).join(',');if(![...fields.options].some(o=>o.value===value))fields.add(new __f4.globals.Option('Pilihan sendiri ('+checks.filter(c=>c.checked).length+')',value));fields.value=value;fields.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}))});
+   details.append(list);fields.parentElement.append(details);
+  }
   const note=node('p','', 'f4-admin-note');form.append(note);
   const refreshKind=()=>{
    const kind=typeField?.value||'informasi';
