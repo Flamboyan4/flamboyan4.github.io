@@ -453,7 +453,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 @media screen and (min-width:1024px){
  html[data-f4-shell]{--f4-rail-width:72px;--f4-side-row-height:42px;--f4-side-row-margin:1px;--f4-side-icon-size:22px;--f4-side-row-radius:10px;--f4-side-row-inset:15px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar){
-  overflow-x:hidden;transition:width .18s ease,box-shadow .18s ease;z-index:210
+  overflow-x:hidden;transition:width .26s cubic-bezier(.22,.61,.36,1),box-shadow .26s ease;z-index:210
  }
 
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a){
@@ -514,8 +514,13 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-superadmin #f4-account-page > main{grid-column:2}
 
  html[data-f4-shell][data-f4-sidebar-mode="expanded"]{--f4-rail-width:var(--f4-rail-open)}
+ body:is(.f4-direct-portal,.f4-direct-simple){transition:padding-left .26s cubic-bezier(.22,.61,.36,1)}
+ body #f4-direct-bar{transition:left .26s cubic-bezier(.22,.61,.36,1),background .18s ease,box-shadow .18s ease}
+ body.f4-direct-book>main{transition:width .26s cubic-bezier(.22,.61,.36,1),margin-left .26s cubic-bezier(.22,.61,.36,1)}
+ body.f4-direct-bank :is(#v11Public.v18-public-shell,#dashboardView>.grid),body.f4-direct-superadmin #f4-account-page{transition:grid-template-columns .26s cubic-bezier(.22,.61,.36,1)}
+ body.f4-bank-app-member #dashboardView>.grid>.section{transition:width .26s cubic-bezier(.22,.61,.36,1),margin-left .26s cubic-bezier(.22,.61,.36,1)}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer .drawer-panel){border-right:1px solid #eef0f5}
- body :is(#f4-direct-sidebar,#f4-sa-sidebar):not([hidden]){display:flex;flex-direction:column}
+ body:not(.f4-account-open,.f4-denied) :is(#f4-direct-sidebar,#f4-sa-sidebar):not([hidden]){display:flex;flex-direction:column}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div),body .f4-book-brand-copy{transition:opacity .18s ease}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle{
   box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;gap:8px;
@@ -544,12 +549,14 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  html:not([data-f4-sidebar-mode="expanded"]) body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{justify-content:center;padding-inline:0}
  #f4-premium-sidebar-tooltip{position:fixed;z-index:260;max-width:220px;padding:7px 10px;border-radius:7px;background:#26344f;color:#fff;font:600 12px/1.35 system-ui;box-shadow:0 3px 12px #26344f26;pointer-events:none;white-space:nowrap}
  #f4-premium-sidebar-tooltip[hidden]{display:none}
- body.f4-direct-book > #side-drawer .drawer-panel{display:flex;flex-direction:column}
+ body.f4-direct-book > #side-drawer .drawer-panel{display:flex;flex-direction:column;width:100%;min-width:0;max-width:none}
+ body.f4-direct-book > #side-drawer .drawer-panel>div:first-child>button:not(.f4-premium-sidebar-toggle){display:none}
  body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{width:calc(100% - 20px);margin-inline:10px}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{padding-inline:0}
 }
-@media(max-width:1023px){.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile,#f4-premium-sidebar-tooltip{display:none}}
+@media(max-width:1023px){body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) :is(.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile),#f4-premium-sidebar-tooltip{display:none}}
 @media (prefers-reduced-motion:reduce){
+ body:is(.f4-direct-portal,.f4-direct-simple),body #f4-direct-bar,body.f4-direct-book>main,body.f4-direct-bank :is(#v11Public.v18-public-shell,#dashboardView>.grid),body.f4-direct-superadmin #f4-account-page,body.f4-bank-app-member #dashboardView>.grid>.section{transition-duration:0s}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar),body.f4-direct-bank :is(#v18PublicSide,#sideNav),body.f4-direct-book #side-drawer,body.f4-direct-superadmin #f4-account-page>aside{transition-duration:0s}
 }
 
