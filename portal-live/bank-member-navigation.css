@@ -82,8 +82,9 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
   background:#fff;box-shadow:none
  }
 }
-@media(min-width:1024px) and (hover:hover) and (pointer:fine){
- body.f4-bank-app-member #dashboardView #sideNav.side:not(:hover):not(:has(:focus-visible)) #v16NavList .f4-bank-nav-divider{
+@media(min-width:1024px){
+ body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){background:var(--f4-nav,#087c6c);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--f4-nav,#087c6c) 22%,transparent)}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-bank-app-member #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{
   border-top-color:transparent;background:linear-gradient(#d6e6d9,#d6e6d9) center/100% 1px no-repeat
  }
 }
