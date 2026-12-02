@@ -46,20 +46,24 @@
 .f4-template-mini b{display:block;height:3px;border-radius:4px;background:currentColor}
 .f4-template-mini em{display:block;height:5px;border-radius:2px;background:#dbeafe}
 .f4-template-mini[data-kind=pesanan] em,.f4-template-mini[data-kind=kas] em,.f4-template-mini[data-kind=penggalangan] em{background:linear-gradient(90deg,#e2e8f0 30%,transparent 30%,transparent 35%,#e2e8f0 35%,#e2e8f0 65%,transparent 65%,transparent 70%,#e2e8f0 70%)}
-.f4-project-template-preview{display:grid;gap:12px;margin:0;min-width:0}
-.f4-project-template-preview .f4c-card{width:100%;max-width:340px;margin-inline:auto}
+.f4-project-template-preview{display:grid;gap:10px;margin:0;min-width:0;align-content:start}
+.f4-project-template-preview .f4c-card{width:100%;max-width:340px;margin-inline:auto;align-self:start}
 .f4-project-template-preview p.f4-project-builder-caption{font-size:12px;color:#64748b;margin:0;text-align:center}
 @media(max-width:760px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}.f4c-card{padding:13px}}
 
 #f4-account-page .f4-project-editor .f4-admin-fields[hidden],#f4-account-page .f4-project-template-preview[hidden]{display:none}
 
-.f4-project-settings-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,300px);gap:20px;align-items:start;min-width:0;margin:12px 0 20px}
+.f4-project-settings-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,340px);gap:24px;align-items:start;min-width:0;margin:12px 0 20px}
 .f4-project-settings-layout[hidden]{display:none}
 #f4-account-page .f4-project-settings-layout>.f4-admin-fields{width:100%;min-width:0;gap:8px}
-#f4-account-page .f4-project-settings-layout .sa-form-row>label{flex-basis:0;min-width:0}
+#f4-account-page .f4-project-settings-layout .sa-form-row>label{flex-basis:0;min-width:0;gap:8px}
+#f4-account-page .f4-project-settings-layout .sa-form-row{align-items:start}
+#f4-account-page .f4-project-settings-layout .sa-form-row>label :is(input:not([type=checkbox]),select,.f4-control-trigger){height:var(--f4-control-height,42px);min-height:var(--f4-control-height,42px);margin:0;box-sizing:border-box}
 #f4-account-page .f4-project-editor [data-project-status] input[hidden]{display:none}
-.f4-project-template-preview{padding:12px;background:#f8fafc;border-radius:12px}
+#f4-account-page>main .f4-project-template-preview .f4c-card :is(p.f4c-meta,p.f4c-note,p.f4c-description){margin:0;color:#64748b;font-size:11px;line-height:1.5}
+#f4-account-page>main .f4-project-template-preview .f4c-card .f4c-body{align-content:start}
+#f4-account-page>main .f4-project-template-preview p.f4-project-builder-caption{margin:0}
 .f4-project-detail-dialog{width:min(420px,calc(100% - 32px));box-sizing:border-box;max-height:85dvh;overflow:auto;margin:auto;border:1px solid #e2e8f0;border-radius:16px;background:white;color:#243049;padding:16px;box-shadow:0 16px 48px #17233c30}
 .f4-project-detail-dialog::backdrop{background:#17203380}
 .f4-project-detail-dialog .f4c-card{border:0;padding:0;margin:12px 0}
@@ -68,5 +72,5 @@
 .f4-project-detail-close{border:0;background:#f1f5f9;border-radius:9px;width:34px;height:34px;padding:7px;color:#5145cd}
 .f4-project-detail-close svg{display:block;width:100%;height:100%}
 .f4-project-detail-dialog>.f4c-note{margin:10px 0 0;font-size:12px}
-@media(max-width:1000px){.f4-project-settings-layout{grid-template-columns:minmax(0,1fr);gap:14px}.f4-project-template-preview{background:none;padding:0}}
-@media(max-width:600px){#f4-account-page .f4-project-settings-layout .sa-form-row:has(>label:not([hidden]):nth-child(3)){flex-wrap:wrap}#f4-account-page .f4-project-settings-layout .sa-form-row>label{flex-basis:120px}}
+@media(max-width:1000px){.f4-project-settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}.f4-project-template-preview{justify-items:center}.f4-project-template-preview>div{width:min(100%,340px)}}
+@media(max-width:600px){#f4-account-page .f4-project-settings-layout .sa-form-row{flex-wrap:wrap}#f4-account-page .f4-project-settings-layout .sa-form-row>label{flex-basis:120px}}
