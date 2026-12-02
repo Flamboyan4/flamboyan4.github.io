@@ -1,4 +1,4 @@
-import {projectModule,projectSource,projectFinance,projectPhoto,connectedProjectData} from './project-card-source.js?v=20261203-template-source-split-v1';
+import {projectModule,projectSource,projectFinance,projectPhoto,connectedProjectData} from './project-card-source.js?v=20261203-doc-source-integration-v1';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n};
 const n=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
 const rp=v=>v===null?'—':'Rp '+v.toLocaleString('id-ID');

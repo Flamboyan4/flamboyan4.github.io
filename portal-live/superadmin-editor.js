@@ -1232,7 +1232,7 @@ function showForm(record){
   form.addEventListener('submit',event=>{const connected=typeField.value==='portal',activity=typeField.value==='informasi';const invalidConnection=(connected||activity)&&(!linked.value||(linked.value==='project'?connected&&!targetField.value.trim():!catalog().some(s=>s.key===linked.value)||!recordChoices().some(x=>x.value===selection.value)));if(!chosen||invalidConnection){event.preventDefault();event.stopImmediatePropagation();note.textContent=!chosen?'Pilih template kartu terlebih dahulu.':linked.value==='project'?'Isi tautan tujuan.':'Pilih modul dan data yang ingin dihubungkan.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261203-template-source-split-v1'),import('/portal-live/project-card-renderer.js?v=20261203-template-source-split-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261203-doc-source-integration-v1'),import('/portal-live/project-card-renderer.js?v=20261203-doc-source-integration-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d;refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});

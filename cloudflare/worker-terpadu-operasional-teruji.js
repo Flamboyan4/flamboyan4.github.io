@@ -80,7 +80,13 @@ async function publicPortal(db) {
       jumlahKontributor:kind==="penggalangan"?Number(funds?.jumlah||0):0
     }};
   });
-  return ok({agenda,banners,projects:publicProjects,inventory,meetings,documentation,arisan,jerseyBapak,jerseyIbu,jerseyAnak});
+  // Public album metadata only; keep the legacy documentation consumer contract.
+  const [communityAlbums,bankAlbums]=await Promise.all([
+    list(db,"SELECT g.id,g.title,g.description,substr(g.created_at,1,10) AS event_on,COALESCE(c.category,'') AS category FROM f4_gallery_albums g LEFT JOIN f4_gallery_categories c ON c.album_ref=g.id WHERE g.status='aktif' ORDER BY g.created_at DESC LIMIT 150").catch(()=>[]),
+    list(db,"SELECT id,title,description,event_on,category FROM albums WHERE visibility='publik' AND status='aktif' ORDER BY event_on DESC,id LIMIT 500").catch(()=>[])
+  ]);
+  const galleryDocumentation=[...communityAlbums,...bankAlbums];
+  return ok({agenda,banners,projects:publicProjects,inventory,meetings,documentation,galleryDocumentation,arisan,jerseyBapak,jerseyIbu,jerseyAnak});
 }
 __name(publicPortal, "publicPortal");
 // Login-only cash report: read only, from the authoritative active D1 cash journal.
@@ -2828,13 +2834,14 @@ async function f4GalleryAdmin(req,env,who){
  const denied=superadmin(who);if(denied)return denied;
  const db=env.DB;
  if(req.method==="GET"){
-  const [photos,albums,comments,reports]=await Promise.all([
-   list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.filename,p.caption,p.status,p.created_at AS date,COALESCE(m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_photos p LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id ORDER BY p.created_at DESC LIMIT 500"),
-   list(db,"SELECT * FROM f4_gallery_albums ORDER BY created_at DESC LIMIT 150"),
+  const [photos,albums,comments,reports,bankMedia]=await Promise.all([
+   list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.filename,p.caption,p.status,p.created_at AS date,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader,COALESCE(pc.category,'') AS category FROM f4_gallery_photos p LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id LEFT JOIN f4_gallery_photo_categories pc ON pc.photo_ref=p.id ORDER BY p.created_at DESC LIMIT 500"),
+   list(db,"SELECT g.*,COALESCE(c.category,'') AS category,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_albums g LEFT JOIN f4_gallery_categories c ON c.album_ref=g.id LEFT JOIN accounts a ON a.id=g.created_by LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id ORDER BY g.created_at DESC LIMIT 150"),
    list(db,"SELECT id,target_type AS type,target_id AS targetId,message,created_at AS date FROM f4_gallery_comments WHERE status='aktif' ORDER BY created_at DESC LIMIT 100"),
-   list(db,"SELECT id,target_type AS type,target_id AS targetId,reason,created_at AS date FROM f4_gallery_reports ORDER BY created_at DESC LIMIT 100")
+   list(db,"SELECT id,target_type AS type,target_id AS targetId,reason,created_at AS date FROM f4_gallery_reports ORDER BY created_at DESC LIMIT 100"),
+   list(db,"SELECT m.id,m.album_id AS albumId,m.media_type AS type,m.caption,m.external_url AS url,m.status,CASE WHEN m.storage_key IS NULL THEN 0 ELSE 1 END AS hasStoredMedia FROM album_media m JOIN albums a ON a.id=m.album_id WHERE a.status='aktif' AND m.status='aktif' ORDER BY a.event_on DESC,m.sort_order,m.id LIMIT 1000")
   ]);
-  return ok({photos:photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)})),albums,comments,reports});
+  return ok({photos:photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)})),albums,comments,reports,bankMedia});
  }
  let p;try{p=await body(req)}catch{return err("Permintaan tidak valid.",400)}
  const action=String(p.action||""),photoId=String(p.photoId||"");

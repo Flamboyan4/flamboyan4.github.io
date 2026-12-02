@@ -42,6 +42,7 @@ jobs:
           node --input-type=module --check < portal-live/project-card-renderer.js
           node --check portal-live/home-legacy.js
           node --check portal-live/superadmin-editor.js
+          node --input-type=module --check < portal-live/superadmin-documentation.js
           node --check portal-live/project-modules.js
           node --check portal-live/native-controls.js
           node --input-type=module <<'JS'

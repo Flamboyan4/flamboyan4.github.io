@@ -109,11 +109,19 @@ export function splitConnectedKey(key){
  if(i>=0)return {module:key.slice(0,i),selection:key.slice(i+1)};
  return {module:key,selection:key==='bank-sampah'||connectedCollections.some(x=>x.key===key)?'all':''};
 }
+function sourceCollection(data,source){
+ const rows=data?.[source.dataset];
+ if(!Array.isArray(rows))return rows;
+ if(source.dataset!=='documentation')return rows;
+ const merged=new Map(rows.map(r=>[String(r.id),r]));
+ for(const r of data?.galleryDocumentation||[])if(r?.id&&!merged.has(String(r.id)))merged.set(String(r.id),r);
+ return [...merged.values()];
+}
 export function connectedRecordChoices(module,data,bankData,excludeId=''){
  if(module==='portal:projects')return connectedProjectSources(data,excludeId).filter(s=>s.kind==='project').map(s=>({value:s.key,label:s.record.title}));
  const source=connectedModuleChoices(data,excludeId).find(s=>s.key===module);
  if(!source)return [];
- const rows=source.kind==='bank'?bankData?.progress:data?.[source.dataset];
+ const rows=source.kind==='bank'?bankData?.progress:sourceCollection(data,source);
  if(!Array.isArray(rows))return [];
  const choices=[{value:'all',label:source.kind==='bank'?'Seluruh perkembangan (otomatis terbaru)':'Ringkasan seluruh data'}];
  const seen=new Set();
@@ -140,7 +148,7 @@ export function connectedProjectData(row,data,bankData){
  const found=connectedProjectSources(data,row.id).find(s=>s.key===(module==='portal:projects'?selection:module));
  if(!found||!selection)return {unavailable:true,label:'Sumber data tidak tersedia'};
  if(found.kind==='bank'||found.kind==='collection'){
-  const items=found.kind==='bank'?bankData?.progress:data?.[found.dataset];
+  const items=found.kind==='bank'?bankData?.progress:sourceCollection(data,found);
   if(!Array.isArray(items))return {unavailable:true,label:'Sumber data belum tersedia'};
   if(selection==='all')return {...found,aggregate:true,stats:found.kind==='bank'?[]:[[found.count,items.length]]};
   const item=items.find(x=>x?.id!=null&&'item:'+encodeURIComponent(String(x.id))===selection);
@@ -149,7 +157,7 @@ export function connectedProjectData(row,data,bankData){
   const formatted=/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'';
   const meta=[found.kind==='bank'?item.stage:'',item.status,formatted].filter(Boolean).join(' · ');
   const stats=found.dataset==='inventory'&&item.quantity!=null?[[item.unit?'Jumlah ('+item.unit+')':'Jumlah',item.quantity]]:[];
-  const url=found.dataset==='meetings'?found.url+'?record='+encodeURIComponent(String(item.id)):found.url;
+  const url=found.dataset==='meetings'?found.url+'?record='+encodeURIComponent(String(item.id)):found.dataset==='documentation'?found.url+'?album='+encodeURIComponent(String(item.id)):found.url;
   return {...found,item,heading:item[found.name||'title'],meta,stats,url,description:String(item.description||item.summary||'').trim(),photoRef:item.photoUrl||item.photo_ref||''};
  }
  const p=found.record,order=projectModule(p)==='jersey'?jerseySummary(data):p.ringkasan;
