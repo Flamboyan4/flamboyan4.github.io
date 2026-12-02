@@ -2557,7 +2557,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         <section class="bank-public-schedule" aria-labelledby="bank-next-label">
           <div class="bank-public-calendar" aria-hidden="true"><span id="bank-next-month">—</span><strong id="bank-next-number">—</strong></div>
           <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-location" hidden></small></div>
-          <button type="button" id="f4PublicShareSchedule" class="f4-share-icon" data-icon-only title="Bagikan jadwal penimbangan" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" id="f4PublicShareSchedule" class="f4-share-icon" data-icon-only title="Bagikan jadwal penimbangan" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </section>
         <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah">Memuat ringkasan...</div>
         <div class="f4-public-participation">
@@ -2587,7 +2587,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <section class="f4-public-insight" aria-labelledby="f4PubTrendTitle">
               <div class="f4-public-insight-top">
                 <h2 id="f4PubTrendTitle">Tren Setoran</h2>
-                <div class="f4-public-insight-tools"><select id="f4PubTrendMode" aria-label="Tampilan grafik setoran"><option value="period">Periode</option><option value="month">Bulanan</option></select><button type="button" id="f4PublicShareReport" class="f4-share-icon" data-icon-only title="Bagikan laporan setoran" aria-label="Bagikan laporan setoran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="f4-public-insight-tools"><select id="f4PubTrendMode" aria-label="Tampilan grafik setoran"><option value="period">Periode</option><option value="month">Bulanan</option></select><button type="button" id="f4PublicShareReport" class="f4-share-icon" data-icon-only title="Bagikan laporan setoran" aria-label="Bagikan laporan setoran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
               </div>
               <div id="f4PubTrendBars" class="f4-public-trend-bars" role="img" aria-label="Grafik berat setoran per periode">Memuat tren setoran...</div>
             </section>
@@ -2614,7 +2614,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
                     <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
           <div class="f4-dev-grid">
             <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
-              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button type="button" id="f4PublicShareProgress" class="f4-share-icon" data-icon-only title="Bagikan progres program" aria-label="Bagikan progres program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button type="button" id="f4PublicShareProgress" class="f4-share-icon" data-icon-only title="Bagikan progres program" aria-label="Bagikan progres program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
               <div id="f4DevStepTrack" class="f4-dev-step-track" aria-label="Tahapan kegiatan"></div>
               <div class="f4-dev-timeline-head"><strong>Kegiatan terbaru</strong><button id="f4DevShowAll" class="f4-dev-show-more" type="button" hidden>Lihat semua</button></div>
               <ol id="v17Timeline" class="f4-dev-timeline"><li class="f4-dev-empty-activity">Memuat kegiatan...</li></ol>
@@ -3764,7 +3764,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     talk.onclick=()=>$('v21SocialInput')?.focus();
     const share=v21Node('button','v21-social-share');share.type='button';
     share.setAttribute('aria-label','Bagikan dokumentasi');share.title='Bagikan';
-    share.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    share.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     share.onclick=async()=>{
       const label=v21OpenedAlbum?.judul||'Dokumentasi Bank Sampah';
       try{const shared=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await shared.share('d',label)}catch(error){if(error?.name!=='AbortError')$('v21SocialStatus').textContent='Tautan belum dapat dibagikan.'}
