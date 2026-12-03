@@ -1132,20 +1132,45 @@ async function batalkanBatchKas(id){if(!await (await import('/portal-live/site-d
 
 
 
-const KATEGORI_PEMASUKAN=['Donasi','Dana Kebersihan RT','Lainnya'];
+const KATEGORI_PEMASUKAN=['Donasi','Dana Kebersihan RT','Dana CSR','Dana RT'];
 const KATEGORI_PENGELUARAN=['Operasional','Kebersihan','Konsumsi','Kegiatan','Perbaikan / Fasilitas','Sosial','Lainnya'];
 
+function cashFormReady(form){
+  if(!form)return false;
+  const suffix=form.dataset.trxKind==='Pengeluaran'?'-out':'',doc=__f4.globals.document;
+  const get=id=>doc.getElementById(id+suffix),val=id=>get(id)?.value||'';
+  const method=val('trx-metode'),categories=suffix?KATEGORI_PENGELUARAN:KATEGORI_PEMASUKAN;
+  const date=val('trx-tanggal'),year=Number(date.slice(0,4));
+  const ready=!!(date&&year>=2020&&year<=2100&&Number(nominalAngka('trx-nominal'+suffix))>0&&categories.includes(val('trx-kategori'))&&val('trx-keterangan').trim()&&(suffix?method==='Cash':['Cash','QRIS','Transfer Mandiri'].includes(method)));
+  form.dataset.trxReady=ready?'1':'0';
+  const btn=get('btn-trx-simpan');
+  if(btn)btn.disabled=!ready||form.inert||btn.dataset.saving==='1'||btn.classList.contains('year-locked-control');
+  return ready;
+}
+function cashSelectMethod(form,method){
+  const suffix=form.dataset.trxKind==='Pengeluaran'?'-out':'';
+  const field=__f4.globals.document.getElementById('trx-metode'+suffix);
+  if(!field)return;
+  field.value=method;
+  for(const button of form.querySelectorAll('[data-trx-method]'))button.setAttribute('aria-pressed',String(button.dataset.trxMethod===method));
+  cashFormReady(form);
+}
 function initTransaksiKasUi(){
   const now=new __f4.globals.Date(),doc=__f4.globals.document;
+  const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   for(const suffix of ['', '-out']){
     const form=doc.getElementById('form-transaksi-kas'+suffix);
     if(!form||form.dataset.trxInitialized==='1')continue;
-    const t=doc.getElementById('trx-tanggal'+suffix);if(t)t.value=now.toISOString().slice(0,10);
-    const b=doc.getElementById('trx-bulan'+suffix);if(b){b.innerHTML=BULAN.slice(1).map((x,i)=>'<option value="'+(i+1)+'">'+x+'</option>').join('');b.value=now.getMonth()+1}
-    const y=doc.getElementById('trx-tahun'+suffix);if(y)y.value=now.getFullYear();
+    const date=doc.getElementById('trx-tanggal'+suffix);if(date)date.value=today;
     const opts=suffix?KATEGORI_PENGELUARAN:KATEGORI_PEMASUKAN;
-    const cat=doc.getElementById('trx-kategori'+suffix);if(cat)cat.innerHTML=opts.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
-    form.dataset.trxInitialized='1';
+    const cat=doc.getElementById('trx-kategori'+suffix);if(cat)cat.innerHTML='<option value="">Kategori</option>'+opts.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+    form.addEventListener('input',()=>cashFormReady(form));
+    form.addEventListener('change',()=>cashFormReady(form));
+    form.addEventListener('click',event=>{
+      const button=event.target?.closest?.('[data-trx-method]');
+      if(button&&form.contains(button)&&!form.inert)cashSelectMethod(form,button.dataset.trxMethod);
+    });
+    form.dataset.trxInitialized='1';cashSelectMethod(form,'');
   }
   setJenisKas('Pemasukan');
 }
@@ -1156,7 +1181,7 @@ function setJenisKas(jenis){
     dual.dataset.active=mode;
     for(const form of dual.querySelectorAll('form[data-trx-kind]')){
       const active=form.dataset.trxKind===mode;
-      form.inert=!active;form.setAttribute('aria-disabled',String(!active));
+      form.inert=!active;form.setAttribute('aria-disabled',String(!active));cashFormReady(form);
     }
   }
   for(const [id,value] of [['btn-jenis-pemasukan','Pemasukan'],['btn-jenis-pengeluaran','Pengeluaran']])doc.getElementById(id)?.setAttribute('aria-pressed',String(mode===value));
@@ -1183,17 +1208,19 @@ async function simpanTransaksiKas(ev){
   const suffix=form.dataset.trxKind==='Pengeluaran'?'-out':'';
   const doc=__f4.globals.document,node=id=>doc.getElementById(id+suffix),value=id=>node(id).value;
   const btn=node('btn-trx-simpan');
-  if(!btn||btn.disabled||btn.dataset.saving==='1'||btn.classList.contains('year-locked-control')||!form.reportValidity())return;
+  if(!btn||btn.dataset.saving==='1'||btn.classList.contains('year-locked-control')||!cashFormReady(form)||!form.reportValidity())return;
   btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');
   try{
     trxMsg('Menyimpan transaksi...','info',suffix);
-    const bulan=Number(value('trx-bulan')),tahun=Number(value('trx-tahun'));
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'inputtransaksikas',tanggal:value('trx-tanggal'),jenis:form.dataset.trxKind,kategori:value('trx-kategori'),keterangan:value('trx-keterangan'),nominal:nominalAngka('trx-nominal'+suffix),metode:suffix?'Cash':value('trx-metode'),periode:BULAN[bulan]+' '+tahun,catatan:value('trx-catatan'),t:__f4.globals.Date.now()});
+    const [tahun,bulan]=value('trx-tanggal').split('-').map(Number);
+    const r=await jsonp(BATCH_SCRIPT_URL,{action:'inputtransaksikas',tanggal:value('trx-tanggal'),jenis:form.dataset.trxKind,kategori:value('trx-kategori'),keterangan:value('trx-keterangan'),nominal:nominalAngka('trx-nominal'+suffix),metode:value('trx-metode'),periode:BULAN[bulan]+' '+tahun,catatan:'',t:__f4.globals.Date.now()});
     if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan transaksi.');
     trxMsg('Transaksi berhasil disimpan. Rinciannya tersedia di Riwayat.','success',suffix);
-    for(const id of ['trx-keterangan','trx-nominal','trx-catatan'])node(id).value='';
+    for(const id of ['trx-keterangan','trx-nominal','trx-kategori'])node(id).value='';
+    node('trx-kategori').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
+    cashSelectMethod(form,'');
     await loadRiwayatKas(true);
-  }catch(e){trxMsg(e.message||String(e),'error',suffix)}finally{delete btn.dataset.saving;btn.disabled=btn.classList.contains('year-locked-control');btn.classList.remove('opacity-60')}
+  }catch(e){trxMsg(e.message||String(e),'error',suffix)}finally{delete btn.dataset.saving;btn.classList.remove('opacity-60');cashFormReady(form)}
 }
 
 function histKasMsg(t,type='info'){
