@@ -412,13 +412,17 @@ body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;disp
 .rp-agenda-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e5e7ef;border-radius:16px;padding:20px;background:#fff;color:#26344f;box-shadow:0 18px 60px #1e22452b}
 .rp-agenda-dialog::backdrop{background:#18203366}
 .rp-agenda-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.rp-agenda-close{border:0;border-radius:8px;background:#f2f1fa;color:#5145cd;width:34px;height:34px;display:grid;place-items:center;font-size:24px;line-height:1}
+.rp-agenda-close{flex:none;border:0;border-radius:8px;background:#f2f1fa;color:#5145cd;width:34px;height:34px;padding:0;display:grid;place-items:center}
+.rp-agenda-close svg{display:block;width:19px;height:19px}
 .rp-agenda-form{display:grid;gap:12px;min-width:0}
 .rp-agenda-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.rp-agenda-field-label{display:grid;gap:4px;min-width:0;font-size:12px;color:#697589}
-.rp-agenda-field{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #dfe3eb;border-radius:10px;background:#fff;color:#26344f;font:inherit;font-size:14px}
-textarea.rp-agenda-field{resize:vertical}
-.rp-agenda-field:focus-visible{outline:2px solid var(--rp-primary);outline-offset:1px}
+.rp-agenda-picker-field{position:relative;min-width:0}
+#f4-resident-content .rp-agenda-form :is(.rp-agenda-field:not(.f4-modern-native-hidden),.f4-control-trigger){box-sizing:border-box;width:100%;min-width:0;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid #dfe3eb;border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;box-shadow:none}
+#f4-resident-content .rp-agenda-form textarea.rp-agenda-field{height:auto;min-height:84px;resize:none}
+#f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus{border-color:var(--rp-primary);outline:none}
+#f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus-visible{outline:1px solid var(--rp-primary);outline-offset:-1px}
+#f4-resident-content .rp-agenda-form :is(.rp-agenda-field::placeholder,.f4-control-trigger[data-f4-placeholder] .f4-control-value){color:#64748b;opacity:1}
+#f4-resident-content .rp-agenda-form .f4-control-icon svg{width:17px;height:17px;display:block}
 .rp-agenda-privacy{display:grid;gap:6px;border:0;padding:0;margin:0;min-width:0}
 .rp-agenda-privacy legend{font-size:12px;font-weight:650;color:#697589;margin-bottom:6px}
 .rp-agenda-choice{display:flex;align-items:center;gap:10px;border:1px solid #e5e7ef;border-radius:10px;padding:9px 10px;cursor:pointer}
@@ -430,4 +434,4 @@ textarea.rp-agenda-field{resize:vertical}
 .rp-agenda-submit{min-height:42px;border:0;border-radius:10px;background:var(--rp-primary);color:white;padding:10px 15px;font-weight:650}
 .rp-agenda-delete{background:#c83d55}
 .rp-agenda-delete-copy{line-height:1.5}
-@media(max-width:480px){.rp-agenda-dialog{padding:16px}.rp-agenda-add{font-size:12px}.rp-agenda-fields{gap:8px}.rp-agenda-field{font-size:16px;padding:9px}.rp-agenda-choice{padding:8px}}
+@media(max-width:480px){.rp-agenda-dialog{padding:16px;--f4-input-font:16px}.rp-agenda-add{font-size:12px}.rp-agenda-fields{gap:8px}.rp-agenda-choice{padding:8px}}
