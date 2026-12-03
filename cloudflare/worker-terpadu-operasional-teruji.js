@@ -57,7 +57,7 @@ async function publicPortal(db) {
   // Arisan & Jersey were the last public Sheets CSV datasets. Absent migration
   // tables yield empty arrays instead of making the rest of Portal unavailable.
   const [arisan,jerseyBapak,jerseyIbu,jerseyAnak]=await Promise.all([
-    list(db,"SELECT period_on,host_name,status FROM portal_arisan_schedule ORDER BY period_on LIMIT 200").catch(()=>[]),
+    list(db,"SELECT period_on,host_name,status FROM (SELECT period_on,host_name,status FROM portal_arisan_schedule ORDER BY period_on DESC,id DESC LIMIT 500) ORDER BY period_on").catch(()=>[]),
     list(db,"SELECT sort_order,resident,sleeves,size,printed_name,back_name,back_number,payment_status,nominal_rp,method,package_type FROM portal_jersey_orders WHERE group_key='bapak' ORDER BY sort_order LIMIT 200").catch(()=>[]),
     list(db,"SELECT sort_order,resident,sleeves,size,printed_name,back_name,back_number,payment_status,nominal_rp,method,package_type FROM portal_jersey_orders WHERE group_key='ibu' ORDER BY sort_order LIMIT 200").catch(()=>[]),
     list(db,"SELECT sort_order,resident,sleeves,size,printed_name,back_name,back_number,payment_status,nominal_rp,method,package_type FROM portal_jersey_orders WHERE group_key='anak' ORDER BY sort_order LIMIT 200").catch(()=>[])
@@ -1233,6 +1233,55 @@ async function transferF4Content(request,env,who){
  return ok({id:next,sourceId:id,moved:true});
 }
 __name(transferF4Content,'transferF4Content');
+// Rounds use new, stable ID prefixes; existing IDs and rows are untouched.
+// An unprefixed schedule belongs to the original round (1).
+function f4ArisanRound(id){
+ const m=String(id||'').match(/^arisan:round:(\d+):/);
+ return m?Number(m[1]):1;
+}
+function f4ArisanMonthAt(month,offset){
+ const d=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-1+offset,1));
+ return d.toISOString().slice(0,10);
+}
+async function f4ArisanRows(db){return list(db,"SELECT * FROM portal_arisan_schedule ORDER BY period_on,id")}
+function f4ArisanSlotProblem(rows,round,date,except=''){
+ const month=date.slice(0,7);
+ for(const row of rows){
+  if(row.id===except||!row.period_on)continue;
+  const existing=String(row.period_on).slice(0,7),other=f4ArisanRound(row.id);
+  if(existing===month)return 'Bulan ini sudah memiliki jadwal arisan.';
+  if(other<round&&existing>=month||other>round&&existing<=month)return 'Jadwal tidak boleh melampaui batas putaran lain.';
+ }
+ return '';
+}
+async function f4CreateArisanRound(db,who,payload){
+ const start=String(payload.startMonth||''),names=payload.participants;
+ if(!validMonth(start)||!Array.isArray(names)||names.length<1||names.length>100)return err('Pilih bulan mulai dan 1–100 peserta.',400);
+ const participants=names.map(n=>typeof n==='string'?n.trim():'');
+ if(participants.some(n=>!n||n.length>150||/[\x00-\x1f]/.test(n)))return err('Nama peserta harus terisi (maksimal 150 karakter).',400);
+ const keys=participants.map(n=>n.toLocaleLowerCase('id-ID').replace(/\s+/g,' '));
+ if(new Set(keys).size!==keys.length)return err('Ada peserta yang tercatat dua kali. Periksa daftar.',400);
+ const rows=await f4ArisanRows(db);
+ const last=rows.length?Math.max(...rows.map(r=>f4ArisanRound(r.id))):0;
+ const lastMonth=rows.reduce((m,r)=>String(r.period_on||'').slice(0,7)>m?String(r.period_on).slice(0,7):m,'');
+ // Require the same snapshot the editor loaded. A duplicate submission or a
+ // second admin creating the next round cannot silently append another cycle.
+ if(Number(payload.previousRound)!==last||String(payload.previousLastMonth||'')!==lastMonth)return err('Jadwal sudah berubah. Muat ulang daftar sebelum membuat putaran.',409);
+ if(lastMonth&&start<=lastMonth)return err('Mulai setelah bulan terakhir putaran lama: '+lastMonth+'.',400);
+ const round=last+1;
+ const next=participants.map((host_name,i)=>({id:'arisan:round:'+round+':'+(i+1),period_on:f4ArisanMonthAt(start,i),host_name,status:'Belum'}));
+ if(next.some(r=>!validMonth(r.period_on.slice(0,7))))return err('Tahun jadwal di luar batas.',400);
+ // The first insert also checks the last month inside the atomic batch. If
+ // another schedule was added after the read, the existing primary key makes
+ // the transaction fail rather than silently creating overlapping months.
+ const statements=next.map((r,i)=>i===0?
+  db.prepare("INSERT INTO portal_arisan_schedule(id,period_on,host_name,status) VALUES(COALESCE((SELECT id FROM portal_arisan_schedule WHERE substr(period_on,1,7)>? ORDER BY period_on DESC,id LIMIT 1),?),?,?,?)").bind(lastMonth,r.id,r.period_on,r.host_name,r.status):
+  db.prepare("INSERT INTO portal_arisan_schedule(id,period_on,host_name,status) VALUES(?,?,?,?)").bind(r.id,r.period_on,r.host_name,r.status));
+ statements.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind('audit:'+crypto.randomUUID(),who.id,'portal_content','create_round','portal_arisan_schedule','arisan:round:'+round,null,JSON.stringify({round,startMonth:start,rows:next})));
+ try{await db.batch(statements)}catch(e){return err('Putaran belum dibuat. Muat ulang untuk memastikan jadwal; data lama tetap utuh.',409)}
+ return ok({round,created:next.length},201);
+}
+
 async function handleAdminContent(request, env, who, url) {
   const denied = superadmin(who);
   if (denied) return denied;
@@ -1241,7 +1290,7 @@ async function handleAdminContent(request, env, who, url) {
   if (request.method === "GET") {
     if (model) {
       const order = kind === "arisan" ? "period_on ASC,id" : kind === "jersey" ? "group_key,sort_order,id" : kind === "agenda" ? "starts_on DESC,id DESC" : kind === "documentation" ? "event_on DESC,id DESC" : kind === "inventory" ? "rowid DESC" : kind === "meetings" ? "meeting_on DESC,id DESC" : "sort_order,id";
-      const rows = await list(db, "SELECT * FROM " + model.table + " ORDER BY " + order + " LIMIT 500");
+      const rows = kind==="arisan"?await f4ArisanRows(db):await list(db, "SELECT * FROM " + model.table + " ORDER BY " + order + " LIMIT 500");
       return ok({ data: rows, kind });
     }
     if (kind === "tariffs") return ok({ data: (await list(db, "SELECT contribution_type,amount_rp,active,updated_at FROM bookkeeping_contribution_tariffs ORDER BY contribution_type")).map(row => row.contribution_type === "KEBERSIHAN" ? {...row, amount_rp:f4CleaningRate(f4CurrentIuranMonth())} : row) });
@@ -1272,6 +1321,7 @@ async function handleAdminContent(request, env, who, url) {
   }
   const action = String(payload.action || "save"), id = String(payload.id || "");
   if (id.length > 150) return err("ID terlalu panjang.", 400);
+  if(kind==="arisan"&&action==="create_round")return f4CreateArisanRound(db,who,payload);
   if(action==="delete"){
     if(!model)return err("Data acuan tidak boleh dihapus melalui editor konten.",403);
     if(!id)return err("ID konten wajib diisi.",400);
@@ -1468,6 +1518,17 @@ async function handleAdminContent(request, env, who, url) {
   }
   const exists = id ? await one(db, "SELECT * FROM " + model.table + " WHERE id=?", [id]) : null;
   if (id && !exists) return err("Data yang diedit tidak ditemukan.", 404);
+  let arisanRound=1;
+  if(kind==="arisan"){
+    const schedule=await f4ArisanRows(db);
+    const latestRound=schedule.length?Math.max(...schedule.map(r=>f4ArisanRound(r.id))):1;
+    arisanRound=exists?f4ArisanRound(id):Number(payload.round??latestRound);
+    if(!Number.isSafeInteger(arisanRound)||arisanRound<1||(!exists&&schedule.length&&!schedule.some(r=>f4ArisanRound(r.id)===arisanRound))||(!schedule.length&&arisanRound!==1))return err("Putaran arisan tidak ditemukan.",409);
+    if(!exists||clean.period_on&&String(clean.period_on).slice(0,7)!==String(exists.period_on).slice(0,7)){
+      if(!clean.period_on)return err("Tanggal arisan wajib diisi.",400);
+      const problem=f4ArisanSlotProblem(schedule,arisanRound,clean.period_on,id);if(problem)return err(problem,409);
+    }
+  }
   if (exists) {
     const updates = Object.keys(clean);
     if (!updates.length) return err("Tidak ada perubahan.", 400);
@@ -1504,7 +1565,7 @@ async function handleAdminContent(request, env, who, url) {
     if(clean.project_kind!=="pesanan"||clean.linked_key!=="project")return err("Struktur tabel hanya untuk pesanan proyek sendiri.",400);
     try{orderFields=normalizeProjectOrderFields(payload.orderFields);await projectOrderSchema(db)}catch(e){return err(e.message,400)}
   }
-  const newId = kind + ":web:" + crypto.randomUUID(), cols = ["id", ...fields];
+  const newId = kind==="arisan"&&arisanRound>1?"arisan:round:"+arisanRound+":"+crypto.randomUUID():kind + ":web:" + crypto.randomUUID(), cols = ["id", ...fields];
   const jerseyPaid=kind==="jersey"?treasuryJerseyPaid(clean):0;
   const jerseyObserved=jerseyPaid>0?treasuryReceiptObservation(db,"jersey",newId,"jersey",jerseyPaid,
     "Penerimaan Jersey — "+String(clean.resident||"").slice(0,90)):null;

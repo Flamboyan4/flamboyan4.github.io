@@ -18,6 +18,7 @@ try{
   const btn=(text,fn,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=fn;return b};
   const send=async(url,options)=>{if(window.fail)throw Error('Koneksi uji');const p=JSON.parse(options.body);window.writes.push(p);server=server.map(r=>r.id===p.id?{...r,...p.values}:r);return {ok:true}};
   const fetchData=async()=>structuredClone(server),inContext=()=>true,removeContentRecord=()=>{};
+  const arisanRoundSelection=1,arisanRowsFor=()=>records;
   eval(source+'\nwindow.drawRows=()=>populate();function populate(){const body=document.querySelector("tbody");body.replaceChildren();for(const r of records){const tr=node("tr");for(let i=0;i<6;i++)tr.append(node("td"));tr.cells[1].textContent=r.host_name;mountArisanInline(tr,r,tr.cells[5]);body.append(tr)}};populate();');
  },src.slice(start,end));
  const first=page.locator('tbody tr').first(),date=first.locator('input[type=date]'),status=first.locator('select');

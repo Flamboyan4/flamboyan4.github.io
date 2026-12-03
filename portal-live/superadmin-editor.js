@@ -399,6 +399,103 @@ async function showAddObligationPayer(){
  });
 }
 
+let arisanRoundSelection=null;
+const arisanRoundOf=id=>Number(String(id||'').match(/^arisan:round:(\d+):/)?.[1]||1);
+const arisanRowsFor=round=>records.filter(r=>arisanRoundOf(r.id)===round);
+const arisanMonthAfter=month=>{
+ const d=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1));return d.toISOString().slice(0,7);
+};
+function arisanRounds(){
+ const groups=[...new Set(records.map(r=>arisanRoundOf(r.id)))].sort((a,b)=>a-b);
+ if(!groups.length)groups.push(1);
+ if(!groups.includes(arisanRoundSelection))arisanRoundSelection=groups.at(-1);
+ return groups;
+}
+function arisanRoundLabel(round){
+ const dates=arisanRowsFor(round).map(r=>String(r.period_on||'').slice(0,7)).filter(Boolean).sort();
+ const label=v=>new Date(v+'-01T00:00:00Z').toLocaleDateString('id-ID',{month:'short',year:'numeric',timeZone:'UTC'});
+ return 'Putaran '+round+(dates.length?' · '+label(dates[0])+' – '+label(dates.at(-1)):'');
+}
+async function openArisanRoundBuilder(){
+ if(active!=='arisan'||!inContext())return;
+ const serial=requestSerial;
+ if(arisanInlineSerial===serial&&[...arisanInlineDrafts.values()].some(d=>d.busy||d.uncertain)){
+  await f4ContentDialog('Periksa perubahan jadwal','Selesaikan penyimpanan atau muat ulang jadwal sebelum membuat putaran baru.','Tutup',false,false);return;
+ }
+ if(arisanInlineSerial===serial&&[...arisanInlineDrafts].some(([id,d])=>{const row=records.find(r=>String(r.id)===id);return row&&(d.period_on!==String(row.period_on||'').slice(0,10)||d.status!==String(row.status??''))})){
+  await f4ContentDialog('Perubahan belum disimpan','Simpan atau batalkan perubahan tanggal dan status terlebih dahulu agar tidak hilang ketika daftar dimuat ulang.','Tutup',false,false);return;
+ }
+ if(serial!==requestSerial||active!=='arisan')return;
+ const groups=arisanRounds(),last=records.length?groups.at(-1):0;
+ const previousLastMonth=records.map(r=>String(r.period_on||'').slice(0,7)).filter(Boolean).sort().at(-1)||'';
+ const seed=[...new Set(arisanRowsFor(last).map(r=>String(r.host_name||'').trim()).filter(Boolean))];
+ const names=seed.slice(),existing=[...new Set(records.map(r=>String(r.host_name||'').trim()).filter(Boolean))];
+ editing=true;header('Tambah Putaran Arisan','');
+ const root=node('section',undefined,'f4-arisan-round-builder');main.append(root);
+ const toolbar=node('div',undefined,'f4-admin-controls f4-arisan-round-toolbar');
+ const back=btnIcon('Kembali','arrow-left',async()=>{if(!busy&&await f4ContentDialog('Batalkan putaran baru?','Daftar peserta yang belum disimpan akan dibuang.','Kembali',false))viewList()}),start=node('input');start.type='month';start.required=true;start.setAttribute('aria-label','Bulan mulai putaran');start.dataset.f4FormControl='1';
+ const now=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Jakarta'}).formatToParts(new Date());
+ start.value=previousLastMonth?arisanMonthAfter(previousLastMonth):now.find(x=>x.type==='year').value+'-'+now.find(x=>x.type==='month').value;
+ if(previousLastMonth)start.min=arisanMonthAfter(previousLastMonth);
+ const save=btn('Buat putaran',persist,'f4-admin-btn f4-admin-primary');
+ toolbar.append(back,start,save);root.append(toolbar);
+ const summary=node('p','', 'f4-admin-note'),note=node('p','','f4-admin-message');note.setAttribute('role','status');
+ root.append(summary,node('p','Susun berdasarkan hasil kocokan. Pilih bulan mulai; setiap peserta mendapat satu bulan.','f4-admin-note'));
+ const controls=node('div',undefined,'f4-admin-controls f4-arisan-round-toolbar');
+ const input=node('input');input.type='text';input.maxLength=150;input.placeholder='Nama peserta dan nomor rumah';input.setAttribute('aria-label',input.placeholder);
+ const choices=node('select');choices.setAttribute('aria-label','Pilih peserta lama');choices.append(new __f4.globals.Option('Pilih peserta lama',''));
+ const add=btnIcon('Tambah peserta','plus',()=>{const name=input.value.trim();if(!name){input.focus();return}if(names.some(n=>n.toLowerCase()===name.toLowerCase())){note.textContent='Peserta sudah ada.';return}names.push(name);input.value='';note.textContent='';draw()},'f4-admin-btn');
+ choices.onchange=()=>{if(choices.value){input.value=choices.value;choices.value='';input.focus()}};
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add.click()}};
+ controls.append(input,choices,add);root.append(controls);
+ const wrap=node('div',undefined,'f4-obligation-scroll'),table=node('table',undefined,'f4-obligation-grid f4-arisan-round-grid'),head=node('thead'),hr=node('tr'),body=node('tbody');
+ for(const h of ['No','Peserta','Bulan','Urutan / Aksi'])hr.append(node('th',h,h==='No'?'f4-admin-row-no':''));
+ head.append(hr);table.append(head,body);wrap.append(table);root.append(wrap,note);
+ let busy=false;
+ function control(label,path,handler,danger=false){
+  const b=btn(label,handler,'f4-admin-btn f4-arisan-action'+(danger?' f4-admin-danger':''));
+  b.title=label;b.setAttribute('aria-label',label);b.dataset.iconOnly='';b.setAttribute('data-f4-keep-label','');
+  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.replaceChildren(svg);return b;
+ }
+ function dateFor(index){if(!/^\d{4}-\d{2}$/.test(start.value))return '—';return new Date(Date.UTC(Number(start.value.slice(0,4)),Number(start.value.slice(5,7))-1+index,1)).toLocaleDateString('id-ID',{month:'short',year:'numeric',timeZone:'UTC'})}
+ function draw(){
+  body.replaceChildren();
+  choices.replaceChildren(new __f4.globals.Option('Pilih peserta lama',''),...existing.filter(n=>!names.includes(n)).map(n=>new __f4.globals.Option(n,n)));
+  summary.textContent='Putaran '+(last+1)+' · '+names.length+' peserta';
+  for(const [i,name] of names.entries()){
+   const tr=node('tr'),nameCell=node('td'),field=node('input');field.type='text';field.value=name;field.maxLength=150;field.setAttribute('aria-label','Peserta '+(i+1));field.oninput=()=>{names[i]=field.value;note.textContent=''};
+   nameCell.append(field);
+   const ops=node('td'),buttons=node('div',undefined,'f4-arisan-actions');
+   const move=d=>{const j=i+d;if(j<0||j>=names.length)return;[names[i],names[j]]=[names[j],names[i]];draw()};
+   const up=control('Pindah ke atas','m6 14 6-6 6 6',()=>move(-1)),down=control('Pindah ke bawah','m6 10 6 6 6-6',()=>move(1)),del=control('Keluarkan peserta','M18 6 6 18M6 6l12 12',()=>{names.splice(i,1);draw()},true);
+   up.disabled=i===0;down.disabled=i===names.length-1;
+   buttons.append(up,down,del);ops.append(buttons);tr.append(node('td',String(i+1),'f4-admin-row-no'),nameCell,node('td',dateFor(i)),ops);body.append(tr);
+  }
+  if(!names.length){const tr=node('tr'),cell=node('td','Tambahkan peserta.');cell.colSpan=4;tr.append(cell);body.append(tr)}
+  save.disabled=busy||!names.length||names.length>100||!start.value;
+  add.disabled=busy||names.length>=100;
+  __f4.window.f4ModernControls?.scan(root);
+ }
+ start.onchange=draw;
+ async function persist(){
+  if(busy||serial!==requestSerial||!root.isConnected)return;
+  const participants=names.map(n=>n.trim());
+  if(!start.value||participants.some(n=>!n)||new Set(participants.map(n=>n.toLowerCase().replace(/\s+/g,' '))).size!==participants.length){note.textContent='Periksa bulan mulai, nama kosong, atau peserta ganda.';return}
+  if(previousLastMonth&&start.value<=previousLastMonth){note.textContent='Mulai setelah bulan terakhir putaran lama.';return}
+  if(!await f4ContentDialog('Buat putaran '+(last+1)+'?',participants.length+' jadwal akan ditambahkan. Putaran sebelumnya tetap tersimpan.','Buat putaran',false))return;
+  if(serial!==requestSerial||!root.isConnected)return;
+  busy=true;root.querySelectorAll('button,input,select').forEach(x=>x.disabled=true);note.textContent='Menyimpan putaran…';
+  try{
+   const result=await send(base+'arisan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_round',startMonth:start.value,participants,previousRound:last,previousLastMonth})});
+   if(serial!==requestSerial||!root.isConnected)return;
+   arisanRoundSelection=result.round;
+   await __f4.window.openSuperadminEditor('arisan');
+  }catch(e){if(root.isConnected){busy=false;note.textContent='Belum terverifikasi: '+e.message;root.querySelectorAll('button,input,select').forEach(x=>x.disabled=false);draw()}}
+ }
+ draw();
+}
+
 function viewList(){
  const def=types[active];if(!def)return;
  editing=false;
@@ -406,7 +503,12 @@ function viewList(){
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'+(active==='obligations'?' f4-obligation-toolbar':''));
  const search=node('input');search.placeholder='Cari data';search.value=filter;search.oninput=()=>{filter=search.value;populate();};
  tools.append(search);
- if(def.section==='portal')tools.append(btnIcon('Tambah '+def.label,'plus',()=>showForm(null),'f4-admin-btn f4-admin-primary'));
+ if(active==='arisan'){
+  const groups=arisanRounds(),pick=node('select');pick.setAttribute('aria-label','Putaran arisan');pick.dataset.f4FormControl='1';
+  for(const n of groups)pick.append(new __f4.globals.Option(arisanRoundLabel(n)+(n===groups.at(-1)?' · Terbaru':''),String(n)));
+  pick.value=String(arisanRoundSelection);pick.onchange=()=>{arisanRoundSelection=Number(pick.value);const note=main.querySelector('.f4-admin-note');if(note)note.textContent=arisanRowsFor(arisanRoundSelection).length+' data';populate()};
+  tools.append(pick,btnIcon('Tambah peserta','plus',()=>showForm(null),'f4-admin-btn'),btn('Putaran baru',openArisanRoundBuilder,'f4-admin-btn f4-admin-primary'));
+ }else if(def.section==='portal')tools.append(btnIcon('Tambah '+def.label,'plus',()=>showForm(null),'f4-admin-btn f4-admin-primary'));
  if(active==='obligations'){
    tools.append(btnIcon('Tambah Warga/TPQ','plus',showAddObligationPayer,'f4-admin-btn f4-admin-primary'));
    tools.append(btn(showZeroObligations?'Lihat Aktif':'Tanpa Kewajiban',()=>{
@@ -419,7 +521,7 @@ function viewList(){
  const obligationCount=records.filter(obligationActive).length;
  const summary=active==='obligations'
    ?obligationCount+' aktif · '+(records.length-obligationCount)+' tanpa kewajiban'
-   :records.length+' data';
+   :active==='arisan'?arisanRowsFor(arisanRoundSelection).length+' data':records.length+' data';
  const info=node('p',summary,'f4-admin-note');main.append(info);
  if(active==='jersey'){
   const t=jerseyPaymentSummary(records);
@@ -590,7 +692,7 @@ function mountArisanInline(tr,record,action){
    // Merge only this confirmed record, preserving unsaved edits in other rows.
    records=records.map(r=>String(r.id)===id?confirmed:r).sort((a,b)=>String(a.period_on||'').localeCompare(String(b.period_on||''))||String(a.id).localeCompare(String(b.id)));
    populate();
-   const info=main.querySelector('.f4-admin-note');if(info)info.textContent=records.length+' data · Jadwal tersimpan';
+   const info=main.querySelector('.f4-admin-note');if(info)info.textContent=arisanRowsFor(arisanRoundSelection).length+' data · Jadwal tersimpan';
   }catch(error){
    if(serial!==requestSerial||active!=='arisan')return;
    draft.uncertain=written;
@@ -610,7 +712,7 @@ function populate(){
  list.replaceChildren();
  const query=filter.trim().toLowerCase();
  const def=types[active];
- const rows=records.filter(x=>(active!=='obligations'||showZeroObligations||obligationActive(x))&&(!query||__f4.globals.JSON.stringify(x).toLowerCase().includes(query)));
+ const rows=records.filter(x=>(active!=='arisan'||arisanRoundOf(x.id)===arisanRoundSelection)&&(active!=='obligations'||showZeroObligations||obligationActive(x))&&(!query||__f4.globals.JSON.stringify(x).toLowerCase().includes(query)));
  if(active==='jersey'){populateJersey(rows,list,query);return;}
  if(['arisan','agenda','documentation','inventory','meetings','obligations'].includes(active)){
   const fields={
@@ -1120,6 +1222,9 @@ function showForm(record){
     input.add(new __f4.globals.Option(caption,value));
    if(record?.linked_key&&![...input.options].some(o=>o.value===record.linked_key))input.add(new __f4.globals.Option('Sumber tersimpan',record.linked_key));
   }
+  else if(active==='arisan'&&key==='status'){
+   input=node('select');for(const v of [...new Set(['Belum','Sudah',record?.status].filter(Boolean))])input.append(new __f4.globals.Option(v,v));
+  }
   else if(active==='jersey'&&key==='payment_status'){
    input=node('select');
    for(const [v,l] of [['','Pilih status'],['Belum bayar','Belum bayar'],['DP','DP'],['Lunas','Lunas']])input.add(new __f4.globals.Option(l,v));
@@ -1153,6 +1258,10 @@ function showForm(record){
   if(input.tagName!=='SELECT'&&type!=='readonly')input.placeholder=examples[key]||'Isi '+label.toLowerCase();
   if(active==='jersey'&&record&&(key==='back_name'||key==='back_number'))input.value=jerseyBackParts(record)[key==='back_name'?'name':'number'];
   else if(record&&record[key]!=null)input.value=(0,__f4.globals.String)(record[key]);
+  else if(active==='arisan'&&key==='period_on'){
+   const last=arisanRowsFor(arisanRoundSelection).map(r=>String(r.period_on||'').slice(0,7)).filter(Boolean).sort().at(-1);if(last)input.value=arisanMonthAfter(last)+'-01';
+  }
+  else if(active==='arisan'&&key==='status')input.value='Belum';
   else if(type==='boolean')input.value='1';
   else if(type==='visibility')input.value='publik';
   else if(active==='projects'&&key==='linked_key')input.value='project';
@@ -1448,6 +1557,7 @@ function showForm(record){
   e.preventDefault();
   const values={},obj={action:'save'};
   if(record)obj.id=record[def.key||'id'];
+  else if(active==='arisan')obj.round=arisanRoundSelection||1;
   for(const input of form.querySelectorAll('[name]')){
    const value=input.value.trim();
    if(input.required&&!value){notice.textContent=input.name+' wajib diisi.';input.focus();return}
@@ -1593,7 +1703,7 @@ function showForm(record){
    }
    viewList();
    const info=main.querySelector('.f4-admin-note');
-   if(info)info.textContent=active==='obligations'?'Kewajiban '+(0,__f4.globals.String)(record?.nama||'')+' diperbarui untuk pembayaran yang belum dicatat. Riwayat lama tetap.':'Data berhasil disimpan dan diverifikasi dari server. '+records.length+' baris tersedia.';
+   if(info)info.textContent=active==='obligations'?'Kewajiban '+(0,__f4.globals.String)(record?.nama||'')+' diperbarui untuk pembayaran yang belum dicatat. Riwayat lama tetap.':'Data berhasil disimpan dan diverifikasi dari server. '+(active==='arisan'?arisanRowsFor(arisanRoundSelection).length:records.length)+' baris tersedia.';
    if(active==='projects'&&!record&&saved?.id){
     const newest=records.find(x=>(0,__f4.globals.String)(x.id)===(0,__f4.globals.String)(saved.id));
     if(newest&&['pesanan','penggalangan'].includes(newest.project_kind)){
