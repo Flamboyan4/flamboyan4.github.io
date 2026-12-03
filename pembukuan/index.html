@@ -66,27 +66,79 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .process-btn.active,.history-btn.active{background:#7035c9;color:#fff;border-color:#7035c9;box-shadow:none}
   .process-btn.active:hover,.history-btn.active:hover{background:#7035c9;color:#fff}
 
-  /* Pembukuan Kas - responsive mobile */
-  #tab-kas{min-width:0;max-width:100%;overflow-x:hidden}
+  /* Heading actions and Batch Kas: single responsive layout. */
+  #page-heading #bh-refresh{display:none;flex:0 0 36px}
+  main:has(#tab-home:not(.hidden)) #page-heading #bh-refresh{display:grid}
+  @media(min-width:1024px){main:has(#tab-home:not(.hidden)) #page-heading #bh-refresh{margin-left:auto}}
+  @media(max-width:1023px){
+    #page-heading .f4-book-heading-line{flex-wrap:nowrap;gap:8px}
+    #page-heading #book-all-history-shortcut:not(.hidden){width:36px;height:36px;min-height:36px;padding:0;flex:0 0 36px}
+    #page-heading #book-all-history-shortcut span{display:none}
+    #page-heading #book-all-history-shortcut svg,#page-heading #bh-refresh svg{width:19px;height:19px}
+  }
+  #tab-kas{min-width:0;max-width:100%;overflow-x:clip;color:#302147}
+  #tab-kas .kas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  #tab-kas .kas-toolbar h2{font-size:16px;font-weight:650;line-height:1.35;margin:0}
+  #tab-kas .kas-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+  #tab-kas .kas-stat{min-width:0;border:1px solid #e7e0f1;background:#fff;border-radius:13px;padding:13px 15px}
+  #tab-kas .kas-stat.pending{background:#f5efff;border-color:#e6d8fa}
+  #tab-kas .kas-stat-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:#5f536f}
+  #tab-kas .kas-stat-label svg{width:16px;height:16px;flex:none;color:#7035c9}
+  #tab-kas .kas-stat.done .kas-stat-label svg{color:#087b56}
+  #tab-kas .kas-stat strong{display:block;font-size:clamp(17px,2.2vw,25px);font-weight:750;line-height:1.3;letter-spacing:-.35px;margin:7px 0 2px;overflow-wrap:anywhere}
+  #tab-kas .kas-stat.pending strong{color:#7035c9}
+  #tab-kas .kas-stat.done strong{color:#087b56}
+  #tab-kas .kas-stat small{font-size:12px;color:#6d647d}
+  #tab-kas .kas-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
   #tab-kas .kas-layout>*{min-width:0}
-  #tab-kas .kas-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
-  #tab-kas .kas-scroll table{width:100%;min-width:760px}
-  #tab-kas .kas-batch-card{min-width:0;width:100%;max-width:100%}
-  @media (max-width:640px){
-    #tab-kas{padding:1rem}
-    #tab-kas .kas-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #tab-kas .kas-summary>div{min-width:0;padding:.8rem}
-    #tab-kas .kas-summary .text-2xl{font-size:1.2rem;line-height:1.5rem}
-    #tab-kas .kas-layout{display:block}
-    #tab-kas .kas-batch-card{margin-top:1.25rem;padding:1rem}
-    #tab-kas .kas-batch-card .grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #tab-kas .kas-book-period{grid-template-columns:minmax(0,1fr) 105px}
-    #tab-kas .kas-book-period>*{min-width:0}
-    #tab-kas .kas-scroll{margin-right:0}
-    #tab-kas .kas-scroll::-webkit-scrollbar{height:6px}
+  #tab-kas .kas-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  #tab-kas .kas-list-heading h3,#tab-kas .kas-batch-card h3{font-size:16px;line-height:1.3;font-weight:700;margin:0}
+  #tab-kas .kas-list-heading p{font-size:12px;color:#6d647d;margin:4px 0 0}
+  #tab-kas .kas-select-all{flex:none}
+  #tab-kas .kas-scroll{width:100%;max-width:100%;overflow:auto;overscroll-behavior-inline:contain;border-top:1px solid #eee9f4;border-bottom:1px solid #eee9f4}
+  #tab-kas .kas-scroll .kas-pending-table{width:100%;min-width:0;border-collapse:collapse;table-layout:auto}
+  #tab-kas .kas-pending-table th{font-size:12px;font-weight:650;color:#685b7c;background:#f7f4fb;text-align:left}
+  #tab-kas .kas-pending-table th:last-child{text-align:right}
+  #tab-kas .kas-pending-table td{font-size:13px;line-height:1.35;padding:10px 8px}
+  #tab-kas .kas-pending-table td:first-child{width:34px}
+  #tab-kas .kas-pending-table td:last-child{white-space:nowrap}
+  #tab-kas .kas-pending-table td small,#tab-kas .kas-pending-table td .text-xs{font-size:11px;color:#6d647d;margin-top:3px}
+  #tab-kas .kas-pending-table tr:has(.kas-check:checked){background:#f5efff}
+  #tab-kas .kas-check{width:18px;height:18px;accent-color:#7035c9;cursor:pointer}
+  #tab-kas .kas-batch-card{min-width:0;border:1px solid #e7e0f1;border-radius:14px;padding:16px;background:#fff;align-self:start}
+  #tab-kas .kas-selection{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;margin:13px 0 16px;padding:12px 14px;border-radius:11px;background:#f4effb}
+  #tab-kas .kas-selection>div:last-child{text-align:right}
+  #tab-kas .kas-selection span{display:block;font-size:12px;color:#685b7c}
+  #tab-kas .kas-selection strong{display:block;font-size:20px;line-height:1.35;color:#7035c9;font-weight:750;overflow-wrap:anywhere}
+  #tab-kas .kas-batch-fields{display:grid;gap:10px}
+  #tab-kas .kas-book-period{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.55fr);gap:10px}
+  #tab-kas .kas-book-period>*{min-width:0}
+  #tab-kas #kas-btn-buat{min-height:44px;font-size:14px;font-weight:650}
+  @media(min-width:1280px){#tab-kas .kas-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr)}}
+  @media(max-width:767px){
+    #tab-kas .kas-toolbar{gap:10px;margin-bottom:12px}
+    #tab-kas .kas-toolbar h2{font-size:14px}
+    #tab-kas .kas-summary{gap:8px;margin-bottom:18px}
+    #tab-kas .kas-stat{padding:12px 10px}
+    #tab-kas .kas-stat-label{gap:5px;font-size:11px}
+    #tab-kas .kas-stat strong{font-size:clamp(16px,4.8vw,21px)}
+    #tab-kas .kas-layout{gap:18px}
+    #tab-kas .kas-scroll{max-height:380px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+    #tab-kas .kas-pending-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #tab-kas .kas-pending-table,#tab-kas .kas-pending-table tbody{display:block;width:100%;min-width:0}
+    #tab-kas .kas-pending-table tbody tr{display:grid;grid-template-columns:25px minmax(0,1fr) minmax(78px,auto);grid-template-rows:auto auto;gap:2px 9px;align-items:center;padding:10px 2px;border-bottom:1px solid #eee9f4}
+    #tab-kas .kas-pending-table tbody tr:last-child{border-bottom:0}
+    #tab-kas .kas-pending-table tbody tr>td{padding:0;min-width:0;border:0}
+    #tab-kas .kas-pending-table tbody tr>td:first-child{grid-column:1;grid-row:1/3;width:auto;text-align:left}
+    #tab-kas .kas-pending-table tbody tr>td:nth-child(2){grid-column:2;grid-row:1;overflow-wrap:anywhere}
+    #tab-kas .kas-pending-table tbody tr>td:nth-child(3){grid-column:2;grid-row:2;font-size:11px;color:#6d647d}
+    #tab-kas .kas-pending-table tbody tr>td:nth-child(3) small{display:inline;margin:0 0 0 4px}
+    #tab-kas .kas-pending-table tbody tr>td:last-child:not([colspan]){grid-column:3;grid-row:1/3;text-align:right;font-size:13px}
+    #tab-kas .kas-pending-table tbody tr>td[colspan]{grid-column:1/-1;grid-row:1;padding:16px 8px;text-align:center;white-space:normal}
+    #tab-kas .kas-batch-card{border:0;border-top:1px solid #eee9f4;border-radius:0;padding:16px 0 0;margin:0}
   }
 
-/* v4.8 FIX RESPONSIVE RIWAYAT / BATCH KAS DI HP */
+  /* v4.8 FIX RESPONSIVE RIWAYAT / BATCH KAS DI HP */
 #tab-riwayat{min-width:0;max-width:100%;overflow-x:hidden}
 #tab-riwayat>*{min-width:0;max-width:100%}
 #history-iuran-panel,#history-kasumum-panel,#history-batch-panel{min-width:0;width:100%;max-width:100%}
@@ -309,7 +361,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     #tab-laporan .field,#tab-laporan .custom-select-btn{min-height:42px;padding:.55rem .65rem}#tab-laporan label{font-size:10px}
   }
   @media(max-width:640px){
-    #tab-kas .kas-scroll table{min-width:510px}#tab-pinjaman .loan-scroll table{min-width:590px}#tab-riwayat .history-scroll table{min-width:540px}#history-batch-panel table{min-width:570px}
+    #tab-pinjaman .loan-scroll table{min-width:590px}#tab-riwayat .history-scroll table{min-width:540px}#history-batch-panel table{min-width:570px}
     .kas-scroll th,.kas-scroll td,.history-scroll th,.history-scroll td,.loan-scroll th,.loan-scroll td,.report-table-wrap th,.report-table-wrap td{padding:.42rem .45rem;font-size:.75rem;line-height:1.18}
     .report-table-wrap table{font-size:.75rem}main{padding-top:1rem}main>section.mb-5{margin-bottom:.7rem}#page-title{font-size:1.3rem}
   }
@@ -740,7 +792,6 @@ main > section.card{overflow:visible}
   #history-denda-panel .loan-scroll table{min-width:515px;width:515px}
 
   /* Tabel modul input/pembukuan. */
-  #tab-kas .kas-scroll table{min-width:440px;width:440px}
   #tab-pinjaman .loan-scroll table{min-width:475px;width:475px}
   #tab-talangan .loan-scroll table{min-width:475px;width:475px}
   #tab-denda .loan-scroll table{min-width:495px;width:495px}
@@ -1889,10 +1940,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <div class="f4-book-menu-other" role="presentation">Lainnya</div>
         <button type="button" data-menu-group="riwayat" class="drawer-item" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
         <button data-menu-group="dataacuan" onclick="pilihMenu('dashboard')" class="drawer-item w-full flex items-center gap-3 px-3 py-3 rounded-xl border border-violet-100 text-left font-bold text-sm text-slate-700"><i data-lucide="database" class="w-4 h-4"></i><span>Data Acuan</span></button>
-              <div class="book-mobile-portal-group"><div class="f4-book-menu-other" role="presentation">Portal</div>
-        <a class="drawer-item book-mobile-portal" href="/"><i data-lucide="house" aria-hidden="true"></i><span>Portal Utama</span></a>
-        <a class="drawer-item book-mobile-portal" href="/bank-sampah/"><i data-lucide="recycle" aria-hidden="true"></i><span>Bank Sampah</span></a>
-        <a class="drawer-item book-mobile-portal" href="/superadmin/"><i data-lucide="shield-check" aria-hidden="true"></i><span>Superadmin</span></a></div>
       </div>
     </div>
   </aside>
@@ -1902,7 +1949,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   <section id="page-heading" class="mb-5">
     <div class="f4-book-heading-line">
       
-      <h1 id="page-title" class="text-2xl sm:text-3xl font-black text-violet-950">Beranda</h1><div id="book-head-nav" class="book-head-nav hidden"><nav id="book-head-input" class="book-head-tabs hidden" aria-label="Jenis input"><button type="button" data-head-key="input" onclick="pilihMenu('input')">Iuran</button><button type="button" data-head-key="transaksi" onclick="pilihMenu('transaksi')">Transaksi Kas</button><button type="button" data-head-key="pinjaman" onclick="pilihMenu('pinjaman')">Pinjaman</button><button type="button" data-head-key="talangan" onclick="pilihMenu('talangan')">Talangan</button><button type="button" data-head-key="denda" onclick="pilihMenu('denda')">Denda</button></nav><nav id="book-head-history" class="book-head-tabs hidden" aria-label="Jenis riwayat"><button type="button" data-head-key="riwayat:iuran" onclick="pilihMenu('riwayat',{scope:'all',historyType:'iuran'})">Iuran</button><button type="button" data-head-key="riwayat:kasumum" onclick="pilihMenu('riwayat',{scope:'all',historyType:'kasumum'})">Transaksi Kas</button><button type="button" data-head-key="riwayat:batch" onclick="pilihMenu('riwayat',{scope:'all',historyType:'batch'})">Batch Kas</button><button type="button" data-head-key="riwayat:pinjaman" onclick="pilihMenu('riwayat',{scope:'all',historyType:'pinjaman'})">Pinjaman</button><button type="button" data-head-key="riwayat:talangan" onclick="pilihMenu('riwayat',{scope:'all',historyType:'talangan'})">Talangan</button><button type="button" data-head-key="riwayat:denda" onclick="pilihMenu('riwayat',{scope:'all',historyType:'denda'})">Denda</button></nav><nav id="book-head-report" class="book-head-tabs hidden" aria-label="Jenis laporan"><button type="button" data-head-key="report:kas" onclick="setModeLaporan('kas')">Kas Warga</button><button type="button" data-head-key="report:rt" onclick="setModeLaporan('rt')">Setoran RT</button><button type="button" data-head-key="report:arisan" onclick="setModeLaporan('arisan')">Arisan</button><button type="button" data-head-key="report:denda" onclick="setModeLaporan('denda')">Denda</button><button type="button" data-head-key="report:talangan" onclick="setModeLaporan('talangan')">Talangan</button><button type="button" data-head-key="report:pinjaman" onclick="setModeLaporan('pinjaman')">Pinjaman</button><button type="button" data-head-key="report:tahunan" onclick="setModeLaporan('tahunan')">Tahunan</button></nav><nav id="book-head-cash" class="book-head-tabs hidden" aria-label="Batch Kas"><button type="button" data-head-key="kas" onclick="pilihMenu('kas')">Pembukuan Batch</button><button type="button" data-head-key="riwayat:batch" onclick="pilihMenu('riwayat',{historyType:'batch',scope:'cash'})">Riwayat Batch</button></nav><nav id="book-head-iuran" class="book-head-tabs hidden" aria-label="Iuran warga"><button type="button" data-head-key="monitor" onclick="pilihMenu('monitor')">Pantau Pembayaran</button><button type="button" data-head-key="riwayat:iuran" onclick="pilihMenu('riwayat',{historyType:'iuran',scope:'iuran'})">Riwayat Iuran</button></nav></div><button id="book-all-history-shortcut" type="button" class="book-all-history-shortcut" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
+      <h1 id="page-title" class="text-2xl sm:text-3xl font-black text-violet-950">Beranda</h1><div id="book-head-nav" class="book-head-nav hidden"><nav id="book-head-input" class="book-head-tabs hidden" aria-label="Jenis input"><button type="button" data-head-key="input" onclick="pilihMenu('input')">Iuran</button><button type="button" data-head-key="transaksi" onclick="pilihMenu('transaksi')">Transaksi Kas</button><button type="button" data-head-key="pinjaman" onclick="pilihMenu('pinjaman')">Pinjaman</button><button type="button" data-head-key="talangan" onclick="pilihMenu('talangan')">Talangan</button><button type="button" data-head-key="denda" onclick="pilihMenu('denda')">Denda</button></nav><nav id="book-head-history" class="book-head-tabs hidden" aria-label="Jenis riwayat"><button type="button" data-head-key="riwayat:iuran" onclick="pilihMenu('riwayat',{scope:'all',historyType:'iuran'})">Iuran</button><button type="button" data-head-key="riwayat:kasumum" onclick="pilihMenu('riwayat',{scope:'all',historyType:'kasumum'})">Transaksi Kas</button><button type="button" data-head-key="riwayat:batch" onclick="pilihMenu('riwayat',{scope:'all',historyType:'batch'})">Batch Kas</button><button type="button" data-head-key="riwayat:pinjaman" onclick="pilihMenu('riwayat',{scope:'all',historyType:'pinjaman'})">Pinjaman</button><button type="button" data-head-key="riwayat:talangan" onclick="pilihMenu('riwayat',{scope:'all',historyType:'talangan'})">Talangan</button><button type="button" data-head-key="riwayat:denda" onclick="pilihMenu('riwayat',{scope:'all',historyType:'denda'})">Denda</button></nav><nav id="book-head-report" class="book-head-tabs hidden" aria-label="Jenis laporan"><button type="button" data-head-key="report:kas" onclick="setModeLaporan('kas')">Kas Warga</button><button type="button" data-head-key="report:rt" onclick="setModeLaporan('rt')">Setoran RT</button><button type="button" data-head-key="report:arisan" onclick="setModeLaporan('arisan')">Arisan</button><button type="button" data-head-key="report:denda" onclick="setModeLaporan('denda')">Denda</button><button type="button" data-head-key="report:talangan" onclick="setModeLaporan('talangan')">Talangan</button><button type="button" data-head-key="report:pinjaman" onclick="setModeLaporan('pinjaman')">Pinjaman</button><button type="button" data-head-key="report:tahunan" onclick="setModeLaporan('tahunan')">Tahunan</button></nav><nav id="book-head-cash" class="book-head-tabs hidden" aria-label="Batch Kas"><button type="button" data-head-key="kas" onclick="pilihMenu('kas')">Pembukuan Batch</button><button type="button" data-head-key="riwayat:batch" onclick="pilihMenu('riwayat',{historyType:'batch',scope:'cash'})">Riwayat Batch</button></nav><nav id="book-head-iuran" class="book-head-tabs hidden" aria-label="Iuran warga"><button type="button" data-head-key="monitor" onclick="pilihMenu('monitor')">Pantau Pembayaran</button><button type="button" data-head-key="riwayat:iuran" onclick="pilihMenu('riwayat',{historyType:'iuran',scope:'iuran'})">Riwayat Iuran</button></nav></div><button id="book-all-history-shortcut" type="button" class="book-all-history-shortcut" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button><button id="bh-refresh" class="bh-icon" type="button" aria-label="Muat ulang ringkasan"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
     </div>
     <p id="page-subtitle" class="text-sm text-slate-500 mt-1"></p>
   </section>
@@ -1942,7 +1989,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     </div>
 
     <div id="tab-home" class="tab-panel hidden f4-book-home" aria-label="Beranda Pembukuan">
-      <div class="bh-top"><span id="bh-period">Periode berjalan</span><button id="bh-refresh" class="bh-icon" type="button" aria-label="Muat ulang ringkasan"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>
+      <div class="bh-top"><span id="bh-period">Periode berjalan</span></div>
       <div class="bh-grid">
         <div class="bh-main">
           <section class="bh-balance">
@@ -2143,11 +2190,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     </div>
 
     <div id="tab-kas" class="tab-panel hidden p-4 sm:p-5 min-w-0">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-5">
-        <div>
-          <h2 class="font-black text-xl text-violet-950">Pembukuan Kas Lorong &amp; Denda Gorol</h2>
-          <p class="text-sm text-slate-500 mt-1">Penerimaan warga tetap rinci; laporan kas hanya mencatat total per batch.</p>
-        </div>
+      <div class="kas-toolbar">
+        <h2>Periode penerimaan</h2>
         <div class="kas-period-controls">
           <select id="kas-jenis-sumber" class="field" aria-label="Jenis pembukuan" onchange="f4ChangeKasSource()"><option value="kas_lorong">Kas Lorong</option><option value="denda_gorol">Denda Gorol</option></select>
           <select id="kas-bulan-iuran" class="field" aria-label="Bulan iuran"></select>
@@ -2158,37 +2202,34 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
       <div id="kas-status" class="hidden mb-4 rounded-xl border px-4 py-3 text-sm"></div>
 
-      <div class="kas-summary grid f4-grid mb-5" data-cols="4">
-        <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><div class="text-[10px] font-bold text-slate-400">BELUM DIBUKUKAN</div><div id="kas-count-belum" class="text-2xl font-black text-violet-700 mt-1">0</div></div>
-        <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><div class="text-[10px] font-bold text-slate-400">NOMINAL BELUM</div><div id="kas-nominal-belum" class="text-2xl font-black text-violet-700 mt-1">Rp 0</div></div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="text-[10px] font-bold text-slate-400">SUDAH DIBUKUKAN</div><div id="kas-count-sudah" class="text-2xl font-black mt-1">0</div></div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><div class="text-[10px] font-bold text-slate-400">NOMINAL SUDAH</div><div id="kas-nominal-sudah" class="text-2xl font-black mt-1">Rp 0</div></div>
+      <div class="kas-summary">
+        <section class="kas-stat pending"><div class="kas-stat-label"><i data-lucide="clock-3" aria-hidden="true"></i>Belum dibukukan</div><strong id="kas-nominal-belum">Rp 0</strong><small><span id="kas-count-belum">0</span> transaksi</small></section>
+        <section class="kas-stat done"><div class="kas-stat-label"><i data-lucide="circle-check" aria-hidden="true"></i>Sudah dibukukan</div><strong id="kas-nominal-sudah">Rp 0</strong><small><span id="kas-count-sudah">0</span> transaksi</small></section>
       </div>
-
-      <div class="kas-layout grid xl:grid-cols-[1.55fr_.85fr] gap-5 min-w-0">
+      <div class="kas-layout">
         <div class="min-w-0">
-          <div class="flex items-center justify-between gap-3 mb-3">
-            <div><div class="font-black text-violet-950">Transaksi Belum Dibukukan</div><div id="kas-source-hint" class="text-xs text-slate-500 mt-0.5">Pembayaran yang siap dibukukan.</div></div>
+          <div class="kas-list-heading">
+            <div><h3>Transaksi belum dibukukan</h3><p id="kas-source-hint">Pilih transaksi untuk batch.</p></div>
             <button type="button" onclick="pilihSemuaKas()" class="kas-select-all" title="Pilih semua" aria-label="Pilih semua"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 4 4 6-7"/><path d="m10 15 3 3 7-9"/></svg></button>
           </div>
-          <div class="kas-scroll overflow-x-auto rounded-xl border border-violet-100 scrollbar-thin">
-            <table class="w-full text-sm kas-pending-table">
-              <thead class="bg-violet-50 text-violet-950"><tr><th class="p-3 w-12"></th><th class="p-3 text-left">Warga</th><th class="p-3 text-left">Tanggal / metode</th><th class="p-3 text-right">Nominal</th></tr></thead>
+          <div class="kas-scroll">
+            <table class="kas-pending-table">
+              <thead class="bg-violet-50 text-violet-950"><tr><th class="p-3" aria-label="Pilih transaksi"></th><th class="p-3 text-left">Warga</th><th class="p-3 text-left">Tanggal / metode</th><th class="p-3 text-right">Nominal</th></tr></thead>
               <tbody id="kas-tbody-belum" class="divide-y divide-violet-50"><tr><td colspan="4" class="p-6 text-center text-slate-400">Buka menu ini untuk memuat data.</td></tr></tbody>
             </table>
           </div>
         </div>
 
-        <div class="kas-batch-card rounded-xl border border-violet-100 bg-violet-50/45 p-4 h-fit">
-          <div class="font-black text-violet-950 mb-4">Buat Batch Pembukuan</div>
-          <div class="grid grid-cols-2 gap-3 mb-4">
-            <div class="bg-white rounded-xl border border-violet-100 p-3"><div class="text-[10px] font-bold text-slate-400">TERPILIH</div><div id="kas-terpilih-count" class="text-lg font-black mt-1">0</div></div>
-            <div class="bg-white rounded-xl border border-violet-100 p-3"><div class="text-[10px] font-bold text-slate-400">TOTAL KAS</div><div id="kas-terpilih-total" class="text-lg font-black text-violet-700 mt-1">Rp 0</div></div>
+        <div class="kas-batch-card">
+          <h3>Buat Batch Pembukuan</h3>
+          <div class="kas-selection" aria-live="polite">
+            <div><span>Terpilih</span><strong id="kas-terpilih-count">0</strong></div>
+            <div><span>Total kas</span><strong id="kas-terpilih-total">Rp 0</strong></div>
           </div>
-          <div class="space-y-3">
+          <div class="kas-batch-fields">
             <div><label class="text-sm font-bold" for="kas-tahap-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tahapan Pembukuan</label><select id="kas-tahap-buku" class="field mt-1" onchange="updateKasTerpilih()" aria-label="Tahapan Pembukuan" data-f4-field-label="Tahapan Pembukuan"><option value="setoran_rt">Setoran RT (tanggal 10)</option><option value="arisan">Saat Arisan</option><option value="susulan">Pembayaran Susulan</option></select></div>
             <div><label class="text-sm font-bold" for="kas-tanggal-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal Pembukuan</label><input id="kas-tanggal-buku" type="date" class="field mt-1" aria-label="Tanggal Pembukuan" data-f4-field-label="Tanggal Pembukuan"></div>
-            <div class="kas-book-period grid grid-cols-2 gap-3">
+            <div class="kas-book-period">
               <div><label class="text-sm font-bold" for="kas-bulan-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan Buku</label><select id="kas-bulan-buku" class="field mt-1" aria-label="Bulan Buku" data-f4-field-label="Bulan Buku"></select></div>
               <div><label class="text-sm font-bold" for="kas-tahun-buku" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun Buku</label><input id="kas-tahun-buku" type="number" min="2020" max="2100" class="field mt-1" placeholder="Tahun Buku" aria-label="Tahun Buku" data-f4-field-label="Tahun Buku"></div>
             </div>
@@ -2780,7 +2821,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     display:flex;flex-direction:column;min-height:0;min-width:0
   }
   #tab-kas .kas-scroll{
-    flex:1 1 0;min-height:320px;max-height:none;
+    flex:1 1 0;min-height:260px;max-height:560px;
     overflow-y:auto;overflow-x:auto;scrollbar-gutter:stable
   }
 }
