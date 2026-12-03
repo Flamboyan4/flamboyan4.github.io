@@ -699,9 +699,10 @@ body.f4-resident-tools-active #f4-portal-float-actions{display:none}
 #f4-resident-tools *,#f4-resident-feedback *{box-sizing:border-box}
 #f4-resident-tools button,#f4-resident-feedback button{font:inherit;cursor:pointer}
 #f4-resident-tools svg,#f4-resident-feedback svg{display:block;width:22px;height:22px;flex:none}
-/* The arrow never slides. It remains mounted so opacity can interpolate. */
-#f4-resident-top:not([hidden]){display:grid;place-items:center;width:39px;height:39px;margin-right:8px;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;opacity:0;pointer-events:none;transition:opacity .46s linear}
-#f4-resident-tools[data-tools-visible="true"] #f4-resident-top[data-available="true"]{opacity:1;pointer-events:auto;transition:opacity .28s ease}
+/* Keep the scroll-to-top control beside the QRIS card, not stacked above it. */
+#f4-resident-top:not([hidden]){position:absolute;right:94px;bottom:78.5px;display:grid;place-items:center;width:39px;height:39px;margin:0;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;opacity:0;pointer-events:none;transition:opacity .46s linear}
+#f4-resident-tools[data-tools-visible="true"] #f4-resident-top[data-available="true"]{opacity:1;pointer-events:auto;transition:opacity .28s ease,right .28s ease}
+#f4-resident-tools:has([data-action="payment"][data-expanded="false"]) #f4-resident-top{right:29px}
 /* Fixed-width shortcuts slide horizontally; the preview is a clipped 21px tab. */
 #f4-resident-edge:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;clip-path:inset(-9px 0 -9px -12px)}
 #f4-resident-edge .f4-resident-edge-btn{--f4-edge-full:136px;--f4-edge-width:21px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:var(--f4-edge-full);height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;color:#fff;pointer-events:auto;touch-action:pan-y;white-space:nowrap;font:650 12px/1.2 system-ui;box-shadow:0 2px 8px #211b5020;transform:translateX(calc(var(--f4-edge-full) - var(--f4-edge-drag-width,var(--f4-edge-width))));transition:transform .28s cubic-bezier(.22,.61,.36,1)}
