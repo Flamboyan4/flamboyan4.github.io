@@ -366,7 +366,7 @@ async function showAddObligationPayer(){
  const notice=node('p','','f4-admin-message');notice.setAttribute('role','status');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions f4-obligation-actions');
  const submit=btn('Simpan Pembayar',()=>{if(form.reportValidity())form.requestSubmit()},'f4-admin-primary');
- actions.append(btn('Batal',()=>popup.close()),submit);form.append(actions);
+ actions.append(btn('Batal',()=>popup.close()),submit);form.append(actions);submit.disabled=true;
  try{
    const data=await send('https://api.flamboyan4.web.id/api/v2/admin/residents');
    const unique=new __f4.globals.Map();
@@ -375,7 +375,8 @@ async function showAddObligationPayer(){
    house.replaceChildren(new __f4.globals.Option('Pilih rumah…',''));
    for(const [id,label] of [...unique].sort((a,b)=>a[1].localeCompare(b[1],'id',{numeric:true})))
      house.append(new __f4.globals.Option(label,id));
-   if(!unique.size){notice.textContent='Belum ada rumah. Tambah rumah dahulu di Data Warga & Rumah.';submit.disabled=true;}
+   submit.disabled=!unique.size;
+   if(!unique.size){notice.textContent='Belum ada rumah. Tambah rumah dahulu di Data Warga & Rumah.';}
  }catch(error){notice.textContent='Gagal memuat rumah: '+error.message;submit.disabled=true;}
  form.addEventListener('submit',async event=>{
    event.preventDefault();if(submit.disabled||!form.isConnected||serial!==requestSerial||active!=='obligations')return;
