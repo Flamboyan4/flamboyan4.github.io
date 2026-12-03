@@ -760,9 +760,8 @@ async function catalogPage(){
 function wargaForm(mode,row={}){
  if(role!=='superadmin')return;
  const isHouse=mode.endsWith('house'),isNew=mode.startsWith('add_');
- title((isNew?'Tambah ':'Edit ')+(isHouse?'Rumah':'Warga'),'Kelola data warga dan rumah.');
- const card=main,form=el('form',__f4.globals.undefined,'f4-admin-editor'),grid=el('div',__f4.globals.undefined,'f4-admin-fields');
- main.append(el('h3',(isNew?'Tambah ':'Edit ')+(isHouse?'Rumah':'Warga'),'sa-editor-title'));
+ const form=el('form',__f4.globals.undefined,'f4-admin-editor'),grid=el('div',__f4.globals.undefined,'f4-admin-fields');
+ const popup=__f4.window.f4MountAdminFormPopup?.(form,(isNew?'Tambah ':'Edit ')+(isHouse?'Rumah':'Warga'));if(!popup)return;
  const houseFields=[['rumah','Nomor rumah','text',true],['nama_pemilik','Nama pemilik','text'],['kontak_pemilik','Nomor HP pemilik','tel'],['status_rumah','Status rumah','text'],['tipe_unit','Tipe unit','text'],['keterangan_rumah','Keterangan','textarea']];
  const residentFields=[['nama','Nama warga','text',true],['status_tinggal','Status tinggal','text'],['status_aktif','Status aktif','text'],['nomor_hp','Nomor HP','tel'],['keterangan_warga','Keterangan','textarea']];
  const fields=isHouse?houseFields:residentFields;
@@ -789,9 +788,9 @@ function wargaForm(mode,row={}){
  for(const field of map.values()){const line=el('div',__f4.globals.undefined,'sa-form-row');line.append(field);grid.append(line);}
  form.append(grid);const note=el('p','','f4-admin-note'),actions=el('div',__f4.globals.undefined,'f4-warga-form-actions');
  const save=button(isNew?'Tambah':'Simpan Perubahan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary');
- actions.append(button('Batal',openWarga,'sa-action'),save);form.append(note,actions);card.append(form);
+ actions.append(button('Batal',()=>popup.close(),'sa-action'),save);form.append(note,actions);
  form.addEventListener('submit',async event=>{
-  event.preventDefault();
+  event.preventDefault();if(save.disabled||!form.isConnected||active!=='residents')return;
   const data={action:mode};
   for(const control of form.querySelectorAll('[name]')){
    const val=(0,__f4.globals.String)(control.value||'').trim();
@@ -800,16 +799,18 @@ function wargaForm(mode,row={}){
   }
   if(mode==='edit_house')data.household_id=row.household_id;
   if(mode==='edit_resident'){data.payer_id=row.payer_id;data.active=row.active!==0}
-  save.disabled=true;note.textContent='Menyimpan perubahan…';
+  save.disabled=true;form.dataset.f4Saving='1';note.textContent='Menyimpan perubahan…';
   try{
    const response=await (0,__f4.globals.fetch)(API+'/api/v2/admin/residents',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(data)});
    const result=await response.json().catch(()=>({}));
    if(!response.ok||result.ok===false)throw (0,__f4.globals.Error)(result.error||'HTTP '+response.status);
-   await openWarga();
+   if(!form.isConnected||active!=='residents')return;
+   popup.close(true);await openWarga();
    const message=el('p','Data berhasil disimpan.','sa-chip');main.insertBefore(message,main.children[1]||null);
   }catch(e){note.textContent='Gagal menyimpan: '+safe(e)}
-  finally{save.disabled=false}
+  finally{save.disabled=false;delete form.dataset.f4Saving}
  });
+ __f4.window.f4ModernControls?.scan(form);
 }
 async function openWarga(){
  active='residents';group='masters';
