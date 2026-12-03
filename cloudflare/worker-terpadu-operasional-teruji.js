@@ -8329,6 +8329,126 @@ async function donorAdminApi(request,env,who) {
 }
 __name(donorAdminApi,"donorAdminApi");
 
+
+// Website Studio: presentation-only storage. Never edit operational records here.
+const F4_CMS_SITE='site';
+const F4_CMS_NAV=['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'];
+let f4CmsReady;
+async function f4CmsSchema(db){
+ if(!f4CmsReady)f4CmsReady=db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS f4_cms_entries(id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN ('page','site')),draft_json TEXT NOT NULL,published_json TEXT,revision INTEGER NOT NULL,change_token TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS f4_cms_versions(entry_id TEXT NOT NULL,revision INTEGER NOT NULL,draft_json TEXT NOT NULL,published_json TEXT,action TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(entry_id,revision))")
+ ]).catch(e=>{f4CmsReady=null;throw e});
+ return f4CmsReady;
+}
+function f4CmsDefaultSite(){return {title:'Flamboyan 4 | Portal Warga',description:'Portal Warga Flamboyan 4: informasi lingkungan, agenda, kegiatan, dokumentasi, kas lorong, dan Bank Sampah.',nav:F4_CMS_NAV.map(key=>({key,label:'',visible:true}))}}
+function f4CmsText(value,max,required=false){
+ if(typeof value!=='string')throw Error('Isian teks tidak valid.');
+ const text=value.trim();
+ if(text.length>max||required&&!text||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text))throw Error('Panjang atau isi teks tidak valid.');
+ return text;
+}
+function f4CmsUrl(value,externalOnly=false){
+ const t=f4CmsText(value,1200,true);
+ if(!externalOnly&&/^\/(?!\/)[a-zA-Z0-9_/?=&%#.-]*$/.test(t))return t;
+ let url;try{url=new URL(t)}catch{throw Error('Tautan harus HTTPS atau path website.')}
+ if(url.protocol!=='https:'||url.username||url.password)throw Error('Tautan harus HTTPS.');
+ return url.href;
+}
+function f4CmsNormalize(kind,value){
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
+ if(kind==='site'){
+  if(!Array.isArray(value.nav)||value.nav.length!==F4_CMS_NAV.length||new Set(value.nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
+  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),nav:value.nav.map(x=>{
+   if(!F4_CMS_NAV.includes(x.key)||typeof x.visible!=='boolean')throw Error('Menu tidak valid.');
+   return {key:x.key,label:f4CmsText(x.label||'',40),visible:x.key==='beranda'||x.visible};
+  })};
+ }
+ if(!Array.isArray(value.blocks)||value.blocks.length>30)throw Error('Maksimal 30 blok per laman.');
+ const result={title:f4CmsText(value.title,120,true),description:f4CmsText(value.description||'',300),
+  layout:value.layout==='wide'?'wide':'article',menu:!!value.menu,menuLabel:f4CmsText(value.menuLabel||'',40),
+  menuOrder:Number(value.menuOrder??100),blocks:value.blocks.map(b=>{
+   if(!b||typeof b!=='object')throw Error('Blok tidak valid.');
+   if(b.type==='heading')return {type:b.type,text:f4CmsText(b.text,120,true)};
+   if(b.type==='text')return {type:b.type,text:f4CmsText(b.text,4000,true)};
+   if(b.type==='image')return {type:b.type,url:f4CmsUrl(b.url,true),text:f4CmsText(b.text||'',180)};
+   if(b.type==='button')return {type:b.type,text:f4CmsText(b.text,80,true),url:f4CmsUrl(b.url)};
+   if(b.type==='module'&&['agenda','projects','documentation','bank-progress'].includes(b.module))return {type:b.type,module:b.module,text:f4CmsText(b.text||'',120)};
+   throw Error('Jenis blok tidak tersedia.');
+  })};
+ if(!Number.isInteger(result.menuOrder)||result.menuOrder<0||result.menuOrder>10000)throw Error('Urutan menu tidak valid.');
+ if(new TextEncoder().encode(JSON.stringify(result)).length>16000)throw Error('Isi laman terlalu panjang.');
+ return result;
+}
+function f4CmsEntry(row){
+ return {id:row.id,kind:row.kind,revision:Number(row.revision),draft:JSON.parse(row.draft_json),published:row.published_json?JSON.parse(row.published_json):null,updatedAt:row.updated_at};
+}
+async function f4CmsPublic(db,url){
+ // No schema writes on an ordinary visitor's request. Missing table = untouched website.
+ const exists=await one(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='f4_cms_entries'");
+ if(!exists)return url.searchParams.has('slug')?err('Laman tidak ditemukan.',404):ok({site:null,menu:[]});
+ const slug=url.searchParams.get('slug');
+ if(slug!==null){
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>70)return err('Laman tidak ditemukan.',404);
+  const row=await one(db,"SELECT published_json FROM f4_cms_entries WHERE id=? AND kind='page' AND published_json IS NOT NULL",[slug]);
+  return row?ok({page:JSON.parse(row.published_json),slug}):err('Laman tidak ditemukan.',404);
+ }
+ const rows=await list(db,"SELECT id,kind,published_json FROM f4_cms_entries WHERE published_json IS NOT NULL LIMIT 101");
+ const site=rows.find(r=>r.kind==='site');
+ const menu=rows.filter(r=>r.kind==='page').map(r=>({id:r.id,...JSON.parse(r.published_json)})).filter(p=>p.menu)
+  .map(p=>({slug:p.id,label:p.menuLabel||p.title,order:p.menuOrder})).sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label));
+ return ok({site:site?JSON.parse(site.published_json):null,menu});
+}
+async function f4CmsAdmin(request,env,who,url){
+ const denied=superadmin(who);if(denied)return denied;
+ const db=env.DB;
+ if(request.method==='GET'){
+  const exists=await one(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='f4_cms_entries'");
+  if(!exists)return ok({entries:[],siteDefault:f4CmsDefaultSite(),versions:[]});
+  const id=url.searchParams.get('id');
+  if(id){
+   const row=await one(db,"SELECT * FROM f4_cms_entries WHERE id=?",[id]);
+   if(!row)return err('Laman tidak ditemukan.',404);
+   const versions=await list(db,"SELECT revision,action,created_at FROM f4_cms_versions WHERE entry_id=? ORDER BY revision DESC LIMIT 50",[id]);
+   return ok({entry:f4CmsEntry(row),versions});
+  }
+  return ok({entries:(await list(db,"SELECT * FROM f4_cms_entries ORDER BY kind,id LIMIT 101")).map(f4CmsEntry),siteDefault:f4CmsDefaultSite()});
+ }
+ if(request.method!=='POST')return err('Metode tidak didukung.',405);
+ if(request.headers.get('origin')!=='https://flamboyan4.web.id')return err('Asal permintaan tidak diizinkan.',403);
+ let p;try{p=await body(request)}catch(e){return err(e.message,400)}
+ const id=String(p.id||''),kind=id===F4_CMS_SITE?'site':'page',action=String(p.action||''),expected=Number(p.revision);
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>70||!Number.isInteger(expected)||expected<0||!['save','publish','unpublish','restore'].includes(action))return err('Permintaan tidak valid.',400);
+ await f4CmsSchema(db);
+ const old=await one(db,"SELECT * FROM f4_cms_entries WHERE id=?",[id]);
+ if(Number(old?.revision||0)!==expected)return err('Versi sudah berubah. Muat ulang sebelum menyimpan.',409);
+ if(!old&&action!=='save'&&action!=='publish')return err('Laman belum tersimpan.',404);
+ if(!old&&kind==='page'){
+  const count=await one(db,"SELECT COUNT(*) AS n FROM f4_cms_entries WHERE kind='page'");
+  if(Number(count?.n)>=100)return err('Batas 100 laman tercapai.',409);
+ }
+ let draft,published=old?.published_json||null;
+ try{
+  if(action==='restore'){
+   const previous=await one(db,"SELECT draft_json FROM f4_cms_versions WHERE entry_id=? AND revision=?",[id,Number(p.restoreRevision)]);
+   if(!previous)return err('Versi tidak ditemukan.',404);
+   draft=JSON.stringify(f4CmsNormalize(kind,JSON.parse(previous.draft_json)));
+  }else if(action==='unpublish'){draft=old.draft_json;published=null}
+  else{
+   draft=JSON.stringify(f4CmsNormalize(kind,p.value));
+   if(action==='publish')published=draft;
+  }
+ }catch(e){return err(e.message,400)}
+ const token=crypto.randomUUID(),next=expected+1;
+ const statements=[
+  db.prepare("INSERT INTO f4_cms_entries(id,kind,draft_json,published_json,revision,change_token) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET draft_json=excluded.draft_json,published_json=excluded.published_json,revision=excluded.revision,change_token=excluded.change_token,updated_at=CURRENT_TIMESTAMP WHERE f4_cms_entries.revision=?").bind(id,kind,draft,published,next,token,expected),
+  db.prepare("INSERT INTO f4_cms_versions(entry_id,revision,draft_json,published_json,action) SELECT id,revision,draft_json,published_json,? FROM f4_cms_entries WHERE id=? AND change_token=?").bind(action,id,token),
+  db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) SELECT ?,?,'website_cms',?,'f4_cms_entries',?,?,? FROM f4_cms_entries WHERE id=? AND change_token=?").bind('audit:'+crypto.randomUUID(),who.id,action,id,old?JSON.stringify(f4CmsEntry(old)):null,JSON.stringify({revision:next,draft:JSON.parse(draft),published:published?JSON.parse(published):null}),id,token)
+ ];
+ try{const result=await db.batch(statements);if(Number(result[0]?.meta?.changes)!==1)return err('Versi sudah berubah. Muat ulang.',409)}catch(e){console.warn('CMS save',String(e.message||e).slice(0,160));return err('Perubahan tidak tersimpan. Versi lama tetap utuh.',409)}
+ return ok({entry:f4CmsEntry(await one(db,"SELECT * FROM f4_cms_entries WHERE id=?",[id]))});
+}
+
 async function handle(request, env) {
   if (!env.DB) return safeError("Database belum dikonfigurasi.", 503);
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "") || "/";
@@ -8354,7 +8474,9 @@ async function handle(request, env) {
   if (path === "/api/public/progress" && request.method === "GET") return json(await publicProgress(env.DB));
   if (path === "/api/auth/bootstrap-superadmin" && request.method === "POST") return bootstrapSuperadmin(request, env);
   if (path === "/api/auth/login" && request.method === "POST") return login(request, env);
+  if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
   const who = await identity(request, env.DB);
+  if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
   // Ini mencegah akses laporan warga/bank milik anggota melalui URL API langsung.
   const donorAllowedRoutes=new Set(["/api/donor/dashboard","/api/v2/auth/session","/api/v2/auth/renew",

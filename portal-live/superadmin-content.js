@@ -48,7 +48,7 @@ saBackdrop.addEventListener('click',()=>saCloseDrawer());
 __f4.window.addEventListener('popstate',()=>{if(!__f4.globals.history.state?.f4SaDrawer)saCloseDrawer(true)});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&saMenuOpened()){e.preventDefault();saCloseDrawer()}});
 __f4.window.addEventListener('resize',()=>{if(__f4.globals.innerWidth>=1024)saCloseDrawer(true)});
-const groups=[['overview','Ringkasan Sistem'],['treasury','Pusat Keuangan'],['accounts','Akun & Hak Akses'],['content','Portal Utama'],['bank','Bank Sampah'],['masters','Data & Aturan'],['audit','Pengaturan & Audit']];
+const groups=[['overview','Ringkasan Sistem'],['website','Website'],['treasury','Pusat Keuangan'],['accounts','Akun & Hak Akses'],['content','Portal Utama'],['bank','Bank Sampah'],['masters','Data & Aturan'],['audit','Pengaturan & Audit']];
 const submenu={
  content:[['projects','Projek'],['agenda','Rencana Kegiatan'],['documentation','Dokumentasi'],['inventory','Inventaris'],['banners','Banner'],['meetings','Hasil Rapat'],['arisan','Jadwal Arisan'],['jersey','Pesanan Jersey']],
  bank:[['bank_progress','Kegiatan'],['bank_albums','Dokumentasi'],['bank_inventory','Inventaris'],['bankcatalog','Jenis & Harga'],['bank_weighing','Jadwal Timbang']],
@@ -90,6 +90,7 @@ const safe=(error)=>(0,__f4.globals.String)(error&&error.message||error);
 async function get(path){const res=await (0,__f4.globals.fetch)(API+path,{credentials:'include',cache:'no-store'});const d=await res.json().catch(()=>({}));if(!res.ok||d.ok===false)throw (0,__f4.globals.Error)(d.error||('HTTP '+res.status));return d}
 function saSidebarIcon(key){
  const paths={
+ website:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h4"/>',
  overview:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/>',
  treasury:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
  accounts:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
@@ -236,6 +237,7 @@ function open(name,push=true){
  if(push&&__f4.window.parent!==window)
   __f4.window.parent.postMessage({type:'f4:superadmin-section',section:name},__f4.globals.location.origin);
  if(name==='overview')overview();
+ if(name==='website')websiteStudio();
  if(name==='treasury')__f4.window.f4OpenTreasuryCenter?.();
  if(name==='accounts')accountsPage();
  if(name==='content'||name==='bank'||name==='masters'){
@@ -245,6 +247,19 @@ function open(name,push=true){
  if(name==='audit')auditPage();
  if(!submenu[name])f4SaRememberRoute();
  }finally{__f4.globals.F4PortalNavigation?.endView(viewToken??null)}
+}
+async function websiteStudio(){
+ title('Website','Pengelolaan laman dan tampilan');
+ const mount=el('section',__f4.globals.undefined,'f4-cms');main.append(mount);
+ mount.append(el('p','Memuat Website Studio…','f4-admin-note'));
+ try{
+  const mod=await import('/portal-live/website-studio.js?v=20261203-cms-v1');
+  if(!mount.isConnected)return;
+  await mod.mountStudio(mount,{send:async(url,options={})=>{
+   const response=await (0,__f4.globals.fetch)(url,{credentials:'include',cache:'no-store',...options});
+   const data=await response.json();if(!response.ok||data.ok===false)throw Error(data.error||'HTTP '+response.status);return data;
+  }});
+ }catch(e){if(mount.isConnected)mount.replaceChildren(el('p','Website Studio belum tersedia: '+safe(e),'f4-admin-note'),button('Coba lagi',websiteStudio,'sa-action'))}
 }
 function bankWeighingPage(){
  title('Jadwal Penimbangan','Atur frekuensi dan tanggal penimbangan Bank Sampah.');
@@ -406,6 +421,7 @@ function overview(){
   ['Warga & akses','accounts',[['Data warga dan rumah','residents'],['Akun & hak akses','accounts'],['Kewajiban iuran','obligations']]],
   ['Keuangan & aturan','treasury',[['Posisi kas lintas program','treasury'],['Tarif iuran','tariffs'],['Aturan tanggal','settings']]],
   ['Bank Sampah','bank',[['Jadwal timbang','bank_weighing'],['Jenis sampah & harga','bankcatalog'],['Kegiatan Bank Sampah','bank_progress'],['Dokumentasi Bank Sampah','bank_albums'],['Inventaris Bank Sampah','bank_inventory']]],
+  ['Pembangunan website','website',[['Laman, menu & pengaturan','website']]],
   ['Publikasi & kegiatan','content',submenu.content.map(([id,label])=>[label,id])],
   ['Sistem','audit',[['Pengaturan & audit','audit']]]
  ];

@@ -34,7 +34,7 @@ window.F4Pdf={
  close(){pdfRequest++;window.F4PdfEngine?.close()}
 };
 document.addEventListener('f4:portal-changed',()=>window.F4Pdf.close());
-const paths={portal:'/',bank:'/bank-sampah/',book:'/pembukuan/',superadmin:'/superadmin/',donor:'/donatur/',rapat:'/rapat/',dokumentasi:'/dokumentasi/',finance:'/keuangan/',agenda:'/agenda/',profile:'/profil/'};
+const paths={portal:'/',bank:'/bank-sampah/',book:'/pembukuan/',superadmin:'/superadmin/',donor:'/donatur/',rapat:'/rapat/',dokumentasi:'/dokumentasi/',finance:'/keuangan/',agenda:'/agenda/',profile:'/profil/',cms:'/laman/'};
 const residentKeys=['finance','agenda','profile'];
 const pathname=location.pathname;
 const portalKey=path=>Object.keys(paths).find(key=>paths[key]===path.replace(/index\.html$/i,'').replace(/\/?$/,'/'))||null;
@@ -44,7 +44,7 @@ function shellUrl(path){const u=new URL(path,location.origin);if(u.origin!==loca
 // Version ordinary cross-portal links too, including legacy links not built by navButton.
 document.addEventListener('click',event=>{const a=event.target?.closest?.('a[href]');if(!a||a.hasAttribute('download'))return;const u=new URL(a.href,location.origin);const canonical=u.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');if(u.origin===location.origin&&canonical!==location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/')&&Object.values(paths).filter(p=>p!==paths.donor).includes(canonical))a.href=shellUrl(u.href);},true);
 const initialKey=portalKey(pathname)||'portal';
-let portal=['rapat','dokumentasi',...residentKeys].includes(initialKey)?'simple':initialKey;
+let portal=['rapat','dokumentasi','cms',...residentKeys].includes(initialKey)?'simple':initialKey;
 function applyPortalTheme(next){
  document.body.classList.remove('f4-direct-portal','f4-direct-simple','f4-direct-bank','f4-direct-book','f4-direct-superadmin','portal-mode','bank-mode','book-mode','superadmin-mode');
  document.body.classList.add('f4-direct-'+next,next==='book'?'book-mode':next==='bank'?'bank-mode':next==='superadmin'?'superadmin-mode':'portal-mode');
@@ -62,7 +62,7 @@ const navbarIcon=key=>navbarPaths[key]?'<svg viewBox="0 0 24 24" fill="none" str
 function appendNavLabel(node,label){const text=el('span','f4-navbar-label');text.textContent=label;node.append(text)}
 function navButton(key,url,label){
  const a=el('a');a.dataset.f4PortalTarget=key==='home'?'portal':key;a.href=shellUrl(url);a.title=label;a.setAttribute('aria-label',label);a.innerHTML=navbarIcon(key);appendNavLabel(a,label);
- const selected=(key==='home'?'portal':key)===(['dokumentasi',...residentKeys].includes(initialKey)?'portal':initialKey);
+ const selected=(key==='home'?'portal':key)===(['dokumentasi','cms',...residentKeys].includes(initialKey)?'portal':initialKey);
  a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');
  links.append(a);return a;
 }
@@ -477,7 +477,7 @@ let queuedDockAction=null,bankNavigationObserver=null,bankNavigationTimer=null;
 const validDockRole=value=>dock?.validRole(value)||false;
 const rememberDockHint=value=>dock?.remember(value);
 function updateSharedDock(next=session?.account&&validDockRole(role)?role:''){
- const presentation=next||(!session?.account&&['portal','bank','rapat','dokumentasi'].includes(activePortalKey)?'public':'');
+ const presentation=next||(!session?.account&&['portal','bank','rapat','dokumentasi','cms'].includes(activePortalKey)?'public':'');
  dock?.update(presentation);residentTools.syncRole(next);
 }
 function closeDockMenu(focus=false){dock?.closeMenu(focus)}
@@ -514,14 +514,14 @@ function canAccessPortal(key){
  if(key==='donor')return sessionCheckCompleted&&!!session?.account&&role==='donatur';
  if(key==='profile')return sessionCheckCompleted&&!!session?.account&&['warga','admin','superadmin'].includes(role);
  if(residentKeys.includes(key))return sessionCheckCompleted&&!!session?.account&&role==='warga';
- return ['portal','bank','rapat','dokumentasi'].includes(key);
+ return ['portal','bank','rapat','dokumentasi','cms'].includes(key);
 }
 function updatePortalChrome(key){
  activePortalKey=key;
- portal=['rapat','dokumentasi',...residentKeys].includes(key)?'simple':key;
+ portal=['rapat','dokumentasi','cms',...residentKeys].includes(key)?'simple':key;
  document.documentElement.dataset.f4Shell=portal;
  applyPortalTheme(portal);hamburger.removeAttribute('aria-controls');hamburger.setAttribute('aria-expanded','false');syncPageMenu();dock?.setPortal(residentKeys.includes(key)?key:portal);updateSharedDock();if(sessionCheckCompleted)document.documentElement.classList.remove('f4-auth-pending');
- const selectedPortal=['dokumentasi',...residentKeys].includes(key)?'portal':key;
+ const selectedPortal=['dokumentasi','cms',...residentKeys].includes(key)?'portal':key;
  for(const a of links.querySelectorAll('[data-f4-portal-target]')){const selected=a.dataset.f4PortalTarget===selectedPortal;a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  meeting.setAttribute('aria-current',key==='rapat'?'page':'false');meeting.classList.toggle('f4-selected',key==='rapat');
  syncAccountMenu();
@@ -602,11 +602,11 @@ window.F4PortalNavigation={
   if(portal==='portal'){window.f4GoBank=()=>navigatePortal(paths.bank);if(typeof window.openModalDokumentasi==='function')window.openModalDokumentasi=()=>navigatePortal(paths.dokumentasi)}
   if(portal==='bank')window.v11ShowLogin=()=>openLogin();
   if(sessionCheckCompleted)notifyRole();rememberActiveUrl();
-  const calendar=document.getElementById('rencana'),inventory=document.getElementById('kegiatan');if(portal==='portal'&&calendar&&inventory&&calendar.parentElement===inventory.parentElement)inventory.before(calendar);
+  // Section order belongs to the home content, not the shared navigation shell.
   window.F4MobileSheets?.refresh?.();
  },
  register(key,factory,{mounted}={}){
-  if(!['portal','bank','book','superadmin','rapat','dokumentasi',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
+  if(!['portal','bank','book','superadmin','rapat','dokumentasi','cms',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
   if(mounted&&(key!==activePortalKey||typeof mounted.dispose!=='function'||mountedContent))throw Error('Lifecycle konten aktif tidak valid.');
   contentAdapters.set(key,factory);if(mounted)mountedContent=mounted;
  }
@@ -1046,6 +1046,54 @@ window.addEventListener('message',e=>{
  if(data.type==='f4:manage-home')void navigatePortal(paths.superadmin);
  if(data.type==='f4:portal-visible-panel'&&portal==='portal'){highlight(data.panel);dock?.refresh?.();}
 });
+// Presentation settings never change access permissions or protected portal routes.
+let cmsMenuSnapshot=null,cmsMenuLoadedAt=0,cmsMenuPending=null;
+async function readCmsMenu(){
+ if(cmsMenuSnapshot&&Date.now()-cmsMenuLoadedAt<30000)return cmsMenuSnapshot;
+ if(cmsMenuPending)return cmsMenuPending;
+ cmsMenuPending=fetch(API+'/api/v2/public/website',{credentials:'omit',cache:'no-store'}).then(async r=>{
+  if(!r.ok)throw Error('CMS menu unavailable');
+  const data=await r.json();if(data.ok!==true||!Array.isArray(data.menu))throw Error('Invalid CMS menu');
+  cmsMenuLoadedAt=Date.now();cmsMenuSnapshot=data;return data;
+ }).catch(()=>null).finally(()=>{cmsMenuPending=null});
+ return cmsMenuPending;
+}
+function applyCmsMeta(data){
+ if(activePortalKey!=='portal'||!data?.site)return;
+ document.title=data.site.title;
+ const description=document.querySelector('meta[name="description"]');
+ if(description)description.content=data.site.description;
+}
+async function configureCmsSide(side){
+ const data=await readCmsMenu();
+ if(!data||!side.isConnected||side!==document.getElementById('f4-direct-sidebar'))return;
+ const other=[...side.querySelectorAll('.f4-direct-group-label')].find(n=>n.textContent==='LAINNYA');
+ const resident=side.querySelector('.f4-direct-group-label[data-f4-resident-side]');
+ for(const node of side.querySelectorAll('[data-f4-cms-menu]'))node.remove();
+ if(data.site&&Array.isArray(data.site.nav)){
+  for(const item of data.site.nav){
+   const b=[...side.querySelectorAll('[data-f4-panel]')].find(n=>n.dataset.f4Panel===item.key);
+   if(!b)continue;
+   const caption=b.querySelector('.f4-direct-menu-label');
+   if(item.label&&caption){caption.textContent=item.label;b.setAttribute('aria-label',item.label)}
+   if(item.key!=='beranda')b.classList.toggle('f4-cms-menu-hidden',!item.visible);
+   // Keep the existing primary/other groups and resident access boundaries.
+   const anchor=['dokumentasi','inventaris'].includes(item.key)?resident:other;
+   if(anchor)anchor.before(b);
+  }
+ }
+ for(const item of data.menu){
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)||!item.label)continue;
+  const b=el('button');b.type='button';b.dataset.f4CmsMenu=item.slug;
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h5"/></svg>';const label=el('span','f4-direct-menu-label');label.textContent=item.label;b.append(label);
+  b.setAttribute('aria-label',item.label);
+  b.setAttribute('aria-current',activePortalKey==='cms'&&new URLSearchParams(location.search).get('slug')===item.slug?'page':'false');
+  b.onclick=()=>{closeSide();void navigatePortal('/laman/?slug='+encodeURIComponent(item.slug))};
+  if(other)other.before(b);else side.append(b);
+ }
+ applyCmsMeta(data);
+}
+document.addEventListener('f4:website-published',()=>{cmsMenuSnapshot=null;cmsMenuLoadedAt=0});
 function makePortalSide(){
  if(portal!=='portal'&&portal!=='simple')return;
  const side=el('aside');side.id='f4-direct-sidebar';
@@ -1088,7 +1136,7 @@ function makePortalSide(){
   });
   side.append(b);
  }
- document.body.append(side);
+ document.body.append(side);void configureCmsSide(side);
  const backdrop=el('button');backdrop.id='f4-direct-sideback';backdrop.type='button';backdrop.hidden=true;
  backdrop.setAttribute('aria-label','Tutup menu');backdrop.onclick=closeSide;document.body.append(backdrop);
  syncResidentSide();

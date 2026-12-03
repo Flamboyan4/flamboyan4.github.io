@@ -773,3 +773,6 @@ button.f4-share-icon svg{display:block;width:20px;height:20px;flex:none;fill:non
 button.f4-share-icon:hover{background:rgba(80,70,190,.07)}
 button.f4-share-icon:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 button.f4-share-icon:disabled{opacity:.45;cursor:default}
+
+/* Website menu visibility is presentation only; existing route and role guards remain. */
+body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
