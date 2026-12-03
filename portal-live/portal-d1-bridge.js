@@ -79,11 +79,11 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
     // Jadwal Arisan stores the month and any explicit confirmed date.
     // Resolve monthly placeholders with the agreed Saturday rule. Merge a
     // manually scheduled gathering for the same month rather than duplicate it.
-    const agenda=__f4.globals.Array.isArray(data.agenda)?data.agenda:[];
+    const agenda=__f4.globals.Array.isArray(data.agenda)?data.agenda.filter(x=>x.visibility!=='pribadi'):[];
     const arisan=(__f4.globals.Array.isArray(data.arisan)?data.arisan:[])
       .filter(x=>/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test((0,__f4.globals.String)(x.period_on||'')));
     const months=new __f4.globals.Set(arisan.map(x=>x.period_on.slice(0,7)));
-    const isArisanEvent=x=>/\barisan\b/i.test((0,__f4.globals.String)(x.title||'')+' '+(0,__f4.globals.String)(x.description||''));
+    const isArisanEvent=x=>x.source!=='warga'&&!String(x.id||'').startsWith('resident-agenda:')&&/\barisan\b/i.test((0,__f4.globals.String)(x.title||'')+' '+(0,__f4.globals.String)(x.description||''));
     const matching=x=>months.has((0,__f4.globals.String)(x.starts_on||'').slice(0,7))&&isArisanEvent(x);
     const others=agenda.filter(x=>!matching(x));
     const scheduled=arisan
