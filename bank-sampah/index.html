@@ -412,14 +412,18 @@ padding:0
     #v18PublicSide{position:sticky;top:0;height:100dvh;background:white;padding:17px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:0}
     #v18PublicSide .v17-public-logo{min-width:0;margin-bottom:17px;padding:8px 8px 17px;}
     @media(min-width:1024px){
-      #v18PublicSide{padding-top:0}
-      #v18PublicSide .v17-public-logo{box-sizing:border-box;display:flex;align-items:center;height:56px;min-height:56px;margin:0 -12px 16px;padding:0 18px}
+      #v18PublicSide{box-sizing:border-box;padding:0 10px 16px;overflow-x:hidden;scrollbar-width:none}
+      #v18PublicSide .v17-public-logo{box-sizing:border-box;display:flex;align-items:center;flex:none;height:56px;min-height:56px;margin:0 -10px var(--f4-side-brand-gap,8px);padding:0 14px}
+      #v18PublicSide .v17-public-logo strong{font-size:14px;font-weight:800;color:var(--f4-nav,#087c6c)}
+      #v18PublicSide .v17-public-logo small{color:#8793a7}
+      html:not([data-f4-sidebar-mode="expanded"]) #v18PublicSide .f4-bank-public-nav-caption{display:none}
+      html:not([data-f4-sidebar-mode="expanded"]) #v18PublicSide .f4-bank-public-nav-other{display:block;height:9px;min-height:9px;margin:3px 0;padding:0;overflow:hidden;color:transparent;border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center/100% 1px no-repeat}
     }
-    #v18PublicSide button{box-sizing:border-box;width:100%;min-height:43px;display:flex;align-items:center;justify-content:var(--f4-bank-nav-align,flex-start);gap:var(--f4-bank-nav-gap,10px);margin:2px 0;padding:10px var(--f4-bank-nav-padding,12px);border:0;border-radius:10px;background:transparent;color:#315347;text-align:left;font:650 13px/1.25 system-ui,sans-serif;cursor:pointer}
+    #v18PublicSide button[data-public-menu]{box-sizing:border-box;flex:none;width:100%;min-height:var(--f4-side-row-height,42px);height:var(--f4-side-row-height,42px);display:flex;align-items:center;justify-content:var(--f4-bank-nav-align,flex-start);gap:var(--f4-bank-nav-gap,var(--f4-side-row-gap,10px));margin:var(--f4-side-row-margin,1px) 0;padding:0 var(--f4-bank-nav-padding,var(--f4-side-row-inset,15px));border:0;border-radius:var(--f4-side-row-radius,10px);background:transparent;color:#333b54;text-align:left;font:650 13px/1.25 system-ui,sans-serif;cursor:pointer}
     @media (hover:hover) and (pointer:fine){#v18PublicSide button:hover{background:#f2f9f0;color:#2c7047}}
-    #v18PublicSide button svg{box-sizing:border-box;width:18px;height:18px;padding:0;background:transparent;stroke:currentColor;fill:none;stroke-width:1.9;flex:none}
-    #v18PublicSide .f4-bank-public-nav-caption{margin:0;padding:10px 12px 5px;color:var(--f4-bank-nav-caption,#718578);font:800 10px/1.2 system-ui;letter-spacing:.055em}
-    #v18PublicSide .f4-bank-public-nav-other{margin:14px 0 3px;padding-top:16px;border-top:1px solid #d6e6d9}
+    #v18PublicSide button[data-public-menu] svg{box-sizing:border-box;display:block;width:var(--f4-side-icon-size,22px);height:var(--f4-side-icon-size,22px);min-width:var(--f4-side-icon-size,22px);padding:0;border-radius:0;background:transparent;color:inherit;stroke:currentColor;fill:none;stroke-width:1.9;flex:none}
+    #v18PublicSide .f4-bank-public-nav-caption{box-sizing:border-box;flex:none;height:20px;margin:0;padding:4px 12px;color:var(--f4-bank-nav-caption,#718578);font:800 10px/12px system-ui;letter-spacing:.055em;white-space:nowrap}
+    #v18PublicSide .f4-bank-public-nav-other{height:var(--f4-side-group-height,24px);margin:var(--f4-side-group-margin,6px) 0 0;padding:6px 12px 4px;border-top:1px solid #d6e6d9}
     #v18PublicContent{min-width:0;width:100%}
     #v11Public .v17-public-head{justify-content:space-between;padding:11px 24px;position:sticky;top:0;background:#fff}
     #v18PublicHeading{font-size:14px;font-weight:850;color:#2b5b41}
@@ -1284,7 +1288,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261203-desktop-fit-v4"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261201-sa-layout-v2">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261204-public-menu-v1">
 
 <style id="f4-bank-admin-report-compact-20261027">
 @media(min-width:1024px){#pageLaporan.card{padding:17px 19px;background:#fff}}
@@ -2462,7 +2466,7 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261202-content-only-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261203-panel-pairs-v1">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261128-public-info-v146">
-<link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261203-panel-pairs-v1">
+<link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261204-info-center-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
 <script type="application/f4-source" data-f4-id="/portal-live/transaction-receipts.js" data-f4-src="/portal-live/transaction-receipts.js?v=20261127-shared-sheet-lifecycle-v119" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-sale-sheet.js" data-f4-src="/portal-live/bank-sale-sheet.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-sale-report.js" data-f4-src="/portal-live/bank-sale-report.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-member-prices.js" data-f4-src="/portal-live/bank-member-prices.js?v=20261127-first-paint-v5"></script>
