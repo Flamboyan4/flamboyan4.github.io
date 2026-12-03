@@ -332,6 +332,11 @@ body[data-resident-page=finance].f4-resident-sheet-open{overflow:hidden}
 .rp-event-detail{padding:10px 0 0 56px;color:var(--rp-muted);font-size:13px;line-height:1.6}
 .rp-agenda-empty{padding:24px 0;color:var(--rp-muted);font-size:14px}
 @media(min-width:768px){.rp-agenda-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}.rp-agenda-calendar{padding:22px}.rp-agenda-list{padding:12px 0}}
+@media(min-width:1024px){
+ body[data-resident-page=agenda] #f4-resident-content{max-width:var(--f4-content-max,900px)}
+ .rp-agenda-layout{gap:var(--f4-grid-gap,16px)}
+ .rp-agenda-list{padding:22px;border:1px solid #e8e9f0;border-radius:22px;background:#fff;box-shadow:0 5px 20px #29304706}
+}
 @media(max-width:380px){.rp-agenda-calendar{padding:13px 10px}.rp-calendar{gap:2px}.rp-day{height:41px}}
 .rp-profile-head{display:flex;align-items:center;gap:18px;padding:5px 0;min-width:0}
 .rp-avatar{display:block;width:76px;height:76px;flex:none;object-fit:cover;border-radius:50%;background:#f2f1fa}
