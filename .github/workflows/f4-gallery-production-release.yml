@@ -95,6 +95,56 @@ jobs:
           if 'CREATE TABLE IF NOT EXISTS f4_gallery_tags' not in source:
               raise RuntimeError("Gallery tag schema missing")
           PY
+      - name: Test resident agenda privacy and ownership against isolated SQLite
+        run: |
+          node --check portal-live/resident-agenda.js
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {DatabaseSync} from 'node:sqlite';
+          const src=fs.readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
+          const start=src.indexOf('async function residentAgendaSchema'),end=src.indexOf('async function handleUnifiedApi',start);
+          assert.ok(start>=0&&end>start);
+          const sqlite=new DatabaseSync(':memory:');
+          const db={prepare(sql){return {bind(...args){return {
+            async all(){return {results:sqlite.prepare(sql).all(...args)}},
+            async first(){return sqlite.prepare(sql).get(...args)||null},
+            async run(){return {meta:{changes:sqlite.prepare(sql).run(...args).changes}}}
+          }},async run(){return {meta:{changes:sqlite.prepare(sql).run().changes}}}}},async batch(stmts){for(const s of stmts)await s.run()}};
+          const api=new Function('list','one','ok','err','requireRole','allowedOrigin','body','validDate','crypto',src.slice(start,end)+';return {residentAgendaApi,residentPublicAgenda}')(
+            async(db,sql,p=[]) => (await db.prepare(sql).bind(...p).all()).results,
+            async(db,sql,p=[]) => db.prepare(sql).bind(...p).first(),
+            (payload,status=200)=>({status,...payload}), (error,status=400)=>({status,error}),
+            (who,roles)=>!who?{status:401}:!roles.includes(who.role)?{status:403}:null,
+            req=>req.origin===true,async req=>req.payload,
+            date=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date,
+            globalThis.crypto);
+          const alice={id:'alice',role:'anggota'},bob={id:'bob',role:'anggota'},admin={id:'admin',role:'superadmin'};
+          const run=(who,payload,origin=true)=>api.residentAgendaApi({method:payload?'POST':'GET',payload,origin},{DB:db},who);
+          assert.equal((await run(null)).status,401);
+          assert.equal((await run(admin)).status,403);
+          assert.deepEqual(await api.residentPublicAgenda(db),[]);
+          const payload={action:'create',title:'Private fixture',starts_on:'2026-12-03',event_time:'10:30'};
+          assert.equal((await run(alice,payload,false)).status,403);
+          assert.equal((await run(alice,{...payload,starts_on:'2026-02-30'})).status,400);
+          const first=await run(alice,payload);
+          assert.equal(first.status,201);
+          assert.equal(first.data.visibility,'pribadi');
+          const id=first.data.id;
+          assert.deepEqual((await run(bob)).data,[]);
+          assert.deepEqual(await api.residentPublicAgenda(db),[]);
+          assert.equal((await run(bob,{...payload,id,action:'update',visibility:'publik'})).status,404);
+          assert.equal((await run(bob,{action:'delete',id})).status,404);
+          const shared=await run(alice,{...payload,id,action:'update',visibility:'publik'});
+          assert.equal(shared.status,200);
+          const rows=await api.residentPublicAgenda(db);
+          assert.equal(rows.length,1);assert.equal(rows[0].id,id);assert.equal(Object.hasOwn(rows[0],'owner_id'),false);
+          assert.equal((await run(alice,{...payload,id,action:'update',visibility:'pribadi'})).status,200);
+          assert.deepEqual(await api.residentPublicAgenda(db),[]);
+          assert.equal((await run(alice,{action:'delete',id})).status,200);
+          assert.deepEqual((await run(alice)).data,[]);
+          console.log('RESIDENT_AGENDA_PRIVACY_OWNERSHIP_OK');
+          JS
       - name: Validate target, preserve all bindings, and deploy only on exact confirmation
         run: |
           python3 - <<'PY'
@@ -171,6 +221,14 @@ jobs:
               raise RuntimeError("Private profile exposed without login")
           except HTTPError as e:
               assert e.code==401,"Expected personal gallery to require login"
+          try:
+              get("/api/v2/portal/resident-agenda")
+              raise RuntimeError("Resident agenda exposed without login")
+          except HTTPError as e:
+              assert e.code==401,"Expected resident agenda to require login"
+          portal=get("/api/v2/public/portal")
+          assert all(row.get("visibility")!="pribadi" and "owner_id" not in row for row in portal.get("agenda",[]))
+          print("LIVE_RESIDENT_AGENDA_PRIVATE_ROUTE_OK")
           gallery=get("/api/v2/gallery")
           assert gallery.get("ok") is True,"Public gallery unavailable after release"
           ranked=get("/api/v2/gallery/popular")
