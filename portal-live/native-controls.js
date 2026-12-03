@@ -46,7 +46,7 @@ __f4.window.addEventListener('popstate',e=>{if(overlay){e.stopImmediatePropagati
 function bookSelectGeometry(r,v,minimum,natural,resident,calendar=false){
  const edge=8,gap=3;
  const usableW=Math.max(1,v.width-edge*2);
- const width=Math.min(usableW,Math.max(r.width,minimum,calendar?0:resident?300:168));
+ const width=Math.min(usableW,Math.max(r.width,minimum,calendar?0:resident?220:168));
  const origin=r.left+width<=v.left+v.width-edge?r.left:r.right-width;
  const x=Math.max(v.left+edge,Math.min(origin,v.left+v.width-edge-width));
  const desired=Math.min(Math.max(1,natural),calendar?350:resident?620:460);
