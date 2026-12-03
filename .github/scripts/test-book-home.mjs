@@ -64,5 +64,47 @@ try{
  assert.deepEqual(await keys(),['home','bank','input','book','superadmin']);
  assert.ok(shell.includes("if(portal==='book'){openBookRoute('input');return;}"));
  assert.ok(shell.includes("historyType:'kasumum'"));
+
+ const routeStart=code.indexOf('let f4BookRouteInitialized'),routeEnd=code.indexOf('function initHistoryBatchFilters',routeStart);
+ assert.ok(routeStart>=0&&routeEnd>routeStart);
+ const navStart=html.indexOf('<div id="book-context-nav"'),navEnd=html.indexOf('<div id="group-nav-dataacuan"',navStart);
+ const pickerStart=html.indexOf('<select id="f4-history-type"'),pickerEnd=html.indexOf('</select>',pickerStart)+9;
+ const simple=read('portal-live/bookkeeping-simple.css');
+ const routePage=await browser.newPage({viewport:{width:390,height:800}});
+ const navMarkup=html.slice(navStart,navEnd);
+ const viewPanels=['home','monitor','input','transaksi','kas','pinjaman','talangan','denda','laporan','dashboard','rumah','warga','config','importbulk'].map(id=>'<div id="tab-'+id+'" class="tab-panel hidden"></div>').join('');
+ const historyPanels=['iuran','kasumum','batch','pinjaman','talangan','denda'].map(id=>'<section id="history-'+id+'-panel" class="hidden"></section>').join('');
+ await routePage.setContent('<style>.hidden{display:none}'+simple+css+'</style><div id="page-heading"><h1 id="page-title"></h1><span id="page-subtitle"></span><button id="book-all-history-shortcut"></button></div>'+navMarkup+'<div id="group-nav-dataacuan" class="hidden"></div>'+viewPanels+'<div id="tab-riwayat" class="tab-panel hidden"><div class="mb-4"><div id="book-history-picker" class="f4-book-filter-picker">'+html.slice(pickerStart,pickerEnd)+'</div></div>'+historyPanels+'</div><input id="trx-jenis"><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="iuran-confirmation" hidden></div>');
+ await routePage.evaluate(({routeCode})=>{
+  let url=new URL('https://flamboyan4.web.id/pembukuan/');
+  const fakeLoc={get href(){return url.href},get search(){return url.search}};
+  const hist={state:{},pushState(_,__,path){url=new URL(path,url)},replaceState(_,__,path){url=new URL(path,url)}};
+  const __f4={globals:{document,URL,location:fakeLoc,history:hist,CustomEvent},window:{dispatchEvent:e=>window.dispatchEvent(e),scrollTo(){},F4PaymentMonitor:{open(){}}},expose(){}};
+  const bhNode=id=>document.getElementById(id),bhText=(id,v)=>{if(bhNode(id))bhNode(id).textContent=v};
+  function f4IuranPeriodNotice(){} function f4CloseIuranConfirmation(){} function bhLoad(){} function tutupMenu(){}
+  let bhVisible=false,KAS_LOADED=true;
+  function initTransaksiKasUi(){setJenisKas('Pemasukan')} function setJenisKas(v){bhNode('trx-jenis').value=v}
+  function renderPembukuanKas(){} function initPinjamanUi(){} function initTalanganUi(){} function initDendaUi(){}
+  function loadPinjaman(){} function loadTalangan(){} function loadDenda(){} function loadRiwayat(){} function loadRiwayatKas(){} function muatRiwayatBatch(){} function initLaporanUi(){} function loadLaporan(){}
+  eval(routeCode+'\nwindow.route=(...args)=>pilihMenu(...args);window.inputHistory=()=>f4BookInputHistory();window.pilihMenu=pilihMenu;');
+ },{routeCode:code.slice(routeStart,routeEnd)});
+ const visible=async id=>routePage.locator('#'+id).isVisible();
+ await routePage.evaluate(()=>window.route('inputdata'));
+ assert.ok(await visible('tab-input'));assert.ok(await visible('book-input-nav'));assert.ok(!(await visible('book-cash-nav')));
+ await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
+ assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),'keluar');
+ await routePage.evaluate(()=>window.inputHistory());
+ assert.ok(await visible('book-cash-nav'));assert.ok(!(await visible('book-history-picker')));
+ await routePage.locator('[data-book-view="kas"]').click();assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));
+ await routePage.locator('[data-book-view="riwayat:batch"]').click();assert.ok(await visible('tab-riwayat'));assert.ok(!(await visible('book-history-picker')));
+ await routePage.evaluate(()=>window.route('monitor'));
+ assert.ok(await visible('book-iuran-nav'));await routePage.locator('[data-book-view="riwayat:iuran"]').click();assert.ok(await visible('book-iuran-nav'));
+ for(const kind of ['iuran','kasumum','batch','pinjaman','talangan','denda']){
+  await routePage.evaluate(kind=>window.route('riwayat',{scope:'all',historyType:kind}),kind);
+  assert.ok(await visible('book-history-picker'));assert.equal(await routePage.locator('#f4-history-type').inputValue(),kind);
+ }
+ await routePage.setViewportSize({width:1366,height:800});await routePage.evaluate(()=>window.route('riwayat',{historyType:'kasumum',scope:'cash'}));assert.ok(!(await visible('book-history-picker')));
+ await routePage.close();
+
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}

@@ -2257,6 +2257,7 @@ function bookView(n,scope){
 }
 function bookSyncContext(n,type='iuran',scope='all'){
  const group=bookView(n,scope),isInput=['input','transaksi','pinjaman','talangan','denda'].includes(n);
+ bhNode('tab-riwayat')?.setAttribute('data-book-history-scope',scope);
  for(const [id,on] of [['book-context-nav',isInput||group==='monitor'||group==='bookcash'],['book-iuran-nav',group==='monitor'],['book-cash-nav',group==='bookcash'],['book-input-nav',isInput],['book-history-picker',n==='riwayat'&&scope==='all'],['group-nav-dataacuan',group==='dataacuan']])bhNode(id)?.classList.toggle('hidden',!on);
  __f4.globals.document.querySelectorAll('.drawer-item[data-menu-group]').forEach(b=>b.classList.toggle('active',b.dataset.menuGroup===group));
  const key=n==='riwayat'?'riwayat:'+type:n;
@@ -2301,7 +2302,7 @@ function pilihMenu(n,period=null){
     inputdata:['Input Data',''],
     input:['Input Iuran Warga',''],
     transaksi:['Input Kas',''],
-    kas:['Batch Kas',''],
+    kas:['Buku Kas',''],
     pinjaman:['Pinjaman',''],
     importbulk:['Import Bulk Migrasi','Upload CSV Iuran dan Kas dengan pemeriksaan duplikat sebelum disimpan.'],
     talangan:['Talangan Iuran',''],
@@ -2326,7 +2327,7 @@ function pilihMenu(n,period=null){
   if(n==='monitor')__f4.window.F4PaymentMonitor?.open({period:period?.period,status:period?.paymentStatus});
   if(n==='riwayat'){
     if(historyType==='kasumum'){
-      if(period?.all||period?.search){__f4.window.f4KasAllPeriods=true;__f4.window.f4SyncKasPeriod?.();}
+      __f4.window.f4KasAllPeriods=!!(period?.all||period?.search);__f4.window.f4SyncKasPeriod?.();
       const search=bhNode('cari-trx-kas');if(search)search.value=period?.search||'';
       const filter=bhNode('filter-trx-kas');if(filter)filter.value='AKTIF';
     }

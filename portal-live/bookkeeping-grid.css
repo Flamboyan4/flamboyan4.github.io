@@ -366,7 +366,7 @@
  #tab-laporan .report-table-wrap,#tab-riwayat .history-scroll,#tab-riwayat .loan-scroll{max-width:100%;min-width:0}
  #tab-rumah table,#tab-warga table{width:100%;border-collapse:collapse}
  #tab-rumah th,#tab-rumah td,#tab-warga th,#tab-warga td{vertical-align:middle;line-height:1.35}
- #tab-riwayat .f4-book-filter-picker,#tab-laporan .f4-book-filter-picker{
+ #tab-riwayat .f4-book-filter-picker:not(.hidden),#tab-laporan .f4-book-filter-picker{
   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
   gap:5px 12px;align-items:start;width:100%;max-width:100%;min-width:0;margin-bottom:14px
  }
@@ -584,7 +584,7 @@
  #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile.check.has-diff{
   border-radius:0;background:#fff7ed
  }
- #tab-riwayat .f4-book-filter-picker,#tab-laporan .f4-book-filter-picker{grid-template-columns:minmax(0,1fr);gap:5px}
+ #tab-riwayat .f4-book-filter-picker:not(.hidden),#tab-laporan .f4-book-filter-picker{grid-template-columns:minmax(0,1fr);gap:5px}
  #tab-riwayat #history-iuran-panel .mhistory-entry>summary{min-height:46px;padding:6px 2px;gap:6px}
  #tab-riwayat #history-iuran-panel .mhistory-primary{line-height:1.2}
  #tab-riwayat #history-iuran-panel .mhistory-secondary{margin-top:2px}
@@ -606,7 +606,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period .f4-control-trigger svg{width:14px;height:14px}
 
  #tab-riwayat>.mb-4{margin-bottom:10px}
- #tab-riwayat>.mb-4>.f4-book-filter-picker{margin-bottom:0}
+ #tab-riwayat>.mb-4>.f4-book-filter-picker:not(.hidden){margin-bottom:0}
  #tab-riwayat>.mb-4>.f4-book-filter-picker :is(select,.custom-select-btn){min-height:42px;height:42px}
  #tab-riwayat .f4-book-filter-picker :is(select,.custom-select-wrap),
  #tab-laporan .f4-book-filter-picker :is(select,.custom-select-wrap){grid-column:1/-1}
@@ -615,15 +615,15 @@
 
 /* Riwayat Iuran: dua baris toolbar pada HP, tanpa duplikasi kontrol. */
 @media screen and (min-width:360px) and (max-width:767px){
- #tab-riwayat:not(.hidden):has(>#history-iuran-panel:not(.hidden)){
+ #tab-riwayat:not(.hidden)[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden)){
   display:grid;grid-template-columns:minmax(0, .72fr) minmax(0,1.28fr);gap:6px;align-items:center
  }
- #tab-riwayat:has(>#history-iuran-panel:not(.hidden))>.mb-4,
- #tab-riwayat>#history-iuran-panel:not(.hidden),
- #tab-riwayat>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
- #tab-riwayat:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker{grid-column:1;grid-row:1;min-width:0;margin:0;padding:0;border:0;align-self:stretch}
- #tab-riwayat:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.custom-select-btn,.f4-control-trigger,select.field:not(.f4-modern-native-hidden):not(.select-enhanced)){height:42px;min-height:42px;padding:5px 7px;gap:3px;font-size:var(--f4-input-font,14px);border:1px solid #e7e0f3;border-radius:10px;background:#fff}
- #tab-riwayat:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.f4-control-value,.cs-value){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4,
+ #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden),
+ #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
+ #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker{grid-column:1;grid-row:1;min-width:0;margin:0;padding:0;border:0;align-self:stretch}
+ #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.custom-select-btn,.f4-control-trigger,select.field:not(.f4-modern-native-hidden):not(.select-enhanced)){height:42px;min-height:42px;padding:5px 7px;gap:3px;font-size:var(--f4-input-font,14px);border:1px solid #e7e0f3;border-radius:10px;background:#fff}
+ #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.f4-control-value,.cs-value){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #tab-riwayat #history-iuran-panel .history-period-box{grid-column:2;grid-row:1;align-self:stretch}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-range{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);height:42px;box-sizing:border-box;padding:0 2px}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-field{display:flex;justify-content:center;padding:3px 1px}
@@ -678,13 +678,13 @@
 
 /* Riwayat Iuran: single-row PC toolbar with the existing controls. */
 @media screen and (min-width:1200px){
- #tab-riwayat:not(.hidden){
+ #tab-riwayat:not(.hidden)[data-book-history-scope="all"]{
   display:grid;
   grid-template-columns:minmax(150px,170px) minmax(0,1.1fr) minmax(0,1fr);
   column-gap:10px;row-gap:12px;align-items:end
  }
- #tab-riwayat>.mb-4{display:contents}
- #tab-riwayat>.mb-4>.f4-book-filter-picker{
+ #tab-riwayat[data-book-history-scope="all"]>.mb-4{display:contents}
+ #tab-riwayat>.mb-4>.f4-book-filter-picker:not(.hidden){
   grid-column:1;grid-row:1;
   display:flex;flex-direction:column;gap:6px;
   width:100%;min-width:0;max-width:none;margin:0;align-self:end
@@ -698,8 +698,8 @@
  #tab-riwayat>.mb-4>.f4-book-filter-picker :is(select,.custom-select-btn){
   height:48px;min-height:48px;box-sizing:border-box
  }
- #tab-riwayat>#history-iuran-panel:not(.hidden){display:contents}
- #tab-riwayat>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
+ #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden){display:contents}
+ #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
  #tab-riwayat #history-iuran-panel .history-period-box{
   grid-column:2;grid-row:1;min-width:0;align-self:end
  }
@@ -744,7 +744,7 @@
 @media screen and (max-width:767px){
  /* Frame luar tetap. Isi dalam memakai divider, bukan banyak card bersarang. */
  #tab-riwayat>.mb-4{margin-bottom:7px}
- #tab-riwayat>.mb-4>.f4-book-filter-picker{
+ #tab-riwayat>.mb-4>.f4-book-filter-picker:not(.hidden){
   margin:0;padding:0 0 7px;border-bottom:1px solid #eee8f6;gap:0
  }
  #tab-riwayat.tab-panel>.mb-4>.f4-book-filter-picker :is(select.field:not(.f4-modern-native-hidden):not(.select-enhanced),.custom-select-btn,.f4-control-trigger){
@@ -946,3 +946,6 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 @media(min-width:1024px){.bh-services{display:none}.bh-due-pay:hover{background:#f5efff}}
 @media(max-width:1023px){.bh-grid{grid-template-columns:minmax(0,1fr);gap:14px}.bh-main,.bh-secondary{gap:14px}.bh-section{padding:14px}.bh-balance{padding:18px}.bh-action{min-height:82px}.bh-services{margin-top:14px;display:block}.bh-services nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.bh-service{display:grid;justify-items:center;padding:8px 3px}.bh-service svg{width:24px;height:24px}.bh-count strong{font-size:25px}.bh-heading h2{font-size:15px}.bh-service{font-size:11px}.bh-recent-row{gap:8px}}
 @media(max-width:360px){.bh-due-row{gap:6px}.bh-due-pay{padding:5px 7px}.bh-action{font-size:12px}.bh-services nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-recent-row>strong{font-size:12px}.bh-recent-row{grid-template-columns:30px minmax(0,1fr) auto}.bh-recent-icon{width:30px;height:30px}}
+
+/* Contextual Iuran owns its toolbar; the universal history selector is absent. */
+#tab-riwayat[data-book-history-scope]:not([data-book-history-scope="all"])>.mb-4{display:none}

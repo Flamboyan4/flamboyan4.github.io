@@ -24,15 +24,6 @@
 /* Input Data landing: three choice cards, then a compact back button and only relevant subnav. */
 .f4-book-heading-line{display:flex;align-items:center;gap:9px;min-width:0}
 .f4-book-heading-line>h1{min-width:0;font-size:var(--f4-heading);line-height:1.22;letter-spacing:-.035em;color:var(--f4-ui-ink)}
-.f4-book-home-back{
- appearance:none;display:inline-flex;align-items:center;justify-content:center;
- flex:0 0 36px;width:36px;height:36px;min-height:36px;border:1px solid #e4dbfc;
- background:#f6f2ff;color:#6d28d9;border-radius:10px;cursor:pointer
-}
-.f4-book-home-back:hover{background:#eee7ff;border-color:#cbb8fb}
-.f4-book-home-back:focus-visible,.f4-book-section-btn:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
-.f4-book-home-back.hidden{display:none}
-.f4-book-home-back svg{height:19px;width:19px;stroke-width:2.3}
 /* Shared frame geometry for every Pembukuan menu.
    Keep overflow visible so calendar/dropdown panels are not clipped. */
 main > section.f4-book-workspace{
