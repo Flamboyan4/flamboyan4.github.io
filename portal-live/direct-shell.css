@@ -118,7 +118,7 @@ body.f4-direct-bank #f4-direct-bar .f4-direct-identity strong{color:#153f2c}
  :is(#f4-direct-sidebar,#f4-sa-sidebar) button[aria-current=page]{color:var(--f4-nav);background:var(--f4-nav-tint)}
 @media (hover:hover) and (pointer:fine){ :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a):hover{color:var(--f4-nav);background:var(--f4-nav-tint)}}
  :is(#f4-direct-sideback,body>.f4-sa-mobile-backdrop){box-sizing:border-box;position:fixed;inset:var(--f4-shell-header,56px) 0 0;z-index:109;background:var(--f4-side-overlay);border:0;border-radius:0;width:100%;padding:0;touch-action:none}
-body.f4-direct-portal{padding-top:56px;padding-left:var(--f4-portal-rail,226px);min-height:100dvh}
+body.f4-direct-portal{box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px);min-height:100dvh}
 body.f4-direct-portal>main{max-width:var(--f4-content-max);margin:0 auto}
 body.f4-direct-bank{--f4-nav:#087c6c;--f4-nav-tint:#e3f6f1;--f4-nav-line:#b9e7dc;
 padding-top:56px}
@@ -127,7 +127,7 @@ padding-top:56px}
 body.f4-direct-book>header{display:none}
 body.f4-direct-superadmin{--f4-nav:#6650cc;--f4-nav-tint:#f1edff;--f4-nav-line:#e4dff4;
 padding-top:0}
-body.f4-direct-simple{padding-top:56px;padding-left:var(--f4-portal-rail,226px)}
+body.f4-direct-simple{box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px)}
 /* Rapat used its own tall legacy navbar. The unified 56px bar now replaces it. */
 body.f4-direct-simple>header{display:none}
 /* Akses langsung kedua portal privat: satu halaman penolakan, tanpa bar/sidebar. */
@@ -477,7 +477,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 
 /* Shared desktop sidebar: explicit persisted compact/expanded state. Mobile layout stays independent. */
 @media screen and (min-width:1024px){
- html[data-f4-shell]{--f4-rail-width:72px;--f4-side-row-height:42px;--f4-side-row-margin:1px;--f4-side-icon-size:22px;--f4-side-row-radius:10px;--f4-side-row-inset:15px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px}
+ html[data-f4-shell]{--f4-rail-width:72px;--f4-side-row-height:clamp(34px,calc((100dvh - 210px)/12),42px);--f4-side-row-margin:1px;--f4-side-icon-size:22px;--f4-side-row-radius:10px;--f4-side-row-inset:15px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar){
   overflow-x:hidden;transition:width .26s cubic-bezier(.22,.61,.36,1),box-shadow .26s ease;z-index:210
  }
@@ -488,11 +488,12 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a) :is(.f4-svg-icon,svg){width:var(--f4-side-icon-size);height:var(--f4-side-icon-size)}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand{margin-bottom:var(--f4-side-brand-gap);padding-inline:14px;white-space:nowrap}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div,.f4-direct-group-label){white-space:nowrap}
- html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div){opacity:0;pointer-events:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(.f4-direct-menu-label,.f4-direct-brand>div){display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a):not(.f4-premium-sidebar-profile,.f4-premium-sidebar-toggle){justify-content:center;padding-inline:0;gap:0}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-group-label{box-sizing:border-box;height:20px;padding:4px 12px;font:800 10px/12px system-ui;letter-spacing:.055em}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-other-pages{height:var(--f4-side-group-height);margin:var(--f4-side-group-margin) 0 0;padding:6px 12px 4px}
- html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-group-label{color:transparent}
- html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-other-pages{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-group-label:not(.f4-direct-other-pages){display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-other-pages{height:9px;min-height:9px;margin:3px 0;padding:0;overflow:hidden;color:transparent;border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center/100% 1px no-repeat}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a):focus-visible{outline:2px solid var(--f4-nav);outline-offset:-2px}
 
  /* All portals share the same rail dimensions and explicit mode. */
@@ -540,6 +541,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-superadmin #f4-account-page > main{grid-column:2}
 
  html[data-f4-shell][data-f4-sidebar-mode="expanded"]{--f4-rail-width:var(--f4-rail-open)}
+ html[data-f4-shell]:not([data-f4-sidebar-mode="expanded"]){--f4-side-group-height:9px;--f4-side-group-margin:3px;--f4-side-brand-gap:4px}
  body:is(.f4-direct-portal,.f4-direct-simple){transition:padding-left .26s cubic-bezier(.22,.61,.36,1)}
  body #f4-direct-bar{transition:left .26s cubic-bezier(.22,.61,.36,1),background .18s ease,box-shadow .18s ease}
  body.f4-direct-book>main{transition:width .26s cubic-bezier(.22,.61,.36,1),margin-left .26s cubic-bezier(.22,.61,.36,1)}
@@ -569,8 +571,8 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
   background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:var(--f4-side-active-shadow,0 3px 8px color-mix(in srgb,var(--f4-nav) 22%,transparent))
  }
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{
-  box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;min-width:0;height:auto;min-height:58px;
-  margin:auto 0 0;padding:10px 4px;border:0;border-top:1px solid #eef0f5;border-radius:0;background:#fff;color:#333b54;text-align:left;box-shadow:none
+  box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;min-width:0;height:48px;min-height:48px;
+  margin:auto 0 0;padding:6px 4px;border:0;border-top:1px solid #eef0f5;border-radius:0;background:#fff;color:#333b54;text-align:left;box-shadow:none
  }
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile[hidden]{display:none}
  .f4-premium-sidebar-profile .f4-premium-profile-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--f4-nav);color:#fff}
@@ -587,7 +589,12 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{width:calc(100% - 20px);margin-inline:10px}
  body.f4-direct-bank #dashboardView #sideNav.side:has(>.f4-premium-sidebar-profile:not([hidden])){display:flex;flex-direction:column}
  body.f4-direct-bank #dashboardView #sideNav.side:has(>.f4-premium-sidebar-profile:not([hidden])) #v15Footer{display:none}
- body.f4-direct-bank #dashboardView #sideNav.side #v16Navigation{flex:0 0 auto}
+ body.f4-direct-bank #dashboardView #sideNav.side #v16Navigation{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ body.f4-direct-bank #dashboardView #sideNav.side #v16Navigation::-webkit-scrollbar{display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side #v16Navigation>.v16-nav-caption{display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{height:9px;min-height:9px;margin:3px 0;padding:0;overflow:hidden;background-position:center}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-menu-label{display:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-menu-other{height:9px;min-height:9px;margin:3px 0;padding:0;overflow:hidden;background-position:center}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-premium-sidebar-profile{padding-inline:0}
 }
 @media(max-width:1023px){body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) :is(.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile),#f4-premium-sidebar-tooltip{display:none}}
