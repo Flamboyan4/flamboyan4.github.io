@@ -148,17 +148,17 @@
  /* Input Iuran desktop: fixed resident identity panel and independent payment flow. */
  #tab-input #form-iuran.f4-book-iuran-grid{
   display:grid;grid-template-columns:264px minmax(0,1fr);
-  gap:12px 24px;
-  align-items:start;width:100%;max-width:960px;min-width:0;margin:0 auto;
+  gap:16px 28px;
+  align-items:start;width:100%;max-width:1040px;min-width:0;margin:0 auto;
  }
  #tab-input #form-iuran.f4-book-iuran-grid>*{min-width:0;max-width:100%;margin:0}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){
-  display:flex;flex-direction:column;gap:12px;min-width:0;align-self:start;width:100%
+  display:flex;flex-direction:column;gap:15px;min-width:0;align-self:start;width:100%
  }
  #tab-input .f4-book-resident-profile{
   box-sizing:border-box;display:flex;flex-direction:column;gap:14px;align-items:center;
-  width:264px;height:420px;min-width:0;align-self:start;padding:16px;
-  border:1px solid #e4dff3;border-radius:var(--f4-panel-radius,12px);background:#fff
+  width:264px;min-height:0;min-width:0;align-self:start;padding:20px;
+  border:1px solid #e4dff3;border-radius:14px;background:#fff
  }
  #tab-input .f4-book-resident-photo{position:relative;flex:none;width:114px;height:146px;overflow:hidden;border-radius:9px;border:1px solid #ded6f3;background:#f5f2fb;display:grid;place-items:center;color:#a79cc6}
  #tab-input .f4-book-resident-photo svg{width:42px;height:42px}
@@ -196,14 +196,14 @@
 
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-heading{
   display:flex;align-items:center;justify-content:space-between;
-  min-height:18px;line-height:18px;gap:8px;font-size:13px;font-weight:650;color:#475569
+  min-height:20px;line-height:1.35;gap:8px;font-size:14px;font-weight:650;color:#302147
  }
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-heading .f4-preview-auto{
   font-size:11px;line-height:1.4;font-weight:600;color:#766893
  }
  #tab-input #form-iuran.f4-book-iuran-grid .f4-iuran-preview{
   min-width:0;min-height:var(--book-control);box-sizing:border-box;
-  margin-top:4px;padding:12px 14px;border-radius:12px;
+  margin-top:7px;padding:15px 16px;border-radius:13px;background:#f5efff;border-color:#e6d9fa;
  }
  #tab-input #form-iuran.f4-book-iuran-grid .f4-iuran-preview:has(#preview-detail.hidden){
   min-height:var(--book-control);display:flex;align-items:center
@@ -216,11 +216,11 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{
   display:grid;grid-template-columns:minmax(0,1fr);align-items:baseline;gap:2px;min-width:0
  }
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:12px;font-weight:550;line-height:1.4;color:#64748b}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:14px;font-weight:750;line-height:1.4;color:#1e293b;text-align:left;font-variant-numeric:tabular-nums}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:12px;font-weight:550;line-height:1.4;color:#60536f}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-value{font-size:15px;font-weight:700;line-height:1.4;color:#302147;text-align:left;font-variant-numeric:tabular-nums}
  #tab-input #form-iuran.f4-book-iuran-grid #pv-kebersihan-x{grid-column:1/-1;text-align:left}
  #tab-input #form-iuran.f4-book-iuran-grid #pv-kebersihan-x:empty{display:none}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-total{display:flex;justify-content:space-between;align-items:end;gap:8px;border-top:1px solid #ddd6fe;margin-top:9px;padding-top:9px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-total{display:flex;justify-content:space-between;align-items:end;gap:8px;border-top:1px solid #dfd2f3;margin-top:13px;padding-top:12px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-amount{text-align:right;min-width:0}
  #tab-input #form-iuran.f4-book-iuran-grid #pv-total{font-size:clamp(19px,2vw,24px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-submit{
@@ -388,16 +388,16 @@
 }
 @media screen and (min-width:1024px){
  #tab-transaksi #form-transaksi-kas.trx-layout .trx-type{grid-column:1/5;grid-row:1}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-date{grid-column:5/7;grid-row:1}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-desc{grid-column:7/13;grid-row:1}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-nominal{grid-column:1/3;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-method{grid-column:3/5;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-category{grid-column:5/7;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-note{grid-column:7/13;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-month{grid-column:1/4;grid-row:3}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-year{grid-column:4/7;grid-row:3}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-save{grid-column:7/13;grid-row:3;align-self:end;min-height:var(--book-control)}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-date{grid-column:5/8;grid-row:1;align-self:end}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-nominal{grid-column:8/13;grid-row:1;align-self:end}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-method{grid-column:1/4;grid-row:2}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-category{grid-column:4/8;grid-row:2}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-month{grid-column:8/11;grid-row:2}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-year{grid-column:11/13;grid-row:2}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-desc{grid-column:1/7;grid-row:3}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-note{grid-column:7/13;grid-row:3}
  #tab-transaksi #form-transaksi-kas.trx-layout .trx-status{grid-column:1/-1;grid-row:4}
+ #tab-transaksi #form-transaksi-kas.trx-layout .trx-save{grid-column:9/13;grid-row:5;align-self:end;min-height:var(--book-control)}
 }
 /* Desktop: compact input rows only when the payment pane can fit every control. */
 @media screen and (min-width:1024px){
@@ -455,7 +455,7 @@
  #tab-kas .kas-period-controls>button{grid-column:auto}
  #tab-kas .kas-summary.f4-grid>div{padding:10px 11px;min-height:72px}
  #tab-kas .kas-summary.f4-grid>div>div:last-child{font-size:clamp(16px,4.8vw,21px);line-height:1.2}
- #tab-input #form-iuran.f4-book-iuran-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #tab-input #form-iuran.f4-book-iuran-grid{grid-template-columns:minmax(0,1fr);gap:14px}
  #tab-input .f4-book-resident-profile{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){display:contents}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-warga{order:1}
@@ -472,7 +472,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{grid-template-columns:minmax(0,1fr)}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-breakdown-value,#pv-kebersihan-x){text-align:left}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-iuran-preview{padding:10px 12px}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-iuran-preview{padding:13px 14px}
  /* Riwayat Iuran HP: kontrol menyatu, ringkasan datar, tetap satu workspace luar. */
  #tab-riwayat #history-iuran-panel .history-iuran-filter{
   grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:5px
