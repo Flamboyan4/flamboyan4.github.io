@@ -42,6 +42,16 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 .f4-arisan-inline-note{display:block;white-space:normal;text-align:left;max-width:160px;font-size:11px;color:var(--muted,#64748b)}
 .f4-arisan-inline-note:empty{display:none}
 
+
+/* Arisan rounds share the existing form and table design. */
+.f4-arisan-round-toolbar{gap:8px}
+.f4-arisan-round-toolbar>:is(input,select,.f4-control-trigger){flex:1 1 180px;min-width:120px;max-width:320px}
+.f4-arisan-round-toolbar>button{flex:none}
+.f4-arisan-round-grid{min-width:550px}
+.f4-arisan-round-grid td input{box-sizing:border-box;width:100%;height:var(--f4-control-height,44px);min-width:0;padding:0 10px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;font:inherit;color:inherit}
+.f4-arisan-round-grid td:last-child{width:118px;min-width:118px}
+.f4-admin-controls>select[aria-label="Putaran arisan"],.f4-admin-controls>.f4-control-trigger[aria-label="Putaran arisan"]{flex:0 1 280px;min-width:160px;max-width:300px}
+@media(max-width:700px){.f4-arisan-round-toolbar>:is(input,select,.f4-control-trigger){max-width:none}.f4-arisan-round-grid{min-width:500px}}
 </style>
 <script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}
@@ -391,7 +401,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261203-compact-numbered-v1"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-arisan-inline-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-arisan-round-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261203-cms-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
