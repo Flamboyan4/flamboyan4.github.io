@@ -1132,6 +1132,8 @@ function applyCmsDesign(design){
 }
 async function refreshCmsDesign(){
  if(cmsPreviewDesign!==null){applyCmsDesign(cmsPreviewDesign);return}
+ if(cmsMenuSnapshot)applyCmsDesign(cmsMenuSnapshot.site?.design);
+ else applyCmsDesign(undefined);
  const data=await readCmsMenu();
  if(data&&cmsPreviewDesign===null)applyCmsDesign(data.site?.design);
 }

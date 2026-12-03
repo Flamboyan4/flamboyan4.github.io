@@ -50,6 +50,8 @@ try{
  await page.waitForFunction(()=>window.cmsEntries.some(x=>x.id==='site'));
  await page.getByRole('tab',{name:'Editor visual'}).click();
  await page.getByRole('slider',{name:'Lebar konten PC'}).fill('1100');
+ await page.getByRole('button',{name:'Reset Lebar konten PC'}).click();
+ await page.getByRole('slider',{name:'Lebar konten PC'}).fill('1100');
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.design?.global?.contentWidth===1100);
  await page.getByRole('button',{name:'Reset Lebar konten PC'}).click();
@@ -57,5 +59,22 @@ try{
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.published?.design?.global===undefined);
  await page.setViewportSize({width:390,height:780});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const shell=readFileSync('portal-live/direct-shell.js','utf8');
+ const fields=shell.slice(shell.indexOf('const cmsDesignFields='),shell.indexOf('const cmsPreviewMode='));
+ const apply=shell.slice(shell.indexOf('function applyCmsDesign('),shell.indexOf('async function refreshCmsDesign('));
+ const result=await page.evaluate(({fields,apply})=>{
+  const test=new Function('document',fields+'let activePortalKey="bank";'+apply+'return {apply:applyCmsDesign,scope:k=>activePortalKey=k}');
+  const engine=test(document);const count=document.querySelectorAll('style,link[rel=stylesheet]').length;
+  engine.apply({global:{contentWidth:1100},bank:{primary:'#43A047'}});
+  const style=document.documentElement.style;
+  if(style.getPropertyValue('--f4-studio-primary')!=='#43A047')return false;
+  engine.scope('book');engine.apply({global:{contentWidth:1120},bank:{primary:'#43A047'}});
+  if(style.getPropertyValue('--f4-studio-primary')!==''||style.getPropertyValue('--f4-studio-content-width')!=='1120px')return false;
+  for(let i=0;i<20;i++)engine.apply({global:{controlRadius:10+i%10}});
+  engine.apply({});
+  return document.querySelectorAll('style,link[rel=stylesheet]').length===count&&[...style].every(k=>!k.startsWith('--f4-studio-'));
+ },{fields,apply});
+ assert.equal(result,true);
+ console.log('CMS_BROWSER_TOKEN_REPLACE_NO_STYLESHEET_GROWTH_OK');
  console.log('CMS_BROWSER_EDITOR_PREVIEW_MENU_OK');
 }finally{await browser.close()}

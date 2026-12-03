@@ -151,11 +151,11 @@ export async function mountStudio(root,{send}){
  ];
  function designEditor(){
   const wrapper=el('div',undefined,'f4-studio-workspace'),controls=el('section',undefined,'f4-studio-inspector'),canvas=el('section',undefined,'f4-studio-canvas'),bar=el('div',undefined,'f4-cms-toolbar');
-  const frame=el('iframe',undefined,'f4-studio-iframe');frame.title='Pratinjau website asli';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.setAttribute('tabindex','-1');
+  const frame=el('iframe',undefined,'f4-studio-iframe');frame.title='Pratinjau website asli';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.setAttribute('tabindex','-1');frame.inert=true;
   const viewport=el('div',undefined,'f4-studio-viewport');viewport.append(frame);canvas.append(bar,viewport);
   const sendPreview=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{}},location.origin)}catch{}};
   frame.addEventListener('load',sendPreview);
-  const route=()=>{const url=new URL(designPortals[designPortal][1]+designPage,location.origin);url.searchParams.set('f4studio','preview');frame.src=url.href};
+  const route=()=>{const url=new URL(designPortals[designPortal][1]+designPage,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-design-v2');frame.src=url.href};
   const fit=()=>{const width=device==='hp'?390:device==='tablet'?768:1366;const scale=Math.min(1,viewport.clientWidth/width);frame.style.width=width+'px';frame.style.height='950px';frame.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(950*scale)+'px'};
   const observer=new ResizeObserver(()=>{if(!viewport.isConnected){observer.disconnect();return}fit()});
   observer.observe(viewport);
@@ -173,7 +173,7 @@ export async function mountStudio(root,{send}){
     const own=value.design?.[designScope]?.[key],inherited=designScope==='global'?undefined:value.design?.global?.[key];const base=kind==='color'?colors[i]:fallback;
     if(kind==='number'){n.min=String(min);n.max=String(max);n.step='1'}
     n.value=own??inherited??base;const amount=el('small',own===undefined?'Bawaan / global':String(own)+(kind==='number'?' px':''));
-    n.addEventListener('input',()=>{const val=kind==='color'?n.value:Number(n.value);write(key,val);amount.textContent=String(val)+(kind==='number'?' px':'')});
+    n.addEventListener('input',()=>{const val=kind==='color'?n.value:Number(n.value);write(key,val);amount.textContent=String(val)+(kind==='number'?' px':'');reset.disabled=false});
     const reset=button('Reset '+label,()=>{write(key,null);renderFields()},{icon:'remove',iconOnly:true});reset.disabled=own===undefined;
     row.append(title,amount,n,reset);group.append(row);
    }
