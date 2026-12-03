@@ -56,6 +56,9 @@ main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-pan
 @media(max-width:360px){.book-all-history-shortcut span{display:none}.book-context-tabs>button[data-book-view]{font-size:11px}}
 
 /* Pembukuan primary controls use the exact same portal token as the sidebar. */
+@media screen{
+ body.f4-direct-book :is(main,.edit-modal) :is(.text-violet-500,.text-violet-600,.text-violet-700){color:var(--f4-nav,#7035c9)}
+}
 body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600,
 body.f4-direct-book :is(main,.edit-modal) button:is(.loan-mode-btn,.denda-mode-btn,.kas-jenis-btn,.process-btn,.report-mode-btn,.history-btn).active,
 body.f4-direct-book main .book-primary{background:var(--f4-nav,#7035c9);border-color:var(--f4-nav,#7035c9);color:#fff;box-shadow:none;filter:none}
