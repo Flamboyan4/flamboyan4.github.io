@@ -397,3 +397,37 @@ body[data-resident-page=profile] .rp-photos{margin-top:-16px}
 .rp-settings-input{box-sizing:border-box;min-width:0;width:100%;min-height:44px;border:1px solid #dcd8f5;border-radius:9px;padding:9px 10px;background:#fff;color:#26344f;font-size:var(--f4-input-font,14px)}
 .rp-settings-actions{display:flex;justify-content:flex-end;gap:8px}.rp-primary-action{border:1px solid var(--rp-primary);border-radius:9px;background:var(--rp-primary);color:white;padding:10px 14px;font-weight:700;min-height:42px}
 .rp-settings-status{color:#5d6478;font-size:13px}.rp-settings-status:empty{display:none}.rp-muted{color:var(--rp-muted)}
+
+/* Resident agenda editor: one compact, accessible dialog on desktop and phone. */
+body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 13px;border:0;border-radius:10px;background:var(--rp-primary);color:#fff;font-size:13px;font-weight:650;white-space:nowrap}
+.rp-agenda-add:disabled,.rp-agenda-submit:disabled{opacity:.55;cursor:not-allowed}
+.rp-agenda-add svg,.rp-agenda-action svg{width:18px;height:18px}
+.rp-dot.public{background:#2196f3}.rp-dot.private{background:#e34c92}
+.rp-event[data-kind=public] summary>.rp-agenda-icon:first-child{background:#e5f3ff;color:#1686d7}
+.rp-event[data-kind=private] summary>.rp-agenda-icon:first-child{background:#fce8f1;color:#c83478}
+.rp-agenda-event-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+.rp-agenda-action{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 9px;border:1px solid var(--rp-line);border-radius:8px;background:#fff;color:var(--rp-primary);font-size:12px}
+.rp-agenda-action.rp-agenda-danger{color:#be314e}
+.rp-agenda-notice,.rp-agenda-error{color:#b52f4b;font-size:13px}
+.rp-agenda-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e5e7ef;border-radius:16px;padding:20px;background:#fff;color:#26344f;box-shadow:0 18px 60px #1e22452b}
+.rp-agenda-dialog::backdrop{background:#18203366}
+.rp-agenda-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.rp-agenda-close{border:0;border-radius:8px;background:#f2f1fa;color:#5145cd;width:34px;height:34px;display:grid;place-items:center;font-size:24px;line-height:1}
+.rp-agenda-form{display:grid;gap:12px;min-width:0}
+.rp-agenda-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rp-agenda-field-label{display:grid;gap:4px;min-width:0;font-size:12px;color:#697589}
+.rp-agenda-field{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #dfe3eb;border-radius:10px;background:#fff;color:#26344f;font:inherit;font-size:14px}
+textarea.rp-agenda-field{resize:vertical}
+.rp-agenda-field:focus-visible{outline:2px solid var(--rp-primary);outline-offset:1px}
+.rp-agenda-privacy{display:grid;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.rp-agenda-privacy legend{font-size:12px;font-weight:650;color:#697589;margin-bottom:6px}
+.rp-agenda-choice{display:flex;align-items:center;gap:10px;border:1px solid #e5e7ef;border-radius:10px;padding:9px 10px;cursor:pointer}
+.rp-agenda-choice:has(input:checked){border-color:var(--rp-primary);background:#f7f6fd}
+.rp-agenda-choice input{accent-color:var(--rp-primary);width:16px;height:16px;flex:none}
+.rp-agenda-choice .rp-agenda-icon{color:var(--rp-primary)}
+.rp-agenda-choice-copy{display:grid;gap:2px;min-width:0}
+.rp-agenda-choice-copy strong{font-size:13px}.rp-agenda-choice-copy small{font-size:12px;color:#697589}
+.rp-agenda-submit{min-height:42px;border:0;border-radius:10px;background:var(--rp-primary);color:white;padding:10px 15px;font-weight:650}
+.rp-agenda-delete{background:#c83d55}
+.rp-agenda-delete-copy{line-height:1.5}
+@media(max-width:480px){.rp-agenda-dialog{padding:16px}.rp-agenda-add{font-size:12px}.rp-agenda-fields{gap:8px}.rp-agenda-field{font-size:16px;padding:9px}.rp-agenda-choice{padding:8px}}
