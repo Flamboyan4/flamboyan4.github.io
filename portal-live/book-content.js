@@ -1398,6 +1398,7 @@ function setLoanMode(mode){
   const formBuat=__f4.globals.document.getElementById('loan-form-buat'),formBayar=__f4.globals.document.getElementById('loan-form-bayar');
   formBuat?.classList.toggle('hidden',mode!=='buat');formBayar?.classList.toggle('hidden',mode!=='bayar');
   formBuat?.classList.toggle('mode-inactive',mode!=='buat');formBayar?.classList.toggle('mode-inactive',mode!=='bayar');
+  for(const [panel,active] of [[formBuat,mode==='buat'],[formBayar,mode==='bayar']]){if(panel){panel.inert=!active;panel.setAttribute('aria-hidden',String(!active));}}
   __f4.globals.document.querySelectorAll('.loan-mode-btn').forEach(x=>{
     x.classList.remove('active','bg-violet-600','text-white','border-violet-200');
     x.classList.add('bg-white','text-slate-600','border-violet-100');
@@ -1519,6 +1520,7 @@ function setModeDenda(mode){
   const catat=__f4.globals.document.getElementById('denda-panel-catat'),bayar=__f4.globals.document.getElementById('denda-panel-bayar'),b1=__f4.globals.document.getElementById('btn-denda-catat'),b2=__f4.globals.document.getElementById('btn-denda-bayar');
   catat?.classList.toggle('hidden',mode!=='catat');bayar?.classList.toggle('hidden',mode!=='bayar');
   catat?.classList.toggle('mode-inactive',mode!=='catat');bayar?.classList.toggle('mode-inactive',mode!=='bayar');
+  for(const [panel,active] of [[catat,mode==='catat'],[bayar,mode==='bayar']]){if(panel){panel.inert=!active;panel.setAttribute('aria-hidden',String(!active));}}
   [b1,b2].forEach(b=>{if(!b)return;b.classList.remove('active','bg-violet-600','text-white','border-violet-200','bg-white','text-slate-600','border-violet-100')});
   const on=mode==='catat'?b1:b2,off=mode==='catat'?b2:b1;on?.classList.add('active','bg-violet-600','text-white','border-violet-200');off?.classList.add('bg-white','text-slate-600','border-violet-100');
   if(mode==='bayar'){if(!DENDA_LOADED)loadDenda(false);else{renderDendaBayarOptions();previewBayarDenda();__f4.window.refreshAllCustomSelects?.()}}

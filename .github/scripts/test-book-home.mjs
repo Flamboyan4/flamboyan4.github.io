@@ -119,5 +119,34 @@ try{
  },code.slice(filterStart,filterEnd));
  for(const [kind,expected] of [['all',2],['in',1],['out',1]]){await filterPage.evaluate(v=>window.applyCashFilter(v),kind);assert.equal(await filterPage.locator('#tbody-riwayat-kas tr').count(),expected);assert.equal(await filterPage.locator('[data-cash-filter="'+kind+'"]').getAttribute('aria-pressed'),'true');if(kind!=='all')assert.ok((await filterPage.locator('#tbody-riwayat-kas').textContent()).includes(kind==='in'?'Penerimaan':'Pengeluaran'))}
  await filterPage.close();
+
+ const modePage=await browser.newPage({viewport:{width:1366,height:800}});
+ const modeCssStart=html.indexOf('@media(min-width:1024px){\n    main{padding-top:1.15rem}');
+ const modeCssEnd=html.indexOf('</style>',modeCssStart);
+ assert.ok(modeCssStart>=0&&modeCssEnd>modeCssStart);
+ const modeCss=html.slice(modeCssStart,modeCssEnd);
+ const loanMarkup=html.slice(html.indexOf('<div id="tab-pinjaman"'),html.indexOf('<div id="tab-talangan"')).replace('tab-panel hidden','tab-panel');
+ const fineMarkup=html.slice(html.indexOf('<div id="tab-denda"'),html.indexOf('<div id="tab-laporan"')).replace('tab-panel hidden','tab-panel');
+ await modePage.setContent('<style>.hidden{display:none}'+modeCss+'</style>'+loanMarkup+fineMarkup);
+ await modePage.evaluate(src=>{
+  const __f4={globals:{document},window:{}};
+  const DENDA_LOADED=true;
+  function previewPinjaman(){} function renderDendaBayarOptions(){} function previewBayarDenda(){}
+  eval(src+'\nwindow.loanMode=setLoanMode;window.fineMode=setModeDenda;');
+ },code.slice(code.indexOf('function setLoanMode('),code.indexOf('function initPinjamanUi('))+'\n'+code.slice(code.indexOf('function setModeDenda('),code.indexOf('async function loadDenda(')));
+ for(const [a,b,method,firstMode] of [['loan-form-buat','loan-form-bayar','loanMode','buat'],['denda-panel-catat','denda-panel-bayar','fineMode','catat']]){
+   const left=modePage.locator('#'+a),right=modePage.locator('#'+b);
+   await modePage.evaluate(({method,firstMode})=>window[method](firstMode),{method,firstMode});
+   assert.ok(await left.isVisible());assert.ok(await right.isVisible());
+   assert.equal(await right.evaluate(e=>e.inert),true);
+   assert.ok((await right.boundingBox()).x>(await left.boundingBox()).x);
+   await modePage.evaluate(method=>window[method]('bayar'),method);
+   assert.equal(await left.evaluate(e=>e.inert),true);
+   assert.equal(await right.evaluate(e=>e.inert),false);
+   await modePage.setViewportSize({width:390,height:800});
+   assert.ok(!(await left.isVisible()));assert.ok(await right.isVisible());
+   await modePage.setViewportSize({width:1366,height:800});
+ }
+ await modePage.close();
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}

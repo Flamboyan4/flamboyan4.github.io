@@ -282,10 +282,11 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   @media(max-width:640px){.custom-select-btn .cs-value.resident-value{grid-template-columns:minmax(0,1fr) 78px;gap:.5rem}}
   @media(min-width:1024px){
     main{padding-top:1.15rem} main>section.mb-5{margin-bottom:.8rem}.group-nav{padding:.65rem .75rem}
-    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:760px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:none;margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
     #tab-pinjaman .max-w-5xl>.grid.grid-cols-2,#tab-denda .max-w-6xl>.grid.grid-cols-2{grid-column:1/-1;margin-bottom:0;gap:8px}
-    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{grid-column:1/-1;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
-    #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:none}
+    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{display:block;grid-column:auto;min-width:0;padding:14px;border:1px solid #e7e0f1;border-radius:12px;box-shadow:none;background:#fff}
+    #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:block;opacity:.46;pointer-events:none;background:#faf9fc}
+    #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{min-width:0}
     #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
     #loan-form-buat form>div:first-child,#loan-form-bayar form>div:first-child,#denda-panel-catat form>div:first-child,#denda-panel-bayar form>div:first-child{grid-column:1/-1}
     #loan-form-buat form>.grid,#loan-form-bayar form>.grid,#denda-panel-catat form>.grid,#denda-panel-bayar form>.grid{display:contents}
@@ -2226,7 +2227,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </form>
         </div>
 
-        <div id="loan-form-bayar" class="hidden rounded-2xl border border-violet-100 p-4 sm:p-5">
+        <div id="loan-form-bayar" inert aria-hidden="true" class="hidden mode-inactive rounded-2xl border border-violet-100 p-4 sm:p-5">
           <form onsubmit="simpanPembayaranPinjaman(event)" class="space-y-4">
             <div><label class="text-sm font-bold" for="payloan-id" data-f4-compact-caption="1" data-f4-compact-label="1">Pinjaman Aktif</label><select id="payloan-id" class="field mt-1" onchange="previewPinjaman()" required aria-label="Pinjaman Aktif" data-f4-field-label="Pinjaman Aktif"><option value="">Pilih pinjaman...</option></select></div>
             <div id="payloan-preview" class="rounded-xl bg-violet-50 border border-violet-100 p-4 text-sm text-slate-600">Pilih pinjaman untuk melihat sisa.</div>
@@ -2281,7 +2282,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </form>
         </div>
 
-        <div id="denda-panel-bayar" class="hidden rounded-xl border border-violet-100 p-4 sm:p-5">
+        <div id="denda-panel-bayar" inert aria-hidden="true" class="hidden mode-inactive rounded-xl border border-violet-100 p-4 sm:p-5">
           <form id="form-denda-bayar" onsubmit="bayarDenda(event)" class="space-y-4">
             <div><label class="text-sm font-bold" for="bayar-denda-id" data-f4-compact-caption="1" data-f4-compact-label="1">Denda Belum Dibayar</label><select id="bayar-denda-id" class="field mt-1" onchange="previewBayarDenda()" aria-label="Denda Belum Dibayar" data-f4-field-label="Denda Belum Dibayar"><option value="">Pilih denda...</option></select></div>
             <div id="bayar-denda-preview" class="rounded-xl border border-violet-100 bg-violet-50/50 p-4 text-sm text-slate-500">Pilih denda untuk melihat detail.</div>
@@ -2742,7 +2743,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-workflow-v7"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-workflow-v8"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
 
