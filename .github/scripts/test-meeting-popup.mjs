@@ -6,7 +6,7 @@ assert.ok(start>=0&&end>start);
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 try{
  const page=await browser.newPage({viewport:{width:1366,height:768}});
- const html=readFileSync('superadmin/index.html','utf8'),styles=[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+ const html=readFileSync('superadmin/index.html','utf8'),styles=[...html.replace(/<noscript>[\s\S]*?<\/noscript>/g,'').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
  await page.setContent('<style>'+styles+'</style><div id="f4-account-page"><main><input id="search" value="Rapat"><p class="f4-admin-note">1 data</p><button id="add">Tambah</button><button id="edit">Edit</button><table><tbody><tr><td>Rapat lama</td></tr></tbody></table></main></div>');
  await page.evaluate(code=>{
   const __f4={globals:window,window},main=document.querySelector('main'),base='/api/v2/admin/content/';
@@ -14,7 +14,7 @@ try{
   let server=structuredClone(records);window.writes=[];window.failRead=false;
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
   const btn=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.onclick=fn;return b};
-  const inContext=()=>true,arrangeAdminFields=()=>{},populate=()=>{main.querySelector('td').textContent=records.at(-1).title;};
+  const inContext=()=>true,arrangeAdminFields=(grid,rows)=>{const fields=new Map([...grid.children].map(w=>[w.querySelector('[name]').name,w]));grid.dataset.saLayout='rows';for(const keys of rows){const row=node('div',undefined,'sa-form-row');for(const key of keys)row.append(fields.get(key));grid.append(row)}},populate=()=>{main.querySelector('td').textContent=records.at(-1).title;};
   const send=async(url,opts)=>{const p=JSON.parse(opts.body);window.writes.push(p);if(p.id)server=server.map(r=>r.id===p.id?{...r,...p.values}:r);else server.push({id:'b',...p.values});return {id:p.id||'b'}};
   const fetchData=async()=>{if(window.failRead)throw Error('read failure');return structuredClone(server)};
   eval(code+'\ndocument.querySelector("#add").onclick=()=>showMeetingPopup(null);document.querySelector("#edit").onclick=()=>showMeetingPopup(records[0]);');
