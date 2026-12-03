@@ -2254,9 +2254,9 @@ function bookSyncContext(n,type='iuran',scope='all'){
  for(const [id,on] of [['book-context-nav',isInput||group==='monitor'||group==='bookcash'],['book-iuran-nav',group==='monitor'],['book-cash-nav',group==='bookcash'],['book-input-nav',isInput],['book-history-picker',n==='riwayat'&&scope==='all'],['group-nav-dataacuan',group==='dataacuan']])bhNode(id)?.classList.toggle('hidden',!on);
  __f4.globals.document.querySelectorAll('.drawer-item[data-menu-group]').forEach(b=>b.classList.toggle('active',b.dataset.menuGroup===group));
  const key=n==='riwayat'?'riwayat:'+type:n;
- const headGroup=isInput?'input':group==='monitor'?'iuran':group==='bookcash'?'cash':group==='riwayat'?'history':n==='laporan'?'report':'';
+ const headGroup=isInput?'input':group==='monitor'?'iuran':group==='bookcash'?'cash':group==='riwayat'?'history':n==='laporan'?'report':group==='dataacuan'?'reference':'';
  bhNode('book-head-nav')?.classList.toggle('hidden',!headGroup);
- for(const id of ['input','history','report','cash','iuran'])bhNode('book-head-'+id)?.classList.toggle('hidden',id!==headGroup);
+ for(const id of ['input','history','report','cash','iuran','reference'])bhNode('book-head-'+id)?.classList.toggle('hidden',id!==headGroup);
  __f4.globals.document.querySelectorAll('[data-head-key]').forEach(b=>{const active=b.dataset.headKey===(headGroup==='report'?'report:'+REPORT_MODE:key);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  __f4.globals.document.querySelectorAll('[data-book-view]').forEach(b=>{const active=b.dataset.bookView===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(isInput){bookInputRoute=n;const kind=bhNode('book-input-kind');if(kind){kind.value=n;__f4.window.f4ModernControls?.refresh?.(kind);}}
@@ -2305,10 +2305,10 @@ function pilihMenu(n,period=null){
     denda:['Input Data',''],
     laporan:['Laporan & Rekap',''],
     riwayat:['Riwayat Transaksi',''],
-    dashboard:['Ringkasan Data','Ringkasan master hunian dan tarif sebagai data acuan.'],
-    rumah:['Data Rumah','Data unit rumah sebagai acuan administrasi.'],
-    warga:['Data Warga','Data warga aktif dan kondisi iurannya.'],
-    config:['Tarif & Aturan','Tarif dan aturan yang menjadi acuan perhitungan.']
+    dashboard:['Data Acuan',''],
+    rumah:['Data Acuan',''],
+    warga:['Data Acuan',''],
+    config:['Data Acuan','']
   };
   const panel=__f4.globals.document.getElementById('tab-'+n);
   __f4.globals.document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('hidden',x!==panel));
