@@ -2272,7 +2272,7 @@ function bookSyncContext(n,type='iuran',scope='all'){
  for(const id of ['input','history','report','cash','iuran'])bhNode('book-head-'+id)?.classList.toggle('hidden',id!==headGroup);
  __f4.globals.document.querySelectorAll('[data-head-key]').forEach(b=>{const active=b.dataset.headKey===(headGroup==='report'?'report:'+REPORT_MODE:key);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  __f4.globals.document.querySelectorAll('[data-book-view]').forEach(b=>{const active=b.dataset.bookView===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(isInput){bookInputRoute=n;const kind=bhNode('book-input-kind');if(kind)kind.value=n;}
+ if(isInput){bookInputRoute=n;const kind=bhNode('book-input-kind');if(kind){kind.value=n;__f4.window.f4ModernControls?.refresh?.(kind);}}
  bhNode('book-all-history-shortcut')?.classList.toggle('hidden',group==='riwayat');
 }
 function f4BookInputHistory(){
@@ -2377,7 +2377,7 @@ function pilihRiwayat(type){
   __f4.globals.document.querySelectorAll('.history-btn').forEach(x=>x.classList.remove('active'));
   __f4.globals.document.getElementById('history-btn-'+type)?.classList.add('active');
   const picker=__f4.globals.document.getElementById('f4-history-type');
-  if(picker&&picker.value!==type)picker.value=type;
+  if(picker){if(picker.value!==type)picker.value=type;__f4.window.f4ModernControls?.refresh?.(picker);}
   if(type==='iuran')loadRiwayat();
   if(type==='kasumum')loadRiwayatKas();
   if(type==='batch')muatRiwayatBatch();

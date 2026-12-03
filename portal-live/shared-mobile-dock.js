@@ -48,7 +48,7 @@ const dockItems={
  warga:[['home','Beranda','home'],['bank','Bank Sampah','bank'],['finance','Keuangan','cash'],['agenda','Agenda','calendar'],['profile','Profil','user']]
 };
 
-const bookItems=[['book-home','Beranda','home'],['book-iuran','Iuran','user'],['input','Input','add'],['book-cash','Batch Kas','cash'],['book-report','Laporan','report']];
+const bookItems=[['book-cash','Buku Kas','book'],['book-iuran','Iuran','user'],['input','Input','add'],['book-history','Riwayat','cash'],['book-report','Laporan','report']];
 const itemsFor=role=>role==='superadmin'&&portal==='book'?bookItems:dockItems[role];
 let dockLayout='',dockRole='',dockMenu=null,dockTrigger=null,bankRoute='',bookRoute='',handler=null,pending=null;
 const dockHintKey='f4-mobile-nav-presentation-v2';
@@ -82,7 +82,7 @@ function markSharedDock(){
  const route=bankRoute||new URLSearchParams(location.search).get('halaman')||window.f4BankAppCurrentRoute?.()||'dashboard';
  const currentBookRoute=bookRoute||new URLSearchParams(location.search).get('halaman')||'';
  let active=({portal:'home',simple:'home',book:'book',superadmin:'superadmin',bank:'bank',finance:'finance',agenda:'agenda',profile:'profile'})[portal]||'home';
- if(dockRole==='superadmin'&&portal==='book')active=({home:'book-home',monitor:'book-iuran',input:'input',inputdata:'input',transaksi:'input',kas:'book-cash',laporan:'book-report','riwayat:iuran':'book-iuran','riwayat:batch':'book-cash',pinjaman:'input',talangan:'input',denda:'input'})[currentBookRoute||'home']||'';
+ if(dockRole==='superadmin'&&portal==='book')active=({home:'book-cash',monitor:'book-iuran',input:'input',inputdata:'input',transaksi:'input',kas:'book-cash',laporan:'book-report','riwayat:iuran':'book-iuran','riwayat:batch':'book-cash','riwayat:all':'book-history',pinjaman:'input',talangan:'input',denda:'input',dashboard:'book-cash',rumah:'book-cash',warga:'book-cash',config:'book-cash',importbulk:'book-cash'})[currentBookRoute||'home']||'';
  if(!itemsFor(dockRole)?.some(item=>item[0]===active))active=portal==='book'?'':'home';
  let action='';
  if(dockRole==='superadmin'){

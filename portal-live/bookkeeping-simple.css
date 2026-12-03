@@ -48,8 +48,9 @@ main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-pan
 .book-context-tabs>.book-context-cta{margin-left:auto}
 .book-all-history-shortcut{margin-left:auto}
 .book-input-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-#book-input-kind,#f4-history-type{width:auto;min-width:0;max-width:100%;appearance:auto;background:white;padding:9px 10px;font-size:14px;color:#302147}
-#book-input-kind{flex:0 1 220px}
+.book-input-nav>.custom-select-wrap{flex:0 1 220px;min-width:0;margin:0}
+.book-input-nav>.custom-select-wrap>.f4-control-trigger{width:100%;min-width:0}
+#book-input-kind:not(.f4-modern-native-hidden){flex:0 1 220px;min-width:0;max-width:100%}
 #book-history-picker{min-width:0}
 @media(min-width:1024px){#side-drawer .book-mobile-portal-group{display:none}.book-all-history-shortcut{display:none}}
 @media(max-width:1023px){#book-context-nav{padding:10px}.book-context-tabs{gap:4px}.book-context-tabs>button[data-book-view]{flex:1;padding:9px 5px;font-size:12px}.book-context-tabs>.book-context-cta{margin-left:0}.book-all-history-shortcut{padding:7px 8px}.book-all-history-shortcut span{font-size:11px}}

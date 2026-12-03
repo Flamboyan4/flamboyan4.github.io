@@ -32,12 +32,13 @@ function close(fromBack=false){
   __f4.globals.history.back();return;
  }
  closingPicker=false;
- const last=overlay._trigger,stopPosition=overlay._stopPosition;
+ const last=overlay._trigger,stopPosition=overlay._stopPosition,afterClose=overlay._afterClose;
  stopPosition?.();
  overlay.remove();overlay=null;
  __f4.globals.document.body.classList.remove('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
  last?.focus?.({preventScroll:true});
+ afterClose?.();
 }
 __f4.window.addEventListener('popstate',e=>{if(overlay){e.stopImmediatePropagation();close(true)}},true);
 // Pembukuan: independent popup width and viewport-aware anchored placement.
@@ -154,10 +155,17 @@ function start(trigger,title,dropdown=false,options={}){
 }
 function action(field,value){
  if(!field.isConnected)return;
- field.value=value;
- field.dispatchEvent(new __f4.globals.Event('input',{bubbles:true}));
- field.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
- close();
+ const apply=()=>{
+  if(!field.isConnected)return;
+  field.value=value;
+  field.dispatchEvent(new __f4.globals.Event('input',{bubbles:true}));
+  field.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
+ };
+ // Remove transient picker history before a route-changing field navigates.
+ if(field.dataset.f4RoutePicker==='1'&&overlay){
+  overlay._afterClose=apply;close();return;
+ }
+ apply();close();
 }
 function selectPicker(field,trigger){
  const resident=isResident(field);
@@ -330,7 +338,7 @@ __f4.globals.document.addEventListener('reset',schedule,true);
 new __f4.globals.MutationObserver(ms=>{
  if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
-__f4.window.f4ModernControls={scan,close,openDate:calendar};
+__f4.window.f4ModernControls={scan,close,openDate:calendar,refresh:field=>{if(field)enhance(field)}};
 __f4.cleanup(()=>{if(overlay){overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();close()}});
 })();
