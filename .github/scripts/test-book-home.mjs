@@ -199,5 +199,31 @@ try{
  await pickerPage.goBack();
  assert.ok(pickerPage.url().endsWith('?halaman=denda'));
  await pickerPage.close();
+ // Regression: long resident list must never cover its own anchor, including near the bottom.
+ for(const [width,height] of [[1366,728],[390,800],[320,568]]){
+  const page=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+  await page.route('https://picker-anchor.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+read('portal-live/portal-native-controls.css')+' body{margin:0} #fixture{position:absolute;left:20px;right:20px;top:120px;max-width:470px} #f4-direct-dock{position:fixed;bottom:0;left:0;right:0;height:64px;background:white}</style><body><div id="fixture"><select id="pm-payer" aria-label="Nama warga"><option value="">Semua warga</option>'+Array.from({length:34},(_,i)=>'<option value="'+i+'">Warga '+i+' • A5/'+(i+1)+'</option>').join('')+'</select></div><div id="f4-direct-dock"></div></body>'}));
+  await page.goto('https://picker-anchor.test/');
+  await page.evaluate(()=>{window.F4PortalRuntime={define(_id,factory){factory({window,globals:window,cleanup(){}})}}});
+  await page.addScriptTag({content:read('portal-live/native-controls.js')});
+  const trigger=page.locator('#pm-payer + .f4-control-trigger');
+  for(const nearBottom of [false,true]){
+   await page.locator('#fixture').evaluate((el,bottom)=>{el.style.top=bottom?'calc(100vh - 125px)':'120px'},nearBottom);
+   await trigger.click();
+   const panel=page.locator('.f4-book-select-popover');
+   await panel.waitFor({state:'visible'});
+   const t=await trigger.boundingBox(),p=await panel.boundingBox();
+   assert.ok(t&&p);
+   assert.ok(p.width>=t.width-1,'dropdown at least field width');
+   assert.ok(Math.abs(p.x-t.x)<=1,'left edge aligned');
+   assert.ok(nearBottom?Math.abs(t.y-(p.y+p.height)-3)<=1:Math.abs(p.y-(t.y+t.height)-3)<=1,'dropdown stays 3px from field');
+   assert.ok(p.y>=0&&p.y+p.height<=height-64+1,'dropdown stays above dock');
+   assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+   await page.keyboard.press('Escape');
+   await panel.waitFor({state:'detached'});
+   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  }
+  await page.close();
+ }
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}
