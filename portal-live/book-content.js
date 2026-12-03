@@ -1136,43 +1136,26 @@ const KATEGORI_PEMASUKAN=['Donasi','Dana Kebersihan RT','Lainnya'];
 const KATEGORI_PENGELUARAN=['Operasional','Kebersihan','Konsumsi','Kegiatan','Perbaikan / Fasilitas','Sosial','Lainnya'];
 
 function initTransaksiKasUi(){
-  const now=new __f4.globals.Date();
-  const t=__f4.globals.document.getElementById('trx-tanggal');if(t)t.value=now.toISOString().slice(0,10);
-  const b=__f4.globals.document.getElementById('trx-bulan');if(b){b.innerHTML=BULAN.slice(1).map((x,i)=>`<option value="${i+1}">${x}</option>`).join('');b.value=now.getMonth()+1}
-  const y=__f4.globals.document.getElementById('trx-tahun');if(y)y.value=now.getFullYear();
+  const now=new __f4.globals.Date(),doc=__f4.globals.document;
+  for(const suffix of ['', '-out']){
+    const form=doc.getElementById('form-transaksi-kas'+suffix);
+    if(!form||form.dataset.trxInitialized==='1')continue;
+    const t=doc.getElementById('trx-tanggal'+suffix);if(t)t.value=now.toISOString().slice(0,10);
+    const b=doc.getElementById('trx-bulan'+suffix);if(b){b.innerHTML=BULAN.slice(1).map((x,i)=>'<option value="'+(i+1)+'">'+x+'</option>').join('');b.value=now.getMonth()+1}
+    const y=doc.getElementById('trx-tahun'+suffix);if(y)y.value=now.getFullYear();
+    const opts=suffix?KATEGORI_PENGELUARAN:KATEGORI_PEMASUKAN;
+    const cat=doc.getElementById('trx-kategori'+suffix);if(cat)cat.innerHTML=opts.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+    form.dataset.trxInitialized='1';
+  }
   setJenisKas('Pemasukan');
 }
-
 function setJenisKas(jenis){
-  __f4.globals.document.getElementById('trx-jenis').value=jenis;
-  const masuk=__f4.globals.document.getElementById('btn-jenis-pemasukan'),keluar=__f4.globals.document.getElementById('btn-jenis-pengeluaran');
-  const aktif=['bg-violet-600','text-white','border-violet-200'];
-  const non=['bg-white','text-slate-600','border-violet-100'];
-  [masuk,keluar].forEach(x=>{if(!x)return;x.classList.remove(...aktif,...non,'active')});
-  if(jenis==='Pemasukan'){masuk.classList.add(...aktif,'active');keluar.classList.add(...non)}else{keluar.classList.add(...aktif,'active');masuk.classList.add(...non)}
-  const opts=jenis==='Pemasukan'?KATEGORI_PEMASUKAN:KATEGORI_PENGELUARAN;
-  __f4.globals.document.getElementById('trx-kategori').innerHTML=opts.map(x=>`<option value="${x}">${x}</option>`).join('');
-
-  // Metode disesuaikan dengan arah arus kas:
-  // pemasukan boleh Cash / QRIS / Transfer Mandiri,
-  // pengeluaran selalu berasal dari Kas Warga (Cash).
-  const metode=__f4.globals.document.getElementById('trx-metode');
-  if(metode){
-    if(jenis==='Pemasukan'){
-      metode.innerHTML='<option>Cash</option><option>QRIS</option><option>Transfer Mandiri</option>';
-      metode.disabled=false;
-      metode.classList.remove('bg-slate-50','text-slate-500');
-    }else{
-      metode.innerHTML='<option value="Cash">Cash (Kas Warga)</option>';
-      metode.value='Cash';
-      metode.disabled=true;
-      metode.classList.add('bg-slate-50','text-slate-500');
-    }
-  }
+  const doc=__f4.globals.document,mode=jenis==='Pengeluaran'?'Pengeluaran':'Pemasukan';
+  const dual=doc.querySelector('#tab-transaksi .trx-dual');if(dual)dual.dataset.active=mode;
+  for(const [id,value] of [['btn-jenis-pemasukan','Pemasukan'],['btn-jenis-pengeluaran','Pengeluaran']])doc.getElementById(id)?.setAttribute('aria-pressed',String(mode===value));
 }
-
-function trxMsg(t,type='info'){
-  const e=__f4.globals.document.getElementById('trx-status');if(!e)return;
+function trxMsg(t,type='info',suffix=''){
+  const e=__f4.globals.document.getElementById('trx-status'+suffix);if(!e)return;
   e.className='trx-status rounded-xl border px-4 py-3 text-sm';
   if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');
   else if(type==='success')e.classList.add('bg-violet-50','border-violet-200','text-violet-700');
@@ -1188,16 +1171,22 @@ function nominalAngka(id){return (0,__f4.globals.String)(__f4.globals.document.g
 
 async function simpanTransaksiKas(ev){
   ev.preventDefault();
-  const btn=__f4.globals.document.getElementById('btn-trx-simpan');btn.disabled=true;btn.classList.add('opacity-60');
+  const form=ev.target?.closest?.('form[data-trx-kind]')||ev.submitter?.form;
+  if(!form||!form.matches('form[data-trx-kind]'))return;
+  const suffix=form.dataset.trxKind==='Pengeluaran'?'-out':'';
+  const doc=__f4.globals.document,node=id=>doc.getElementById(id+suffix),value=id=>node(id).value;
+  const btn=node('btn-trx-simpan');
+  if(!btn||btn.disabled||btn.dataset.saving==='1'||btn.classList.contains('year-locked-control')||!form.reportValidity())return;
+  btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');
   try{
-    trxMsg('Menyimpan transaksi...');
-    const bulan=(0,__f4.globals.Number)(__f4.globals.document.getElementById('trx-bulan').value),tahun=(0,__f4.globals.Number)(__f4.globals.document.getElementById('trx-tahun').value);
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'inputtransaksikas',tanggal:__f4.globals.document.getElementById('trx-tanggal').value,jenis:__f4.globals.document.getElementById('trx-jenis').value,kategori:__f4.globals.document.getElementById('trx-kategori').value,keterangan:__f4.globals.document.getElementById('trx-keterangan').value,nominal:nominalAngka('trx-nominal'),metode:__f4.globals.document.getElementById('trx-metode').value,periode:`${BULAN[bulan]} ${tahun}`,catatan:__f4.globals.document.getElementById('trx-catatan').value,t:__f4.globals.Date.now()});
+    trxMsg('Menyimpan transaksi...','info',suffix);
+    const bulan=Number(value('trx-bulan')),tahun=Number(value('trx-tahun'));
+    const r=await jsonp(BATCH_SCRIPT_URL,{action:'inputtransaksikas',tanggal:value('trx-tanggal'),jenis:form.dataset.trxKind,kategori:value('trx-kategori'),keterangan:value('trx-keterangan'),nominal:nominalAngka('trx-nominal'+suffix),metode:suffix?'Cash':value('trx-metode'),periode:BULAN[bulan]+' '+tahun,catatan:value('trx-catatan'),t:__f4.globals.Date.now()});
     if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan transaksi.');
-    trxMsg('Transaksi berhasil disimpan. Rinciannya tersedia di Riwayat.','success');
-    __f4.globals.document.getElementById('trx-keterangan').value='';__f4.globals.document.getElementById('trx-nominal').value='';__f4.globals.document.getElementById('trx-catatan').value='';
+    trxMsg('Transaksi berhasil disimpan. Rinciannya tersedia di Riwayat.','success',suffix);
+    for(const id of ['trx-keterangan','trx-nominal','trx-catatan'])node(id).value='';
     await loadRiwayatKas(true);
-  }catch(e){trxMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+  }catch(e){trxMsg(e.message||String(e),'error',suffix)}finally{delete btn.dataset.saving;btn.disabled=btn.classList.contains('year-locked-control');btn.classList.remove('opacity-60')}
 }
 
 function histKasMsg(t,type='info'){
