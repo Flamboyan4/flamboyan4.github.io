@@ -1151,7 +1151,14 @@ function initTransaksiKasUi(){
 }
 function setJenisKas(jenis){
   const doc=__f4.globals.document,mode=jenis==='Pengeluaran'?'Pengeluaran':'Pemasukan';
-  const dual=doc.querySelector('#tab-transaksi .trx-dual');if(dual)dual.dataset.active=mode;
+  const dual=doc.querySelector('#tab-transaksi .trx-dual');
+  if(dual){
+    dual.dataset.active=mode;
+    for(const form of dual.querySelectorAll('form[data-trx-kind]')){
+      const active=form.dataset.trxKind===mode;
+      form.inert=!active;form.setAttribute('aria-disabled',String(!active));
+    }
+  }
   for(const [id,value] of [['btn-jenis-pemasukan','Pemasukan'],['btn-jenis-pengeluaran','Pengeluaran']])doc.getElementById(id)?.setAttribute('aria-pressed',String(mode===value));
 }
 function trxMsg(t,type='info',suffix=''){
@@ -1172,7 +1179,7 @@ function nominalAngka(id){return (0,__f4.globals.String)(__f4.globals.document.g
 async function simpanTransaksiKas(ev){
   ev.preventDefault();
   const form=ev.target?.closest?.('form[data-trx-kind]')||ev.submitter?.form;
-  if(!form||!form.matches('form[data-trx-kind]'))return;
+  if(!form||!form.matches('form[data-trx-kind]')||form.inert||form.closest('.trx-dual')?.dataset.active!==form.dataset.trxKind)return;
   const suffix=form.dataset.trxKind==='Pengeluaran'?'-out':'';
   const doc=__f4.globals.document,node=id=>doc.getElementById(id+suffix),value=id=>node(id).value;
   const btn=node('btn-trx-simpan');
