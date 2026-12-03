@@ -3249,7 +3249,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       if(!__f4.globals.Number.isSafeInteger(balance))throw (0,__f4.globals.Error)('Saldo Kas tidak valid.');
       return balance;
     }
-    let f4ProjectLoadGeneration=0, f4ProjectOpened='';
+    let f4ProjectLoadGeneration=0, f4ProjectOpened='',f4ProjectInFlight=null,f4ProjectLastRefresh=0;
+    const f4ProjectRefreshInterval=60000;
     function f4ProjectShareControl(card,row){
       card.dataset.projectId=String(row.id||'');
       card.querySelector('[data-f4-project-share]')?.remove();
@@ -3264,7 +3265,18 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       header.firstElementChild?.classList.add('min-w-0','flex-1');
       header.append(button);
     }
-    async function loadProjectCards(){
+    function loadProjectCards(){
+      if(f4ProjectInFlight)return f4ProjectInFlight;
+      f4ProjectLastRefresh=Date.now();
+      const job=f4LoadProjectCardsSnapshot();f4ProjectInFlight=job;
+      job.finally(()=>{if(f4ProjectInFlight===job)f4ProjectInFlight=null});
+      return job;
+    }
+    function f4RefreshProjectOnReturn(){
+      if(__f4.globals.document.hidden||Date.now()-f4ProjectLastRefresh<f4ProjectRefreshInterval)return;
+      void loadProjectCards();
+    }
+    async function f4LoadProjectCardsSnapshot(){
       const generation=++f4ProjectLoadGeneration;
       let fullCashPromise;
       const slider=__f4.globals.document.getElementById('slider-projek');
@@ -3283,9 +3295,10 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         jersey:__f4.globals.document.getElementById('jersey')
       };
       __f4.globals.Object.values(known).forEach(card=>{if(card)card.dataset.f4ProjectInactive='true'});
-      slider.querySelectorAll('[data-dynamic-project="true"]').forEach(card=>card.remove());
+      const previous=new Map(Array.from(slider.querySelectorAll(':scope > [data-dynamic-project="true"]')).map(card=>[card.dataset.projectId,card]));
+      const nextCards=[];
       let empty=__f4.globals.document.getElementById('f4-project-empty');
-      if(!empty){empty=f4ProjectCardEl('p','text-xs text-slate-500 w-full py-4','Memuat proyek…');empty.id='f4-project-empty';slider.append(empty);}
+      if(!empty){empty=f4ProjectCardEl('p','text-xs text-slate-500 w-full py-4','Memuat proyek…');empty.id='f4-project-empty';empty.hidden=previous.size>0;slider.append(empty);}
       try{
         const response=await (0,__f4.globals.fetch)(PROJECT_API,{cache:'no-store',headers:{Accept:'application/json'}});
         if(generation!==f4ProjectLoadGeneration)return;
@@ -3310,14 +3323,28 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
           if(generation!==f4ProjectLoadGeneration)return;
           const detailOptions={bankData,portalData:data,fullCash,onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},canMoney:f4CanReadKas()&&row.finance_source!=='none',onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
-          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});slider.append(card);
+          // Preserve unchanged cards, including their images, focus and event handlers.
+          const signature=JSON.stringify([row,bankData?.progress||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
+          const old=previous.get(String(row.id||''));
+          if(old&&old._f4ProjectSignature===signature){nextCards.push(old);continue;}
+          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;nextCards.push(card);
+        }
+        if(generation!==f4ProjectLoadGeneration||!slider.isConnected)return;
+        const retained=new Set(nextCards);
+        const changed=nextCards.length!==previous.size||nextCards.some(card=>previous.get(card.dataset.projectId)!==card);
+        for(const card of previous.values())if(!retained.has(card))card.remove();
+        // Commit only changed cards, with no intermediate loading/blank state.
+        let before=empty.nextElementSibling;
+        for(const card of nextCards){
+          if(card!==before)slider.insertBefore(card,before);
+          before=card.nextElementSibling;
         }
         empty.textContent=rows.length?'':'Belum ada projek.';
         empty.hidden=rows.length>0;
         const target=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('project');
         if(target&&target!==f4ProjectOpened){const card=Array.from(slider.querySelectorAll('[data-project-id]')).find(n=>n.dataset.projectId===target&&n.dataset.f4ProjectInactive!=='true');if(card){f4ProjectOpened=target;card.scrollIntoView({block:'center',inline:'center',behavior:'instant'});card.setAttribute('tabindex','-1');card.focus({preventScroll:true});}}
         if(__f4.window.lucide)__f4.window.lucide.createIcons();
-        if(mobile)(0,__f4.globals.requestAnimationFrame)(()=>{
+        if(mobile&&(changed||slider.dataset.projectPositionReady!=='true'))(0,__f4.globals.requestAnimationFrame)(()=>{
           if(generation!==f4ProjectLoadGeneration||!slider.isConnected||!slider.clientWidth)return;
           const cards=Array.from(slider.querySelectorAll(':scope > .f4-project-card')).filter(card=>card.getClientRects().length)
             .sort((a,b)=>Number(__f4.window.getComputedStyle(a).order)-Number(__f4.window.getComputedStyle(b).order));
@@ -3329,17 +3356,19 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         });
       }catch(error){
         if(generation!==f4ProjectLoadGeneration)return;
-        // No stale project and no ghost card after a failed public D1 request.
-        empty.hidden=false;empty.textContent='Projek gagal dimuat. Coba muat ulang.';
+        // Keep last authorized snapshot on temporary network errors; never flash placeholders.
+        if(!previous.size){empty.hidden=false;empty.textContent='Projek gagal dimuat. Coba muat ulang.';}
         __f4.globals.console.warn('Project Card D1:',error);
       }
     }
     if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',loadProjectCards,{once:true});else loadProjectCards();
-    __f4.window.addEventListener('focus',loadProjectCards);
-    __f4.globals.document.addEventListener('visibilitychange',()=>{if(!__f4.globals.document.hidden)loadProjectCards()});
+    __f4.window.addEventListener('focus',f4RefreshProjectOnReturn);
+    __f4.globals.document.addEventListener('visibilitychange',f4RefreshProjectOnReturn);
     __f4.globals.document.addEventListener('f4:cash-access-change',()=>{
       // Segera sembunyikan saldo saat logout/pergantian akun.
-      ++f4ProjectLoadGeneration;
+      ++f4ProjectLoadGeneration;f4ProjectInFlight=null;
+      __f4.globals.document.querySelectorAll('#slider-projek > [data-dynamic-project="true"]').forEach(card=>card.remove());
+      __f4.globals.document.querySelectorAll('.f4-project-detail-dialog').forEach(dialog=>{if(dialog.open)dialog.close();else dialog.remove()});
       f4ProjectCashMessage(f4CanReadKas()?'Memuat saldo…':'Login untuk lihat');
       void loadProjectCards();
     });
