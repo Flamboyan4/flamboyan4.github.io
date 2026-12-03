@@ -45,7 +45,11 @@ try{
  assert.equal(await search.evaluate(e=>getComputedStyle(e).borderRadius),'10px');
  await search.fill('tidak ditemukan');assert.equal(await page.locator('tbody tr').count(),0);
  await search.clear();
- const row=page.locator('tbody tr').first();assert.ok((await row.textContent()).includes('Warga uji'));
+ const row=page.locator('tbody tr').first();
+ assert.equal(await page.locator('thead th').first().textContent(),'No');
+ assert.equal(await row.locator('td').first().textContent(),'1');
+ const spacing=await page.locator('.f4-unified-docs').evaluate(e=>{const a=e.querySelector('.f4-doc-toolbar').getBoundingClientRect(),b=e.querySelector('.f4-admin-note').getBoundingClientRect(),c=e.querySelector('.f4-doc-table').getBoundingClientRect();return [b.top-a.bottom,c.top-b.bottom]});
+ assert.ok(spacing.every(x=>x>=0&&x<=12),'compact list spacing');assert.ok((await row.textContent()).includes('Warga uji'));
  const actions=row.locator('.f4-doc-actions');assert.equal(await actions.locator('svg').count(),3);
  assert.equal(await actions.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
  const bounds=await actions.locator('button').evaluateAll(nodes=>nodes.map(n=>({w:n.getBoundingClientRect().width,y:n.getBoundingClientRect().y})));

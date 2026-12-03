@@ -253,7 +253,7 @@ async function websiteStudio(){
  const mount=el('section',__f4.globals.undefined,'f4-cms');main.append(mount);
  mount.append(el('p','Memuat Website Studio…','f4-admin-note'));
  try{
-  const mod=await import('/portal-live/website-studio.js?v=20261203-cms-v1');
+  const mod=await import('/portal-live/website-studio.js?v=20261203-compact-numbered-v1');
   if(!mount.isConnected)return;
   await mod.mountStudio(mount,{send:async(url,options={})=>{
    const response=await (0,__f4.globals.fetch)(url,{credentials:'include',cache:'no-store',...options});
@@ -621,7 +621,7 @@ function accountsPage(){
  const scroll=el('div',__f4.globals.undefined,'sa-account-scroll');
  const table=el('table',__f4.globals.undefined,'sa-account-grid');
  const thead=el('thead'),tr=el('tr');
- for(const name of ['Nama warga','Rumah','Username','Peran','Status','Aksi'])tr.append(el('th',name));
+ for(const name of ['No','Nama warga','Rumah','Username','Peran','Status','Aksi'])tr.append(el('th',name,name==='No'?'f4-admin-row-no':''));
  thead.append(tr);table.append(thead);
  const tbody=el('tbody');tbody.id='sa-accounts';table.append(tbody);scroll.append(table);listWrap.append(scroll);
  panel.append(listWrap);main.append(panel);
@@ -647,7 +647,7 @@ function accountsPage(){
   __f4.globals.F4Loading.error(loadState,'Daftar akun belum dapat dibaca: '+safe(error),loadToken);
   stats.textContent='';
   tbody.replaceChildren(el('tr',__f4.globals.undefined,'sa-account-error'));
-  const cell=el('td','Sambungan akun perlu diperiksa.');cell.colSpan=6;tbody.lastChild.append(cell);
+  const cell=el('td','Sambungan akun perlu diperiksa.');cell.colSpan=7;tbody.lastChild.append(cell);
  });
 }
 function compactAccountAction(control,kind){
@@ -709,11 +709,11 @@ function paintAccounts(){
    action.append(compactAccountAction(button('Ganti penghuni',()=>manageAccount(a,'handover'),'sa-account-manage'),'handover'));
   }
   if(!action.children.length)action.append(el('span','—'));
-  tr.append(name,house,user,role,status,action);
+  tr.append(el('td',(0,__f4.globals.String)(tbody.rows.length+1),'f4-admin-row-no'),name,house,user,role,status,action);
   tbody.append(tr);
  }
  if(!filtered.length){
-  const tr=el('tr'),cell=el('td','Tidak ada akun yang cocok.');cell.colSpan=6;tr.append(cell);tbody.append(tr);
+  const tr=el('tr'),cell=el('td','Tidak ada akun yang cocok.');cell.colSpan=7;tr.append(cell);tbody.append(tr);
  }
 }
 async function catalogPage(){
@@ -722,7 +722,7 @@ async function catalogPage(){
  const wrap=el('div',__f4.globals.undefined,'f4-obligation-scroll');
  const table=el('table',__f4.globals.undefined,'f4-obligation-grid');table.dataset.module='bankcatalog';
  const head=el('thead'),tr=el('tr');
- for(const label of ['Jenis barang','Harga/kg','Sumber data','Status'])tr.append(el('th',label));
+ for(const label of ['No','Jenis barang','Harga/kg','Sumber data','Status'])tr.append(el('th',label,label==='No'?'f4-admin-row-no':''));
  head.append(tr);table.append(head);
  const body=el('tbody');table.append(body);wrap.append(table);main.append(wrap);
  // Referensi harga yang pernah diberikan pengelola. Ini bukan transaksi maupun record D1.
@@ -741,7 +741,7 @@ async function catalogPage(){
   for(const x of all){
    const row=el('tr');
    const current=x.item&&priceOf(x.item);
-   row.append(el('td',x.name),el('td',current==null?(x.price==null?'—':money(x.price)):money((0,__f4.globals.Number)(current)||current)),
+   row.append(el('td',(0,__f4.globals.String)(body.rows.length+1),'f4-admin-row-no'),el('td',x.name),el('td',current==null?(x.price==null?'—':money(x.price)):money((0,__f4.globals.Number)(current)||current)),
     el('td',x.item?'Data aktif':'Harga lama'),el('td',x.item?'Tercatat':'Belum tercatat'));
    body.append(row);
   }
@@ -835,7 +835,7 @@ async function openWarga(){
  const render=()=>{list.replaceChildren();const q=search.value.toLowerCase();
   const wrap=el('div',__f4.globals.undefined,'sa-resident-scroll'),table=el('table',__f4.globals.undefined,'sa-resident-grid');
   const head=el('thead'),headrow=el('tr');
-  for(const name of ['Nama warga','Nomor rumah','Status tinggal / rumah','Keterangan rumah','Kontak pemilik','Aksi'])headrow.append(el('th',name));
+  for(const name of ['No','Nama warga','Nomor rumah','Status tinggal / rumah','Keterangan rumah','Kontak pemilik','Aksi'])headrow.append(el('th',name,name==='No'?'f4-admin-row-no':''));
   head.append(headrow);table.append(head);
   const body=el('tbody');let count=0;
   for(const o of residentRows.filter(x=>__f4.globals.JSON.stringify(x).toLowerCase().includes(q))){
@@ -846,11 +846,11 @@ async function openWarga(){
      value(o,['status_tinggal','status_rumah'])||'—',
      value(o,['keterangan_rumah','deskripsi_rumah'])||'—',
      value(o,['kontak_pemilik'])||'—'];
-   for(const val of values)tr.append(el('td',val));
+   tr.append(el('td',(0,__f4.globals.String)(count),'f4-admin-row-no'));for(const val of values)tr.append(el('td',val));
    const actions=el('td');actions.append(button('Edit',()=>wargaForm(o.payer_id?'edit_resident':'edit_house',o),'sa-action'));
    tr.append(actions);body.append(tr);
   }
-  if(!count){const tr=el('tr'),td=el('td','Belum ada data yang cocok.');td.colSpan=6;tr.append(td);body.append(tr)}
+  if(!count){const tr=el('tr'),td=el('td','Belum ada data yang cocok.');td.colSpan=7;tr.append(td);body.append(tr)}
   table.append(body);wrap.append(table);list.append(wrap);
  };search.oninput=render;
  try{residentRows=rows(await get('/api/v2/admin/residents'));render();if(residentRows.length)__f4.globals.F4Loading.success(info,loadToken);else __f4.globals.F4Loading.empty(info,'Belum ada data warga/rumah.',loadToken);}

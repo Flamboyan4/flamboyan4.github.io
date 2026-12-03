@@ -134,8 +134,8 @@ export async function mountDocumentation(root,ctx){
   toolbar.append(iconAction(button('Muat ulang',load)));if(state.tab==='albums')toolbar.append(button('Tambah album',()=>ctx.create(state.portal),'f4-admin-btn f4-admin-primary'));if(focused){search.focus({preventScroll:true});if(cursor!==null)search.setSelectionRange(cursor,cursor)}drawRows();
  }
  function matching(rows){const q=state.query.toLowerCase().trim();return rows.filter(x=>(!state.portal||x.portal===state.portal)&&(!state.category||x.category===state.category)&&(!state.uploader||x.uploader===state.uploader)&&(!state.album||x.albumId===state.album)&&(!q||[x.title,x.album,x.uploader,x.category,x.status,x.date].some(v=>text(v).toLowerCase().includes(q))))}
- function table(headers){const scroll=el('div','','f4-obligation-scroll'),t=el('table','','f4-obligation-grid f4-doc-grid'),head=el('thead'),tr=el('tr');for(const h of headers)tr.append(el('th',h));head.append(tr);t.append(head);const body=el('tbody');t.append(body);scroll.append(t);tableRoot.append(scroll);return body}
- function row(body,cells){const tr=el('tr');for(const c of cells){const td=el('td');td.append(typeof c==='string'?el('span',c):c);tr.append(td)}body.append(tr)}
+ function table(headers){const scroll=el('div','','f4-obligation-scroll'),t=el('table','','f4-obligation-grid f4-doc-grid'),head=el('thead'),tr=el('tr');const no=el('th','No','f4-admin-row-no');no.scope='col';tr.append(no);for(const h of headers)tr.append(el('th',h));head.append(tr);t.append(head);const body=el('tbody');t.append(body);scroll.append(t);tableRoot.append(scroll);return body}
+ function row(body,cells){const tr=el('tr');tr.append(el('td',String(state.page*30+body.rows.length+1),'f4-admin-row-no'));for(const c of cells){const td=el('td');td.append(typeof c==='string'?el('span',c):c);tr.append(td)}body.append(tr)}
  function details(title,sub){const d=el('div','','f4-doc-details');d.append(el('strong',title));if(sub)d.append(el('small',sub));return d}
  const actionIcons={
   'Lihat media':'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',

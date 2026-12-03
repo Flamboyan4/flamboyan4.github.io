@@ -549,7 +549,7 @@ function populate(){
   }[active];
   const scroll=node('div',__f4.globals.undefined,'f4-obligation-scroll');
   const table=node('table',__f4.globals.undefined,'f4-obligation-grid'),thead=node('thead'),head=node('tr');table.dataset.module=active;
-  for(const [,label] of fields)head.append(node('th',label));
+  head.append(node('th','No','f4-admin-row-no'));for(const [,label] of fields)head.append(node('th',label));
   head.append(node('th','Aksi'));thead.append(head);table.append(thead);
   const body=node('tbody');
   const dateText=v=>{const raw=(0,__f4.globals.String)(v||'');const m=raw.match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+'/'+m[2]+'/'+m[1]:raw};
@@ -576,7 +576,7 @@ function populate(){
    return cell;
   };
   for(const x of rows){
-   const tr=node('tr');
+   const tr=node('tr');tr.append(node('td',(0,__f4.globals.String)(body.rows.length+1),'f4-admin-row-no'));
    for(const [key] of fields){
      const td=node('td');
      td.append(showValue(x,key));
@@ -591,7 +591,7 @@ function populate(){
    }else action.append(def.section==='portal'?deletionActions(x):btn('Edit',()=>showForm(x)));
    tr.append(action);body.append(tr);
   }
-  if(!rows.length){const tr=node('tr'),td=node('td','Tidak ada data yang cocok.');td.colSpan=fields.length+1;tr.append(td);body.append(tr)}
+  if(!rows.length){const tr=node('tr'),td=node('td','Tidak ada data yang cocok.');td.colSpan=fields.length+2;tr.append(td);body.append(tr)}
   table.append(body);scroll.append(table);list.append(scroll);return;
  }
  for(const x of rows){
@@ -1767,7 +1767,7 @@ async function openUnifiedDocumentation(kind){
  mount.append(node('p','Memuat dokumentasi…','f4-admin-note'));
  const current=()=>serial===requestSerial&&mount.isConnected;
  try{
-  const mod=await import('/portal-live/superadmin-documentation.js?v=20261203-search-field-v3');
+  const mod=await import('/portal-live/superadmin-documentation.js?v=20261203-compact-numbered-v1');
   if(!current())return;
   await mod.mountDocumentation(mount,{send,base,bankApi,bankScoped,bankFolderLink,current,
    initialPortal:kind==='bank_albums'?'bank-sampah':'',
