@@ -334,10 +334,10 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   @media(max-width:640px){.custom-select-btn .cs-value.resident-value{grid-template-columns:minmax(0,1fr) 78px;gap:.5rem}}
   @media(min-width:1024px){
     main{padding-top:1.15rem} main>section.mb-5{margin-bottom:.8rem}.group-nav{padding:.65rem .75rem}
-    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:none;margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-    #tab-pinjaman .max-w-5xl>.grid.grid-cols-2,#tab-denda .max-w-6xl>.grid.grid-cols-2{grid-column:1/-1;margin-bottom:0;gap:8px}
-    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{display:block;grid-column:auto;min-width:0;padding:18px;border:1px solid #e7e0f1;border-radius:14px;box-shadow:none;background:#fff}
-    #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:block;opacity:.66;pointer-events:none;background:#faf9fc}
+    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:none;margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-items:start}
+    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{display:block;grid-column:auto;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+    #loan-form-bayar,#denda-panel-bayar{border-left:1px solid #e7e0f1;padding-left:24px}
+    #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:block;opacity:.55;pointer-events:none;background:transparent}
     #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{min-width:0}
     #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
     #loan-form-buat form>div:first-child,#loan-form-bayar form>div:first-child,#denda-panel-catat form>div:first-child,#denda-panel-bayar form>div:first-child{grid-column:1/-1}
@@ -659,8 +659,6 @@ main > section.card{overflow:visible}
 .process-btn.active,.history-btn.active,.drawer-item.active,.loan-mode-btn.active,.denda-mode-btn.active,.kas-jenis-btn.active{box-shadow:none;filter:none}
 .process-btn:focus-visible,.history-btn:focus-visible,.drawer-item:focus-visible,.loan-mode-btn:focus-visible,.denda-mode-btn:focus-visible,.kas-jenis-btn:focus-visible{box-shadow:none}
 @media(max-width:1023px){
-  #tab-pinjaman .mode-switch,#tab-denda .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;visibility:visible;opacity:1;position:relative;z-index:3}
-  #tab-pinjaman .mode-switch .loan-mode-btn,#tab-denda .mode-switch .denda-mode-btn{display:flex;visibility:visible;opacity:1;width:100%;min-height:42px;align-items:center;justify-content:center}
   #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:none}
   #loan-form-buat:not(.hidden),#loan-form-bayar:not(.hidden),#denda-panel-catat:not(.hidden),#denda-panel-bayar:not(.hidden){display:block;opacity:1;filter:none;pointer-events:auto}
 }
@@ -1843,10 +1841,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 @media screen{
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) .book-input-summary{border:1px solid #e6d9fa;background:#f5efff;border-radius:13px;padding:15px 16px;color:#514068;font-size:13px;line-height:1.5}
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) .book-input-summary>h3{font-size:14px;font-weight:650;color:#302147;margin:0 0 9px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch{padding:3px;background:#f2edf8;border-radius:12px;gap:4px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;height:42px;box-sizing:border-box;margin:0;border:0;border-radius:9px;font-size:14px;font-weight:650;line-height:1.2;padding:0 8px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch button:not(.active){background:transparent;color:#594c69}
- :is(#tab-pinjaman,#tab-denda) .mode-switch svg{width:17px;height:17px;flex:none}
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#btn-trx-simpan-out,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn){display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:650;line-height:1.3;padding:10px 14px;border-radius:10px}
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#btn-trx-simpan-out,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn) svg{width:18px;height:18px;flex:none}
  #tab-talangan .book-rule-note{margin:0 0 15px;padding:0 0 12px;border-bottom:1px solid #eee9f4;color:#665a76;font-size:13px;line-height:1.45}
@@ -1916,7 +1910,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-smooth-v12" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-mobile-v13">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-cash-dual-v2">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-mode-unified-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2186,7 +2180,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
         <div class="trx-dual" data-active="Pemasukan">
         <form id="form-transaksi-kas" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pemasukan" aria-disabled="false">
-          <h2 class="trx-panel-title"><i data-lucide="arrow-down-left" aria-hidden="true"></i>Pemasukan</h2>
+
           <input id="trx-jenis" type="hidden" value="Pemasukan">
           <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
 
@@ -2202,7 +2196,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           <button id="btn-trx-simpan" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pemasukan</button>
         </form>
         <form id="form-transaksi-kas-out" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pengeluaran" inert aria-disabled="true">
-          <h2 class="trx-panel-title"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</h2>
+
           <input id="trx-jenis-out" type="hidden" value="Pengeluaran">
           <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal-out" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal-out" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
 
@@ -2276,13 +2270,12 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     <div id="tab-pinjaman" class="tab-panel hidden p-4 sm:p-5">
       <div class="max-w-5xl mx-auto">
         <div class="mb-5">
-          <h2 class="font-black text-xl text-violet-950">Pinjaman Warga</h2>
           <p class="text-sm text-slate-500 mt-1">Pinjaman otomatis tercatat sebagai pengeluaran kas. Pembayaran otomatis tercatat sebagai pemasukan kas.</p>
         </div>
 
-        <div class="mode-switch grid grid-cols-2 gap-2 mb-5">
-          <button id="loan-mode-buat" type="button" class="loan-mode-btn active rounded-xl border border-violet-200 bg-violet-600 text-white font-bold py-3" onclick="setLoanMode('buat')"><i data-lucide="plus" aria-hidden="true"></i>Buat</button>
-          <button id="loan-mode-bayar" type="button" class="loan-mode-btn rounded-xl border border-violet-100 bg-white text-slate-600 font-bold py-3 hover:bg-violet-50" onclick="setLoanMode('bayar')"><i data-lucide="wallet" aria-hidden="true"></i>Bayar</button>
+        <div class="trx-mode" role="group" aria-label="Jenis transaksi pinjaman">
+          <button id="loan-mode-buat" type="button" class="loan-mode-btn active" onclick="setLoanMode('buat')" aria-pressed="true"><i data-lucide="plus" aria-hidden="true"></i>Buat</button>
+          <button id="loan-mode-bayar" type="button" class="loan-mode-btn" onclick="setLoanMode('bayar')" aria-pressed="false"><i data-lucide="wallet" aria-hidden="true"></i>Bayar</button>
         </div>
 
         <div id="loan-form-buat" class="rounded-2xl border border-violet-100 p-4 sm:p-5">
@@ -2338,9 +2331,9 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     <div id="tab-denda" class="tab-panel hidden p-4 sm:p-5">
       <div class="max-w-6xl mx-auto">
         <div class="mb-5"><p class="text-sm text-slate-500">Catat atau terima pembayaran denda gorol. Pembayaran masuk sebagai pemasukan Kas Warga.</p></div>
-        <div class="mode-switch grid grid-cols-2 gap-2 mb-5">
-          <button id="btn-denda-catat" onclick="setModeDenda('catat')" class="denda-mode-btn active rounded-xl border border-violet-200 bg-violet-600 text-white font-black py-3"><i data-lucide="plus" aria-hidden="true"></i>Buat</button>
-          <button id="btn-denda-bayar" onclick="setModeDenda('bayar')" class="denda-mode-btn rounded-xl border border-violet-100 bg-white text-slate-600 font-black py-3"><i data-lucide="wallet" aria-hidden="true"></i>Bayar</button>
+        <div class="trx-mode" role="group" aria-label="Jenis transaksi denda">
+          <button type="button" id="btn-denda-catat" onclick="setModeDenda('catat')" class="denda-mode-btn active" aria-pressed="true"><i data-lucide="plus" aria-hidden="true"></i>Buat</button>
+          <button type="button" id="btn-denda-bayar" onclick="setModeDenda('bayar')" class="denda-mode-btn" aria-pressed="false"><i data-lucide="wallet" aria-hidden="true"></i>Bayar</button>
         </div>
 
         <div id="denda-panel-catat" class="rounded-xl border border-violet-100 p-4 sm:p-5">
@@ -2815,7 +2808,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-cash-dual-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-mode-unified-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
@@ -2910,32 +2903,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
    Tidak mengecilkan font; hanya membenahi layout, proporsi, dan visual table. */
 @media screen and (max-width:767px){
   /* === PINJAMAN & DENDA: mode Buat/Bayar selalu terlihat === */
-  #tab-pinjaman .mode-switch,
-  #tab-denda .mode-switch{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-    width:100%;
-    margin:0 0 14px 0;
-    position:relative;
-    visibility:visible;
-    opacity:1;
-    z-index:5;
-  }
-  #tab-pinjaman .mode-switch .loan-mode-btn,
-  #tab-denda .mode-switch .denda-mode-btn{
-    display:flex;
-    width:100%;
-    min-width:0;
-    min-height:44px;
-    padding:10px 12px;
-    align-items:center;
-    justify-content:center;
-    visibility:visible;
-    opacity:1;
-    font-size:14px;
-    line-height:1.2;
-  }
   #loan-form-buat.hidden,#loan-form-bayar.hidden,
   #denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:none}
   #loan-form-buat:not(.hidden),#loan-form-bayar:not(.hidden),
@@ -3017,21 +2984,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <style id="v6213-mobile-buat-bayar-real-fix">
 /* v6.20.13 — FIX nyata: selector lama div.mb-5 sempat menyembunyikan mode-switch. */
 @media screen and (max-width:767px){
-  #tab-pinjaman > .max-w-5xl > .mode-switch.grid.grid-cols-2.mb-5,
-  #tab-denda > .max-w-6xl > .mode-switch.grid.grid-cols-2.mb-5{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:4px;
-    margin:0 0 14px;
-    width:100%;
-    visibility:visible;
-    opacity:1;
-  }
-  #tab-pinjaman > .max-w-5xl > .mode-switch > button,
-  #tab-denda > .max-w-6xl > .mode-switch > button{
-    display:flex;align-items:center;justify-content:center;
-    min-height:42px;height:42px;width:100%;margin:0;box-sizing:border-box;padding:0 8px;
-  }
 }
 
 
