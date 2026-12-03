@@ -169,5 +169,31 @@ try{
    await modePage.setViewportSize({width:1366,height:800});
  }
  await modePage.close();
+
+ // Exercise actual shared dropdown UI with touch viewport and real browser history.
+ const pickerPage=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true});
+ await pickerPage.route('https://book-fixture.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+read('portal-live/portal-native-controls.css')+'</style><body class="f4-direct-book"><main><select class="field" id="book-input-kind" data-f4-route-picker="1" aria-label="Jenis input"><option value="input">Iuran warga</option><option value="denda">Denda</option></select><select class="field" id="f4-history-type" data-f4-route-picker="1" aria-label="Jenis riwayat"><option value="iuran">Iuran</option><option value="kasumum">Transaksi Kas</option></select><select id="inp-bulan" hidden data-no-custom="1"><option>Desember</option></select></main></body>'}));
+ await pickerPage.goto('https://book-fixture.test/pembukuan/?halaman=input');
+ await pickerPage.evaluate(()=>{window.F4PortalRuntime={define(_id,factory){factory({window,globals:window,cleanup(){}})}};for(const field of document.querySelectorAll('[data-f4-route-picker]'))field.addEventListener('change',()=>{const u=new URL(location.href);u.searchParams.set('halaman',field.id==='book-input-kind'?field.value:'riwayat');if(field.id==='f4-history-type')u.searchParams.set('jenis',field.value);history.pushState({route:true},'',u);});});
+ await pickerPage.addScriptTag({content:read('portal-live/native-controls.js')});
+ assert.equal(await pickerPage.locator('#book-input-kind.f4-modern-native-hidden').count(),1);
+ assert.equal(await pickerPage.locator('#f4-history-type.f4-modern-native-hidden').count(),1);
+ assert.equal(await pickerPage.locator('#inp-bulan.f4-modern-native-hidden').count(),0);
+ const inputTrigger=pickerPage.locator('#book-input-kind + .f4-control-trigger');
+ await inputTrigger.click();
+ assert.ok(await pickerPage.locator('.f4-book-select-popover').isVisible());
+ assert.equal(await inputTrigger.locator('svg').count(),1);
+ await pickerPage.getByRole('option',{name:'Denda',exact:true}).click();
+ await pickerPage.waitForURL('**/pembukuan/?halaman=denda');
+ assert.equal(await pickerPage.locator('.f4-control-overlay').count(),0);
+ assert.equal(await inputTrigger.locator('.f4-control-value').textContent(),'Denda');
+ assert.equal(await pickerPage.evaluate(()=>!!history.state?.f4PickerEntry),false);
+ await pickerPage.locator('#f4-history-type + .f4-control-trigger').click();
+ await pickerPage.getByRole('option',{name:'Transaksi Kas',exact:true}).click();
+ await pickerPage.waitForURL('**/pembukuan/?halaman=riwayat&jenis=kasumum');
+ assert.equal(await pickerPage.locator('.f4-control-overlay').count(),0);
+ await pickerPage.goBack();
+ assert.ok(pickerPage.url().endsWith('?halaman=denda'));
+ await pickerPage.close();
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}
