@@ -702,21 +702,26 @@ body.f4-resident-tools-active #f4-portal-float-actions{display:none}
 /* The arrow never slides. It remains mounted so opacity can interpolate. */
 #f4-resident-top:not([hidden]){display:grid;place-items:center;width:39px;height:39px;margin-right:8px;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;opacity:0;pointer-events:none;transition:opacity .46s linear}
 #f4-resident-tools[data-tools-visible="true"] #f4-resident-top[data-available="true"]{opacity:1;pointer-events:auto;transition:opacity .28s ease}
-/* Fixed-width pills slide horizontally; the preview is a clipped 21px tab. */
+/* Fixed-width shortcuts slide horizontally; the preview is a clipped 21px tab. */
 #f4-resident-edge:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;clip-path:inset(-9px 0 -9px -12px)}
-#f4-resident-edge .f4-resident-edge-btn{--f4-edge-width:21px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:136px;height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;color:#fff;pointer-events:auto;touch-action:pan-y;white-space:nowrap;font:650 12px/1.2 system-ui;box-shadow:0 2px 8px #211b5020;transform:translateX(calc(136px - var(--f4-edge-drag-width,var(--f4-edge-width))));transition:transform .28s cubic-bezier(.22,.61,.36,1)}
-#f4-resident-edge .f4-resident-edge-btn[data-expanded="true"]{--f4-edge-width:136px}
+#f4-resident-edge .f4-resident-edge-btn{--f4-edge-full:136px;--f4-edge-width:21px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:var(--f4-edge-full);height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;color:#fff;pointer-events:auto;touch-action:pan-y;white-space:nowrap;font:650 12px/1.2 system-ui;box-shadow:0 2px 8px #211b5020;transform:translateX(calc(var(--f4-edge-full) - var(--f4-edge-drag-width,var(--f4-edge-width))));transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+#f4-resident-edge .f4-resident-edge-btn[data-expanded="true"]{--f4-edge-width:var(--f4-edge-full)}
 #f4-resident-tools[data-tools-visible="false"] #f4-resident-edge .f4-resident-edge-btn{transform:translateX(100%);pointer-events:none;box-shadow:none;transition:transform .46s linear,box-shadow .46s linear}
 #f4-resident-edge .f4-resident-edge-btn[data-dragging="true"]{transition:none}
 #f4-resident-edge .f4-resident-edge-btn[data-action="feedback"]{background:#5145cd}
-#f4-resident-edge .f4-resident-edge-btn[data-action="payment"]{background:#059669}
+#f4-resident-edge .f4-resident-edge-btn[data-action="payment"]{--f4-edge-full:76px;height:88px;padding:0;gap:0;display:block;background:#d71920;border-radius:11px;box-shadow:0 3px 10px #20202026}
+#f4-resident-tools[data-tools-visible="true"] #f4-resident-edge .f4-resident-edge-btn[data-action="payment"][data-expanded="true"]:not([data-dragging]){transform:translateX(-8px)}
+#f4-resident-edge .f4-resident-edge-btn[data-action="payment"] .f4-qris-mini-art{width:76px;height:88px;display:block}
 #f4-resident-edge .f4-resident-edge-btn :is(svg,span){opacity:0;transition:opacity .16s ease}
 #f4-resident-edge .f4-resident-edge-btn[data-expanded="true"] :is(svg,span){opacity:1}
 #f4-resident-edge .f4-resident-edge-btn:focus-visible{outline:2px solid #26344f;outline-offset:-2px}
-#f4-resident-pay-panel:not([hidden]){display:block;position:absolute;right:8px;bottom:calc(100% + 8px);width:min(290px,calc(100vw - 20px));max-height:min(330px,calc(100dvh - 230px));overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid #dce8df;border-radius:12px;background:#fff;box-shadow:0 8px 24px #172b2526;pointer-events:auto}
+#f4-resident-pay-panel:not([hidden]){display:block;position:absolute;right:8px;bottom:calc(100% + 8px);width:min(290px,calc(100vw - 20px));max-height:min(470px,calc(100dvh - 260px));overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid #dce8df;border-radius:12px;background:#fff;box-shadow:0 8px 24px #172b2526;pointer-events:auto}
 #f4-resident-pay-panel .f4-resident-pay-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 #f4-resident-pay-panel .f4-resident-pay-head button,#f4-resident-feedback [data-close-feedback]{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit}
 #f4-resident-pay-panel .f4-resident-pay-head svg,#f4-resident-feedback [data-close-feedback] svg{width:17px;height:17px}
+#f4-resident-pay-panel .f4-resident-qris-preview{display:flex;justify-content:center;margin:2px 0 10px}
+#f4-resident-pay-panel .f4-resident-qris-preview a{display:block;max-width:100%}
+#f4-resident-pay-panel .f4-resident-qris-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:195px;object-fit:contain}
 #f4-resident-pay-panel .f4-resident-qr{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px;border-radius:9px;background:#059669;color:#fff;text-decoration:none;font-weight:650}
 #f4-resident-pay-panel .f4-resident-qr svg{width:18px;height:18px}
 #f4-resident-pay-panel .f4-resident-pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f4}
