@@ -887,3 +887,46 @@
  #tab-riwayat #history-kasumum-panel .f4-kas-mobile-empty{padding:17px 0;text-align:center;color:#958ca8;font-size:13px}
 }
 @media print{.f4-kas-mobile-list,.f4-kas-action-sheet{display:none}}
+
+/* Beranda Pembukuan — owner khusus, tidak menyentuh form/laporan lama. */
+body.f4-direct-book main>section.f4-book-workspace:has(>#tab-home:not(.hidden)){border:0;background:transparent;box-shadow:none;overflow:visible}
+body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
+#tab-home{color:#302147;font-size:14px;min-width:0}
+#tab-home button:focus-visible,.bh-context-actions button:focus-visible{outline:2px solid #7743ce;outline-offset:3px}
+.bh-top,.bh-heading,.bh-balance-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bh-top{margin:0 0 12px;color:#6d647d;font-size:13px;font-weight:600}
+.bh-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e5dcef;border-radius:10px;color:#6939b9;background:white}
+.bh-icon svg,.bh-balance-head svg{width:19px;height:19px}.bh-icon:disabled{opacity:.45}
+.bh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.bh-main,.bh-secondary{display:grid;min-width:0;gap:20px}
+.bh-balance{background:linear-gradient(115deg,#7035c5,#5630a8);border-radius:20px;color:white;padding:23px;min-width:0}
+.bh-balance-head{font-size:14px;color:#f1e7ff}.bh-balance-head button{display:grid;place-items:center;width:32px;height:32px;color:#fff;background:none;border:0}
+.bh-big{display:block;font-size:clamp(25px,3.1vw,36px);font-weight:750;line-height:1.3;margin-top:8px;letter-spacing:-.6px;overflow-wrap:anywhere}
+#bh-balance-note{font-size:12px;color:#f1e7ff;margin:5px 0 17px;line-height:1.45}
+.bh-flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:15px;border-top:1px solid #ffffff40}
+.bh-flow span{display:flex;align-items:center;gap:5px;font-size:12px;color:#f1e7ff}.bh-flow svg{width:15px;height:15px;flex:none}
+.bh-flow strong{display:block;font-size:clamp(14px,1.7vw,19px);font-weight:650;margin-top:5px;overflow-wrap:anywhere}
+.bh-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bh-action{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;border:1px solid #e7e0f1;border-radius:14px;background:#fff;min-height:96px;font-size:14px;font-weight:650;white-space:nowrap}
+.bh-action svg{width:28px;height:28px}.bh-purple{color:#7234c4}.bh-green{color:#07835c}.bh-blue{color:#246fc4}
+.bh-section{background:#fff;border:1px solid #e9e2f2;border-radius:17px;padding:18px;min-width:0}
+.bh-heading h2{font-size:16px;line-height:1.3;font-weight:700;margin:0}.bh-link{color:#6c35bf;display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}.bh-link svg{width:15px;height:15px}
+.bh-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 13px}
+.bh-count{text-align:left;display:grid;gap:3px;min-width:0}.bh-count strong{font-size:29px;line-height:1.1;font-weight:750}.bh-count span{font-size:12px;color:#655e72}
+.bh-count.settled strong,.income{color:#09815b}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,.expense{color:#c93a48}
+.bh-progress{height:8px;border-radius:6px;background:#eeeaf3;overflow:hidden;display:flex}.bh-progress span{height:100%;width:0}.bh-progress #bh-progress-settled{background:#10a16d}.bh-progress #bh-progress-partial{background:#e9ac2c}.bh-progress #bh-progress-unpaid{background:#df4655}
+.bh-muted{font-size:12px;color:#776d87;line-height:1.45;margin-top:10px}
+.bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
+.bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#7035c5;color:white}.bh-context-secondary{background:white;color:#6533b3;border:1px solid #e6dcef}
+.bh-list{color:#776d87;font-size:13px;min-height:42px;display:grid;align-content:center}
+.bh-recent-row,.bh-task{width:100%;display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;text-align:left;padding:12px 0;border-bottom:1px solid #eee9f4;min-width:0}
+.bh-recent-row:last-child,.bh-task:last-child{border:0}
+.bh-recent-icon,.bh-task-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eee7fa;color:#6b37b7}
+.bh-recent-icon.income{background:#e4f6ed;color:#07855c}.bh-recent-icon.expense{background:#fbe7eb;color:#cb3c4a}
+.bh-recent-icon svg,.bh-task-icon svg{width:20px;height:20px}.bh-recent-row>span:nth-child(2),.bh-task>span:nth-child(2){min-width:0;color:#302147;font-size:13px;font-weight:600}
+.bh-recent-row>span:nth-child(2)>strong{display:block;font-size:13px;font-weight:650;overflow-wrap:anywhere}.bh-recent-row small,.bh-task small{display:block;font-size:11px;color:#766d83;font-weight:400;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.bh-recent-row>strong{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.bh-task>svg{width:16px;height:16px;color:#9b90aa}
+.bh-attention .bh-heading{margin-bottom:4px}.bh-services{margin-top:20px}.bh-services nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.bh-service{min-width:0;display:grid;justify-items:center;gap:7px;padding:8px 3px;color:#514168;font-size:12px}.bh-service svg{width:24px;height:24px;color:#7135c5}.bh-service span{text-align:center}
+@media(max-width:1023px){.bh-grid{grid-template-columns:minmax(0,1fr);gap:14px}.bh-main,.bh-secondary{gap:14px}.bh-section{padding:14px}.bh-balance{padding:18px}.bh-action{min-height:82px}.bh-services{margin-top:14px}.bh-count strong{font-size:25px}.bh-heading h2{font-size:15px}.bh-service{font-size:11px}.bh-recent-row{gap:8px}}
+@media(max-width:360px){.bh-action{font-size:12px}.bh-services nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-recent-row>strong{font-size:12px}.bh-recent-row{grid-template-columns:30px minmax(0,1fr) auto}.bh-recent-icon{width:30px;height:30px}}

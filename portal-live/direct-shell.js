@@ -555,7 +555,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
    window.f4PortalSelectPanel(route||'beranda',!pop);dock?.refresh?.();return true;
   }
   if(key==='bank'&&session?.account&&(!route||/^(?:dashboard|profile|pribadi|setoran|penjualan|tabungan|laporan|riwayat|riwayatJual|rekonsiliasi|master|admin|bank-[a-z-]+)$/.test(route))){openBankRoute(route||'dashboard');return true}
-  if(key==='book'&&typeof window.pilihMenu==='function'&&(!route||['monitor','inputdata','input','transaksi','kas','pinjaman','importbulk','talangan','denda','laporan','riwayat','dashboard','rumah','warga','config'].includes(route))){window.pilihMenu(route||'inputdata',route==='kas'?{month:target.searchParams.get('bulan'),year:target.searchParams.get('tahun')}:null);return true}
+  if(key==='book'&&typeof window.pilihMenu==='function'&&(!route||['home','monitor','inputdata','input','transaksi','kas','pinjaman','importbulk','talangan','denda','laporan','riwayat','dashboard','rumah','warga','config'].includes(route))){window.pilihMenu(route||'home',{month:target.searchParams.get('bulan'),year:target.searchParams.get('tahun'),historyType:target.searchParams.get('jenis'),paymentStatus:target.searchParams.get('statusIuran'),period:target.searchParams.get('periode')});return true}
   if(key==='superadmin'&&!route)return true;
  }
  const current=mountedContent,next=contentAdapters.get(key);
@@ -738,7 +738,7 @@ function openBankRoute(route){
 function openBookRoute(route){
  if(role!=='superadmin')return;
  if(portal==='book'&&typeof window.pilihMenu==='function'){window.pilihMenu(route);return;}
- void navigatePortal(paths.book+(route&&route!=='inputdata'?'?halaman='+encodeURIComponent(route):''));
+ void navigatePortal(paths.book+(route&&route!=='home'?'?halaman='+encodeURIComponent(route):''));
 }
 function dockAction(key){
  if(!session?.account){
@@ -755,7 +755,7 @@ function dockAction(key){
  if(!dock?.allowed(role,key))return;
  if(key==='input'){
   if(portal==='bank'){openBankRoute('setoran');return;}
-  if(portal==='book'){openBookRoute('input');return;}
+  if(portal==='book'){openBookRoute('inputdata');return;}
   dock.toggleMenu();return;
  }
  closeDockMenu();
@@ -768,7 +768,13 @@ function dockAction(key){
  if(role==='warga'&&['finance','agenda','profile'].includes(key)){
   void navigatePortal(paths[key]);return;
  }
- if(key==='book'){openBookRoute('inputdata');return;}
+ if(key==='book'){openBookRoute('home');return;}
+ if(portal==='book'&&role==='superadmin'){
+  if(key==='book-home'){openBookRoute('home');return;}
+  if(key==='book-iuran'){openBookRoute('monitor');return;}
+  if(key==='book-report'){openBookRoute('laporan');return;}
+  if(key==='book-cash'){window.pilihMenu?.('riwayat',{historyType:'kasumum'});return;}
+ }
  if(key==='superadmin'){void navigatePortal(paths.superadmin);return;}
  const route={bank:'dashboard',deposit:'setoran',sale:'penjualan',payout:'bank-payout',history:'bank-history',report:role==='warga'?'bank-report':'laporan'}[key];
  if(route)openBankRoute(route);

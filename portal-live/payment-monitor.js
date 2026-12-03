@@ -45,8 +45,9 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
   function render() {
     if (!model) return;
     const payerId = el('payer').value;
-    const residents = model.records.filter(row => !payerId || row.id === payerId);
-    const rows = residents.map(amounts);
+    const statusFilter=el('status-filter')?.value||'';
+    const rows = model.records.filter(row => !payerId || row.id === payerId).map(amounts).filter(row=>!statusFilter||row.state===statusFilter);
+    const residents=rows.map(row=>row.member);
     for (const key of ['paid','due','balance']) {
       el(key).textContent = rupiah.format(rows.reduce((sum,row) => sum + row[key], 0));
     }
@@ -188,7 +189,8 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
     closeDetail();
     if (!yearModel) return;
     const selected = el('payer').value;
-    const residents = yearModel.records.filter(row => !selected || row.id === selected);
+    const filter=el('status-filter')?.value||'',allowedIds=filter&&model?new Set(model.records.map(amounts).filter(row=>row.state===filter).map(row=>row.member.id)):null;
+    const residents = yearModel.records.filter(row => (!selected || row.id === selected)&&(!allowedIds||allowedIds.has(row.id)));
     el('year-count').textContent = residents.length + ' warga · ' + yearModel.period.slice(0,4) +
       ' · Data portal sejak ' + monthName(yearModel.firstMonth,'long');
     const grid = el('year-grid');grid.replaceChildren();
@@ -296,8 +298,9 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
   el('month').addEventListener('change',load);
   el('retry').addEventListener('click',load);
   el('payer').addEventListener('change',render);
+  el('status-filter')?.addEventListener('change',render);
   el('export').addEventListener('click',download);
-  __f4.window.F4PaymentMonitor = {open:() => {load();loadYear();}};
+  __f4.window.F4PaymentMonitor = {open:(options={}) => {if(/^20\d\d-(0[1-9]|1[0-2])$/.test(options.period||'')){el('month').value=options.period;el('year').value=options.period.slice(0,4);}if(el('status-filter'))el('status-filter').value=options.status||'';if(options.status)el('payer').value='';__f4.window.refreshAllCustomSelects?.();load();loadYear();}};
 })();
 
 });
