@@ -78,7 +78,7 @@ async function load(){
   }
  }
  function modal(titleText){
-  const dialog=el('dialog','rp-agenda-dialog');dialog.setAttribute('aria-label',titleText);const top=el('div','rp-agenda-modal-head');top.append(el('h2','',titleText));const close=btn('×',()=>dialog.close(),'rp-agenda-close');close.setAttribute('aria-label','Tutup');top.append(close);dialog.append(top);root.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});return {dialog,close};
+  const dialog=el('dialog','rp-agenda-dialog');dialog.setAttribute('aria-label',titleText);const top=el('div','rp-agenda-modal-head');top.append(el('h2','',titleText));const close=btn('',()=>dialog.close(),'rp-agenda-close');close.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';close.setAttribute('aria-label','Tutup');top.append(close);dialog.append(top);root.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});return {dialog,close};
  }
  function updateOwned(row){
   const event=residentEvent(row,true);ownEvents=ownEvents.filter(x=>x.id!==event.id);ownEvents.push(event);events=events.filter(x=>x.id!==event.id);month=event.date.slice(0,7);selected=event.date;paint();
@@ -88,14 +88,14 @@ async function load(){
   const {dialog,close}=modal(event?'Edit agenda':'Tambah agenda'),form=el('form','rp-agenda-form'),error=el('p','rp-agenda-error');error.setAttribute('role','alert');error.hidden=true;
   function field(type,placeholder,value,max,required=false){const x=el('input','rp-agenda-field');x.type=type;x.placeholder=placeholder;x.setAttribute('aria-label',placeholder);x.value=value||'';if(max)x.maxLength=max;x.required=required;return x}
   const name=field('text','Nama agenda',event?.title,160,true),date=field('date','Tanggal',event?.date||selected||(month===today().slice(0,7)?today():month+'-01'),0,true),time=field('time','Waktu',event?.time,0);
-  const pair=el('div','rp-agenda-fields');for(const [caption,input] of [['Tanggal',date],['Waktu (opsional)',time]]){const label=el('label','rp-agenda-field-label',caption);label.append(input);pair.append(label)}
+  const pair=el('div','rp-agenda-fields');date.dataset.f4FieldLabel='Tanggal';time.dataset.f4FieldLabel='Waktu (opsional)';for(const input of [date,time]){const wrap=el('div','rp-agenda-picker-field');wrap.append(input);pair.append(wrap)}
   const location=field('text','Lokasi (opsional)',event?.location,160),notes=el('textarea','rp-agenda-field');notes.placeholder='Catatan (opsional)';notes.setAttribute('aria-label','Catatan (opsional)');notes.rows=3;notes.maxLength=1500;notes.value=event?.description||'';
   const privacy=el('fieldset','rp-agenda-privacy');privacy.append(el('legend','','Visibilitas'));
   for(const [value,icon,label,detail] of [['pribadi','private','Pribadi','Hanya Anda yang dapat melihatnya.'],['publik','public','Publik','Tampil di kalender umum, termasuk pengunjung tanpa login.']]){
    const row=el('label','rp-agenda-choice'),radio=el('input');radio.type='radio';radio.name='visibility';radio.value=value;radio.checked=(event?.visibility||'pribadi')===value;
    const copy=el('span','rp-agenda-choice-copy');copy.append(el('strong','',label),el('small','',detail));row.append(radio,agendaIcon(icon),copy);privacy.append(row);
   }
-  const submit=el('button','rp-agenda-submit','Simpan agenda');submit.type='submit';form.append(name,pair,location,notes,privacy,error,submit);dialog.append(form);dialog.showModal();
+  const submit=el('button','rp-agenda-submit','Simpan agenda');submit.type='submit';form.append(name,pair,location,notes,privacy,error,submit);dialog.append(form);win.f4ModernControls?.scan(form);dialog.showModal();win.f4ModernControls?.scan(form);
   form.addEventListener('submit',async e=>{
    e.preventDefault();if(busy||!stillCurrent())return;const selectedPrivacy=form.querySelector('input[name=visibility]:checked')?.value||'pribadi';
    busy=true;submit.disabled=true;close.disabled=true;error.hidden=true;submit.textContent='Menyimpan…';
