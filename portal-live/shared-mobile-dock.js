@@ -82,8 +82,8 @@ function markSharedDock(){
  const route=bankRoute||new URLSearchParams(location.search).get('halaman')||window.f4BankAppCurrentRoute?.()||'dashboard';
  const currentBookRoute=bookRoute||new URLSearchParams(location.search).get('halaman')||'';
  let active=({portal:'home',simple:'home',book:'book',superadmin:'superadmin',bank:'bank',finance:'finance',agenda:'agenda',profile:'profile'})[portal]||'home';
- if(dockRole==='superadmin'&&portal==='book')active=({home:'book-home',monitor:'book-iuran',input:'input',inputdata:'input',transaksi:'input',kas:'book-cash',laporan:'book-report','riwayat:iuran':'book-iuran','riwayat:kasumum':'book-cash','riwayat:batch':'book-cash'})[currentBookRoute||'home']||'book-home';
- if(!itemsFor(dockRole)?.some(item=>item[0]===active))active=portal==='book'?'book-home':'home';
+ if(dockRole==='superadmin'&&portal==='book')active=({home:'book-home',monitor:'book-iuran',input:'input',inputdata:'input',transaksi:'input',kas:'book-cash',laporan:'book-report','riwayat:iuran':'book-iuran','riwayat:kasumum':'book-cash','riwayat:batch':'book-cash',pinjaman:'input',talangan:'input',denda:'input'})[currentBookRoute||'home']||'';
+ if(!itemsFor(dockRole)?.some(item=>item[0]===active))active=portal==='book'?'':'home';
  let action='';
  if(dockRole==='superadmin'){
   if((portal==='bank'&&route==='setoran')||(portal==='book'&&currentBookRoute==='input'))action='input';

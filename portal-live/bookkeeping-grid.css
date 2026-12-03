@@ -943,6 +943,6 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-services{margin-top:20px;padding:12px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .bh-services nav{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0}
 .bh-service{min-width:0;display:flex;align-items:center;gap:7px;padding:6px 9px;color:#514168;font-size:13px;min-height:34px;border-radius:8px}.bh-service svg{width:19px;height:19px;color:#7135c5;flex:none}.bh-service span{text-align:center}
-@media(min-width:1024px){.bh-service:hover,.bh-due-pay:hover{background:#f5efff}}
+@media(min-width:1024px){.bh-services{display:none}.bh-due-pay:hover{background:#f5efff}}
 @media(max-width:1023px){.bh-grid{grid-template-columns:minmax(0,1fr);gap:14px}.bh-main,.bh-secondary{gap:14px}.bh-section{padding:14px}.bh-balance{padding:18px}.bh-action{min-height:82px}.bh-services{margin-top:14px;display:block}.bh-services nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.bh-service{display:grid;justify-items:center;padding:8px 3px}.bh-service svg{width:24px;height:24px}.bh-count strong{font-size:25px}.bh-heading h2{font-size:15px}.bh-service{font-size:11px}.bh-recent-row{gap:8px}}
 @media(max-width:360px){.bh-due-row{gap:6px}.bh-due-pay{padding:5px 7px}.bh-action{font-size:12px}.bh-services nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-recent-row>strong{font-size:12px}.bh-recent-row{grid-template-columns:30px minmax(0,1fr) auto}.bh-recent-icon{width:30px;height:30px}}

@@ -1848,8 +1848,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-home-v2" data-f4-defer></script>
-<link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261127-treasury-position-v61">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-home-v3">
+<link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-navigation-v4">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-navigation-v4">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -1859,7 +1859,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 <link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-content-dropdown-v1"></head>
 <body class="f4-direct-book">
-<div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-book-home-v2"></script>
+<div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-book-navigation-v4"></script>
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-violet-100">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
@@ -1883,17 +1883,17 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div class="f4-book-menu-list">
         <button type="button" data-menu-group="home" class="drawer-item active" onclick="pilihMenu('home')"><i data-lucide="house" aria-hidden="true"></i><span>Beranda</span></button>
         <button type="button" data-menu-group="monitor" class="drawer-item" onclick="pilihMenu('monitor')"><i data-lucide="users-round" aria-hidden="true"></i><span>Iuran</span></button>
-        <button type="button" data-menu-group="inputdata" class="drawer-item" onclick="pilihMenu('inputdata')"><i data-lucide="square-pen" aria-hidden="true"></i><span>Input Data</span></button>
-        <button type="button" data-menu-group="bookcash" class="drawer-item" onclick="pilihMenu('riwayat',{historyType:'kasumum'})"><i data-lucide="wallet" aria-hidden="true"></i><span>Buku Kas</span></button>
+        <button type="button" data-menu-group="inputdata" class="drawer-item" onclick="pilihMenu('input')"><i data-lucide="square-pen" aria-hidden="true"></i><span>Input Data</span></button>
+        <button type="button" data-menu-group="bookcash" class="drawer-item" onclick="pilihMenu('riwayat',{historyType:'kasumum',scope:'cash'})"><i data-lucide="wallet" aria-hidden="true"></i><span>Buku Kas</span></button>
         <button type="button" data-menu-group="laporan" class="drawer-item" onclick="pilihMenu('laporan')"><i data-lucide="file-chart-column" aria-hidden="true"></i><span>Laporan & Rekap</span></button>
         <div class="f4-book-menu-other" role="presentation">Lainnya</div>
-        <button type="button" data-menu-group="riwayat" class="drawer-item" onclick="pilihMenu('riwayat',{historyType:'iuran'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
-        <button type="button" data-menu-group="lainnya" class="drawer-item" onclick="pilihMenu('talangan')"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Pinjaman, talangan & denda</span></button>
+        <button type="button" data-menu-group="riwayat" class="drawer-item" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
+        <button type="button" data-menu-group="lainnya" class="drawer-item" onclick="pilihMenu('talangan')"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Kewajiban lain</span></button>
         <button data-menu-group="dataacuan" onclick="pilihMenu('dashboard')" class="drawer-item w-full flex items-center gap-3 px-3 py-3 rounded-xl border border-violet-100 text-left font-bold text-sm text-slate-700"><i data-lucide="database" class="w-4 h-4"></i><span>Data Acuan</span></button>
-              <div class="f4-book-menu-other" role="presentation">Portal</div>
-        <a class="drawer-item" href="/"><i data-lucide="house" aria-hidden="true"></i><span>Portal Utama</span></a>
-        <a class="drawer-item" href="/bank-sampah/"><i data-lucide="recycle" aria-hidden="true"></i><span>Bank Sampah</span></a>
-        <a class="drawer-item" href="/superadmin/"><i data-lucide="shield-check" aria-hidden="true"></i><span>Superadmin</span></a>
+              <div class="f4-book-menu-other book-mobile-portal" role="presentation">Portal</div>
+        <a class="drawer-item book-mobile-portal" href="/"><i data-lucide="house" aria-hidden="true"></i><span>Portal Utama</span></a>
+        <a class="drawer-item book-mobile-portal" href="/bank-sampah/"><i data-lucide="recycle" aria-hidden="true"></i><span>Bank Sampah</span></a>
+        <a class="drawer-item book-mobile-portal" href="/superadmin/"><i data-lucide="shield-check" aria-hidden="true"></i><span>Superadmin</span></a>
       </div>
     </div>
   </aside>
@@ -1902,8 +1902,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
   <section id="page-heading" class="mb-5">
     <div class="f4-book-heading-line">
-      <button id="f4-book-home-back" class="f4-book-home-back hidden" type="button" onclick="pilihMenu('inputdata')" aria-label="Kembali ke pilihan Input Data" title="Kembali ke pilihan Input Data"><i data-lucide="arrow-left" aria-hidden="true"></i></button>
-      <h1 id="page-title" class="text-2xl sm:text-3xl font-black text-violet-950">Beranda</h1><button id="iuran-history-shortcut" type="button" class="f4-iuran-history-shortcut hidden" onclick="pilihMenu('riwayat')"><i data-lucide="history"></i><span>Riwayat</span></button>
+      
+      <h1 id="page-title" class="text-2xl sm:text-3xl font-black text-violet-950">Beranda</h1><button id="book-all-history-shortcut" type="button" class="book-all-history-shortcut" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
     </div>
     <p id="page-subtitle" class="text-sm text-slate-500 mt-1"></p>
   </section>
@@ -1911,33 +1911,24 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
 
   <section class="card f4-book-workspace bg-white rounded-xl border border-violet-100 overflow-hidden">
-    <div id="group-nav-inputdata" class="group-nav f4-book-tab-shell f4-book-landing">
-      <nav class="f4-book-sections" aria-label="Pilih jenis pencatatan">
-        <button type="button" data-book-input-section="input" class="f4-book-section-btn" onclick="pilihMenu('input')">
-          <span class="f4-book-section-icon"><i data-lucide="users-round" aria-hidden="true"></i></span>
-          <span class="f4-book-section-label">Iuran Warga<small>Catat pembayaran bulanan dan susulan</small></span>
-          <i class="f4-book-section-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
-        </button>
-        <button type="button" data-book-input-section="kas" class="f4-book-section-btn" onclick="pilihMenu('transaksi')">
-          <span class="f4-book-section-icon"><i data-lucide="arrow-left-right" aria-hidden="true"></i></span>
-          <span class="f4-book-section-label">Transaksi Kas<small>Pemasukan, pengeluaran, dan buku kas</small></span>
-          <i class="f4-book-section-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
-        </button>
-        <button type="button" data-book-input-section="lainnya" class="f4-book-section-btn" onclick="pilihMenu('talangan')">
-          <span class="f4-book-section-icon"><i data-lucide="layout-grid" aria-hidden="true"></i></span>
-          <span class="f4-book-section-label">Kewajiban lainnya<small>Talangan, denda gorol, dan pinjaman</small></span>
-          <i class="f4-book-section-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
-        </button>
+    <div id="book-context-nav" class="group-nav hidden">
+      <nav id="book-iuran-nav" class="book-context-tabs hidden" aria-label="Iuran warga">
+        <button type="button" data-book-view="monitor" onclick="pilihMenu('monitor')">Pantau pembayaran</button>
+        <button type="button" data-book-view="riwayat:iuran" onclick="pilihMenu('riwayat',{historyType:'iuran',scope:'iuran'})">Riwayat iuran</button>
+        <button type="button" class="book-context-cta" onclick="pilihMenu('input')">Input iuran</button>
       </nav>
-      <nav id="f4-book-subnav-kas" class="f4-book-subnav hidden" aria-label="Pencatatan kas">
-        <button type="button" data-process-target="transaksi" class="process-btn" onclick="pilihMenu('transaksi')">Debit / Kredit</button>
-        <button type="button" data-process-target="kas" class="process-btn" onclick="pilihMenu('kas')">Buku Kas</button>
+      <nav id="book-cash-nav" class="book-context-tabs hidden" aria-label="Buku Kas">
+        <button type="button" data-book-view="riwayat:kasumum" onclick="pilihMenu('riwayat',{historyType:'kasumum',scope:'cash'})">Transaksi</button>
+        <button type="button" data-book-view="kas" onclick="pilihMenu('kas')">Pembukuan batch</button>
+        <button type="button" data-book-view="riwayat:batch" onclick="pilihMenu('riwayat',{historyType:'batch',scope:'cash'})">Riwayat batch</button>
       </nav>
-      <nav id="f4-book-subnav-lainnya" class="f4-book-subnav hidden" aria-label="Pencatatan lainnya">
-        <button type="button" data-process-target="talangan" class="process-btn" onclick="pilihMenu('talangan')">Talangan</button>
-        <button type="button" data-process-target="denda" class="process-btn" onclick="pilihMenu('denda')">Denda</button>
-        <button type="button" data-process-target="pinjaman" class="process-btn" onclick="pilihMenu('pinjaman')">Pinjaman</button>
-      </nav>
+      <div id="book-input-nav" class="book-input-nav hidden">
+        <select id="book-input-kind" class="field" data-no-custom="1" aria-label="Jenis input">
+          <option value="input">Iuran warga</option><option value="masuk">Pemasukan kas</option><option value="keluar">Pengeluaran kas</option>
+          <option value="pinjaman">Pinjaman</option><option value="talangan">Talangan</option><option value="denda">Denda</option>
+        </select>
+        <button type="button" class="book-context-cta" onclick="f4BookInputHistory()"><i data-lucide="history" aria-hidden="true"></i>Riwayat</button>
+      </div>
     </div>
     <div id="group-nav-dataacuan" class="group-nav hidden">
       <div class="tabs-scroll flex gap-2">
@@ -1964,7 +1955,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </section>
           <nav class="bh-actions" aria-label="Fungsi utama Pembukuan">
             <button type="button" class="bh-action bh-purple" onclick="pilihMenu('input')"><i data-lucide="wallet" aria-hidden="true"></i><span>Input Iuran</span></button>
-            <button type="button" class="bh-action bh-green" onclick="pilihMenu('riwayat',{historyType:'kasumum'})"><i data-lucide="arrow-left-right" aria-hidden="true"></i><span>Buku Kas</span></button>
+            <button type="button" class="bh-action bh-green" onclick="pilihMenu('riwayat',{historyType:'kasumum',scope:'cash'})"><i data-lucide="arrow-left-right" aria-hidden="true"></i><span>Buku Kas</span></button>
             <button type="button" class="bh-action bh-blue" onclick="pilihMenu('laporan')"><i data-lucide="file-chart-column" aria-hidden="true"></i><span>Laporan</span></button>
           </nav>
           <section class="bh-section bh-pay">
@@ -1984,8 +1975,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
         <div class="bh-secondary">
           <section class="bh-section bh-recent">
-            <div class="bh-heading"><h2>Transaksi kas terakhir</h2><button type="button" class="bh-link" onclick="pilihMenu('riwayat',{historyType:'kasumum',all:true})">Lihat semua <i data-lucide="chevron-right" aria-hidden="true"></i></button></div>
-            <div class="bh-cash-actions"><button type="button" class="bh-cash-in" onclick="pilihMenu('transaksi');setJenisKas('Pemasukan')"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-cash-out" onclick="pilihMenu('transaksi');setJenisKas('Pengeluaran')"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button></div>
+            <div class="bh-heading"><h2>Transaksi kas terakhir</h2><button type="button" class="bh-link" onclick="pilihMenu('riwayat',{historyType:'kasumum',scope:'cash',all:true})">Lihat semua <i data-lucide="chevron-right" aria-hidden="true"></i></button></div>
+            <div class="bh-cash-actions"><button type="button" class="bh-cash-in" onclick="pilihMenu('transaksi',{cashKind:'Pemasukan'})"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-cash-out" onclick="pilihMenu('transaksi',{cashKind:'Pengeluaran'})"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button></div>
             <div id="bh-recent" role="status" class="bh-list"><p class="bh-muted">Memuat transaksi…</p></div>
           </section>
           <section class="bh-section bh-attention">
@@ -2003,7 +1994,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
     </div>
 
     <div id="tab-monitor" class="tab-panel hidden p-4 sm:p-5">
-      <div class="bh-context-actions"><button type="button" class="bh-context-primary" onclick="pilihMenu('input')"><i data-lucide="plus" aria-hidden="true"></i><span>Input Iuran</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('riwayat',{historyType:'iuran'})"><i data-lucide="history" aria-hidden="true"></i><span>Riwayat Iuran</span></button></div>
       <div class="pm-filter">
         <label>Bulan iuran<input id="pm-month" type="month" required min="2000-01" max="2099-12"></label>
         <label>Nama dan rumah<select id="pm-payer" class="field"><option value="">Semua warga</option></select></label>
@@ -2135,8 +2125,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           <div class="trx-type">
             <label class="text-sm font-bold">Jenis Transaksi</label>
             <div class="grid grid-cols-2 gap-2 mt-1">
-              <button id="btn-jenis-pemasukan" type="button" onclick="setJenisKas('Pemasukan')" class="kas-jenis-btn rounded-xl border border-violet-200 bg-violet-600 text-white font-bold py-3">Debit</button>
-              <button id="btn-jenis-pengeluaran" type="button" onclick="setJenisKas('Pengeluaran')" class="kas-jenis-btn rounded-xl border border-violet-100 bg-white text-slate-600 font-bold py-3 hover:bg-violet-50">Kredit</button>
+              <button id="btn-jenis-pemasukan" type="button" onclick="setJenisKas('Pemasukan')" class="kas-jenis-btn rounded-xl border border-violet-200 bg-violet-600 text-white font-bold py-3">Pemasukan</button>
+              <button id="btn-jenis-pengeluaran" type="button" onclick="setJenisKas('Pengeluaran')" class="kas-jenis-btn rounded-xl border border-violet-100 bg-white text-slate-600 font-bold py-3 hover:bg-violet-50">Pengeluaran</button>
             </div>
             <input id="trx-jenis" type="hidden" value="Pemasukan">
           </div>
@@ -2512,8 +2502,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
     <div id="tab-riwayat" class="tab-panel hidden p-4 sm:p-5">
       <div class="mb-4">
-        <div class="f4-book-filter-picker">
-          <select id="f4-history-type" class="field" aria-label="Jenis riwayat" onchange="pilihRiwayat(this.value)">
+        <div id="book-history-picker" class="f4-book-filter-picker">
+          <select id="f4-history-type" class="field" data-no-custom="1" aria-label="Jenis riwayat" onchange="pilihMenu('riwayat',{scope:'all',historyType:this.value})">
             <option value="iuran">Iuran Warga</option>
             <option value="kasumum">Transaksi Kas</option>
             <option value="batch">Batch Kas</option>
@@ -2621,7 +2611,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
 
       <div id="history-kasumum-panel" class="hidden">
-        <div class="bh-context-actions"><button type="button" class="bh-context-primary" onclick="pilihMenu('transaksi');setJenisKas('Pemasukan')"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('transaksi');setJenisKas('Pengeluaran')"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('kas')"><i data-lucide="layers" aria-hidden="true"></i><span>Batch Kas</span></button></div>
+        <div class="bh-context-actions"><button type="button" class="bh-context-primary" onclick="pilihMenu('transaksi',{cashKind:'Pemasukan'})"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('transaksi',{cashKind:'Pengeluaran'})"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('kas')"><i data-lucide="layers" aria-hidden="true"></i><span>Batch Kas</span></button></div>
         <div class="f4-kas-period-filter mb-3">
           <div class="f4-kas-period-header">
             <div><strong>Periode transaksi kas</strong><span id="history-kas-period-info">Berdasarkan tanggal transaksi</span></div>
@@ -2756,7 +2746,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-home-v3"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-navigation-v4"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
 
@@ -3603,7 +3593,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
-<script src="/portal-live/direct-shell.js?v=20261203-book-home-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
+<script src="/portal-live/direct-shell.js?v=20261203-book-navigation-v4"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
   body .mdc-wrap{

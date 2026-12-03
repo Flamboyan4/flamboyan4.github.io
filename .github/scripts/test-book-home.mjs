@@ -46,7 +46,7 @@ try{
  assert.equal(await page.evaluate(()=>window.clicked.route),'input');
  assert.equal(await page.locator('.bh-recent-row').count(),1);
  await page.locator('.bh-recent-row').click();
- assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',all:true,search:'test-1'}});
+ assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',scope:'cash',all:true,search:'test-1'}});
  await page.locator('[data-bh-status="unpaid"]').click();
  assert.equal(await page.evaluate(()=>window.clicked.options.paymentStatus),'unpaid');
  for(const width of [320,360,390,430,1366]){
@@ -62,7 +62,7 @@ try{
  assert.equal(await page.locator('[data-dock-key="book-cash"]').getAttribute('aria-current'),'page');
  await page.evaluate(()=>window.F4MobileDock.setPortal('portal'));
  assert.deepEqual(await keys(),['home','bank','input','book','superadmin']);
- assert.ok(shell.includes("openBookRoute('inputdata')"));
+ assert.ok(shell.includes("if(portal==='book'){openBookRoute('input');return;}"));
  assert.ok(shell.includes("historyType:'kasumum'"));
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}
