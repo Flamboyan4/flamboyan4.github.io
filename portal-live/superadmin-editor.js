@@ -530,6 +530,81 @@ function populateJersey(rows,list,query){
  }
  list.append(wrap);
 }
+// Inline arisan edits share the existing audited partial-save API.
+// Drafts are local to this loaded list, including when search redraws it.
+let arisanInlineSerial=-1;
+const arisanInlineDrafts=new Map();
+function mountArisanInline(tr,record,action){
+ if(arisanInlineSerial!==requestSerial){arisanInlineDrafts.clear();arisanInlineSerial=requestSerial}
+ const serial=requestSerial,id=String(record.id),dateCell=tr.cells[3],statusCell=tr.cells[4];
+ const original={period_on:String(record.period_on||'').slice(0,10),status:String(record.status??'')};
+ let draft=arisanInlineDrafts.get(id);
+ if(!draft){draft={...original,busy:false,uncertain:false,message:''};arisanInlineDrafts.set(id,draft)}
+ const date=node('input');date.type='date';date.value=draft.period_on;date.required=true;date.setAttribute('aria-label','Jadwal '+record.host_name);date.dataset.f4FormControl='1';
+ const status=node('select');status.setAttribute('aria-label','Status '+record.host_name);status.dataset.f4FormControl='1';
+ const choices=[...new Set(['Sudah','Belum',...records.map(r=>String(r.status??'')).filter(Boolean),original.status].filter(Boolean))];
+ if(!original.status)status.append(new __f4.globals.Option('Pilih status',''));
+ for(const value of choices)status.append(new __f4.globals.Option(value,value));
+ status.value=draft.status;
+ dateCell.replaceChildren(date);statusCell.replaceChildren(status);
+ const controls=node('div',undefined,'f4-arisan-actions');
+ function icon(label,path,handler,danger=false){
+  const b=btn(label,handler,'f4-admin-btn f4-arisan-action'+(danger?' f4-admin-danger':''));
+  b.title=label;b.setAttribute('aria-label',label);b.dataset.iconOnly='';b.setAttribute('data-f4-keep-label','');
+  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.replaceChildren(svg);return b;
+ }
+ const save=icon('Simpan perubahan arisan','m5 12 4 4L19 6',persist);
+ const cancel=icon('Batalkan perubahan arisan','M18 6 6 18M6 6l12 12',()=>{draft.period_on=original.period_on;draft.status=original.status;draft.message='';date.value=draft.period_on;status.value=draft.status;date.dispatchEvent(new __f4.globals.Event('input'));status.dispatchEvent(new __f4.globals.Event('change'));sync()});
+ const del=icon('Hapus jadwal arisan','M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',()=>removeContentRecord(record,'arisan',del),true);
+ const note=node('small',undefined,'f4-arisan-inline-note');note.setAttribute('role','status');
+ controls.append(save,cancel,del);action.append(controls,note);
+ const dirty=()=>draft.period_on!==original.period_on||draft.status!==original.status;
+ function sync(){
+  const changed=dirty();
+  save.disabled=!changed||!draft.period_on||!draft.status||draft.busy||draft.uncertain;
+  cancel.hidden=!changed||draft.uncertain;cancel.disabled=draft.busy;
+  del.hidden=changed||draft.uncertain;del.disabled=draft.busy;
+  date.disabled=status.disabled=draft.busy||draft.uncertain;
+  note.textContent=draft.message;
+ }
+ function change(){draft.period_on=date.value;draft.status=status.value;draft.message='';sync()}
+ date.addEventListener('change',change);date.addEventListener('input',change);status.addEventListener('change',change);
+ async function persist(){
+  if(save.disabled||serial!==requestSerial||active!=='arisan'||!inContext())return;
+  const values={};
+  if(draft.period_on!==original.period_on)values.period_on=draft.period_on;
+  if(draft.status!==original.status)values.status=draft.status;
+  if(!Object.keys(values).length||!date.value||!status.value)return;
+  draft.busy=true;draft.message='Menyimpan…';sync();
+  let written=false;
+  try{
+   await send(base+'arisan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',id,values})});
+   written=true;
+   const fresh=await fetchData('arisan');
+   if(serial!==requestSerial||active!=='arisan')return;
+   const confirmed=fresh.find(r=>String(r.id)===id);
+   if(!confirmed||Object.entries(values).some(([key,value])=>String(confirmed[key]??'')!==value))throw Error('Baca ulang belum sesuai.');
+   arisanInlineDrafts.delete(id);
+   // Merge only this confirmed record, preserving unsaved edits in other rows.
+   records=records.map(r=>String(r.id)===id?confirmed:r).sort((a,b)=>String(a.period_on||'').localeCompare(String(b.period_on||''))||String(a.id).localeCompare(String(b.id)));
+   populate();
+   const info=main.querySelector('.f4-admin-note');if(info)info.textContent=records.length+' data · Jadwal tersimpan';
+  }catch(error){
+   if(serial!==requestSerial||active!=='arisan')return;
+   draft.uncertain=written;
+   draft.message=written?'Tersimpan; muat ulang untuk verifikasi.':'Gagal menyimpan: '+error.message;
+  }finally{
+   draft.busy=false;
+   if(serial===requestSerial&&active==='arisan'){
+    if(tr.isConnected)sync();
+    else if(arisanInlineDrafts.get(id)===draft)populate();
+   }
+  }
+ }
+ sync();
+}
 function populate(){
  const list=__f4.globals.document.getElementById('f4-admin-list');if(!list)return;
  list.replaceChildren();
@@ -583,7 +658,8 @@ function populate(){
      tr.append(td);
    }
    const action=node('td');
-   if(active==='obligations'){
+   if(active==='arisan')mountArisanInline(tr,x,action);
+   else if(active==='obligations'){
      const controls=node('div',__f4.globals.undefined,'f4-obligation-row-actions');
      controls.append(f4ObligationActionIcon('edit',()=>showForm(x)));
      if(obligationActive(x))controls.append(f4ObligationActionIcon('hapus',()=>removeObligation(x)));

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+const src=readFileSync('portal-live/superadmin-editor.js','utf8');
+const start=src.indexOf('let arisanInlineSerial=-1;'),end=src.indexOf('function populate(){',start);
+assert.ok(start>=0&&end>start);
+const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:768}});
+ const html=readFileSync('superadmin/index.html','utf8');
+ const style=html.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1]||'';
+ await page.setContent('<style>'+style+'</style><main><p class="f4-admin-note">2 data</p><table class="f4-obligation-grid" data-module="arisan"><tbody></tbody></table></main>');
+ await page.evaluate(source=>{
+  const __f4={globals:window},main=document.querySelector('main'),base='/api/v2/admin/content/';
+  let requestSerial=1,active='arisan',records=[{id:'a',period_on:'2026-12-01',host_name:'Warga uji A',status:'Belum'},{id:'b',period_on:'2027-01-01',host_name:'Warga uji B',status:'Sudah'}];
+  let server=structuredClone(records);window.writes=[];window.fail=false;
+  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+  const btn=(text,fn,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=fn;return b};
+  const send=async(url,options)=>{if(window.fail)throw Error('Koneksi uji');const p=JSON.parse(options.body);window.writes.push(p);server=server.map(r=>r.id===p.id?{...r,...p.values}:r);return {ok:true}};
+  const fetchData=async()=>structuredClone(server),inContext=()=>true,removeContentRecord=()=>{};
+  eval(source+'\nwindow.drawRows=()=>populate();function populate(){const body=document.querySelector("tbody");body.replaceChildren();for(const r of records){const tr=node("tr");for(let i=0;i<6;i++)tr.append(node("td"));tr.cells[1].textContent=r.host_name;mountArisanInline(tr,r,tr.cells[5]);body.append(tr)}};populate();');
+ },src.slice(start,end));
+ const first=page.locator('tbody tr').first(),date=first.locator('input[type=date]'),status=first.locator('select');
+ const save=first.getByRole('button',{name:'Simpan perubahan arisan'});
+ assert.equal(await save.isDisabled(),true);
+ await date.fill('2026-12-13');await status.selectOption('Sudah');
+ assert.equal(await page.evaluate(()=>window.writes.length),0);
+ assert.equal(await save.isEnabled(),true);
+ await page.evaluate(()=>window.drawRows());
+ assert.equal(await date.inputValue(),'2026-12-13');
+ await first.getByRole('button',{name:'Batalkan perubahan arisan'}).click();
+ assert.equal(await date.inputValue(),'2026-12-01');assert.equal(await status.inputValue(),'Belum');
+ await status.selectOption('Sudah');await page.evaluate(()=>window.fail=true);await save.click();
+ await first.getByText('Gagal menyimpan: Koneksi uji').waitFor();assert.equal(await status.inputValue(),'Sudah');
+ await page.evaluate(()=>window.fail=false);await save.click();
+ await page.waitForFunction(()=>document.querySelector('.f4-admin-note').textContent.includes('Jadwal tersimpan'));
+ assert.deepEqual(await page.evaluate(()=>window.writes),[{action:'save',id:'a',values:{status:'Sudah'}}]);
+ assert.equal(await first.locator('select').inputValue(),'Sudah');
+ assert.equal(await save.isDisabled(),true);
+ console.log('ARISAN_INLINE_PARTIAL_SAVE_CANCEL_FILTER_RETRY_OK');
+}finally{await browser.close()}
