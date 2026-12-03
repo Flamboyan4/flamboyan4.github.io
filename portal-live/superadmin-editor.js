@@ -1222,9 +1222,93 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
  };
 }
 
+// Meeting results are short forms: keep the filtered list mounted underneath.
+let meetingPopupClose=null;
+function showMeetingPopup(record){
+ if(!inContext()||active!=='meetings'||meetingPopupClose)return;
+ const serial=requestSerial,doc=__f4.globals.document,previous=doc.activeElement;
+ const shade=node('div',undefined,'f4-meeting-shade'),panel=node('section',undefined,'f4-meeting-panel');
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','f4-meeting-title');
+ const head=node('header',undefined,'f4-meeting-head'),title=node('h3',record?'Edit hasil rapat':'Tambah hasil rapat');title.id='f4-meeting-title';
+ const close=btn('',()=>dismiss(),'f4-admin-btn f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';
+ const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M18 6 6 18M6 6l12 12');svg.append(path);close.append(svg);
+ head.append(title,close);panel.append(head);shade.append(panel);
+ const form=node('form',undefined,'f4-admin-editor f4-meeting-form'),grid=node('div',undefined,'f4-admin-fields');
+ const fields={},labels={title:'Judul rapat',meeting_on:'Tanggal rapat',visibility:'Akses',summary:'Ringkasan rapat',document_ref:'URL Google Docs / Drive'};
+ const original={};
+ for(const key of ['title','meeting_on','visibility','summary','document_ref']){
+  const wrap=node('label'),input=node(key==='summary'?'textarea':key==='visibility'?'select':'input');
+  if(key==='visibility'){for(const [v,t] of [['publik','Publik'],['privat','Privat']])input.append(new __f4.globals.Option(t,v));}
+  else if(key==='summary')input.rows=4;
+  else input.type=key==='meeting_on'?'date':key==='document_ref'?'url':'text';
+  input.name=key;input.placeholder=labels[key];input.setAttribute('aria-label',labels[key]);input.dataset.f4FieldLabel=labels[key];input.dataset.f4FormControl='1';
+  input.required=key==='title';if(key==='title')input.maxLength=500;if(key==='summary')input.maxLength=5000;if(key==='document_ref')input.maxLength=500;
+  const raw=String(record?.[key]??(key==='visibility'?'publik':''));original[key]=raw;input.value=raw;fields[key]=input;wrap.append(input);grid.append(wrap);
+ }
+ arrangeAdminFields(grid,[['title'],['meeting_on','visibility'],['summary'],['document_ref']]);
+ const note=node('p','','f4-admin-message');note.setAttribute('role','status');
+ const actions=node('div',undefined,'f4-warga-form-actions');
+ const cancel=btn('Batal',()=>dismiss()),save=btn('Simpan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary');
+ actions.append(cancel,save);form.append(grid,note,actions);panel.append(form);
+ let busy=false,committed=false,done=false;
+ const previousInert=[...main.children].map(n=>[n,n.inert]);for(const [n] of previousInert)n.inert=true;
+ main.append(shade);
+ const current=()=>!done&&shade.isConnected&&serial===requestSerial&&active==='meetings'&&inContext();
+ function finish(force=false){
+  if(done||busy&&!force)return;done=true;
+  doc.removeEventListener('keydown',onKey,true);observer.disconnect();
+  if(shade.isConnected)__f4.window.f4ModernControls?.close();
+  shade.remove();for(const [n,inert] of previousInert)n.inert=inert;
+  if(meetingPopupClose===finish)meetingPopupClose=null;
+  if(previous?.isConnected)previous.focus({preventScroll:true});
+ }
+ function dismiss(){if(!busy)finish()}
+ function onKey(e){
+  if(!current()||doc.body.classList.contains('f4-custom-picker-open'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();return}
+  if(e.key!=='Tab')return;
+  const items=[...panel.querySelectorAll('button,input,textarea,select,a[href]')].filter(n=>!n.disabled&&n.tabIndex>=0&&n.getClientRects().length);
+  if(!items.length)return;
+  const first=items[0],last=items.at(-1),focused=doc.activeElement;
+  if(e.shiftKey&&(focused===first||!panel.contains(focused))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(focused===last||!panel.contains(focused))){e.preventDefault();first.focus()}
+ }
+ const observer=new __f4.globals.MutationObserver(()=>{if(!shade.isConnected)finish(true)});
+ observer.observe(main,{childList:true});meetingPopupClose=finish;
+ doc.addEventListener('keydown',onKey,true);
+ shade.addEventListener('click',e=>{if(e.target===shade)dismiss()});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!current()||busy||committed||!form.reportValidity())return;
+  const values={};
+  for(const [key,field] of Object.entries(fields)){const v=field.value.trim();if(!record||v!==original[key])values[key]=v}
+  if(!fields.title.value.trim()){note.textContent='Judul rapat wajib diisi.';return}
+  if(fields.document_ref.value&&!/^https:\/\//i.test(fields.document_ref.value)){note.textContent='Gunakan tautan dokumen HTTPS.';return}
+  if(!Object.keys(values).length){finish();return}
+  busy=true;save.disabled=cancel.disabled=close.disabled=true;for(const field of Object.values(fields))field.disabled=true;note.textContent='Menyimpan…';
+  try{
+   const result=await send(base+'meetings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',...(record?{id:record.id}:{}),values})});
+   committed=true;if(!current())return;
+   const next=await fetchData('meetings');if(!current())return;
+   const id=String(record?.id||result.id||''),confirmed=next.find(x=>String(x.id)===id);
+   if(!confirmed||Object.entries(values).some(([key,v])=>String(confirmed[key]??'')!==v))throw Error('Baca ulang belum sesuai.');
+   records=next;finish(true);populate();const info=main.querySelector('.f4-admin-note');if(info)info.textContent=records.length+' data · Hasil rapat tersimpan';
+  }catch(error){
+   if(!current())return;
+   note.textContent=committed?'Data diterima server, tetapi belum terverifikasi. Muat ulang daftar; jangan simpan dua kali.':'Gagal menyimpan: '+error.message;
+   if(committed){save.textContent='Muat ulang daftar';save.onclick=()=>{finish(true);void __f4.window.openSuperadminEditor('meetings')}}
+  }finally{
+   busy=false;if(current()){save.disabled=cancel.disabled=close.disabled=false;for(const field of Object.values(fields))field.disabled=committed}
+  }
+ });
+ __f4.window.f4ModernControls?.scan(panel);
+ // Focus the close control, not a text input: avoid automatically opening the mobile keyboard.
+ close.focus({preventScroll:true});
+}
+
 function showForm(record){
  let collectProjectOrderFields=null;
  if(!inContext())return;
+ if(active==='meetings')return showMeetingPopup(record);
  if(active==='documentation'||active==='inventory')return showUnifiedForm(active,record);
  editing=true;
  if(record?._f4_bank_kind)return showBankForm(record._f4_bank_kind,record);
@@ -2042,9 +2126,10 @@ async function openUnifiedDocumentation(kind){
    reload:()=>openUnifiedDocumentation(kind)});
  }catch(error){if(current())mount.replaceChildren(node('p','Dokumentasi tidak dapat dimuat: '+error.message,'f4-admin-note'),btn('Muat Ulang',()=>openUnifiedDocumentation(kind)))}
 }
-__f4.window.f4CancelSuperadminEditor=()=>{requestSerial++;};
+__f4.window.f4CancelSuperadminEditor=()=>{meetingPopupClose?.(true);requestSerial++;};
 __f4.window.openSuperadminEditor=async(kind)=>{
  if(!inContext())return;
+ meetingPopupClose?.(true);
  if(kind==='residents'){nav(kind);return}
  if(['documentation','bank_albums'].includes(kind))return openUnifiedDocumentation(kind);
  if(bankModules[kind])return openBankAdminEditor(kind);

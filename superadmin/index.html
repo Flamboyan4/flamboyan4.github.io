@@ -52,6 +52,20 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 .f4-arisan-round-grid td:last-child{width:118px;min-width:118px}
 .f4-admin-controls>select[aria-label="Putaran arisan"],.f4-admin-controls>.f4-control-trigger[aria-label="Putaran arisan"]{flex:0 1 280px;min-width:160px;max-width:300px}
 @media(max-width:700px){.f4-arisan-round-toolbar>:is(input,select,.f4-control-trigger){max-width:none}.f4-arisan-round-grid{min-width:500px}}
+
+/* Short meeting-result form: modal on desktop and small screens, same shared fields. */
+#f4-account-page .f4-meeting-shade{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:16px;background:rgba(18,29,45,.48);box-sizing:border-box;overscroll-behavior:contain}
+#f4-account-page .f4-meeting-panel{box-sizing:border-box;width:min(100%,620px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--edge);border-radius:16px;box-shadow:0 18px 60px #14233340;color:var(--navy)}
+#f4-account-page .f4-meeting-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--edge)}
+#f4-account-page .f4-meeting-head h3{font-size:18px;margin:0;font-weight:750}
+#f4-account-page .f4-meeting-close{display:grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;background:white;border:1px solid var(--edge);border-radius:8px}
+#f4-account-page .f4-meeting-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#f4-account-page .f4-meeting-form{margin:0;border:0;border-radius:0;padding:18px 20px 20px}
+#f4-account-page .f4-meeting-form .f4-admin-fields label{gap:0;min-width:0}
+#f4-account-page .f4-meeting-form .f4-admin-message:empty{display:none}
+#f4-account-page .f4-meeting-form .f4-warga-form-actions{margin-top:16px}
+@media(max-width:600px){#f4-account-page .f4-meeting-shade{padding:12px}#f4-account-page .f4-meeting-panel{max-height:calc(100dvh - 24px)}#f4-account-page .f4-meeting-head,#f4-account-page .f4-meeting-form{padding:14px}}
+
 </style>
 <script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}
@@ -411,7 +425,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261203-compact-numbered-v1"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-agenda-inline-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-meeting-popup-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261203-cms-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
