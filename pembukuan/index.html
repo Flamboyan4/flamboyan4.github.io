@@ -1849,7 +1849,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-home-v2" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261127-treasury-position-v61">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-home-v2">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-home-v3">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -1974,6 +1974,12 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             </div>
             <div class="bh-progress" aria-hidden="true"><span id="bh-progress-settled"></span><span id="bh-progress-partial"></span><span id="bh-progress-unpaid"></span></div>
             <p id="bh-pay-note" class="bh-muted" role="status">Memuat pembayaran…</p>
+            <div class="bh-due">
+              <div class="bh-due-head"><h3>Belum lunas</h3><div class="bh-due-total"><small>Sisa iuran bulan ini</small><strong id="bh-due-total">—</strong></div></div>
+              <div id="bh-due-list" class="bh-due-list" aria-live="polite"><p class="bh-muted">Memuat daftar warga…</p></div>
+              <p id="bh-due-note" class="bh-muted" role="status" hidden></p>
+              <button id="bh-due-more" type="button" class="bh-link bh-due-more" aria-expanded="false" aria-controls="bh-due-list" hidden></button>
+            </div>
           </section>
         </div>
         <div class="bh-secondary">
@@ -2750,7 +2756,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-home-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-home-v3"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
 

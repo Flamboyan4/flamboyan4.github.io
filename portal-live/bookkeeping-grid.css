@@ -926,7 +926,23 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-recent-icon svg,.bh-task-icon svg{width:20px;height:20px}.bh-recent-row>span:nth-child(2),.bh-task>span:nth-child(2){min-width:0;color:#302147;font-size:13px;font-weight:600}
 .bh-recent-row>span:nth-child(2)>strong{display:block;font-size:13px;font-weight:650;overflow-wrap:anywhere}.bh-recent-row small,.bh-task small{display:block;font-size:11px;color:#766d83;font-weight:400;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
 .bh-recent-row>strong{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.bh-task>svg{width:16px;height:16px;color:#9b90aa}
-.bh-attention .bh-heading{margin-bottom:4px}.bh-services{margin-top:20px}.bh-services nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
-.bh-service{min-width:0;display:grid;justify-items:center;gap:7px;padding:8px 3px;color:#514168;font-size:12px}.bh-service svg{width:24px;height:24px;color:#7135c5}.bh-service span{text-align:center}
-@media(max-width:1023px){.bh-grid{grid-template-columns:minmax(0,1fr);gap:14px}.bh-main,.bh-secondary{gap:14px}.bh-section{padding:14px}.bh-balance{padding:18px}.bh-action{min-height:82px}.bh-services{margin-top:14px}.bh-count strong{font-size:25px}.bh-heading h2{font-size:15px}.bh-service{font-size:11px}.bh-recent-row{gap:8px}}
-@media(max-width:360px){.bh-action{font-size:12px}.bh-services nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-recent-row>strong{font-size:12px}.bh-recent-row{grid-template-columns:30px minmax(0,1fr) auto}.bh-recent-icon{width:30px;height:30px}}
+.bh-attention .bh-heading{margin-bottom:4px}
+.bh-due{margin-top:17px;padding-top:14px;border-top:1px solid #eee9f4}
+.bh-due-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bh-due-head h3{font-size:14px;font-weight:700;margin:0}
+.bh-due-total{text-align:right;min-width:0}.bh-due-total small{display:block;color:#776d87;font-size:11px}.bh-due-total strong{display:block;color:#c93a48;font-size:16px;font-weight:700}
+.bh-due-list{min-width:0;font-size:13px;color:#776d87}
+.bh-due-list.is-expanded{max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.bh-due-list.is-expanded::-webkit-scrollbar{display:none}
+.bh-due-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #eee9f4}
+.bh-due-row:last-child{border-bottom:0}.bh-due-dot{width:7px;height:7px;border-radius:50%;background:#df4655}.bh-due-dot.partial{background:#e9ac2c}
+.bh-due-row>div{min-width:0}.bh-due-row>div>strong{display:block;font-size:13px;font-weight:650;color:#302147;overflow-wrap:break-word}.bh-due-row small{display:block;color:#776d87;font-size:11px;margin-top:3px}
+.bh-due-amount{color:#302147;font-size:13px;white-space:nowrap;font-weight:650}
+.bh-due-pay{border:1px solid #e6dcef;border-radius:8px;padding:6px 10px;color:#7135c5;font-size:12px;font-weight:650;min-height:34px;background:#fff}
+.bh-due-more{margin-top:7px;min-height:30px}.bh-due-more[hidden],#bh-due-note[hidden]{display:none}
+.bh-services{margin-top:20px;padding:12px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bh-services nav{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0}
+.bh-service{min-width:0;display:flex;align-items:center;gap:7px;padding:6px 9px;color:#514168;font-size:13px;min-height:34px;border-radius:8px}.bh-service svg{width:19px;height:19px;color:#7135c5;flex:none}.bh-service span{text-align:center}
+@media(min-width:1024px){.bh-service:hover,.bh-due-pay:hover{background:#f5efff}}
+@media(max-width:1023px){.bh-grid{grid-template-columns:minmax(0,1fr);gap:14px}.bh-main,.bh-secondary{gap:14px}.bh-section{padding:14px}.bh-balance{padding:18px}.bh-action{min-height:82px}.bh-services{margin-top:14px;display:block}.bh-services nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.bh-service{display:grid;justify-items:center;padding:8px 3px}.bh-service svg{width:24px;height:24px}.bh-count strong{font-size:25px}.bh-heading h2{font-size:15px}.bh-service{font-size:11px}.bh-recent-row{gap:8px}}
+@media(max-width:360px){.bh-due-row{gap:6px}.bh-due-pay{padding:5px 7px}.bh-action{font-size:12px}.bh-services nav{grid-template-columns:repeat(3,minmax(0,1fr))}.bh-recent-row>strong{font-size:12px}.bh-recent-row{grid-template-columns:30px minmax(0,1fr) auto}.bh-recent-icon{width:30px;height:30px}}
