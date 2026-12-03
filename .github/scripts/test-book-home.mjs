@@ -21,7 +21,7 @@ try{
  await page.setContent('<style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px system-ui}button{font:inherit;background:transparent;border:0;padding:0;cursor:pointer}h2,p{margin:0}'+css.slice(css.indexOf('/* Beranda Pembukuan — owner khusus'))+'</style><main>'+markup+'</main>');
  await page.evaluate(({homeCode})=>{
   const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
-  const __f4={globals:{document,Date,fetch:async url=>({ok:true,json:async()=>url.includes('treasury')?{confirmed:true,balances:[{fund_id:'kas_rt',amount_rp:100000},{fund_id:'kas_rt',amount_rp:25000},{fund_id:'other',amount_rp:999}]}:{firstMonth:'2026-01',records:[{due:{A:100},paid:{A:100}},{id:'p1',nama:'Warga Sebagian',rumah:'A5/1',due:{A:100},paid:{A:30}},{id:'p2',nama:'Warga Belum',rumah:'A5/2',due:{A:100},paid:{}},{due:{A:0},paid:{}},{due:{A:100},paid:{},review:true}]}}),lucide:{createIcons(){}}},window};
+  const __f4={globals:{document,Date,fetch:async url=>({ok:true,json:async()=>url.includes('treasury')?{confirmed:true,balances:[{fund_id:'kas_rt',amount_rp:100000},{fund_id:'kas_rt',amount_rp:25000},{fund_id:'other',amount_rp:999}]}:{firstMonth:'2026-01',records:[{due:{IURAN_BULANAN:100,ARISAN:60},paid:{IURAN_BULANAN:100}},{id:'p1',nama:'Warga Sebagian',rumah:'A5/1',due:{IURAN_BULANAN:100,ARISAN:60},paid:{IURAN_BULANAN:30,ARISAN:60}},{id:'p2',nama:'Warga Belum',rumah:'A5/2',due:{IURAN_BULANAN:100},paid:{}},{due:{A:0},paid:{}},{due:{A:100},paid:{},review:true}]}}),lucide:{createIcons(){}}},window};
   const DATA={config:{TANGGAL_SETOR_RT:10}},BULAN=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],BATCH_SCRIPT_URL='test';
   const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID'),historyDateTs=d=>Date.parse(d),histDate=d=>d,f4CashHumanTitle=x=>x.keterangan;
   const jsonp=async (_,p)=>({status:'success',data:p.action==='laporankas'?{ringkasan:{debit:15000,kredit:3000}}:p.action==='datatransaksikas'?[{status:'AKTIF',debit:15000,kredit:0,tanggal:today,idTransaksi:'test-1',keterangan:'Kas Lorong'},{status:'BATAL',debit:20000,kredit:0,tanggal:today,idTransaksi:'cancelled',keterangan:'Batal'}]:{ringkasan:{nominalBelum:20000,totalSisa:0}}});
@@ -47,8 +47,8 @@ try{
  assert.equal(await page.locator('.bh-recent-row').count(),1);
  await page.locator('.bh-recent-row').click();
  assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',scope:'all',all:true,search:'test-1'}});
- await page.locator('[data-bh-status="unpaid"]').click();
- assert.equal(await page.evaluate(()=>window.clicked.options.paymentStatus),'unpaid');
+ assert.equal(await page.locator('#bh-arisan-settled').textContent(),'1');
+ assert.equal(await page.locator('#bh-arisan-unpaid').textContent(),'1');
  for(const width of [320,360,390,430,1366]){
   await page.setViewportSize({width,height:800});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
