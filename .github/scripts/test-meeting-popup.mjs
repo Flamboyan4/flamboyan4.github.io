@@ -14,6 +14,7 @@ try{
   let server=structuredClone(records);window.writes=[];window.failRead=false;
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
   const btn=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.onclick=fn;return b};
+  let adminFormPopup=null;
   const inContext=()=>true,arrangeAdminFields=(grid,rows)=>{const fields=new Map([...grid.children].map(w=>[w.querySelector('[name]').name,w]));grid.dataset.saLayout='rows';for(const keys of rows){const row=node('div',undefined,'sa-form-row');for(const key of keys)row.append(fields.get(key));grid.append(row)}},populate=()=>{main.querySelector('td').textContent=records.at(-1).title;};
   const send=async(url,opts)=>{const p=JSON.parse(opts.body);window.writes.push(p);if(p.id)server=server.map(r=>r.id===p.id?{...r,...p.values}:r);else server.push({id:'b',...p.values});return {id:p.id||'b'}};
   const fetchData=async()=>{if(window.failRead)throw Error('read failure');return structuredClone(server)};

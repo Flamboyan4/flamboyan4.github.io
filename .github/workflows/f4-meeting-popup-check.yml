@@ -1,10 +1,10 @@
 name: F4 Meeting Popup Check
 on:
   pull_request:
-    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-meeting-popup.mjs','.github/workflows/f4-meeting-popup-check.yml']
+    paths: ['portal-live/superadmin-editor.js','portal-live/superadmin-content.js','superadmin/index.html','.github/scripts/test-shared-admin-popup.mjs','.github/scripts/test-meeting-popup.mjs','.github/workflows/f4-meeting-popup-check.yml']
   push:
     branches: [main]
-    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-meeting-popup.mjs','.github/workflows/f4-meeting-popup-check.yml']
+    paths: ['portal-live/superadmin-editor.js','portal-live/superadmin-content.js','superadmin/index.html','.github/scripts/test-shared-admin-popup.mjs','.github/scripts/test-meeting-popup.mjs','.github/workflows/f4-meeting-popup-check.yml']
 permissions:
   contents: read
 jobs:
@@ -18,5 +18,7 @@ jobs:
           node-version: '22'
       - run: |
           node --check portal-live/superadmin-editor.js
+          node --check portal-live/superadmin-content.js
           npm install --no-save --ignore-scripts playwright-core@1.57.0
           node .github/scripts/test-meeting-popup.mjs
+          node .github/scripts/test-shared-admin-popup.mjs

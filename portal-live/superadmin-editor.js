@@ -265,6 +265,7 @@ async function removeContentRecord(record,kind,button){
  }
 }
 function header(label,description){
+ adminFormPopup?.close(true);
  __f4.window.f4SuperadminRememberTabScroll?.();
  main.replaceChildren();
  const def=types[active];
@@ -340,10 +341,11 @@ function f4ObligationControl(key,title,{type='number',value='0',required=true}={
  wrap.append(field);return {wrap,field};
 }
 async function showAddObligationPayer(){
- if(active!=='obligations'||!inContext())return;
+ if(active!=='obligations'||!inContext()||adminFormPopup||meetingPopupClose)return;
+ const serial=requestSerial;
  editing=true;
- header('Tambah Pembayar','Kewajiban digunakan pada pembayaran yang belum dicatat.');
- const form=node('form',__f4.globals.undefined,'f4-admin-editor f4-obligation-form');form.noValidate=true;main.append(form);
+ const form=node('form',__f4.globals.undefined,'f4-admin-editor f4-obligation-form');form.noValidate=true;
+ const popup=mountAdminFormPopup(form,'Tambah Pembayar',{onClose:()=>{editing=false}});if(!popup){editing=false;return}
  const identity=node('div',__f4.globals.undefined,'f4-obligation-identity');
  const {wrap:houseWrap,field:house}=f4ObligationControl('household_id','Rumah',{type:'select'});
  house.append(new __f4.globals.Option('Memuat rumah…',''));
@@ -364,7 +366,7 @@ async function showAddObligationPayer(){
  const notice=node('p','','f4-admin-message');notice.setAttribute('role','status');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions f4-obligation-actions');
  const submit=btn('Simpan Pembayar',()=>{if(form.reportValidity())form.requestSubmit()},'f4-admin-primary');
- actions.append(btn('Batal',viewList),submit);form.append(actions);
+ actions.append(btn('Batal',()=>popup.close()),submit);form.append(actions);submit.disabled=true;
  try{
    const data=await send('https://api.flamboyan4.web.id/api/v2/admin/residents');
    const unique=new __f4.globals.Map();
@@ -373,17 +375,18 @@ async function showAddObligationPayer(){
    house.replaceChildren(new __f4.globals.Option('Pilih rumah…',''));
    for(const [id,label] of [...unique].sort((a,b)=>a[1].localeCompare(b[1],'id',{numeric:true})))
      house.append(new __f4.globals.Option(label,id));
-   if(!unique.size){notice.textContent='Belum ada rumah. Tambah rumah dahulu di Data Warga & Rumah.';submit.disabled=true;}
+   submit.disabled=!unique.size;
+   if(!unique.size){notice.textContent='Belum ada rumah. Tambah rumah dahulu di Data Warga & Rumah.';}
  }catch(error){notice.textContent='Gagal memuat rumah: '+error.message;submit.disabled=true;}
  form.addEventListener('submit',async event=>{
-   event.preventDefault();if(submit.disabled)return;
+   event.preventDefault();if(submit.disabled||!form.isConnected||serial!==requestSerial||active!=='obligations')return;
    const nama=name.value.trim(),household_id=house.value,keterangan=payerNote.value.trim();
    const qty=__f4.globals.Object.fromEntries(labels.map(([key],i)=>[key,(0,__f4.globals.Number)(amounts[i].value)]));
    if(!household_id||!nama||
       __f4.globals.Object.values(qty).some(n=>!__f4.globals.Number.isInteger(n)||n<0||n>100)||!__f4.globals.Object.values(qty).some(n=>n>0)){
      notice.textContent='Pilih rumah, nama, dan minimal satu kewajiban lebih dari 0.';return;
    }
-   submit.disabled=true;notice.textContent='Menyimpan…';
+   submit.disabled=true;form.dataset.f4Saving='1';notice.textContent='Menyimpan…';
    try{
      const created=await send(base+'obligations',{method:'POST',headers:{'Content-Type':'application/json'},
        body:__f4.globals.JSON.stringify({action:'add_payer',household_id,nama,keterangan,...qty})});
@@ -391,12 +394,14 @@ async function showAddObligationPayer(){
      if(!saved||(0,__f4.globals.String)(saved.nama)!==nama||(0,__f4.globals.String)(saved.keterangan||'')!==keterangan||labels.some(([key])=>(0,__f4.globals.Number)(saved[key])!==qty[key])){
        notice.textContent='Data mungkin sudah tersimpan tetapi belum terbaca kembali. Jangan simpan dua kali. Periksa daftar dahulu.';return;
      }
+     if(!form.isConnected||serial!==requestSerial||active!=='obligations')return;
      records=refreshed;filter=nama;showZeroObligations=false;viewList();
      const info=main.querySelector('.f4-admin-note');
      if(info)info.textContent=nama+' tersimpan. Kewajiban aktif untuk pembayaran yang belum dicatat.';
    }catch(error){notice.textContent='Belum tersimpan: '+error.message}
-   finally{submit.disabled=false}
+   finally{submit.disabled=false;delete form.dataset.f4Saving}
  });
+ if(form.isConnected)__f4.window.f4ModernControls?.scan(form);
 }
 
 let arisanRoundSelection=null;
@@ -1052,16 +1057,16 @@ function printJerseyReport(includeFunds=null,designPhotos=[]){
 // One layout and destination selector for both content collections.
 // A destination change uses the audited atomic transfer API; no local copying.
 function showUnifiedForm(kind,record=null,defaultDestination='portal'){
- if(!inContext())return;
+ if(!inContext()||adminFormPopup||meetingPopupClose)return;
  editing=true;
  const isDoc=kind==='documentation';
  const source=record?record._f4_bank_kind?'bank-sampah':'portal':defaultDestination;
  const listKind=source==='bank-sampah'?(isDoc?'bank_albums':'bank_inventory'):kind;
- active=listKind;
- const returnToList=()=>__f4.window.f4SuperadminSwitchModule?__f4.window.f4SuperadminSwitchModule(listKind):__f4.window.openSuperadminEditor(listKind);
+ const originalKind=active,formSerial=requestSerial;
+ const returnToList=()=>{popup.close(true);return __f4.window.f4SuperadminSwitchModule?__f4.window.f4SuperadminSwitchModule(originalKind):__f4.window.openSuperadminEditor(originalKind)};
  const label=isDoc?'Dokumentasi':'Inventaris';
- header((record?'Edit ':'Tambah ')+label,'Lengkapi data untuk '+(source==='bank-sampah'?'Bank Sampah.':'Portal Utama.'));
- const form=node('form',__f4.globals.undefined,'f4-admin-editor');main.append(form);
+ const form=node('form',__f4.globals.undefined,'f4-admin-editor');
+ const popup=mountAdminFormPopup(form,(record?'Edit ':'Tambah ')+label,{onClose:()=>{editing=false}});if(!popup){editing=false;return}
  const scopeWrap=node('label',__f4.globals.undefined,'f4-content-destination'),scopeLabel=node('span','Tujuan publikasi'),
   scope=node('select');
  scope.name='destination';
@@ -1117,7 +1122,7 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
  const note=node('p','','f4-admin-message');note.setAttribute('role','status');form.append(note);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
  const save=btn('Simpan Perubahan',()=>form.requestSubmit(),'f4-admin-primary');
- actions.append(btn('Batal',returnToList),save);form.append(actions);
+ actions.append(btn('Batal',()=>popup.close()),save);form.append(actions);
  const categories=()=>{
   const selected=(0,__f4.globals.String)(fields.category.value||'').trim()||rawCategory||(0,__f4.globals.String)(fields.category.dataset.originalCategory||'');
   const portal=isDoc?['Kerja Bakti','Arisan','Acara','Lainnya']:['Peralatan','Perlengkapan','Fasilitas','Lainnya'];
@@ -1153,7 +1158,7 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
  };
  scope.onchange=updateOptions;updateOptions();
  form.onsubmit=async e=>{
-  e.preventDefault();note.textContent='';
+  e.preventDefault();if(!form.isConnected||requestSerial!==formSerial||active!==originalKind||form.dataset.f4Saving==='1')return;note.textContent='';
   if(!form.reportValidity())return;
   const value=key=>(0,__f4.globals.String)(fields[key]?.value||'').trim();
   const dest=scope.value;
@@ -1163,7 +1168,7 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
     sort_order:(0,__f4.globals.Number)(value('sort_order')||0),active:fields.active.value==='1'});}
   else{__f4.globals.Object.assign(data,{name:value('name'),quantity:(0,__f4.globals.Number)(value('quantity')),
     unit:value('unit')||'unit',location:''});}
-  save.disabled=true;note.textContent='Menyimpan perubahan…';
+  save.disabled=true;form.dataset.f4Saving='1';note.textContent='Menyimpan perubahan…';
   try{
    const post=(endpoint,obj)=>send(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(obj)});
    if(record&&source!==dest){
@@ -1216,16 +1221,66 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
      name:data.name,quantity:data.quantity,unit:data.unit,subcategory:data.category,
      location:data.location,description:data.description,photoUrl:data.url});
    }
-   await returnToList();
+   if(form.isConnected&&requestSerial===formSerial&&active===originalKind)await returnToList();
   }catch(error){note.textContent='Gagal menyimpan: '+error.message;}
-  finally{save.disabled=false;}
+  finally{save.disabled=false;delete form.dataset.f4Saving;}
  };
+ __f4.window.f4ModernControls?.scan(form);
 }
+
+// Standard compact data editor. Reuse the same modal styling as Hasil Rapat.
+let adminFormPopup=null;
+function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{}}={}){
+ if(adminFormPopup||meetingPopupClose)return null;
+ const doc=__f4.globals.document,previous=doc.activeElement;
+ const shade=node('div',undefined,'f4-meeting-shade f4-admin-popup-shade'),panel=node('section',undefined,'f4-meeting-panel'+(wide?' f4-admin-popup-wide':''));
+ shade.dataset.action='admin-form-popup';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','f4-admin-popup-title');
+ const head=node('header',undefined,'f4-meeting-head'),heading=node('h3',title);heading.id='f4-admin-popup-title';
+ const close=btn('',()=>finish(),'f4-admin-btn f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';close.setAttribute('data-f4-keep-label','');
+ const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=doc.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M18 6 6 18M6 6l12 12');svg.append(p);close.append(svg);
+ head.append(heading,close);form.classList.add('f4-meeting-form');panel.append(head,form);shade.append(panel);
+ const previousInert=[...main.children].map(n=>[n,n.inert]);for(const [n] of previousInert)n.inert=true;
+ const root=main.closest('#f4-account-page');
+ root?.classList.add('f4-admin-popup-open');
+ main.append(shade);
+ let done=false;
+ const isBusy=()=>form.dataset.f4Saving==='1';
+ function finish(force=false){
+  if(done||isBusy()&&!force)return false;
+  done=true;doc.removeEventListener('keydown',key,true);observer.disconnect();
+  if(shade.isConnected)__f4.window.f4ModernControls?.close();
+  shade.remove();for(const [n,inert] of previousInert)n.inert=inert;
+  root?.classList.remove('f4-admin-popup-open');
+  if(adminFormPopup?.form===form)adminFormPopup=null;
+  onClose();
+  if(previous?.isConnected)previous.focus({preventScroll:true});
+  return true;
+ }
+ function key(e){
+  if(done||!shade.isConnected||doc.body.classList.contains('f4-custom-picker-open')||doc.querySelector('.f4-control-overlay'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish();return}
+  if(e.key!=='Tab')return;
+  const items=[...panel.querySelectorAll('button,input,textarea,select,a[href],summary,[tabindex]')].filter(n=>!n.disabled&&n.tabIndex>=0&&n.getClientRects().length);
+  if(!items.length)return;const first=items[0],last=items.at(-1),focused=doc.activeElement;
+  if(e.shiftKey&&(focused===first||!panel.contains(focused))){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(focused===last||!panel.contains(focused))){e.preventDefault();first.focus()}
+ }
+ const observer=new __f4.globals.MutationObserver(()=>{if(!shade.isConnected)finish(true)});
+ observer.observe(main,{childList:true});
+ doc.addEventListener('keydown',key,true);shade.addEventListener('click',e=>{if(e.target===shade)finish()});
+ // Avoid starting a background scroll when using the modal.
+ shade.addEventListener('wheel',e=>{if(e.target===shade)e.preventDefault()},{passive:false});
+ adminFormPopup={form,close:finish,panel};
+ close.focus({preventScroll:true});
+ return adminFormPopup;
+}
+__f4.window.f4MountAdminFormPopup=mountAdminFormPopup;
 
 // Meeting results are short forms: keep the filtered list mounted underneath.
 let meetingPopupClose=null;
 function showMeetingPopup(record){
- if(!inContext()||active!=='meetings'||meetingPopupClose)return;
+ if(!inContext()||active!=='meetings'||meetingPopupClose||adminFormPopup)return;
  const serial=requestSerial,doc=__f4.globals.document,previous=doc.activeElement;
  const shade=node('div',undefined,'f4-meeting-shade'),panel=node('section',undefined,'f4-meeting-panel');
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','f4-meeting-title');
@@ -1307,14 +1362,16 @@ function showMeetingPopup(record){
 
 function showForm(record){
  let collectProjectOrderFields=null;
- if(!inContext())return;
+ if(!inContext()||adminFormPopup||meetingPopupClose)return;
  if(active==='meetings')return showMeetingPopup(record);
  if(active==='documentation'||active==='inventory')return showUnifiedForm(active,record);
  editing=true;
  if(record?._f4_bank_kind)return showBankForm(record._f4_bank_kind,record);
- const def=types[active],isNew=!record;
- header((isNew?'Tambah ':'Edit ')+def.label,active==='obligations'?'Perubahan berlaku untuk pembayaran yang belum dicatat. Riwayat lama tetap.':active==='jersey'?'Isi data pemesan, ukuran, nama dan nomor punggung, serta pembayaran.':'Formulir ini mengubah data master yang ditampilkan di portal. Tautan foto/video tetap berada di Google Drive.');
- const form=node('form',__f4.globals.undefined,'f4-admin-editor'+(active==='obligations'?' f4-obligation-form':active==='jersey'?' f4-jersey-order-form':active==='projects'?' f4-project-editor':''));form.noValidate=true;main.append(form);
+ const def=types[active],isNew=!record,formKind=active,formSerial=requestSerial,usePopup=active!=='projects';
+ let popup=null;
+ if(!usePopup)header((isNew?'Tambah ':'Edit ')+def.label,active==='obligations'?'Perubahan berlaku untuk pembayaran yang belum dicatat. Riwayat lama tetap.':active==='jersey'?'Isi data pemesan, ukuran, nama dan nomor punggung, serta pembayaran.':'Formulir ini mengubah data master yang ditampilkan di portal. Tautan foto/video tetap berada di Google Drive.');
+ const form=node('form',__f4.globals.undefined,'f4-admin-editor'+(active==='obligations'?' f4-obligation-form':active==='jersey'?' f4-jersey-order-form':active==='projects'?' f4-project-editor':''));form.noValidate=true;
+ if(usePopup){popup=mountAdminFormPopup(form,(isNew?'Tambah ':'Edit ')+def.label.replace('Banner Slider','Banner'),{wide:active==='jersey',onClose:()=>{editing=false}});if(!popup){editing=false;return}}else main.append(form);
  if(active==='documentation'||active==='inventory'){
   const scopeField=node('label'),caption=node('span','Tujuan publikasi'),scope=node('select');
   scope.append(new __f4.globals.Option('Portal Utama','portal'),new __f4.globals.Option('Bank Sampah','bank-sampah'));
@@ -1711,10 +1768,11 @@ function showForm(record){
  }
  const notice=node('p','','f4-admin-message');form.append(notice);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
- actions.append(btn('Batal',viewList),btn(record?'Simpan Perubahan':active==='projects'?'Simpan Proyek':active==='jersey'?'Tambah Pesanan':'Simpan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary'));
+ actions.append(btn('Batal',()=>popup?popup.close():viewList()),btn(record?'Simpan Perubahan':active==='projects'?'Simpan Proyek':active==='jersey'?'Tambah Pesanan':'Simpan',()=>{if(form.reportValidity())form.dispatchEvent(new __f4.globals.Event('submit',{bubbles:true,cancelable:true}))},'f4-admin-primary'));
  form.append(actions);
  form.addEventListener('submit',async(e)=>{
   e.preventDefault();
+  if(usePopup&&(!form.isConnected||formSerial!==requestSerial||active!==formKind||form.dataset.f4Saving==='1'))return;
   const values={},obj={action:'save'};
   if(record)obj.id=record[def.key||'id'];
   else if(active==='arisan')obj.round=arisanRoundSelection||1;
@@ -1839,14 +1897,17 @@ function showForm(record){
     if(!approved){notice.textContent='Koreksi nominal dibatalkan.';return}
    }
   }
-  submit.disabled=true;notice.textContent='Menyimpan…';
+  submit.disabled=true;form.dataset.f4Saving='1';notice.textContent='Menyimpan…';
   try{
    const saved=await send(base+active,{method:'POST',headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(obj)});
    let schemaWarning='';
    if(active==='projects'&&!record&&obj.orderFields&&saved?.orderFieldsSaved!==true){
     try{await send('https://api.flamboyan4.web.id/api/v2/admin/projects/orders?projectId='+encodeURIComponent(saved.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'schema',fields:obj.orderFields})})}catch(error){schemaWarning='Proyek tersimpan, tetapi struktur tabel belum tersimpan: '+error.message;}
    }
-   records=await fetchData(active);
+   if(usePopup&&(!form.isConnected||formSerial!==requestSerial||active!==formKind))return;
+   const refreshed=await fetchData(formKind);
+   if(usePopup&&(!form.isConnected||formSerial!==requestSerial||active!==formKind))return;
+   records=refreshed;
    if(active==='obligations'){
      const latest=records.find(x=>(0,__f4.globals.String)(x.payer_id)===(0,__f4.globals.String)(obj.payer_id));
      if(!latest||OBLIGATION_KEYS.some(key=>(0,__f4.globals.Number)(latest[key])!==(0,__f4.globals.Number)(obj[key]))||
@@ -1880,8 +1941,9 @@ function showForm(record){
     lastSavedJerseyId=null;
    }
   }catch(err){notice.textContent='Gagal menyimpan: '+err.message}
-  finally{submit.disabled=false}
+  finally{submit.disabled=false;delete form.dataset.f4Saving}
  });
+ if(usePopup)__f4.window.f4ModernControls?.scan(form);
 }
 async function fetchData(kind){
  const d=await send(base+kind);
@@ -1947,16 +2009,18 @@ function bankField(form,key,label,type='text',value='',required=false){
  else if(type==='select'){input=node('select');}
  else{input=node('input');input.type=type}
  input.name=key;if(type!=='select')input.value=value==null?'':(0,__f4.globals.String)(value);
- input.required=required;wrapper.append(title,input);form.append(wrapper);return input;
+ input.required=required;
+ if(type==='checkbox')wrapper.append(title,input);else{input.setAttribute('aria-label',label);input.dataset.f4FieldLabel=label;input.dataset.f4FormControl='1';if(type!=='select')input.placeholder=label;wrapper.append(input)}
+ form.append(wrapper);return input;
 }
-async function openBankAdminEditor(kind){
+async function openBankAdminEditor(kind,searchValue=''){
  if(!inContext()||!bankModules[kind])return;
  active=kind;filter='';page.hidden=false;if(resident)resident.hidden=true;
  const serial=++requestSerial;sideMenu();
  const def=bankModules[kind];
  header(def.label.replace(' Bank Sampah',''),'Data dan publikasi khusus Bank Sampah.');
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'),q=node('input');
- q.placeholder='Cari data Bank Sampah';tools.append(q,btnIcon('Tambah '+({bank_albums:'album',bank_inventory:'barang',bank_progress:'kegiatan'}[kind]),'plus',()=>showBankForm(kind,null),'f4-admin-btn f4-admin-primary'),btn('Muat Ulang',()=>openBankAdminEditor(kind)));
+ q.placeholder='Cari data Bank Sampah';q.value=searchValue;tools.append(q,btnIcon('Tambah '+({bank_albums:'album',bank_inventory:'barang',bank_progress:'kegiatan'}[kind]),'plus',()=>showBankForm(kind,null),'f4-admin-btn f4-admin-primary'),btn('Muat Ulang',()=>openBankAdminEditor(kind)));
  main.append(tools);
  const info=node('p','Memuat data Bank Sampah…','f4-admin-note');main.append(info);
  const box=node('div',__f4.globals.undefined,'f4-admin-list');main.append(box);
@@ -2000,14 +2064,15 @@ async function openBankAdminEditor(kind){
  }catch(e){if(serial===requestSerial&&main.contains(info))info.textContent='Gagal memuat konten Bank Sampah: '+e.message}
 }
 function showBankForm(kind,record){
- if(!inContext())return;
+ if(!inContext()||adminFormPopup||meetingPopupClose)return;
  if(kind==='bank_albums'||kind==='bank_inventory'){
   const module=kind==='bank_albums'?'documentation':'inventory';
   return showUnifiedForm(module,record?{...record,_f4_bank_kind:kind}:null,'bank-sampah');
  }
  const def=bankModules[kind];if(!def)return;
- const isEdit=!!record;header((isEdit?'Edit ':'Tambah ')+def.label,'Kelola konten Bank Sampah menggunakan akses Superadmin.');
- const form=node('form',__f4.globals.undefined,'f4-admin-editor'),grid=node('div',__f4.globals.undefined,'f4-admin-fields');main.append(form);
+ const isEdit=!!record,serial=requestSerial,originalKind=active,searchValue=main.querySelector('.f4-admin-controls input')?.value||'';
+ const form=node('form',__f4.globals.undefined,'f4-admin-editor'),grid=node('div',__f4.globals.undefined,'f4-admin-fields');
+ const popup=mountAdminFormPopup(form,(isEdit?'Edit ':'Tambah ')+def.label);if(!popup)return;
  if(kind==='bank_albums'||kind==='bank_inventory'){
   const dest=node('label'),label=node('span','Tujuan publikasi'),select=node('select');
   select.append(new __f4.globals.Option('Bank Sampah','bank-sampah'),new __f4.globals.Option('Portal Utama','portal'));
@@ -2058,11 +2123,14 @@ function showBankForm(kind,record){
  arrangeAdminFields(grid,kind==='bank_progress'?[['title'],['date','status'],['stage','nextStep'],['description'],['photoUrl'],['publicVisible']]:kind==='bank_albums'?[['title'],['eventOn','category'],['description'],['mediaUrl'],['mediaType','visibility']]:[[['name',3],['quantity',1],['unit',1]],['subcategory','location'],['photoUrl']]);
  const note=node('p','','f4-admin-message');form.append(note);
  const actions=node('div',__f4.globals.undefined,'f4-warga-form-actions');
- actions.append(btn('Batal',()=>['documentation','inventory'].includes(active)?viewList():openBankAdminEditor(kind)));
+ actions.append(btn('Batal',()=>popup.close()));
  const save=btn('Simpan Perubahan',()=>{if(form.reportValidity())form.requestSubmit()},'f4-admin-primary');
  actions.append(save);form.append(actions);
  form.onsubmit=async e=>{
-  e.preventDefault();save.disabled=true;note.textContent='Menyimpan…';
+  e.preventDefault();if(!form.isConnected||serial!==requestSerial||active!==originalKind||form.dataset.f4Saving==='1'||save.disabled)return;
+  if(!form.reportValidity())return;
+  if(kind==='bank_progress'&&(controls.title.value.trim().length<3||controls.photoUrl.value&&!/^https:\/\//i.test(controls.photoUrl.value))){note.textContent='Judul minimal 3 karakter dan tautan foto harus HTTPS.';return}
+  save.disabled=true;form.dataset.f4Saving='1';note.textContent='Menyimpan…';
   const get=key=>(0,__f4.globals.String)(controls[key]?.value||'').trim();
   try{
    if(kind==='bank_progress'){
@@ -2102,12 +2170,18 @@ function showBankForm(kind,record){
      requestKey:'stock_'+__f4.globals.crypto.randomUUID().replace(/-/g,''),name:get('name'),quantity:(0,__f4.globals.Number)(get('quantity')),
      unit:get('unit'),subcategory:get('subcategory'),location:get('location'),photoUrl:get('photoUrl')})});
    }
+   if(!form.isConnected||serial!==requestSerial||active!==originalKind)return;
+   popup.close(true);
    if(['documentation','inventory'].includes(active))__f4.window.openSuperadminEditor(active);
-   else openBankAdminEditor(kind);
+   else openBankAdminEditor(kind,searchValue);
   }catch(error){note.textContent='Gagal menyimpan: '+error.message;
     if(kind==='bank_albums'&&!record)note.textContent+=' Jika album berhasil dibuat tetapi media gagal, periksa daftar sebelum membuat ulang.'}
-  finally{save.disabled=false}
+  finally{save.disabled=false;delete form.dataset.f4Saving}
  };
+ if(kind==='bank_progress'){
+  for(const [key,max] of Object.entries({title:160,stage:100,description:4000,nextStep:1500,photoUrl:2000}))controls[key].maxLength=max;
+ }
+ __f4.window.f4ModernControls?.scan(form);
 }
 
 async function openUnifiedDocumentation(kind){
@@ -2126,10 +2200,10 @@ async function openUnifiedDocumentation(kind){
    reload:()=>openUnifiedDocumentation(kind)});
  }catch(error){if(current())mount.replaceChildren(node('p','Dokumentasi tidak dapat dimuat: '+error.message,'f4-admin-note'),btn('Muat Ulang',()=>openUnifiedDocumentation(kind)))}
 }
-__f4.window.f4CancelSuperadminEditor=()=>{meetingPopupClose?.(true);requestSerial++;};
+__f4.window.f4CancelSuperadminEditor=()=>{adminFormPopup?.close(true);meetingPopupClose?.(true);requestSerial++;};
 __f4.window.openSuperadminEditor=async(kind)=>{
  if(!inContext())return;
- meetingPopupClose?.(true);
+ adminFormPopup?.close(true);meetingPopupClose?.(true);
  if(kind==='residents'){nav(kind);return}
  if(['documentation','bank_albums'].includes(kind))return openUnifiedDocumentation(kind);
  if(bankModules[kind])return openBankAdminEditor(kind);
