@@ -1916,7 +1916,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-smooth-v12" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-mobile-v13">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-cash-dual-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-cash-dual-v2">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2185,7 +2185,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           <button id="btn-jenis-pengeluaran" type="button" onclick="setJenisKas('Pengeluaran')" aria-pressed="false"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</button>
         </div>
         <div class="trx-dual" data-active="Pemasukan">
-        <form id="form-transaksi-kas" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pemasukan">
+        <form id="form-transaksi-kas" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pemasukan" aria-disabled="false">
           <h2 class="trx-panel-title"><i data-lucide="arrow-down-left" aria-hidden="true"></i>Pemasukan</h2>
           <input id="trx-jenis" type="hidden" value="Pemasukan">
           <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
@@ -2201,7 +2201,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           <div id="trx-status" class="trx-status hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
           <button id="btn-trx-simpan" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pemasukan</button>
         </form>
-        <form id="form-transaksi-kas-out" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pengeluaran">
+        <form id="form-transaksi-kas-out" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pengeluaran" inert aria-disabled="true">
           <h2 class="trx-panel-title"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</h2>
           <input id="trx-jenis-out" type="hidden" value="Pengeluaran">
           <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal-out" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal-out" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
@@ -2815,7 +2815,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-cash-dual-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-cash-dual-v2"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
