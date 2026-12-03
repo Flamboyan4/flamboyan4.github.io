@@ -8,7 +8,7 @@ const API='https://api.flamboyan4.web.id/api/v2/gallery';
 const icons={
  upload:'<path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
- comment:'<path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.4-3.7a8.5 8.5 0 1 1 14.1-4.8Z"/><path d="M8.5 10h7m-7 3.5h4.5"/>',
+ comment:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
  share:'<path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/>',
  close:'<path d="M18 6 6 18M6 6l12 12"/>',
  check:'<path d="m5 12 4 4L19 6"/>',
