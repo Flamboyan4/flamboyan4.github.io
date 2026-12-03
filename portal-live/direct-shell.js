@@ -773,7 +773,7 @@ function dockAction(key){
   if(key==='book-home'){openBookRoute('home');return;}
   if(key==='book-iuran'){openBookRoute('monitor');return;}
   if(key==='book-report'){openBookRoute('laporan');return;}
-  if(key==='book-cash'){window.pilihMenu?.('riwayat',{historyType:'kasumum',scope:'cash'});return;}
+  if(key==='book-cash'){openBookRoute('kas');return;}
  }
  if(key==='superadmin'){void navigatePortal(paths.superadmin);return;}
  const route={bank:'dashboard',deposit:'setoran',sale:'penjualan',payout:'bank-payout',history:'bank-history',report:role==='warga'?'bank-report':'laporan'}[key];

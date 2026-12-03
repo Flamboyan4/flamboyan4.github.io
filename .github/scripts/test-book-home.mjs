@@ -46,7 +46,7 @@ try{
  assert.equal(await page.evaluate(()=>window.clicked.route),'input');
  assert.equal(await page.locator('.bh-recent-row').count(),1);
  await page.locator('.bh-recent-row').click();
- assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',scope:'cash',all:true,search:'test-1'}});
+ assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',scope:'all',all:true,search:'test-1'}});
  await page.locator('[data-bh-status="unpaid"]').click();
  assert.equal(await page.evaluate(()=>window.clicked.options.paymentStatus),'unpaid');
  for(const width of [320,360,390,430,1366]){
@@ -58,7 +58,7 @@ try{
  await page.evaluate(()=>{window.F4MobileDock.setPortal('book');window.F4MobileDock.update('superadmin');window.F4MobileDock.bind(key=>window.dockClick=key)});
  const keys=()=>page.locator('#f4-direct-dock>[data-dock-key]').evaluateAll(items=>items.map(x=>x.dataset.dockKey));
  assert.deepEqual(await keys(),['book-home','book-iuran','input','book-cash','book-report']);
- await page.evaluate(()=>window.dispatchEvent(new CustomEvent('f4-shared-book-route',{detail:'riwayat:kasumum'})));
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('f4-shared-book-route',{detail:'kas'})));
  assert.equal(await page.locator('[data-dock-key="book-cash"]').getAttribute('aria-current'),'page');
  await page.evaluate(()=>window.F4MobileDock.setPortal('portal'));
  assert.deepEqual(await keys(),['home','bank','input','book','superadmin']);
@@ -82,7 +82,7 @@ try{
   const __f4={globals:{document,URL,location:fakeLoc,history:hist,CustomEvent},window:{dispatchEvent:e=>window.dispatchEvent(e),scrollTo(){},F4PaymentMonitor:{open(){}}},expose(){}};
   const bhNode=id=>document.getElementById(id),bhText=(id,v)=>{if(bhNode(id))bhNode(id).textContent=v};
   function f4IuranPeriodNotice(){} function f4CloseIuranConfirmation(){} function bhLoad(){} function tutupMenu(){}
-  let bhVisible=false,KAS_LOADED=true;
+  let bhVisible=false,KAS_LOADED=true,REPORT_MODE='kas';
   function initTransaksiKasUi(){setJenisKas('Pemasukan')} function setJenisKas(v){bhNode('trx-jenis').value=v}
   function renderPembukuanKas(){} function initPinjamanUi(){} function initTalanganUi(){} function initDendaUi(){}
   function bookSetCashFilter(){} function loadPinjaman(){} function loadTalangan(){} function loadDenda(){} function loadRiwayat(){} function loadRiwayatKas(){} function muatRiwayatBatch(){} function initLaporanUi(){} function loadLaporan(){}
@@ -96,8 +96,8 @@ try{
  for(const kind of ['denda','pinjaman','talangan']){await routePage.evaluate(kind=>window.route(kind),kind);assert.ok(await visible('book-input-nav'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),kind);}
  await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
  await routePage.evaluate(()=>window.inputHistory());
- assert.ok(await visible('book-cash-nav'));assert.ok(!(await visible('book-history-picker')));
- await routePage.locator('[data-book-view="kas"]').click();assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));
+ assert.ok(!(await visible('book-cash-nav')));assert.ok(await visible('book-history-picker'));
+ await routePage.evaluate(()=>window.route('kas'));assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));
  await routePage.locator('[data-book-view="riwayat:batch"]').click();assert.ok(await visible('tab-riwayat'));assert.ok(!(await visible('book-history-picker')));
  await routePage.evaluate(()=>window.route('monitor'));
  assert.ok(await visible('book-iuran-nav'));await routePage.locator('[data-book-view="riwayat:iuran"]').click();assert.ok(await visible('book-iuran-nav'));
@@ -105,7 +105,7 @@ try{
   await routePage.evaluate(kind=>window.route('riwayat',{scope:'all',historyType:kind}),kind);
   assert.ok(await visible('book-history-picker'));assert.equal(await routePage.locator('#f4-history-type').inputValue(),kind);
  }
- await routePage.setViewportSize({width:1366,height:800});await routePage.evaluate(()=>window.route('riwayat',{historyType:'kasumum',scope:'cash'}));assert.ok(!(await visible('book-history-picker')));
+ await routePage.setViewportSize({width:1366,height:800});await routePage.evaluate(()=>window.route('riwayat',{historyType:'batch',scope:'cash'}));assert.ok(!(await visible('book-history-picker')));
  await routePage.close();
 
  const filterStart=code.indexOf("let bookCashFilter='all'"),filterEnd=code.indexOf('async function batalkanTransaksiKas',filterStart);
