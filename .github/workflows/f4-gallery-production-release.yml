@@ -117,7 +117,7 @@ jobs:
             (payload,status=200)=>({status,...payload}), (error,status=400)=>({status,error}),
             (who,roles)=>!who?{status:401}:!roles.includes(who.role)?{status:403}:null,
             req=>req.origin===true,async req=>req.payload,
-            date=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date,
+            date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date,
             globalThis.crypto);
           const alice={id:'alice',role:'anggota'},bob={id:'bob',role:'anggota'},admin={id:'admin',role:'superadmin'};
           const run=(who,payload,origin=true)=>api.residentAgendaApi({method:payload?'POST':'GET',payload,origin},{DB:db},who);
