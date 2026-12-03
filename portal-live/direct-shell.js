@@ -1114,6 +1114,40 @@ async function configureCmsSide(side){
  applyCmsMeta(data);
 }
 document.addEventListener('f4:website-published',()=>{cmsMenuSnapshot=null;cmsMenuLoadedAt=0});
+
+// One managed set of variables on the document root; no stylesheet injection.
+const cmsDesignFields={primary:['--f4-studio-primary','color'],tint:['--f4-studio-tint','color'],line:['--f4-studio-line','color'],contentWidth:['--f4-studio-content-width',760,1440],gutter:['--f4-studio-gutter',8,40],controlRadius:['--f4-studio-control-radius',4,24],controlHeight:['--f4-studio-control-height',36,56],inputFont:['--f4-studio-input-font',13,18],panelRadius:['--f4-studio-panel-radius',4,28],sideIcon:['--f4-studio-side-icon',16,26],sideRow:['--f4-studio-side-row',36,56],gridGap:['--f4-studio-grid-gap',8,32]};
+const cmsPreviewMode=window.parent!==window&&new URLSearchParams(location.search).get('f4studio')==='preview';
+let cmsPreviewDesign=null;
+function applyCmsDesign(design){
+ const scope=['bank','book','superadmin'].includes(activePortalKey)?activePortalKey:'portal';
+ const values={...(design?.global||{}),...(design?.[scope]||{})};
+ const style=document.documentElement.style;
+ for(const [key,[property,min,max]] of Object.entries(cmsDesignFields)){
+  const val=values[key];
+  const valid=min==='color'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=min&&val<=max;
+  if(valid)style.setProperty(property,min==='color'?val:val+'px');
+  else style.removeProperty(property);
+ }
+}
+async function refreshCmsDesign(){
+ if(cmsPreviewDesign!==null){applyCmsDesign(cmsPreviewDesign);return}
+ const data=await readCmsMenu();
+ if(data&&cmsPreviewDesign===null)applyCmsDesign(data.site?.design);
+}
+if(cmsPreviewMode){
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='f4:studio-design')return;
+  if(!event.data.design||typeof event.data.design!=='object')return;
+  cmsPreviewDesign=event.data.design;applyCmsDesign(cmsPreviewDesign);
+ });
+ window.parent.postMessage({type:'f4:studio-ready'},location.origin);
+}
+document.addEventListener('f4:portal-changed',()=>void refreshCmsDesign());
+document.addEventListener('f4:website-published',()=>void refreshCmsDesign());
+window.addEventListener('focus',()=>void refreshCmsDesign());
+void refreshCmsDesign();
+
 function makePortalSide(){
  if(portal!=='portal'&&portal!=='simple')return;
  const side=el('aside');side.id='f4-direct-sidebar';

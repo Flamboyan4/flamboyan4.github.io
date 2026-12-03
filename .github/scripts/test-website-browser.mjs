@@ -48,6 +48,13 @@ try{
  await page.getByRole('textbox',{name:'Nama menu (opsional)'}).first().fill('Beranda uji');
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.some(x=>x.id==='site'));
+ await page.getByRole('tab',{name:'Editor visual'}).click();
+ await page.getByRole('slider',{name:'Lebar konten PC'}).fill('1100');
+ await page.getByRole('button',{name:'Simpan draf'}).click();
+ await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.design?.global?.contentWidth===1100);
+ await page.getByRole('button',{name:'Reset Lebar konten PC'}).click();
+ await page.getByRole('button',{name:'Publikasikan'}).click();
+ await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.published?.design?.global===undefined);
  await page.setViewportSize({width:390,height:780});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  console.log('CMS_BROWSER_EDITOR_PREVIEW_MENU_OK');

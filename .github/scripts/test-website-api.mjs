@@ -43,3 +43,17 @@ assert.equal((await (await read()).json()).site.nav[0].visible,true);
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM audit_log").get().n,7);
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM f4_cms_versions").get().n,7);
 console.log('CMS_DRAFT_PUBLISH_AUTH_REVISIONS_SQLITE_OK');
+
+const design={global:{contentWidth:1120,controlRadius:12},bank:{primary:'#43a047'}};
+assert.equal((await write({id:'site',revision:2,action:'save',value:{...defaults,design}})).status,200);
+assert.equal((await (await read()).json()).site.design.global,undefined);
+assert.equal((await write({id:'site',revision:3,action:'publish',value:{...defaults,design}})).status,200);
+assert.deepEqual((await (await read()).json()).site.design,{global:{contentWidth:1120,controlRadius:12},bank:{primary:'#43A047'}});
+assert.equal((await write({id:'site',revision:4,action:'publish',value:{...defaults,design:{bank:{primary:'red;position:fixed'}}}})).status,400);
+assert.equal((await write({id:'site',revision:4,action:'publish',value:{...defaults,design:{global:{contentWidth:99999}}}})).status,400);
+assert.equal((await write({id:'site',revision:4,action:'publish',value:{...defaults,design:{global:{css:'body{}'}}}})).status,400);
+assert.equal((await write({id:'site',revision:4,action:'publish',value:{...defaults,design:{bank:{primary:'#009788'}}}})).status,200);
+assert.deepEqual((await (await read()).json()).site.design,{bank:{primary:'#009788'}});
+assert.equal((await write({id:'site',revision:5,action:'publish',value:{...defaults,design:{}}})).status,200);
+assert.deepEqual((await (await read()).json()).site.design,{});
+console.log('CMS_DESIGN_REPLACE_VALIDATE_RESET_OK');

@@ -8485,11 +8485,29 @@ function f4CmsUrl(value,externalOnly=false){
  if(url.protocol!=='https:'||url.username||url.password)throw Error('Tautan harus HTTPS.');
  return url.href;
 }
+const F4_STUDIO_FIELDS={primary:['color'],tint:['color'],line:['color'],contentWidth:[760,1440],gutter:[8,40],controlRadius:[4,24],controlHeight:[36,56],inputFont:[13,18],panelRadius:[4,28],sideIcon:[16,26],sideRow:[36,56],gridGap:[8,32]};
+function f4CmsDesign(value){
+ if(value===undefined)return {};
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Desain tidak valid.');
+ const output={};
+ for(const [scope,tokens] of Object.entries(value)){
+  if(!['global','portal','bank','book','superadmin'].includes(scope)||!tokens||typeof tokens!=='object'||Array.isArray(tokens))throw Error('Lingkup desain tidak valid.');
+  const clean={};
+  for(const [key,val] of Object.entries(tokens)){
+   if(!Object.hasOwn(F4_STUDIO_FIELDS,key))throw Error('Token desain tidak didukung.');
+   const bounds=F4_STUDIO_FIELDS[key];
+   if(bounds[0]==='color'){if(typeof val!=='string'||!/^#[0-9a-f]{6}$/i.test(val))throw Error('Warna desain harus HEX.');clean[key]=val.toUpperCase()}
+   else{if(!Number.isInteger(val)||val<bounds[0]||val>bounds[1])throw Error('Ukuran desain di luar batas.');clean[key]=val}
+  }
+  if(Object.keys(clean).length)output[scope]=clean;
+ }
+ return output;
+}
 function f4CmsNormalize(kind,value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
  if(kind==='site'){
   if(!Array.isArray(value.nav)||value.nav.length!==F4_CMS_NAV.length||new Set(value.nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
-  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),nav:value.nav.map(x=>{
+  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),nav:value.nav.map(x=>{
    if(!F4_CMS_NAV.includes(x.key)||typeof x.visible!=='boolean')throw Error('Menu tidak valid.');
    return {key:x.key,label:f4CmsText(x.label||'',40),visible:x.key==='beranda'||x.visible};
   })};
