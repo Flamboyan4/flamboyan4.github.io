@@ -180,6 +180,42 @@ try{
  }
  await modePage.close();
 
+ // Allocation summary: reconcile exact amounts and keep four funds on one row.
+ const allocationPage=await browser.newPage({viewport:{width:390,height:800}});
+ const allocationStart=html.indexOf('<section id="iuran-quick-summary"'),allocationEnd=html.indexOf('</section>',allocationStart)+10;
+ assert.ok(allocationStart>=0&&allocationEnd>allocationStart);
+ await allocationPage.setContent('<style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px system-ui}'+css+'</style><main id="tab-riwayat">'+html.slice(allocationStart,allocationEnd)+'</main>');
+ await allocationPage.evaluate(source=>{
+   const __f4={globals:{document},window:{UPR:{state:()=>({level:'month',from:'2026-12',to:'2026-12'})}}};
+   const DATA={riwayat:[
+    {status:'AKTIF',alokasi:[{jenis:'IURAN_BULANAN',tahun:2026,bulan:12,nominal:25000},{jenis:'KEBERSIHAN',tahun:2026,bulan:12,nominal:25000},{jenis:'KAS_LORONG',tahun:2026,bulan:12,nominal:10000},{jenis:'ARISAN',tahun:2026,bulan:12,nominal:60000},{jenis:'ARISAN',tahun:2026,bulan:11,nominal:60000}]},
+    {status:'BATAL',alokasi:[{jenis:'KEBERSIHAN',tahun:2026,bulan:12,nominal:25000}]}
+   ]};
+   const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID'),f4IuranPeriodDisplay=s=>s,iuranQuickPeriodLabel=()=>'',matchRiwayatPeriod=()=>true;
+   let IURAN_QUICK_DATA=null;
+   eval(source+'\nwindow.renderSummary=renderIuranQuickSummary;');
+ },code.slice(code.indexOf('function f4RebuildQuickSummaryFromPaymentAllocations('),code.indexOf('async function loadIuranQuickSummary(')));
+ const totals={totalMasuk:120000,setoranRT:50000,kasLorong:10000,arisan:60000,cash:60000,qris:60000,mandiri:0,selisih:0};
+ await allocationPage.evaluate(totals=>window.renderSummary({totals,labelPeriode:'Desember 2026'}),totals);
+ assert.equal(await allocationPage.locator('#iq-rt').textContent(),'Rp 25.000');
+ assert.equal(await allocationPage.locator('#iq-cleaning').textContent(),'Rp 25.000');
+ assert.equal(await allocationPage.locator('#iq-kas').textContent(),'Rp 10.000');
+ assert.equal(await allocationPage.locator('#iq-arisan').textContent(),'Rp 60.000');
+ assert.ok(!(await allocationPage.locator('#iq-selisih-card').isVisible()));
+ assert.ok(!(await allocationPage.locator('#iq-data-note').isVisible()));
+ for(const width of [320,390,1366]){
+   await allocationPage.setViewportSize({width,height:800});
+   const rects=await allocationPage.locator('.iq-allocation-row>div').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().top));
+   assert.ok(rects.every(y=>Math.abs(y-rects[0])<1),'four allocation columns at '+width);
+   assert.ok(await allocationPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ await allocationPage.evaluate(totals=>window.renderSummary({totals:{...totals,totalMasuk:125000,selisih:5000}}),totals);
+ assert.equal(await allocationPage.locator('#iq-cleaning').textContent(),'—');
+ assert.equal(await allocationPage.locator('#iq-rt').textContent(),'—');
+ assert.ok(await allocationPage.locator('#iq-data-note').isVisible());
+ assert.ok(await allocationPage.locator('#iq-selisih-card').isVisible());
+ await allocationPage.close();
+
  // Cash input: separate forms, equal segmented-control geometry and isolated payloads.
  const cashPage=await browser.newPage({viewport:{width:1366,height:800}});
  const cashMarkup=html.slice(html.indexOf('<div id="tab-transaksi"'),html.indexOf('<div id="tab-kas"')).replace('tab-panel hidden','tab-panel');
