@@ -112,12 +112,12 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 .f4-program-icon{width:30px;height:30px;padding:6px;background:#e5f8ee;border-radius:9px;flex:none;object-fit:contain}
 #v11Public .v17-feature:nth-child(2) .f4-program-icon{background:#fff0d7}
 #v11Public .v17-feature:nth-child(3) .f4-program-icon{background:#e7f1ff}
-#v18PublicSide button,#sideNav button{border-radius:11px;min-height:44px;transition:background .15s}
-#v18PublicSide button svg,#sideNav button svg{box-sizing:border-box;background:#f1f6f2;border-radius:10px;padding:6px;width:32px;height:32px;color:#328150}
-:is(#v18PublicSide,#sideNav) button:is([data-public-menu="program"],[data-public-menu="docs"],[data-group="saving"],[data-group="sale"],[data-group="deposit"],[data-group="management"]) svg{background:#f1f6f2;color:#009788}
-:is(#v18PublicSide,#sideNav) button:is([data-public-menu="progress"],[data-group="statement"],[data-group="progress"],[data-group="memberdocs"]) svg{background:#f1f6f2;color:#07819a}
-:is(#v18PublicSide,#sideNav) button:is([data-public-menu="stock"],[data-group="withdrawal"],[data-group="finance"],[data-group="memberreport"],[data-group="report"]) svg{background:#f1f6f2;color:#a47500}
-:is(#v18PublicSide,#sideNav) button.active svg{background:#e5f5e5;color:#267a45}
+#sideNav button{border-radius:11px;min-height:44px;transition:background .15s}
+#sideNav button svg{box-sizing:border-box;background:#f1f6f2;border-radius:10px;padding:6px;width:32px;height:32px;color:#328150}
+#sideNav button:is([data-group="saving"],[data-group="sale"],[data-group="deposit"],[data-group="management"]) svg{background:#f1f6f2;color:#009788}
+#sideNav button:is([data-group="statement"],[data-group="progress"],[data-group="memberdocs"]) svg{background:#f1f6f2;color:#07819a}
+#sideNav button:is([data-group="withdrawal"],[data-group="finance"],[data-group="memberreport"],[data-group="report"]) svg{background:#f1f6f2;color:#a47500}
+#sideNav button.active svg{background:#e5f5e5;color:#267a45}
 
 
 #dashboardView .summary-box,#dashboardView .details-panel{background:#fff;border:1px solid #e2ebe6}
