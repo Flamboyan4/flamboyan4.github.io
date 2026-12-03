@@ -2,19 +2,19 @@
 @media screen{
  :root{--book-gap:var(--f4-grid-gap);--book-tight:var(--f4-grid-gap-compact);--book-control:44px;--f4-control-height:var(--book-control)}
  /* Shared field grid: labels and visible controls use the same baseline regardless of picker implementation. */
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger)){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger)){
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;min-width:0
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger))>label:not([data-f4-compact-caption="1"]){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger))>label:not([data-f4-compact-caption="1"]){
   display:block;min-height:18px;line-height:18px;margin:0;font-size:13px
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label)>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger):not(.f4-modern-native-hidden):not(.select-enhanced){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label)>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger):not(.f4-modern-native-hidden):not(.select-enhanced){
   width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) :is(.field:not(textarea):not(.f4-modern-native-hidden):not(.select-enhanced),.custom-select-btn,.mdc-btn,.f4-control-trigger){
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) :is(.field:not(textarea):not(.f4-modern-native-hidden):not(.select-enhanced),.custom-select-btn,.mdc-btn,.f4-control-trigger){
   height:var(--book-control);min-height:var(--book-control);max-height:var(--book-control);border-radius:var(--f4-control-radius,10px);box-sizing:border-box;font-size:var(--f4-input-font,14px);line-height:1.35
  }
- body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) .f4-control-value{
+ body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) .f4-control-value{
   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
  }
  /* Fixed funding sources are values, not separate labelled form rows. */
@@ -78,29 +78,37 @@
  :where(.field,input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
  :where(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman,#tab-riwayat,#tab-laporan)
  .f4-field-stack{display:grid;grid-auto-rows:auto;gap:5px;min-width:0}
- /* Satu grid Debit/Kredit menggantikan tiga aturan lama yang saling menimpa. */
- #tab-transaksi #form-transaksi-kas.trx-layout{
-  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
-  gap:var(--book-gap);grid-auto-flow:row;align-items:start;min-width:0;width:100%
+ /* Separate forms for income and expense, one grid owner for both. */
+ #tab-transaksi .trx-dual{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+ #tab-transaksi .trx-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:4px;padding:4px;background:#f2edf8;border-radius:12px;margin-bottom:16px;box-sizing:border-box}
+ #tab-transaksi .trx-mode button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin:0;padding:0 8px;min-height:40px;height:40px;box-sizing:border-box;line-height:1.2;border:0;border-radius:8px;background:transparent;color:#594c69;font:650 14px/1.2 system-ui}
+ #tab-transaksi .trx-mode button[aria-pressed=true]{background:var(--f4-nav,#7035c9);color:#fff}
+ #tab-transaksi .trx-mode svg,#tab-transaksi .trx-panel-title svg{width:18px;height:18px;flex:none}
+ #tab-transaksi .trx-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start;gap:12px;min-width:0;width:100%;margin:0}
+ #tab-transaksi .trx-layout>*{min-width:0;margin:0;max-width:100%}
+ #tab-transaksi .trx-panel-title{grid-column:1/-1;display:flex;align-items:center;gap:9px;font:700 17px/1.35 system-ui;color:#087d56;margin:0 0 4px}
+ #tab-transaksi [data-trx-kind=Pengeluaran] .trx-panel-title{color:#bd354b}
+ #tab-transaksi .trx-layout :is(.trx-desc,.trx-note,.trx-status,.trx-save,.trx-year-warning){grid-column:1/-1}
+ #tab-transaksi .trx-layout .trx-save{min-height:44px;box-sizing:border-box;font-weight:650;margin-top:3px}
+ #tab-transaksi .trx-layout .trx-status{overflow-wrap:anywhere}
+ @media(min-width:1024px){
+  #tab-transaksi .trx-dual{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  #tab-transaksi .trx-mode{display:none}
+  #tab-transaksi #form-transaksi-kas-out{border-left:1px solid #e7e0f1;padding-left:24px}
  }
- #tab-transaksi #form-transaksi-kas.trx-layout>:where(div,button){min-width:0;max-width:100%;margin:0}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-status{width:100%;overflow-wrap:anywhere}
- #tab-transaksi #form-transaksi-kas.trx-layout .field,
- #tab-transaksi #form-transaksi-kas.trx-layout .kas-jenis-btn,
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-save{
-  min-height:var(--book-control);box-sizing:border-box;
+ @media(max-width:1023px){
+  #tab-transaksi .trx-dual[data-active=Pemasukan] #form-transaksi-kas-out,
+  #tab-transaksi .trx-dual[data-active=Pengeluaran] #form-transaksi-kas{display:none}
+  #tab-transaksi .trx-panel-title{display:none}
  }
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-type>div{height:var(--book-control)}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-type .kas-jenis-btn{height:var(--book-control);padding-block:0}
- #tab-transaksi #form-transaksi-kas.trx-layout label:not([data-f4-compact-caption="1"]){display:block;min-height:18px;line-height:18px;margin-bottom:4px}
  /* Modul transaksi, talangan, denda, dan pinjaman memakai gap dan ukuran kontrol yang sama. */
- #tab-transaksi #form-transaksi-kas.trx-layout,
+ #tab-transaksi :is(#form-transaksi-kas,#form-transaksi-kas-out).trx-layout,
  #tab-talangan #form-talangan.talangan-columns,
  #tab-denda :is(#form-denda-catat,#form-denda-bayar),
  #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form){
   width:100%;max-width:100%;min-width:0;box-sizing:border-box;
  }
- #tab-transaksi #form-transaksi-kas.trx-layout>:where(div,button),
+ #tab-transaksi :is(#form-transaksi-kas,#form-transaksi-kas-out).trx-layout>:where(div,button),
  #tab-talangan #form-talangan.talangan-columns>:where(div,button),
  #tab-denda :is(#form-denda-catat,#form-denda-bayar)>:where(div,button),
  #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form)>:where(div,button){
@@ -386,30 +394,12 @@
  #tab-riwayat .f4-book-filter-picker .custom-select-btn,
  #tab-laporan .f4-book-filter-picker .custom-select-btn{width:100%;min-height:var(--book-control)}
 }
-@media screen and (min-width:1024px){
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-type{grid-column:1/5;grid-row:1}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-date{grid-column:5/8;grid-row:1;align-self:end}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-nominal{grid-column:8/13;grid-row:1;align-self:end}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-method{grid-column:1/4;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-category{grid-column:4/8;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-month{grid-column:8/11;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-year{grid-column:11/13;grid-row:2}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-desc{grid-column:1/7;grid-row:3}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-note{grid-column:7/13;grid-row:3}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-status{grid-column:1/-1;grid-row:4}
- #tab-transaksi #form-transaksi-kas.trx-layout .trx-save{grid-column:9/13;grid-row:5;align-self:end;min-height:var(--book-control)}
-}
+
 /* Desktop: compact input rows only when the payment pane can fit every control. */
 @media screen and (min-width:1024px){
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-payment-column{min-width:0}
 }
-@media screen and (max-width:1023px){
- #tab-transaksi #form-transaksi-kas.trx-layout{
-  grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--book-gap);align-items:start
- }
- #tab-transaksi #form-transaksi-kas.trx-layout>:where(div,button){grid-row:auto;grid-column:auto}
- #tab-transaksi #form-transaksi-kas.trx-layout :is(.trx-type,.trx-desc,.trx-note,.trx-status,.trx-save){grid-column:1/-1}
-}
+
 @media screen and (min-width:768px) and (max-width:1199px){
  #tab-dashboard .f4-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #tab-kas .kas-summary.f4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
