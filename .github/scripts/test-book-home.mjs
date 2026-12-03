@@ -26,8 +26,10 @@ try{
   const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID'),historyDateTs=d=>Date.parse(d),histDate=d=>d,f4CashHumanTitle=x=>x.keterangan;
   const jsonp=async (_,p)=>({status:'success',data:p.action==='laporankas'?{ringkasan:{debit:15000,kredit:3000}}:p.action==='datatransaksikas'?[{status:'AKTIF',debit:15000,kredit:0,tanggal:today,idTransaksi:'test-1',keterangan:'Kas Lorong'},{status:'BATAL',debit:20000,kredit:0,tanggal:today,idTransaksi:'cancelled',keterangan:'Batal'}]:{ringkasan:{nominalBelum:20000,totalSisa:0}}});
   function pilihMenu(route,options){window.clicked={route,options}}
+  function pilihWargaIuran(){window.selectedPayer=document.getElementById('inp-warga').value}
+  const select=document.createElement('select');select.id='inp-warga';select.hidden=true;select.add(new Option('Warga Sebagian','p1'));select.add(new Option('Warga Belum','p2'));document.body.append(select);
   eval(homeCode+'\nwindow.homeReady=()=>{bhInit();return bhLoad()};');
- });
+ },{homeCode});
  await page.evaluate(()=>window.homeReady());
  assert.equal(await page.locator('#bh-balance').textContent(),'Rp •••••••');
  await page.locator('#bh-eye').click();
@@ -39,6 +41,9 @@ try{
  assert.equal(await page.locator('#bh-due-total').textContent(),'Rp 170');
  assert.equal(await page.locator('.bh-due-row').first().locator('strong').first().textContent(),'Warga Sebagian');
  assert.equal(await page.locator('#bh-due-more').isVisible(),false);
+ await page.locator('.bh-due-pay').nth(1).click();
+ assert.equal(await page.evaluate(()=>window.selectedPayer),'p2');
+ assert.equal(await page.evaluate(()=>window.clicked.route),'input');
  assert.equal(await page.locator('.bh-recent-row').count(),1);
  await page.locator('.bh-recent-row').click();
  assert.deepEqual(await page.evaluate(()=>window.clicked),{route:'riwayat',options:{historyType:'kasumum',all:true,search:'test-1'}});
