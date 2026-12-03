@@ -8,7 +8,7 @@ body:has(#f4-account-page){
  --tc-muted:var(--muted,#69748b);
 }
 
-.tc-center{display:grid;gap:14px;width:100%;max-width:880px;margin:0 auto;color:var(--tc-ink);min-width:0}
+.tc-center{display:grid;gap:14px;width:100%;max-width:var(--f4-desktop-treasury-max,880px);margin:0 auto;color:var(--tc-ink);min-width:0}
 .tc-center *{box-sizing:border-box}
 /* Navigasi tiga tahap: posisi dana, transaksi/pengesahan, dan laporan. */
 .tc-overview{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:0;padding:4px;background:#fff;border:1px solid var(--tc-line);border-radius:12px}
@@ -113,7 +113,7 @@ body:has(#f4-account-page){
 .tc-history-panel>h3{margin-bottom:10px}
 /* Laporan desktop tetap tabel; versi HP memiliki list transaksi sendiri. */
 .tc-mobile-history,.tc-opening-mobile{display:none}
-.tc-page-heading{box-sizing:border-box;width:100%;max-width:880px;margin:0 auto;padding:2px 0 4px;color:var(--tc-ink)}
+.tc-page-heading{box-sizing:border-box;width:100%;max-width:var(--f4-desktop-treasury-max,880px);margin:0 auto;padding:2px 0 4px;color:var(--tc-ink)}
 .tc-page-heading h2{font-size:25px;line-height:1.25;font-weight:800;letter-spacing:-.025em;margin:0}
 .tc-page-heading p{font-size:12px;color:var(--tc-muted);line-height:1.4;margin:4px 0 0}
 .tc-panel,.tc-stat{min-width:0;background:#fff;border:1px solid var(--tc-line);border-radius:12px}
