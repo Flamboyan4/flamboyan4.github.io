@@ -71,10 +71,31 @@ body :is(.f4-control-choice,.f4-control-day,.f4-control-trigger,.f4-control-cale
  outline:2px solid var(--f4-nav,#5145cd);outline-offset:-2px
 }
 
-/* Shared 24-hour picker: choose hour, then minute, without native OS UI. */
-body .f4-control-time-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px;color:#26344f;font-size:14px}
-body .f4-control-time-back{border:0;border-radius:7px;background:var(--f4-nav-tint,#edebfa);color:var(--f4-nav,#5145cd);font-size:12px;font-weight:650;padding:5px 9px}
-body .f4-control-time-back[hidden]{display:none}
-body .f4-control-time-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
-body .f4-control-time-grid .f4-control-day{height:36px;min-height:36px;font-variant-numeric:tabular-nums}
-body .f4-control-time-panel .f4-control-calendar-clear{padding:9px 4px 3px}
+/* The shared analog clock is modal, including inside an already-open form dialog. */
+body .f4-control-clock-overlay{display:flex;align-items:center;justify-content:center;padding:12px;background:#18203355;overflow:auto;overscroll-behavior:contain}
+body .f4-control-clock-panel{position:relative;flex:none;display:flex;width:min(350px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:0;background:#fff;box-shadow:0 14px 45px #22213e33;font:14px/1.4 system-ui,sans-serif}
+body .f4-control-clock-panel [hidden]{display:none}
+body .f4-control-clock-panel .f4-control-header{background:var(--f4-nav,#5145cd);color:#fff;padding:12px 18px 0}
+body .f4-control-clock-panel .f4-control-x{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#ffffff1f;color:white}
+body .f4-clock-display{display:flex;align-items:center;justify-content:center;gap:3px;padding:9px 14px 16px;background:var(--f4-nav,#5145cd);color:white}
+body .f4-control-clock-panel .f4-clock-number{border:0;background:transparent;color:#ffffff9c;border-radius:8px;padding:3px 6px;font:500 clamp(40px,12vw,56px)/1.12 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body .f4-control-clock-panel .f4-clock-number[aria-pressed=true]{color:#fff;background:#ffffff17}
+body .f4-clock-colon{font:400 43px/1 system-ui,sans-serif;color:#ffffffbf}
+body .f4-control-clock-panel .f4-clock-hint{margin:13px 0 5px;text-align:center;color:#64748b;font-size:12px;font-weight:600}
+body .f4-clock-face{position:relative;align-self:center;width:min(264px,calc(100% - 36px),39dvh);aspect-ratio:1;flex:none;margin:7px auto 10px;border-radius:50%;background:var(--f4-nav-tint,#f0eef9);touch-action:none;user-select:none}
+body .f4-clock-hand{position:absolute;z-index:1;left:50%;bottom:50%;width:2px;border-radius:2px;background:var(--f4-nav,#5145cd);transform-origin:center bottom;pointer-events:none}
+body .f4-clock-center{position:absolute;z-index:2;left:50%;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:var(--f4-nav,#5145cd);pointer-events:none}
+body .f4-clock-numbers{position:absolute;inset:0}
+body .f4-control-clock-panel .f4-clock-tick{position:absolute;transform:translate(-50%,-50%);width:15%;height:15%;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#26344f;font:500 16px/1 system-ui,sans-serif;touch-action:none;font-variant-numeric:tabular-nums}
+body .f4-control-clock-panel .f4-clock-tick.is-inner{width:12%;height:12%;font-size:12px}
+body .f4-control-clock-panel .f4-clock-tick.is-selected{z-index:3;background:var(--f4-nav,#5145cd);color:#fff}
+body .f4-control-clock-panel .f4-clock-tick:focus-visible{outline:2px solid var(--f4-nav,#5145cd);outline-offset:1px}
+body .f4-clock-manual{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px}
+body .f4-clock-manual-field{display:grid;gap:4px;font-size:12px;color:#64748b}
+body .f4-clock-input{width:100%;min-width:0;height:46px;border:1px solid #dcd8f5;border-radius:10px;text-align:center;background:#fff;color:#26344f;font:500 22px/1.2 system-ui,sans-serif}
+body .f4-clock-error{margin:0 20px;color:#b52f4b;font-size:12px}
+body .f4-clock-footer{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:9px 14px 14px;flex:none}
+body .f4-control-clock-panel :is(.f4-clock-action,.f4-clock-mode,.f4-clock-apply){display:grid;place-items:center;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--f4-nav,#5145cd);font:650 13px/1.2 system-ui,sans-serif}
+body .f4-control-clock-panel .f4-clock-mode{margin-right:auto;padding:8px}
+body .f4-clock-mode svg{width:20px;height:20px;display:block}
+body .f4-control-clock-panel .f4-clock-apply{background:var(--f4-nav,#5145cd);color:white;padding-inline:16px}
