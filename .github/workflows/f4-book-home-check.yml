@@ -1,0 +1,35 @@
+name: F4 Pembukuan Home Browser Check
+on:
+  push:
+    branches: [main]
+    paths:
+      - pembukuan/index.html
+      - portal-live/book-content.js
+      - portal-live/bookkeeping-grid.css
+      - portal-live/payment-monitor.js
+      - portal-live/shared-mobile-dock.js
+      - portal-live/direct-shell.js
+      - .github/scripts/test-book-home.mjs
+      - .github/workflows/f4-book-home-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check portal-live/book-content.js
+          node --check portal-live/payment-monitor.js
+          node --check portal-live/shared-mobile-dock.js
+          node --check portal-live/direct-shell.js
+      - name: Install browser test runner
+        run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Check home and shared dock with read-only fixture
+        run: node .github/scripts/test-book-home.mjs

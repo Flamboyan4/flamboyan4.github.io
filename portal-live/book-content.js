@@ -2221,6 +2221,9 @@ function pilihMenu(n,period=null){
   if(n==='home')u.searchParams.delete('halaman');else u.searchParams.set('halaman',n);
   const historyType=['iuran','kasumum','batch','pinjaman','talangan','denda'].includes(period?.historyType)?period.historyType:'iuran';
   if(n==='riwayat')u.searchParams.set('jenis',historyType);else u.searchParams.delete('jenis');
+  if(n==='riwayat'&&historyType==='kasumum'&&period?.all)u.searchParams.set('semua','1');else u.searchParams.delete('semua');
+  if(n==='riwayat'&&historyType==='kasumum'&&period?.search)u.searchParams.set('transaksi',String(period.search));else u.searchParams.delete('transaksi');
+  if(n==='laporan'&&period?.reportMode==='rt')u.searchParams.set('laporan','rt');else u.searchParams.delete('laporan');
   if(n==='monitor'&&['settled','partial','unpaid'].includes(period?.paymentStatus))u.searchParams.set('statusIuran',period.paymentStatus);else u.searchParams.delete('statusIuran');
   if(n==='monitor'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(period?.period||''))u.searchParams.set('periode',period.period);else u.searchParams.delete('periode');
   const month=Number(period?.month),year=Number(period?.year);
@@ -2283,7 +2286,7 @@ function pilihMenu(n,period=null){
   if(n==='monitor')__f4.window.F4PaymentMonitor?.open({period:period?.period,status:period?.paymentStatus});
   if(n==='riwayat'){
     if(historyType==='kasumum'){
-      if(period?.all){__f4.window.f4KasAllPeriods=true;__f4.window.f4SyncKasPeriod?.();}
+      if(period?.all||period?.search){__f4.window.f4KasAllPeriods=true;__f4.window.f4SyncKasPeriod?.();}
       const search=bhNode('cari-trx-kas');if(search)search.value=period?.search||'';
       const filter=bhNode('filter-trx-kas');if(filter)filter.value='AKTIF';
     }
@@ -2297,7 +2300,7 @@ function pilihMenu(n,period=null){
   if(n==='pinjaman'){initPinjamanUi();loadPinjaman(true)}
   if(n==='talangan'){initTalanganUi();loadTalangan(true)}
   if(n==='denda'){initDendaUi();loadDenda(true);}
-  if(n==='laporan'){initLaporanUi();loadLaporan()}
+  if(n==='laporan'){initLaporanUi();if(period?.reportMode==='rt')setModeLaporan('rt',false);loadLaporan()}
   if(n==='importbulk'){(0,__f4.globals.bulkRefreshControls)();__f4.globals.lucide.createIcons()}
   tutupMenu();
   __f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-shared-book-route',{detail:n==='riwayat'?'riwayat:'+historyType:n}));
@@ -2308,7 +2311,7 @@ function pilihMenu(n,period=null){
 function pilihRiwayat(type){
   if(!['iuran','kasumum','batch','pinjaman','talangan','denda'].includes(type))type='iuran';
   if(!bhNode('tab-riwayat')?.classList.contains('hidden')){
-    const url=new __f4.globals.URL(__f4.globals.location.href);url.searchParams.set('jenis',type);
+    const url=new __f4.globals.URL(__f4.globals.location.href);url.searchParams.set('jenis',type);if(type!=='kasumum'){url.searchParams.delete('semua');url.searchParams.delete('transaksi');}
     if(!f4BookRestoring&&url.search!==__f4.globals.location.search)__f4.globals.history.replaceState(__f4.globals.history.state,'',url.pathname+url.search);
     const group=type==='iuran'?'monitor':['kasumum','batch'].includes(type)?'bookcash':'lainnya';
     __f4.globals.document.querySelectorAll('.drawer-item').forEach(x=>x.classList.toggle('active',x.dataset.menuGroup===group));
@@ -2352,7 +2355,7 @@ function renderRumah(){const q=(__f4.globals.document.getElementById('cari-rumah
 function renderWarga(){const q=(__f4.globals.document.getElementById('cari-warga')?.value||'').toLowerCase();const a=DATA.warga.filter(r=>[r.nama,r.blok,r.noRumah,r.statusTinggal,r.keterangan].join(' ').toLowerCase().includes(q));__f4.globals.document.getElementById('tbody-warga').innerHTML=a.map((r,i)=>`<tr class="hover:bg-violet-50/40"><td class="p-3 text-center text-slate-400">${i+1}</td><td class="p-3 font-bold">${r.nama||'-'}</td><td class="p-3">${r.blok}/${r.noRumah}</td><td class="p-3">${r.statusTinggal||'-'}</td><td class="p-3 text-center">${r.statusAktif||'-'}</td><td class="p-3 text-center font-bold">${r.qtyIuranBulanan||0}x</td><td class="p-3 text-center font-bold">${r.qtyKebersihan||0}x</td><td class="p-3 text-center font-bold">${r.qtyKasLorong||0}x</td><td class="p-3 text-center font-bold">${r.qtyArisan||0}x</td><td class="p-3 text-slate-500">${r.keterangan||'-'}</td></tr>`).join('')||'<tr><td colspan="10" class="p-5 text-center text-slate-400">Tidak ada data.</td></tr>'}
 function renderConfig(){const m={TARIF_BULANAN:'Tarif Iuran Bulanan',TARIF_KEBERSIHAN:'Tarif Kebersihan',TARIF_KAS_LORONG:'Tarif Kas Lorong',TARIF_ARISAN:'Tarif Arisan',TANGGAL_SETOR_RT:'Tanggal Setor RT',BATAS_PERIODE_KAS:'Batas Periode Kas'};__f4.globals.document.getElementById('config-list').innerHTML=__f4.globals.Object.entries(DATA.config).map(([k,v])=>`<div class="rounded-xl border border-violet-100 bg-white p-4"><div class="text-[11px] font-bold text-slate-400 uppercase">${m[k]||k}</div><div class="mt-1 font-black text-lg text-violet-950">${k.startsWith('TARIF_')?rupiah(v):v}</div></div>`).join('')}
 function gantiTab(n,b){pilihMenu(n)}
-function bhRouteOptions(params){return {month:params.get('bulan'),year:params.get('tahun'),historyType:params.get('jenis'),paymentStatus:params.get('statusIuran'),period:params.get('periode')}}
+function bhRouteOptions(params){return {month:params.get('bulan'),year:params.get('tahun'),historyType:params.get('jenis'),paymentStatus:params.get('statusIuran'),period:params.get('periode'),all:params.get('semua')==='1',search:params.get('transaksi'),reportMode:params.get('laporan')}}
 __f4.window.addEventListener('popstate',()=>{const params=new __f4.globals.URLSearchParams(__f4.globals.location.search),target=params.get('halaman')||'home';const active=__f4.globals.document.querySelector('.tab-panel:not(.hidden)');if(active?.id==='tab-'+target&&!['riwayat','monitor','kas'].includes(target))return;f4BookRestoring=true;try{pilihMenu(target,bhRouteOptions(params))}finally{f4BookRestoring=false}});
 __f4.globals.document.addEventListener('DOMContentLoaded',()=>{
   __f4.globals.lucide.createIcons();

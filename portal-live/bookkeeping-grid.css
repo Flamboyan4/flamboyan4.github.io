@@ -913,7 +913,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-heading h2{font-size:16px;line-height:1.3;font-weight:700;margin:0}.bh-link{color:#6c35bf;display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}.bh-link svg{width:15px;height:15px}
 .bh-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 13px}
 .bh-count{text-align:left;display:grid;gap:3px;min-width:0}.bh-count strong{font-size:29px;line-height:1.1;font-weight:750}.bh-count span{font-size:12px;color:#655e72}
-.bh-count.settled strong,.income{color:#09815b}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,.expense{color:#c93a48}
+.bh-count.settled strong,#tab-home .income{color:#09815b}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:#c93a48}
 .bh-progress{height:8px;border-radius:6px;background:#eeeaf3;overflow:hidden;display:flex}.bh-progress span{height:100%;width:0}.bh-progress #bh-progress-settled{background:#10a16d}.bh-progress #bh-progress-partial{background:#e9ac2c}.bh-progress #bh-progress-unpaid{background:#df4655}
 .bh-muted{font-size:12px;color:#776d87;line-height:1.45;margin-top:10px}
 .bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}

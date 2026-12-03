@@ -555,7 +555,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
    window.f4PortalSelectPanel(route||'beranda',!pop);dock?.refresh?.();return true;
   }
   if(key==='bank'&&session?.account&&(!route||/^(?:dashboard|profile|pribadi|setoran|penjualan|tabungan|laporan|riwayat|riwayatJual|rekonsiliasi|master|admin|bank-[a-z-]+)$/.test(route))){openBankRoute(route||'dashboard');return true}
-  if(key==='book'&&typeof window.pilihMenu==='function'&&(!route||['home','monitor','inputdata','input','transaksi','kas','pinjaman','importbulk','talangan','denda','laporan','riwayat','dashboard','rumah','warga','config'].includes(route))){window.pilihMenu(route||'home',{month:target.searchParams.get('bulan'),year:target.searchParams.get('tahun'),historyType:target.searchParams.get('jenis'),paymentStatus:target.searchParams.get('statusIuran'),period:target.searchParams.get('periode')});return true}
+  if(key==='book'&&typeof window.pilihMenu==='function'&&(!route||['home','monitor','inputdata','input','transaksi','kas','pinjaman','importbulk','talangan','denda','laporan','riwayat','dashboard','rumah','warga','config'].includes(route))){window.pilihMenu(route||'home',{month:target.searchParams.get('bulan'),year:target.searchParams.get('tahun'),historyType:target.searchParams.get('jenis'),paymentStatus:target.searchParams.get('statusIuran'),period:target.searchParams.get('periode'),all:target.searchParams.get('semua')==='1',search:target.searchParams.get('transaksi'),reportMode:target.searchParams.get('laporan')});return true}
   if(key==='superadmin'&&!route)return true;
  }
  const current=mountedContent,next=contentAdapters.get(key);
