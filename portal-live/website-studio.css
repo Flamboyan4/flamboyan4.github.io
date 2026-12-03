@@ -36,6 +36,7 @@
 .f4-cms-preview-frame{max-width:100%;margin:12px auto 0;overflow:hidden}
 .f4-cms-preview-frame[data-phone=true]{max-width:390px}
 .f4-cms-public{width:min(100%,900px);margin:0 auto;padding:26px clamp(16px,3vw,36px) 64px}
+@media screen and (min-width:1024px){body.f4-direct-simple>main.f4-cms-public{width:100%;max-width:var(--f4-content-frame);padding-inline:var(--f4-desktop-gutter)}}
 .f4-cms-public.f4-cms-wide{width:min(100%,1200px)}
 .f4-cms-preview-frame .f4-cms-public{padding:12px 4px 20px}
 .f4-cms-page-heading{margin:0 0 24px}
