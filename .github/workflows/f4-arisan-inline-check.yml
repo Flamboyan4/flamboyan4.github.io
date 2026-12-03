@@ -1,10 +1,10 @@
 name: F4 Inline Arisan Editor Checks
 on:
   pull_request:
-    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-arisan-*.mjs','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-arisan-inline-check.yml']
+    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-arisan-*.mjs','.github/scripts/test-agenda-inline.mjs','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-arisan-inline-check.yml']
   push:
     branches: [main]
-    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-arisan-*.mjs','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-arisan-inline-check.yml']
+    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/scripts/test-arisan-*.mjs','.github/scripts/test-agenda-inline.mjs','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-arisan-inline-check.yml']
 permissions:
   contents: read
 jobs:
@@ -23,3 +23,4 @@ jobs:
           npm install --no-save --ignore-scripts playwright-core@1.57.0
           node .github/scripts/test-arisan-inline.mjs
           node .github/scripts/test-arisan-round-browser.mjs
+          node .github/scripts/test-agenda-inline.mjs

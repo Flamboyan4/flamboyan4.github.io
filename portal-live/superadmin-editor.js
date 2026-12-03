@@ -707,6 +707,73 @@ function mountArisanInline(tr,record,action){
  }
  sync();
 }
+// Inline agenda editor: keep full edit available for the other activity fields.
+const agendaStatuses=['Direncanakan','Berlangsung','Selesai','Batal'];
+let agendaInlineSerial=-1;
+const agendaInlineDrafts=new Map();
+function mountAgendaInline(tr,record,action){
+ if(agendaInlineSerial!==requestSerial){agendaInlineDrafts.clear();agendaInlineSerial=requestSerial}
+ const serial=requestSerial,id=String(record.id);
+ const keys=['starts_on','ends_on','location','status'];
+ const original=Object.fromEntries(keys.map(k=>[k,String(record[k]??'')]));
+ let draft=agendaInlineDrafts.get(id);
+ if(!draft){draft={values:{...original},busy:false,uncertain:false,message:''};agendaInlineDrafts.set(id,draft)}
+ const fields={};
+ const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',location:'Lokasi',status:'Status kegiatan'};
+ for(const [i,key] of keys.entries()){
+  const field=node(key==='status'?'select':'input');
+  if(key==='status'){
+   field.append(new __f4.globals.Option('Pilih status',''));
+   for(const option of [...new Set([...agendaStatuses,original.status].filter(Boolean))])field.append(new __f4.globals.Option(option,option));
+  }else{field.type=key==='location'?'text':'date';if(key==='location')field.maxLength=500}
+  field.value=draft.values[key];field.placeholder=captions[key];field.dataset.f4FieldLabel=captions[key];field.dataset.f4FormControl='1';
+  field.setAttribute('aria-label',captions[key]+' '+record.title);fields[key]=field;tr.cells[i+2].replaceChildren(field);
+ }
+ const controls=node('div',undefined,'f4-arisan-actions');
+ function icon(label,path,handler,danger=false){
+  const b=btn(label,handler,'f4-admin-btn f4-arisan-action'+(danger?' f4-admin-danger':''));
+  b.title=label;b.setAttribute('aria-label',label);b.dataset.iconOnly='';b.setAttribute('data-f4-keep-label','');
+  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.replaceChildren(svg);return b;
+ }
+ const save=icon('Simpan perubahan kegiatan','m5 12 4 4L19 6',persist);
+ const cancel=icon('Batalkan perubahan kegiatan','M18 6 6 18M6 6l12 12',()=>{draft.values={...original};draft.message='';for(const key of keys){fields[key].value=original[key];fields[key].dispatchEvent(new __f4.globals.Event('change'))}sync()});
+ const edit=icon('Edit detail kegiatan','M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',()=>showForm(record));
+ const del=icon('Hapus kegiatan','M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',()=>removeContentRecord(record,'agenda',del),true);
+ const note=node('small',undefined,'f4-arisan-inline-note');note.setAttribute('role','status');controls.append(save,cancel,edit,del);action.append(controls,note);
+ const dirty=()=>keys.some(k=>draft.values[k]!==original[k]);
+ function problem(){
+  const {starts_on:a,ends_on:b}=draft.values;
+  return b&&!a?'Isi tanggal mulai terlebih dahulu.':a&&b&&b<a?'Tanggal selesai sebelum tanggal mulai.':'';
+ }
+ function sync(){
+  const changed=dirty(),invalid=problem(),locked=draft.busy||draft.uncertain;
+  save.hidden=!changed||draft.uncertain;save.disabled=locked||!changed||!!invalid;
+  cancel.hidden=!changed||draft.uncertain;cancel.disabled=locked;
+  edit.hidden=del.hidden=changed||draft.uncertain;edit.disabled=del.disabled=locked;
+  for(const field of Object.values(fields))field.disabled=locked;
+  note.textContent=draft.message||(changed?invalid:'');
+ }
+ for(const key of keys){const field=fields[key];const change=()=>{draft.values[key]=field.value;draft.message='';sync()};field.addEventListener('input',change);field.addEventListener('change',change)}
+ async function persist(){
+  if(save.disabled||serial!==requestSerial||active!=='agenda'||!inContext())return;
+  const values=Object.fromEntries(keys.filter(k=>draft.values[k]!==original[k]).map(k=>[k,draft.values[k].trim()]));
+  if(!Object.keys(values).length||problem())return;
+  draft.busy=true;draft.message='Menyimpan…';sync();
+  let written=false;
+  try{
+   await send(base+'agenda',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',id,values})});written=true;
+   const fresh=await fetchData('agenda');if(serial!==requestSerial||active!=='agenda')return;
+   const confirmed=fresh.find(r=>String(r.id)===id);
+   if(!confirmed||Object.entries(values).some(([k,v])=>String(confirmed[k]??'')!==v))throw Error('Baca ulang belum sesuai.');
+   agendaInlineDrafts.delete(id);records=records.map(r=>String(r.id)===id?confirmed:r).sort((a,b)=>String(b.starts_on||'').localeCompare(String(a.starts_on||''))||String(b.id).localeCompare(String(a.id)));
+   populate();const info=main.querySelector('.f4-admin-note');if(info)info.textContent=records.length+' data · Kegiatan tersimpan';
+  }catch(error){if(serial!==requestSerial||active!=='agenda')return;draft.uncertain=written;draft.message=written?'Tersimpan; muat ulang untuk verifikasi.':'Gagal menyimpan: '+error.message}
+  finally{draft.busy=false;if(serial===requestSerial&&active==='agenda'){if(tr.isConnected)sync();else if(agendaInlineDrafts.get(id)===draft)populate()}}
+ }
+ sync();
+}
+
 function populate(){
  const list=__f4.globals.document.getElementById('f4-admin-list');if(!list)return;
  list.replaceChildren();
@@ -717,7 +784,7 @@ function populate(){
  if(['arisan','agenda','documentation','inventory','meetings','obligations'].includes(active)){
   const fields={
    arisan:[['host_name','Nama tuan rumah'],['house_arisan','No. rumah'],['period_on','Jadwal'],['status','Status']],
-   agenda:[['title','Nama kegiatan'],['starts_on','Mulai'],['ends_on','Selesai'],['status','Status']],
+   agenda:[['title','Nama kegiatan'],['starts_on','Mulai'],['ends_on','Selesai'],['location','Lokasi'],['status','Status']],
    documentation:[['title','Judul dokumentasi'],['event_on','Tanggal'],['category','Kategori'],['drive_url','Album / Drive'],['visibility','Akses']],
    inventory:[['name','Nama barang'],['quantity','Jumlah'],['unit','Satuan'],['category','Kategori'],['description','Kondisi / Keterangan']],
    meetings:[['title','Judul rapat'],['meeting_on','Tanggal'],['summary','Ringkasan'],['document_ref','Dokumen']],
@@ -761,6 +828,7 @@ function populate(){
    }
    const action=node('td');
    if(active==='arisan')mountArisanInline(tr,x,action);
+   else if(active==='agenda')mountAgendaInline(tr,x,action);
    else if(active==='obligations'){
      const controls=node('div',__f4.globals.undefined,'f4-obligation-row-actions');
      controls.append(f4ObligationActionIcon('edit',()=>showForm(x)));
@@ -1180,6 +1248,7 @@ function showForm(record){
   const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'Urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
   if(active==='jersey')field.dataset.jerseyField=key;
   else if(active==='projects')field.dataset.projectField=key;
+  else if(active==='agenda')field.dataset.agendaField=key;
   else field.append(node('span',label));
   let input;
   if(type==='textarea'&&active==='projects'&&key==='description'){input=node('input');input.type='text';}
@@ -1221,6 +1290,9 @@ function showForm(record){
     ['project','Modul proyek sendiri'],['','Otomatis (proyek lama)'],['bank-sampah','Data Bank Sampah'],['jersey','Data pesanan Jersey lama']])
     input.add(new __f4.globals.Option(caption,value));
    if(record?.linked_key&&![...input.options].some(o=>o.value===record.linked_key))input.add(new __f4.globals.Option('Sumber tersimpan',record.linked_key));
+  }
+  else if(active==='agenda'&&key==='status'){
+   input=node('select');input.append(new __f4.globals.Option('Status kegiatan',''));for(const v of [...new Set([...agendaStatuses,record?.status].filter(Boolean))])input.append(new __f4.globals.Option(v,v));
   }
   else if(active==='arisan'&&key==='status'){
    input=node('select');for(const v of [...new Set(['Belum','Sudah',record?.status].filter(Boolean))])input.append(new __f4.globals.Option(v,v));
@@ -1268,6 +1340,10 @@ function showForm(record){
   else if(type==='projectKind')input.value='informasi';
   else if(type==='number')input.value='0';
   if(active==='jersey'){const name=jerseyLabels[key]||label;input.setAttribute('aria-label',name);input.dataset.f4FieldLabel=name;if(input.tagName!=='SELECT')input.placeholder=key==='back_number'?'No. jersey':name;if(key==='payment_status'){const paid=paidJerseyAmount(record),price=(0,__f4.globals.Number)(record?.nominal_rp)||0,old=(0,__f4.globals.String)(record?.payment_status||'');input.value=paid>0?(price>0&&paid>=price?'Lunas':'DP'):!record||paidJerseyExact(record)===0||/^(belum bayar|blm bayar)$/i.test(old.trim())?'Belum bayar':'';if(record&&!input.value&&old.trim())input.options[0].textContent=old;input.options[0].disabled=true;}}
+  if(active==='agenda'){
+   input.setAttribute('aria-label',label);input.dataset.f4FieldLabel=label;input.dataset.f4FormControl='1';if(input.tagName!=='SELECT')input.placeholder=label;
+   if(!record&&key==='status')input.value='Direncanakan';if(!record&&key==='sort_order')input.value='';
+  }
   if(active==='jersey'&&key==='back_name')input.maxLength=80;
   if(active==='jersey'&&key==='back_number'){input.maxLength=3;input.inputMode='numeric';input.pattern='[0-9]{1,3}';}
   if(active==='jersey'&&key==='package_type'&&!record)input.value='atasan';
@@ -1558,6 +1634,10 @@ function showForm(record){
   const values={},obj={action:'save'};
   if(record)obj.id=record[def.key||'id'];
   else if(active==='arisan')obj.round=arisanRoundSelection||1;
+  if(active==='agenda'){
+   const from=form.elements.namedItem('starts_on').value,to=form.elements.namedItem('ends_on').value;
+   if(to&&(!from||to<from)){notice.textContent=!from?'Isi tanggal mulai terlebih dahulu.':'Tanggal selesai tidak boleh sebelum tanggal mulai.';return}
+  }
   for(const input of form.querySelectorAll('[name]')){
    const value=input.value.trim();
    if(input.required&&!value){notice.textContent=input.name+' wajib diisi.';input.focus();return}
