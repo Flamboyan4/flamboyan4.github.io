@@ -1,0 +1,32 @@
+name: F4 Website Studio Checks
+on:
+  pull_request:
+    paths: ['portal-live/website-*.js','portal-live/website-studio.css','portal-live/direct-shell.js','portal-live/portal-runtime.js','portal-live/superadmin-content.js','laman/index.html','cloudflare/worker-terpadu-operasional-teruji.js','.github/scripts/test-website-*.mjs','.github/workflows/f4-website-studio-check.yml']
+  push:
+    branches: [main]
+    paths: ['portal-live/website-*.js','portal-live/website-studio.css','portal-live/direct-shell.js','portal-live/portal-runtime.js','portal-live/superadmin-content.js','laman/index.html','cloudflare/worker-terpadu-operasional-teruji.js','.github/scripts/test-website-*.mjs','.github/workflows/f4-website-studio-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and isolated SQLite tests
+        run: |
+          node --check portal-live/direct-shell.js
+          node --check portal-live/portal-runtime.js
+          node --check portal-live/superadmin-content.js
+          node --check portal-live/website-page.js
+          node --input-type=module --check < portal-live/website-renderer.js
+          node --input-type=module --check < portal-live/website-studio.js
+          node --experimental-sqlite .github/scripts/test-website-api.mjs
+      - name: Browser editor and preview tests
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.57.0
+          node .github/scripts/test-website-browser.mjs

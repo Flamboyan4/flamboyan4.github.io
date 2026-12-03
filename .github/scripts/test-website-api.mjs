@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+const source=readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
+const {f4CmsPublic,f4CmsAdmin}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {f4CmsPublic,f4CmsAdmin};').toString('base64'));
+const sqlite=new DatabaseSync(':memory:');
+sqlite.exec('CREATE TABLE audit_log(id TEXT PRIMARY KEY,actor_account_id TEXT,scope TEXT,action TEXT,target_type TEXT,target_id TEXT,before_json TEXT,after_json TEXT)');
+const db={
+ prepare(sql){let args=[];return {bind(...next){args=next;return this},async first(){return sqlite.prepare(sql).get(...args)||null},async all(){return {results:sqlite.prepare(sql).all(...args)}},async run(){const r=sqlite.prepare(sql).run(...args);return {meta:{changes:r.changes}}}}},
+ async batch(statements){sqlite.exec('BEGIN');try{const out=[];for(const stmt of statements)out.push(await stmt.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}
+};
+const env={DB:db},admin={id:'test-admin',role:'superadmin'},url=new URL('https://api.flamboyan4.web.id/api/v2/admin/website');
+const req=(value,origin='https://flamboyan4.web.id')=>new Request(url,{method:'POST',headers:{'content-type':'application/json',Origin:origin},body:JSON.stringify(value)});
+const read=slug=>f4CmsPublic(db,new URL('https://api.flamboyan4.web.id/api/v2/public/website'+(slug?'?slug='+slug:'')));
+const write=(p,who=admin,origin)=>f4CmsAdmin(req(p,origin),env,who,url);
+const initial=await (await read()).json();assert.deepEqual(initial.menu,[]);assert.equal(initial.site,null);assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name='f4_cms_entries'").get().n,0);
+const page={title:'Laman uji',description:'Deskripsi',layout:'article',menu:true,menuLabel:'Uji',menuOrder:10,blocks:[{type:'heading',text:'Subjudul'},{type:'text',text:'Isi draf'},{type:'image',url:'https://example.com/image.jpg',text:'Foto'},{type:'button',text:'Buka',url:'/dokumentasi/'},{type:'module',module:'agenda',text:''}]};
+let p={id:'uji-cms',revision:0,action:'save',value:page};
+assert.equal((await write(p,null)).status,401);
+assert.equal((await write(p,{id:'w',role:'anggota'})).status,403);
+assert.equal((await write(p,admin,'https://evil.invalid')).status,403);
+assert.equal((await write(p)).status,200);
+assert.equal((await read('uji-cms')).status,404);assert.deepEqual((await (await read()).json()).menu,[]);
+assert.equal((await write({...p,action:'publish'})).status,409);
+assert.equal((await write({...p,revision:1,action:'publish'})).status,200);
+assert.equal((await (await read('uji-cms')).json()).page.blocks[1].text,'Isi draf');assert.equal((await (await read()).json()).menu[0].slug,'uji-cms');
+const changed={...page,title:'Draf baru',blocks:[{type:'text',text:'Belum terbit'}]};
+assert.equal((await write({...p,revision:2,value:changed})).status,200);
+assert.equal((await (await read('uji-cms')).json()).page.title,'Laman uji');
+assert.equal((await write({...p,revision:3,action:'restore',restoreRevision:1})).status,200);
+const restored=await (await f4CmsAdmin(new Request(url+'?id=uji-cms'),env,admin,new URL(url+'?id=uji-cms'))).json();
+assert.equal(restored.entry.draft.title,'Laman uji');assert.equal(restored.versions.length,4);
+assert.equal((await write({...p,revision:4,action:'unpublish'})).status,200);
+assert.equal((await read('uji-cms')).status,404);
+assert.equal((await write({...p,revision:5,value:{...page,blocks:[{type:'button',text:'Bad',url:'javascript:alert(1)'}]}})).status,400);
+const defaults=(await (await f4CmsAdmin(new Request(url),env,admin,url)).json()).siteDefault;
+defaults.nav[0].visible=false;defaults.title='Judul situs baru';
+assert.equal((await write({id:'site',revision:0,action:'save',value:defaults})).status,200);
+assert.equal((await (await read()).json()).site,null);
+assert.equal((await write({id:'site',revision:1,action:'publish',value:defaults})).status,200);
+assert.equal((await (await read()).json()).site.title,'Judul situs baru');
+assert.equal((await (await read()).json()).site.nav[0].visible,true);
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM audit_log").get().n,7);
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM f4_cms_versions").get().n,7);
+console.log('CMS_DRAFT_PUBLISH_AUTH_REVISIONS_SQLITE_OK');

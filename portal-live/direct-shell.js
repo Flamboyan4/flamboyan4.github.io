@@ -602,7 +602,7 @@ window.F4PortalNavigation={
   if(portal==='portal'){window.f4GoBank=()=>navigatePortal(paths.bank);if(typeof window.openModalDokumentasi==='function')window.openModalDokumentasi=()=>navigatePortal(paths.dokumentasi)}
   if(portal==='bank')window.v11ShowLogin=()=>openLogin();
   if(sessionCheckCompleted)notifyRole();rememberActiveUrl();
-  const calendar=document.getElementById('rencana'),inventory=document.getElementById('kegiatan');if(portal==='portal'&&calendar&&inventory&&calendar.parentElement===inventory.parentElement)inventory.before(calendar);
+  // Section order belongs to the home content, not the shared navigation shell.
   window.F4MobileSheets?.refresh?.();
  },
  register(key,factory,{mounted}={}){

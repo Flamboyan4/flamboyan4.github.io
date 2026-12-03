@@ -26,6 +26,8 @@ export async function mountStudio(root,{send}){
  const tabs=el('nav',undefined,'f4-cms-tabs'),body=el('div'),note=el('p',undefined,'f4-cms-note');note.setAttribute('role','status');
  root.replaceChildren(tabs,note,body);
  const current=()=>root.isConnected;
+ const previewCache=new Map();
+ const previewRead=url=>{if(!previewCache.has(url)){const task=send(url,{credentials:'omit'}).catch(e=>{previewCache.delete(url);throw e});previewCache.set(url,task)}return previewCache.get(url)};
  const status=(text,error=false)=>{if(current()){note.textContent=text;note.dataset.error=String(error)}};
  const persist=async(action,extra={})=>{
   if(busy||!current())return;
@@ -70,7 +72,7 @@ export async function mountStudio(root,{send}){
  async function leave(){if(busy)return;if(dirty&&!await confirm('Buang perubahan yang belum disimpan?'))return;editing=null;value=null;versionRows=[];dirty=false;status('');draw()}
  function drawPreview(){
   const target=body.querySelector('.f4-cms-preview-frame .f4-cms-public');if(!target||!value)return;
-  renderPage(target,value,{preview:true});
+  renderPage(target,value,{preview:true,read:previewRead});
  }
  function showHistory(parent){
   if(!versionRows.length)return;
@@ -143,11 +145,14 @@ export async function mountStudio(root,{send}){
   if(tab==='settings'){
    const fields=el('div',undefined,'f4-cms-fields');fields.append(input('Judul website',value.title,v=>change('title',v,false),{max:100}),input('Deskripsi website',value.description,v=>change('description',v,false),{max:300,area:true}),el('p','Judul dan deskripsi diterapkan pada Portal Utama setelah publikasi.','f4-cms-note'));body.append(fields);
   }else{
-   body.append(el('p','Urutkan dan ubah nama menu. Menu akun dan hak akses tidak dapat diubah di sini. Menu Beranda selalu tersedia.','f4-cms-note'));
+   body.append(el('p','Urutkan menu dalam kelompok Menu atau Lainnya. Menu akun dan hak akses tetap dilindungi. Beranda selalu tersedia.','f4-cms-note'));
+   const groupOf=key=>['dokumentasi','inventaris'].includes(key)?'Lainnya':'Menu';
+   let lastGroup='';
    for(const [i,item] of value.nav.entries()){
+    const group=groupOf(item.key);if(group!==lastGroup){body.append(el('h3',group));lastGroup=group}
     const row=el('div',undefined,'f4-cms-nav-row');row.append(el('strong',names[item.key]),input('Nama menu (opsional)',item.label,v=>{item.label=v;dirty=true;status('Perubahan belum disimpan.')},{max:40}));
     const visible=check('Tampil',item.visible,v=>{item.visible=v;dirty=true;status('Perubahan belum disimpan.')});if(item.key==='beranda')visible.querySelector('input').disabled=true;row.append(visible);
-    const actions=el('div',undefined,'f4-cms-actions');const move=d=>{const j=i+d;if(j<0||j>=value.nav.length)return;[value.nav[i],value.nav[j]]=[value.nav[j],value.nav[i]];dirty=true;draw()};const up=button('Pindah atas',()=>move(-1),{icon:'up',iconOnly:true}),down=button('Pindah bawah',()=>move(1),{icon:'down',iconOnly:true});up.disabled=i===0;down.disabled=i===value.nav.length-1;actions.append(up,down);row.append(actions);body.append(row);
+    const actions=el('div',undefined,'f4-cms-actions');const move=d=>{const j=i+d;if(j<0||j>=value.nav.length||groupOf(value.nav[j].key)!==group)return;[value.nav[i],value.nav[j]]=[value.nav[j],value.nav[i]];dirty=true;draw()};const up=button('Pindah atas',()=>move(-1),{icon:'up',iconOnly:true}),down=button('Pindah bawah',()=>move(1),{icon:'down',iconOnly:true});up.disabled=i===0||groupOf(value.nav[i-1].key)!==group;down.disabled=i===value.nav.length-1||groupOf(value.nav[i+1].key)!==group;actions.append(up,down);row.append(actions);body.append(row);
    }
    const extra=el('div',undefined,'f4-cms-toolbar');extra.append(el('h3','Menu laman tambahan'),button('Kelola laman',async()=>{if(dirty&&!await confirm('Buang perubahan yang belum disimpan?'))return;tab='pages';editing=null;value=null;dirty=false;draw()}));body.append(extra);
    const published=entries.filter(x=>x.kind==='page'&&x.published?.menu).sort((a,b)=>a.published.menuOrder-b.published.menuOrder);
