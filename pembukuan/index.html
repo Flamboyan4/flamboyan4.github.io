@@ -660,7 +660,7 @@ main > section.card{overflow:visible}
 .process-btn:focus-visible,.history-btn:focus-visible,.drawer-item:focus-visible,.loan-mode-btn:focus-visible,.denda-mode-btn:focus-visible,.kas-jenis-btn:focus-visible{box-shadow:none}
 @media(max-width:1023px){
   #tab-pinjaman .mode-switch,#tab-denda .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;visibility:visible;opacity:1;position:relative;z-index:3}
-  #tab-pinjaman .mode-switch .loan-mode-btn,#tab-denda .mode-switch .denda-mode-btn{display:flex;visibility:visible;opacity:1;width:100%;min-height:46px;align-items:center;justify-content:center}
+  #tab-pinjaman .mode-switch .loan-mode-btn,#tab-denda .mode-switch .denda-mode-btn{display:flex;visibility:visible;opacity:1;width:100%;min-height:42px;align-items:center;justify-content:center}
   #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:none}
   #loan-form-buat:not(.hidden),#loan-form-bayar:not(.hidden),#denda-panel-catat:not(.hidden),#denda-panel-bayar:not(.hidden){display:block;opacity:1;filter:none;pointer-events:auto}
 }
@@ -1843,12 +1843,12 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 @media screen{
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) .book-input-summary{border:1px solid #e6d9fa;background:#f5efff;border-radius:13px;padding:15px 16px;color:#514068;font-size:13px;line-height:1.5}
  :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) .book-input-summary>h3{font-size:14px;font-weight:650;color:#302147;margin:0 0 9px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch,.trx-type>div.grid{padding:3px;background:#f2edf8;border-radius:12px;gap:4px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch button,.trx-type .kas-jenis-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;border:0;border-radius:9px;font-size:14px;font-weight:650;line-height:1.2;padding:7px 8px}
- :is(#tab-pinjaman,#tab-denda) .mode-switch button:not(.active),.trx-type .kas-jenis-btn:not(.bg-violet-600):not(.active){background:transparent;color:#594c69}
- :is(#tab-pinjaman,#tab-denda) .mode-switch svg,.trx-type .kas-jenis-btn svg{width:17px;height:17px;flex:none}
- :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn){display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:650;line-height:1.3;padding:10px 14px;border-radius:10px}
- :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn) svg{width:18px;height:18px;flex:none}
+ :is(#tab-pinjaman,#tab-denda) .mode-switch{padding:3px;background:#f2edf8;border-radius:12px;gap:4px}
+ :is(#tab-pinjaman,#tab-denda) .mode-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;height:42px;box-sizing:border-box;margin:0;border:0;border-radius:9px;font-size:14px;font-weight:650;line-height:1.2;padding:0 8px}
+ :is(#tab-pinjaman,#tab-denda) .mode-switch button:not(.active){background:transparent;color:#594c69}
+ :is(#tab-pinjaman,#tab-denda) .mode-switch svg{width:17px;height:17px;flex:none}
+ :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#btn-trx-simpan-out,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn){display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:650;line-height:1.3;padding:10px 14px;border-radius:10px}
+ :is(#tab-input,#tab-transaksi,#tab-talangan,#tab-denda,#tab-pinjaman) :is(#btn-simpan,#btn-trx-simpan,#btn-trx-simpan-out,#tal-btn-simpan,#loan-btn-simpan,#payloan-btn-simpan,#denda-btn-simpan,#bayar-denda-btn) svg{width:18px;height:18px;flex:none}
  #tab-talangan .book-rule-note{margin:0 0 15px;padding:0 0 12px;border-bottom:1px solid #eee9f4;color:#665a76;font-size:13px;line-height:1.45}
  #tab-talangan .book-rule-note summary{display:flex;align-items:center;gap:7px;cursor:pointer;color:#7035c9;font-weight:650;list-style:none}
  #tab-talangan .book-rule-note summary::-webkit-details-marker{display:none}
@@ -1866,11 +1866,11 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  #tab-denda h2,#tab-pinjaman h2{line-height:1.3}
  #tab-input .mb-5,#tab-talangan .mb-5,#tab-denda .mb-5,
  #tab-pinjaman .mb-5{margin-bottom:12px}
- #form-iuran,#form-transaksi-kas,
+ #form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,
  #form-talangan,#form-denda-catat,#form-denda-bayar,
  #loan-form-buat form,#loan-form-bayar form,
  #modal-edit form{min-width:0}
- :is(#form-iuran,#form-transaksi-kas,#form-denda-catat,#form-denda-bayar,
+ :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-denda-catat,#form-denda-bayar,
  #loan-form-buat form,#loan-form-bayar form,#modal-edit form)>*{
   margin-top:0;min-width:0
  }
@@ -1916,7 +1916,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-smooth-v12" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-mobile-v13">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-premium-input-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-cash-dual-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2180,15 +2180,14 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div class="max-w-6xl mx-auto">
         
 
-        <form id="form-transaksi-kas" onsubmit="simpanTransaksiKas(event)" class="trx-layout space-y-4 lg:space-y-0">
-          <div class="trx-type">
-            <label class="text-sm font-bold">Jenis Transaksi</label>
-            <div class="grid grid-cols-2 gap-2 mt-1">
-              <button id="btn-jenis-pemasukan" type="button" onclick="setJenisKas('Pemasukan')" class="kas-jenis-btn rounded-xl border border-violet-200 bg-violet-600 text-white font-bold py-3"><i data-lucide="arrow-down-left" aria-hidden="true"></i>Pemasukan</button>
-              <button id="btn-jenis-pengeluaran" type="button" onclick="setJenisKas('Pengeluaran')" class="kas-jenis-btn rounded-xl border border-violet-100 bg-white text-slate-600 font-bold py-3 hover:bg-violet-50"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</button>
-            </div>
-            <input id="trx-jenis" type="hidden" value="Pemasukan">
-          </div>
+        <div class="trx-mode" role="group" aria-label="Jenis transaksi">
+          <button id="btn-jenis-pemasukan" type="button" onclick="setJenisKas('Pemasukan')" aria-pressed="true"><i data-lucide="arrow-down-left" aria-hidden="true"></i>Pemasukan</button>
+          <button id="btn-jenis-pengeluaran" type="button" onclick="setJenisKas('Pengeluaran')" aria-pressed="false"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</button>
+        </div>
+        <div class="trx-dual" data-active="Pemasukan">
+        <form id="form-transaksi-kas" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pemasukan">
+          <h2 class="trx-panel-title"><i data-lucide="arrow-down-left" aria-hidden="true"></i>Pemasukan</h2>
+          <input id="trx-jenis" type="hidden" value="Pemasukan">
           <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
 
           <div class="trx-nominal"><label class="text-sm font-bold" for="trx-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal</label><input id="trx-nominal" type="text" inputmode="numeric" autocomplete="off" class="field mt-1" required oninput="formatNominalInput(this)" placeholder="Nominal" aria-label="Nominal" data-f4-field-label="Nominal"></div>
@@ -2200,8 +2199,25 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           <div class="trx-desc"><label class="text-sm font-bold" for="trx-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="trx-keterangan" class="field mt-1" required placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
           <div class="trx-note"><label class="text-sm font-bold" for="trx-catatan" data-f4-compact-caption="1" data-f4-compact-label="1">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="trx-catatan" class="field mt-1" placeholder="Catatan (opsional)" aria-label="Catatan (opsional)" data-f4-field-label="Catatan (opsional)"></div>
           <div id="trx-status" class="trx-status hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
-          <button id="btn-trx-simpan" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Transaksi</button>
+          <button id="btn-trx-simpan" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pemasukan</button>
         </form>
+        <form id="form-transaksi-kas-out" onsubmit="simpanTransaksiKas(event)" class="trx-layout" data-trx-kind="Pengeluaran">
+          <h2 class="trx-panel-title"><i data-lucide="arrow-up-right" aria-hidden="true"></i>Pengeluaran</h2>
+          <input id="trx-jenis-out" type="hidden" value="Pengeluaran">
+          <div class="trx-date"><label class="text-sm font-bold" for="trx-tanggal-out" data-f4-compact-caption="1" data-f4-compact-label="1">Tanggal</label><input id="trx-tanggal-out" type="date" class="field mt-1" required aria-label="Tanggal" data-f4-field-label="Tanggal"></div>
+
+          <div class="trx-nominal"><label class="text-sm font-bold" for="trx-nominal-out" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal</label><input id="trx-nominal-out" type="text" inputmode="numeric" autocomplete="off" class="field mt-1" required oninput="formatNominalInput(this)" placeholder="Nominal" aria-label="Nominal" data-f4-field-label="Nominal"></div>
+          <div class="trx-method"><label class="text-sm font-bold" for="trx-metode-out" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="trx-metode-out" disabled class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option value="Cash">Cash (Kas Warga)</option></select></div>
+          <div class="trx-category"><label class="text-sm font-bold" for="trx-kategori-out" data-f4-compact-caption="1" data-f4-compact-label="1">Kategori</label><select id="trx-kategori-out" class="field mt-1" required aria-label="Kategori" data-f4-field-label="Kategori"></select></div>
+          <div class="trx-month"><label class="text-sm font-bold" for="trx-bulan-out" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan</label><select id="trx-bulan-out" class="field mt-1" aria-label="Bulan" data-f4-field-label="Bulan"></select></div>
+          <div class="trx-year"><label class="text-sm font-bold" for="trx-tahun-out" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="trx-tahun-out" type="number" min="2020" max="2100" class="field mt-1" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div>
+
+          <div class="trx-desc"><label class="text-sm font-bold" for="trx-keterangan-out" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan</label><input id="trx-keterangan-out" class="field mt-1" required placeholder="Keterangan" aria-label="Keterangan" data-f4-field-label="Keterangan"></div>
+          <div class="trx-note"><label class="text-sm font-bold" for="trx-catatan-out" data-f4-compact-caption="1" data-f4-compact-label="1">Catatan <span class="font-normal text-slate-400">(opsional)</span></label><input id="trx-catatan-out" class="field mt-1" placeholder="Catatan (opsional)" aria-label="Catatan (opsional)" data-f4-field-label="Catatan (opsional)"></div>
+          <div id="trx-status-out" class="trx-status hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+          <button id="btn-trx-simpan-out" type="submit" class="trx-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5 flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i>Simpan Pengeluaran</button>
+        </form>
+        </div>
       </div>
     </div>
 
@@ -2799,9 +2815,9 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-mobile-v13"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-cash-dual-v1"></script>
 
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <style id="v617-polish">
@@ -2825,8 +2841,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 @media(max-width:640px){
   .custom-select-panel{max-height:68vh}
   .cs-list{max-height:54vh}
-  .trx-layout>div{margin-bottom:.7rem}
-  #tab-laporan label{font-size:12px;display:block;margin-bottom:4px}
+   #tab-laporan label{font-size:12px;display:block;margin-bottom:4px}
 }
 
 /* Daftar Kas mengikuti tinggi formulir batch pada desktop. Bila transaksi banyak,
@@ -2882,9 +2897,9 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 </div>
 
 
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-2" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-2" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-3" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-3" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 
@@ -2996,7 +3011,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 }
 </style>
 
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-4" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-4" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <style id="v6213-mobile-buat-bayar-real-fix">
@@ -3162,7 +3177,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 .upr-range{display:flex;align-items:center;gap:8px;min-width:0}.upr-control{position:relative;min-width:0}.upr-field{width:190px;min-height:48px;border:1px solid #ddd6fe;background:#fff;border-radius:12px;padding:10px 40px 10px 13px;display:flex;align-items:center;justify-content:flex-start;font-size:15px;line-height:1.2;color:#1e1b2e;position:relative;white-space:nowrap}.upr-field:hover{background:#faf9ff}.upr-field:focus{outline:none;box-shadow:0 0 0 3px #ede9fe;border-color:#7035c9}.upr-field svg{position:absolute;right:12px;width:18px;height:18px;color:#7035c9}.upr-sep{font-size:13px;font-weight:800;color:#64748b;white-space:nowrap}.upr-pop{position:absolute;left:0;top:calc(100% + 7px);z-index:190;width:310px;border:1px solid #ddd6fe;border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(46,16,101,.18);padding:10px;display:none}.upr-control.open .upr-pop{display:block}.upr-control[data-side="to"] .upr-pop{left:auto;right:0}.upr-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:4px;margin-bottom:8px}.upr-nav{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7035c9}.upr-nav:hover{background:#f5f3ff}.upr-title{height:38px;border-radius:10px;font-weight:900;color:#2e1065;text-align:center}.upr-title:hover{background:#f5f3ff}.upr-level-note{text-align:center;font-size:10px;color:#94a3b8;margin-top:-4px;margin-bottom:7px}.upr-week,.upr-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.upr-week div{text-align:center;font-size:10px;font-weight:800;color:#64748b;padding:4px 0}.upr-day{aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1f2937}.upr-day:hover{background:#ede9fe;color:#5b21b6}.upr-day.muted{color:#cbd5e1}.upr-day.selected{background:#7035c9;color:#fff;font-weight:900}.upr-day.today:not(.selected){box-shadow:inset 0 0 0 1px #7035c9;color:#7035c9;font-weight:800}.upr-months,.upr-years{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 2px}.upr-month,.upr-year{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#334155}.upr-month:hover,.upr-year:hover{background:#ede9fe;color:#5b21b6}.upr-month.selected,.upr-year.selected{background:#7035c9;color:#fff;font-weight:900}.report-universal-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;max-width:100%}.upr-filter-status{width:150px;min-width:130px}
 @media(max-width:767px){.upr-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;width:100%}.upr-control{width:100%}.upr-field{width:100%;font-size:16px;min-height:50px;padding-left:11px;padding-right:36px}.upr-sep{font-size:12px}.upr-pop{width:min(318px,calc(100vw - 32px));max-width:calc(100vw - 32px)}.upr-control[data-side="from"] .upr-pop{left:0;right:auto}.upr-control[data-side="to"] .upr-pop{right:0;left:auto}.upr-day{font-size:13px}.upr-month,.upr-year{font-size:14px;min-height:50px}.report-universal-filter{display:block;width:100%}.report-universal-filter .upr-range{width:100%;margin-bottom:8px}.report-universal-filter .upr-filter-status{width:100%}}
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-5" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-5" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <style id="v6221-report-filter-calendar-layout-fix">
@@ -3203,7 +3218,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   overflow:visible;
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-6" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-6" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 <style id="v6223-report-talangan-history-filter-fix">
 /* v6.22.3 — visual polish */
@@ -3263,7 +3278,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   .mdc-pop{max-height:min(430px,calc(100vh - 120px));overflow-y:auto}
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-7" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-7" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <style id="v6226-clean-ui-fixes">
@@ -3297,7 +3312,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   }
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-8" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-8" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 <style id="v6230-year-closing-ui">
 /* v6.23.1 — Tutup Buku, Arsip & Year Lock */
@@ -3326,14 +3341,14 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
  .year-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-9" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-9" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <style>
 .bulk-table th,.bulk-table td{white-space:nowrap;vertical-align:top}.bulk-table td:nth-child(3),.bulk-table td:nth-child(6){white-space:normal;min-width:220px}.bulk-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:900}.bulk-badge.new{background:#dcfce7;color:#047857}.bulk-badge.update{background:#e0f2fe;color:#0369a1}.bulk-badge.same{background:#f1f5f9;color:#475569}.bulk-badge.error,.bulk-badge.conflict{background:#fee2e2;color:#b91c1c}.bulk-warning{margin-top:4px;color:#b45309;font-size:11px;font-weight:700}
 @media(max-width:640px){#tab-importbulk{padding:14px}.bulk-file-card{padding:12px}.bulk-table{font-size:12px}.bulk-table th,.bulk-table td{padding:9px}.bulk-table td:nth-child(3),.bulk-table td:nth-child(6){min-width:180px}.bulk-note{font-size:12px}}
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-10" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-10" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <!-- Popup koreksi tanggal migrasi: berada di DOM utama, bukan dokumen print -->
@@ -3563,7 +3578,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 @media (min-width:768px){.mhistory-cards{display:none}}
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-11" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-11" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 
 
 <!-- Penempatan dropdown dan kalender ditangani bersama oleh f4-popup-position-20261027. -->
@@ -3644,7 +3659,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
  }
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 <script src="/portal-live/direct-shell.js?v=20261203-global-dock-restored-v15"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
@@ -3862,5 +3877,5 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   .upr-pop,.mdc-pop{max-width:calc(100vw - 20px)}
 }
 </style>
-<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-13" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-13" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-dual-v1"></script>
 <script src="/portal-live/portal-runtime.js?v=20261203-cms-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261203-anchored-picker-v3" data-f4-defer></script></body></html>
