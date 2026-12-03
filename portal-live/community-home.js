@@ -11,7 +11,7 @@ const latest=__f4.globals.document.getElementById('f4g-home-latest'),popular=__f
 const API='https://api.flamboyan4.web.id';
 const icon=name=>{
  const paths={heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
-  comment:'<path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.4-3.7a8.5 8.5 0 1 1 14.1-4.8Z"/><path d="M8.5 10h7m-7 3.5h4.5"/>'};
+  comment:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'};
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+paths[name]+'</svg>';
 };
 const el=(tag,cls,content)=>{const x=__f4.globals.document.createElement(tag);if(cls)x.className=cls;if(content!==__f4.globals.undefined)x.textContent=(0,__f4.globals.String)(content);return x};
