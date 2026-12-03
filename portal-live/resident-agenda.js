@@ -88,16 +88,8 @@ async function load(){
   const {dialog,close}=modal(event?'Edit agenda':'Tambah agenda'),form=el('form','rp-agenda-form'),error=el('p','rp-agenda-error');error.setAttribute('role','alert');error.hidden=true;
   function field(type,placeholder,value,max,required=false){const x=el('input','rp-agenda-field');x.type=type;x.placeholder=placeholder;x.setAttribute('aria-label',placeholder);x.value=value||'';if(max)x.maxLength=max;x.required=required;return x}
   const name=field('text','Nama agenda',event?.title,160,true),date=field('date','Tanggal',event?.date||selected||(month===today().slice(0,7)?today():month+'-01'),0,true),time=field('time','Waktu',event?.time,0);
-  const pair=el('div','rp-agenda-fields');date.dataset.f4FieldLabel='Tanggal';
-  const dateWrap=el('div','rp-agenda-picker-field');dateWrap.append(date);
-  // Prefer the operating system's clock face, but keep our own field appearance.
-  time.dataset.noCustom='1';time.setAttribute('aria-label','Waktu (opsional)');
-  const timeWrap=el('div','rp-agenda-picker-field rp-agenda-native-time'),timeFace=el('div','rp-agenda-time-face'),timeValue=el('span','rp-agenda-time-value');
-  timeFace.setAttribute('aria-hidden','true');const clock=el('span','rp-agenda-time-icon');clock.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';timeFace.append(timeValue,clock);
-  const syncTime=()=>{timeValue.textContent=time.value?time.value.slice(0,5):'Waktu (opsional)';timeFace.classList.toggle('is-empty',!time.value)};
-  time.addEventListener('input',syncTime);time.addEventListener('change',syncTime);syncTime();
-  time.addEventListener('click',()=>{try{time.showPicker?.()}catch{}});
-  timeWrap.append(timeFace,time);pair.append(dateWrap,timeWrap);
+  const pair=el('div','rp-agenda-fields');date.dataset.f4FieldLabel='Tanggal';time.dataset.f4FieldLabel='Waktu (opsional)';time.setAttribute('aria-label','Waktu (opsional)');
+  for(const input of [date,time]){const wrap=el('div','rp-agenda-picker-field');wrap.append(input);pair.append(wrap)}
   const location=field('text','Lokasi (opsional)',event?.location,160),notes=el('textarea','rp-agenda-field');notes.placeholder='Catatan (opsional)';notes.setAttribute('aria-label','Catatan (opsional)');notes.rows=3;notes.maxLength=1500;notes.value=event?.description||'';
   const privacy=el('fieldset','rp-agenda-privacy');privacy.append(el('legend','','Visibilitas'));
   for(const [value,icon,label,detail] of [['pribadi','private','Pribadi','Hanya Anda yang dapat melihatnya.'],['publik','public','Publik','Tampil di kalender umum, termasuk pengunjung tanpa login.']]){
