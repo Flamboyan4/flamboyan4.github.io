@@ -70,3 +70,11 @@ body .f4-control-overlay[hidden]{display:none}
 body :is(.f4-control-choice,.f4-control-day,.f4-control-trigger,.f4-control-calendar-nav button,.f4-control-levels button,.f4-control-calendar-clear):not(:disabled):focus-visible{
  outline:2px solid var(--f4-nav,#5145cd);outline-offset:-2px
 }
+
+/* Shared 24-hour picker: choose hour, then minute, without native OS UI. */
+body .f4-control-time-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px;color:#26344f;font-size:14px}
+body .f4-control-time-back{border:0;border-radius:7px;background:var(--f4-nav-tint,#edebfa);color:var(--f4-nav,#5145cd);font-size:12px;font-weight:650;padding:5px 9px}
+body .f4-control-time-back[hidden]{display:none}
+body .f4-control-time-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+body .f4-control-time-grid .f4-control-day{height:36px;min-height:36px;font-variant-numeric:tabular-nums}
+body .f4-control-time-panel .f4-control-calendar-clear{padding:9px 4px 3px}
