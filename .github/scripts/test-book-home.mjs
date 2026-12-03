@@ -152,7 +152,7 @@ try{
  const modeCss=html.slice(modeCssStart,modeCssEnd);
  const loanMarkup=html.slice(html.indexOf('<div id="tab-pinjaman"'),html.indexOf('<div id="tab-talangan"')).replace('tab-panel hidden','tab-panel');
  const fineMarkup=html.slice(html.indexOf('<div id="tab-denda"'),html.indexOf('<div id="tab-laporan"')).replace('tab-panel hidden','tab-panel');
- await modePage.setContent('<style>.hidden{display:none}'+modeCss+'</style>'+loanMarkup+fineMarkup);
+ await modePage.setContent('<style>*{box-sizing:border-box}.hidden{display:none}'+modeCss+css+'</style>'+loanMarkup+fineMarkup);
  await modePage.evaluate(src=>{
   const __f4={globals:{document},window:{}};
   const DENDA_LOADED=true;
@@ -168,6 +168,12 @@ try{
    await modePage.evaluate(method=>window[method]('bayar'),method);
    assert.equal(await left.evaluate(e=>e.inert),true);
    assert.equal(await right.evaluate(e=>e.inert),false);
+   const prefix=method==='loanMode'?'#tab-pinjaman':'#tab-denda';
+   const modes=modePage.locator(prefix+' .trx-mode button');
+   assert.equal(await modes.nth(0).getAttribute('aria-pressed'),'false');
+   assert.equal(await modes.nth(1).getAttribute('aria-pressed'),'true');
+   const l=await modes.nth(0).boundingBox(),r=await modes.nth(1).boundingBox();
+   assert.ok(l&&r&&Math.abs(l.y-r.y)<1&&Math.abs(l.height-r.height)<1&&l.height===40);
    await modePage.setViewportSize({width:390,height:800});
    assert.ok(!(await left.isVisible()));assert.ok(await right.isVisible());
    await modePage.setViewportSize({width:1366,height:800});
