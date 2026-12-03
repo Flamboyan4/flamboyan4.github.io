@@ -27,6 +27,21 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 #f4-startup-screen [hidden]{display:none}
 #f4-startup-screen button{font:inherit;color:inherit;background:#fff;border:1px solid currentColor;border-radius:10px;padding:9px 16px;cursor:pointer}
 
+/* Arisan: edit only schedule and status in the existing table. */
+.f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(4){width:170px;min-width:150px}
+.f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(5){width:142px;min-width:116px}
+.f4-obligation-grid[data-module="arisan"] td:last-child{width:94px;min-width:94px}
+.f4-obligation-grid[data-module="arisan"] td{padding-block:6px}
+.f4-obligation-grid[data-module="arisan"] td :is(input[type=date],select,.f4-control-trigger):not(.f4-modern-native-hidden){box-sizing:border-box;width:100%;min-width:0;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding:0 10px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy,#26344f);font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif}
+.f4-arisan-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+.f4-arisan-actions .f4-arisan-action{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:8px;background:#fff;color:var(--blue,#5145cd)}
+.f4-arisan-actions .f4-arisan-action.f4-admin-danger{color:#b42318;background:#fff6f5;border-color:#f2d9d6}
+.f4-arisan-actions .f4-arisan-action[hidden]{display:none}
+.f4-arisan-actions .f4-arisan-action:disabled{opacity:.35;cursor:default}
+.f4-arisan-action svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f4-arisan-inline-note{display:block;white-space:normal;text-align:left;max-width:160px;font-size:11px;color:var(--muted,#64748b)}
+.f4-arisan-inline-note:empty{display:none}
+
 </style>
 <script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}
@@ -376,7 +391,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261203-compact-numbered-v1"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-compact-numbered-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-arisan-inline-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261203-cms-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
