@@ -93,7 +93,8 @@
  #tab-transaksi .trx-layout .trx-status{overflow-wrap:anywhere}
  @media(min-width:1024px){
   #tab-transaksi .trx-dual{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-  #tab-transaksi .trx-mode{display:none}
+  #tab-transaksi .trx-layout[inert]{opacity:.55;pointer-events:none}
+  #tab-transaksi .trx-mode{display:grid;gap:4px;margin-bottom:18px}
   #tab-transaksi #form-transaksi-kas-out{border-left:1px solid #e7e0f1;padding-left:24px}
  }
  @media(max-width:1023px){
