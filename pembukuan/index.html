@@ -1650,8 +1650,8 @@ main > section.card{overflow:visible}
   body > header { margin-left:var(--desktop-nav-width); width:calc(100% - var(--desktop-nav-width)); }
   body > header > div { max-width:1200px; }
   body > header button[aria-label="Buka menu"] { display:none; }
-  body > main { box-sizing:border-box; min-width:0; margin-left:var(--desktop-nav-width); margin-right:0; width:calc(100% - var(--desktop-nav-width)); max-width:none; padding-left:24px; padding-right:24px; }
-  body > main > * { max-width:1200px; margin-left:auto; margin-right:auto; }
+  body > main { box-sizing:border-box; min-width:0; margin-left:var(--desktop-nav-width); margin-right:0; width:calc(100% - var(--desktop-nav-width)); max-width:none; padding-left:var(--f4-desktop-gutter,24px); padding-right:var(--f4-desktop-gutter,24px); }
+  body > main > * { max-width:var(--f4-content-max); margin-left:auto; margin-right:auto; }
 }
 @media print {
   body > #side-drawer { display:none; }
