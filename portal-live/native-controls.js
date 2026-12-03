@@ -26,14 +26,14 @@ const fmtDate=value=>{
 };
 function close(fromBack=false){
  if(!overlay)return;
- if(!fromBack&&__f4.globals.history.state?.f4PickerEntry){
+ if(!fromBack&&!overlay._dialogHost&&__f4.globals.history.state?.f4PickerEntry){
   if(closingPicker)return;
   closingPicker=true;overlay.hidden=true;
   __f4.globals.history.back();return;
  }
  closingPicker=false;
  const last=overlay._trigger,stopPosition=overlay._stopPosition,afterClose=overlay._afterClose;
- stopPosition?.();
+ stopPosition?.();overlay._dialogCleanup?.();
  last?.setAttribute('aria-expanded','false');
  overlay.remove();overlay=null;
  __f4.globals.document.body.classList.remove('f4-custom-picker-open');
@@ -91,7 +91,8 @@ function start(trigger,title,dropdown=false,options={}){
  x.setAttribute('aria-label','Tutup pilihan');x.onclick=()=>close();
  head.append(h,x);if(!dropdown)panel.append(head);mask.append(panel);
  mask.onclick=e=>{if(e.target===mask)close()};
- mask._trigger=trigger;mask._dropdown=dropdown;__f4.globals.document.body.append(mask);overlay=mask;
+ const dialogHost=trigger.closest('dialog[open]');mask._dialogHost=dialogHost;mask._trigger=trigger;mask._dropdown=dropdown;(dialogHost||__f4.globals.document.body).append(mask);overlay=mask;
+ if(dialogHost){const cancel=e=>{if(overlay!==mask)return;e.preventDefault();e.stopImmediatePropagation();close(true)};const ended=()=>{if(overlay===mask)close(true)};dialogHost.addEventListener('cancel',cancel,true);dialogHost.addEventListener('close',ended,{once:true});mask._dialogCleanup=()=>{dialogHost.removeEventListener('cancel',cancel,true);dialogHost.removeEventListener('close',ended)};}
  if(dropdown){trigger.setAttribute('aria-expanded','true');panel.style.visibility='hidden';}
  if(dropdown){
   const position=()=>{
@@ -133,8 +134,8 @@ function start(trigger,title,dropdown=false,options={}){
  }
  __f4.globals.document.body.classList.add('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
- const state={...__f4.globals.history.state,f4PickerEntry:++historyToken};
- __f4.globals.history[reuse?'replaceState':'pushState'](state,'',__f4.globals.location.href);
+ if(!dialogHost){const state={...__f4.globals.history.state,f4PickerEntry:++historyToken};
+ __f4.globals.history[reuse?'replaceState':'pushState'](state,'',__f4.globals.location.href);}
  return panel;
 }
 function action(field,value){
@@ -193,7 +194,9 @@ function selectPicker(field,trigger){
 
 }
 const isMonthField=field=>String(field.getAttribute('type')||field.type||'').toLowerCase()==='month';
+const isTimeField=field=>field.matches('input[type=time]');
 function formatValue(field){
+ if(isTimeField(field))return field.value?field.value.slice(0,5):'Waktu (opsional)';
  if(isMonthField(field)){
   const m=(0,__f4.globals.String)(field.value||'').match(/^(\d{4})-(\d{2})$/);
   return m?(field.dataset.f4CompactMonth==='1'?monthNames[Number(m[2])-1].slice(0,3):monthNames[Number(m[2])-1])+' '+m[1]:'Pilih bulan';
@@ -280,15 +283,34 @@ function calendar(field,trigger,settings={}){
  next.onclick=()=>{if(mode==='year')y+=12;else if(mode==='month')y++;else{m++;if(m>11){m=0;y++}}render()};
  render();
 }
+function timePicker(field,trigger){
+ const doc=__f4.globals.document;
+ const panel=start(trigger,'Pilih waktu',true,{kind:'calendar',minWidth:254});
+ panel.classList.add('f4-control-time-panel');
+ const header=doc.createElement('div');header.className='f4-control-time-head';
+ const title=doc.createElement('strong');const back=doc.createElement('button');back.type='button';back.className='f4-control-time-back';back.textContent='Jam';
+ header.append(title,back);panel.append(header);
+ const grid=doc.createElement('div');grid.className='f4-control-time-grid';panel.append(grid);
+ const clear=doc.createElement('button');clear.type='button';clear.className='f4-control-calendar-clear';clear.textContent='Tanpa waktu';clear.onclick=()=>action(field,'');if(!field.required)panel.append(clear);
+ const pad=n=>String(n).padStart(2,'0');
+ const previous=field.value.split(':');let hour=previous[0]||'',minute=previous[1]||'';
+ function render(stage){
+  const hours=stage==='hour';title.textContent=hours?'Pilih jam':hour+' : pilih menit';back.hidden=hours;back.onclick=()=>render('hour');
+  grid.replaceChildren();grid.dataset.stage=stage;
+  for(let n=0;n<(hours?24:60);n++){const v=pad(n),b=doc.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=v;b.setAttribute('aria-label',(hours?'Jam ':'Menit ')+v);if(v===(hours?hour:minute))b.classList.add('selected');b.onclick=()=>{if(hours){hour=v;render('minute')}else action(field,hour+':'+v)};grid.append(b)}
+  grid.scrollTop=0;(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
+ }
+ render('hour');
+}
 function enhance(field){
  if(fields.has(field)){fields.get(field)();return}
  if(field.closest('.f4-warga-picker,.f4-control-overlay,.v18-custom-select,[data-f4-picker-skip],.mdc-wrap,.custom-select-wrap')||field.dataset.noCustom==='1')return;
  if(field.matches('select')){if(field.multiple||field.size>1)return}
- else if(!field.matches('input[type=date],input[type=month]'))return;
+ else if(!field.matches('input[type=date],input[type=month],input[type=time]'))return;
  field.dataset.f4ModernPicker='1';
- const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-control-trigger';if(field.closest('form,.f4g-field,.f4-pm-field,.f4-admin-fields,.sa-weighing-field,.tc-field,.kas-batch-card'))button.dataset.f4FormControl='1';if(!isMonthField(field)&&field.matches('input[type=date]'))button.dataset.f4DateTrigger='1';
+ const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-control-trigger';if(field.closest('form,.f4g-field,.f4-pm-field,.f4-admin-fields,.sa-weighing-field,.tc-field,.kas-batch-card'))button.dataset.f4FormControl='1';if(!isMonthField(field)&&field.matches('input[type=date]'))button.dataset.f4DateTrigger='1';if(isTimeField(field))button.dataset.f4TimeTrigger='1';
  const label=__f4.globals.document.createElement('span');label.className='f4-control-value';
- const icon=__f4.globals.document.createElement('span');icon.className='f4-control-icon';icon.innerHTML=field.matches('select')?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+ const icon=__f4.globals.document.createElement('span');icon.className='f4-control-icon';icon.innerHTML=isTimeField(field)?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>':field.matches('select')?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
  button.append(label,icon);button.setAttribute('aria-haspopup',field.matches('select')?'listbox':'dialog');button.setAttribute('aria-expanded','false');if(field.matches('select'))button.dataset.f4SelectTrigger='1';button.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels?.[0]?.textContent?.trim()||'Pilih');
  function sync(){
   if(!field.isConnected||!button.isConnected)return;
@@ -303,7 +325,7 @@ function enhance(field){
   if(caption)button.setAttribute('aria-label',empty?caption:caption+': '+value);
   const fullValue=option?.title||value;if(button.title!==fullValue)button.title=fullValue;
  }
- button.onclick=()=>{sync();if(field.disabled)return;field.matches('select')?selectPicker(field,button):calendar(field,button)};
+ button.onclick=()=>{sync();if(field.disabled)return;field.matches('select')?selectPicker(field,button):isTimeField(field)?timePicker(field,button):calendar(field,button)};
  button.addEventListener('focus',sync);
  field.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();button.click()},true);
  field.addEventListener('change',sync);field.addEventListener('input',sync);
@@ -313,14 +335,14 @@ function enhance(field){
  }else{field.insertAdjacentElement('afterend',button)}
  field.classList.add('f4-modern-native-hidden');field.tabIndex=-1;fields.set(field,sync);sync();
 }
-function scan(root=__f4.globals.document){root.querySelectorAll('select,input[type=date],input[type=month]').forEach(enhance)}
+function scan(root=__f4.globals.document){root.querySelectorAll('select,input[type=date],input[type=month],input[type=time]').forEach(enhance)}
 let pending=false;function schedule(){
  if(pending)return;pending=true;(0,__f4.globals.requestAnimationFrame)(()=>{pending=false;scan()});
 }
 if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',()=>scan(),{once:true});else scan();
 __f4.globals.document.addEventListener('reset',schedule,true);
 new __f4.globals.MutationObserver(ms=>{
- if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month]')))))schedule();
+ if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month],input[type=time]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
 __f4.window.f4ModernControls={scan,close,openDate:calendar,refresh:field=>{if(field)enhance(field)}};
 __f4.cleanup(()=>{if(overlay){overlay._stopPosition?.();overlay._trigger?.setAttribute('aria-expanded','false');overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
