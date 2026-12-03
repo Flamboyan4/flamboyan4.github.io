@@ -240,7 +240,7 @@ body.f4-account-open #f4-direct-bar{z-index:500}
 }
 /* 26 Oct — Unified top rail: same geometry as the approved Superadmin header. */
 @media(min-width:1024px){
- html[data-f4-shell]{--f4-content-max:1040px}
+ html[data-f4-shell]{--f4-desktop-gutter:24px;--f4-content-frame:calc(var(--f4-content-max) + 2 * var(--f4-desktop-gutter));--f4-desktop-treasury-max:var(--f4-content-max)}
  body.f4-direct-portal #f4-direct-bar,body.f4-direct-simple #f4-direct-bar{left:var(--f4-portal-rail,226px)}
  body:is(.f4-direct-bank,.f4-direct-book,.f4-direct-superadmin) #f4-direct-bar{left:var(--f4-rail-width,226px)}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar){top:0;bottom:0;height:100dvh;padding-top:0}
@@ -463,9 +463,16 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
   margin-right:0;
  }
  body.f4-direct-book > main > *{min-width:0;max-width:var(--f4-content-max);margin-inline:auto}
- body.f4-direct-simple > main{box-sizing:border-box;min-width:0;max-width:var(--f4-content-max,1200px)}
- body.f4-direct-bank #v11Public #v18PublicContent .v17-public-main{box-sizing:border-box;width:100%;max-width:var(--f4-content-max);margin-inline:auto}
- body.f4-direct-superadmin #f4-account-page>main{max-width:var(--f4-content-max);margin-inline:auto}
+ /* The frame includes the gutters. Its interior is exactly the shared content width. */
+ body.f4-direct-portal > main#f4-portal-home-main,
+ body.f4-direct-simple > main,
+ body.f4-direct-bank #v11Public #v18PublicContent .v17-public-main,
+ body.f4-direct-superadmin #f4-account-page>main{
+  box-sizing:border-box;width:100%;min-width:0;max-width:var(--f4-content-frame);
+  margin-inline:auto;padding-inline:var(--f4-desktop-gutter)
+ }
+ body.f4-direct-book > main{padding-inline:var(--f4-desktop-gutter)}
+
 }
 
 /* Shared desktop sidebar: explicit persisted compact/expanded state. Mobile layout stays independent. */
