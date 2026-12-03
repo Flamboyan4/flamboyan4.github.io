@@ -63,7 +63,7 @@ try{
  await page.evaluate(()=>window.F4MobileDock.setPortal('portal'));
  assert.deepEqual(await keys(),['home','bank','input','book','superadmin']);
  assert.ok(shell.includes("if(portal==='book'){openBookRoute('input');return;}"));
- assert.ok(shell.includes("historyType:'kasumum'"));
+ assert.ok(shell.includes("if(key==='book-cash'){openBookRoute('kas');return;}"));
 
  const routeStart=code.indexOf('let f4BookRouteInitialized'),routeEnd=code.indexOf('function initHistoryBatchFilters',routeStart);
  assert.ok(routeStart>=0&&routeEnd>routeStart);
@@ -72,9 +72,11 @@ try{
  const simple=read('portal-live/bookkeeping-simple.css');
  const routePage=await browser.newPage({viewport:{width:390,height:800}});
  const navMarkup=html.slice(navStart,navEnd);
+ const headingMarkup=html.slice(html.indexOf('<section id="page-heading"'),html.indexOf('<div id="status-box"'));
  const viewPanels=['home','monitor','input','transaksi','kas','pinjaman','talangan','denda','laporan','dashboard','rumah','warga','config','importbulk'].map(id=>'<div id="tab-'+id+'" class="tab-panel hidden"></div>').join('');
  const historyPanels=['iuran','kasumum','batch','pinjaman','talangan','denda'].map(id=>'<section id="history-'+id+'-panel" class="hidden"></section>').join('');
- await routePage.setContent('<style>.hidden{display:none}.tab-panel:not(.hidden){min-height:1px}'+simple+css+'</style><div id="page-heading"><h1 id="page-title"></h1><span id="page-subtitle"></span><button id="book-all-history-shortcut"></button></div>'+navMarkup+'<div id="group-nav-dataacuan" class="hidden"></div>'+viewPanels+'<div id="tab-riwayat" class="tab-panel hidden"><div class="mb-4"><div id="book-history-picker" class="f4-book-filter-picker">'+html.slice(pickerStart,pickerEnd)+'</div></div>'+historyPanels+'</div><input id="trx-jenis"><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="iuran-confirmation" hidden></div>');
+ await routePage.setContent('<style>.hidden{display:none}.tab-panel:not(.hidden){min-height:1px}'+simple+css+'</style><main>'+headingMarkup+'<section class="f4-book-workspace">'+navMarkup+'<div id="group-nav-dataacuan" class="hidden"></div>'+viewPanels+'<div id="tab-riwayat" class="tab-panel hidden"><div class="mb-4"><div id="book-history-picker" class="f4-book-filter-picker">'+html.slice(pickerStart,pickerEnd)+'</div></div>'+historyPanels+'</div><input id="trx-jenis"><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="iuran-confirmation" hidden></div></section></main>');
+ await routePage.evaluate(()=>document.body.classList.add('f4-direct-book'));
  await routePage.evaluate(({routeCode})=>{
   let url=new URL('https://flamboyan4.web.id/pembukuan/');
   const fakeLoc={get href(){return url.href},get search(){return url.search}};
@@ -106,6 +108,17 @@ try{
   assert.ok(await visible('book-history-picker'));assert.equal(await routePage.locator('#f4-history-type').inputValue(),kind);
  }
  await routePage.setViewportSize({width:1366,height:800});await routePage.evaluate(()=>window.route('riwayat',{historyType:'batch',scope:'cash'}));assert.ok(!(await visible('book-history-picker')));
+ await routePage.evaluate(()=>window.route('input'));
+ assert.ok(await visible('book-head-input'));assert.ok(!(await visible('book-context-nav')));
+ assert.equal(await routePage.locator('[data-head-key="input"]').getAttribute('aria-current'),'page');
+ await routePage.locator('#book-head-input [data-head-key="denda"]').click();
+ assert.ok(await visible('tab-denda'));assert.equal(await routePage.locator('#book-head-input [data-head-key="denda"]').getAttribute('aria-current'),'page');
+ await routePage.evaluate(()=>window.route('riwayat',{scope:'all',historyType:'kasumum'}));
+ assert.ok(await visible('book-head-history'));assert.ok(!(await visible('book-history-picker')));assert.ok(!(await visible('book-head-cash')));
+ await routePage.evaluate(()=>window.route('kas'));
+ assert.ok(await visible('book-head-cash'));assert.equal(await routePage.locator('#book-head-cash button').count(),2);
+ await routePage.evaluate(()=>window.route('laporan'));
+ assert.ok(await visible('book-head-report'));assert.equal(await routePage.locator('#book-head-report button').count(),7);
  await routePage.close();
 
  const filterStart=code.indexOf("let bookCashFilter='all'"),filterEnd=code.indexOf('async function batalkanTransaksiKas',filterStart);

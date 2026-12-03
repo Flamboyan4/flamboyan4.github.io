@@ -8,7 +8,7 @@
 .f4-unpaid-list-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex:none;padding:17px 20px;border-bottom:1px solid #ede9fe;background:#faf9ff}
 .f4-unpaid-list-head strong{display:block;font-size:16px;font-weight:850;color:#3b0764}
 .f4-unpaid-list-head small{display:block;color:#64748b;font-size:12px;margin-top:3px}
-.f4-unpaid-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #e9d5ff;border-radius:10px;background:#fff;color:#6b21a8;cursor:pointer}
+.f4-unpaid-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #e9d5ff;border-radius:10px;background:#fff;color:#7035c9;cursor:pointer}
 .f4-unpaid-close svg{width:19px;height:19px}
 .f4-unpaid-list-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 18px}
 .f4-unpaid-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #f3efff}
@@ -25,13 +25,13 @@
 .f4-book-receipt-panel{width:min(450px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#fff;border-radius:20px;box-shadow:0 18px 70px #100c2640}
 .f4-book-receipt-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #ede9fe}
 .f4-book-receipt-head h2{font-size:16px;font-weight:850;color:#3b0764;margin:0}
-.f4-book-receipt-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e9d5ff;border-radius:9px;color:#6b21a8;background:#fff;cursor:pointer}
+.f4-book-receipt-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e9d5ff;border-radius:9px;color:#7035c9;background:#fff;cursor:pointer}
 .f4-book-receipt-close svg{display:block;width:18px;height:18px}
 .f4-book-receipt-preview{flex:1 1 auto;padding:13px;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;background:#f5f3ff}
 .f4-book-receipt-preview img{display:block;width:100%;max-width:370px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #ddd6fe;box-shadow:0 5px 22px #1f15331a}
 .f4-book-receipt-actions{flex:none;display:flex;gap:9px;padding:13px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 .f4-book-receipt-actions button{flex:1;min-width:0;min-height:44px;border-radius:11px;border:1px solid #c4b5fd;background:#fff;color:#5b21b6;font-size:13px;font-weight:750;cursor:pointer}
-.f4-book-receipt-actions button.primary{border-color:#7c3aed;background:#7c3aed;color:#fff}
+.f4-book-receipt-actions button.primary{border-color:#7035c9;background:#7035c9;color:#fff}
 @media(max-width:767px){
  .f4-unpaid-overlay{align-items:flex-end;justify-content:center;padding:0}
  .f4-unpaid-panel{width:100%;max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;padding-top:30px}
