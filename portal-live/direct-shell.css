@@ -700,21 +700,21 @@ body.f4-resident-tools-active #f4-portal-float-actions{display:none}
 #f4-resident-tools button,#f4-resident-feedback button{font:inherit;cursor:pointer}
 #f4-resident-tools svg,#f4-resident-feedback svg{display:block;width:22px;height:22px;flex:none}
 /* Keep the scroll-to-top control beside the QRIS card, not stacked above it. */
-#f4-resident-top:not([hidden]){position:absolute;right:94px;bottom:78.5px;display:grid;place-items:center;width:39px;height:39px;margin:0;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;opacity:0;pointer-events:none;transition:opacity .46s linear}
-#f4-resident-tools[data-tools-visible="true"] #f4-resident-top[data-available="true"]{opacity:1;pointer-events:auto;transition:opacity .28s ease,right .28s ease}
-#f4-resident-tools:has([data-action="payment"][data-expanded="false"]) #f4-resident-top{right:29px}
+#f4-resident-top:not([hidden]){position:absolute;right:94px;bottom:78.5px;display:grid;place-items:center;width:39px;height:39px;margin:0;padding:0;border:1px solid #dcd8f5;border-radius:50%;color:#5145cd;background:#f1effb;box-shadow:0 2px 8px #211b501a;opacity:0;pointer-events:none;transform:translate3d(0,0,0);transition:opacity .36s cubic-bezier(.25,.8,.25,1),transform .36s cubic-bezier(.25,.8,.25,1)}
+#f4-resident-tools[data-tools-visible="true"] #f4-resident-top[data-available="true"]{opacity:1;pointer-events:auto}
+#f4-resident-tools:has([data-action="payment"][data-expanded="false"]) #f4-resident-top{transform:translate3d(65px,0,0)}
 /* Fixed-width shortcuts slide horizontally; the preview is a clipped 21px tab. */
 #f4-resident-edge:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;clip-path:inset(-9px 0 -9px -12px)}
-#f4-resident-edge .f4-resident-edge-btn{--f4-edge-full:136px;--f4-edge-width:21px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:var(--f4-edge-full);height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;color:#fff;pointer-events:auto;touch-action:pan-y;white-space:nowrap;font:650 12px/1.2 system-ui;box-shadow:0 2px 8px #211b5020;transform:translateX(calc(var(--f4-edge-full) - var(--f4-edge-drag-width,var(--f4-edge-width))));transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+#f4-resident-edge .f4-resident-edge-btn{--f4-edge-full:136px;--f4-edge-width:21px;position:relative;display:flex;align-items:center;justify-content:flex-start;gap:7px;width:var(--f4-edge-full);height:48px;min-width:0;min-height:0;margin:0;padding:0 12px;border:0;border-radius:24px 0 0 24px;color:#fff;pointer-events:auto;touch-action:pan-y;white-space:nowrap;font:650 12px/1.2 system-ui;box-shadow:0 2px 8px #211b5020;transform:translate3d(calc(var(--f4-edge-full) - var(--f4-edge-drag-width,var(--f4-edge-width))),0,0);transition:transform .36s cubic-bezier(.25,.8,.25,1);backface-visibility:hidden;will-change:transform}
 #f4-resident-edge .f4-resident-edge-btn[data-expanded="true"]{--f4-edge-width:var(--f4-edge-full)}
-#f4-resident-tools[data-tools-visible="false"] #f4-resident-edge .f4-resident-edge-btn{transform:translateX(100%);pointer-events:none;box-shadow:none;transition:transform .46s linear,box-shadow .46s linear}
+#f4-resident-tools[data-tools-visible="false"] #f4-resident-edge .f4-resident-edge-btn{transform:translate3d(calc(100% + 12px),0,0);pointer-events:none}
 #f4-resident-edge .f4-resident-edge-btn[data-dragging="true"]{transition:none}
 #f4-resident-edge .f4-resident-edge-btn[data-action="feedback"]{background:#5145cd}
 #f4-resident-edge .f4-resident-edge-btn[data-action="payment"]{--f4-edge-full:76px;height:88px;padding:0;gap:0;display:block;background:#d71920;border-radius:11px;box-shadow:0 3px 10px #20202026}
-#f4-resident-tools[data-tools-visible="true"] #f4-resident-edge .f4-resident-edge-btn[data-action="payment"][data-expanded="true"]:not([data-dragging]){transform:translateX(-8px)}
-#f4-resident-edge .f4-resident-edge-btn[data-action="payment"] .f4-qris-mini-art{width:76px;height:88px;display:block}
-#f4-resident-edge .f4-resident-edge-btn :is(svg,span){opacity:0;transition:opacity .16s ease}
-#f4-resident-edge .f4-resident-edge-btn[data-expanded="true"] :is(svg,span){opacity:1}
+#f4-resident-tools[data-tools-visible="true"] #f4-resident-edge .f4-resident-edge-btn[data-action="payment"][data-expanded="true"]:not([data-dragging]){transform:translate3d(-8px,0,0)}
+#f4-resident-edge .f4-resident-edge-btn[data-action="payment"] .f4-qris-mini-art{width:76px;height:88px;display:block;opacity:1;transition:none}
+#f4-resident-edge .f4-resident-edge-btn[data-action="feedback"] :is(svg,span){opacity:0;transition:opacity .2s ease}
+#f4-resident-edge .f4-resident-edge-btn[data-action="feedback"][data-expanded="true"] :is(svg,span){opacity:1}
 #f4-resident-edge .f4-resident-edge-btn:focus-visible{outline:2px solid #26344f;outline-offset:-2px}
 #f4-resident-pay-panel:not([hidden]){display:block;position:absolute;right:8px;bottom:calc(100% + 8px);width:min(290px,calc(100vw - 20px));max-height:min(470px,calc(100dvh - 260px));overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid #dce8df;border-radius:12px;background:#fff;box-shadow:0 8px 24px #172b2526;pointer-events:auto}
 #f4-resident-pay-panel .f4-resident-pay-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
