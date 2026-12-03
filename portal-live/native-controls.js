@@ -34,6 +34,7 @@ function close(fromBack=false){
  closingPicker=false;
  const last=overlay._trigger,stopPosition=overlay._stopPosition,afterClose=overlay._afterClose;
  stopPosition?.();
+ last?.setAttribute('aria-expanded','false');
  overlay.remove();overlay=null;
  __f4.globals.document.body.classList.remove('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
@@ -41,23 +42,19 @@ function close(fromBack=false){
  afterClose?.();
 }
 __f4.window.addEventListener('popstate',e=>{if(overlay){e.stopImmediatePropagation();close(true)}},true);
-// Pembukuan: independent popup width and viewport-aware anchored placement.
-function bookSelectGeometry(r,v,minimum,natural,resident){
- const edge=8,gap=6;
- const usableW=Math.max(1,v.width-edge*2),usableH=Math.max(1,v.height-edge*2);
- const width=Math.min(usableW,Math.max(minimum,resident?300:168));
- const x=Math.max(v.left+edge,Math.min(r.left+r.width/2>v.left+v.width/2?r.right-width:r.left,v.left+v.width-edge-width));
- const desired=Math.min(Math.max(1,natural),resident?Math.min(620,Math.floor(usableH*.84)):Math.min(460,Math.floor(usableH*.84)));
- const below=Math.max(0,v.top+v.height-edge-r.bottom-gap),above=Math.max(0,r.top-v.top-edge-gap);
+// Shared anchored geometry: a dropdown never overlaps or detaches from its field.
+function bookSelectGeometry(r,v,minimum,natural,resident,calendar=false){
+ const edge=8,gap=3;
+ const usableW=Math.max(1,v.width-edge*2);
+ const width=Math.min(usableW,Math.max(r.width,minimum,calendar?0:resident?300:168));
+ const origin=r.left+width<=v.left+v.width-edge?r.left:r.right-width;
+ const x=Math.max(v.left+edge,Math.min(origin,v.left+v.width-edge-width));
+ const desired=Math.min(Math.max(1,natural),calendar?350:resident?620:460);
+ const below=Math.max(0,v.top+v.height-edge-r.bottom-gap);
+ const above=Math.max(0,r.top-v.top-edge-gap);
  const up=below<desired&&above>below;
- const side=up?above:below;
- // Long lists remain floating dropdowns. If neither side is tall enough, use
- // more of the viewport instead of leaving only a few resident rows visible.
- const expand=side<desired&&(resident||side<Math.min(180,desired));
- const height=Math.max(1,Math.min(desired,expand?usableH:side));
- const anchor=up?r.top-gap-height:r.bottom+gap;
- const y=Math.max(v.top+edge,Math.min(anchor,v.top+v.height-edge-height));
- return {width,x,y,height};
+ const height=Math.min(desired,up?above:below);
+ return {width,x,y:up?r.top-gap-height:r.bottom+gap,height,up,gap};
 }
 function bookPickerFont(trigger){return __f4.window.getComputedStyle(trigger).getPropertyValue('--f4-input-font').trim()||'14px'}
 function bookSelectContentWidth(trigger,options,resident){
@@ -95,6 +92,7 @@ function start(trigger,title,dropdown=false,options={}){
  head.append(h,x);if(!dropdown)panel.append(head);mask.append(panel);
  mask.onclick=e=>{if(e.target===mask)close()};
  mask._trigger=trigger;mask._dropdown=dropdown;__f4.globals.document.body.append(mask);overlay=mask;
+ if(dropdown){trigger.setAttribute('aria-expanded','true');panel.style.visibility='hidden';}
  if(dropdown){
   const position=()=>{
    if(!mask.isConnected)return;
@@ -102,36 +100,23 @@ function start(trigger,title,dropdown=false,options={}){
    const left=v?.offsetLeft||0,top=v?.offsetTop||0;
    const vw=v?.width||__f4.globals.innerWidth,vh=v?.height||__f4.globals.innerHeight;
    const minimum=typeof options.minWidth==='function'?options.minWidth():options.minWidth||0;
-   if(options.kind==='select'){
-    const dock=__f4.globals.document.getElementById('f4-direct-dock');
-    const dr=dock?.getBoundingClientRect();
-    // Reserve the bottom menu only while it is visible in the visual viewport.
-    const usableBottom=dr&&dr.height>0&&dr.top>top&&dr.top<top+vh&&dr.bottom>=top+vh-16?dr.top:top+vh;
-    const vp={left,top,width:vw,height:Math.max(1,usableBottom-top)};
-    const measure=bookSelectGeometry(r,vp,minimum,1,options.resident);
-    panel.style.width=measure.width+'px';panel.style.maxHeight='none';
-    const list=panel.querySelector('.f4-control-list');
-    const natural=list?list.scrollHeight+Array.from(panel.children).filter(n=>n!==list).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+2:panel.scrollHeight;
-    const g=bookSelectGeometry(r,vp,minimum,natural,options.resident);
-    panel.style.left=g.x+'px';panel.style.top=g.y+'px';panel.style.maxHeight=g.height+'px';
-    return;
-   }
-   const width=Math.min(Math.max(r.width,minimum),Math.max(0,vw-16));
-   const origin=width>r.width&&r.left+r.width>left+vw/2?r.right-width:r.left;
-   const x=Math.max(left+8,Math.min(origin,left+vw-width-8));
-   // Recalculate after options/calendar render. Never make the calendar as
-   // narrow as its date input when the input occupies half a form row.
-   panel.style.width=width+'px';panel.style.maxHeight='none';
-   const natural=__f4.globals.Math.max(90,panel.scrollHeight);
-   const desktopResident=options.resident&&__f4.globals.innerWidth>=1024;
-   const desired=__f4.globals.Math.min(natural,options.kind==='calendar'?350:desktopResident?560:280);
-   const below=__f4.globals.Math.max(0,top+vh-r.bottom-10);
-   const above=__f4.globals.Math.max(0,r.top-top-10);
-   const up=below<desired&&above>below;
-   const maxHeight=__f4.globals.Math.max(90,__f4.globals.Math.min(desired,up?above:below,__f4.globals.Math.max(90,vh-16)));
-   const y=up?__f4.globals.Math.max(top+8,r.top-maxHeight-6):__f4.globals.Math.min(top+vh-8-maxHeight,r.bottom+6);
-   panel.style.left=x+'px';panel.style.width=width+'px';
-   panel.style.maxHeight=maxHeight+'px';panel.style.top=__f4.globals.Math.max(top+8,y)+'px';
+   const doc=__f4.globals.document;
+   const dr=doc.getElementById('f4-direct-dock')?.getBoundingClientRect();
+   const hr=doc.getElementById('f4-direct-bar')?.getBoundingClientRect();
+   const usableTop=hr&&hr.height>0&&hr.top<=top+8&&hr.bottom>top&&hr.bottom<r.top?hr.bottom:top;
+   const usableBottom=dr&&dr.height>0&&dr.top>top&&dr.top<top+vh&&dr.bottom>=top+vh-16?dr.top:top+vh;
+   const vp={left,top:usableTop,width:vw,height:Math.max(1,usableBottom-usableTop)};
+   const isCalendar=options.kind==='calendar';
+   const measure=bookSelectGeometry(r,vp,minimum,1,options.resident,isCalendar);
+   panel.style.width=measure.width+'px';panel.style.maxHeight='none';
+   const list=panel.querySelector('.f4-control-list');
+   const natural=list?list.scrollHeight+Array.from(panel.children).filter(n=>n!==list).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+2:panel.scrollHeight+2;
+   const g=bookSelectGeometry(r,vp,minimum,natural,options.resident,isCalendar);
+   if(!trigger.isConnected||!r.width||!r.height||r.bottom<=usableTop||r.top>=usableBottom||g.height<2){panel.style.visibility='hidden';return;}
+   panel.style.left=g.x+'px';panel.style.maxHeight=g.height+'px';
+   panel.dataset.placement=g.up?'above':'below';
+   panel.style.top=(g.up?r.top-g.gap-panel.getBoundingClientRect().height:r.bottom+g.gap)+'px';
+   panel.style.visibility='visible';
   };
   const onScroll=e=>{if(!mask.contains(e.target))position()};
   mask._reposition=position;
@@ -145,7 +130,6 @@ function start(trigger,title,dropdown=false,options={}){
   __f4.window.addEventListener('scroll',onScroll,{passive:true,capture:true});
   __f4.window.visualViewport?.addEventListener('resize',position,{passive:true});
   __f4.window.visualViewport?.addEventListener('scroll',position,{passive:true});
-  position();
  }
  __f4.globals.document.body.classList.add('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
@@ -201,7 +185,7 @@ function selectPicker(field,trigger){
   if(!matching.length){const p=__f4.globals.document.createElement('p');p.className='f4-control-empty';p.textContent='Tidak ada pilihan cocok';list.append(p)}
  }
  paint();
- if(dropdown)(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
+ if(dropdown)overlay?._reposition?.();
  const current=list.querySelector('[aria-selected=true]');
  // Never scroll the document to a fixed dropdown or force the Android
  // keyboard when the user merely opens a choice list.
@@ -305,7 +289,7 @@ function enhance(field){
  const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-control-trigger';if(field.closest('form,.f4g-field,.f4-pm-field,.f4-admin-fields,.sa-weighing-field,.tc-field,.kas-batch-card'))button.dataset.f4FormControl='1';if(!isMonthField(field)&&field.matches('input[type=date]'))button.dataset.f4DateTrigger='1';
  const label=__f4.globals.document.createElement('span');label.className='f4-control-value';
  const icon=__f4.globals.document.createElement('span');icon.className='f4-control-icon';icon.innerHTML=field.matches('select')?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
- button.append(label,icon);button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels?.[0]?.textContent?.trim()||'Pilih');
+ button.append(label,icon);button.setAttribute('aria-haspopup',field.matches('select')?'listbox':'dialog');button.setAttribute('aria-expanded','false');if(field.matches('select'))button.dataset.f4SelectTrigger='1';button.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels?.[0]?.textContent?.trim()||'Pilih');
  function sync(){
   if(!field.isConnected||!button.isConnected)return;
   const hidden=field.hidden||field.classList.contains('hidden')||field.style.display==='none';if(button.disabled!==field.disabled)button.disabled=field.disabled;if(button.hidden!==hidden)button.hidden=hidden;
@@ -339,7 +323,7 @@ new __f4.globals.MutationObserver(ms=>{
  if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
 __f4.window.f4ModernControls={scan,close,openDate:calendar,refresh:field=>{if(field)enhance(field)}};
-__f4.cleanup(()=>{if(overlay){overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
+__f4.cleanup(()=>{if(overlay){overlay._stopPosition?.();overlay._trigger?.setAttribute('aria-expanded','false');overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();close()}});
 })();
 
