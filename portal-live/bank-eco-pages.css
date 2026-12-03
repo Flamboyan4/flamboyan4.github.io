@@ -2978,7 +2978,7 @@ display:grid;gap:12px;max-width:560px;margin:0;padding:13px;border-top:1px solid
   box-sizing:border-box;display:block;min-width:0;
   width:calc(100% - var(--bank-sidebar-width));margin-left:var(--bank-sidebar-width);
   /* Center every manager page within the same shared desktop content width. */
-  padding:24px max(clamp(22px,3vw,48px),calc((100% - var(--bank-sidebar-width) - var(--f4-content-max,1040px))/2)) 60px;
+  padding:24px var(--f4-desktop-gutter) 60px;
   background:var(--bank-admin-canvas,#f4faf7)
  }
  /* Manager pages retain multiple columns but use a readable canvas on PC. */
@@ -2988,7 +2988,6 @@ display:grid;gap:12px;max-width:560px;margin:0;padding:13px;border-top:1px solid
   #pageAdmin,.f4-bank-screen){
   box-sizing:border-box;width:100%;max-width:var(--f4-content-max,1120px);min-width:0;margin-inline:auto
  }
- body.f4-bank-app-admin #dashboardView>.grid>.section>:is(#pageSetoran,#pagePenjualan){max-width:1040px}
  body.f4-bank-app-admin #dashboardView #f4BankAppHome[data-bank-role="admin"]{width:100%;max-width:var(--f4-content-max,1120px);margin-inline:auto}
 
  body.f4-bank-app-admin #sideNav .v16-brand{
@@ -3461,7 +3460,7 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
 #dashboardView #f4BankAppHome[data-bank-role="member"]{
  --member-deep:#075333;--member-ink:#103d2b;--member-muted:#677f71;
  --member-line:#e1ece3;--member-card:#fff;
- box-sizing:border-box;display:grid;min-width:0;width:100%;max-width:1160px;
+ box-sizing:border-box;display:grid;min-width:0;width:100%;max-width:var(--f4-content-max,1160px);
  margin:0 auto;gap:17px 19px;align-items:stretch;align-content:start;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
  grid-template-areas:
@@ -3756,7 +3755,7 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
 }
 /* Responsive Bank Sampah: one sidebar category, submenu tabs in content. */
 @media(min-width:1024px){
- body.f4-bank-app-private #dashboardView .section{min-width:0;padding:22px clamp(18px,2.3vw,32px) 44px}
+ body.f4-bank-app-private #dashboardView .section{min-width:0;padding:22px var(--f4-desktop-gutter) 44px}
  body.f4-bank-app-admin #dashboardView .section{background:var(--bank-admin-canvas)}
  body.f4-bank-app-member #dashboardView .section{background:var(--f4-bank-canvas,#f8faf9)}
  body.f4-bank-app-private #dashboardView #pageDashboard{padding:0;background:transparent}
@@ -3822,7 +3821,6 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
   overflow:hidden;text-overflow:ellipsis
  }
  /* Desktop pages have no outside card; goods and payment panels share one workspace. */
- body.f4-bank-app-admin #dashboardView .section>#pageProfile{max-width:940px}
  body.f4-bank-app-admin #dashboardView :is(#pageSetoran,#pagePenjualan) :is(#setBarang,#saleItems){
   width:100%;max-width:100%;min-width:0
  }
@@ -3895,12 +3893,12 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
   min-height:43px;border:1px dashed #00968899;border-radius:var(--f4-panel-radius,12px);
   background:#0096880b;color:#007e71
  }
- body.f4-bank-app-member #dashboardView .f4-bank-screen{width:100%;max-width:960px;padding:21px 23px;margin-inline:auto}
+ body.f4-bank-app-member #dashboardView .f4-bank-screen{width:100%;max-width:var(--f4-content-max);padding:21px 23px;margin-inline:auto}
  body.f4-bank-app-private #dashboardView #bank-payout{max-width:760px}
- body.f4-bank-app-private #dashboardView #bank-report{max-width:980px}
- body.f4-bank-app-private #dashboardView #pagePribadi{max-width:980px;margin-inline:auto}
+ body.f4-bank-app-private #dashboardView #bank-report{max-width:var(--f4-content-max)}
+ body.f4-bank-app-private #dashboardView #pagePribadi{max-width:var(--f4-content-max);margin-inline:auto}
  body.f4-bank-app-member #dashboardView .section>.card:not(#pageDashboard){width:100%;max-width:var(--f4-content-max,1080px);margin-inline:auto;padding:21px 23px}
- body.f4-bank-app-private #dashboardView .section>#pagePribadi{max-width:980px}
+ body.f4-bank-app-private #dashboardView .section>#pagePribadi{max-width:var(--f4-content-max)}
 
  body.f4-bank-app-private #dashboardView :is(#pageLaporan,#pageSetoran,#pagePenjualan,#pageRiwayat,#pageRiwayatJual,#pageTabungan) .tablewrap{max-width:100%;overflow-x:auto}
  #dashboardView #pagePribadi .f4-bank-savings-hero{
