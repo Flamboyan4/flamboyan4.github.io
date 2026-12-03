@@ -2832,14 +2832,30 @@ async function f4GalleryAdmin(req,env,who){
  const denied=superadmin(who);if(denied)return denied;
  const db=env.DB;
  if(req.method==="GET"){
-  const [photos,albums,comments,reports,bankMedia]=await Promise.all([
-   list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.filename,p.caption,p.status,p.created_at AS date,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader,COALESCE(pc.category,'') AS category FROM f4_gallery_photos p LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id LEFT JOIN f4_gallery_photo_categories pc ON pc.photo_ref=p.id ORDER BY p.created_at DESC LIMIT 500"),
-   list(db,"SELECT g.*,COALESCE(c.category,'') AS category,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_albums g LEFT JOIN f4_gallery_categories c ON c.album_ref=g.id LEFT JOIN accounts a ON a.id=g.created_by LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id ORDER BY g.created_at DESC LIMIT 150"),
-   list(db,"SELECT id,target_type AS type,target_id AS targetId,message,created_at AS date FROM f4_gallery_comments WHERE status='aktif' ORDER BY created_at DESC LIMIT 100"),
-   list(db,"SELECT id,target_type AS type,target_id AS targetId,reason,created_at AS date FROM f4_gallery_reports ORDER BY created_at DESC LIMIT 100"),
-   list(db,"SELECT m.id,m.album_id AS albumId,m.media_type AS type,m.caption,m.external_url AS url,m.status,CASE WHEN m.storage_key IS NULL THEN 0 ELSE 1 END AS hasStoredMedia FROM album_media m JOIN albums a ON a.id=m.album_id WHERE a.status='aktif' AND m.status='aktif' ORDER BY a.event_on DESC,m.sort_order,m.id LIMIT 1000")
-  ]);
-  return ok({photos:photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)})),albums,comments,reports,bankMedia});
+  const queries={
+   photos:"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.filename,p.caption,p.status,p.created_at AS date,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader,COALESCE(pc.category,'') AS category FROM f4_gallery_photos p LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id LEFT JOIN f4_gallery_photo_categories pc ON pc.photo_ref=p.id ORDER BY p.created_at DESC LIMIT 500",
+   albums:"SELECT g.*,COALESCE(c.category,'') AS category,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_albums g LEFT JOIN f4_gallery_categories c ON c.album_ref=g.id LEFT JOIN accounts a ON a.id=g.created_by LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id ORDER BY g.created_at DESC LIMIT 150",
+   comments:"SELECT id,target_type AS type,target_id AS targetId,message,created_at AS date FROM f4_gallery_comments WHERE status='aktif' ORDER BY created_at DESC LIMIT 100",
+   reports:"SELECT id,target_type AS type,target_id AS targetId,reason,created_at AS date FROM f4_gallery_reports ORDER BY created_at DESC LIMIT 100",
+   bankMedia:"SELECT m.id,m.album_id AS albumId,m.media_type AS type,m.caption,m.external_url AS url,m.status,CASE WHEN m.storage_key IS NULL THEN 0 ELSE 1 END AS hasStoredMedia FROM album_media m JOIN albums a ON a.id=m.album_id WHERE a.status='aktif' AND m.status='aktif' ORDER BY a.event_on DESC,m.sort_order,m.id LIMIT 1000"
+  };
+  const selected=new URL(req.url).searchParams.get("section");
+  if(selected&&!Object.hasOwn(queries,selected))return err("Bagian galeri tidak dikenal.",400);
+  // An unrelated archive or moderation query must not erase resident uploads.
+  // Each section retains the same Superadmin-only authorization.
+  const keys=selected?[selected]:Object.keys(queries),data={},errors={};
+  await Promise.all(keys.map(async key=>{
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const rows=await list(db,queries[key]);
+     data[key]=key==="photos"?rows.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)})):rows;
+     return;
+    }catch(error){
+     if(attempt===1){console.warn("Gallery admin read failed",key,String(error?.message||error).slice(0,160));errors[key]="Bagian belum dapat dimuat."}
+    }
+   }
+  }));
+  return ok({...data,errors,partial:Object.keys(errors).length>0});
  }
  let p;try{p=await body(req)}catch{return err("Permintaan tidak valid.",400)}
  const action=String(p.action||""),photoId=String(p.photoId||"");

@@ -62,6 +62,7 @@ export async function mountDocumentation(root,ctx){
  const post=(url,p)=>ctx.send(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
  const state={tab:'albums',portal:ctx.initialPortal||'',category:'',uploader:'',album:'',query:'',page:0};
  let model,errors=[],loading=false;
+ const snapshot={legacy:[],bank:[],galleryData:{},archive:{}};
  root.replaceChildren();
  const tabs=el('nav','','f4-doc-tabs'),toolbar=el('div','','f4-doc-toolbar'),message=el('p','','f4-admin-note'),tableRoot=el('div','','f4-doc-table'),pager=el('div','','f4-doc-pager');message.setAttribute('role','status');root.append(tabs,toolbar,message,tableRoot,pager);
  const current=()=>ctx.current()&&root.isConnected;
@@ -72,17 +73,54 @@ export async function mountDocumentation(root,ctx){
  const confirm=(title,body,label)=>ctx.confirm(title,body,label,true,true);
  async function load(){
   if(loading)return;loading=true;status('Memuat dokumentasi…');
-  const results=await Promise.allSettled([ctx.send(ctx.base+'documentation'),ctx.send(ctx.bankApi+'albums?limit=500'),ctx.send(gallery+'/admin'),fetch('/assets/data/portal-photo-index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Indeks arsip tidak tersedia');return r.json()})]);
-  if(!current())return;loading=false;errors=[];const names=['Dokumentasi lama','Album Bank Sampah','Unggahan warga','Indeks arsip Drive'];
-  results.forEach((x,i)=>{if(x.status==='rejected')errors.push(names[i]+' belum dapat dimuat')});
-  const v=results.map(x=>x.status==='fulfilled'?x.value:{});
-  if(results[2].status==='fulfilled'&&!Array.isArray(v[2].bankMedia))errors.push('Daftar media Bank Sampah belum tersedia dari API');
-  if(list(v[2].photos).length>=500||list(v[2].albums).length>=150||list(v[2].reports).length>=100||list(v[2].bankMedia).length>=1000)errors.push('Batas API tercapai; daftar mungkin belum lengkap');
-  model=combineDocumentation({legacy:v[0].data,bank:v[1].data,galleryData:v[2],archive:v[3],bankScoped:ctx.bankScoped,bankFolderLink:ctx.bankFolderLink});draw();
+  const failures=new Map();
+  async function read(url,valid){
+   let last;
+   for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+    try{const data=await ctx.send(url,{signal:controller.signal});if(!valid(data))throw Error('Respons tidak lengkap');return data}
+    catch(e){last=e;if(!current())throw e}
+    finally{clearTimeout(timer)}
+   }
+   throw last;
+  }
+  function refresh(){
+   if(!current())return;
+   errors=[...failures].map(([label,detail])=>label+' belum dapat dimuat'+(detail?' ('+detail+')':''));
+   model=combineDocumentation({...snapshot,bankScoped:ctx.bankScoped,bankFolderLink:ctx.bankFolderLink});
+   draw();
+   if(loading)status('Memuat pembaruan · '+(errors.length?errors.join(' · '):''));
+  }
+  async function source(label,task,apply){
+   try{apply(await task());failures.delete(label)}
+   catch(e){failures.set(label,String(e?.message||'').slice(0,100))}
+   finally{refresh()}
+  }
+  const tasks=[
+   source('Dokumentasi lama',()=>read(ctx.base+'documentation',d=>Array.isArray(d.data)),d=>snapshot.legacy=d.data),
+   source('Album Bank Sampah',()=>read(ctx.bankApi+'albums?limit=500',d=>Array.isArray(d.data)),d=>snapshot.bank=d.data),
+   source('Indeks arsip Drive',()=>fetch('/assets/data/portal-photo-index.json',{cache:'no-store',signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}),d=>snapshot.archive=d)
+  ];
+  // Prefer the combined endpoint (one authenticated request). Retry only the
+  // failed collections using section-specific reads; never replace admin data
+  // with a public-only subset, or clear the last successful collection.
+  tasks.push((async()=>{
+   const labels={photos:'Foto warga',albums:'Album warga',comments:'Komentar',reports:'Laporan',bankMedia:'Media Bank Sampah'};
+   let data={};
+   try{data=await read(gallery+'/admin',d=>d&&d.ok!==false&&Object.keys(labels).some(k=>Array.isArray(d[k])))}
+   catch(e){for(const label of Object.values(labels))failures.set(label,String(e?.message||'').slice(0,100))}
+   for(const key of Object.keys(labels))if(Array.isArray(data[key])){snapshot.galleryData[key]=data[key];failures.delete(labels[key])}
+   refresh();
+   await Promise.all(Object.keys(labels).filter(key=>!Array.isArray(data[key])).map(key=>source(labels[key],()=>read(gallery+'/admin?section='+encodeURIComponent(key),d=>Array.isArray(d[key])),d=>snapshot.galleryData[key]=d[key])));
+  })());
+  await Promise.allSettled(tasks);
+  if(!current())return;loading=false;
+  const g=snapshot.galleryData;if(list(g.photos).length>=500||list(g.albums).length>=150||list(g.reports).length>=100||list(g.bankMedia).length>=1000)failures.set('Batas API tercapai; daftar mungkin','');
+  refresh();
  }
  const filterValues=(rows,key,caption)=>[['',caption],...[...new Set(rows.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id')).map(v=>[v,v])];
  function draw(){
-  if(!current()||!model)return;tabs.replaceChildren();
+  if(!current()||!model)return;const previous=toolbar.querySelector('input');const focused=previous===document.activeElement;const cursor=focused?previous.selectionStart:null;tabs.replaceChildren();
   for(const [key,title,total] of [['albums','Album',model.albums.length],['media','Foto & Video',model.media.length],['reports','Laporan',model.reports.length]]){
    const b=button(title+' · '+total,()=>{state.tab=key;state.page=0;state.album='';state.category='';state.uploader='';draw()},'f4-doc-tab');b.setAttribute('aria-pressed',String(state.tab===key));tabs.append(b);
   }
@@ -93,13 +131,30 @@ export async function mountDocumentation(root,ctx){
    toolbar.append(select('Portal',[['','Semua portal'],['portal','Portal Utama'],['bank-sampah','Bank Sampah']],state.portal,v=>change('portal',v)),select('Kategori',filterValues(rows,'category','Semua kategori'),state.category,v=>change('category',v)),select('Pengunggah',filterValues(rows,'uploader','Semua pengunggah'),state.uploader,v=>change('uploader',v)));
    if(state.tab==='media')toolbar.append(select('Album',[['','Semua album'],...model.albums.map(a=>[a.id,a.title])],state.album,v=>change('album',v)));
   }
-  toolbar.append(button('Muat ulang',load));if(state.tab==='albums')toolbar.append(button('Tambah album',()=>ctx.create(state.portal),'f4-admin-btn f4-admin-primary'));drawRows();
+  toolbar.append(iconAction(button('Muat ulang',load)));if(state.tab==='albums')toolbar.append(button('Tambah album',()=>ctx.create(state.portal),'f4-admin-btn f4-admin-primary'));if(focused){search.focus({preventScroll:true});if(cursor!==null)search.setSelectionRange(cursor,cursor)}drawRows();
  }
  function matching(rows){const q=state.query.toLowerCase().trim();return rows.filter(x=>(!state.portal||x.portal===state.portal)&&(!state.category||x.category===state.category)&&(!state.uploader||x.uploader===state.uploader)&&(!state.album||x.albumId===state.album)&&(!q||[x.title,x.album,x.uploader,x.category,x.status,x.date].some(v=>text(v).toLowerCase().includes(q))))}
  function table(headers){const scroll=el('div','','f4-obligation-scroll'),t=el('table','','f4-obligation-grid f4-doc-grid'),head=el('thead'),tr=el('tr');for(const h of headers)tr.append(el('th',h));head.append(tr);t.append(head);const body=el('tbody');t.append(body);scroll.append(t);tableRoot.append(scroll);return body}
  function row(body,cells){const tr=el('tr');for(const c of cells){const td=el('td');td.append(typeof c==='string'?el('span',c):c);tr.append(td)}body.append(tr)}
  function details(title,sub){const d=el('div','','f4-doc-details');d.append(el('strong',title));if(sub)d.append(el('small',sub));return d}
- function operations(...buttons){const d=el('div','','f4-doc-actions');d.append(...buttons.filter(Boolean));return d}
+ const actionIcons={
+  'Lihat media':'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  'Buka media':'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6',
+  'Edit':'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',
+  'Hapus':'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',
+  'Arsipkan':'M4 9h16v12H4zM3 4h18v5H3zM10 13h4',
+  'Pindah':'M3 7h7l2 2h9v11H3zM10 14h7m-3-3 3 3-3 3',
+  'Sembunyikan':'M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M6 6C3.5 8 2 12 2 12s4 7 10 7c1.3 0 2.5-.3 3.6-.8M10 5.2C17 4 22 12 22 12s-.8 1.5-2 3',
+  'Muat ulang':'M20 11a8 8 0 1 0-2 6M20 4v7h-7'
+ };
+ function iconAction(control){
+  const label=control.textContent.trim();if(!label||control.tagName==='SPAN')return control;
+  const key=label.startsWith('Sembunyikan')?'Sembunyikan':label.startsWith('Lihat')||label==='Tampilkan'?'Lihat media':label;
+  const path=actionIcons[key]||actionIcons['Buka media'];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);
+  control.replaceChildren(svg);control.title=label;control.setAttribute('aria-label',label);control.classList.add('f4-doc-icon-action');return control;
+ }
+ function operations(...buttons){const d=el('div','','f4-doc-actions');d.append(...buttons.filter(Boolean).map(iconAction));return d}
  function modal(title,build){const d=el('dialog','','f4-project-detail-dialog f4-doc-dialog'),head=el('div','','f4-project-detail-head');head.append(el('h2',title),button('Tutup',()=>d.close()));d.append(head);const form=el('form','','f4-doc-dialog-form'),note=el('p','','f4-admin-note');form.append(note);d.append(form);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});build(form,note,d);d.showModal()}
  function editGalleryAlbum(a){modal('Edit album',(form,note,d)=>{
   const name=el('input');name.placeholder='Nama album';name.setAttribute('aria-label','Nama album');name.value=a.title;name.required=true;name.minLength=3;name.maxLength=100;

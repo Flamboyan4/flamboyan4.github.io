@@ -1,0 +1,75 @@
+name: F4 Superadmin Documentation Check
+on:
+  pull_request:
+    paths: ['portal-live/superadmin-documentation.js','portal-live/superadmin-documentation.css','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-superadmin-documentation-check.yml','.github/scripts/test-superadmin-documentation.mjs']
+  push:
+    branches: [main]
+    paths: ['portal-live/superadmin-documentation.js','portal-live/superadmin-documentation.css','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-superadmin-documentation-check.yml','.github/scripts/test-superadmin-documentation.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check API source and isolated failure handling
+        run: |
+          node --check cloudflare/worker-terpadu-operasional-teruji.js
+          node --input-type=module --check < portal-live/superadmin-documentation.js
+          npm install --no-save --ignore-scripts playwright-core@1.57.0
+          node .github/scripts/test-superadmin-documentation.mjs
+      - name: Read-only production query audit (counts only)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error, time
+          from pathlib import Path
+          token=os.environ.get('CF_TOKEN')
+          account=os.environ.get('CF_ACCOUNT')
+          assert token and account, 'Cloudflare audit credentials unavailable'
+          base='https://api.cloudflare.com/client/v4/accounts/'+account
+          def call(path,data=None):
+              req=urllib.request.Request(base+path,headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'},data=json.dumps(data).encode() if data is not None else None)
+              with urllib.request.urlopen(req,timeout=35) as r:
+                  d=json.load(r)
+                  assert d.get('success'), 'Cloudflare read failed'
+                  return d['result']
+          domains=call('/workers/domains?hostname=api.flamboyan4.web.id')
+          live=[d for d in domains if d.get('hostname')=='api.flamboyan4.web.id' and d.get('enabled') is True]
+          assert len(live)==1,'Live Worker not identified'
+          settings=call('/workers/scripts/'+live[0]['service']+'/settings')
+          db=next(x['id'] for x in settings['bindings'] if x.get('name')=='DB' and x.get('type')=='d1')
+          source=Path('cloudflare/worker-terpadu-operasional-teruji.js').read_text()
+          section=source.split('async function f4GalleryAdmin(req,env,who){',1)[1].split('const selected=',1)[0]
+          queries=re.findall(r'^\s+(photos|albums|comments|reports|bankMedia):("(?:[^"\\]|\\.)*")',section,re.M)
+          assert len(queries)==5
+          failures=[]
+          for key,encoded in queries:
+              sql=json.loads(encoded)
+              assert sql.startswith('SELECT ') and ';' not in sql
+              try:
+                  for attempt in range(2):
+                      try:
+                          result=call('/d1/database/'+db+'/query',{'sql':sql})
+                          assert result[0].get('success'), 'Query failed'
+                          print('ADMIN_QUERY_OK',key,'rows',len(result[0].get('results',[])),flush=True)
+                          break
+                      except urllib.error.HTTPError as e:
+                          if attempt==0 and e.code in (429,500,502,503,504):
+                              time.sleep(2);continue
+                          detail=json.loads(e.read().decode('utf-8','replace'))
+                          print('ADMIN_QUERY_FAIL',key,'HTTP',e.code,'errors',[(x.get('code'),str(x.get('message',''))[:180]) for x in detail.get('errors',[])],flush=True)
+                          failures.append(key)
+                          break
+              except Exception as e:
+                  print('ADMIN_QUERY_FAIL',key,type(e).__name__,str(e)[:150],flush=True)
+                  failures.append(key)
+          if failures:raise RuntimeError('Read-only audit failed: '+','.join(failures))
+          PY
