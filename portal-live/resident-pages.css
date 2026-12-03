@@ -421,7 +421,7 @@ body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;disp
 #f4-resident-content .rp-agenda-form textarea.rp-agenda-field{height:auto;min-height:84px;resize:none}
 #f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus{border-color:var(--rp-primary);outline:none}
 #f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus-visible{outline:1px solid var(--rp-primary);outline-offset:-1px}
-#f4-resident-content .rp-agenda-form :is(.rp-agenda-field::placeholder,.f4-control-trigger[data-f4-placeholder] .f4-control-value){color:#64748b;opacity:1}
+#f4-resident-content .rp-agenda-form .rp-agenda-field::placeholder,#f4-resident-content .rp-agenda-form .f4-control-trigger[data-f4-placeholder] .f4-control-value{color:#64748b;opacity:1}
 #f4-resident-content .rp-agenda-form .f4-control-icon svg{width:17px;height:17px;display:block}
 .rp-agenda-privacy{display:grid;gap:6px;border:0;padding:0;margin:0;min-width:0}
 .rp-agenda-privacy legend{font-size:12px;font-weight:650;color:#697589;margin-bottom:6px}
