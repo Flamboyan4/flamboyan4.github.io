@@ -334,32 +334,18 @@
  #tab-riwayat #history-iuran-panel .history-range-box{
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--book-tight);align-items:center
  }
- /* Ringkasan keuangan: 8 kartu mengikuti empat kolom PC, dua kolom HP. */
- #tab-riwayat #iuran-quick-summary{width:100%;max-width:100%;padding:13px 14px 10px;border-radius:var(--f4-panel-radius,12px);border:1px solid #e8e1f6;background:#fff}
- #tab-riwayat #iuran-quick-summary .iuran-quick-head{display:flex;align-items:center;justify-content:space-between;gap:var(--book-tight);margin-bottom:10px}
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile{min-width:0;max-width:100%;min-height:58px;padding:9px 10px;border:0;border-radius:0;background:transparent;overflow:hidden}
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile.has-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid>.iuran-summary-tile:not(:first-child){border-left:1px solid #eee9f8}
- #tab-riwayat #iuran-quick-summary .iuran-quick-details{display:block;min-width:0}
- #tab-riwayat #iuran-quick-summary .iuran-more-label-short{display:none}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more{border-top:1px solid #eee9f8;margin-top:5px;min-width:0}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:7px 2px;font-size:12px;font-weight:750;color:#7035c9}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary::-webkit-details-marker{display:none}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary:focus-visible{outline:2px solid #7035c9;outline-offset:2px;border-radius:6px}
- #tab-riwayat #iuran-quick-summary .iuran-more-arrow{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:5px;transition:transform .15s}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more[open] .iuran-more-arrow{transform:rotate(225deg)}
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px 0 5px;gap:0;background:#faf9ff;border-radius:9px}
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile:not(:first-child){border-left:1px solid #eee9f8}
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile.check.has-diff{background:#fff7ed;border-radius:8px}
- 
- #tab-riwayat #iuran-quick-summary .iq-main{display:flex;flex-direction:column;justify-content:center;min-width:0}
- #tab-riwayat #iuran-quick-summary .iq-counts{min-width:0;text-align:right;white-space:nowrap}
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile :is(strong){
-  max-width:100%;font-size:clamp(13px,1.35vw,18px);line-height:1.2;
-  white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
- }
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile span{white-space:normal}
+ /* Operational allocation summary: four funds, three receipt methods. */
+ #tab-riwayat #iuran-quick-summary{width:100%;max-width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e8e1f6;background:#fff}
+ #tab-riwayat #iuran-quick-summary .iuran-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ #iuran-quick-summary .iq-allocation-row,#iuran-quick-summary .iq-method-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+ #iuran-quick-summary .iq-method-row{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #eee9f8;margin-top:8px;padding-top:8px}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div{display:grid;gap:3px;min-width:0;padding:2px 8px}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div+div{border-left:1px solid #eee9f8}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) span{font-size:12px;line-height:1.2;color:#665a76;font-weight:550}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) strong{font-size:clamp(13px,1.4vw,19px);line-height:1.3;font-weight:700;color:#302147;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #iuran-quick-summary .iq-allocation-row strong{color:#7035c9}
+ #iuran-quick-summary .iq-warning{margin:8px 0 0;color:#a34a13;font-size:12px;line-height:1.35}
+ #iuran-quick-summary .iq-warning[hidden]{display:none}
  #tab-riwayat .mhistory-cards,#tab-riwayat .mhistory-entry{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
  #tab-riwayat .mhistory-entry>summary{min-width:0;gap:10px}
  #tab-riwayat .mhistory-main{min-width:0}
@@ -526,55 +512,9 @@
  #tab-riwayat #iuran-quick-summary #f4-book-unpaid-toggle:focus-visible{
   outline:2px solid #7035c9;outline-offset:2px
  }
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid,
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0
- }
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile{
-  min-width:0;min-height:45px;padding:5px 6px;border:0;border-radius:0;
-  background:transparent;box-shadow:none
- }
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile.is-main,
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile.money,
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile.check:not(.has-diff){
-  background:transparent
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid>.iuran-summary-tile:nth-child(odd),
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile:nth-child(odd){
-  border-left:0
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid>.iuran-summary-tile:nth-child(even),
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile:nth-child(even){
-  border-left:1px solid #eee9f8
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-grid>.iuran-summary-tile:nth-child(-n+2),
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile:nth-child(-n+2){
-  border-bottom:1px solid #eee9f8
- }
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile :is(strong){
-  font-size:clamp(13px,3.6vw,16px);line-height:1.2;margin-top:2px
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid #eee9f8;margin-top:2px}
- #tab-riwayat #iuran-quick-summary .iuran-quick-details:has(>details[open]){grid-template-columns:minmax(0,1fr)}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more{border:0;margin:0;min-width:0}
- #tab-riwayat #iuran-quick-summary .iuran-quick-details:not(:has(>details[open]))>details+details{border-left:1px solid #eee9f8;padding-left:7px}
- #tab-riwayat #iuran-quick-summary .iuran-quick-details:has(>details[open])>details+details{border-top:1px solid #eee9f8}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary .iuran-more-arrow{flex:none}
- #tab-riwayat #iuran-quick-summary .iuran-summary-tile.has-meta .iq-count-mobile{gap:2px}
- #tab-riwayat #iuran-quick-summary .iuran-more-label-full{display:none}
- #tab-riwayat #iuran-quick-summary .iuran-more-label-short{display:inline}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more[open] .iuran-more-label-full{display:inline}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more[open] .iuran-more-label-short{display:none}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary{
-  display:flex;align-items:center;justify-content:space-between;
-  min-height:32px;padding:5px 3px;font-size:12px;font-weight:750;gap:5px
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid{
-  padding:2px 0 5px;background:transparent;border-radius:0
- }
- #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid>.iuran-summary-tile.check.has-diff{
-  border-radius:0;background:#fff7ed
- }
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div{padding:2px 4px;gap:3px}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) span{font-size:11px}
+ #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) strong{font-size:clamp(12px,3.55vw,16px);line-height:1.25}
  #tab-riwayat .f4-book-filter-picker:not(.hidden),#tab-laporan .f4-book-filter-picker{grid-template-columns:minmax(0,1fr);gap:5px}
  #tab-riwayat #history-iuran-panel .mhistory-entry>summary{min-height:46px;padding:6px 2px;gap:6px}
  #tab-riwayat #history-iuran-panel .mhistory-primary{line-height:1.2}
@@ -837,10 +777,16 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-action svg{width:28px;height:28px}.bh-purple{color:#7035c9}.bh-green{color:#07835c}.bh-blue{color:#246fc4}
 .bh-section{background:#fff;border:1px solid #e9e2f2;border-radius:17px;padding:18px;min-width:0}
 .bh-heading h2{font-size:16px;line-height:1.3;font-weight:700;margin:0}.bh-link{color:#7035c9;display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;font-weight:600}.bh-link svg{width:15px;height:15px}
-.bh-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 13px}
+.bh-payment-groups{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin:12px 0 8px}
+.bh-payment-group{min-width:0}.bh-payment-group h3{font-size:12px;font-weight:650;color:#655e72;margin:0 0 6px}
+.bh-arisan-group{border-left:1px solid #e7e0f1;padding-left:12px}
+.bh-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.bh-arisan-group .bh-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bh-payment-groups .bh-count strong{font-size:clamp(20px,2vw,27px)}
+.bh-payment-groups .bh-count span{font-size:11px;line-height:1.2;white-space:nowrap}
+@media(max-width:400px){.bh-payment-groups{gap:7px}.bh-arisan-group{padding-left:7px}.bh-counts{gap:3px}.bh-payment-groups .bh-count span{font-size:10px}}
 .bh-count{text-align:left;display:grid;gap:3px;min-width:0}.bh-count strong{font-size:29px;line-height:1.1;font-weight:750}.bh-count span{font-size:12px;color:#655e72}
 .bh-count.settled strong,#tab-home .income{color:#09815b}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:#c93a48}
-.bh-progress{height:8px;border-radius:6px;background:#eeeaf3;overflow:hidden;display:flex}.bh-progress span{height:100%;width:0}.bh-progress #bh-progress-settled{background:#10a16d}.bh-progress #bh-progress-partial{background:#e9ac2c}.bh-progress #bh-progress-unpaid{background:#df4655}
 .bh-muted{font-size:12px;color:#776d87;line-height:1.45;margin-top:10px}
 .bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
 .bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#7035c9;color:white}.bh-context-secondary{background:white;color:#7035c9;border:1px solid #e6dcef}
