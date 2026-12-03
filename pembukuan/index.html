@@ -70,7 +70,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   #tab-kas{min-width:0;max-width:100%;overflow-x:hidden}
   #tab-kas .kas-layout>*{min-width:0}
   #tab-kas .kas-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
-  #tab-kas .kas-scroll table{width:max-content;min-width:760px}
+  #tab-kas .kas-scroll table{width:100%;min-width:760px}
   #tab-kas .kas-batch-card{min-width:0;width:100%;max-width:100%}
   @media (max-width:640px){
     #tab-kas{padding:1rem}
@@ -91,19 +91,8 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 #tab-riwayat>*{min-width:0;max-width:100%}
 #history-iuran-panel,#history-kasumum-panel,#history-batch-panel{min-width:0;width:100%;max-width:100%}
 #tab-riwayat .history-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
+/* Riwayat: lebar mengikuti panel, bukan jumlah transaksi. */
 #tab-riwayat .history-scroll table{width:100%;min-width:100%;max-width:none}
-/* Riwayat kosong: satu pesan penuh, tanpa header kolom atau scroll semu.
-   Hanya aktif pada baris placeholder yang merentang beberapa kolom. */
-#tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table:has(>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"])){
-  width:100%;min-width:0;max-width:100%;table-layout:fixed;
-}
-#tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table:has(>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"]))>thead{
-  display:none;
-}
-#tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"]){
-  width:auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:break-word;
-  padding:28px 16px;text-align:center;line-height:1.5;color:#64748b;
-}
 #history-batch-panel .batch-filter{min-width:0;max-width:100%}
 @media(max-width:640px){
   #history-batch-panel .batch-head{align-items:stretch}
@@ -125,7 +114,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .process-btn:focus-visible,.history-btn:focus-visible,.drawer-item:focus-visible,.loan-mode-btn:focus-visible{box-shadow:0 0 0 3px #ddd6fe}
   #tab-pinjaman{min-width:0;max-width:100%;overflow-x:hidden}
   #tab-pinjaman .loan-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-  #tab-pinjaman .loan-scroll table{width:max-content;min-width:860px}
+  #tab-pinjaman .loan-scroll table{width:100%;min-width:860px}
 
   /* v5.5 - konsistenkan state tombol: hover/focus/klik tidak memutihkan tombol aktif */
   .kas-jenis-btn,.loan-mode-btn{
@@ -368,12 +357,6 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   #history-iuran-panel th:nth-child(5){width:10%} #history-iuran-panel th:nth-child(6){width:10%}
   #history-iuran-panel th:nth-child(7){width:18%}
 
-  /* Kas */
-  #history-kasumum-panel th:nth-child(1){width:11%} #history-kasumum-panel th:nth-child(2){width:10%}
-  #history-kasumum-panel th:nth-child(3){width:12%} #history-kasumum-panel th:nth-child(4){width:25%}
-  #history-kasumum-panel th:nth-child(5){width:10%} #history-kasumum-panel th:nth-child(6){width:10%}
-  #history-kasumum-panel th:nth-child(7){width:8%} #history-kasumum-panel th:nth-child(8){width:7%}
-  #history-kasumum-panel th:nth-child(9){width:9%}
 
   /* Pinjaman */
   #history-pinjaman-panel .loan-scroll:first-of-type th:nth-child(1){width:11%}
@@ -685,7 +668,7 @@ main > section.card{overflow:visible}
 @media screen and (min-width:768px){
   /* Target tabel ringkasan pinjaman secara LANGSUNG, bukan :first-of-type yang sebelumnya tidak kena. */
   #history-pinjaman-panel > .loan-scroll{
-    overflow:visible;
+    overflow-x:auto;
   }
   #history-pinjaman-panel > .loan-scroll > table{
     width:100%;
@@ -1150,17 +1133,36 @@ main > section.card{overflow:visible}
    DESKTOP / TABLET LANDSCAPE
    ========================= */
 @media screen and (min-width:768px){
-  /* Semua tabel utama memenuhi card, tetapi pembagian ruang mengikuti fungsi kolom. */
-  #tab-riwayat table,
-  #tab-rumah table,
-  #tab-warga table,
-  #tab-kas table,
-  #tab-laporan .report-table-wrap table{
-    width:100%;
-    min-width:0;
-    max-width:100%;
-    table-layout:fixed;
+  /* Tabel layar desktop: isi penuh, kolom mengikuti isi nyata, scroll hanya bila perlu. */
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto),
+  #tab-kas .kas-scroll,#tab-pinjaman .loan-scroll,
+  #tab-talangan .loan-scroll,#tab-denda .loan-scroll,
+  #tab-rumah .overflow-x-auto,#tab-warga .overflow-x-auto,
+  #tab-laporan .report-table-wrap,#tab-importbulk .overflow-x-auto{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:auto;
   }
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table,
+  #tab-kas .kas-scroll>table,#tab-pinjaman .loan-scroll>table,
+  #tab-talangan .loan-scroll>table,#tab-denda .loan-scroll>table,
+  #tab-rumah .overflow-x-auto>table,#tab-warga .overflow-x-auto>table,
+  #tab-importbulk .overflow-x-auto>table{
+    width:100%;min-width:100%;max-width:none;table-layout:auto;
+  }
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table th,
+  #tab-rumah .overflow-x-auto>table th,#tab-warga .overflow-x-auto>table th{
+    white-space:nowrap;overflow-wrap:normal;word-break:normal;
+  }
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table td{
+    overflow-wrap:break-word;word-break:normal;
+  }
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table td:first-child:not([colspan]),
+  #tab-riwayat #history-denda-panel td:nth-child(6):not([colspan]),
+  #tab-riwayat #history-talangan-panel td:nth-child(8):not([colspan]){
+    white-space:nowrap;overflow-wrap:normal;
+  }
+  #tab-riwayat .f4-trans-ref summary{white-space:nowrap;overflow-wrap:normal}
+  #tab-riwayat .action-icons{flex-wrap:nowrap;min-width:max-content}
+  #tab-laporan .report-table-wrap>table{width:100%;min-width:100%;max-width:none}
 
   /* Spasi tabel dibuat konsisten: tidak terlalu jauh, tidak menumpuk. */
   #tab-riwayat th,#tab-riwayat td,
@@ -1208,16 +1210,15 @@ main > section.card{overflow:visible}
     margin-left:8px;
   }
 
-  /* ===== RIWAYAT KAS ===== */
-  #history-kasumum-panel th:nth-child(1),#history-kasumum-panel td:nth-child(1){width:10%;white-space:nowrap}
-  #history-kasumum-panel th:nth-child(2),#history-kasumum-panel td:nth-child(2){width:9%}
-  #history-kasumum-panel th:nth-child(3),#history-kasumum-panel td:nth-child(3){width:11%}
-  #history-kasumum-panel th:nth-child(4),#history-kasumum-panel td:nth-child(4){width:28%}
-  #history-kasumum-panel th:nth-child(5),#history-kasumum-panel td:nth-child(5){width:10%;white-space:nowrap}
+  /* ===== RIWAYAT KAS (8 kolom) ===== */
+  #history-kasumum-panel th:nth-child(1),#history-kasumum-panel td:nth-child(1){width:12%;white-space:nowrap}
+  #history-kasumum-panel th:nth-child(2),#history-kasumum-panel td:nth-child(2){width:12%}
+  #history-kasumum-panel th:nth-child(3),#history-kasumum-panel td:nth-child(3){width:24%}
+  #history-kasumum-panel th:nth-child(4),#history-kasumum-panel td:nth-child(4),
+  #history-kasumum-panel th:nth-child(5),#history-kasumum-panel td:nth-child(5){width:11%;white-space:nowrap}
   #history-kasumum-panel th:nth-child(6),#history-kasumum-panel td:nth-child(6){width:10%;white-space:nowrap}
-  #history-kasumum-panel th:nth-child(7),#history-kasumum-panel td:nth-child(7){width:9%;white-space:nowrap}
-  #history-kasumum-panel th:nth-child(8),#history-kasumum-panel td:nth-child(8){width:7%;white-space:nowrap}
-  #history-kasumum-panel th:nth-child(9),#history-kasumum-panel td:nth-child(9){width:6%;white-space:nowrap}
+  #history-kasumum-panel th:nth-child(7),#history-kasumum-panel td:nth-child(7){width:8%;white-space:nowrap}
+  #history-kasumum-panel th:nth-child(8),#history-kasumum-panel td:nth-child(8){width:12%;white-space:nowrap}
 
   /* ===== RIWAYAT BATCH ===== */
   #history-batch-panel th:nth-child(1),#history-batch-panel td:nth-child(1){width:12%;white-space:nowrap}
@@ -1262,13 +1263,13 @@ main > section.card{overflow:visible}
 
   /* ===== RIWAYAT DENDA ===== */
   #history-denda-panel table{table-layout:fixed;width:100%;min-width:0}
-  #history-denda-panel th:nth-child(1),#history-denda-panel td:nth-child(1){width:11%}
+  #history-denda-panel th:nth-child(1),#history-denda-panel td:nth-child(1){width:15%}
   #history-denda-panel th:nth-child(2),#history-denda-panel td:nth-child(2){width:20%}
-  #history-denda-panel th:nth-child(3),#history-denda-panel td:nth-child(3){width:25%}
+  #history-denda-panel th:nth-child(3),#history-denda-panel td:nth-child(3){width:20%}
   #history-denda-panel th:nth-child(4),#history-denda-panel td:nth-child(4){width:11%;white-space:nowrap}
   #history-denda-panel th:nth-child(5),#history-denda-panel td:nth-child(5){width:9%;white-space:nowrap}
   #history-denda-panel th:nth-child(6),#history-denda-panel td:nth-child(6){width:15%}
-  #history-denda-panel th:nth-child(7),#history-denda-panel td:nth-child(7){width:9%;white-space:nowrap}
+  #history-denda-panel th:nth-child(7),#history-denda-panel td:nth-child(7){width:10%;white-space:nowrap}
 
   /* Icon action seragam & proporsional desktop. */
   #tab-riwayat .action-icons{gap:6px;justify-content:center}
@@ -1283,6 +1284,18 @@ main > section.card{overflow:visible}
   #tab-warga table{table-layout:fixed}
   #tab-warga th:nth-child(1){width:5%} #tab-warga th:nth-child(2){width:18%} #tab-warga th:nth-child(3){width:9%} #tab-warga th:nth-child(4){width:10%}
   #tab-warga th:nth-child(5){width:7%} #tab-warga th:nth-child(6){width:8%} #tab-warga th:nth-child(7){width:9%} #tab-warga th:nth-child(8){width:7%} #tab-warga th:nth-child(9){width:7%} #tab-warga th:nth-child(10){width:20%}
+}
+
+/* Kondisi kosong untuk semua tabel riwayat, termasuk tampilan desktop dan HP. */
+@media screen{
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table:has(>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"])){
+    width:100%;min-width:0;max-width:100%;table-layout:fixed;
+  }
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table:has(>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"]))>thead{display:none}
+  #tab-riwayat :is(.history-scroll,.loan-scroll,.overflow-x-auto)>table>tbody>tr:only-child>td:only-child[colspan]:not([colspan="1"]){
+    width:auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:break-word;
+    padding:28px 16px;text-align:center;line-height:1.5;color:#64748b;
+  }
 }
 
 /* =========================
@@ -2683,7 +2696,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261202-share-repair-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-table-audit-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
 
@@ -3012,19 +3025,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 /* Semua header Aksi dan icon benar-benar center. */
 #tab-riwayat th:last-child,#tab-riwayat td:last-child{text-align:center}
 #tab-riwayat td:last-child .action-icons,#tab-riwayat .action-icons{justify-content:center}
-
-/* Riwayat Kas setelah kolom Jenis dihapus: proporsi baru. */
-@media screen and (min-width:768px){
-  #history-kasumum-panel table{table-layout:fixed;width:100%;min-width:0}
-  #history-kasumum-panel th:nth-child(1){width:11%}
-  #history-kasumum-panel th:nth-child(2){width:13%}
-  #history-kasumum-panel th:nth-child(3){width:28%}
-  #history-kasumum-panel th:nth-child(4){width:10%}
-  #history-kasumum-panel th:nth-child(5){width:10%}
-  #history-kasumum-panel th:nth-child(6){width:9%}
-  #history-kasumum-panel th:nth-child(7){width:8%}
-  #history-kasumum-panel th:nth-child(8){width:11%}
-}
 
 @media screen and (max-width:767px){
   /* Filter Riwayat Iuran: tulisan dropdown sama jelasnya dengan field lain. */
