@@ -2040,9 +2040,14 @@ async function treasuryApi(request,env,who,url){
   if(method==="GET"){
     const [balances,history,openings,openingBalances]=await Promise.all([
       list(db,"SELECT fund_id,location_id,COALESCE(SUM(amount_rp),0) AS amount_rp FROM treasury_entries GROUP BY fund_id,location_id"),
-      list(db,`SELECT v.id,v.kind,v.occurred_on,v.note,v.created_at,v.created_by,
+      // Linked bookkeeping events retain the original approved ledger; display current source metadata.
+      list(db,`SELECT v.id,v.kind,v.occurred_on,
+            CASE WHEN c.id IS NOT NULL THEN COALESCE(NULLIF(TRIM(c.category),''),NULLIF(TRIM(c.note),''),'Kas Lorong')
+              ELSE v.note END AS note,v.created_at,v.created_by,
             e.fund_id,e.location_id,e.amount_rp
             FROM treasury_events v JOIN treasury_entries e ON e.event_id=v.id
+            LEFT JOIN bookkeeping_cash_transactions_posted c
+              ON v.request_key='source:book:'||c.id AND c.status='aktif'
             ORDER BY v.occurred_on DESC,v.created_at DESC,v.id DESC,e.id LIMIT 801`),
       one(db,"SELECT COUNT(*) AS n,MIN(occurred_on) AS date_first,MAX(occurred_on) AS date_last FROM treasury_events WHERE kind='opening'"),
       list(db,`SELECT e.fund_id,e.location_id,COALESCE(SUM(e.amount_rp),0) AS amount_rp
