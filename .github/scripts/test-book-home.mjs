@@ -74,7 +74,7 @@ try{
  const navMarkup=html.slice(navStart,navEnd);
  const viewPanels=['home','monitor','input','transaksi','kas','pinjaman','talangan','denda','laporan','dashboard','rumah','warga','config','importbulk'].map(id=>'<div id="tab-'+id+'" class="tab-panel hidden"></div>').join('');
  const historyPanels=['iuran','kasumum','batch','pinjaman','talangan','denda'].map(id=>'<section id="history-'+id+'-panel" class="hidden"></section>').join('');
- await routePage.setContent('<style>.hidden{display:none}'+simple+css+'</style><div id="page-heading"><h1 id="page-title"></h1><span id="page-subtitle"></span><button id="book-all-history-shortcut"></button></div>'+navMarkup+'<div id="group-nav-dataacuan" class="hidden"></div>'+viewPanels+'<div id="tab-riwayat" class="tab-panel hidden"><div class="mb-4"><div id="book-history-picker" class="f4-book-filter-picker">'+html.slice(pickerStart,pickerEnd)+'</div></div>'+historyPanels+'</div><input id="trx-jenis"><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="iuran-confirmation" hidden></div>');
+ await routePage.setContent('<style>.hidden{display:none}.tab-panel:not(.hidden){min-height:1px}'+simple+css+'</style><div id="page-heading"><h1 id="page-title"></h1><span id="page-subtitle"></span><button id="book-all-history-shortcut"></button></div>'+navMarkup+'<div id="group-nav-dataacuan" class="hidden"></div>'+viewPanels+'<div id="tab-riwayat" class="tab-panel hidden"><div class="mb-4"><div id="book-history-picker" class="f4-book-filter-picker">'+html.slice(pickerStart,pickerEnd)+'</div></div>'+historyPanels+'</div><input id="trx-jenis"><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="iuran-confirmation" hidden></div>');
  await routePage.evaluate(({routeCode})=>{
   let url=new URL('https://flamboyan4.web.id/pembukuan/');
   const fakeLoc={get href(){return url.href},get search(){return url.search}};
@@ -90,9 +90,11 @@ try{
  },{routeCode:code.slice(routeStart,routeEnd)});
  const visible=async id=>routePage.locator('#'+id).isVisible();
  await routePage.evaluate(()=>window.route('inputdata'));
- assert.ok(await visible('tab-input'));assert.ok(await visible('book-input-nav'));assert.ok(!(await visible('book-cash-nav')));
+ assert.ok(await visible('tab-input'),'legacy input resolves to iuran form');assert.ok(await visible('book-input-nav'),'input picker visible');assert.ok(!(await visible('book-cash-nav')),'cash tabs hidden in input');
  await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
  assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),'transaksi');
+ for(const kind of ['denda','pinjaman','talangan']){await routePage.evaluate(kind=>window.route(kind),kind);assert.ok(await visible('book-input-nav'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),kind);}
+ await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
  await routePage.evaluate(()=>window.inputHistory());
  assert.ok(await visible('book-cash-nav'));assert.ok(!(await visible('book-history-picker')));
  await routePage.locator('[data-book-view="kas"]').click();assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));
@@ -106,5 +108,16 @@ try{
  await routePage.setViewportSize({width:1366,height:800});await routePage.evaluate(()=>window.route('riwayat',{historyType:'kasumum',scope:'cash'}));assert.ok(!(await visible('book-history-picker')));
  await routePage.close();
 
+ const filterStart=code.indexOf("let bookCashFilter='all'"),filterEnd=code.indexOf('async function batalkanTransaksiKas',filterStart);
+ assert.ok(filterStart>=0&&filterEnd>filterStart);
+ const filterPage=await browser.newPage();
+ await filterPage.setContent('<div><button data-cash-filter="all">Semua</button><button data-cash-filter="in">Pemasukan</button><button data-cash-filter="out">Pengeluaran</button></div><input id="cari-trx-kas"><select id="filter-trx-kas"><option>AKTIF</option></select><div id="history-kas-period-info"></div><table><tbody id="tbody-riwayat-kas"></tbody></table>');
+ await filterPage.evaluate(source=>{
+  const __f4={globals:{document,Array,Number},window:{f4KasAllPeriods:true}},RIWAYAT_KAS=[{idTransaksi:'in-1',tanggal:'2026-12-01',kategori:'Kas',keterangan:'Penerimaan',debit:10000,kredit:0,status:'AKTIF'},{idTransaksi:'out-1',tanggal:'2026-12-02',kategori:'Sosial',keterangan:'Pengeluaran',debit:0,kredit:5000,status:'AKTIF'}];
+  const rupiah=n=>'Rp '+n,historyDateTs=Date.parse,histDate=x=>x,esc=x=>x,f4CashHumanTitle=x=>x.keterangan,f4SystemIdDetails=()=>'',f4ResiAction=()=>'',refreshHistoryIcons=()=>{};
+  eval(source+'\nwindow.applyCashFilter=v=>{bookSetCashFilter(v);renderRiwayatKas()}');
+ },code.slice(filterStart,filterEnd));
+ for(const [kind,expected] of [['all',2],['in',1],['out',1]]){await filterPage.evaluate(v=>window.applyCashFilter(v),kind);assert.equal(await filterPage.locator('#tbody-riwayat-kas tr').count(),expected);assert.equal(await filterPage.locator('[data-cash-filter="'+kind+'"]').getAttribute('aria-pressed'),'true');if(kind!=='all')assert.ok((await filterPage.locator('#tbody-riwayat-kas').textContent()).includes(kind==='in'?'Penerimaan':'Pengeluaran'))}
+ await filterPage.close();
  console.log('BOOK_HOME_BROWSER_FIXTURE_OK');
 }finally{await browser.close()}
