@@ -157,7 +157,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid{
   display:grid;grid-template-columns:264px minmax(0,1fr);
   gap:16px 28px;
-  align-items:start;width:100%;max-width:1040px;min-width:0;margin:0 auto;
+  align-items:start;width:100%;max-width:100%;min-width:0;margin:0 auto;
  }
  #tab-input #form-iuran.f4-book-iuran-grid>*{min-width:0;max-width:100%;margin:0}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-payment-column,.f4-book-input-column,.f4-book-result-column){
