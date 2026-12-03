@@ -9,7 +9,10 @@ body .f4-control-trigger[data-f4-placeholder] .f4-control-value{color:#64748b;fo
 .f4-control-icon{display:grid;place-items:center;flex:none;color:var(--f4-nav,#5145cd)}
 body .f4-control-overlay{position:fixed;inset:0;z-index:2147483500;display:block;padding:0;background:transparent;box-sizing:border-box}
 .f4-control-overlay *{box-sizing:border-box}
-body .f4-control-panel{position:fixed;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:12px;background:#fff;color:#26344f;box-shadow:0 12px 32px #23304b30;font:14px/1.4 system-ui,sans-serif}
+body .f4-control-trigger[aria-expanded=true]{border-color:var(--f4-nav,#5145cd)}
+body .f4-control-trigger[data-f4-select-trigger] .f4-control-icon svg{transition:transform .15s}
+body .f4-control-trigger[data-f4-select-trigger][aria-expanded=true] .f4-control-icon svg{transform:rotate(180deg)}
+body .f4-control-panel{position:fixed;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:10px;background:#fff;color:#26344f;box-shadow:0 4px 12px #23304b1c;font:14px/1.4 system-ui,sans-serif}
 body .f4-control-panel button{font-family:inherit;cursor:pointer}
 .f4-control-header{display:flex;align-items:center;justify-content:space-between;padding:12px}
 .f4-bank-picker-search-row{padding:9px 10px;border-bottom:1px solid #e9eaf0;flex:none}
