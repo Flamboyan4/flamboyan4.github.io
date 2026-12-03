@@ -124,7 +124,7 @@ export async function mountDocumentation(root,ctx){
   for(const [key,title,total] of [['albums','Album',model.albums.length],['media','Foto & Video',model.media.length],['reports','Laporan',model.reports.length]]){
    const b=button(title+' · '+total,()=>{state.tab=key;state.page=0;state.album='';state.category='';state.uploader='';draw()},'f4-doc-tab');b.setAttribute('aria-pressed',String(state.tab===key));tabs.append(b);
   }
-  toolbar.replaceChildren();const search=el('input');search.placeholder=state.tab==='reports'?'Cari laporan':'Cari dokumentasi';search.value=state.query;search.oninput=()=>{state.query=search.value;state.page=0;drawRows()};toolbar.append(search);
+  toolbar.replaceChildren();const search=el('input','','f4-doc-search');search.type='search';search.dataset.f4FormControl='';search.placeholder=state.tab==='reports'?'Cari laporan':'Cari dokumentasi';search.setAttribute('aria-label',search.placeholder);search.value=state.query;search.oninput=()=>{state.query=search.value;state.page=0;drawRows()};toolbar.append(search);
   const rows=state.tab==='albums'?model.albums:model.media;
   if(state.tab!=='reports'){
    const change=(k,v)=>{state[k]=v;state.page=0;draw()};
@@ -152,7 +152,7 @@ export async function mountDocumentation(root,ctx){
   const key=label.startsWith('Sembunyikan')?'Sembunyikan':label.startsWith('Lihat')||label==='Tampilkan'?'Lihat media':label;
   const path=actionIcons[key]||actionIcons['Buka media'];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);
-  control.replaceChildren(svg);control.title=label;control.setAttribute('aria-label',label);control.classList.add('f4-doc-icon-action');return control;
+  control.replaceChildren(svg);control.title=label;control.setAttribute('aria-label',label);control.classList.add('f4-doc-icon-action');control.dataset.iconOnly='';return control;
  }
  function operations(...buttons){const d=el('div','','f4-doc-actions');d.append(...buttons.filter(Boolean).map(iconAction));return d}
  function modal(title,build){const d=el('dialog','','f4-project-detail-dialog f4-doc-dialog'),head=el('div','','f4-project-detail-head');head.append(el('h2',title),button('Tutup',()=>d.close()));d.append(head);const form=el('form','','f4-doc-dialog-form'),note=el('p','','f4-admin-note');form.append(note);d.append(form);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});build(form,note,d);d.showModal()}
