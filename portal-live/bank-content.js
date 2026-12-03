@@ -2373,7 +2373,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       img.addEventListener('error',()=>{topLogo.innerHTML='<img src="/assets/icons/bank.svg" width="18" height="18" alt="" aria-hidden="true">';},{once:true});topLogo.appendChild(img);
     }
     __f4.globals.Array.from(side.children).forEach(child=>{
-      if(child.id!=='v16Brand'&&child.id!=='v16Navigation'&&child.id!=='v15Footer')child.classList.add('hidden');
+      if(child.id!=='v16Brand'&&child.id!=='v16Navigation'&&child.id!=='v15Footer'&&!child.classList.contains('f4-premium-sidebar-profile'))child.classList.add('hidden');
     });
     let brand=$('v16Brand');
     if(!brand){
