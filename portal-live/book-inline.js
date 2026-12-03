@@ -498,6 +498,21 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
     return 0;
   }
   async function applyInputYearLock(tab){
+    if(tab==='transaksi'){
+      const doc=__f4.globals.document;
+      await Promise.all(['','-out'].map(async suffix=>{
+        const btn=doc.getElementById('btn-trx-simpan'+suffix),form=btn?.form;
+        if(!form)return;
+        const readYear=()=>nYear(doc.getElementById('trx-tahun'+suffix)?.value)||dateYear(doc.getElementById('trx-tanggal'+suffix)?.value);
+        const y=readYear();if(!y)return;
+        const st=await getYearStatus(y);if(readYear()!==y||!btn.isConnected)return;
+        const locked=!!st?.ditutup;
+        btn.disabled=locked||btn.dataset.saving==='1';btn.classList.toggle('year-locked-control',locked);btn.title=locked?'Tahun '+y+' sudah ditutup dan terkunci.':'';
+        let w=form.querySelector('.year-lock-warning');
+        if(locked){if(!w){w=doc.createElement('div');w.className='year-lock-warning trx-year-warning';form.prepend(w)}w.textContent='Tahun '+y+' sudah ditutup.'}else w?.remove();
+      }));
+      return;
+    }
     const y=activeYearForTab(tab),ids=YEAR_SAVE_BUTTONS[tab]||[];if(!y)return;const st=await getYearStatus(y),locked=!!st?.ditutup;
     ids.forEach(id=>{const b=__f4.globals.document.getElementById(id);if(!b)return;b.disabled=locked;b.classList.toggle('year-locked-control',locked);b.title=locked?`Tahun ${y} sudah ditutup dan terkunci.`:''});
     const panel=__f4.globals.document.getElementById('tab-'+tab);if(!panel)return;let w=panel.querySelector(':scope > .year-lock-warning');if(locked){if(!w){w=__f4.globals.document.createElement('div');w.className='year-lock-warning';panel.prepend(w)}w.textContent=`Tahun ${y} sudah DITUTUP. Input/perubahan untuk tahun ini dikunci oleh backend.`}else w?.remove();
@@ -711,6 +726,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-12",function(__f4){
   const handlers={
     'btn-simpan':'simpanIuran',
     'btn-trx-simpan':'simpanTransaksiKas',
+    'btn-trx-simpan-out':'simpanTransaksiKas',
     'loan-btn-simpan':'simpanPinjaman',
     'payloan-btn-simpan':'simpanPembayaranPinjaman',
     'tal-btn-simpan':'simpanTalangan',
