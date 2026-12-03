@@ -311,8 +311,9 @@ const residentTools=(()=>{
   if(!enabled||document.hidden)return;
   if(root.dataset.toolsVisible!=='true'){setExpanded(false,feedbackButton);setExpanded(true,paymentButton)}
   clearTimeout(exitTimer);exitTimer=0;
-  top.dataset.available=String(shellScroll.y>0);
-  top.tabIndex=shellScroll.y>0?0:-1;
+  top.hidden=mobileFrame.matches;
+  top.dataset.available=String(!mobileFrame.matches&&shellScroll.y>0);
+  top.tabIndex=!mobileFrame.matches&&shellScroll.y>0?0:-1;
   for(const button of edgeButtons)button.tabIndex=0;
   root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
@@ -324,8 +325,9 @@ const residentTools=(()=>{
  function syncScroll(reset=false){
   if(!enabled)return;
   const scroller=shellScroll.element(),y=Math.max(0,shellScroll.y);
-  top.dataset.available=String(y>0);
-  top.tabIndex=y>0&&root.dataset.toolsVisible==='true'?0:-1;
+  top.hidden=mobileFrame.matches;
+  top.dataset.available=String(!mobileFrame.matches&&y>0);
+  top.tabIndex=!mobileFrame.matches&&y>0&&root.dataset.toolsVisible==='true'?0:-1;
   if(reset||scroller!==topScrollRoot){
    topScrollRoot=scroller;topScrollY=y;scrollIntentUntil=0;hideTools(true);return;
   }
@@ -497,10 +499,35 @@ function afterPaint(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);resolve()}));
  });
 }
-function endView(token){
+// One entrance per freshly mounted view. No observers or repeated animation on data refresh.
+function animatePageEntrance(){
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
+ const roots={
+  portal:'#f4-portal-home-main>section,#f4-portal-home-main>div',
+  bank:'#f4BankAppHome>*:not(#f4MemberContent):not(#f4MemberAside),#f4MemberContent>.v14-panel,#f4MemberAside,.f4-bank-screen:not(.hidden)>*,#v12Private:not(.hidden)>*,#v11Public:not(.hidden) .v17-public-main>*',
+  book:'#page-heading,.f4-book-workspace>.tab-panel:not(.hidden)>*',
+  superadmin:'#f4-account-page main>*',
+  agenda:'#f4-resident-content>.rp-heading,#f4-resident-content>.rp-agenda-layout>*',
+  finance:'#f4-resident-content>*',
+  profile:'#f4-resident-content>*',
+  rapat:'main>section,main>div',
+  dokumentasi:'main>section,main>div',
+  cms:'main>section,main>div'
+ };
+ const selector=roots[activePortalKey];if(!selector)return;
+ const viewport=window.visualViewport?.height||window.innerHeight;
+ const candidates=[...document.querySelectorAll(selector)].filter(n=>{
+  if(n.closest('[hidden],.hidden,dialog,[data-f4-persistent],#f4-shell-top,#f4-shell-bottom,#f4-resident-tools')||n.matches('script,style,link,nav,header,dialog,form,input,button,textarea'))return false;
+  const rect=n.getBoundingClientRect(),style=getComputedStyle(n);
+  return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
+ });
+ const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
+ chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:i*42,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
+}
+function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  const ready=window.F4PortalRuntime?.waitForView?.()||Promise.resolve();
- Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;residentTools.refresh()}});
+ Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;residentTools.refresh();if(animate)animatePageEntrance()}});
 }
 function canAccessPortal(key){
  if(key==='book'||key==='superadmin')return sessionCheckCompleted&&!!session?.account&&role==='superadmin';
@@ -561,7 +588,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
  document.documentElement.setAttribute('data-f4-swapping','');
  const accountId=session?.account?.id||null,requestedRole=role;
  const stillAllowed=()=>accountId===(session?.account?.id||null)&&requestedRole===role&&canAccessPortal(key);
- let prepared=null,detached=false;
+ let prepared=null,detached=false,entered=false;
  try{
   if(current.canLeave&&!(await current.canLeave())){if(pop)restoreActiveUrl();showSessionNotice('Konten atau transaksi masih diproses.','Tutup',()=>{sessionNotice.hidden=true});return false;}
   prepared=await next.prepare(target);
@@ -576,7 +603,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   await current.dispose();mountedContent=null;detached=true;
   if(!stillAllowed()){await prepared.dispose();location.replace(shellUrl('/'));return false;}
   history[replace||pop?'replaceState':'pushState'](pop?{...history.state,f4PortalKey:key}:{f4PortalKey:key},'',target.pathname+target.search+target.hash);
-  await prepared.mount();mountedContent=prepared;if(!stillAllowed()){location.replace(shellUrl('/'));return false;}rememberActiveUrl();shellScroll.scrollTo({top:0,left:0,behavior:'instant'});return true;
+  await prepared.mount();mountedContent=prepared;if(!stillAllowed()){location.replace(shellUrl('/'));return false;}rememberActiveUrl();shellScroll.scrollTo({top:0,left:0,behavior:'instant'});entered=true;return true;
  }catch(error){
   try{await prepared?.dispose?.()}catch{}
   console.error('Navigasi portal:',error);
@@ -586,10 +613,10 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(!detached){if(pop)restoreActiveUrl();showSessionNotice('Portal belum dapat dimuat.','Coba Lagi',()=>{void navigatePortal(target.href,{replace})});return false;}
   // A hard reload is only an error recovery after the old content has been disposed.
   location.replace(shellUrl(canAccessPortal(key)?target.href:'/'));return false;
- }finally{navigationPending=false;endView(viewToken)}
+ }finally{navigationPending=false;endView(viewToken,entered)}
 }
 window.F4PortalNavigation={
- go:navigatePortal,current:()=>activePortalKey,recordUrl:rememberActiveUrl,beginView,endView,
+ go:navigatePortal,current:()=>activePortalKey,recordUrl:rememberActiveUrl,beginView,endView,animatePageEntrance,
  activate:updatePortalChrome,
  contentReady(){
   if(portal==='portal'){window.f4GoBank=()=>navigatePortal(paths.bank);if(typeof window.openModalDokumentasi==='function')window.openModalDokumentasi=()=>navigatePortal(paths.dokumentasi)}
