@@ -44,7 +44,7 @@ try{
  await page.getByRole('button',{name:'Publikasikan'}).click();
  await page.waitForFunction(()=>window.cmsEntries[0]?.published?.title==='Informasi Lingkungan');
  await page.getByRole('button',{name:'Semua laman'}).click();
- await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await page.getByRole('tab',{name:'Menu',exact:true}).click();
  await page.getByRole('textbox',{name:'Nama menu (opsional)'}).first().fill('Beranda uji');
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.some(x=>x.id==='site'));
