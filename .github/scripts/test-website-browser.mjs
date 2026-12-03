@@ -57,6 +57,16 @@ try{
  await page.getByRole('button',{name:'Reset Lebar konten PC'}).click();
  await page.getByRole('button',{name:'Publikasikan'}).click();
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.published?.design?.global===undefined);
+ await page.getByRole('tab',{name:'Susunan'}).click();
+ await page.getByRole('button',{name:'Naik Kas lingkungan'}).click();
+ await page.getByRole('button',{name:'Simpan draf'}).click();
+ await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.homeOrder?.[0]==='cash');
+ await page.getByRole('tab',{name:'Menu',exact:true}).click();
+ await page.getByRole('combobox',{name:'Area navigasi'}).selectOption('book');
+ await page.getByRole('textbox',{name:'Nama Iuran',exact:true}).fill('Pantau Iuran');
+ await page.getByRole('button',{name:'Naik Iuran'}).click();
+ await page.getByRole('button',{name:'Simpan draf'}).click();
+ await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.menus?.book?.[0]?.key==='monitor');
  await page.setViewportSize({width:390,height:780});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const shell=readFileSync('portal-live/direct-shell.js','utf8');
@@ -75,6 +85,20 @@ try{
   return document.querySelectorAll('style,link[rel=stylesheet]').length===count&&[...style].every(k=>!k.startsWith('--f4-studio-'));
  },{fields,apply});
  assert.equal(result,true);
+ const presentation=shell.slice(shell.indexOf('const cmsMenuRegistry='),shell.indexOf('function cmsSchedulePresentation()'));
+ const navigationResult=await page.evaluate(source=>{
+  const d=document.createElement('div');d.innerHTML='<div id="side-drawer"><div class="f4-book-menu-list"><button data-menu-group="home"><span>Beranda</span></button><button data-menu-group="monitor"><span>Iuran</span></button><div>Lainnya</div><button data-menu-group="riwayat"><span>Riwayat</span></button></div></div><main id="f4-portal-home-main"><section><div id="banner-slider-container"></div></section><section id="f4-public-cash"></section><section id="keuangan"></section><section id="rencana"></section><section id="arisan"></section><section id="projek"></section><section id="cerita-warga"></section><section id="komentar-warga"></section></main>';
+  document.body.append(d);
+  const apply=new Function('document',source+'return cmsApplyPresentation')(document);
+  const nav=d.querySelector('.f4-book-menu-list'),main=d.querySelector('main'),original=nav.querySelector('[data-menu-group="monitor"]');let clicked=0;original.onclick=()=>clicked++;
+  apply({menus:{book:[{key:'monitor',label:'Pantau Iuran'},{key:'home',label:''}]},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
+  const ok=nav.firstElementChild===original&&original.textContent==='Pantau Iuran'&&main.firstElementChild.id==='f4-public-cash'&&main.children[2].id==='keuangan';
+  original.click();apply(null);
+  const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.querySelector('#banner-slider-container')&&clicked===1;
+  d.remove();return !!(ok&&reset);
+ },presentation);
+ assert.equal(navigationResult,true);
+ console.log('CMS_BROWSER_NATIVE_MENU_LAYOUT_RESET_OK');
  console.log('CMS_BROWSER_TOKEN_REPLACE_NO_STYLESHEET_GROWTH_OK');
  console.log('CMS_BROWSER_EDITOR_PREVIEW_MENU_OK');
 }finally{await browser.close()}

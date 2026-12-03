@@ -57,3 +57,18 @@ assert.deepEqual((await (await read()).json()).site.design,{bank:{primary:'#0097
 assert.equal((await write({id:'site',revision:5,action:'publish',value:{...defaults,design:{}}})).status,200);
 assert.deepEqual((await (await read()).json()).site.design,{});
 console.log('CMS_DESIGN_REPLACE_VALIDATE_RESET_OK');
+
+const menuBook={book:['home','monitor','inputdata','bookcash','laporan','riwayat','dataacuan'].map(key=>({key,label:key==='monitor'?'Pantau Iuran':''}))};
+const homeOrder=['cash','banner','agenda','arisan','projects','stories','chat'];
+assert.equal((await write({id:'site',revision:6,action:'save',value:{...defaults,menus:menuBook,homeOrder}})).status,200);
+assert.equal((await (await read()).json()).site.homeOrder,null);
+assert.equal((await write({id:'site',revision:7,action:'publish',value:{...defaults,menus:menuBook,homeOrder}})).status,200);
+assert.deepEqual((await (await read()).json()).site.homeOrder,homeOrder);
+assert.deepEqual((await (await read()).json()).site.menus,menuBook);
+assert.equal((await write({id:'site',revision:8,action:'publish',value:{...defaults,menus:{book:menuBook.book.slice(1)},homeOrder}})).status,400);
+assert.equal((await write({id:'site',revision:8,action:'publish',value:{...defaults,homeOrder:['cash','cash','agenda','arisan','projects','stories','chat']}})).status,400);
+assert.equal((await write({id:'site',revision:8,action:'publish',value:{...defaults,menus:{book:[...menuBook.book.slice(0,4),menuBook.book[5],menuBook.book[4],menuBook.book[6]]}}})).status,400);
+assert.equal((await write({id:'site',revision:8,action:'publish',value:{...defaults,homeOrder:null,menus:{}}})).status,200);
+assert.deepEqual((await (await read()).json()).site.menus,{});
+assert.equal((await (await read()).json()).site.homeOrder,null);
+console.log('CMS_MENU_LAYOUT_VALIDATION_PUBLISH_RESET_OK');
