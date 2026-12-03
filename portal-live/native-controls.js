@@ -284,23 +284,60 @@ function calendar(field,trigger,settings={}){
  render();
 }
 function timePicker(field,trigger){
- const doc=__f4.globals.document;
- const panel=start(trigger,'Pilih waktu',true,{kind:'calendar',minWidth:254});
- panel.classList.add('f4-control-time-panel');
- const header=doc.createElement('div');header.className='f4-control-time-head';
- const title=doc.createElement('strong');const back=doc.createElement('button');back.type='button';back.className='f4-control-time-back';back.textContent='Jam';
- header.append(title,back);panel.append(header);
- const grid=doc.createElement('div');grid.className='f4-control-time-grid';panel.append(grid);
- const clear=doc.createElement('button');clear.type='button';clear.className='f4-control-calendar-clear';clear.textContent='Tanpa waktu';clear.onclick=()=>action(field,'');if(!field.required)panel.append(clear);
+ const doc=__f4.globals.document,now=new __f4.globals.Date();
  const pad=n=>String(n).padStart(2,'0');
- const previous=field.value.split(':');let hour=previous[0]||'',minute=previous[1]||'';
- function render(stage){
-  const hours=stage==='hour';title.textContent=hours?'Pilih jam':hour+' : pilih menit';back.hidden=hours;back.onclick=()=>render('hour');
-  grid.replaceChildren();grid.dataset.stage=stage;
-  for(let n=0;n<(hours?24:60);n++){const v=pad(n),b=doc.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=v;b.setAttribute('aria-label',(hours?'Jam ':'Menit ')+v);if(v===(hours?hour:minute))b.classList.add('selected');b.onclick=()=>{if(hours){hour=v;render('minute')}else action(field,hour+':'+v)};grid.append(b)}
-  grid.scrollTop=0;(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
+ const previous=field.value.split(':');let hour=previous[0]?Number(previous[0]):now.getHours(),minute=previous[1]?Number(previous[1]):now.getMinutes(),stage='hour',typing=false,drag=null;
+ const panel=start(trigger,'Pilih waktu',false,{kind:'time'});
+ overlay.classList.add('f4-control-clock-overlay');panel.classList.add('f4-control-clock-panel');
+ trigger.setAttribute('aria-expanded','true');
+ const create=(tag,cls,txt)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+ const button=(cls,txt,fn)=>{const n=create('button',cls,txt);n.type='button';n.onclick=fn;return n};
+ const display=create('div','f4-clock-display'),hourBtn=button('f4-clock-number','',()=>{stage='hour';render()}),minuteBtn=button('f4-clock-number','',()=>{stage='minute';render()});
+ hourBtn.setAttribute('aria-label','Pilih jam');minuteBtn.setAttribute('aria-label','Pilih menit');display.append(hourBtn,create('span','f4-clock-colon',':'),minuteBtn);
+ const hint=create('p','f4-clock-hint'),face=create('div','f4-clock-face');
+ face.setAttribute('role','group');face.setAttribute('aria-label','Jam analog');
+ const hand=create('span','f4-clock-hand'),center=create('span','f4-clock-center');face.append(hand,center);
+ const numbers=create('div','f4-clock-numbers');face.append(numbers);
+ const manual=create('div','f4-clock-manual');manual.hidden=true;
+ const hourInput=create('input','f4-clock-input'),minuteInput=create('input','f4-clock-input');
+ for(const [input,label,max] of [[hourInput,'Jam',23],[minuteInput,'Menit',59]]){input.type='text';input.inputMode='numeric';input.maxLength=2;input.setAttribute('aria-label',label);input.placeholder='00';input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,2);const value=Number(input.value);input.setAttribute('aria-invalid',String(!input.value||value>max));});const wrap=create('label','f4-clock-manual-field');wrap.append(create('span','',label),input);manual.append(wrap)}
+ const error=create('p','f4-clock-error');error.hidden=true;error.setAttribute('role','alert');
+ const footer=create('div','f4-clock-footer');
+ const mode=button('f4-clock-mode','',()=>{if(typing&&!readManual())return;typing=!typing;render();if(typing)hourInput.focus()});mode.setAttribute('aria-label','Ketik waktu');
+ const clear=button('f4-clock-action','Hapus',()=>action(field,''));
+ const cancel=button('f4-clock-action','Batal',()=>close());
+ const apply=button('f4-clock-apply','Setel',()=>{if(typing&&!readManual())return;action(field,pad(hour)+':'+pad(minute))});
+ footer.append(mode);if(!field.required)footer.append(clear);footer.append(cancel,apply);
+ panel.append(display,hint,face,manual,error,footer);
+ function readManual(){const h=Number(hourInput.value),m=Number(minuteInput.value);if(!hourInput.value||!minuteInput.value||!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>23||m<0||m>59){error.textContent='Masukkan jam 00–23 dan menit 00–59.';error.hidden=false;return false}hour=h;minute=m;error.hidden=true;return true}
+ function choose(v,advance=false){if(stage==='hour'){hour=v;if(advance)stage='minute'}else minute=v;render()}
+ function polar(value,r,unit){const theta=value/unit*Math.PI*2;return [50+Math.sin(theta)*r,50-Math.cos(theta)*r]}
+ function render(){
+  hourBtn.textContent=pad(hour);minuteBtn.textContent=pad(minute);
+  hourBtn.setAttribute('aria-pressed',String(stage==='hour'));minuteBtn.setAttribute('aria-pressed',String(stage==='minute'));
+  face.hidden=typing;manual.hidden=!typing;display.hidden=typing;
+  hint.textContent=typing?'Masukkan waktu (24 jam)':stage==='hour'?'Pilih jam':'Pilih menit';
+  mode.setAttribute('aria-label',typing?'Gunakan jam analog':'Ketik waktu');
+  mode.innerHTML=typing?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M10 9h.01M14 9h.01M17 9h.01M7 12h.01M10 12h.01M14 12h.01M17 12h.01M8 16h8"/></svg>';
+  if(typing){hourInput.value=pad(hour);minuteInput.value=pad(minute);return}
+  const hours=stage==='hour',v=hours?hour:minute,inner=hours&&(v===0||v>12),radius=inner?26:40;
+  hand.style.height=radius+'%';hand.style.transform='translateX(-50%) rotate('+((hours?v%12/12:v/60)*360)+'deg)';
+  numbers.replaceChildren();
+  const vals=hours?Array.from({length:24},(_,i)=>i):Array.from({length:12},(_,i)=>i*5);
+  if(!hours&&!vals.includes(minute))vals.push(minute);
+  for(const n of vals){
+   const inside=hours&&(n===0||n>12),[x,y]=polar(hours?n%12:n,inside?26:40,hours?12:60);
+   const b=button('f4-clock-tick',hours&&n!==0?String(n):pad(n),()=>choose(n,hours));
+   b.style.left=x+'%';b.style.top=y+'%';b.classList.toggle('is-inner',inside);b.classList.toggle('is-selected',n===v);
+   b.setAttribute('aria-label',(hours?'Jam ':'Menit ')+pad(n));b.setAttribute('aria-pressed',String(n===v));numbers.append(b)
+  }
  }
- render('hour');
+ function point(e){const rect=face.getBoundingClientRect(),dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2;if(Math.hypot(dx,dy)<rect.width*.09)return null;const fraction=(Math.atan2(dx,-dy)/(Math.PI*2)+1)%1;if(stage==='minute')return Math.round(fraction*60)%60;const n=Math.round(fraction*12)%12;return Math.hypot(dx,dy)<rect.width*.33?(n===0?0:n+12):(n===0?12:n)}
+ face.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
+ face.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.moved=true;face.setPointerCapture?.(e.pointerId)}if(drag.moved){const v=point(e);if(v!==null)choose(v)}});
+ face.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const moved=drag.moved;drag=null;if(!moved&&e.target.closest('button'))return;const v=point(e);if(v!==null)choose(v,stage==='hour')});
+ face.addEventListener('pointercancel',()=>{drag=null});
+ render();
 }
 function enhance(field){
  if(fields.has(field)){fields.get(field)();return}
