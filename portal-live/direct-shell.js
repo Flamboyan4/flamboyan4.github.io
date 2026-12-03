@@ -1085,7 +1085,7 @@ async function configureCmsSide(side){
  for(const item of data.menu){
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)||!item.label)continue;
   const b=el('button');b.type='button';b.dataset.f4CmsMenu=item.slug;
-  b.innerHTML=svg('image');const label=el('span','f4-direct-menu-label');label.textContent=item.label;b.append(label);
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h5"/></svg>';const label=el('span','f4-direct-menu-label');label.textContent=item.label;b.append(label);
   b.setAttribute('aria-label',item.label);
   b.setAttribute('aria-current',activePortalKey==='cms'&&new URLSearchParams(location.search).get('slug')===item.slug?'page':'false');
   b.onclick=()=>{closeSide();void navigatePortal('/laman/?slug='+encodeURIComponent(item.slug))};

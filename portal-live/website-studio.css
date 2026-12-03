@@ -1,5 +1,5 @@
 
-#f4-direct-sidebar button.f4-cms-menu-hidden{display:none}
+
 .f4-cms,.f4-cms-public{--cms-accent:#5145cd;--cms-border:#e1e5ed;--cms-text:#26344f;color:var(--cms-text);font:14px/1.5 system-ui,sans-serif;min-width:0}
 .f4-cms *,.f4-cms-public *{box-sizing:border-box}
 .f4-cms button,.f4-cms input,.f4-cms textarea,.f4-cms select{font:inherit}
