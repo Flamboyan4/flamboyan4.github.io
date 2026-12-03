@@ -94,7 +94,7 @@ export async function mountStudio(root,{send}){
  function listPages(){
   const toolbar=el('div',undefined,'f4-cms-toolbar');const find=input('Cari laman',query,v=>{query=v;renderRows()});find.style.maxWidth='260px';
   toolbar.append(find,button('Laman baru',()=>edit(null),{icon:'add',primary:true}));body.append(toolbar);
-  const wrap=el('div',undefined,'f4-cms-scroll'),table=el('table',undefined,'f4-cms-table'),thead=el('thead'),tr=el('tr');for(const h of ['Laman','Status','Menu','Aksi'])tr.append(el('th',h));thead.append(tr);const rows=el('tbody');table.append(thead,rows);wrap.append(table);body.append(wrap);
+  const wrap=el('div',undefined,'f4-cms-scroll'),table=el('table',undefined,'f4-cms-table'),thead=el('thead'),tr=el('tr');for(const h of ['No','Laman','Status','Menu','Aksi'])tr.append(el('th',h,h==='No'?'f4-admin-row-no':''));thead.append(tr);const rows=el('tbody');table.append(thead,rows);wrap.append(table);body.append(wrap);
   function renderRows(){
    rows.replaceChildren();
    const pages=entries.filter(x=>x.kind==='page'&&(!query||[x.id,x.draft.title].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
@@ -103,9 +103,9 @@ export async function mountStudio(root,{send}){
     if(p.published&&JSON.stringify(p.draft)!==JSON.stringify(p.published))state.append(el('small','Draf baru'));
     const menu=el('td',p.published?.menu?'Tampil':'—'),ops=el('td'),a=el('div',undefined,'f4-cms-actions');a.append(button('Edit',()=>edit(p),{icon:'edit',iconOnly:true}));
     if(p.published){const link=el('a','Lihat','f4-cms-btn');link.href='/laman/?slug='+encodeURIComponent(p.id);link.target='_blank';link.rel='noopener';a.append(link)}
-    ops.append(a);row.append(title,state,menu,ops);rows.append(row);
+    ops.append(a);row.append(el('td',String(rows.rows.length+1),'f4-admin-row-no'),title,state,menu,ops);rows.append(row);
    }
-   if(!pages.length){const r=el('tr'),cell=el('td',query?'Laman tidak ditemukan.':'Belum ada laman tambahan. Buat laman baru untuk memulai.');cell.colSpan=4;r.append(cell);rows.append(r)}
+   if(!pages.length){const r=el('tr'),cell=el('td',query?'Laman tidak ditemukan.':'Belum ada laman tambahan. Buat laman baru untuk memulai.');cell.colSpan=5;r.append(cell);rows.append(r)}
   }
   renderRows();
  }
