@@ -183,13 +183,13 @@ try{
  await inputTrigger.click();
  assert.ok(await pickerPage.locator('.f4-book-select-popover').isVisible());
  assert.equal(await inputTrigger.locator('svg').count(),1);
- await pickerPage.getByRole('option',{name:'Denda',exact:true}).click();
+ await pickerPage.getByRole('listbox').getByRole('option',{name:'Denda',exact:true}).click();
  await pickerPage.waitForURL('**/pembukuan/?halaman=denda');
  assert.equal(await pickerPage.locator('.f4-control-overlay').count(),0);
  assert.equal(await inputTrigger.locator('.f4-control-value').textContent(),'Denda');
  assert.equal(await pickerPage.evaluate(()=>!!history.state?.f4PickerEntry),false);
  await pickerPage.locator('#f4-history-type + .f4-control-trigger').click();
- await pickerPage.getByRole('option',{name:'Transaksi Kas',exact:true}).click();
+ await pickerPage.getByRole('listbox').getByRole('option',{name:'Transaksi Kas',exact:true}).click();
  await pickerPage.waitForURL('**/pembukuan/?halaman=riwayat&jenis=kasumum');
  assert.equal(await pickerPage.locator('.f4-control-overlay').count(),0);
  await pickerPage.goBack();
