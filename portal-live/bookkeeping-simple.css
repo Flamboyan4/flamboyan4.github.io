@@ -82,6 +82,9 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
  .book-head-tabs>button:focus-visible{outline:2px solid var(--f4-nav,#7035c9);outline-offset:-3px}
  body.f4-direct-book main:has(.book-head-nav:not(.hidden))>.f4-book-workspace{border-top-right-radius:0}
  body.f4-direct-book main #book-context-nav{display:none}
+ body.f4-direct-book main #group-nav-dataacuan>.tabs-scroll{display:none}
+ body.f4-direct-book main #group-nav-dataacuan:not(.hidden){padding:8px 16px;border-bottom:0}
+ body.f4-direct-book main #group-nav-dataacuan>.f4-book-admin-tools{margin:0}
  body.f4-direct-book main #tab-riwayat #book-history-picker{display:none}
  body.f4-direct-book main #tab-riwayat>.mb-4:has(>#book-history-picker){display:none}
  body.f4-direct-book main #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{display:none}
