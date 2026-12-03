@@ -242,8 +242,8 @@ const residentTools=(()=>{
  suggestion.innerHTML='<div class="f4-resident-feedback-head"><h2 id="f4-resident-feedback-title">Kotak Saran</h2><button type="button" data-close-feedback aria-label="Tutup">'+glyph('close')+'</button></div><form><p>Saran dikirim ke pengurus. Tak perlu nama atau data pribadi.</p><textarea name="pesan" rows="5" minlength="5" maxlength="2000" required placeholder="Tulis saran atau keluhan..."></textarea><div class="f4-resident-feedback-trap" aria-hidden="true"><label>Website (kosongkan)<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+glyph('send')+'Kirim Saran</button><p class="f4-resident-feedback-status" role="status" aria-live="polite"></p></form>';
  document.body.append(suggestion);
  const form=suggestion.querySelector('form'),send=form.querySelector('[type="submit"]'),feedbackStatus=form.querySelector('.f4-resident-feedback-status');
- let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,collapseTimer=0,exitTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
- const idleMs=2000,collapseMs=460,exitMs=520;
+ let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,exitTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
+ const idleMs=2000,exitMs=400;
  edge.hidden=false;top.hidden=false;top.dataset.available='false';top.tabIndex=-1;
  function closePayment(){pay.hidden=true;paymentButton.setAttribute('aria-expanded','false');payStatus.textContent=''}
  const edgeButtons=[paymentButton,feedbackButton];
@@ -274,7 +274,7 @@ const residentTools=(()=>{
   const input=el('textarea');input.value=value;input.readOnly=true;input.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(input);input.select();
   let ok=false;try{ok=document.execCommand('copy')}catch{}input.remove();return ok;
  }
- // Keep the rail mounted. Full -> preview -> hidden, with cancellable timers.
+ // Keep the rail mounted. One continuous slide; idle timers are cancellable.
  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const overlaySelector='.f4-control-overlay,.f4-bank-select-popover,.f4-bank-calendar-popover,[role="dialog"],dialog[open],[aria-modal="true"],[role="menu"],[role="listbox"],#f4-direct-sideback,#f4-direct-dialog,.f4g-overlay,.v21-modal,.f4-sheet-overlay';
  const interactiveSelector='button,a,input,textarea,select,label,summary,option,[role="button"],[role="link"],[role="tab"],[role="combobox"],[role="option"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"],[contenteditable]:not([contenteditable="false"]),[onclick],[tabindex]:not([tabindex="-1"]),[aria-haspopup],[aria-controls],[data-action],#f4-direct-bar,#f4-direct-dock,#f4-direct-sidebar,'+overlaySelector;
@@ -282,27 +282,20 @@ const residentTools=(()=>{
   return event.composedPath().some(node=>node instanceof Element&&node.matches(selector));
  }
  function clearIdle(){
-  clearTimeout(activityTimer);clearTimeout(collapseTimer);activityTimer=collapseTimer=0;
+  clearTimeout(activityTimer);activityTimer=0;
  }
  function hideTools(immediate=false){
-  // A repeated tap during collapse must not restart the sequence or reopen it.
-  if(!immediate&&collapseTimer)return;
   clearIdle();
-  if(!immediate&&root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){
-   resetShortcuts();
-   closePayment();
-   collapseTimer=setTimeout(()=>hideTools(true),reducedMotion()?0:collapseMs);
-   return;
-  }
-  resetShortcuts();closePayment();
+  closePayment();
+  if(root.dataset.toolsVisible==='false'&&!immediate)return;
   clearTimeout(exitTimer);exitTimer=0;
+  // Keep the card artwork and its expanded state intact throughout the slide.
   root.dataset.toolsVisible='false';
-  // Never remove/hide/inert the visual layer in the middle of its exit.
-  // CSS disables hit testing immediately; inert follows the last painted frame.
   top.tabIndex=-1;
   for(const button of edgeButtons)button.tabIndex=-1;
-  if(!enabled||reducedMotion()||document.hidden){root.inert=true;return}
-  exitTimer=setTimeout(()=>{exitTimer=0;if(root.dataset.toolsVisible==='false')root.inert=true},exitMs);
+  const finish=()=>{exitTimer=0;if(root.dataset.toolsVisible==='false'){root.inert=true;resetShortcuts()}};
+  if(immediate||!enabled||reducedMotion()||document.hidden){finish();return}
+  exitTimer=setTimeout(finish,exitMs);
  }
  function queueIdle(){
   clearIdle();
@@ -316,7 +309,7 @@ const residentTools=(()=>{
  }
  function wakeTools(){
   if(!enabled||document.hidden)return;
-  if(root.dataset.toolsVisible!=='true'){resetShortcuts();setExpanded(true,paymentButton)}
+  if(root.dataset.toolsVisible!=='true'){setExpanded(false,feedbackButton);setExpanded(true,paymentButton)}
   clearTimeout(exitTimer);exitTimer=0;
   top.dataset.available=String(shellScroll.y>0);
   top.tabIndex=shellScroll.y>0?0:-1;
@@ -342,9 +335,8 @@ const residentTools=(()=>{
   // changes still update the arrow's availability but cannot wake shortcuts.
   if(performance.now()>scrollIntentUntil||!pay.hidden||suggestion.open)return;
   scrollIntentUntil=performance.now()+900;
-  if(!drag)resetShortcuts();
   wakeTools();
-  if(!drag)setExpanded(true,paymentButton);
+  if(!drag&&!isExpanded(paymentButton))setExpanded(true,paymentButton);
  }
  function scheduleScroll(){
   if(scrollFrame)return;
@@ -364,8 +356,8 @@ const residentTools=(()=>{
   else {syncScroll(true);scheduleScroll();}
  }
  top.addEventListener('click',()=>{scrollIntentUntil=0;hideTools();shellScroll.scrollTo({top:0,behavior:reducedMotion()?'instant':'smooth'})});
- // Scroll reveals only a small edge preview. A deliberate tap or left swipe expands it.
- // Right swipe immediately restores the small preview; another right swipe hides the rail.
+ // Scroll reveals the QRIS card and a compact feedback preview.
+ // Right swipe dismisses the rail in one continuous motion.
  for(const button of edgeButtons){
   button.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary)return;
@@ -428,7 +420,6 @@ const residentTools=(()=>{
   const interactive=eventMatches(e,interactiveSelector);
   if(!pay.hidden){closePayment();hideTools();return}
   if(interactive||!(e.target instanceof Element)||window.getSelection()?.toString())return;
-  if(collapseTimer||exitTimer&&root.dataset.toolsVisible==='false')return;
   if(root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){hideTools();return}
   // Restore the original empty-area shortcut: payment opens fully, feedback
   // remains a preview. Unlike the former manual mode, it always times out.
@@ -449,7 +440,7 @@ const residentTools=(()=>{
   if(eventMatches(e,interactiveSelector)){scrollIntentUntil=0;return}
   if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))markScrollIntent(e);
  },true);
- document.addEventListener('focusin',e=>{if(root.dataset.toolsVisible==='true'&&!collapseTimer&&root.contains(e.target)&&e.target.matches(':focus-visible'))queueIdle()});
+ document.addEventListener('focusin',e=>{if(root.dataset.toolsVisible==='true'&&root.contains(e.target)&&e.target.matches(':focus-visible'))queueIdle()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!suggestion.open&&pay.hidden)hideTools(true)});
  window.addEventListener('scroll',scheduleScroll,{passive:true});
  document.addEventListener('scroll',e=>{if(e.target===shellScroll.element())scheduleScroll()},{capture:true,passive:true});
