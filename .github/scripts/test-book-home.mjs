@@ -174,6 +174,40 @@ try{
  }
  await modePage.close();
 
+ // Cash input: separate forms, equal segmented-control geometry and isolated payloads.
+ const cashPage=await browser.newPage({viewport:{width:1366,height:800}});
+ const cashMarkup=html.slice(html.indexOf('<div id="tab-transaksi"'),html.indexOf('<div id="tab-kas"')).replace('tab-panel hidden','tab-panel');
+ await cashPage.setContent('<style>*{box-sizing:border-box}.hidden{display:none}body{margin:0;padding:16px;font:14px system-ui}button,input,select{font:inherit}.field{width:100%}.field+label{display:none}'+css+'</style>'+cashMarkup);
+ await cashPage.evaluate(src=>{
+   const __f4={globals:{document,Date,Number,String,Error},window};
+   const BULAN=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'],BATCH_SCRIPT_URL='fixture';
+   window.cashWrites=[];
+   const jsonp=async(_url,payload)=>{window.cashWrites.push(payload);return {status:'success'}};
+   const loadRiwayatKas=async()=>{};
+   eval(src+'\nwindow.initCash=initTransaksiKasUi;window.setJenisKas=setJenisKas;window.simpanTransaksiKas=simpanTransaksiKas;window.formatNominalInput=formatNominalInput;');
+   window.initCash();
+ },code.slice(code.indexOf('const KATEGORI_PEMASUKAN='),code.indexOf('function histKasMsg(')));
+ const inForm=cashPage.locator('#form-transaksi-kas'),outForm=cashPage.locator('#form-transaksi-kas-out');
+ assert.ok(await inForm.isVisible()&&await outForm.isVisible());
+ const inRect=await inForm.boundingBox(),outRect=await outForm.boundingBox();
+ assert.ok(outRect.x>=inRect.x+inRect.width);
+ assert.equal(await cashPage.locator('#trx-metode-out').inputValue(),'Cash');
+ assert.ok(await cashPage.locator('#trx-metode-out').isDisabled());
+ await cashPage.evaluate(()=>{document.getElementById('trx-nominal').value='12.000';document.getElementById('trx-keterangan').value='Donasi';document.getElementById('trx-nominal-out').value='5.000';document.getElementById('trx-keterangan-out').value='Beli alat'});
+ await cashPage.evaluate(()=>window.simpanTransaksiKas({target:document.getElementById('btn-trx-simpan-out'),preventDefault(){}}));
+ assert.equal(await cashPage.locator('#trx-nominal').inputValue(),'12.000');
+ await cashPage.evaluate(()=>window.simpanTransaksiKas({target:document.getElementById('btn-trx-simpan'),preventDefault(){}}));
+ assert.deepEqual(await cashPage.evaluate(()=>window.cashWrites.map(({jenis,nominal,metode})=>({jenis,nominal,metode}))),[{jenis:'Pengeluaran',nominal:'5000',metode:'Cash'},{jenis:'Pemasukan',nominal:'12000',metode:'Cash'}]);
+ await cashPage.setViewportSize({width:390,height:800});
+ assert.ok(await inForm.isVisible()&&!(await outForm.isVisible()));
+ const inMode=cashPage.locator('#btn-jenis-pemasukan'),outMode=cashPage.locator('#btn-jenis-pengeluaran');
+ await outMode.click();
+ assert.ok(!(await inForm.isVisible())&&await outForm.isVisible());
+ const m1=await inMode.boundingBox(),m2=await outMode.boundingBox();
+ assert.ok(Math.abs(m1.y-m2.y)<1&&Math.abs(m1.height-m2.height)<1,'mode buttons must align');
+ assert.equal(await outMode.getAttribute('aria-pressed'),'true');
+ await cashPage.close();
+
  // Exercise actual shared dropdown UI with touch viewport and real browser history.
  const pickerPage=await browser.newPage({viewport:{width:390,height:800},isMobile:true,hasTouch:true});
  await pickerPage.route('https://book-fixture.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+read('portal-live/portal-native-controls.css')+'</style><body class="f4-direct-book"><main><select class="field" id="book-input-kind" data-f4-route-picker="1" aria-label="Jenis input"><option value="input">Iuran warga</option><option value="denda">Denda</option></select><select class="field" id="f4-history-type" data-f4-route-picker="1" aria-label="Jenis riwayat"><option value="iuran">Iuran</option><option value="kasumum">Transaksi Kas</option></select><select id="inp-bulan" hidden data-no-custom="1"><option>Desember</option></select></main></body>'}));
