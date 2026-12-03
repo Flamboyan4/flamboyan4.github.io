@@ -1200,14 +1200,14 @@ makePortalSide();
    }
    if(menu&&toggle.parentElement!==menu){menu.prepend(toggle);toggle.classList.remove('hidden')}
    host.querySelectorAll('button.drawer-item,button[data-sa-group],button[data-group],button[data-public-menu],button[data-f4-panel],.sa-donor-link').forEach(node=>{if(!node.hasAttribute('aria-label')){const name=labelOf(node);if(name)node.setAttribute('aria-label',name)}});
-   if(!side.matches('#v18PublicSide,#sideNav')){
+   if(!side.matches('#v18PublicSide')){
     let profile=host.querySelector('.f4-premium-sidebar-profile');
     if(!profile){
      profile=document.createElement('button');profile.type='button';profile.className='f4-premium-sidebar-profile';profile.hidden=true;
      profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span>';
      profile.addEventListener('click',()=>{if(session?.account&&!avatar.hidden)avatar.click()});host.append(profile);
     }
-    profile.hidden=!session?.account;
+    profile.classList.remove('hidden');profile.hidden=!session?.account;
     const name=session?.account?displayAccountName():'';
     const roleName=({warga:'Anggota',admin:'Admin',superadmin:'Superadmin',donatur:'Donatur'})[role]||'';
     const title=profile.querySelector('strong'),subtitle=profile.querySelector('small');
