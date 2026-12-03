@@ -85,14 +85,14 @@ try{
   let bhVisible=false,KAS_LOADED=true;
   function initTransaksiKasUi(){setJenisKas('Pemasukan')} function setJenisKas(v){bhNode('trx-jenis').value=v}
   function renderPembukuanKas(){} function initPinjamanUi(){} function initTalanganUi(){} function initDendaUi(){}
-  function loadPinjaman(){} function loadTalangan(){} function loadDenda(){} function loadRiwayat(){} function loadRiwayatKas(){} function muatRiwayatBatch(){} function initLaporanUi(){} function loadLaporan(){}
+  function bookSetCashFilter(){} function loadPinjaman(){} function loadTalangan(){} function loadDenda(){} function loadRiwayat(){} function loadRiwayatKas(){} function muatRiwayatBatch(){} function initLaporanUi(){} function loadLaporan(){}
   eval(routeCode+'\nwindow.route=(...args)=>pilihMenu(...args);window.inputHistory=()=>f4BookInputHistory();window.pilihMenu=pilihMenu;');
  },{routeCode:code.slice(routeStart,routeEnd)});
  const visible=async id=>routePage.locator('#'+id).isVisible();
  await routePage.evaluate(()=>window.route('inputdata'));
  assert.ok(await visible('tab-input'));assert.ok(await visible('book-input-nav'));assert.ok(!(await visible('book-cash-nav')));
  await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
- assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),'keluar');
+ assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),'transaksi');
  await routePage.evaluate(()=>window.inputHistory());
  assert.ok(await visible('book-cash-nav'));assert.ok(!(await visible('book-history-picker')));
  await routePage.locator('[data-book-view="kas"]').click();assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));

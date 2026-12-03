@@ -54,3 +54,11 @@ main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-pan
 @media(min-width:1024px){#side-drawer .book-mobile-portal{display:none}.book-all-history-shortcut{display:none}}
 @media(max-width:1023px){#book-context-nav{padding:10px}.book-context-tabs{gap:4px}.book-context-tabs>button[data-book-view]{flex:1;padding:9px 5px;font-size:12px}.book-context-tabs>.book-context-cta{margin-left:0}.book-all-history-shortcut{padding:7px 8px}.book-all-history-shortcut span{font-size:11px}}
 @media(max-width:360px){.book-all-history-shortcut span{display:none}.book-context-tabs>button[data-book-view]{font-size:11px}}
+
+/* Pembukuan primary controls use the exact same portal token as the sidebar. */
+body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600,
+body.f4-direct-book :is(main,.edit-modal) button:is(.loan-mode-btn,.denda-mode-btn,.kas-jenis-btn,.process-btn,.report-mode-btn,.history-btn).active,
+body.f4-direct-book main .book-primary{background:var(--f4-nav,#7035c9);border-color:var(--f4-nav,#7035c9);color:#fff;box-shadow:none;filter:none}
+body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:hover,
+body.f4-direct-book main .book-primary:hover{background:var(--f4-nav,#7035c9);box-shadow:none}
+body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{background:#ded4ed;border-color:#ded4ed;color:#68577f;box-shadow:none;cursor:not-allowed}

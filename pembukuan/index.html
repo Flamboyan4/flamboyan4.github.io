@@ -42,7 +42,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <style>
   html{scroll-behavior:smooth} body{background:#fbfaff;color:#1e1b2e}
   .card{box-shadow:0 8px 26px rgba(109,40,217,.07)}
-  .tab-btn.active{background:#7c3aed;color:#fff}
+  .tab-btn.active{background:#7035c9;color:#fff}
   .scrollbar-thin::-webkit-scrollbar{height:7px;width:7px}.scrollbar-thin::-webkit-scrollbar-thumb{background:#ddd6fe;border-radius:999px}
   .tabs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
   .tabs-scroll::-webkit-scrollbar{display:none;width:0;height:0}
@@ -62,9 +62,9 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .side-drawer.open .drawer-backdrop{opacity:1}
   .drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(320px,88vw);background:#fff;border-right:1px solid #ede9fe;transform:translateX(-102%);transition:.22s;box-shadow:18px 0 50px rgba(76,29,149,.12);display:flex;flex-direction:column}
   .side-drawer.open .drawer-panel{transform:translateX(0)}
-  .drawer-item.active{background:#7c3aed;color:#fff;border-color:#7c3aed}
-  .process-btn.active,.history-btn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 6px 16px rgba(124,58,237,.18)}
-  .process-btn.active:hover,.history-btn.active:hover{background:#7c3aed;color:#fff}
+  .drawer-item.active{background:#7035c9;color:#fff;border-color:#7035c9}
+  .process-btn.active,.history-btn.active{background:#7035c9;color:#fff;border-color:#7035c9;box-shadow:none}
+  .process-btn.active:hover,.history-btn.active:hover{background:#7035c9;color:#fff}
 
   /* Pembukuan Kas - responsive mobile */
   #tab-kas{min-width:0;max-width:100%;overflow-x:hidden}
@@ -108,7 +108,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .process-btn.active:focus,.history-btn.active:focus,.drawer-item.active:focus,.loan-mode-btn.active:focus,
   .process-btn.active:active,.history-btn.active:active,.drawer-item.active:active,.loan-mode-btn.active:active,
   .process-btn.active:focus-visible,.history-btn.active:focus-visible,.drawer-item.active:focus-visible,.loan-mode-btn.active:focus-visible{
-    background:#7c3aed;color:#fff;border-color:#7c3aed;
+    background:#7035c9;color:#fff;border-color:#7035c9;
   }
   .process-btn:focus,.history-btn:focus,.drawer-item:focus,.loan-mode-btn:focus{outline:none}
   .process-btn:focus-visible,.history-btn:focus-visible,.drawer-item:focus-visible,.loan-mode-btn:focus-visible{box-shadow:0 0 0 3px #ddd6fe}
@@ -127,7 +127,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .kas-jenis-btn.active:focus,.loan-mode-btn.active:focus,
   .kas-jenis-btn.active:focus-visible,.loan-mode-btn.active:focus-visible,
   .kas-jenis-btn.active:active,.loan-mode-btn.active:active{
-    background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:none;
+    background:#7035c9;color:#fff;border-color:#7035c9;box-shadow:none;
   }
   .kas-jenis-btn:focus,.loan-mode-btn:focus{outline:none}
   .kas-jenis-btn:focus-visible:not(.active),.loan-mode-btn:focus-visible:not(.active){box-shadow:0 0 0 3px #ddd6fe}
@@ -191,7 +191,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   #report-kas-panel th:nth-child(5),#report-kas-panel td:nth-child(5),
   #report-kas-panel th:nth-child(6),#report-kas-panel td:nth-child(6){width:12%;white-space:nowrap}
 
-  .report-qty-badge{display:inline-block;margin-left:4px;padding:1px 5px;border:1px solid #7c3aed;border-radius:999px;font-size:10px;font-weight:800;color:#5b21b6;vertical-align:middle}
+  .report-qty-badge{display:inline-block;margin-left:4px;padding:1px 5px;border:1px solid #7035c9;border-radius:999px;font-size:10px;font-weight:800;color:#5b21b6;vertical-align:middle}
 
   #report-pinjaman-panel h2,#report-talangan-panel h2{font-size:18px;line-height:1.15}
   #report-pinjaman-panel p,#report-talangan-panel p{font-size:11px}
@@ -240,7 +240,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
    .custom-select-btn{width:100%;min-height:var(--f4-control-height,42px);border:1px solid #ddd6fe;background:#fff;border-radius:12px;padding:.68rem .8rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem;text-align:left;color:#1e293b}
   .custom-select-btn:focus-visible{outline:none;box-shadow:0 0 0 3px #ede9fe;border-color:#8b5cf6}
   .custom-select-btn .cs-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .custom-select-btn .cs-arrow{flex:0 0 auto;color:#7c3aed;transition:transform .16s}
+  .custom-select-btn .cs-arrow{flex:0 0 auto;color:#7035c9;transition:transform .16s}
   .custom-select-btn .cs-arrow svg,.cs-option .cs-check svg{display:block;width:16px;height:16px}
   .f4-book-action-svg,.f4-book-action-svg svg{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
   .bulk-warning svg{display:inline-block;vertical-align:-3px;margin-right:4px}
@@ -256,7 +256,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .cs-list::-webkit-scrollbar{display:none}
   .cs-option{width:100%;display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;border-bottom:1px solid #f1f5f9;text-align:left;background:#fff}
   .cs-option:last-child{border-bottom:0}.cs-option:hover,.cs-option.active{background:#f5f3ff}.cs-option.selected{background:#ede9fe;color:#5b21b6;font-weight:800}
-  .cs-option .cs-check{margin-left:auto;color:#7c3aed;opacity:0}.cs-option.selected .cs-check{opacity:1}
+  .cs-option .cs-check{margin-left:auto;color:#7035c9;opacity:0}.cs-option.selected .cs-check{opacity:1}
   .cs-resident-head,.cs-resident-row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:.75rem;align-items:center;width:100%}
   .cs-resident-head{padding:.45rem .8rem;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;background:#fafaff;border-bottom:1px solid #f1f5f9}
   .cs-resident-row .cs-name{min-width:0;white-space:normal;line-height:1.25}.cs-resident-row .cs-house{text-align:right;color:#64748b;font-weight:800;white-space:nowrap}
@@ -282,11 +282,10 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   @media(max-width:640px){.custom-select-btn .cs-value.resident-value{grid-template-columns:minmax(0,1fr) 78px;gap:.5rem}}
   @media(min-width:1024px){
     main{padding-top:1.15rem} main>section.mb-5{margin-bottom:.8rem}.group-nav{padding:.65rem .75rem}
-    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+    #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:760px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
     #tab-pinjaman .max-w-5xl>.grid.grid-cols-2,#tab-denda .max-w-6xl>.grid.grid-cols-2{grid-column:1/-1;margin-bottom:0;gap:8px}
-    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{display:block;grid-column:auto;padding:14px;border-radius:var(--f4-panel-radius,12px);transition:opacity .16s,filter .16s,box-shadow .16s}
-    #loan-form-buat.mode-inactive,#loan-form-bayar.mode-inactive,#denda-panel-catat.mode-inactive,#denda-panel-bayar.mode-inactive,#loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{opacity:.38;filter:saturate(.55);pointer-events:none;background:#fafafa}
-    #loan-form-buat:not(.mode-inactive),#loan-form-bayar:not(.mode-inactive),#denda-panel-catat:not(.mode-inactive),#denda-panel-bayar:not(.mode-inactive){box-shadow:0 8px 22px rgba(91,33,182,.06)}
+    #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{grid-column:1/-1;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+    #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:none}
     #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
     #loan-form-buat form>div:first-child,#loan-form-bayar form>div:first-child,#denda-panel-catat form>div:first-child,#denda-panel-bayar form>div:first-child{grid-column:1/-1}
     #loan-form-buat form>.grid,#loan-form-bayar form>.grid,#denda-panel-catat form>.grid,#denda-panel-bayar form>.grid{display:contents}
@@ -654,7 +653,7 @@ main > section.card{overflow:visible}
 .loan-payment-history{margin-top:18px;border:1px solid #ede9fe;border-radius:12px;background:#fff;overflow:hidden}
 .loan-payment-history>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;font-weight:900;color:#2e1065;background:#faf9ff}
 .loan-payment-history>summary::-webkit-details-marker{display:none}
-.loan-payment-history .loan-history-toggle{font-size:12px;color:#7c3aed;font-weight:800;white-space:nowrap}
+.loan-payment-history .loan-history-toggle{font-size:12px;color:#7035c9;font-weight:800;white-space:nowrap}
 .loan-payment-history[open] .loan-history-toggle::before{content:'Tutup histori'}
 .loan-payment-history:not([open]) .loan-history-toggle::before{content:'Lihat histori'}
 .loan-payment-history .loan-history-body{padding:0 0 12px}
@@ -1366,7 +1365,7 @@ main > section.card{overflow:visible}
 .iuran-quick-summary{border:1px solid #ede9fe;background:linear-gradient(180deg,#fcfbff 0%,#fff 100%);border-radius:var(--f4-panel-radius,12px);padding:12px}
 .iuran-quick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .iuran-quick-title{font-size:14px;line-height:1.15;font-weight:900;color:#2e1065}
-.iuran-quick-period{font-size:11px;line-height:1.15;color:#7c3aed;font-weight:700;margin-top:2px}
+.iuran-quick-period{font-size:11px;line-height:1.15;color:#7035c9;font-weight:700;margin-top:2px}
 .iuran-quick-note{font-size:10px;line-height:1.1;color:#94a3b8;white-space:nowrap}
 .iuran-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--f4-grid-gap-compact,10px)}
 .iuran-summary-tile{min-width:0;border:1px solid #eee9fb;background:#fff;border-radius:var(--f4-panel-radius,12px);padding:8px 9px;display:flex;flex-direction:column;justify-content:center;min-height:58px}
@@ -1785,7 +1784,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  #report-arisan-panel .report-card{border-color:#d3dfed;border-radius:5px}
  #report-arisan-panel td:nth-child(5){font-variant-numeric:tabular-nums}
 }
-</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261203-cms-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261203-book-workflow-v6"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 
 <style id="f4-bookkeeping-mobile-density-20261027">
 /* Compact forms only on mobile; no changes to input IDs, calculations or reports. */
@@ -1848,8 +1847,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261126-card-standard-admin-cash-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-home-v2" data-f4-defer></script>
-<link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-navigation-v5">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-navigation-v5">
+<link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-workflow-v6">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-book-workflow-v6">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -1888,7 +1887,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <button type="button" data-menu-group="laporan" class="drawer-item" onclick="pilihMenu('laporan')"><i data-lucide="file-chart-column" aria-hidden="true"></i><span>Laporan & Rekap</span></button>
         <div class="f4-book-menu-other" role="presentation">Lainnya</div>
         <button type="button" data-menu-group="riwayat" class="drawer-item" onclick="pilihMenu('riwayat',{scope:'all'})"><i data-lucide="history" aria-hidden="true"></i><span>Semua riwayat</span></button>
-        <button type="button" data-menu-group="lainnya" class="drawer-item" onclick="pilihMenu('talangan')"><i data-lucide="layout-grid" aria-hidden="true"></i><span>Kewajiban lain</span></button>
         <button data-menu-group="dataacuan" onclick="pilihMenu('dashboard')" class="drawer-item w-full flex items-center gap-3 px-3 py-3 rounded-xl border border-violet-100 text-left font-bold text-sm text-slate-700"><i data-lucide="database" class="w-4 h-4"></i><span>Data Acuan</span></button>
               <div class="f4-book-menu-other book-mobile-portal" role="presentation">Portal</div>
         <a class="drawer-item book-mobile-portal" href="/"><i data-lucide="house" aria-hidden="true"></i><span>Portal Utama</span></a>
@@ -1924,7 +1922,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       </nav>
       <div id="book-input-nav" class="book-input-nav hidden">
         <select id="book-input-kind" class="field" data-no-custom="1" aria-label="Jenis input">
-          <option value="input">Iuran warga</option><option value="masuk">Pemasukan kas</option><option value="keluar">Pengeluaran kas</option>
+          <option value="input">Iuran warga</option><option value="transaksi">Transaksi kas</option>
           <option value="pinjaman">Pinjaman</option><option value="talangan">Talangan</option><option value="denda">Denda</option>
         </select>
         <button type="button" class="book-context-cta" onclick="f4BookInputHistory()"><i data-lucide="history" aria-hidden="true"></i>Riwayat</button>
@@ -1976,7 +1974,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <div class="bh-secondary">
           <section class="bh-section bh-recent">
             <div class="bh-heading"><h2>Transaksi kas terakhir</h2><button type="button" class="bh-link" onclick="pilihMenu('riwayat',{historyType:'kasumum',scope:'cash',all:true})">Lihat semua <i data-lucide="chevron-right" aria-hidden="true"></i></button></div>
-            <div class="bh-cash-actions"><button type="button" class="bh-cash-in" onclick="pilihMenu('transaksi',{cashKind:'Pemasukan'})"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-cash-out" onclick="pilihMenu('transaksi',{cashKind:'Pengeluaran'})"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button></div>
+            <div class="bh-cash-actions"><button type="button" class="book-context-cta" onclick="pilihMenu('transaksi')"><i data-lucide="plus" aria-hidden="true"></i><span>Input transaksi</span></button></div>
             <div id="bh-recent" role="status" class="bh-list"><p class="bh-muted">Memuat transaksi…</p></div>
           </section>
           <section class="bh-section bh-attention">
@@ -1988,9 +1986,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </section>
         </div>
       </div>
-      <section class="bh-section bh-services"><div class="bh-heading"><h2>Layanan lainnya</h2></div><nav>
-      <button type="button" class="bh-service" onclick="pilihMenu('pinjaman')"><i data-lucide="hand-coins" aria-hidden="true"></i><span>Pinjaman</span></button><button type="button" class="bh-service" onclick="pilihMenu('talangan')"><i data-lucide="banknote" aria-hidden="true"></i><span>Talangan</span></button><button type="button" class="bh-service" onclick="pilihMenu('denda')"><i data-lucide="clipboard-list" aria-hidden="true"></i><span>Denda</span></button><button type="button" class="bh-service" onclick="pilihMenu('kas')"><i data-lucide="layers" aria-hidden="true"></i><span>Batch Kas</span></button><button type="button" class="bh-service" onclick="pilihMenu('dashboard')"><i data-lucide="database" aria-hidden="true"></i><span>Data Acuan</span></button>
-      </nav></section>
+      <div class="bh-mobile-admin"><button type="button" class="bh-link" onclick="pilihMenu('dashboard')"><i data-lucide="database" aria-hidden="true"></i>Data Acuan <i data-lucide="chevron-right" aria-hidden="true"></i></button></div>
     </div>
 
     <div id="tab-monitor" class="tab-panel hidden p-4 sm:p-5">
@@ -2611,7 +2607,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
 
       <div id="history-kasumum-panel" class="hidden">
-        <div class="bh-context-actions"><button type="button" class="bh-context-primary" onclick="pilihMenu('transaksi',{cashKind:'Pemasukan'})"><i data-lucide="arrow-down-left" aria-hidden="true"></i><span>Pemasukan</span></button><button type="button" class="bh-context-secondary" onclick="pilihMenu('transaksi',{cashKind:'Pengeluaran'})"><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Pengeluaran</span></button></div>
+        <div class="book-cash-toolbar"><div class="book-cash-filters" role="group" aria-label="Filter transaksi kas"><button type="button" data-cash-filter="all" aria-pressed="true">Semua</button><button type="button" data-cash-filter="in" aria-pressed="false">Pemasukan</button><button type="button" data-cash-filter="out" aria-pressed="false">Pengeluaran</button></div><button type="button" class="book-context-cta book-primary" onclick="pilihMenu('transaksi')"><i data-lucide="plus" aria-hidden="true"></i><span>Input transaksi</span></button></div>
         <div class="f4-kas-period-filter mb-3">
           <div class="f4-kas-period-header">
             <div><strong>Periode transaksi kas</strong><span id="history-kas-period-info">Berdasarkan tanggal transaksi</span></div>
@@ -2746,7 +2742,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-navigation-v5"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-book-workflow-v6"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
 
@@ -2756,7 +2752,6 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 @media(min-width:1024px){
   #tab-pinjaman .max-w-5xl>.grid.grid-cols-2,#tab-denda .max-w-6xl>.grid.grid-cols-2{display:flex;grid-column:1/-1;gap:8px;margin:0 0 2px 0}
   #tab-pinjaman .loan-mode-btn,#tab-denda .denda-mode-btn{display:inline-flex;width:auto;min-width:110px;padding:.65rem 1.15rem;align-items:center;justify-content:center}
-  #loan-form-buat.mode-inactive,#loan-form-bayar.mode-inactive,#denda-panel-catat.mode-inactive,#denda-panel-bayar.mode-inactive{pointer-events:none;opacity:.34}
   #tab-laporan label{font-size:12px;line-height:1.2;display:block;margin-bottom:4px;color:#64748b}
   #report-pinjaman-filter,#report-rt-filter,#report-arisan-filter,#report-denda-filter,#report-talangan-filter{align-items:flex-end}
   #report-pinjaman-filter{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end}
@@ -3107,7 +3102,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 </style>
 
 <style id="v6220-universal-range-calendar">
-.upr-range{display:flex;align-items:center;gap:8px;min-width:0}.upr-control{position:relative;min-width:0}.upr-field{width:190px;min-height:48px;border:1px solid #ddd6fe;background:#fff;border-radius:12px;padding:10px 40px 10px 13px;display:flex;align-items:center;justify-content:flex-start;font-size:15px;line-height:1.2;color:#1e1b2e;position:relative;white-space:nowrap}.upr-field:hover{background:#faf9ff}.upr-field:focus{outline:none;box-shadow:0 0 0 3px #ede9fe;border-color:#8b5cf6}.upr-field svg{position:absolute;right:12px;width:18px;height:18px;color:#6d28d9}.upr-sep{font-size:13px;font-weight:800;color:#64748b;white-space:nowrap}.upr-pop{position:absolute;left:0;top:calc(100% + 7px);z-index:190;width:310px;border:1px solid #ddd6fe;border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(46,16,101,.18);padding:10px;display:none}.upr-control.open .upr-pop{display:block}.upr-control[data-side="to"] .upr-pop{left:auto;right:0}.upr-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:4px;margin-bottom:8px}.upr-nav{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6d28d9}.upr-nav:hover{background:#f5f3ff}.upr-title{height:38px;border-radius:10px;font-weight:900;color:#2e1065;text-align:center}.upr-title:hover{background:#f5f3ff}.upr-level-note{text-align:center;font-size:10px;color:#94a3b8;margin-top:-4px;margin-bottom:7px}.upr-week,.upr-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.upr-week div{text-align:center;font-size:10px;font-weight:800;color:#64748b;padding:4px 0}.upr-day{aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1f2937}.upr-day:hover{background:#ede9fe;color:#5b21b6}.upr-day.muted{color:#cbd5e1}.upr-day.selected{background:#7c3aed;color:#fff;font-weight:900}.upr-day.today:not(.selected){box-shadow:inset 0 0 0 1px #8b5cf6;color:#6d28d9;font-weight:800}.upr-months,.upr-years{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 2px}.upr-month,.upr-year{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#334155}.upr-month:hover,.upr-year:hover{background:#ede9fe;color:#5b21b6}.upr-month.selected,.upr-year.selected{background:#7c3aed;color:#fff;font-weight:900}.report-universal-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;max-width:100%}.upr-filter-status{width:150px;min-width:130px}
+.upr-range{display:flex;align-items:center;gap:8px;min-width:0}.upr-control{position:relative;min-width:0}.upr-field{width:190px;min-height:48px;border:1px solid #ddd6fe;background:#fff;border-radius:12px;padding:10px 40px 10px 13px;display:flex;align-items:center;justify-content:flex-start;font-size:15px;line-height:1.2;color:#1e1b2e;position:relative;white-space:nowrap}.upr-field:hover{background:#faf9ff}.upr-field:focus{outline:none;box-shadow:0 0 0 3px #ede9fe;border-color:#8b5cf6}.upr-field svg{position:absolute;right:12px;width:18px;height:18px;color:#6d28d9}.upr-sep{font-size:13px;font-weight:800;color:#64748b;white-space:nowrap}.upr-pop{position:absolute;left:0;top:calc(100% + 7px);z-index:190;width:310px;border:1px solid #ddd6fe;border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(46,16,101,.18);padding:10px;display:none}.upr-control.open .upr-pop{display:block}.upr-control[data-side="to"] .upr-pop{left:auto;right:0}.upr-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:4px;margin-bottom:8px}.upr-nav{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6d28d9}.upr-nav:hover{background:#f5f3ff}.upr-title{height:38px;border-radius:10px;font-weight:900;color:#2e1065;text-align:center}.upr-title:hover{background:#f5f3ff}.upr-level-note{text-align:center;font-size:10px;color:#94a3b8;margin-top:-4px;margin-bottom:7px}.upr-week,.upr-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.upr-week div{text-align:center;font-size:10px;font-weight:800;color:#64748b;padding:4px 0}.upr-day{aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#1f2937}.upr-day:hover{background:#ede9fe;color:#5b21b6}.upr-day.muted{color:#cbd5e1}.upr-day.selected{background:#7035c9;color:#fff;font-weight:900}.upr-day.today:not(.selected){box-shadow:inset 0 0 0 1px #8b5cf6;color:#6d28d9;font-weight:800}.upr-months,.upr-years{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 2px}.upr-month,.upr-year{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#334155}.upr-month:hover,.upr-year:hover{background:#ede9fe;color:#5b21b6}.upr-month.selected,.upr-year.selected{background:#7035c9;color:#fff;font-weight:900}.report-universal-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;max-width:100%}.upr-filter-status{width:150px;min-width:130px}
 @media(max-width:767px){.upr-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;width:100%}.upr-control{width:100%}.upr-field{width:100%;font-size:16px;min-height:50px;padding-left:11px;padding-right:36px}.upr-sep{font-size:12px}.upr-pop{width:min(318px,calc(100vw - 32px));max-width:calc(100vw - 32px)}.upr-control[data-side="from"] .upr-pop{left:0;right:auto}.upr-control[data-side="to"] .upr-pop{right:0;left:auto}.upr-day{font-size:13px}.upr-month,.upr-year{font-size:14px;min-height:50px}.report-universal-filter{display:block;width:100%}.report-universal-filter .upr-range{width:100%;margin-bottom:8px}.report-universal-filter .upr-filter-status{width:100%}}
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-5" data-f4-src="/portal-live/book-inline.js?v=20261202-share-repair-v1"></script>
@@ -3201,10 +3196,10 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 .mdc-week,.mdc-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .mdc-week div{text-align:center;font-size:10px;font-weight:800;color:#64748b;padding:4px 0}
 .mdc-day{aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#1f2937}
-.mdc-day.muted{color:#cbd5e1}.mdc-day.selected{background:#7c3aed;color:#fff;font-weight:900}.mdc-day.today:not(.selected){box-shadow:inset 0 0 0 1px #8b5cf6;color:#6d28d9;font-weight:800}
+.mdc-day.muted{color:#cbd5e1}.mdc-day.selected{background:#7035c9;color:#fff;font-weight:900}.mdc-day.today:not(.selected){box-shadow:inset 0 0 0 1px #8b5cf6;color:#6d28d9;font-weight:800}
 .mdc-months,.mdc-years{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:3px 1px}
 .mdc-month,.mdc-year{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#334155}
-.mdc-month.selected,.mdc-year.selected{background:#7c3aed;color:#fff;font-weight:900}
+.mdc-month.selected,.mdc-year.selected{background:#7035c9;color:#fff;font-weight:900}
 @media(max-width:767px){
   input.mdc-source{display:none}
   .mdc-btn{display:flex}
@@ -3319,7 +3314,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   .mhistory-right{text-align:right;flex:none;max-width:44%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:auto auto;align-items:center;justify-items:end;gap:3px 5px}
   .mhistory-amount{grid-column:1/-1;font-weight:850;font-size:14px;color:#16152b;white-space:nowrap}
   .mhistory-status{grid-column:1;font-size:10px;font-weight:800;color:#6d28d9;max-width:100%;overflow-wrap:anywhere}
-  .mhistory-chevron{grid-column:2;grid-row:2;display:inline-flex;align-items:center;justify-content:center;color:#7c3aed;transition:transform .18s}
+  .mhistory-chevron{grid-column:2;grid-row:2;display:inline-flex;align-items:center;justify-content:center;color:#7035c9;transition:transform .18s}
   .mhistory-chevron svg{display:block;width:16px;height:16px}
   .mhistory-entry[open] .mhistory-chevron{transform:rotate(180deg)}
   .mhistory-detail{border-top:1px solid #ede9fe;background:#faf9ff;padding:7px 11px 9px}
@@ -3427,7 +3422,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   }
   #history-denda-panel .mhistory-status.is-unpaid{color:#c16b16}
   #history-denda-panel .mhistory-status.is-cancelled{color:#8a8199}
-  #history-denda-panel .mhistory-chevron{grid-column:2;grid-row:2;color:#7c3aed}
+  #history-denda-panel .mhistory-chevron{grid-column:2;grid-row:2;color:#7035c9}
   #history-denda-panel .mhistory-chevron svg{width:15px;height:15px}
   #history-denda-panel .mhistory-detail{
     padding:6px 3px 10px;border-top:1px solid #f0eaf8;background:transparent
@@ -3491,9 +3486,9 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
   #history-talangan-panel .mhistory-status{
     grid-column:1;grid-row:2;font-size:10px;font-weight:750;color:#19815c
   }
-  #history-talangan-panel .mhistory-status.is-active{color:#7c3aed}
+  #history-talangan-panel .mhistory-status.is-active{color:#7035c9}
   #history-talangan-panel .mhistory-status.is-cancelled{color:#8a8399}
-  #history-talangan-panel .mhistory-chevron{grid-column:2;grid-row:2;color:#7c3aed}
+  #history-talangan-panel .mhistory-chevron{grid-column:2;grid-row:2;color:#7035c9}
   #history-talangan-panel .mhistory-chevron svg{width:15px;height:15px}
   #history-talangan-panel .mhistory-detail{
     padding:7px 3px 10px;background:transparent;border-top:1px solid #f0eaf8

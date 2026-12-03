@@ -48,7 +48,7 @@
  #modal-edit .f4-book-edit-status[data-state=success]{color:#167349}
  #form-iuran .f4-book-cleaning-option:not(.hidden){display:flex;align-items:center;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #ddd6fe;min-width:0}
  #form-iuran .f4-book-cleaning-option.hidden{display:none}
- #form-iuran .f4-book-cleaning-option>input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;accent-color:#7c3aed;cursor:pointer}
+ #form-iuran .f4-book-cleaning-option>input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;accent-color:#7035c9;cursor:pointer}
  #form-iuran .f4-book-cleaning-option>label{display:block;flex:1;min-width:0;margin:0;line-height:1.35;font-size:var(--f4-input-font,14px);color:#4c1d95;cursor:pointer}
  #modal-edit .f4-book-edit-form{
   display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:12px;
@@ -266,7 +266,7 @@
  .f4-book-method-caption{font-size:12px;color:#475569;font-weight:650;display:block;margin-bottom:5px}
  .f4-book-method-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .f4-book-method-options button,.f4-iuran-confirm-actions button,.f4-iuran-confirm-primary,.f4-iuran-history-shortcut{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:7px 6px;border:1px solid #ddd6fe;border-radius:10px;background:#fff;color:#6d28d9;font-size:var(--f4-input-font,14px);font-weight:650;white-space:nowrap;cursor:pointer}
- .f4-book-method-options button[aria-pressed=true],.f4-iuran-confirm-primary{background:#7c3aed;color:#fff;border-color:#7c3aed}
+ .f4-book-method-options button[aria-pressed=true],.f4-iuran-confirm-primary{background:#7035c9;color:#fff;border-color:#7035c9}
  .f4-book-method-options svg,.f4-iuran-confirm-actions svg,.f4-iuran-confirm-primary svg,.f4-iuran-history-shortcut svg{width:17px;height:17px;flex:none}
  .f4-iuran-history-shortcut{margin-left:auto;min-height:36px;padding:5px 9px;font-size:12px}
  .f4-iuran-history-shortcut.hidden{display:none}
@@ -317,9 +317,10 @@
  #tab-riwayat #history-iuran-panel .history-period-box .upr-field{
   display:flex;align-items:center;justify-content:flex-start;width:100%;max-width:100%;
   min-width:0;height:var(--book-control);min-height:var(--book-control);
-  padding:8px 35px 8px 10px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  padding:8px 10px;gap:7px;box-sizing:border-box;overflow:hidden;white-space:nowrap
  }
- #tab-riwayat #history-iuran-panel .history-period-box .upr-field svg{right:10px;width:17px;height:17px;min-width:17px}
+ #tab-riwayat #history-iuran-panel .history-period-box .upr-field svg{position:static;transform:none;margin-left:auto;flex:none;width:17px;height:17px;min-width:17px}
+ #tab-riwayat #history-iuran-panel .history-period-box .upr-field-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-sep{text-align:center;font-size:12px}
  #tab-riwayat #history-iuran-panel :where(.history-range-box,.history-month-single,.history-year-single){min-width:0;width:100%;max-width:100%}
  #tab-riwayat #history-iuran-panel .history-range-box{
@@ -337,7 +338,7 @@
  #tab-riwayat #iuran-quick-summary .iuran-quick-more{border-top:1px solid #eee9f8;margin-top:5px;min-width:0}
  #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:7px 2px;font-size:12px;font-weight:750;color:#6d28d9}
  #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary::-webkit-details-marker{display:none}
- #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary:focus-visible{outline:2px solid #7c3aed;outline-offset:2px;border-radius:6px}
+ #tab-riwayat #iuran-quick-summary .iuran-quick-more>summary:focus-visible{outline:2px solid #7035c9;outline-offset:2px;border-radius:6px}
  #tab-riwayat #iuran-quick-summary .iuran-more-arrow{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:5px;transition:transform .15s}
  #tab-riwayat #iuran-quick-summary .iuran-quick-more[open] .iuran-more-arrow{transform:rotate(225deg)}
  #tab-riwayat #iuran-quick-summary .iuran-quick-money-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px 0 5px;gap:0;background:#faf9ff;border-radius:9px}
@@ -591,7 +592,7 @@
  #tab-riwayat #history-iuran-panel .mhistory-right{max-width:48%}
  #tab-riwayat #history-iuran-panel .mhistory-right.has-receipt{grid-template-columns:minmax(0,1fr) 30px 16px;gap:3px 4px}
  #tab-riwayat #history-iuran-panel .mhistory-right.has-receipt .mhistory-chevron{grid-column:3}
- #tab-riwayat #history-iuran-panel .f4-history-quick-receipt{grid-column:2;grid-row:1/span 2;width:30px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#7c3aed;border-radius:7px;cursor:pointer}
+ #tab-riwayat #history-iuran-panel .f4-history-quick-receipt{grid-column:2;grid-row:1/span 2;width:30px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#7035c9;border-radius:7px;cursor:pointer}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown{gap:5px 8px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-item{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-breakdown-label{font-size:11px}
@@ -613,25 +614,6 @@
 }
 
 
-/* Riwayat Iuran: dua baris toolbar pada HP, tanpa duplikasi kontrol. */
-@media screen and (min-width:360px) and (max-width:767px){
- #tab-riwayat:not(.hidden)[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden)){
-  display:grid;grid-template-columns:minmax(0, .72fr) minmax(0,1.28fr);gap:6px;align-items:center
- }
- #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4,
- #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden),
- #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
- #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker{grid-column:1;grid-row:1;min-width:0;margin:0;padding:0;border:0;align-self:stretch}
- #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.custom-select-btn,.f4-control-trigger,select.field:not(.f4-modern-native-hidden):not(.select-enhanced)){height:42px;min-height:42px;padding:5px 7px;gap:3px;font-size:var(--f4-input-font,14px);border:1px solid #e7e0f3;border-radius:10px;background:#fff}
- #tab-riwayat[data-book-history-scope="all"]:has(>#history-iuran-panel:not(.hidden))>.mb-4>.f4-book-filter-picker :is(.f4-control-value,.cs-value){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #tab-riwayat #history-iuran-panel .history-period-box{grid-column:2;grid-row:1;align-self:stretch}
- #tab-riwayat #history-iuran-panel .history-period-box .upr-range{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);height:42px;box-sizing:border-box;padding:0 2px}
- #tab-riwayat #history-iuran-panel .history-period-box .upr-field{display:flex;justify-content:center;padding:3px 1px}
- #tab-riwayat #history-iuran-panel .history-period-box .upr-field svg{display:none}
- #tab-riwayat #history-iuran-panel .history-period-box .upr-field-text{font-size:13px;white-space:nowrap}
- #tab-riwayat #history-iuran-panel .history-iuran-search{grid-column:1/-1;grid-row:2}
- #tab-riwayat>#history-iuran-panel:not(.hidden)>:not(.history-iuran-filter){grid-column:1/-1;min-width:0}
-}
 /* Laporan & Rekap: jenis laporan, periode, dan aksi dalam satu toolbar. */
 #tab-laporan .f4-report-toolbar{
  display:grid;grid-template-columns:minmax(145px,170px) minmax(0,1fr) auto;
@@ -676,52 +658,6 @@
 }
 
 
-/* Riwayat Iuran: single-row PC toolbar with the existing controls. */
-@media screen and (min-width:1200px){
- #tab-riwayat:not(.hidden)[data-book-history-scope="all"]{
-  display:grid;
-  grid-template-columns:minmax(150px,170px) minmax(0,1.1fr) minmax(0,1fr);
-  column-gap:10px;row-gap:12px;align-items:end
- }
- #tab-riwayat[data-book-history-scope="all"]>.mb-4{display:contents}
- #tab-riwayat>.mb-4>.f4-book-filter-picker:not(.hidden){
-  grid-column:1;grid-row:1;
-  display:flex;flex-direction:column;gap:6px;
-  width:100%;min-width:0;max-width:none;margin:0;align-self:end
- }
- #tab-riwayat>.mb-4>.f4-book-filter-picker>label{
-  display:block;min-height:16px;line-height:16px;margin:0
- }
- #tab-riwayat>.mb-4>.f4-book-filter-picker :is(select,.custom-select-wrap){
-  width:100%;min-width:0;max-width:none;margin:0
- }
- #tab-riwayat>.mb-4>.f4-book-filter-picker :is(select,.custom-select-btn){
-  height:48px;min-height:48px;box-sizing:border-box
- }
- #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden){display:contents}
- #tab-riwayat[data-book-history-scope="all"]>#history-iuran-panel:not(.hidden)>.history-iuran-filter{display:contents}
- #tab-riwayat #history-iuran-panel .history-period-box{
-  grid-column:2;grid-row:1;min-width:0;align-self:end
- }
- #tab-riwayat #history-iuran-panel .history-iuran-search{
-  grid-column:3;grid-row:1;min-width:0;align-self:end
- }
- #tab-riwayat #history-iuran-panel .history-period-box .upr-field,
- #tab-riwayat #history-iuran-panel .history-iuran-search :is(input.field,select.field,.custom-select-btn,.f4-control-trigger):not(.f4-modern-native-hidden):not(.select-enhanced){
-  height:48px;min-height:48px;box-sizing:border-box
- }
- #tab-riwayat #history-iuran-panel .history-iuran-search .custom-select-wrap{
-  align-self:stretch;margin:0
- }
- #tab-riwayat>#history-iuran-panel:not(.hidden)>:not(.history-iuran-filter){
-  grid-column:1/-1;min-width:0
- }
- #tab-riwayat>[id^="history-"][id$="-panel"]:not(#history-iuran-panel){
-  grid-column:1/-1;min-width:0
- }
-}
-
-
 /* Riwayat Transaksi Kas — satu pemilik gaya untuk daftar HP dan sheet aksi. */
 .f4-kas-mobile-list{display:none}
 .f4-kas-action-sheet[hidden]{display:none}
@@ -738,7 +674,7 @@
 .f4-kas-sheet-options{display:grid;gap:3px;padding-top:10px}
 .f4-kas-sheet-option{display:flex;align-items:center;gap:12px;width:100%;min-height:49px;padding:11px 10px;text-align:left;border:0;border-radius:10px;background:transparent;color:#332451;font-size:14px;font-weight:700;cursor:pointer}
 .f4-kas-sheet-option:hover,.f4-kas-sheet-option:focus-visible{background:#f6f2ff}
-.f4-kas-sheet-option svg{color:#7c3aed}
+.f4-kas-sheet-option svg{color:#7035c9}
 .f4-kas-sheet-option.is-danger{color:#bb303e}
 .f4-kas-sheet-option.is-danger svg{color:#bb303e}
 @media screen and (max-width:767px){
@@ -871,7 +807,7 @@
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-money.is-expense{color:#c53943}
  #tab-riwayat #history-kasumum-panel .f4-kas-more-button{
   display:grid;place-items:center;width:32px;height:28px;
-  border:0;border-radius:7px;background:transparent;color:#7c3aed;cursor:pointer
+  border:0;border-radius:7px;background:transparent;color:#7035c9;cursor:pointer
  }
  #tab-riwayat #history-kasumum-panel .f4-kas-more-button svg{width:18px;height:18px}
  #tab-riwayat #history-kasumum-panel .f4-kas-extra{
@@ -899,7 +835,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-icon svg,.bh-balance-head svg{width:19px;height:19px}.bh-icon:disabled{opacity:.45}
 .bh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .bh-main,.bh-secondary{display:grid;min-width:0;gap:20px}
-.bh-balance{background:linear-gradient(115deg,#7035c5,#5630a8);border-radius:20px;color:white;padding:23px;min-width:0}
+.bh-balance{background:linear-gradient(115deg,#7035c9,#5630a8);border-radius:20px;color:white;padding:23px;min-width:0}
 .bh-balance-head{font-size:14px;color:#f1e7ff}.bh-balance-head button{display:grid;place-items:center;width:32px;height:32px;color:#fff;background:none;border:0}
 .bh-big{display:block;font-size:clamp(25px,3.1vw,36px);font-weight:750;line-height:1.3;margin-top:8px;letter-spacing:-.6px;overflow-wrap:anywhere}
 #bh-balance-note{font-size:12px;color:#f1e7ff;margin:5px 0 17px;line-height:1.45}
@@ -917,7 +853,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-progress{height:8px;border-radius:6px;background:#eeeaf3;overflow:hidden;display:flex}.bh-progress span{height:100%;width:0}.bh-progress #bh-progress-settled{background:#10a16d}.bh-progress #bh-progress-partial{background:#e9ac2c}.bh-progress #bh-progress-unpaid{background:#df4655}
 .bh-muted{font-size:12px;color:#776d87;line-height:1.45;margin-top:10px}
 .bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
-.bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#7035c5;color:white}.bh-context-secondary{background:white;color:#6533b3;border:1px solid #e6dcef}
+.bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#7035c9;color:white}.bh-context-secondary{background:white;color:#6533b3;border:1px solid #e6dcef}
 .bh-list{color:#776d87;font-size:13px;min-height:42px;display:grid;align-content:center}
 .bh-recent-row,.bh-task{width:100%;display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;text-align:left;padding:12px 0;border-bottom:1px solid #eee9f4;min-width:0}
 .bh-recent-row:last-child,.bh-task:last-child{border:0}
@@ -949,3 +885,12 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 
 /* Contextual Iuran owns its toolbar; the universal history selector is absent. */
 #tab-riwayat[data-book-history-scope]:not([data-book-history-scope="all"])>.mb-4{display:none}
+
+/* Read filters and transaction creation are intentionally separate actions. */
+.book-cash-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.book-cash-filters{display:flex;align-items:center;gap:4px;padding:3px;background:#f4f1f8;border-radius:10px;max-width:100%}
+.book-cash-filters button{padding:8px 12px;font:600 13px/1.25 system-ui;border:0;border-radius:7px;color:#62596f;white-space:nowrap;background:transparent}
+.book-cash-filters button[aria-pressed=true]{background:white;color:var(--f4-nav,#7035c9);box-shadow:none}
+.bh-mobile-admin{display:none}
+@media(max-width:1023px){.bh-mobile-admin{display:flex;justify-content:flex-end;margin-top:10px}}
+@media(max-width:767px){.book-cash-toolbar{gap:8px}.book-cash-filters{width:100%}.book-cash-filters button{flex:1;min-width:0;padding:8px 6px}.book-cash-toolbar>.book-primary{margin-left:auto}}

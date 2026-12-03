@@ -558,7 +558,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-bank #v11Public #v18PublicSide button:is(.active,[aria-current=page]),
  body.f4-direct-bank #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current=page]),
  body.f4-direct-book #side-drawer .f4-book-menu-list .drawer-item.active{
-  background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:0 3px 8px color-mix(in srgb,var(--f4-nav) 22%,transparent)
+  background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:none
  }
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{
   box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;min-width:0;height:auto;min-height:58px;
