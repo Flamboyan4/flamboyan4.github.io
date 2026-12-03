@@ -416,17 +416,24 @@ function arisanRoundLabel(round){
  const label=v=>new Date(v+'-01T00:00:00Z').toLocaleDateString('id-ID',{month:'short',year:'numeric',timeZone:'UTC'});
  return 'Putaran '+round+(dates.length?' · '+label(dates[0])+' – '+label(dates.at(-1)):'');
 }
-function openArisanRoundBuilder(){
+async function openArisanRoundBuilder(){
  if(active!=='arisan'||!inContext())return;
- if([...arisanInlineDrafts.values()].some(d=>d.busy||d.uncertain)){return}
- const serial=requestSerial,groups=arisanRounds(),last=records.length?groups.at(-1):0;
+ const serial=requestSerial;
+ if(arisanInlineSerial===serial&&[...arisanInlineDrafts.values()].some(d=>d.busy||d.uncertain)){
+  await f4ContentDialog('Periksa perubahan jadwal','Selesaikan penyimpanan atau muat ulang jadwal sebelum membuat putaran baru.','Tutup',false,false);return;
+ }
+ if(arisanInlineSerial===serial&&[...arisanInlineDrafts].some(([id,d])=>{const row=records.find(r=>String(r.id)===id);return row&&(d.period_on!==String(row.period_on||'').slice(0,10)||d.status!==String(row.status??''))})){
+  if(!await f4ContentDialog('Perubahan belum disimpan','Perubahan tanggal atau status yang belum disimpan akan tetap berada di draf daftar.','Lanjut',false))return;
+ }
+ if(serial!==requestSerial||active!=='arisan')return;
+ const groups=arisanRounds(),last=records.length?groups.at(-1):0;
  const previousLastMonth=records.map(r=>String(r.period_on||'').slice(0,7)).filter(Boolean).sort().at(-1)||'';
  const seed=[...new Set(arisanRowsFor(last).map(r=>String(r.host_name||'').trim()).filter(Boolean))];
  const names=seed.slice(),existing=[...new Set(records.map(r=>String(r.host_name||'').trim()).filter(Boolean))];
  editing=true;header('Tambah Putaran Arisan','');
  const root=node('section',undefined,'f4-arisan-round-builder');main.append(root);
  const toolbar=node('div',undefined,'f4-admin-controls f4-arisan-round-toolbar');
- const back=btnIcon('Kembali','arrow-left',viewList),start=node('input');start.type='month';start.required=true;start.setAttribute('aria-label','Bulan mulai putaran');start.dataset.f4FormControl='1';
+ const back=btnIcon('Kembali','arrow-left',async()=>{if(!busy&&await f4ContentDialog('Batalkan putaran baru?','Daftar peserta yang belum disimpan akan dibuang.','Kembali',false))viewList()}),start=node('input');start.type='month';start.required=true;start.setAttribute('aria-label','Bulan mulai putaran');start.dataset.f4FormControl='1';
  const now=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Jakarta'}).formatToParts(new Date());
  start.value=previousLastMonth?arisanMonthAfter(previousLastMonth):now.find(x=>x.type==='year').value+'-'+now.find(x=>x.type==='month').value;
  if(previousLastMonth)start.min=arisanMonthAfter(previousLastMonth);

@@ -1271,7 +1271,12 @@ async function f4CreateArisanRound(db,who,payload){
  const round=last+1;
  const next=participants.map((host_name,i)=>({id:'arisan:round:'+round+':'+(i+1),period_on:f4ArisanMonthAt(start,i),host_name,status:'Belum'}));
  if(next.some(r=>!validMonth(r.period_on.slice(0,7))))return err('Tahun jadwal di luar batas.',400);
- const statements=next.map(r=>db.prepare("INSERT INTO portal_arisan_schedule(id,period_on,host_name,status) VALUES(?,?,?,?)").bind(r.id,r.period_on,r.host_name,r.status));
+ // The first insert also checks the last month inside the atomic batch. If
+ // another schedule was added after the read, the existing primary key makes
+ // the transaction fail rather than silently creating overlapping months.
+ const statements=next.map((r,i)=>i===0?
+  db.prepare("INSERT INTO portal_arisan_schedule(id,period_on,host_name,status) VALUES(COALESCE((SELECT id FROM portal_arisan_schedule WHERE substr(period_on,1,7)>? ORDER BY period_on DESC,id LIMIT 1),?),?,?,?)").bind(lastMonth,r.id,r.period_on,r.host_name,r.status):
+  db.prepare("INSERT INTO portal_arisan_schedule(id,period_on,host_name,status) VALUES(?,?,?,?)").bind(r.id,r.period_on,r.host_name,r.status));
  statements.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind('audit:'+crypto.randomUUID(),who.id,'portal_content','create_round','portal_arisan_schedule','arisan:round:'+round,null,JSON.stringify({round,startMonth:start,rows:next})));
  try{await db.batch(statements)}catch(e){return err('Putaran belum dibuat. Muat ulang untuk memastikan jadwal; data lama tetap utuh.',409)}
  return ok({round,created:next.length},201);
