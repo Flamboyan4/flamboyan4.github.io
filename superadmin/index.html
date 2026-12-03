@@ -236,7 +236,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 
 /* Table identity and status layout adapted from original Bank Sampah. */
 /* Satu pemilik gaya tabel akun Superadmin: tanpa lapisan override warna lama. */
-.sa-accounts-page-heading,.sa-accounts-shell{box-sizing:border-box;width:100%;max-width:880px;margin-inline:auto;min-width:0}
+.sa-accounts-page-heading,.sa-accounts-shell{box-sizing:border-box;width:100%;max-width:var(--f4-desktop-treasury-max,880px);margin-inline:auto;min-width:0}
 .sa-accounts-page-heading{margin-bottom:14px;padding:2px 0 4px}
 #f4-account-page>main .sa-accounts-page-heading h2{font-size:25px;line-height:1.25;margin:0;letter-spacing:-.025em}
 #f4-account-page>main .sa-accounts-page-heading p{font-size:12px;line-height:1.4;margin:4px 0 0}
@@ -388,8 +388,8 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
-</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261203-qris-motion-v3"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261203-project-source-v2"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261202-content-layout-v8">
+</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261203-desktop-width-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261203-project-source-v2"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261203-desktop-width-v1">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -424,7 +424,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-anchored-picker-v2"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261203-template-source-split-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261203-cms-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-anchored-picker-v2"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261203-template-source-split-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261203-desktop-width-v1"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>
