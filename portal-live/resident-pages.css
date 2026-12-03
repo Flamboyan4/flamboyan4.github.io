@@ -417,7 +417,15 @@ body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;disp
 .rp-agenda-form{display:grid;gap:12px;min-width:0}
 .rp-agenda-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .rp-agenda-picker-field{position:relative;min-width:0}
-#f4-resident-content .rp-agenda-form :is(.rp-agenda-field:not(.f4-modern-native-hidden),.f4-control-trigger){box-sizing:border-box;width:100%;min-width:0;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid #dfe3eb;border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;box-shadow:none}
+.rp-agenda-time-face{display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.rp-agenda-time-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-agenda-time-face.is-empty .rp-agenda-time-value{color:#64748b}
+.rp-agenda-time-icon{display:grid;place-items:center;flex:none;color:var(--rp-primary)}
+.rp-agenda-time-icon svg{display:block}
+#f4-resident-content .rp-agenda-native-time>input[type=time]{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+#f4-resident-content .rp-agenda-native-time>input[type=time]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+#f4-resident-content .rp-agenda-native-time:focus-within .rp-agenda-time-face{border-color:var(--rp-primary)}
+#f4-resident-content .rp-agenda-form :is(.rp-agenda-field:not(.f4-modern-native-hidden):not([type=time]),.f4-control-trigger,.rp-agenda-time-face){box-sizing:border-box;width:100%;min-width:0;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid #dfe3eb;border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;box-shadow:none}
 #f4-resident-content .rp-agenda-form textarea.rp-agenda-field{height:auto;min-height:84px;resize:none}
 #f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus{border-color:var(--rp-primary);outline:none}
 #f4-resident-content .rp-agenda-form :is(.rp-agenda-field,.f4-control-trigger):focus-visible{outline:1px solid var(--rp-primary);outline-offset:-1px}
