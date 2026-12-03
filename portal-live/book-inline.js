@@ -490,7 +490,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
 
   function activeYearForTab(tab){
     if(tab==='input')return nYear(__f4.globals.document.getElementById('inp-tahun')?.value)||dateYear(__f4.globals.document.getElementById('inp-tanggal')?.value);
-    if(tab==='transaksi')return nYear(__f4.globals.document.getElementById('trx-tahun')?.value)||dateYear(__f4.globals.document.getElementById('trx-tanggal')?.value);
+    if(tab==='transaksi')return dateYear(__f4.globals.document.getElementById('trx-tanggal')?.value);
     if(tab==='kas')return nYear(__f4.globals.document.getElementById('kas-tahun-buku')?.value)||nYear(__f4.globals.document.getElementById('kas-tahun-iuran')?.value);
     if(tab==='talangan')return nYear(__f4.globals.document.getElementById('tal-tahun')?.value)||dateYear(__f4.globals.document.getElementById('tal-tanggal')?.value);
     if(tab==='denda'){const bayar=!__f4.globals.document.getElementById('denda-panel-bayar')?.classList.contains('hidden');return dateYear(__f4.globals.document.getElementById(bayar?'bayar-denda-tanggal':'denda-tanggal')?.value)}
@@ -503,11 +503,11 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
       await Promise.all(['','-out'].map(async suffix=>{
         const btn=doc.getElementById('btn-trx-simpan'+suffix),form=btn?.form;
         if(!form)return;
-        const readYear=()=>nYear(doc.getElementById('trx-tahun'+suffix)?.value)||dateYear(doc.getElementById('trx-tanggal'+suffix)?.value);
+        const readYear=()=>dateYear(doc.getElementById('trx-tanggal'+suffix)?.value);
         const y=readYear();if(!y)return;
         const st=await getYearStatus(y);if(readYear()!==y||!btn.isConnected)return;
         const locked=!!st?.ditutup;
-        btn.disabled=locked||btn.dataset.saving==='1';btn.classList.toggle('year-locked-control',locked);btn.title=locked?'Tahun '+y+' sudah ditutup dan terkunci.':'';
+        btn.disabled=locked||btn.dataset.saving==='1'||form.inert||form.dataset.trxReady!=='1';btn.classList.toggle('year-locked-control',locked);btn.title=locked?'Tahun '+y+' sudah ditutup dan terkunci.':'';
         let w=form.querySelector('.year-lock-warning');
         if(locked){if(!w){w=doc.createElement('div');w.className='year-lock-warning trx-year-warning';form.prepend(w)}w.textContent='Tahun '+y+' sudah ditutup.'}else w?.remove();
       }));
