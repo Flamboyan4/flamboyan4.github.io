@@ -346,8 +346,8 @@ body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history,#bank-repo
  #dashboardView #f4MemberPublicMini strong{font-size:19px;line-height:1.2}
 }
 #dashboardView #bank-member-info.f4-bank-screen{
- display:grid;gap:18px;min-width:0;
- margin:0;padding:0;border:0;border-radius:0;
+ box-sizing:border-box;display:grid;gap:18px;min-width:0;width:100%;max-width:var(--f4-content-max,1008px);
+ margin:0 auto;padding:0;border:0;border-radius:0;
  background:transparent;box-shadow:none
 }
 #dashboardView #bank-member-info.hidden{display:none}
@@ -475,6 +475,7 @@ body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history,#bank-repo
 }
 #dashboardView #bank-member-docs #v22DocsPage>.v22-doc-heading{display:none}
 @media(min-width:1024px){
+ body.f4-bank-app-member #dashboardView #bank-member-info.f4-bank-screen:not(.hidden){margin-inline:auto;justify-self:center}
  body.f4-bank-app-member #dashboardView #bank-member-info .f4-member-feature-content{
   grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:16px
  }
