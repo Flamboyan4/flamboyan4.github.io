@@ -86,7 +86,8 @@ async function publicPortal(db) {
     list(db,"SELECT id,title,description,event_on,category FROM albums WHERE visibility='publik' AND status='aktif' ORDER BY event_on DESC,id LIMIT 500").catch(()=>[])
   ]);
   const galleryDocumentation=[...communityAlbums,...bankAlbums];
-  return ok({agenda,banners,projects:publicProjects,inventory,meetings,documentation,galleryDocumentation,arisan,jerseyBapak,jerseyIbu,jerseyAnak});
+  const residentAgenda=await residentPublicAgenda(db);
+  return ok({agenda:[...agenda,...residentAgenda].sort((a,b)=>String(b.starts_on).localeCompare(String(a.starts_on))),banners,projects:publicProjects,inventory,meetings,documentation,galleryDocumentation,arisan,jerseyBapak,jerseyIbu,jerseyAnak});
 }
 __name(publicPortal, "publicPortal");
 // Login-only cash report: read only, from the authoritative active D1 cash journal.
@@ -3204,6 +3205,7 @@ async function f4ContentShareData(env,kind,key){
  const date=key.slice(0,4)+"-"+key.slice(4,6)+"-"+key.slice(6,8);
  if(!f4ContentDate(date))return null;
  const rows=await list(db,"SELECT title,description,status,location FROM portal_agenda WHERE visibility='publik' AND substr(starts_on,1,10)=? ORDER BY sort_order,id LIMIT 10",[date]);
+ rows.push(...await list(db,"SELECT title,description,'Agenda warga' AS status,location FROM f4_resident_agenda WHERE visibility='publik' AND starts_on=? ORDER BY id LIMIT 10",[date]).catch(()=>[]));
  const rule=await readBankWeighingDay(db).catch(()=>null);
  if(rule?.ok&&f4ContentDate(rule.nextOccurrence)&&date>=rule.nextOccurrence){
   const first=new Date(rule.nextOccurrence+"T00:00:00Z"),target=new Date(date+"T00:00:00Z"),days=(target-first)/86400000;
@@ -3627,9 +3629,55 @@ async function f4GalleryApi(req,env,who,url){
 }
 __name(f4GalleryApi,"f4GalleryApi");
 
+// Resident-created agendas are isolated from official portal records.
+async function residentAgendaSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS f4_resident_agenda (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, title TEXT NOT NULL, starts_on TEXT NOT NULL, event_time TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', visibility TEXT NOT NULL DEFAULT 'pribadi' CHECK(visibility IN ('pribadi','publik')), updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_f4_resident_agenda_owner_date ON f4_resident_agenda(owner_id,starts_on)"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_f4_resident_agenda_public_date ON f4_resident_agenda(visibility,starts_on)")
+ ]);
+}
+const residentAgendaFields="id,title,starts_on,event_time,location,description,visibility";
+async function residentPublicAgenda(db){
+ // Never select owner identifiers or private rows into a public response.
+ return list(db,"SELECT "+residentAgendaFields+",'Agenda warga' AS status,'warga' AS source FROM f4_resident_agenda WHERE visibility='publik' ORDER BY starts_on DESC,id LIMIT 500").catch(()=>[]);
+}
+function normalizeResidentAgenda(p){
+ const title=String(p.title??'').trim(),date=String(p.starts_on??'').trim(),time=String(p.event_time??'').trim(),location=String(p.location??'').trim(),description=String(p.description??'').trim(),visibility=String(p.visibility??'pribadi');
+ if(!title||title.length>160||!validDate(date)||time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||location.length>160||description.length>1500||!['pribadi','publik'].includes(visibility))throw Error("Judul, tanggal, waktu atau pilihan privasi tidak valid.");
+ return {title,date,time,location,description,visibility};
+}
+async function residentAgendaApi(request,env,who){
+ const denied=requireRole(who,['anggota']);if(denied)return denied;
+ const db=env.DB,method=request.method;
+ if(!['GET','POST'].includes(method))return err("Metode tidak diizinkan.",405);
+ if(method==='POST'&&!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
+ await residentAgendaSchema(db);
+ if(method==='GET')return ok({data:await list(db,"SELECT "+residentAgendaFields+" FROM f4_resident_agenda WHERE owner_id=? ORDER BY starts_on DESC,id",[who.id])});
+ let p;try{p=await body(request)}catch{return err("Permintaan tidak valid.",400)}
+ const action=String(p.action||''),id=String(p.id||'');
+ if(!['create','update','delete'].includes(action))return err("Aksi tidak valid.",400);
+ if(action!=='create'&&!/^resident-agenda:[a-f0-9-]{36}$/.test(id))return err("Agenda tidak ditemukan.",404);
+ if(action==='delete'){
+  const result=await db.prepare("DELETE FROM f4_resident_agenda WHERE id=? AND owner_id=?").bind(id,who.id).run();
+  return Number(result.meta?.changes||0)>0?ok({id}):err("Agenda tidak ditemukan.",404);
+ }
+ let data;try{data=normalizeResidentAgenda(p)}catch(e){return err(e.message,400)}
+ const values=[data.title,data.date,data.time,data.location,data.description,data.visibility];
+ const key=action==='create'?'resident-agenda:'+crypto.randomUUID():id;
+ if(action==='create'){
+  await db.prepare("INSERT INTO f4_resident_agenda(id,owner_id,title,starts_on,event_time,location,description,visibility) VALUES(?,?,?,?,?,?,?,?)").bind(key,who.id,...values).run();
+ }else{
+  const result=await db.prepare("UPDATE f4_resident_agenda SET title=?,starts_on=?,event_time=?,location=?,description=?,visibility=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND owner_id=?").bind(...values,key,who.id).run();
+  if(!Number(result.meta?.changes||0))return err("Agenda tidak ditemukan.",404);
+ }
+ return ok({data:await one(db,"SELECT "+residentAgendaFields+" FROM f4_resident_agenda WHERE id=? AND owner_id=?",[key,who.id])},action==='create'?201:200);
+}
+
 async function handleUnifiedApi(request, env, who) {
   const url = new URL(request.url), path = url.pathname, method = request.method, db = env.DB;
   if (!path.startsWith("/api/v2/")) return null;
+  if(path==="/api/v2/portal/resident-agenda")return residentAgendaApi(request,env,who);
   if(path==='/api/v2/admin/content/transfer'&&method==='POST')return transferF4Content(request,env,who);
   if(path==="/api/v2/admin/projects/categories"&&method==="GET"){
     const denied=superadmin(who);if(denied)return denied;
