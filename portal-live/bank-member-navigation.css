@@ -168,7 +168,8 @@ body.f4-bank-app-member #dashboardView .f4-bank-report-transactions>.f4-bank-scr
  body.f4-bank-app-member #dashboardView #pagePribadi #f4BankSavingsPayoutStatus{grid-area:payout}
  body.f4-bank-app-member #dashboardView #pagePribadi #v12Private:not(:has(#f4BankSavingsPayoutStatus:not([hidden]))){grid-template-areas:"hero stats" "latest categories" "chart history"}
  body.f4-bank-app-member #dashboardView #pagePribadi #f4BankSavingsChart{
-  grid-area:chart;min-width:0;margin:0;align-self:stretch
+  grid-area:chart;min-width:0;margin:0;align-self:stretch;padding:17px 18px;
+  border:1px solid #e6eee8;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 7px 22px #143b250b
  }
  body.f4-bank-app-member #dashboardView #pagePribadi #f4BankSavingsHistoryPanel{
   grid-area:history;min-width:0;align-self:stretch
