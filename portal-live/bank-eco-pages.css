@@ -3597,6 +3597,12 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
 }
 #dashboardView #f4MemberContent #v14Recent{display:grid;gap:0}
 @media(min-width:1024px){
+ #dashboardView #f4MemberContent>.v14-panel{
+  padding:16px 17px;border:1px solid #e8efe6;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 5px 16px #17482a0c
+ }
+ #dashboardView #f4MemberAside.f4-member-aside{
+  padding:16px 17px;border:1px solid #e8efe6;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 5px 16px #17482a0c
+ }
  #dashboardView #f4MemberContent #v14Recent{
   max-height:184px;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;scrollbar-width:thin
