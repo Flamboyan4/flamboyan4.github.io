@@ -80,27 +80,25 @@
  .f4-field-stack{display:grid;grid-auto-rows:auto;gap:5px;min-width:0}
  /* Separate forms for income and expense, one grid owner for both. */
  #tab-transaksi .trx-dual{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
- #tab-transaksi .trx-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:4px;padding:4px;background:#f2edf8;border-radius:12px;margin-bottom:16px;box-sizing:border-box}
- #tab-transaksi .trx-mode button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin:0;padding:0 8px;min-height:40px;height:40px;box-sizing:border-box;line-height:1.2;border:0;border-radius:8px;background:transparent;color:#594c69;font:650 14px/1.2 system-ui}
- #tab-transaksi .trx-mode button[aria-pressed=true]{background:var(--f4-nav,#7035c9);color:#fff}
- #tab-transaksi .trx-mode svg,#tab-transaksi .trx-panel-title svg{width:18px;height:18px;flex:none}
+ :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:4px;padding:4px;background:#f2edf8;border-radius:12px;margin-bottom:16px;box-sizing:border-box}
+ :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin:0;padding:0 8px;min-height:40px;height:40px;box-sizing:border-box;line-height:1.2;border:0;border-radius:8px;background:transparent;color:#594c69;font:650 14px/1.2 system-ui}
+ :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode button[aria-pressed=true]{background:var(--f4-nav,#7035c9);color:#fff}
+ :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode svg{width:18px;height:18px;flex:none}
  #tab-transaksi .trx-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start;gap:12px;min-width:0;width:100%;margin:0}
  #tab-transaksi .trx-layout>*{min-width:0;margin:0;max-width:100%}
- #tab-transaksi .trx-panel-title{grid-column:1/-1;display:flex;align-items:center;gap:9px;font:700 17px/1.35 system-ui;color:#087d56;margin:0 0 4px}
- #tab-transaksi [data-trx-kind=Pengeluaran] .trx-panel-title{color:#bd354b}
  #tab-transaksi .trx-layout :is(.trx-desc,.trx-note,.trx-status,.trx-save,.trx-year-warning){grid-column:1/-1}
  #tab-transaksi .trx-layout .trx-save{min-height:44px;box-sizing:border-box;font-weight:650;margin-top:3px}
  #tab-transaksi .trx-layout .trx-status{overflow-wrap:anywhere}
  @media(min-width:1024px){
   #tab-transaksi .trx-dual{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
   #tab-transaksi .trx-layout[inert]{opacity:.55;pointer-events:none}
-  #tab-transaksi .trx-mode{display:grid;gap:4px;margin-bottom:18px}
+  :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode{display:grid;gap:4px;margin-bottom:18px}
+  :is(#tab-pinjaman,#tab-denda) .trx-mode{grid-column:1/-1;margin-bottom:0}
   #tab-transaksi #form-transaksi-kas-out{border-left:1px solid #e7e0f1;padding-left:24px}
  }
  @media(max-width:1023px){
   #tab-transaksi .trx-dual[data-active=Pemasukan] #form-transaksi-kas-out,
   #tab-transaksi .trx-dual[data-active=Pengeluaran] #form-transaksi-kas{display:none}
-  #tab-transaksi .trx-panel-title{display:none}
  }
  /* Modul transaksi, talangan, denda, dan pinjaman memakai gap dan ukuran kontrol yang sama. */
  #tab-transaksi :is(#form-transaksi-kas,#form-transaksi-kas-out).trx-layout,
