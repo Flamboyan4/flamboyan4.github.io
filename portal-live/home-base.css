@@ -45,7 +45,7 @@
 body>header, body>section:first-of-type { display:none; }
 body {background:#fff;color:var(--f4-portal-text)}
 /* Beranda: separate content groups using whitespace only. */
-#f4-portal-home-main {--f4-home-section-gap:24px;display:flex;flex-direction:column;gap:var(--f4-home-section-gap);padding:10px 16px 24px;max-width:var(--f4-content-max,1040px)}
+#f4-portal-home-main {--f4-home-section-gap:24px;display:flex;flex-direction:column;gap:var(--f4-home-section-gap);padding:10px var(--f4-desktop-gutter,16px) 24px;max-width:var(--f4-content-frame,var(--f4-content-max,1040px))}
 #f4-portal-home-main>section{min-width:0;margin-block:0}
 #f4-portal-home-main>:is(#rencana,#projek,#cerita-warga,#komentar-warga){padding-top:var(--f4-home-section-gap)}
 /* Agenda and Arisan belong to one activity group. Hidden sections take no space. */
