@@ -43,14 +43,12 @@ const dockPaths={
 const dockIcon=key=>dockPaths[key]?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'+dockPaths[key]+'</svg>':svg(key);
 const dockItems={
  public:[['home','Beranda','home'],['bank','Bank Sampah','bank']],
- superadmin:[['home','Beranda','home'],['bank','Bank Sampah','bank'],['input','Input','add'],['book','Pembukuan','book'],['superadmin','Superadmin','superadmin']],
+ superadmin:[['home','Beranda','home'],['bank','Bank Sampah','bank'],['input','Input','add'],['book','Buku Kas','book'],['superadmin','Superadmin','superadmin']],
  admin:[['home','Beranda','home'],['bank','Bank Sampah','bank'],['deposit','Input','add'],['sale','Penjualan','sale'],['report','Laporan','report']],
  warga:[['home','Beranda','home'],['bank','Bank Sampah','bank'],['finance','Keuangan','cash'],['agenda','Agenda','calendar'],['profile','Profil','user']]
 };
 
-const bookItems=[['book-home','Beranda','home'],['book-iuran','Iuran','user'],['input','Input','add'],['book-cash','Buku Kas','book'],['book-report','Laporan','report']];
-const itemsFor=role=>role==='superadmin'&&portal==='book'?bookItems:dockItems[role];
-let dockLayout='',dockRole='',dockMenu=null,dockTrigger=null,bankRoute='',bookRoute='',handler=null,pending=null;
+let dockRole='',dockMenu=null,dockTrigger=null,bankRoute='',bookRoute='',handler=null,pending=null;
 const dockHintKey='f4-mobile-nav-presentation-v2';
 function validDockRole(value){return Object.prototype.hasOwnProperty.call(dockItems,value);}
 function readDockHint(){
@@ -73,7 +71,7 @@ function closeDockMenu(focus=false){
  if(dockTrigger){dockTrigger.setAttribute('aria-expanded','false');if(focus)dockTrigger.focus();}
 }
 
-function allowed(role,key){return !!itemsFor(role)?.some(x=>x[0]===key)||(role==='superadmin'&&['input-deposit','input-iuran'].includes(key))}
+function allowed(role,key){return !!dockItems[role]?.some(x=>x[0]===key)||(role==='superadmin'&&['input-deposit','input-iuran'].includes(key))}
 function dockAction(key){if(!allowed(dockRole,key))return;if(handler)handler(key);else pending={key,role:dockRole}}
 function toggleMenu(){if(!dockMenu)return;dockMenu.hidden=!dockMenu.hidden;dockTrigger.setAttribute('aria-expanded',String(!dockMenu.hidden))}
 /* Portal identity and shortcut state are independent. The portal remains
@@ -82,8 +80,7 @@ function markSharedDock(){
  const route=bankRoute||new URLSearchParams(location.search).get('halaman')||window.f4BankAppCurrentRoute?.()||'dashboard';
  const currentBookRoute=bookRoute||new URLSearchParams(location.search).get('halaman')||'';
  let active=({portal:'home',simple:'home',book:'book',superadmin:'superadmin',bank:'bank',finance:'finance',agenda:'agenda',profile:'profile'})[portal]||'home';
- if(dockRole==='superadmin'&&portal==='book')active=({home:'book-cash',monitor:'book-iuran',input:'input',inputdata:'input',transaksi:'input',kas:'book-cash',laporan:'book-report','riwayat:iuran':'book-iuran','riwayat:batch':'book-cash',pinjaman:'input',talangan:'input',denda:'input',dashboard:'book-cash',rumah:'book-cash',warga:'book-cash',config:'book-cash',importbulk:'book-cash'})[currentBookRoute||'home']||'';
- if(!itemsFor(dockRole)?.some(item=>item[0]===active))active=portal==='book'?'':'home';
+ if(!dockItems[dockRole]?.some(item=>item[0]===active))active='home';
  let action='';
  if(dockRole==='superadmin'){
   if((portal==='bank'&&route==='setoran')||(portal==='book'&&currentBookRoute==='input'))action='input';
@@ -97,11 +94,10 @@ function markSharedDock(){
 }
 function updateSharedDock(next=''){
  if(!validDockRole(next))next='';
- const layout=next+'|'+(next==='superadmin'&&portal==='book'?'book':'shared');
- if(layout!==dockLayout){
-  dockLayout=layout;dockRole=next;dockMenu=null;dockTrigger=null;sharedDock.replaceChildren();
+ if(next!==dockRole){
+  dockRole=next;dockMenu=null;dockTrigger=null;sharedDock.replaceChildren();
   if(next){
-   for(const [i,[key,label,icon]] of itemsFor(next).entries()){
+   for(const [i,[key,label,icon]] of dockItems[next].entries()){
     const b=el('button','f4-direct-dock-item'+(i===2&&next!=='warga'?' is-primary':''));
     b.type='button';b.dataset.dockKey=key;
     const name=label;
@@ -111,7 +107,7 @@ function updateSharedDock(next=''){
     b.append(symbol,caption);b.setAttribute('aria-label',name);b.onclick=()=>dockAction(key);sharedDock.append(b);
     if(key==='input')dockTrigger=b;
    }
-   if(dockTrigger&&portal!=='book'){
+   if(dockTrigger){
     dockTrigger.setAttribute('aria-expanded','false');dockTrigger.setAttribute('aria-controls','f4-direct-dock-input');
     dockMenu=el('div','f4-direct-dock-menu');dockMenu.id='f4-direct-dock-input';dockMenu.hidden=true;
     dockMenu.setAttribute('role','group');dockMenu.setAttribute('aria-label','Pilih input');
@@ -124,7 +120,7 @@ function updateSharedDock(next=''){
    }
   }
  }
- sharedDock.dataset.role=next;sharedDock.style.setProperty('--f4-dock-columns',String(itemsFor(next)?.length||5));
+ sharedDock.dataset.role=next;sharedDock.style.setProperty('--f4-dock-columns',String(dockItems[next]?.length||5));
  sharedDock.hidden=!next;document.body.classList.toggle('f4-shared-dock',!!next);markSharedDock();
 }
 
@@ -139,7 +135,7 @@ window.F4MobileDock={
  getRole:()=>dockRole,validRole:validDockRole,allowed,remember:rememberDockHint,update:updateSharedDock,
  closeMenu:closeDockMenu,toggleMenu,refresh:markSharedDock,
  bind(fn){handler=fn;const p=pending;pending=null;if(p&&p.role===dockRole)fn(p.key)},
- setPortal(next){if(!['portal','bank','book','superadmin','simple','finance','agenda','profile'].includes(next))return;portal=next;bankRoute='';bookRoute='';closeDockMenu();updateSharedDock(dockRole)}
+ setPortal(next){if(!['portal','bank','book','superadmin','simple','finance','agenda','profile'].includes(next))return;portal=next;bankRoute='';bookRoute='';closeDockMenu();markSharedDock()}
 };
 const hint=readDockHint();if(hint)updateSharedDock(hint);else if(['portal','bank'].includes(portal)||['/rapat/','/dokumentasi/'].includes(location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/')))updateSharedDock('public');
 })();

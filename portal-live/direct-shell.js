@@ -769,12 +769,6 @@ function dockAction(key){
   void navigatePortal(paths[key]);return;
  }
  if(key==='book'){openBookRoute('home');return;}
- if(portal==='book'&&role==='superadmin'){
-  if(key==='book-home'){openBookRoute('home');return;}
-  if(key==='book-iuran'){openBookRoute('monitor');return;}
-  if(key==='book-report'){openBookRoute('laporan');return;}
-  if(key==='book-cash'){openBookRoute('home');return;}
- }
  if(key==='superadmin'){void navigatePortal(paths.superadmin);return;}
  const route={bank:'dashboard',deposit:'setoran',sale:'penjualan',payout:'bank-payout',history:'bank-history',report:role==='warga'?'bank-report':'laporan'}[key];
  if(route)openBankRoute(route);

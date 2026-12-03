@@ -57,21 +57,23 @@ try{
  await page.addScriptTag({content:dock});
  await page.evaluate(()=>{window.F4MobileDock.setPortal('book');window.F4MobileDock.update('superadmin');window.F4MobileDock.bind(key=>window.dockClick=key)});
  const keys=()=>page.locator('#f4-direct-dock>[data-dock-key]').evaluateAll(items=>items.map(x=>x.dataset.dockKey));
- assert.deepEqual(await keys(),['book-home','book-iuran','input','book-cash','book-report']);
- await page.evaluate(()=>window.dispatchEvent(new CustomEvent('f4-shared-book-route',{detail:'kas'})));
- assert.equal(await page.locator('[data-dock-key="book-cash"]').getAttribute('aria-current'),'page');
- await page.evaluate(()=>window.F4MobileDock.setPortal('portal'));
- assert.deepEqual(await keys(),['home','bank','input','book','superadmin']);
- assert.ok(shell.includes("if(portal==='book'){openBookRoute('input');return;}"));
- assert.ok(shell.includes("if(key==='book-cash'){openBookRoute('home');return;}"));
- await page.evaluate(()=>window.F4MobileDock.setPortal('book'));
- await page.locator('[data-dock-key="book-cash"]').click();
- assert.equal(await page.evaluate(()=>window.dockClick),'book-cash');
- assert.equal(await page.locator('[data-dock-key="book-cash"] .f4-direct-dock-label').textContent(),'Buku Kas');
- assert.equal(await page.locator('[data-dock-key="book-cash"] svg').count(),1);
- assert.equal(await page.locator('[data-dock-key="book-history"]').count(),0);
+ const expected=['home','bank','input','book','superadmin'];
+ assert.deepEqual(await keys(),expected);
+ assert.equal(await page.locator('[data-dock-key="book"] .f4-direct-dock-label').textContent(),'Buku Kas');
+ assert.equal(await page.locator('[data-dock-key="book"] svg').count(),1);
+ await page.evaluate(()=>{window.savedDockButtons=[...document.querySelectorAll('#f4-direct-dock>[data-dock-key]')]});
+ for(const portal of ['portal','bank','superadmin','book']){
+  await page.evaluate(p=>window.F4MobileDock.setPortal(p),portal);
+  assert.deepEqual(await keys(),expected);
+  assert.ok(await page.evaluate(()=>window.savedDockButtons.every((b,i)=>b===document.querySelectorAll('#f4-direct-dock>[data-dock-key]')[i])));
+ }
+ await page.locator('[data-dock-key="book"]').click();
+ assert.equal(await page.evaluate(()=>window.dockClick),'book');
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('f4-shared-book-route',{detail:'home'})));
- assert.equal(await page.locator('[data-dock-key="book-cash"]').getAttribute('aria-current'),'page');
+ assert.equal(await page.locator('[data-dock-key="book"]').getAttribute('aria-current'),'page');
+ assert.ok(shell.includes("if(key==='book'){openBookRoute('home');return;}"));
+ assert.ok(shell.includes("if(portal==='book'){openBookRoute('input');return;}"));
+ assert.ok(shell.includes("void navigatePortal(paths.portal);return;"));
 
  const routeStart=code.indexOf('let f4BookRouteInitialized'),routeEnd=code.indexOf('function initHistoryBatchFilters',routeStart);
  assert.ok(routeStart>=0&&routeEnd>routeStart);
