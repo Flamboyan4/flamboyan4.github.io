@@ -423,7 +423,7 @@ async function openArisanRoundBuilder(){
   await f4ContentDialog('Periksa perubahan jadwal','Selesaikan penyimpanan atau muat ulang jadwal sebelum membuat putaran baru.','Tutup',false,false);return;
  }
  if(arisanInlineSerial===serial&&[...arisanInlineDrafts].some(([id,d])=>{const row=records.find(r=>String(r.id)===id);return row&&(d.period_on!==String(row.period_on||'').slice(0,10)||d.status!==String(row.status??''))})){
-  if(!await f4ContentDialog('Perubahan belum disimpan','Perubahan tanggal atau status yang belum disimpan akan tetap berada di draf daftar.','Lanjut',false))return;
+  await f4ContentDialog('Perubahan belum disimpan','Simpan atau batalkan perubahan tanggal dan status terlebih dahulu agar tidak hilang ketika daftar dimuat ulang.','Tutup',false,false);return;
  }
  if(serial!==requestSerial||active!=='arisan')return;
  const groups=arisanRounds(),last=records.length?groups.at(-1):0;

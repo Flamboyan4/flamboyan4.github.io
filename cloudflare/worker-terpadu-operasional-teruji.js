@@ -1243,7 +1243,7 @@ function f4ArisanMonthAt(month,offset){
  const d=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7))-1+offset,1));
  return d.toISOString().slice(0,10);
 }
-async function f4ArisanRows(db){return list(db,"SELECT id,period_on,host_name,status FROM portal_arisan_schedule ORDER BY period_on,id")}
+async function f4ArisanRows(db){return list(db,"SELECT * FROM portal_arisan_schedule ORDER BY period_on,id")}
 function f4ArisanSlotProblem(rows,round,date,except=''){
  const month=date.slice(0,7);
  for(const row of rows){
