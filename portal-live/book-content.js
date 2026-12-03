@@ -2301,8 +2301,7 @@ function pilihMenu(n,period=null){
   if(selectedPeriod){u.searchParams.set('bulan',month);u.searchParams.set('tahun',year);}else if(n!=='kas'){u.searchParams.delete('bulan');u.searchParams.delete('tahun');}
   if(!f4BookRestoring&&(!f4BookRouteInitialized||prior!==n||u.search!==__f4.globals.location.search))__f4.globals.history[f4BookRouteInitialized?'pushState':'replaceState']({...__f4.globals.history.state,f4BookRoute:n},'',u.pathname+u.search);
   f4BookRouteInitialized=true;
-  const viewToken=__f4.globals.F4PortalNavigation?.beginView();
-  try{
+  // Internal view changes must not show the cross-portal loader or wait for network requests.
   // Keterangan pemeriksaan periode tidak boleh tersimpan lintas menu.
   if(n!=='input'){f4IuranPeriodNotice('');if(!__f4.globals.document.getElementById('iuran-confirmation')?.hidden)f4CloseIuranConfirmation();}
   __f4.globals.document.querySelectorAll('.custom-select-wrap.open').forEach(x=>x.classList.remove('open'));
@@ -2324,8 +2323,8 @@ function pilihMenu(n,period=null){
     warga:['Data Warga','Data warga aktif dan kondisi iurannya.'],
     config:['Tarif & Aturan','Tarif dan aturan yang menjadi acuan perhitungan.']
   };
-  __f4.globals.document.querySelectorAll('.tab-panel').forEach(x=>x.classList.add('hidden'));
-  const panel=__f4.globals.document.getElementById('tab-'+n);if(panel)panel.classList.remove('hidden');
+  const panel=__f4.globals.document.getElementById('tab-'+n);
+  __f4.globals.document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('hidden',x!==panel));
   bookSyncContext(n,historyType,bookHistoryScope);
   __f4.globals.document.querySelectorAll('.process-btn').forEach(x=>x.classList.remove('active'));
   __f4.globals.document.querySelector(`[data-process-target="${n}"]`)?.classList.add('active');
@@ -2355,9 +2354,9 @@ function pilihMenu(n,period=null){
   if(n==='laporan'){initLaporanUi();if(period?.reportMode==='rt')setModeLaporan('rt',false);loadLaporan()}
   if(n==='importbulk'){(0,__f4.globals.bulkRefreshControls)();__f4.globals.lucide.createIcons()}
   tutupMenu();
-  __f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-shared-book-route',{detail:bookDockRoute(n,historyType,bookHistoryScope)}));
+  // pilihRiwayat has already synchronized the dock for history subviews.
+  if(n!=='riwayat')__f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-shared-book-route',{detail:bookDockRoute(n,historyType,bookHistoryScope)}));
   __f4.window.scrollTo({top:0,behavior:'auto'});
-  }finally{__f4.globals.F4PortalNavigation?.endView(viewToken??null)}
 }
 
 function pilihRiwayat(type){
@@ -2379,7 +2378,7 @@ function pilihRiwayat(type){
   __f4.globals.document.getElementById('history-btn-'+type)?.classList.add('active');
   const picker=__f4.globals.document.getElementById('f4-history-type');
   if(picker&&picker.value!==type)picker.value=type;
-  if(type==='iuran')loadRiwayat(true);
+  if(type==='iuran')loadRiwayat();
   if(type==='kasumum')loadRiwayatKas();
   if(type==='batch')muatRiwayatBatch();
   if(type==='pinjaman')loadPinjaman();

@@ -81,7 +81,8 @@ try{
   let url=new URL('https://flamboyan4.web.id/pembukuan/');
   const fakeLoc={get href(){return url.href},get search(){return url.search}};
   const hist={state:{},pushState(_,__,path){url=new URL(path,url)},replaceState(_,__,path){url=new URL(path,url)}};
-  const __f4={globals:{document,URL,location:fakeLoc,history:hist,CustomEvent},window:{dispatchEvent:e=>window.dispatchEvent(e),scrollTo(){},F4PaymentMonitor:{open(){}}},expose(){}};
+  window.fullPortalLoads=0;
+  const __f4={globals:{document,URL,location:fakeLoc,history:hist,CustomEvent,F4PortalNavigation:{beginView(){window.fullPortalLoads++;return 1},endView(){window.fullPortalLoads++}}},window:{dispatchEvent:e=>window.dispatchEvent(e),scrollTo(){},F4PaymentMonitor:{open(){}}},expose(){}};
   const bhNode=id=>document.getElementById(id),bhText=(id,v)=>{if(bhNode(id))bhNode(id).textContent=v};
   function f4IuranPeriodNotice(){} function f4CloseIuranConfirmation(){} function bhLoad(){} function tutupMenu(){}
   let bhVisible=false,KAS_LOADED=true,REPORT_MODE='kas';
@@ -119,6 +120,7 @@ try{
  assert.ok(await visible('book-head-cash'));assert.equal(await routePage.locator('#book-head-cash button').count(),2);
  await routePage.evaluate(()=>window.route('laporan'));
  assert.ok(await visible('book-head-report'));assert.equal(await routePage.locator('#book-head-report button').count(),7);
+ assert.equal(await routePage.evaluate(()=>window.fullPortalLoads),0,'Internal tabs must never activate the global portal loader');
  await routePage.close();
 
  const filterStart=code.indexOf("let bookCashFilter='all'"),filterEnd=code.indexOf('async function batalkanTransaksiKas',filterStart);

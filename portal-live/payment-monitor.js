@@ -16,7 +16,7 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
   const names = {IURAN_BULANAN:'Iuran bulanan', KEBERSIHAN:'Kebersihan', KAS_LORONG:'Kas Lorong', ARISAN:'Arisan'};
   const states = {settled:'Lunas', partial:'Sebagian', unpaid:'Belum bayar', future:'Belum jatuh tempo', recorded:'Pembayaran tercatat', review:'Periksa ID warga', exempt:'Tanpa kewajiban', archive:'Arsip belum diimpor'};
   const total = amounts => __f4.globals.Object.values(amounts).reduce((sum, value) => sum + value, 0);
-  let model, request, yearRequest, yearModel, exportInProgress = false;
+  let model, request, yearRequest, yearModel, loadedYear, exportInProgress = false;
 
   async function read(path, params, signal) {
     const response = await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/bookkeeping/reports/' + path + '?' + new __f4.globals.URLSearchParams(params), {
@@ -225,14 +225,15 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
 
   async function loadYear() {
     yearRequest?.abort();const controller = new __f4.globals.AbortController();yearRequest = controller;
-    yearModel = null;el('year-grid').replaceChildren();el('year-state').textContent = 'Memuat pembayaran setahun…';
+    const year = el('year').value, keepYear = !!yearModel && loadedYear === year;
+    if(!keepYear){yearModel = null;el('year-grid').replaceChildren();}
+    el('year-state').textContent = keepYear ? 'Memperbarui…' : 'Memuat pembayaran setahun…';
     try {
-      const year = el('year').value;
       const data = await read('payment-monitor',{period:year+'-12',year:'1'},controller.signal);
       if (yearRequest !== controller) return;
-      yearModel = data;el('year-state').textContent = '';renderYear();
+      yearModel = data;loadedYear = year;el('year-state').textContent = '';renderYear();
     } catch (error) {
-      if (!controller.signal.aborted) el('year-state').textContent = error.message;
+      if (!controller.signal.aborted && yearRequest === controller) el('year-state').textContent = (keepYear?'Data terakhir · ':'')+error.message;
     }
   }
 
@@ -240,11 +241,13 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
     request?.abort();
     const controller = new __f4.globals.AbortController(); request = controller;
     const period = el('month').value, previousId = el('payer').value;
-    model = null;
-    el('content').hidden = true; el('retry').hidden = true; el('export').disabled = true;
+    const keep = !!model && model.period === period;
+    if(!keep){model = null;el('content').hidden = true;}
+    el('retry').hidden = true; el('export').disabled = true;
     el('payer').disabled = true; el('export-info').textContent = '';
+    if(keep){render();el('export').disabled = true;}
     if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(period)) {el('state').textContent = 'Pilih bulan iuran yang valid.'; return;}
-    el('state').textContent = 'Memuat pembayaran…';
+    el('state').textContent = keep ? 'Memperbarui…' : 'Memuat pembayaran…';
     try {
       const data = await read('payment-monitor',{period},controller.signal);
       if (request !== controller) return;
@@ -263,7 +266,7 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
       el('content').hidden = false; render();
     } catch(error) {
       if (request !== controller || controller.signal.aborted) return;
-      el('state').textContent = error.message; el('retry').hidden = false;
+      el('state').textContent = (keep?'Data terakhir · ':'')+error.message; el('retry').hidden = false;
     }
   }
   async function download() {
