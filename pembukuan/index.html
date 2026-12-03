@@ -1910,7 +1910,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-book-smooth-v12" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261203-book-mobile-v13">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-cash-simple-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261203-iuran-summary-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2015,10 +2015,17 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </nav>
           <section class="bh-section bh-pay">
             <div class="bh-heading"><h2>Pembayaran warga</h2><button type="button" class="bh-link" onclick="pilihMenu('monitor')">Rincian <i data-lucide="chevron-right" aria-hidden="true"></i></button></div>
-            <div class="bh-counts">
-              <button type="button" data-bh-status="settled" class="bh-count settled"><strong id="bh-settled">—</strong><span>Lunas</span></button><button type="button" data-bh-status="partial" class="bh-count partial"><strong id="bh-partial">—</strong><span>Sebagian</span></button><button type="button" data-bh-status="unpaid" class="bh-count unpaid"><strong id="bh-unpaid">—</strong><span>Belum bayar</span></button>
+            <div class="bh-payment-groups">
+              <div class="bh-payment-group"><h3>Iuran</h3><div class="bh-counts">
+                <div class="bh-count settled"><strong id="bh-settled">—</strong><span>Lunas</span></div>
+                <div class="bh-count partial"><strong id="bh-partial">—</strong><span>Sebagian</span></div>
+                <div class="bh-count unpaid"><strong id="bh-unpaid">—</strong><span>Belum</span></div>
+              </div></div>
+              <div class="bh-payment-group bh-arisan-group"><h3>Arisan</h3><div class="bh-counts">
+                <div class="bh-count settled"><strong id="bh-arisan-settled">—</strong><span>Lunas</span></div>
+                <div class="bh-count unpaid" title="Termasuk peserta yang baru membayar sebagian"><strong id="bh-arisan-unpaid">—</strong><span>Belum</span></div>
+              </div></div>
             </div>
-            <div class="bh-progress" aria-hidden="true"><span id="bh-progress-settled"></span><span id="bh-progress-partial"></span><span id="bh-progress-unpaid"></span></div>
             <p id="bh-pay-note" class="bh-muted" role="status">Memuat pembayaran…</p>
             <div class="bh-due">
               <div class="bh-due-head"><h3>Belum lunas</h3><div class="bh-due-total"><small>Sisa iuran bulan ini</small><strong id="bh-due-total">—</strong></div></div>
@@ -2607,41 +2614,24 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       </div>
       <div id="riwayat-status" class="hidden mb-3 rounded-xl border px-4 py-3 text-sm"></div>
 
-      <section id="iuran-quick-summary" class="iuran-quick-summary mb-3" aria-label="Ringkasan cepat iuran">
+      <section id="iuran-quick-summary" class="iuran-quick-summary mb-3" aria-label="Alokasi setoran iuran">
         <div class="iuran-quick-head">
-          <div>
-            <div class="iuran-quick-title">Ringkasan</div>
-            <div id="iuran-quick-period" class="iuran-quick-period">Periode aktif</div>
-          </div>
-          <div class="iuran-quick-note">Alokasi &amp; posisi uang</div>
+          <div><div class="iuran-quick-title">Alokasi setoran</div><div id="iuran-quick-period" class="iuran-quick-period">Periode aktif</div></div>
+          <div class="iuran-quick-note"></div>
         </div>
-        <div class="iuran-quick-grid">
-          <div class="iuran-summary-tile is-main has-meta"><div class="iq-main"><span>Total Masuk</span><strong id="iq-total">Rp0</strong></div><div id="iq-count-total" class="iq-counts"></div></div>
-          <div class="iuran-summary-tile has-meta"><div class="iq-main"><span>Setoran RT</span><strong id="iq-rt">Rp0</strong></div><div id="iq-count-rt" class="iq-counts"></div></div>
-          <div class="iuran-summary-tile has-meta"><div class="iq-main"><span>Kas Lorong</span><strong id="iq-kas">Rp0</strong></div><div id="iq-count-kas" class="iq-counts"></div></div>
-          <div class="iuran-summary-tile has-meta"><div class="iq-main"><span>Arisan</span><strong id="iq-arisan">Rp0</strong></div><div id="iq-count-arisan" class="iq-counts"></div></div>
+        <div class="iq-allocation-row">
+          <div><span>Setoran RT</span><strong id="iq-rt">—</strong></div>
+          <div><span>Kebersihan</span><strong id="iq-cleaning">—</strong></div>
+          <div><span>Kas Lorong</span><strong id="iq-kas">—</strong></div>
+          <div><span>Arisan</span><strong id="iq-arisan">—</strong></div>
         </div>
-        <div class="iuran-quick-details">
-        <details class="iuran-quick-more" id="iq-current-position">
-          <summary><span><span class="iuran-more-label-full">Posisi uang Kas Lorong</span><span class="iuran-more-label-short">Posisi Kas Lorong</span></span><span class="iuran-more-arrow" aria-hidden="true"></span></summary>
-          <div class="iuran-quick-money-grid">
-            <div class="iuran-summary-tile money"><span>Cash</span><strong data-location="cash:kas_rt">—</strong></div>
-            <div class="iuran-summary-tile money"><span>QRIS</span><strong data-location="qris">—</strong></div>
-            <div class="iuran-summary-tile money"><span>Rek. Mandiri</span><strong data-location="mandiri">—</strong></div>
-            <div class="iuran-summary-tile money"><span>Total saldo</span><strong data-location="total">—</strong></div>
-          </div>
-          <p id="iq-current-status" class="text-xs text-slate-500 px-2 py-1" role="status">Saldo terkini dari Pusat Keuangan, bukan penerimaan per periode.</p>
-        </details>
-        <details class="iuran-quick-more" id="iq-original-methods">
-          <summary><span><span class="iuran-more-label-full">Metode pembayaran awal · periode terpilih</span><span class="iuran-more-label-short">Metode bayar</span></span><span class="iuran-more-arrow" aria-hidden="true"></span></summary>
-          <div class="iuran-quick-money-grid">
-            <div class="iuran-summary-tile money"><span>Cash</span><strong id="iq-cash">Rp0</strong></div>
-            <div class="iuran-summary-tile money"><span>QRIS</span><strong id="iq-qris">Rp0</strong></div>
-            <div class="iuran-summary-tile money"><span>Rek. Mandiri</span><strong id="iq-mandiri">Rp0</strong></div>
-            <div id="iq-selisih-card" class="iuran-summary-tile check"><span>Selisih alokasi</span><strong id="iq-selisih">Rp0</strong></div>
-          </div>
-        </details>
+        <div class="iq-method-row" aria-label="Metode penerimaan pada periode terpilih">
+          <div><span>Cash</span><strong id="iq-cash">—</strong></div>
+          <div><span>QRIS</span><strong id="iq-qris">—</strong></div>
+          <div><span>Mandiri</span><strong id="iq-mandiri">—</strong></div>
         </div>
+        <p id="iq-selisih-card" class="iq-warning" role="status" hidden>Selisih alokasi: <strong id="iq-selisih">—</strong></p>
+        <p id="iq-data-note" class="iq-warning" role="status" hidden></p>
       </section>
 
       <div class="overflow-x-auto rounded-xl border border-violet-100 scrollbar-thin">
@@ -2798,7 +2788,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-cash-simple-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261203-iuran-summary-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-simple-v1"></script>
 
