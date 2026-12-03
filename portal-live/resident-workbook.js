@@ -36,6 +36,10 @@ export async function workbook({profile, payments, allocations}, categories) {
     ['Pembayaran',receipts,[44,20,21,22,18,52],[3]],
     ['Rincian iuran',details,[44,20,18,22,22,22,20],[4]]
   ];
+  return packWorkbook(sheets);
+}
+
+async function packWorkbook(sheets) {
   const zip = new globalThis.JSZip();
   const contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   const items = [], relationships = [], types = [];
@@ -52,4 +56,21 @@ export async function workbook({profile, payments, allocations}, categories) {
   zip.file('xl/_rels/workbook.xml.rels','<Relationships xmlns="'+pkgRel+'">'+relationships.join('')+'<Relationship Id="rStyles" Type="'+officeRel+'/styles" Target="styles.xml"/></Relationships>');
   zip.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+contentType+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+contentType+'styles+xml"/>'+types.join('')+'</Types>');
   return zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:contentType+'sheet'});
+}
+
+// Use the same authenticated monitor records and filters as the visible page.
+export async function allResidentsWorkbook({period,year,rows,annualRows,categories,months}) {
+  const types=Object.keys(categories);
+  const monthly=[
+    ['No','Nama warga','Nomor rumah','Bulan iuran',...types.map(k=>categories[k]),'Terbayar','Kewajiban','Sisa kewajiban','Status'],
+    ...rows.map((row,i)=>[i+1,row.nama,row.rumah,period,...types.map(k=>Number(row.paid[k]||0)),row.paidTotal,row.due,row.balance,row.status])
+  ];
+  const annual=[
+    ['No','Nama warga','Nomor rumah','Tahun',...months],
+    ...annualRows.map((row,i)=>[i+1,row.nama,row.rumah,year,...row.statuses])
+  ];
+  return packWorkbook([
+    ['Rekap bulanan',monthly,[7,30,15,16,...types.map(()=>19),19,19,19,25],Array.from({length:types.length+3},(_,i)=>i+4)],
+    ['Rekap tahunan',annual,[7,30,15,12,...months.map(()=>25)],[]]
+  ]);
 }
