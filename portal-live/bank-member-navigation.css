@@ -9,7 +9,7 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  body.f4-bank-app-member #dashboardView>.grid{display:block;min-width:0}
  body.f4-bank-app-member #dashboardView>.grid>.section{
   box-sizing:border-box;display:block;min-width:0;width:calc(100% - var(--f4-rail-width,226px));
-  max-width:none;margin:0 0 0 var(--f4-rail-width,226px);padding:10px clamp(20px,2.5vw,32px) 50px;
+  max-width:none;margin:0 0 0 var(--f4-rail-width,226px);padding:10px var(--f4-desktop-gutter,24px) 50px;
   background:var(--f4-bank-canvas,#edf9f2)
  }
  body.f4-bank-app-member #dashboardView #sideNav.side{
@@ -78,14 +78,14 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  }
  body.f4-bank-app-member #dashboardView #sideNav .side-footer :is(button,a){color:#294e3b}
  body.f4-bank-app-member #f4-direct-bar{
-  box-sizing:border-box;padding:0 clamp(15px,2vw,29px);gap:10px;
+  box-sizing:border-box;padding:0 var(--f4-desktop-navbar-pad,12px);gap:var(--f4-desktop-navbar-gap,8px);
   background:#fff;box-shadow:none
  }
 }
 @media(min-width:1024px){
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){background:var(--f4-nav,#087c6c);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--f4-nav,#087c6c) 22%,transparent)}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-bank-app-member #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{
-  border-top-color:transparent;background:linear-gradient(#d6e6d9,#d6e6d9) center/100% 1px no-repeat
+  border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat
  }
 }
 @media(max-width:1023px){
@@ -146,7 +146,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-report-transactions{align-conten
 body.f4-bank-app-member #dashboardView .f4-bank-report-transactions>.f4-bank-screen-subhead{margin:0}
 @media(min-width:1024px){
  body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page:not(.hidden){
-  width:100%;max-width:none
+  width:100%;max-width:var(--f4-content-max);margin-inline:auto
  }
  body.f4-bank-app-member #dashboardView #pagePribadi #v12Private:not(.hidden){
   display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
@@ -182,7 +182,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-report-transactions>.f4-bank-scr
   padding:19px 20px
  }
  body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history,#bank-report).f4-bank-screen:not(.hidden){
-  width:100%;max-width:none;margin:0;gap:16px
+  width:100%;max-width:var(--f4-content-max);margin:0 auto;gap:16px
  }
  body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden){
   grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:start
