@@ -2320,9 +2320,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     {id:'management',label:'Pengelolaan',icon:'user',admin:true,tabs:[['admin','Data anggota'],['master','Harga barang'],['bank-admin-docs','Dokumentasi & inventaris']]},
     {id:'report',label:'Laporan',icon:'database',admin:true,tabs:[['laporan','Laporan keuangan'],['bank-admin-progress','Perkembangan']]},
     {id:'saving',label:'Tabungan',icon:'wallet',member:true,tabs:[['pribadi','Tabungan saya']]},
-    {id:'withdrawal',label:'Pencairan',icon:'wallet',member:true,tabs:[['bank-payout','Ajukan pencairan']]},
-    {id:'statement',label:'Riwayat',icon:'edit',member:true,tabs:[['bank-history','Riwayat transaksi']]},
-    {id:'memberreport',label:'Laporan',icon:'database',member:true,tabs:[['bank-report','Laporan tabungan']]},
+    {id:'withdrawal',label:'Pencairan',icon:'cash-out',member:true,tabs:[['bank-payout','Ajukan pencairan']]},
+    {id:'statement',label:'Riwayat',icon:'history',member:true,tabs:[['bank-history','Riwayat transaksi']]},
+    {id:'memberreport',label:'Laporan',icon:'file-text',member:true,tabs:[['bank-report','Laporan tabungan']]},
     {id:'memberinfo',label:'Info Bank Sampah',icon:'globe',member:true,tabs:[['bank-member-info','Info Bank Sampah']]},
     {id:'memberdocs',label:'Dokumentasi',icon:'image',member:true,tabs:[['bank-member-docs','Dokumentasi']]}
   ];
@@ -2331,6 +2331,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     back:'<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>',
     edit:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M7 13h5M7 17h8"/>',
     wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2M7 3h12"/>',
+    'cash-out':'<rect x="2.5" y="9" width="19" height="12" rx="2"/><circle cx="12" cy="15" r="2.5"/><path d="M12 7V2m-3 3 3-3 3 3"/>',
+    history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    'file-text':'<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M8 12h8M8 16h8"/>',
     leaf:'<path d="M20 4c-8 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-7 10-16Z"/><path d="M4 21c2-5 6-9 12-12"/>',
     database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 2 4 3 9 3s9-1 9-3V5M3 12c0 2 4 3 9 3s9-1 9-3"/>',
     globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>',
