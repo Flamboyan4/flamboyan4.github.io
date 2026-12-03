@@ -40,6 +40,11 @@ try{
    }});
  },{album,upload});
  await page.getByText('Album warga',{exact:true}).first().waitFor();
+ const search=page.getByRole('searchbox',{name:'Cari dokumentasi'});
+ assert.equal(await search.evaluate(e=>getComputedStyle(e).height),'44px');
+ assert.equal(await search.evaluate(e=>getComputedStyle(e).borderRadius),'10px');
+ await search.fill('tidak ditemukan');assert.equal(await page.locator('tbody tr').count(),0);
+ await search.clear();
  const row=page.locator('tbody tr').first();assert.ok((await row.textContent()).includes('Warga uji'));
  const actions=row.locator('.f4-doc-actions');assert.equal(await actions.locator('svg').count(),3);
  assert.equal(await actions.evaluate(e=>getComputedStyle(e).flexWrap),'nowrap');
