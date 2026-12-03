@@ -71,7 +71,7 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
         div.append(node('dt',name),node('dd',rupiah.format(residents.reduce((sum,r) => sum+(r.paid[type]||0),0))));
         return div;
       }));
-    el('export').disabled = !payerId || exportInProgress;
+    el('export').disabled = el('payer').disabled || exportInProgress;
     el('export-info').textContent = '';
     renderYear();
   }
@@ -185,6 +185,11 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
   __f4.window.addEventListener('scroll',closeDetail,true);
   __f4.window.addEventListener('resize',closeDetail);
 
+  function annualState(entry,source) {
+    const paid=total(entry.paid),due=total(entry.due);
+    const balance=Object.entries(entry.due).reduce((sum,[type,amount])=>sum+Math.max(0,amount-(entry.paid[type]||0)),0);
+    return entry.period<source.firstMonth&&!paid?'archive':!due?(paid?'recorded':'exempt'):balance===0?'settled':paid?'partial':entry.period>source.today?'future':'unpaid';
+  }
   function renderYear() {
     closeDetail();
     if (!yearModel) return;
@@ -202,12 +207,7 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
       const row = node('div',null,'pm-year-row');
       const name = node('strong',member.nama); name.append(node('small',member.rumah));row.append(name);
       for (const entry of member.years) {
-        const paid = total(entry.paid), due = total(entry.due);
-        const balance = __f4.globals.Object.entries(entry.due).reduce((sum,[type,amount]) =>
-          sum+__f4.globals.Math.max(0,amount-(entry.paid[type]||0)),0);
-        const state = entry.period < yearModel.firstMonth && !paid ? 'archive' :
-          !due ? (paid ? 'recorded' : 'exempt') : balance === 0 ? 'settled' : paid ? 'partial' :
-          entry.period > yearModel.today ? 'future' : 'unpaid';
+        const state = annualState(entry,yearModel);
         const cell = node('button',null,'pm-month-cell');cell.type = 'button';cell.dataset.state = state;
         cell.setAttribute('aria-label',member.nama+', '+monthName(entry.period,'long')+', '+states[state]+'. Lihat rincian.');
         cell.setAttribute('aria-haspopup','dialog');
@@ -270,27 +270,44 @@ window.F4PortalRuntime.define("/portal-live/payment-monitor.js",function(__f4){
     }
   }
   async function download() {
-    const payerId = el('payer').value;
-    if (!model || !payerId || exportInProgress) return;
-    const periodAtClick = request;
-    exportInProgress = true; el('export').disabled = true; el('export-info').textContent = 'Menyiapkan Excel…';
-    let note = '';
-    try {
-      const [statement,writer] = await __f4.globals.Promise.all([read('resident-statement',{payerId}),import('./resident-workbook.js?v=1')]);
-      if (statement.profile.id !== payerId) throw (0,__f4.globals.Error)('Identitas warga pada unduhan tidak sesuai.');
-      if (periodAtClick !== request || el('payer').value !== payerId) return;
-      const file = await writer.workbook(statement,names);
-      if (periodAtClick !== request || el('payer').value !== payerId) return;
-      const url = __f4.globals.URL.createObjectURL(file), link = __f4.globals.document.createElement('a');
-      link.href = url; link.download = ('Iuran-' + [statement.profile.nama,statement.profile.rumah].filter(__f4.globals.Boolean).join('-')).replace(/[^\p{L}\p{N}._-]+/gu,'-') + '.xlsx';
-      __f4.globals.document.body.append(link); link.click(); link.remove();
-      (0,__f4.globals.setTimeout)(() => __f4.globals.URL.revokeObjectURL(url),60000);
-      note = 'File Excel untuk ' + statement.profile.nama + ' sudah disiapkan.';
-    } catch(error) { note = 'Unduhan gagal. ' + error.message; }
-    finally {
-      exportInProgress = false;
-      if (model) render();
-      if (note && periodAtClick === request && el('payer').value === payerId) el('export-info').textContent = note;
+    const payerId=el('payer').value;
+    if(!model||exportInProgress||el('payer').disabled)return;
+    const periodAtClick=request,period=model.period,year=el('year').value,filter=el('status-filter')?.value||'';
+    const current=()=>periodAtClick===request&&el('payer').value===payerId&&(payerId||(el('year').value===year&&(el('status-filter')?.value||'')===filter));
+    const selectedRows=model.records.map(amounts).filter(row=>!filter||row.state===filter);
+    exportInProgress=true;el('export').disabled=true;el('export-info').textContent='Menyiapkan Excel…';
+    let note='';
+    try{
+      let file,filename;
+      if(payerId){
+        const [statement,writer]=await __f4.globals.Promise.all([read('resident-statement',{payerId}),import('./resident-workbook.js?v=2')]);
+        if(statement.profile.id!==payerId)throw Error('Identitas warga pada unduhan tidak sesuai.');
+        if(!current())return;
+        file=await writer.workbook(statement,names);
+        filename=('Iuran-'+[statement.profile.nama,statement.profile.rumah].filter(Boolean).join('-')).replace(/[^\p{L}\p{N}._-]+/gu,'-')+'.xlsx';
+        note='File Excel untuk '+statement.profile.nama+' sudah disiapkan.';
+      }else{
+        const [annual,writer]=await __f4.globals.Promise.all([read('payment-monitor',{period:year+'-12',year:'1'}),import('./resident-workbook.js?v=2')]);
+        if(!current())return;
+        if(annual.period!==year+'-12'||!Array.isArray(annual.records)||!Array.isArray(annual.months)||annual.months.length!==12)throw Error('Data tahunan tidak lengkap.');
+        const ids=filter?new Set(selectedRows.map(r=>r.member.id)):null;
+        const rows=selectedRows.map(r=>({nama:r.member.nama,rumah:r.member.rumah,paid:r.member.paid,paidTotal:r.paid,due:r.due,balance:r.balance,status:states[r.state]}));
+        const annualRows=annual.records.filter(r=>!ids||ids.has(r.id)).map(r=>{
+          const entries=new Map((r.years||[]).map(e=>[e.period,e]));
+          return {nama:r.nama,rumah:r.rumah,statuses:annual.months.map(p=>entries.has(p)?states[annualState(entries.get(p),annual)]:'Data tidak tersedia')};
+        });
+        file=await writer.allResidentsWorkbook({period,year,rows,annualRows,categories:names,months:annual.months.map(p=>monthName(p,'long').split(' ')[0])});
+        filename='Rekap-Iuran-'+period+'-Tahunan-'+year+(filter?'-'+filter:'')+'.xlsx';
+        note='Rekap Excel sudah disiapkan.';
+      }
+      if(!current())return;
+      const url=__f4.globals.URL.createObjectURL(file),link=__f4.globals.document.createElement('a');
+      link.href=url;link.download=filename;__f4.globals.document.body.append(link);link.click();link.remove();
+      (0,__f4.globals.setTimeout)(()=>__f4.globals.URL.revokeObjectURL(url),60000);
+    }catch(error){note='Unduhan gagal. '+error.message;}
+    finally{
+      exportInProgress=false;if(model)render();
+      if(note&&current())el('export-info').textContent=note;
     }
   }
 
