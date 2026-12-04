@@ -176,3 +176,11 @@ for(const components of [{cash:{metricFont:23}},{arisan:{metricFont:33}},{storie
 assert.equal((await write({id:'site',revision:25,action:'publish',value:portalNative})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,portalNative.components);
 console.log('CMS_NATIVE_PORTAL_TYPOGRAPHY_GRID_VALIDATED_OK');
+
+const contentNative={...defaults,components:{agenda:{titleFont:19,gap:8,responsive:{phone:{titleFont:17,gap:12}}},projects:{titleFont:18,gap:20,projectColumns:2,responsive:{tablet:{projectColumns:1},phone:{gap:8}}}}};
+for(const components of [{agenda:{titleFont:13}},{agenda:{gap:33}},{agenda:{projectColumns:2}},{projects:{projectColumns:4}},{projects:{responsive:{phone:{projectColumns:2}}}},{stories:{titleFont:20}}]){
+ assert.equal((await write({id:'site',revision:26,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:26,action:'publish',value:contentNative})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,contentNative.components);
+console.log('CMS_NATIVE_AGENDA_PROJECT_CONTROLS_VALIDATED_OK');
