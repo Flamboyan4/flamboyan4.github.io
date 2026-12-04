@@ -19,6 +19,18 @@ try{
   window.cmsEntries=[];window.cmsWrites=[];
   const {mountStudio}=await import('/portal-live/website-studio.js');
   await mountStudio(document.querySelector('#studio'),{send:async(url,options={})=>{
+   if(url.endsWith('/api/v2/gallery')){
+    window.galleryReads=(window.galleryReads||0)+1;
+    if(window.galleryReads===1)throw Error('temporary network');
+    return {ok:true,albums:[{id:'a',title:'Kerja bakti'},{id:'b',title:'Kegiatan warga'}],suppressedDriveIds:['suppressed'],photos:[
+     {id:'p1',albumId:'a',driveId:'photo123',url:'https://lh3.googleusercontent.com/d/photo123',status:'ditinjau',caption:'Foto gapura'},
+     {id:'p2',albumId:'b',driveId:'photo456',url:'https://lh3.googleusercontent.com/d/photo456',status:'baru',caption:'Foto taman'},
+     {id:'p3',albumId:'a',driveId:'suppressed',url:'https://lh3.googleusercontent.com/d/suppressed',status:'baru',caption:'Foto tersembunyi'},
+     {id:'p4',albumId:'a',driveId:'private',url:'https://lh3.googleusercontent.com/d/private',status:'ditolak',caption:'Foto ditolak'},
+     {id:'p5',albumId:'a',driveId:'unsafe',url:'https://example.invalid/d/unsafe',status:'baru',caption:'Foto asing'},
+     {id:'p6',albumId:'a',driveId:'r2:00000000-0000-0000-0000-000000000001',url:'https://api.flamboyan4.web.id/api/v2/gallery/image/r2%3A00000000-0000-0000-0000-000000000001',status:'baru',caption:'Foto R2'}
+    ]};
+   }
    if(url.includes('/public/'))return {ok:true,agenda:[{title:'Agenda dinamis'}]};
    if(options.method==='POST'){
     const p=JSON.parse(options.body);window.cmsWrites.push(p);
@@ -46,11 +58,30 @@ try{
  await page.getByRole('button',{name:'Tambah Perkembangan Bank Sampah',exact:true}).click();
  assert.equal(await page.getByRole('combobox',{name:'Sumber data'}).last().inputValue(),'bank-progress');
  await page.getByRole('button',{name:'Hapus blok',exact:true}).last().click();
+ await page.getByText('Tambah blok dari library',{exact:true}).click();
+ await page.getByRole('button',{name:'Tambah Gambar',exact:true}).click();
+ await page.getByText('Pilih dari galeri publik',{exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-cms-assets')?.textContent.includes('Galeri gagal dimuat'));
+ await page.getByRole('button',{name:'Muat ulang galeri'}).click();
+ await page.getByRole('button',{name:'Pilih Foto gapura',exact:true}).waitFor();
+ assert.equal(await page.locator('.f4-cms-asset').count(),3);
+ await page.getByRole('combobox',{name:'Filter album'}).selectOption('b');
+ assert.equal(await page.locator('.f4-cms-asset').count(),1);
+ await page.getByRole('combobox',{name:'Filter album'}).selectOption('');
+ await page.getByRole('textbox',{name:'Cari foto atau album'}).fill('gapura');
+ assert.equal(await page.locator('.f4-cms-asset').count(),1);
+ await page.getByRole('button',{name:'Pilih Foto gapura',exact:true}).click();
+ assert.equal(await page.getByRole('textbox',{name:'Tautan gambar HTTPS'}).inputValue(),'https://lh3.googleusercontent.com/d/photo123');
+ assert.equal(await page.locator('.f4-cms-preview-frame figure img').getAttribute('src'),'https://lh3.googleusercontent.com/d/photo123');
+ await page.getByRole('textbox',{name:'Keterangan gambar'}).fill('Gapura lingkungan');
+ assert.equal(await page.locator('.f4-cms-preview-frame figure img').getAttribute('alt'),'Gapura lingkungan');
+ assert.equal(await page.evaluate(()=>window.cmsWrites.length),0);
  await page.getByRole('checkbox',{name:'Tampilkan pada menu Portal Utama'}).check();
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries[0]?.revision===1);
  assert.equal(await page.evaluate(()=>window.cmsEntries[0].published),null);
- assert.deepEqual(await page.evaluate(()=>window.cmsEntries[0].draft.blocks.map(b=>[b.type,b.module??null])),[['text',null],['module','agenda']]);
+ assert.deepEqual(await page.evaluate(()=>window.cmsEntries[0].draft.blocks.map(b=>[b.type,b.module??null])),[['text',null],['module','agenda'],['image',null]]);
+ assert.equal(await page.evaluate(()=>window.cmsEntries[0].draft.blocks[2].url),'https://lh3.googleusercontent.com/d/photo123');
  await page.getByRole('button',{name:'Publikasikan'}).click();
  await page.waitForFunction(()=>window.cmsEntries[0]?.published?.title==='Informasi Lingkungan');
  await page.getByRole('button',{name:'Semua laman'}).click();
