@@ -12,12 +12,20 @@ let entry=null,publicMismatch=false;const writes=[],errors=[],versions=[];
 page.on('pageerror',e=>errors.push(e.stack||String(e)));
 const response=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'},body:JSON.stringify(data)});
 try{
- await page.route('**/*',async route=>{
+ const memberReads=[],memberWrites=[];
+ const attachRoutes=async(page,member=false)=>page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url()),method=req.method();
   if(u.origin===api){
    if(method==='OPTIONS')return response(route,{},204);
    if(u.pathname==='/api/v2/auth/renew'&&method==='POST')return response(route,{ok:true});
-   if(u.pathname==='/api/v2/auth/session')return response(route,{ok:true,account:{id:'fixture-admin',role:'superadmin',displayName:'Admin Pengujian',username:'fixture'}});
+   if(u.pathname==='/api/v2/auth/session')return response(route,member?{ok:true,account:{id:'fixture-member-account',role:'warga',displayName:'Anggota Uji',username:'member-fixture'},member:{id:'fixture-member',nama:'Anggota Uji',rumah:'UJI-01'}}:{ok:true,account:{id:'fixture-admin',role:'superadmin',displayName:'Admin Pengujian',username:'fixture'}});
+   if(member){
+    if(!['GET','HEAD'].includes(method)){memberWrites.push(u.pathname);return response(route,{ok:false,error:'Member write blocked by fixture'},403)}
+    memberReads.push(u.pathname);
+    if(u.pathname.startsWith('/api/v2/admin/')||u.pathname.startsWith('/api/superadmin/'))return response(route,{ok:false,error:'Forbidden in member fixture'},403);
+    if(u.pathname==='/api/member/savings')return response(route,{ok:true,anggota:{id:'fixture-member',nama:'Anggota Uji',rumah:'UJI-01'},saldoTersediaRp:25000,totalCairRp:0,riwayatLengkap:true,mutasi:[{id:'fixture-credit',tanggal:'2026-11-01',jenis:'kredit',jumlahRp:25000}],setoran:[{id:'fixture-pending',tanggal:'2026-11-15',status:'estimasi',beratGram:1000,estimasiRp:5000,rincian:[{barang:'Kardus',beratGram:1000,tarifWargaRpPerKg:5000,estimasiRp:5000}]}]});
+    if(u.pathname==='/api/member/bank/payout-requests')return response(route,{ok:true,items:[]});
+   }
    if(u.pathname==='/api/v2/public/website')return response(route,{ok:true,site:publicMismatch?null:entry?.published??null,menu:[]});
    if(u.pathname==='/api/v2/admin/website'){
     if(method==='POST'){const body=req.postDataJSON();writes.push(body);assert.equal(body.revision,entry?.revision??0);entry={id:'site',kind:'site',revision:body.revision+1,draft:body.action==='restore'?structuredClone(versions.find(v=>v.revision===body.restoreRevision).draft):body.value,published:body.action==='publish'?body.value:entry?.published??null,updatedAt:'2026-12-04'};versions.unshift({revision:entry.revision,action:body.action,draft:structuredClone(entry.draft),created_at:'2026-12-04'});return response(route,{ok:true,entry})}
@@ -35,6 +43,7 @@ try{
   const type={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'}[extname(path)]||'application/octet-stream';
   return route.fulfill({contentType:type,body:readFileSync(path)});
  });
+ await attachRoutes(page);
  await page.goto(origin+'/superadmin/?halaman=website');
  await page.getByRole('tab',{name:'Editor visual',exact:true}).click({timeout:45000});
  await page.getByRole('button',{name:'Mulai edit langsung',exact:true}).click();
@@ -431,6 +440,40 @@ try{
  await editor.getByRole('button',{name:'Simpan draf',exact:true}).scrollIntoViewIfNeeded();
  assert.ok(await editor.getByRole('button',{name:'Simpan draf',exact:true}).evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.f4-live-controls').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1}));
  assert.equal(writes.length,5);
+ // Independent member context: real HTML, router and components; synthetic API only.
+ const memberPage=await browser.newPage({viewport:{width:1366,height:900}});
+ try{
+  await attachRoutes(memberPage,true);
+  await memberPage.goto(origin+'/bank-sampah/');
+  const homeBalance=memberPage.locator('#f4BankAppMemberBalance');
+  const homeAmount=homeBalance.locator('.f4-bank-member-balance-value');
+  await homeBalance.waitFor({state:'visible',timeout:60000});
+  await memberPage.waitForFunction(()=>document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-value')?.textContent==='••••••'&&document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-hint')?.textContent.includes('Gabungan'),{},{timeout:30000});
+  assert.equal(await homeAmount.evaluate(n=>getComputedStyle(n).fontSize),'36px');
+  await memberPage.setViewportSize({width:390,height:844});
+  await memberPage.waitForFunction(()=>getComputedStyle(document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-value')).fontSize==='28px');
+  assert.equal(await homeAmount.textContent(),'••••••');
+  await homeBalance.getByRole('button',{name:'Tampilkan saldo',exact:true}).click();
+  assert.match(await homeAmount.textContent(),/30[.,]000/);
+  await homeBalance.getByRole('button',{name:'Sembunyikan saldo',exact:true}).click();
+  assert.equal(await homeAmount.textContent(),'••••••');
+  await homeBalance.getByRole('button',{name:'Buka Tabungan',exact:true}).click();
+  const savings=memberPage.locator('#f4BankSavingsHero'),savingsAmount=savings.locator('#f4BankSavingsBalance');
+  await savings.waitFor({state:'visible',timeout:30000});
+  await memberPage.waitForFunction(()=>document.querySelector('#f4BankSavingsBalance')?.textContent==='••••••'&&getComputedStyle(document.querySelector('#f4BankSavingsBalance')).fontSize==='38px');
+  await savings.getByRole('button',{name:'Tampilkan saldo',exact:true}).click();
+  await memberPage.waitForFunction(()=>/25[.,]000/.test(document.querySelector('#f4BankSavingsBalance')?.textContent||''));
+  assert.match(await savings.locator('#f4BankSavingsPending').textContent(),/5[.,]000/);
+  await savings.getByRole('button',{name:'Sembunyikan saldo',exact:true}).click();
+  assert.equal(await savingsAmount.textContent(),'••••••');
+  await memberPage.setViewportSize({width:1366,height:900});
+  await memberPage.waitForFunction(()=>getComputedStyle(document.querySelector('#f4BankSavingsBalance')).fontSize==='38px');
+  assert.ok(memberReads.includes('/api/member/savings'));
+  assert.deepEqual(memberWrites,[]);
+  assert.equal(writes.length,5);
+  assert.equal(await memberPage.locator('.f4-live-studio').count(),0);
+  console.log('CMS_NATIVE_MEMBER_PUBLISHED_RESPONSIVE_AND_PRIVACY_OK');
+ }finally{await memberPage.close()}
  console.log('CMS_NATIVE_SHORT_VIEWPORT_WORKSPACE_REACHABLE_OK');
  console.log('CMS_NATIVE_PUBLICATION_VERIFY_RESTORE_OK');
  console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');
