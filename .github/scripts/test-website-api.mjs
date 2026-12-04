@@ -107,3 +107,10 @@ assert.equal((await write({id:'site',revision:15,action:'publish',value:{...defa
 assert.equal((await write({id:'site',revision:15,action:'publish',value:defaults})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,{});
 console.log('CMS_CROSS_PORTAL_COMPONENTS_VALIDATED_OK');
+
+const privateFinance={...defaults,components:{'cash-private':{padding:12},'cash-private-summary':{radius:16},'cash-private-activity':{background:'#ffffff'}}};
+assert.equal((await write({id:'site',revision:16,action:'publish',value:privateFinance})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{'cash-private':{padding:12},'cash-private-summary':{radius:16},'cash-private-activity':{background:'#FFFFFF'}});
+assert.equal((await write({id:'site',revision:17,action:'publish',value:{...privateFinance,components:{'cash-private':{hidden:true}}}})).status,400);
+assert.equal((await write({id:'site',revision:17,action:'publish',value:defaults})).status,200);
+console.log('CMS_AUTHENTICATED_FINANCE_COMPONENTS_OK');

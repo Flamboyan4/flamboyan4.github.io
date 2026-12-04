@@ -197,7 +197,7 @@ export async function mountStudio(root,{send}){
   const start=button('Mulai edit langsung',async()=>{
    if(!window.F4LiveStudio){status('Editor langsung belum tersedia. Muat ulang website.',true);return}
    start.disabled=true;
-   try{await window.F4LiveStudio.open({site:clone(value),revision:editing.revision||0})}catch(e){status(e.message,true)}finally{start.disabled=false}
+   try{await window.F4LiveStudio.open({site:clone(value),revision:editing.revision||0,dirty})}catch(e){status(e.message,true)}finally{start.disabled=false}
   },{primary:true});
   wrap.append(start);body.append(wrap);return ()=>{};
  }

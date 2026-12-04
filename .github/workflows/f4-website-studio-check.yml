@@ -27,6 +27,7 @@ jobs:
           node --check portal-live/website-page.js
           node --input-type=module --check < portal-live/website-renderer.js
           node --input-type=module --check < portal-live/website-studio.js
+          node --input-type=module --check < portal-live/website-live-editor.js
           node --experimental-sqlite .github/scripts/test-website-api.mjs
       - name: Browser editor and preview tests
         run: |

@@ -137,12 +137,12 @@ try{
   document.body.append(d);
   const apply=new Function('document',source+'return cmsApplyPresentation')(document);
   const nav=d.querySelector('.f4-book-menu-list'),main=d.querySelector('main'),original=nav.querySelector('[data-menu-group="monitor"]');let clicked=0;original.onclick=()=>clicked++;
-  apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:'cash'},{key:'home',label:''}]},components:{cash:{padding:12,background:'#ffffff'}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
-  const ok=nav.firstElementChild===original&&original.textContent==='Pantau Iuran'&&main.firstElementChild.id==='f4-public-cash'&&main.children[2].id==='keuangan'&&original.querySelector('.f4-svg-cash')&&main.firstElementChild.style.getPropertyValue('--f4-component-padding')==='12px';
+  apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:'cash'},{key:'home',label:''}]},components:{cash:{padding:12,background:'#ffffff'},'cash-private':{radius:12}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
+  const ok=nav.firstElementChild===original&&original.textContent==='Pantau Iuran'&&main.firstElementChild.id==='f4-public-cash'&&main.children[1].id==='keuangan'&&main.children[2].querySelector('#banner-slider-container')&&original.querySelector('.f4-svg-cash')&&main.firstElementChild.style.getPropertyValue('--f4-component-padding')==='12px'&&main.querySelector('#keuangan').style.getPropertyValue('--f4-component-radius')==='12px';
   for(let i=0;i<20;i++)apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:i%2?'cash':'calendar'},{key:'home',label:''}]},components:{cash:{padding:12}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
   const repeated=original.querySelectorAll('.f4-studio-menu-icon').length===1&&original.textContent==='Pantau Iuran';
   original.click();apply(null);
-  const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.querySelector('#banner-slider-container')&&clicked===1&&original.querySelector('i')&&!main.querySelector('#f4-public-cash').style.getPropertyValue('--f4-component-padding');
+  const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.querySelector('#banner-slider-container')&&clicked===1&&original.querySelector('i')&&!main.querySelector('#f4-public-cash').style.getPropertyValue('--f4-component-padding')&&!main.querySelector('#keuangan').style.getPropertyValue('--f4-component-radius');
   const details={ok:!!ok,reset:!!reset,repeated};d.remove();return details;
  },presentation);
  assert.deepEqual(navigationResult,{ok:true,reset:true,repeated:true});

@@ -1313,11 +1313,11 @@ async function refreshCmsDesign(){
  else if(cmsActiveSite){applyCmsDesign(cmsActiveSite.design);cmsApplyPresentation(cmsActiveSite)}
  else applyCmsDesign(undefined);
  const data=await readCmsMenu();
- if(data&&cmsPreviewDesign===null){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
+ if(data&&cmsPreviewDesign===null&&!cmsLiveSession){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
 }
 window.F4LiveStudio={
  checkAccess(){if(cmsLiveSession&&!cmsLiveAllowed())void cmsLiveSession.close(false)},
- async open({site,revision}){
+ async open({site,revision,dirty=false}){
   if(cmsPreviewMode||!cmsLiveAllowed())throw Error('Editor hanya tersedia untuk Superadmin terverifikasi.');
   if(cmsLiveSession)return;
   if(!mountedContent||navigationPending)throw Error('Halaman belum siap untuk diedit.');
@@ -1353,7 +1353,7 @@ window.F4LiveStudio={
    }
   };
   cmsLiveSession=state;
-  try{const live=module.mountLiveEditor({site:state.site,revision,bridge});state.close=live.close;await live.start()}catch(e){if(state.close)await state.close(false);else await bridge.finish(false);throw e}
+  try{const live=module.mountLiveEditor({site:state.site,revision,bridge,initialDirty:dirty});state.close=live.close;await live.start()}catch(e){if(state.close)await state.close(false);else await bridge.finish(false);throw e}
  }
 };
 if(cmsPreviewMode){

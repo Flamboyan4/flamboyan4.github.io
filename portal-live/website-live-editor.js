@@ -11,8 +11,8 @@ const pages={portal:[['','Beranda'],['?halaman=kas-warga','Kas warga'],['?halama
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
 function select(label,choices,value,onchange){const s=el('select');s.setAttribute('aria-label',label);for(const [key,name] of choices){const o=el('option',name);o.value=key;s.append(o)}s.value=value;s.onchange=()=>onchange(s.value);return s}
-export function mountLiveEditor({site,revision,bridge}){
- let draft=structuredClone(site),rev=revision,portal='portal',page='',global=false,selected='',dirty=false,busy=false,closed=false;
+export function mountLiveEditor({site,revision,bridge,initialDirty=false}){
+ let draft=structuredClone(site),rev=revision,portal='portal',page='',global=false,selected='',dirty=initialDirty,busy=false,closed=false;
  const panel=el('aside',undefined,'f4-live-studio');panel.dataset.f4Persistent='studio';panel.setAttribute('aria-label','Editor website langsung');
  const head=el('div',undefined,'f4-live-head'),controls=el('div',undefined,'f4-live-controls'),fields=el('div',undefined,'f4-live-fields'),notice=el('p','Draf · belum berlaku untuk warga','f4-live-notice');notice.setAttribute('role','status');
  const title=el('strong','Edit website langsung'),minimize=button('Ringkas',()=>{const hidden=panel.toggleAttribute('data-minimized');minimize.textContent=hidden?'Buka editor':'Ringkas'}),exit=button('Tutup',()=>void requestClose());
@@ -41,11 +41,11 @@ export function mountLiveEditor({site,revision,bridge}){
    const row=el('div',undefined,'f4-live-field'),input=el('input'),display=el('small'),caption=el('label',label);
    input.type=type==='color'?'color':'range';input.setAttribute('aria-label',label);
    if(type==='number'){input.min=String(min);input.max=String(max);input.step='1'}
-   const inherited=!selected&&!global?draft.design?.global?.[key]:undefined,own=config[key];
+   const inherited=!selected&&!global?draft.design?.global?.[key]:undefined,own=config[key],override=!selected&&global&&draft.design?.[portal]?.[key]!==undefined;
    input.value=own??inherited??(type==='color'?(selected?'#ffffff':base[i]):fallback);
-   display.textContent=own===undefined?(inherited===undefined?'Bawaan':'Global'):String(own)+(type==='number'?' px':'');
+   display.textContent=override?'Ditimpa portal':own===undefined?(inherited===undefined?'Bawaan':'Global'):String(own)+(type==='number'?' px':'');
    const reset=button('Reset',()=>{write(key,null);render()});reset.setAttribute('aria-label','Reset '+label);reset.disabled=own===undefined;
-   input.oninput=()=>{const val=type==='color'?input.value:Number(input.value);write(key,val);display.textContent=String(val)+(type==='number'?' px':'');reset.disabled=false};
+   input.oninput=()=>{const val=type==='color'?input.value:Number(input.value);write(key,val);display.textContent=override?'Ditimpa portal':String(val)+(type==='number'?' px':'');reset.disabled=false};
    row.append(caption,display,input,reset);fields.append(row);
   }
   if(selected&&['banner','stories'].includes(selected)){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=!config.hidden;c.onchange=()=>write('hidden',c.checked?null:true);l.append(c,document.createTextNode(' Tampilkan bagian'));fields.append(l)}
