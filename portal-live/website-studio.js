@@ -50,7 +50,7 @@ export async function mountStudio(root,{send}){
   if(!id||id==='site'&&tab==='pages'){status('Alamat laman tidak valid.',true);return}
   if(action==='publish'&&!await confirm(tab==='pages'?'Publikasikan laman dan perubahan menu ini?':'Terapkan pengaturan website ke publik?'))return;
   if(action==='unpublish'&&!await confirm('Tarik publikasi? Draf dan riwayat versi tetap tersimpan.'))return;
-  busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;status('Menyimpan…');
+  busy=true;const disabledBefore=new Map([...body.querySelectorAll('button')].map(b=>[b,b.disabled]));for(const b of disabledBefore.keys())b.disabled=true;status('Menyimpan…');
   try{
    const result=await send(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,revision:editing.revision||0,action,value,...extra})});
    if(!current())return;
@@ -59,8 +59,8 @@ export async function mountStudio(root,{send}){
    if(action==='publish'||action==='unpublish')document.dispatchEvent(new CustomEvent('f4:website-published'));
    status(action==='publish'?'Perubahan dipublikasikan.':action==='unpublish'?'Publikasi ditarik.':action==='restore'?'Versi dipulihkan sebagai draf.':'Draf tersimpan.');
    await versions();draw();
-  }catch(e){status(e.message,true);for(const b of body.querySelectorAll('button'))b.disabled=false}
-  finally{busy=false}
+  }catch(e){status(e.message,true)}
+  finally{busy=false;for(const [b,disabled] of disabledBefore)if(b.isConnected)b.disabled=disabled}
  };
  async function versions(){
   if(!editing?.id){versionRows=[];return}

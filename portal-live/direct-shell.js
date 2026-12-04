@@ -624,7 +624,7 @@ window.F4PortalNavigation={
   if(sessionCheckCompleted)notifyRole();rememberActiveUrl();
   // Section order belongs to the home content, not the shared navigation shell.
   window.F4MobileSheets?.refresh?.();
-  if(cmsPreviewMode)window.parent.postMessage({type:'f4:studio-ready'},location.origin);
+  if(cmsPreviewMode){cmsPreviewMounted=true;window.parent.postMessage({type:'f4:studio-ready'},location.origin)}
  },
  register(key,factory,{mounted}={}){
   if(!['portal','bank','book','superadmin','rapat','dokumentasi','cms',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
@@ -1290,7 +1290,7 @@ if(window.MutationObserver){
 // One managed set of variables on the document root; no stylesheet injection.
 const cmsDesignFields={primary:['--f4-studio-primary','color'],tint:['--f4-studio-tint','color'],line:['--f4-studio-line','color'],contentWidth:['--f4-studio-content-width',760,1440],gutter:['--f4-studio-gutter',8,40],controlRadius:['--f4-studio-control-radius',4,24],controlHeight:['--f4-studio-control-height',36,56],inputFont:['--f4-studio-input-font',13,18],panelRadius:['--f4-studio-panel-radius',4,28],sideIcon:['--f4-studio-side-icon',16,26],sideRow:['--f4-studio-side-row',36,56],gridGap:['--f4-studio-grid-gap',8,32]};
 const cmsPreviewMode=window.parent!==window&&new URLSearchParams(location.search).get('f4studio')==='preview';
-let cmsPreviewDesign=null;
+let cmsPreviewDesign=null,cmsPreviewMounted=false;
 function applyCmsDesign(design){
  const scope=['bank','book','superadmin'].includes(activePortalKey)?activePortalKey:'portal';
  const values={...(design?.global||{}),...(design?.[scope]||{})};
@@ -1311,9 +1311,9 @@ async function refreshCmsDesign(){
  if(data&&cmsPreviewDesign===null){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
 }
 if(cmsPreviewMode){
- window.F4StudioPreview={ready:()=>!!mountedContent&&sessionCheckCompleted&&!navigationPending,async navigate(path){
+ window.F4StudioPreview={ready:()=>cmsPreviewMounted&&!!mountedContent&&sessionCheckCompleted&&!navigationPending,async navigate(path){
   const url=new URL(path,location.origin),key=portalKey(url.pathname);
-  if(url.origin!==location.origin||!['portal','bank','book','superadmin'].includes(key)||!mountedContent||!contentAdapters.has(key)||!sessionCheckCompleted||navigationPending)return false;
+  if(url.origin!==location.origin||!['portal','bank','book','superadmin'].includes(key)||!cmsPreviewMounted||!mountedContent||!contentAdapters.has(key)||!sessionCheckCompleted||navigationPending)return false;
   url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',shellRelease);
   return navigatePortal(url.href,{replace:true});
  }};
