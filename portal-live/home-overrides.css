@@ -100,7 +100,7 @@
 .f4-home-slide-nav{display:none}
 #arisan #f4-arisan-slides>div{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:0}
 #arisan #f4-arisan-slides>div>div:first-child{position:relative;z-index:1;min-width:0;width:100%;display:grid;gap:5px}
-#arisan #f4-arisan-slides h4{margin:0;font-size:clamp(19px,2.1vw,24px);font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+#arisan #f4-arisan-slides h4{margin:0;font-size:var(--f4-component-metricFont,clamp(19px,2.1vw,24px));text-align:var(--f4-component-metricAlign,inherit);font-weight:750;line-height:1.25;overflow-wrap:anywhere}
 #arisan #f4-arisan-slides .f4-arisan-period{margin:0;font-size:13px;font-weight:550;line-height:1.4;overflow-wrap:anywhere}
 #arisan #f4-arisan-slides .f4-arisan-address{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 #arisan #f4-arisan-slides .f4-arisan-address[hidden]{display:none}
@@ -109,7 +109,7 @@
 @media(max-width:767px){
  #arisan #f4-arisan-slides{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
  #arisan #f4-arisan-slides>div{box-sizing:border-box;padding:15px 12px;min-height:112px}
- #arisan #f4-arisan-slides h4{font-size:19px}
+ #arisan #f4-arisan-slides h4{font-size:var(--f4-component-metricFont,19px)}
 }
 /* Desktop agenda shows complete entries, with paging rather than clipped rows. */
 #f4-agenda-desktop-pages{display:none}

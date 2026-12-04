@@ -1168,12 +1168,12 @@ function cmsComponentStyle(node,key,config){
   node.toggleAttribute('data-f4-studio-'+field,valid);
   if(valid)node.style.setProperty(variable,type==='color'?val:val+'px');else node.style.removeProperty(variable);
  }
- const scopedFields=[...(['sa-overview-metrics','book-actions','bank-admin-operations'].includes(key)?[['columns',1,key==='bank-admin-operations'?2:3,''],['gap',0,32,'px']]:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance'].includes(key)?[['metricFont',key==='sa-overview-metrics'?16:24,key==='sa-overview-metrics'?36:44,'px']]:[])];
+ const scopedFields=[...(['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)?[['columns',1,key==='bank-admin-operations'?2:3,''],['gap',0,32,'px']]:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)?[['metricFont',['sa-overview-metrics','arisan'].includes(key)?16:24,key==='arisan'?32:key==='sa-overview-metrics'?36:44,'px']]:[])];
  for(const [field,min,max,unit] of scopedFields){
   const value=values[field],property='--f4-component-'+field;
   if(Number.isInteger(value)&&value>=min&&value<=max)node.style.setProperty(property,value+unit);else node.style.removeProperty(property);
  }
- if(['sa-overview-metrics','book-balance','bank-admin-balance'].includes(key)){const align=values.metricAlign;if(['left','center','right'].includes(align))node.style.setProperty('--f4-component-metricAlign',align);else node.style.removeProperty('--f4-component-metricAlign')}
+ if(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)){const align=values.metricAlign;if(['left','center','right'].includes(align))node.style.setProperty('--f4-component-metricAlign',align);else node.style.removeProperty('--f4-component-metricAlign')}
  node.toggleAttribute('data-f4-studio-hidden',['banner','stories'].includes(key)&&values.hidden===true);
 }
 
@@ -1336,7 +1336,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-bank-v21');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-portal-v22');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={

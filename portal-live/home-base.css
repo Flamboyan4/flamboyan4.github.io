@@ -59,7 +59,7 @@ body {background:#fff;color:var(--f4-portal-text)}
 .f4-public-cash-card>div{min-width:0}
 .f4-public-cash-card small{display:block;color:#e6e2ff;font-size:12px;line-height:1.35}
 .f4-public-cash-card strong{display:block;font-weight:800;font-size:clamp(14px,2vw,20px);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.f4-public-cash-card>div:first-child strong{font-size:clamp(23px,4vw,32px)}
+.f4-public-cash-card>div:first-child strong{font-size:var(--f4-component-metricFont,clamp(23px,4vw,32px));text-align:var(--f4-component-metricAlign,inherit)}
 .f4-public-cash-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:7px 0 0;font-size:11px;line-height:1.5;color:#64748b}
 .f4-public-cash-note button{border:0;background:transparent;color:var(--f4-portal-primary);font:650 12px system-ui;cursor:pointer;padding:0}
 .f4-public-cash-note[hidden],.f4-public-cash-note button[hidden]{display:none}

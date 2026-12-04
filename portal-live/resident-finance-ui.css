@@ -59,6 +59,7 @@ body:not([data-preview-role]) #keuangan .f4-cash-mobile-actions,body[data-previe
   justify-content:center;gap:7px;background:linear-gradient(125deg,#4338ca 0%,#6550dd 55%,#794ce5 100%);border-color:#5145cd;
 }
 #keuangan .f4-cash-summary .mt-4 {margin-top:8px}
+#keuangan #sisa-saldo{font-size:var(--f4-component-metricFont,1.875rem);line-height:1.2;text-align:var(--f4-component-metricAlign,inherit);overflow-wrap:anywhere}
 #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions,
 body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {
   min-width:0;min-height:0;height:100%;max-height:100%;
@@ -297,7 +298,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-card-footer #saldo-bulan {font-size:13px}
   #keuangan .f4-cash-summary :is(#sisa-saldo,#pemasukan-bulan-ini,#pengeluaran-bulan-ini) {
     display:block;min-width:0;max-width:100%;line-height:1.2;white-space:normal;overflow-wrap:anywhere;
-    font-size:clamp(24px,7vw,31px);font-weight:800;letter-spacing:-.025em;
+    font-size:var(--f4-component-metricFont,clamp(24px,7vw,31px));font-weight:800;letter-spacing:-.025em;
     font-variant-numeric:tabular-nums;
   }
   #keuangan .f4-cash-summary .f4-cash-card-heading {gap:5px;align-items:center}
