@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,existsSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 const source=readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
 const {f4CmsPublic,f4CmsAdmin}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {f4CmsPublic,f4CmsAdmin};').toString('base64'));
@@ -208,3 +211,33 @@ for(const components of [{'bank-member-balance':{metricFont:45}},{'bank-saving-b
 assert.equal((await write({id:'site',revision:29,action:'publish',value:memberTypography})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,memberTypography.components);
 console.log('CMS_NATIVE_MEMBER_BALANCE_TYPOGRAPHY_VALIDATED_OK');
+
+// Isolated archive verification: use the real published response and no network.
+const archiveSite=(await (await read()).json()).site;
+const archiveCanonical=v=>Array.isArray(v)?v.map(archiveCanonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,archiveCanonical(v[k])])):v;
+const archiveBytes=JSON.stringify(archiveCanonical(archiveSite));
+const archiveHash=createHash('sha256').update(archiveBytes).digest('hex');
+const archiveDir=mkdtempSync(join(tmpdir(),'f4-archive-'));
+const previousCwd=process.cwd(),previousFetch=globalThis.fetch,previousExpected=process.env.EXPECTED_SHA256,previousArgv=process.argv.slice();
+try{
+ mkdirSync(join(archiveDir,'cloudflare'));
+ writeFileSync(join(archiveDir,'cloudflare/worker-terpadu-operasional-teruji.js'),source);
+ process.chdir(archiveDir);
+ process.argv.push('--snapshot');
+ globalThis.fetch=async url=>{
+  if(url==='https://api.flamboyan4.web.id/api/v2/public/website')return Response.json({ok:true,site:archiveSite});
+  if(url==='https://flamboyan4.web.id/portal-live/direct-shell.js')return new Response('F4LiveStudio');
+  throw Error('Unexpected network request');
+ };
+ process.env.EXPECTED_SHA256='0'.repeat(64);
+ await assert.rejects(import('./verify-website-release.mjs?mismatch'),/Published digest does not match/);
+ assert.equal(existsSync('website-design/published.json'),false);
+ process.env.EXPECTED_SHA256=archiveHash;
+ await import('./verify-website-release.mjs?match');
+ assert.equal(readFileSync('website-design/published.json','utf8'),archiveBytes+'\n');
+ console.log('CMS_GITHUB_ARCHIVE_DIGEST_GUARD_OK');
+}finally{
+ process.chdir(previousCwd);globalThis.fetch=previousFetch;process.argv.splice(0,process.argv.length,...previousArgv);
+ if(previousExpected===undefined)delete process.env.EXPECTED_SHA256;else process.env.EXPECTED_SHA256=previousExpected;
+ rmSync(archiveDir,{recursive:true,force:true});
+}
