@@ -28,7 +28,7 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .sa-card:nth-child(3) .sa-metric-icon{background:#2279c8}
 #f4-account-page .sa-metric-copy{min-width:0;width:100%}
 #f4-account-page .sa-card small{font-size:12px;font-weight:500;color:var(--muted);line-height:1.35}
-#f4-account-page .sa-card strong{font-size:clamp(24px,3vw,32px);font-weight:750;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:4px}
+#f4-account-page .sa-card strong{font-size:var(--f4-component-metricFont,clamp(24px,3vw,32px));text-align:var(--f4-component-metricAlign,inherit);font-weight:750;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:4px}
 #f4-account-page .sa-card .sa-metric-hint{display:block;margin-top:8px;color:var(--blue);font-size:12px;font-weight:600;line-height:1.35}
 @media(hover:hover) and (pointer:fine){#f4-account-page .sa-card:hover{border-color:var(--blue)}}
 #f4-account-page .f4-admin-controls{padding:0;margin:8px 0;gap:8px;border:0;border-radius:0;background:#fff;min-width:0}
@@ -126,7 +126,7 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 @media(max-width:760px){
  #f4-account-page>main .f4-work-heading h2{font-size:23px}
  #f4-account-page .sa-grid:not(.sa-overview-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- #f4-account-page .sa-card{padding:12px;gap:8px}#f4-account-page .sa-card strong{font-size:24px}
+ #f4-account-page .sa-card{padding:12px;gap:8px}#f4-account-page .sa-card strong{font-size:var(--f4-component-metricFont,24px)}
  #f4-account-page .f4-admin-fields{grid-template-columns:1fr;gap:14px}
  #f4-account-page .f4-admin-editor{padding:12px}
  #f4-account-page .f4-admin-editor:has(.f4-admin-fields[data-sa-layout="rows"]){padding:0;border:0;border-radius:0;box-shadow:none}
