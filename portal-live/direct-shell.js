@@ -1114,7 +1114,10 @@ async function configureCmsSide(side){
  applyCmsMeta(data);
  cmsApplyPresentation(cmsPreviewSite||data.site);
 }
-document.addEventListener('f4:website-published',()=>{cmsMenuSnapshot=null;cmsMenuLoadedAt=0});
+function invalidateCmsMenu(){cmsMenuSnapshot=null;cmsMenuLoadedAt=0}
+const cmsPublicationChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('f4-website-presentation-v1'):null;
+document.addEventListener('f4:website-published',()=>{invalidateCmsMenu();cmsPublicationChannel?.postMessage('published')});
+cmsPublicationChannel?.addEventListener('message',event=>{if(event.data==='published'){invalidateCmsMenu();void refreshCmsDesign();const side=document.querySelector('#f4-direct-sidebar:not([data-bank-drawer])');if(side)void configureCmsSide(side)}});
 
 
 // Presentation only: operate on existing route nodes; never create an access route.
@@ -1248,6 +1251,7 @@ function applyCmsDesign(design){
 async function refreshCmsDesign(){
  if(cmsPreviewDesign!==null){applyCmsDesign(cmsPreviewDesign);cmsApplyPresentation(cmsPreviewSite);return}
  if(cmsMenuSnapshot){applyCmsDesign(cmsMenuSnapshot.site?.design);cmsApplyPresentation(cmsMenuSnapshot.site)}
+ else if(cmsActiveSite){applyCmsDesign(cmsActiveSite.design);cmsApplyPresentation(cmsActiveSite)}
  else applyCmsDesign(undefined);
  const data=await readCmsMenu();
  if(data&&cmsPreviewDesign===null){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}

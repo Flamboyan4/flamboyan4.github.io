@@ -10,6 +10,7 @@ window.F4PortalRuntime.define("/portal-live/website-page.js",function(__f4){
    const id=++sequence,renderer=await import('/portal-live/website-renderer.js?v=20261204-studio-layout-v3');
    if(root.isConnected&&id===sequence)renderer.renderPage(root,event.data.page,{preview:true,read});
   });
+  __f4.window.parent.postMessage({type:'f4:studio-page-ready'},__f4.globals.location.origin);
   return;
  }
  (async()=>{try{

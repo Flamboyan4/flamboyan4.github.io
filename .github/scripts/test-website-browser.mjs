@@ -62,6 +62,9 @@ try{
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.published?.design?.global===undefined);
  await page.getByRole('tab',{name:'Susunan'}).click();
  await page.getByRole('button',{name:'Naik Kas lingkungan'}).click();
+ await page.getByRole('tab',{name:'Pengaturan'}).click();
+ await page.getByRole('tab',{name:'Susunan'}).click();
+ assert.equal(await page.locator('.f4-studio-order-row').first().getAttribute('data-component'),'cash');
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.homeOrder?.[0]==='cash');
  await page.getByRole('tab',{name:'Menu',exact:true}).click();
