@@ -82,6 +82,21 @@ export async function resolveProjectCover(row){
 }
 
 /* Source selection uses stable record IDs. Whole-module summaries are explicit. */
+export const instagramModule='external:instagram';
+export function instagramProfile(input){
+ const raw=String(input||'').trim();if(!raw)return null;
+ let user=raw.replace(/^@/,'');
+ if(!/^[a-zA-Z0-9._]{1,30}$/.test(user)){
+  try{
+   const u=new URL(/^https:\/\//i.test(raw)?raw:'https://'+raw);
+   if(u.protocol!=='https:'||!['instagram.com','www.instagram.com'].includes(u.hostname.toLowerCase())||u.username||u.password||u.port)return null;
+   const parts=u.pathname.split('/').filter(Boolean);if(parts.length!==1)return null;user=parts[0];
+  }catch{return null;}
+ }
+ if(!/^[a-zA-Z0-9._]{1,30}$/.test(user)||user.startsWith('.')||user.endsWith('.')||user.includes('..')||/^(p|reel|reels|stories|explore|accounts|direct|about|developer|privacy|terms|legal|challenge)$/i.test(user))return null;
+ user=user.toLowerCase();
+ return {username:user,url:'https://www.instagram.com/'+user+'/',embedUrl:'https://www.instagram.com/'+user+'/embed/'};
+}
 const connectedCollections=[
  {key:'portal:agenda',dataset:'agenda',label:'Agenda warga',url:'/agenda/',count:'Agenda tersedia',name:'title',date:'starts_on'},
  {key:'portal:documentation',dataset:'documentation',label:'Dokumentasi kegiatan',url:'/dokumentasi/',count:'Dokumentasi tersedia',name:'title',date:'event_on'},
@@ -89,7 +104,7 @@ const connectedCollections=[
  {key:'portal:inventory',dataset:'inventory',label:'Inventaris warga',url:'/inventaris/ringkasan/',count:'Jenis inventaris tersedia',name:'name'}
 ];
 export function connectedProjectSources(data,excludeId=''){
- const sources=[{key:'bank-sampah',label:'Bank Sampah · perkembangan',url:'/bank-sampah/progres/',kind:'bank'}];
+ const sources=[{key:'bank-sampah',label:'Bank Sampah · perkembangan',url:'/bank-sampah/progres/',kind:'bank'},{key:instagramModule,label:'Instagram · profil publik',kind:'external'}];
  for(const item of connectedCollections)if(Array.isArray(data?.[item.dataset]))sources.push({...item,kind:'collection'});
  for(const p of Array.isArray(data?.projects)?data.projects:[]){
   if(!p?.id||!p.title||String(p.id)===String(excludeId)||p.project_kind==='portal'||p.active===false||String(p.active)==='0'||projectModule(p)==='bank-sampah')continue;
@@ -118,6 +133,7 @@ function sourceCollection(data,source){
  return [...merged.values()];
 }
 export function connectedRecordChoices(module,data,bankData,excludeId=''){
+ if(module===instagramModule)return [{value:'profile',label:'Profil dan postingan publik'}];
  if(module==='portal:projects')return connectedProjectSources(data,excludeId).filter(s=>s.kind==='project').map(s=>({value:s.key,label:s.record.title}));
  const source=connectedModuleChoices(data,excludeId).find(s=>s.key===module);
  if(!source)return [];
@@ -145,6 +161,10 @@ export function connectedProjectData(row,data,bankData){
  if(!['portal','informasi'].includes(row.project_kind)||row.linked_key==='project')return null;
  if(!row.linked_key)return row.project_kind==='informasi'?null:{pending:true,label:'Pilih data yang dihubungkan'};
  const {module,selection}=splitConnectedKey(row.linked_key);
+ if(module===instagramModule&&selection==='profile'){
+  const profile=instagramProfile(row.target_url);
+  return profile?{kind:'instagram',label:'Instagram',url:profile.url,embedUrl:profile.embedUrl,meta:'@'+profile.username,stats:[]}:{pending:true,kind:'instagram',label:'Masukkan URL profil Instagram yang valid'};
+ }
  const found=connectedProjectSources(data,row.id).find(s=>s.key===(module==='portal:projects'?selection:module));
  if(!found||!selection)return {unavailable:true,label:'Sumber data tidak tersedia'};
  if(found.kind==='bank'||found.kind==='collection'){
