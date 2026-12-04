@@ -114,3 +114,15 @@ assert.deepEqual((await (await read()).json()).site.components,{'cash-private':{
 assert.equal((await write({id:'site',revision:17,action:'publish',value:{...privateFinance,components:{'cash-private':{hidden:true}}}})).status,400);
 assert.equal((await write({id:'site',revision:17,action:'publish',value:defaults})).status,200);
 console.log('CMS_AUTHENTICATED_FINANCE_COMPONENTS_OK');
+
+const responsive={...defaults,components:{'cash-private-activity':{padding:12,responsive:{phone:{padding:4,background:'#e5e5e5'},tablet:{padding:8},desktop:{radius:16}}}}};
+assert.equal((await write({id:'site',revision:18,action:'save',value:responsive})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{});
+for(const invalid of [{watch:{padding:2}},{phone:{padding:33}},{tablet:{background:'url(x)'}},{desktop:{hidden:true}},{phone:{responsive:{phone:{padding:4}}}}]){
+ assert.equal((await write({id:'site',revision:19,action:'publish',value:{...defaults,components:{banner:{responsive:invalid}}}})).status,400);
+}
+assert.equal((await write({id:'site',revision:19,action:'publish',value:responsive})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{'cash-private-activity':{padding:12,responsive:{phone:{padding:4,background:'#E5E5E5'},tablet:{padding:8},desktop:{radius:16}}}});
+assert.equal((await write({id:'site',revision:20,action:'publish',value:{...defaults,components:{banner:{responsive:{phone:{}}}}}})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{});
+console.log('CMS_RESPONSIVE_COMPONENTS_VALIDATED_OK');
