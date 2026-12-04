@@ -842,7 +842,9 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 .f4-live-layers{display:grid;gap:3px;max-height:184px;overflow:auto;border-block:1px solid #e1e5ed;padding-block:6px}
 .f4-live-layers button{text-align:left;border-color:transparent;padding:7px 8px}.f4-live-layers button[data-depth="1"]{padding-inline-start:22px}.f4-live-layers button[aria-pressed=true]{background:#eeebfc;color:#5145cd;border-color:#dcd8f5}
  .f4-live-text-field{display:grid;gap:5px;min-width:0}.f4-live-text-field span{font-weight:600;color:#26344f}.f4-live-text-field input,.f4-live-text-field textarea{width:100%;min-width:0;border:1px solid #d9dce7;border-radius:7px;padding:8px 9px;background:#fff;color:#26344f}.f4-live-text-field textarea{min-height:70px;resize:vertical}.f4-live-menu-row{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid #e1e5ed}.f4-live-fields h3{font-size:14px;margin:4px 0;font-weight:700}
-.f4-live-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding-block:4px}.f4-live-order span{overflow-wrap:anywhere}
+.f4-live-order{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:6px;padding-block:4px;border-bottom:2px solid transparent}.f4-live-order span{overflow-wrap:anywhere}
+.f4-live-drag{display:grid;place-items:center;cursor:grab;min-height:32px;color:#637087}.f4-live-drag svg{width:20px;height:20px;fill:currentColor;pointer-events:none}
+.f4-live-order[data-dragging]{opacity:.55}.f4-live-order[data-drop]{border-bottom-color:#5145cd}
 .f4-live-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .f4-live-viewport{font-size:12px;color:#637087;font-variant-numeric:tabular-nums}
 @media(max-width:767px){.f4-live-studio{bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:min(72dvh,calc(100dvh - 100px))}.f4-live-studio[data-minimized]{width:auto;max-width:calc(100vw - 24px)}.f4-live-toolbar,.f4-live-footer{padding:8px 10px;gap:6px}.f4-live-inspector{padding:10px}.f4-live-head{padding:8px 10px;gap:6px}}

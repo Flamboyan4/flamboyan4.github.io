@@ -126,3 +126,11 @@ assert.deepEqual((await (await read()).json()).site.components,{'cash-private-ac
 assert.equal((await write({id:'site',revision:20,action:'publish',value:{...defaults,components:{banner:{responsive:{phone:{}}}}}})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,{});
 console.log('CMS_RESPONSIVE_COMPONENTS_VALIDATED_OK');
+
+const gridConfig={...defaults,components:{'sa-overview-metrics':{columns:2,gap:16,responsive:{phone:{columns:1,gap:8}}}}};
+for(const components of [{'sa-overview-metrics':{columns:0}},{'sa-overview-metrics':{columns:4}},{'sa-overview-metrics':{gap:33}},{'book-input-panel':{columns:2}},{'cash-private':{responsive:{phone:{gap:8}}}}]){
+ assert.equal((await write({id:'site',revision:21,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:21,action:'publish',value:gridConfig})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,gridConfig.components);
+console.log('CMS_SCOPED_GRID_VALIDATED_OK');

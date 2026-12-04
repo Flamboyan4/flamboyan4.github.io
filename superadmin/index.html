@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-f4-shell="superadmin" data-f4-release="20261204-studio-responsive-v12" data-f4-spa="1">
+<html lang="id" data-f4-shell="superadmin" data-f4-release="20261204-studio-layout-v13" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
 <style id="f4-startup-critical" data-f4-persistent="shell">
@@ -220,14 +220,14 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 @media (hover:hover) and (pointer:fine){#f4-account-page .sa-module-nav button:hover{background:var(--tint)}}
 #f4-account-page .sa-module-nav button.is-active{background:var(--tint);color:var(--blue)}
 #f4-account-page .sa-module-nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-#f4-account-page .sa-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:12px}
+#f4-account-page .sa-overview-grid{grid-template-columns:repeat(var(--f4-component-columns,3),minmax(0,1fr));margin:0;gap:var(--f4-component-gap,12px)}
 #f4-account-page .sa-overview-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}
 #f4-account-page .sa-overview-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#236547;font-weight:650}
 #f4-account-page .sa-overview-state::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 #f4-account-page .sa-overview-state.is-warning{color:#98621c}
 #f4-account-page .sa-overview-state.is-loading{color:var(--muted)}
 @media(max-width:760px){
- #f4-account-page .sa-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #f4-account-page .sa-overview-grid{gap:var(--f4-component-gap,8px)}
  #f4-account-page .sa-overview-grid .sa-card{padding:10px;overflow-wrap:anywhere}
  #f4-account-page .sa-overview-grid .sa-metric-hint{font-size:11px}
  #f4-account-page .sa-module-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
@@ -388,7 +388,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
-</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261204-studio-responsive-v12"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261204-studio-layout-v13"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261203-project-source-v2"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261203-desktop-width-v1">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
@@ -424,7 +424,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-anchored-picker-v2"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261203-template-source-split-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261204-studio-responsive-v12"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-anchored-picker-v2"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261203-template-source-split-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261204-studio-layout-v13"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>
@@ -434,9 +434,9 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261204-studio-responsive-v12"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261204-studio-layout-v13"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261203-shared-form-popup-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261204-studio-responsive-v12"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
-<script src="/portal-live/portal-runtime.js?v=20261204-studio-responsive-v12"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261203-anchored-picker-v3" data-f4-defer></script></body></html>
+<script src="/portal-live/direct-shell.js?v=20261204-studio-layout-v13"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
+<script src="/portal-live/portal-runtime.js?v=20261204-studio-layout-v13"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261203-anchored-picker-v3" data-f4-defer></script></body></html>

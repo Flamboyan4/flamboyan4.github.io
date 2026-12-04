@@ -8523,13 +8523,14 @@ function f4CmsComponents(value){
   for(const [name,v] of Object.entries(config)){
    if(name==='background'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Warna tidak valid.');result[name]=v.toUpperCase()}
    else if(name==='padding'||name==='radius'){if(!Number.isInteger(v)||v<0||v>32)throw Error('Ukuran komponen di luar batas.');result[name]=v}
+   else if((name==='columns'||name==='gap')&&key==='sa-overview-metrics'){if(!Number.isInteger(v)||v<(name==='columns'?1:0)||v>(name==='columns'?3:32))throw Error('Ukuran grid di luar batas.');result[name]=v}
    else if(name==='hidden'&&['banner','stories'].includes(key)){if(typeof v!=='boolean')throw Error('Visibilitas tidak valid.');if(v)result.hidden=true}
    else if(name==='responsive'){
     if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Desain perangkat tidak valid.');
     const responsive={};
     for(const [device,styles] of Object.entries(v)){
      if(!['phone','tablet','desktop'].includes(device)||!styles||typeof styles!=='object'||Array.isArray(styles))throw Error('Perangkat tidak valid.');
-     if(Object.keys(styles).some(k=>!['background','padding','radius'].includes(k)))throw Error('Properti perangkat tidak tersedia.');
+     if(Object.keys(styles).some(k=>!['background','padding','radius',...(key==='sa-overview-metrics'?['columns','gap']:[])].includes(k)))throw Error('Properti perangkat tidak tersedia.');
      const normalized=f4CmsComponents({[key]:styles})[key];
      if(normalized)responsive[device]=normalized;
     }
