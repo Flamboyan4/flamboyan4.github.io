@@ -1327,19 +1327,20 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-native-v8');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-workspace-v9');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
    allowed:cmsLiveAllowed,
    current:()=>activePortalKey,
+   menus:()=>structuredClone(cmsMenuRegistry),
    apply(next){if(!cmsLiveAllowed()||cmsLiveSession!==state)return false;state.site=next;applyCmsDesign(next.design);cmsApplyPresentation(next);return true},
    async navigate(path){
     if(!cmsLiveAllowed()||cmsLiveSession!==state||navigationPending)return false;
     const url=new URL(path,location.origin),key=portalKey(url.pathname);
     if(url.origin!==location.origin||!['portal','bank','book','superadmin'].includes(key)||!mountedContent||!contentAdapters.has(key))return false;
     const ok=await navigatePortal(url.href);
-    if(ok&&cmsLiveSession===state)bridge.apply(state.site);
+    if(ok&&cmsLiveSession===state){await window.F4PortalRuntime?.waitForView?.();bridge.apply(state.site);}
     return ok;
    },
    async persist(action,value,rev){

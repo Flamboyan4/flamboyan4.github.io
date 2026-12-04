@@ -49,9 +49,7 @@ try{
  await page.waitForFunction(()=>window.cmsEntries[0]?.published?.title==='Informasi Lingkungan');
  await page.getByRole('button',{name:'Semua laman'}).click();
  await page.getByRole('tab',{name:'Menu',exact:true}).click();
- await page.getByRole('textbox',{name:'Nama menu (opsional)'}).first().fill('Beranda uji');
- await page.getByRole('button',{name:'Simpan draf'}).click();
- await page.waitForFunction(()=>window.cmsEntries.some(x=>x.id==='site'));
+ // Site menu entry now launches the shared native workspace.
  await page.getByRole('tab',{name:'Editor visual'}).click();
  assert.equal(await page.locator('iframe').count(),0);
  await page.evaluate(()=>{
@@ -59,7 +57,7 @@ try{
    const fixture=document.createElement('section');fixture.id='live-original';fixture.dataset.f4StudioComponent='cash-private';fixture.innerHTML='<button id="live-action">Transaksi</button><section data-f4-studio-component="cash">Kas publik</section><section data-f4-studio-component="book-payments">Pembayaran</section><section data-f4-studio-component="bank-admin-balance">Saldo pengelola</section><section data-f4-studio-component="sa-accounts-panel">Akun</section>';document.body.append(fixture);
    window.liveClicks=0;fixture.querySelector('button').onclick=()=>window.liveClicks++;
    const {mountLiveEditor}=await import('/portal-live/website-live-editor.js');
-   const editor=mountLiveEditor({site,revision,initialMode:mode,bridge:{allowed:()=>true,current:()=> 'portal',navigate:async path=>{window.liveRoute=path;return true},apply:next=>{window.liveDraft=structuredClone(next);return true},persist:async(action,value,rev)=>{window.liveSaved=structuredClone(value);return {draft:structuredClone(value),revision:rev+1}},finish:async()=>fixture.remove()}});
+   const editor=mountLiveEditor({site,revision,initialMode:mode,bridge:{allowed:()=>true,current:()=> 'portal',menus:()=>({book:{label:'Pembukuan',groups:[{label:'Menu',items:[['home','Beranda'],['monitor','Iuran'],['inputdata','Input Data'],['bookcash','Batch Kas'],['laporan','Laporan & Rekap']]},{label:'Lainnya',items:[['riwayat','Semua riwayat'],['dataacuan','Data Acuan']]}]}}),navigate:async path=>{window.liveRoute=path;return true},apply:next=>{window.liveDraft=structuredClone(next);return true},persist:async(action,value,rev)=>{window.liveSaved=structuredClone(value);return {draft:structuredClone(value),revision:rev+1}},finish:async()=>fixture.remove()}});
    await editor.start();
   }};
  });
@@ -93,12 +91,16 @@ try{
  await layoutEditor.getByRole('button',{name:'Simpan draf'}).click();
  await layoutEditor.getByRole('button',{name:'Tutup'}).click();
  await page.getByRole('tab',{name:'Menu',exact:true}).click();
- await page.getByRole('combobox',{name:'Area navigasi'}).selectOption('book');
- await page.getByRole('textbox',{name:'Nama Iuran',exact:true}).fill('Pantau Iuran');
- await page.getByRole('button',{name:'Naik Iuran'}).click();
- await page.getByRole('button',{name:'Simpan draf'}).click();
- await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.menus?.book?.[0]?.key==='monitor');
- await page.getByRole('combobox',{name:'Ikon Iuran'}).selectOption('cash');
+ await page.getByRole('button',{name:'Mulai edit langsung'}).click();
+ const menuEditor=page.locator('.f4-live-studio');
+ await menuEditor.getByRole('combobox',{name:'Area navigasi'}).selectOption('book');
+ await menuEditor.getByRole('textbox',{name:'Nama Iuran',exact:true}).fill('Pantau Iuran');
+ await menuEditor.getByRole('button',{name:'Naik Iuran'}).click();
+ await menuEditor.getByRole('combobox',{name:'Ikon Iuran'}).selectOption('cash');
+ await menuEditor.getByRole('button',{name:'Simpan draf'}).click();
+ await menuEditor.getByRole('button',{name:'Tutup'}).click();
+ assert.equal(await page.evaluate(()=>window.liveSaved.menus.book[0].key),'monitor');
+ assert.equal(await page.evaluate(()=>window.liveSaved.menus.book[0].label),'Pantau Iuran');
  await page.getByRole('tab',{name:'Komponen',exact:true}).click();
  await page.getByRole('button',{name:'Mulai edit langsung'}).click();
  const componentEditor=page.locator('.f4-live-studio');

@@ -12,22 +12,25 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
 function select(label,choices,value,onchange){const s=el('select');s.setAttribute('aria-label',label);for(const [key,name] of choices){const o=el('option',name);o.value=key;s.append(o)}s.value=value;s.onchange=()=>onchange(s.value);return s}
 const homeOrder=['banner','cash','agenda','arisan','projects','stories','chat'];
+const portalMenu={label:'Portal Utama',groups:[{label:'Menu',items:[['beranda','Beranda'],['keuangan','Kas Warga'],['kalender','Kalender'],['projek','Projek'],['komentar','Obrolan']]},{label:'Lainnya',items:[['dokumentasi','Dokumentasi'],['inventaris','Inventaris']]}]};
+const iconChoices=[['','Bawaan'],['home','Rumah'],['bank','Daur ulang'],['book','Buku kas'],['cash','Dompet'],['cash-out','Tarik tunai'],['calendar','Kalender'],['clock','Riwayat'],['image','Foto'],['inventory','Inventaris'],['project','Projek'],['message','Obrolan'],['meeting','Rapat'],['pay','Pembayaran'],['user','Akun'],['superadmin','Perisai'],['donor','Pendanaan']];
+const navScopePortal=key=>key.startsWith('bank')?'bank':key==='book'?'book':key==='superadmin'?'superadmin':'portal';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
  let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
- const past=[],future=[];let gesture=null;
+ const past=[],future=[];let gesture=null,menuScope='portal';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
  function travel(from,to){if(busy||!from.length)return;gesture=null;to.push(structuredClone(draft));draft=from.pop();changed();render();syncHistory()}
- const panel=el('aside',undefined,'f4-live-studio');panel.dataset.f4Persistent='studio';panel.setAttribute('aria-label','Editor website langsung');
+ const panel=el('aside',undefined,'f4-live-studio');panel.dataset.f4Persistent='studio';panel.dataset.f4PickerSkip='';panel.setAttribute('aria-label','Editor website langsung');
  const head=el('div',undefined,'f4-live-head'),controls=el('div',undefined,'f4-live-controls'),fields=el('div',undefined,'f4-live-fields'),notice=el('p','Draf · belum berlaku untuk warga','f4-live-notice');notice.setAttribute('role','status');
  const title=el('strong','Edit website langsung'),minimize=button('Ringkas',()=>{const hidden=panel.toggleAttribute('data-minimized');minimize.textContent=hidden?'Buka editor':'Ringkas'}),exit=button('Tutup',()=>void requestClose());
  head.append(title,minimize,exit);panel.append(head,controls);
  const portalSelect=select('Portal yang diedit',Object.entries(portals).map(([k,v])=>[k,v[0]]),portal,v=>void navigate(v,''));
  const pageSelect=select('Laman',pages[portal],page,v=>void navigate(portal,v));
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
- const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda']],'theme',v=>{section=v;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=visibleComponents()[0]?.dataset.f4StudioComponent||'';render()});
+ const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website']],'theme',v=>{section=v;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=visibleComponents()[0]?.dataset.f4StudioComponent||'';render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
- const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.onchange=()=>{selected=picker.value;render();mark(true)};
+ const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
  const undo=button('Urungkan',()=>travel(past,future)),redo=button('Ulangi',()=>travel(future,past)),previewButton=button('Pratinjau bersih',()=>{preview=!preview;panel.toggleAttribute('data-preview',preview);previewButton.textContent=preview?'Kembali mengedit':'Pratinjau bersih';if(preview)clearOutline();else mark()});
  const history=el('div',undefined,'f4-live-actions');history.append(undo,redo,previewButton);
@@ -43,6 +46,8 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  function render(){
   if(closed)return;fields.replaceChildren();mode.value=section;globalLabel.hidden=section!=='theme';refreshPicker();
   if(section==='layout'){renderLayout();return}
+  if(section==='menu'){renderMenu();return}
+  if(section==='settings'){renderSettings();return}
   if(section==='component'&&!selected){fields.append(el('p','Pilih bagian pada halaman atau struktur komponen.','f4-live-note'));return}
   const scope=global?'global':portal,config=selected?(draft.components?.[selected]||{}):(draft.design?.[scope]||{});
   const heading=el('p',selected?(labels[selected]||selected):global?'Global · desain khusus portal tetap diutamakan':'Hanya '+portals[portal][0],'f4-live-note');fields.append(heading);
@@ -61,6 +66,39 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   }
   if(selected&&['banner','stories'].includes(selected)){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=!config.hidden;c.onchange=()=>write('hidden',c.checked?null:true);l.append(c,document.createTextNode(' Tampilkan bagian'));fields.append(l)}
   fields.append(button('Reset bagian ini',()=>{checkpoint();if(selected)delete draft.components?.[selected];else delete draft.design?.[scope];changed();render()}));
+ }
+ function editText(label,value,callback,max=1200,area=false){
+  const field=el('label',undefined,'f4-live-text-field');field.append(el('span',label));const input=el(area?'textarea':'input');input.setAttribute('aria-label',label);input.maxLength=max;input.value=value??'';input.placeholder=label;
+  input.oninput=()=>{if(gesture!==input){checkpoint();gesture=input}callback(input.value);changed()};input.onchange=input.onblur=()=>{gesture=null};field.append(input);return field;
+ }
+ function renderSettings(){
+  fields.append(el('h3','Identitas website'),el('p','Judul dan deskripsi berlaku pada Portal Utama. Logo, favicon dan animasi memakai pengaturan website bersama.','f4-live-note'));
+  fields.append(editText('Judul website',draft.title,v=>draft.title=v,100),editText('Deskripsi website',draft.description,v=>draft.description=v,300,true));
+  const option=(key,v)=>{draft.options||={};if(v===''||v===null)delete draft.options[key];else draft.options[key]=v};
+  fields.append(editText('Alamat logo (HTTPS / path)',draft.options?.logo,v=>option('logo',v)),editText('Alamat favicon (HTTPS / path)',draft.options?.favicon,v=>option('favicon',v)));
+  const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=draft.options?.entrance!==false;c.onchange=()=>{checkpoint();option('entrance',c.checked);changed()};l.append(c,document.createTextNode(' Animasi kemunculan halaman'));fields.append(l,button('Reset identitas visual',()=>{checkpoint();delete draft.options;changed();render()}));
+ }
+ function renderMenu(){
+  const spec=menus[menuScope]||portalMenu;
+  const scope=select('Area navigasi',Object.entries(menus).map(([key,item])=>[key,item.label]),menuScope,v=>{menuScope=v;render();const target=navScopePortal(v);if(target!==portal)void navigate(target,target==='superadmin'?'?halaman=overview':'')});
+  fields.append(scope,el('p',spec.fixed?'Posisi dan jumlah menu bawah tetap.':'Urutkan menu dalam kelompoknya. Akses dan tujuan asli tetap dilindungi.','f4-live-note'));
+  const expected=navScopePortal(menuScope);if(expected!==portal||['bankPublic','bankMember','dockPublic','dockWarga','dockAdmin'].includes(menuScope))fields.append(el('p','Sebagian menu hanya terlihat pada hak akses yang sesuai. Editor tidak mengganti identitas akun.','f4-live-note'));
+  const original=spec.groups.flatMap(g=>g.items),rows=structuredClone(menuScope==='portal'?draft.nav:(draft.menus?.[menuScope]||original.map(([key])=>({key,label:''}))));
+  const update=()=>{if(menuScope==='portal')draft.nav=structuredClone(rows);else{draft.menus||={};draft.menus[menuScope]=structuredClone(rows)}};
+  let offset=0;
+  for(const group of spec.groups){
+   fields.append(el('h3',group.label));
+   for(let j=0;j<group.items.length;j++){
+    const i=offset+j,item=rows[i];if(!item)continue;const name=original.find(x=>x[0]===item.key)?.[1]||item.key;
+    const row=el('div',undefined,'f4-live-menu-row');row.append(el('strong',name),editText('Nama '+name,item.label,v=>{item.label=v;update()},40));
+    row.append(select('Ikon '+name,iconChoices,item.icon||'',v=>{checkpoint();if(v)item.icon=v;else delete item.icon;update();changed()}));
+    if(menuScope==='portal'){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=item.visible!==false;c.disabled=item.key==='beranda';c.onchange=()=>{checkpoint();item.visible=c.checked;update();changed()};l.append(c,document.createTextNode(' Tampilkan menu'));row.append(l)}
+    if(!spec.fixed){const actions=el('div',undefined,'f4-live-actions'),move=d=>{checkpoint();[rows[i],rows[i+d]]=[rows[i+d],rows[i]];update();changed();render()};const up=button('Naik',()=>move(-1)),down=button('Turun',()=>move(1));up.setAttribute('aria-label','Naik '+name);down.setAttribute('aria-label','Turun '+name);up.disabled=j===0;down.disabled=j===group.items.length-1;actions.append(up,down);row.append(actions)}
+    fields.append(row);
+   }
+   offset+=group.items.length;
+  }
+  fields.append(button('Reset menu',()=>{checkpoint();if(menuScope==='portal')draft.nav=original.map(([key])=>({key,label:'',visible:true}));else delete draft.menus?.[menuScope];changed();render()}));
  }
  function renderLayout(){if(portal!=='portal'||page!==''){fields.append(el('p','Susunan yang tersedia saat ini adalah beranda Portal Utama.','f4-live-note'),button('Buka beranda Portal Utama',()=>void navigate('portal','')));return}const order=draft.homeOrder||homeOrder;fields.append(el('p','Urutkan bagian asli. Data dan fungsi tidak dipindahkan ke salinan.','f4-live-note'));for(const [i,key] of order.entries()){const row=el('div',undefined,'f4-live-order'),label=el('span',labels[key]||key);const move=delta=>{const next=order.slice(),j=i+delta;if(j<0||j>=next.length)return;checkpoint();[next[i],next[j]]=[next[j],next[i]];draft.homeOrder=next;changed();render()};const up=button('Naik',()=>move(-1)),down=button('Turun',()=>move(1));up.setAttribute('aria-label','Naik '+(labels[key]||key));down.setAttribute('aria-label','Turun '+(labels[key]||key));up.disabled=i===0;down.disabled=i===order.length-1;row.append(label,up,down);fields.append(row)}fields.append(button('Reset susunan',()=>{checkpoint();delete draft.homeOrder;changed();render()}))}
  function changed(){dirty=saved===null||JSON.stringify(draft)!==saved;if(bridge.apply(draft))status(dirty?'Perubahan belum disimpan.':'Draf tersimpan.');else status('Sesi editor tidak tersedia.',true);syncHistory()}
@@ -87,5 +125,5 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  document.body.append(panel);
  async function close(back=true){if(closed)return;closed=true;observer.disconnect();cancelAnimationFrame(queued);clearOutline();for(const [type,handler] of listeners)window.removeEventListener(type,handler,true);window.removeEventListener('beforeunload',beforeUnload);panel.remove();await bridge.finish(back)}
  async function requestClose(){if(busy)return;if(dirty&&!window.confirm('Buang perubahan yang belum disimpan?'))return;await close(true)}
- return {close,async start(){if(!bridge.allowed())throw Error('Akses editor ditolak.');bridge.apply(draft);render();const key=initialMode==='layout'?'portal':bridge.current()==='superadmin'?'superadmin':'portal';await navigate(key,key==='superadmin'?'?halaman=overview':'')}};
+ return {close,async start(){if(!bridge.allowed())throw Error('Akses editor ditolak.');bridge.apply(draft);render();const key=['layout','menu','settings'].includes(initialMode)?'portal':bridge.current()==='superadmin'?'superadmin':'portal';await navigate(key,key==='superadmin'?'?halaman=overview':'')}};
 }

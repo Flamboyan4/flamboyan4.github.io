@@ -820,7 +820,7 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 .f4-live-head strong{flex:1}
 .f4-live-controls,.f4-live-fields{display:grid;gap:10px;padding:12px}
 .f4-live-fields{padding:0}
-.f4-live-studio button,.f4-live-studio select,.f4-live-studio input{font:inherit}
+.f4-live-studio button,.f4-live-studio select,.f4-live-studio input,.f4-live-studio textarea{font:inherit}
 .f4-live-studio button{padding:7px 10px;border:1px solid #d9dce7;background:#fff;border-radius:7px;cursor:pointer;color:#26344f}
 .f4-live-studio button:disabled{opacity:.5;cursor:default}
 .f4-live-studio select{width:100%;min-width:0;padding:9px;border:1px solid #d9dce7;border-radius:7px;background:#fff;color:#26344f}
@@ -834,6 +834,7 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 .f4-live-studio [hidden],.f4-live-studio[data-minimized] .f4-live-controls,.f4-live-studio[data-preview] :is(.f4-live-fields,.f4-live-layers,.f4-live-check,select){display:none}
 .f4-live-layers{display:grid;gap:3px;max-height:184px;overflow:auto;border-block:1px solid #e1e5ed;padding-block:6px}
 .f4-live-layers button{text-align:left;border-color:transparent;padding:7px 8px}.f4-live-layers button[data-depth="1"]{padding-inline-start:22px}.f4-live-layers button[aria-pressed=true]{background:#eeebfc;color:#5145cd;border-color:#dcd8f5}
+ .f4-live-text-field{display:grid;gap:5px;min-width:0}.f4-live-text-field span{font-weight:600;color:#26344f}.f4-live-text-field input,.f4-live-text-field textarea{width:100%;min-width:0;border:1px solid #d9dce7;border-radius:7px;padding:8px 9px;background:#fff;color:#26344f}.f4-live-text-field textarea{min-height:70px;resize:vertical}.f4-live-menu-row{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid #e1e5ed}.f4-live-fields h3{font-size:14px;margin:4px 0;font-weight:700}
 .f4-live-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding-block:4px}.f4-live-order span{overflow-wrap:anywhere}
 .f4-live-actions{display:flex;gap:8px;justify-content:flex-end}
 .f4-live-studio button.f4-live-primary{background:#5145cd;color:#fff;border-color:#5145cd}
