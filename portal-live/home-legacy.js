@@ -2389,7 +2389,10 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           });
 
           const displayData = [...rawData].reverse();
+          const holder=__f4.globals.document.getElementById('container-dokumentasi-all');
+          if(!holder)return;
           const f4IndexedPhotos = await f4ReadPortalPhotoIndex().catch(()=>({folders:{}}));
+          if(!holder.isConnected||__f4.globals.document.getElementById('container-dokumentasi-all')!==holder)return;
           let allHTML = '';
           globalDokumentasiPreview = [];
 
@@ -2444,16 +2447,14 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           const previewImg = __f4.globals.document.getElementById('dokumentasi-preview-img');
           if (!globalDokumentasiPreview.length && previewImg) {
             previewImg.src = PLACEHOLDER_IMG;
-            __f4.globals.document.getElementById('dokumentasi-preview-judul').innerText = 'Belum ada dokumentasi';
-            __f4.globals.document.getElementById('dokumentasi-preview-desc').innerText = 'Dokumentasi kegiatan akan tampil di sini';
-            __f4.globals.document.getElementById('dokumentasi-preview-tanggal').innerText = 'Dokumentasi';
+            for(const [id,text] of [['dokumentasi-preview-judul','Belum ada dokumentasi'],['dokumentasi-preview-desc','Dokumentasi kegiatan akan tampil di sini'],['dokumentasi-preview-tanggal','Dokumentasi']]){const node=__f4.globals.document.getElementById(id);if(node)node.innerText=text}
           } else {
             dokumentasiPreviewIndex = 0;
             updateDokumentasiPreview();
             mulaiRotasiDokumentasiPreview();
           }
 
-          __f4.globals.document.getElementById('container-dokumentasi-all').innerHTML = allHTML || '<p class="text-slate-400 text-sm col-span-1 md:col-span-3">Belum ada album.</p>';
+          holder.innerHTML = allHTML || '<p class="text-slate-400 text-sm col-span-1 md:col-span-3">Belum ada album.</p>';
           if (__f4.window.lucide) __f4.globals.lucide.createIcons();
         },
         error:function(err){
@@ -2464,7 +2465,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
             message.className='text-xs text-rose-700';message.textContent='Dokumentasi belum dapat diperbarui: '+(err.message||err);
             const retry=__f4.globals.document.createElement('button');retry.type='button';retry.textContent='Coba Lagi';retry.onclick=()=>__f4.globals.location.reload();
             holder.append(message,retry);
-            __f4.globals.document.getElementById('dokumentasi-preview-judul').textContent='Galeri gagal dimuat';
+            const previewTitle=__f4.globals.document.getElementById('dokumentasi-preview-judul');if(previewTitle)previewTitle.textContent='Galeri gagal dimuat';
           }
         }
       });
