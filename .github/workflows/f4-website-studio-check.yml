@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,3 +33,4 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.57.0
           node .github/scripts/test-website-browser.mjs
+          node .github/scripts/test-website-native-entry.mjs

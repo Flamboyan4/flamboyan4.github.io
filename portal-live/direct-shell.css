@@ -831,6 +831,9 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 .f4-live-notice[data-error=true]{color:#b42318}
 .f4-live-check{display:flex;align-items:center;gap:7px}
 .f4-live-check input{width:auto}
-.f4-live-studio [hidden],.f4-live-studio[data-minimized] .f4-live-controls{display:none}
+.f4-live-studio [hidden],.f4-live-studio[data-minimized] .f4-live-controls,.f4-live-studio[data-preview] :is(.f4-live-fields,.f4-live-layers,.f4-live-check,select){display:none}
+.f4-live-layers{display:grid;gap:3px;max-height:184px;overflow:auto;border-block:1px solid #e1e5ed;padding-block:6px}
+.f4-live-layers button{text-align:left;border-color:transparent;padding:7px 8px}.f4-live-layers button[data-depth="1"]{padding-inline-start:22px}.f4-live-layers button[aria-pressed=true]{background:#eeebfc;color:#5145cd;border-color:#dcd8f5}
+.f4-live-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding-block:4px}.f4-live-order span{overflow-wrap:anywhere}
 .f4-live-actions{display:flex;gap:8px;justify-content:flex-end}
 .f4-live-studio button.f4-live-primary{background:#5145cd;color:#fff;border-color:#5145cd}

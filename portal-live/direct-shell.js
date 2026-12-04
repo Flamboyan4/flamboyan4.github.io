@@ -1307,7 +1307,7 @@ function applyCmsDesign(design){
  }
 }
 async function refreshCmsDesign(){
- if(cmsLiveSession){if(cmsLiveAllowed()){applyCmsDesign(cmsLiveSession.site.design);cmsApplyPresentation(cmsLiveSession.site);return}await cmsLiveSession.close(false);return}
+ if(cmsLiveSession){if(cmsLiveAllowed()){applyCmsDesign(cmsLiveSession.site.design);cmsApplyPresentation(cmsLiveSession.site);return}await cmsLiveSession.close?.(false);return}
  if(cmsPreviewDesign!==null){applyCmsDesign(cmsPreviewDesign);cmsApplyPresentation(cmsPreviewSite);return}
  if(cmsMenuSnapshot){applyCmsDesign(cmsMenuSnapshot.site?.design);cmsApplyPresentation(cmsMenuSnapshot.site)}
  else if(cmsActiveSite){applyCmsDesign(cmsActiveSite.design);cmsApplyPresentation(cmsActiveSite)}
@@ -1316,15 +1316,18 @@ async function refreshCmsDesign(){
  if(data&&cmsPreviewDesign===null&&!cmsLiveSession){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
 }
 window.F4LiveStudio={
- checkAccess(){if(cmsLiveSession&&!cmsLiveAllowed())void cmsLiveSession.close(false)},
- async open({site,revision,dirty=false}){
+ isActive:()=>!!cmsLiveSession,
+ checkAccess(){if(cmsLiveSession&&!cmsLiveAllowed())void cmsLiveSession.close?.(false)},
+ async open({site,revision,dirty=false,mode='theme'}){
   if(cmsPreviewMode||!cmsLiveAllowed())throw Error('Editor hanya tersedia untuk Superadmin terverifikasi.');
   if(cmsLiveSession)return;
-  if(!mountedContent||navigationPending)throw Error('Halaman belum siap untuk diedit.');
-  const published=(await readCmsMenu())?.site;
-  if(!published)throw Error('Konfigurasi publik belum tersedia. Coba lagi.');
+  if(!mountedContent||navigationPending||!window.F4PortalRuntime?.ready())throw Error('Halaman belum siap untuk diedit. Coba lagi setelah pemuatan selesai.');
+  const snapshot=await readCmsMenu();
+  if(!snapshot)throw Error('Konfigurasi publik gagal dimuat. Coba lagi.');
+  // An unpublished site is a valid state: use native defaults, not the draft.
+  const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-live-v7');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-native-v8');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1353,7 +1356,7 @@ window.F4LiveStudio={
    }
   };
   cmsLiveSession=state;
-  try{const live=module.mountLiveEditor({site:state.site,revision,bridge,initialDirty:dirty});state.close=live.close;await live.start()}catch(e){if(state.close)await state.close(false);else await bridge.finish(false);throw e}
+  try{const live=module.mountLiveEditor({site:state.site,revision,bridge,initialDirty:dirty,initialMode:mode});state.close=live.close;await live.start()}catch(e){if(state.close)await state.close(false);else await bridge.finish(false);throw e}
  }
 };
 if(cmsPreviewMode){
