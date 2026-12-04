@@ -8,13 +8,21 @@ const root=resolve('.'),origin='https://flamboyan4.web.id',api='https://api.flam
 const defaults={title:'Flamboyan 4 | Portal Warga',description:'Informasi lingkungan',nav:['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'].map(key=>({key,label:'',visible:true}))};
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1366,height:900}});
-let entry=null,publicMismatch=false;const writes=[],errors=[],versions=[];
+let entry=null,publicMismatch=false,archiveFixture='missing';const writes=[],errors=[],versions=[];
 page.on('pageerror',e=>errors.push(e.stack||String(e)));
 const response=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'},body:JSON.stringify(data)});
 try{
  const memberReads=[],memberWrites=[];
  const attachRoutes=async(page,member=false)=>page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url()),method=req.method();
+  if(u.origin==='https://raw.githubusercontent.com'){
+   assert.equal(method,'GET');assert.match(u.pathname,/^\/Flamboyan4\/flamboyan4\.github\.io\/refs\/heads\/website-design\/[a-f0-9]{64}\/website-design\/published\.json$/);
+   assert.equal(req.headers().authorization,undefined);assert.equal(req.headers().cookie,undefined);
+   if(archiveFixture==='missing')return response(route,{error:'Not found'},404);
+   if(archiveFixture==='error')return response(route,{error:'Unavailable'},503);
+   if(archiveFixture==='mismatch')return response(route,{...entry.published,title:'Arsip berbeda'});
+   return response(route,entry.published);
+  }
   if(u.origin===api){
    if(method==='OPTIONS')return response(route,{},204);
    if(u.pathname==='/api/v2/auth/renew'&&method==='POST')return response(route,{ok:true});
@@ -414,7 +422,25 @@ try{
  const digest=await editor.getByRole('textbox',{name:'SHA-256 desain publik'}).inputValue();assert.match(digest,/^[0-9a-f]{64}$/);
  assert.equal(await editor.getByRole('link',{name:'Arsipkan desain ke GitHub'}).getAttribute('href'),'https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml');
  const published=structuredClone(entry.published);
+ const checkArchive=editor.getByRole('button',{name:'Periksa arsip GitHub',exact:true});
+ const archiveResult=editor.locator('[data-archive-status]');
+ await checkArchive.click();
+ await archiveResult.filter({hasText:'belum tersedia'}).waitFor();
+ assert.equal(await editor.getByRole('link',{name:'Buka arsip terverifikasi'}).count(),0);
+ archiveFixture='mismatch';await checkArchive.click();
+ await archiveResult.filter({hasText:'Isi arsip tidak cocok'}).waitFor();
+ assert.equal(await editor.getByRole('link',{name:'Buka arsip terverifikasi'}).count(),0);
+ archiveFixture='error';await checkArchive.click();
+ await archiveResult.filter({hasText:'HTTP 503'}).waitFor();
+ archiveFixture='match';await checkArchive.click();
+ await archiveResult.filter({hasText:'Arsip GitHub terverifikasi'}).waitFor();
+ assert.equal(await editor.getByRole('link',{name:'Buka arsip terverifikasi'}).getAttribute('href'),'https://github.com/Flamboyan4/flamboyan4.github.io/blob/website-design/'+digest+'/website-design/published.json');
+ assert.equal(writes.length,4);
  publicMismatch=true;
+ await checkArchive.click();
+ await archiveResult.filter({hasText:'Verifikasi arsip gagal'}).waitFor();
+ assert.equal(await editor.getByRole('link',{name:'Buka arsip terverifikasi'}).count(),0);
+ console.log('CMS_NATIVE_GITHUB_ARCHIVE_STATUS_READONLY_OK');
  await editor.getByRole('button',{name:'Periksa desain publik'}).click();
  await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent.startsWith('Verifikasi publik belum berhasil'));
  assert.equal(writes.length,4);assert.equal(entry.revision,4);
