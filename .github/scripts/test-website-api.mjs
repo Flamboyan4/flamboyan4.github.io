@@ -241,3 +241,18 @@ try{
  if(previousExpected===undefined)delete process.env.EXPECTED_SHA256;else process.env.EXPECTED_SHA256=previousExpected;
  rmSync(archiveDir,{recursive:true,force:true});
 }
+
+const importPayload={id:'site',revision:31,action:'import',value:archiveSite,archiveDigest:archiveHash};
+assert.equal((await write({id:'site',revision:30,action:'save',value:{...archiveSite,title:'Draf berbeda'}})).status,200);
+assert.equal((await write({...importPayload,archiveDigest:'0'.repeat(64)})).status,400);
+assert.equal((await write({...importPayload,revision:30})).status,409);
+assert.equal((await write(importPayload,{id:'w',role:'warga'})).status,403);
+const malformedArchive={...archiveSite,unexpected:'not part of schema'};
+assert.equal((await write({...importPayload,value:malformedArchive,archiveDigest:createHash('sha256').update(JSON.stringify(archiveCanonical(malformedArchive))).digest('hex')})).status,400);
+assert.deepEqual((await (await read()).json()).site,archiveSite);
+const imported=await write(importPayload);assert.equal(imported.status,200);
+const importedEntry=(await imported.json()).entry;
+assert.equal(importedEntry.revision,32);assert.deepEqual(importedEntry.draft,archiveSite);assert.deepEqual(importedEntry.published,archiveSite);
+assert.deepEqual((await (await read()).json()).site,archiveSite);
+assert.equal((await (await f4CmsAdmin(new Request(url+'?id=site'),env,admin,new URL(url+'?id=site'))).json()).versions[0].action,'import');
+console.log('CMS_GITHUB_ARCHIVE_IMPORT_DRAFT_ONLY_OK');
