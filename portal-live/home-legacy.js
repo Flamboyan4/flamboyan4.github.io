@@ -3309,7 +3309,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261204-instagram-compact-v2')]);
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261204-instagram-link-v3')]);
         for(let row of rows){
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};

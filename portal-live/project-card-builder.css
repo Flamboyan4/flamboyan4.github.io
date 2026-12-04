@@ -10,6 +10,7 @@
 .f4c-template-pesanan .f4c-badge{background:#fef3c7;color:#92400e}
 .f4c-template-bank .f4c-heading .f4c-icon,.f4c-template-bank .f4c-badge{color:#15803d}
 .f4c-template-bank .f4c-badge{background:#dcfce7}
+.f4c-template-instagram .f4c-heading .f4c-icon{color:#c13584}
 .f4c-share{display:grid;place-items:center;flex:0 0 24px;width:24px;height:28px;padding:2px;border:0;background:transparent;color:#5145cd;border-radius:7px}
 .f4c-share .f4c-icon{width:19px;height:19px}
 .f4c-cover{display:block;flex:none;width:100%;height:112px;overflow:hidden;padding:0;border:0;border-radius:8px;background:#f1f5f9}
@@ -37,6 +38,7 @@
 .f4c-track span{display:block;height:100%;background:#5145cd;border-radius:99px}.f4c-meter.is-green .f4c-track span{background:#059669}
 .f4c-action{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:34px;padding:7px 8px;margin-top:auto;background:#eef2ff;color:#4338ca;font:650 12px/1.3 system-ui;border:1px solid #e0e7ff;border-radius:8px}
 .f4c-action .f4c-icon{width:14px;height:14px;color:inherit}
+.f4c-template-instagram a.f4c-action{text-decoration:none;color:#4338ca}
 .f4c-action:disabled,.f4c-share:disabled{opacity:1;cursor:default}
 .f4-project-template-picker{display:grid;gap:9px;margin:0 0 16px;min-width:0}
 .f4-project-template-picker h3,.f4-project-template-preview h3{font-size:15px;font-weight:750;margin:0;color:#243049}
