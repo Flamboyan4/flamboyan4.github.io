@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261204-studio-type-v14';
+import {renderPage,modules} from './website-renderer.js?v=20261204-studio-assets-v16';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
@@ -39,6 +39,65 @@ export async function mountStudio(root,{send}){
  root.replaceChildren(tabs,note,body);
  const current=()=>root.isConnected;
  const previewCache=new Map();
+ let assetRequest=null;
+ const readAssets=(reload=false)=>{
+  if(reload)assetRequest=null;
+  if(!assetRequest){
+   const task=send('https://api.flamboyan4.web.id/api/v2/gallery',{credentials:'omit'}).then(data=>{
+    if(data?.ok===false||!Array.isArray(data?.photos))throw Error('Galeri publik belum dapat dimuat.');
+    const albums=new Map((Array.isArray(data.albums)?data.albums:[]).map(a=>[String(a.id),String(a.title||'Album')]));
+    const suppressed=new Set(Array.isArray(data.suppressedDriveIds)?data.suppressedDriveIds.map(String):[]);
+    const seen=new Set(),photos=[];
+    for(const p of data.photos){
+     if(!p||!['baru','ditinjau'].includes(p.status)||suppressed.has(String(p.driveId)))continue;
+     let u;try{u=new URL(p.url)}catch{continue}
+     if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!p.driveId)continue;
+     const id=String(p.driveId),encoded=encodeURIComponent(id);
+     const valid=id.startsWith('r2:')?u.origin==='https://api.flamboyan4.web.id'&&u.pathname==='/api/v2/gallery/image/'+encoded:u.origin==='https://lh3.googleusercontent.com'&&u.pathname==='/d/'+encoded;
+     if(!valid||seen.has(u.href))continue;seen.add(u.href);
+     photos.push({url:u.href,album:String(p.albumId||''),caption:String(p.caption||'').slice(0,180)});
+    }
+    return {albums,photos};
+   }).catch(e=>{if(assetRequest===task)assetRequest=null;throw e});
+   assetRequest=task;
+  }
+  return assetRequest;
+ };
+ function assetPicker(block,choose){
+  const panel=el('details',undefined,'f4-cms-assets');panel.append(el('summary','Pilih dari galeri publik'));
+  const tools=el('div',undefined,'f4-cms-asset-tools'),results=el('div',undefined,'f4-cms-asset-grid'),notice=el('p',undefined,'f4-cms-note');notice.setAttribute('role','status');
+  let data=null,filter='',album='',limit=24,request=0;
+  const search=input('Cari foto atau album','',v=>{filter=v.toLowerCase().trim();limit=24;render()});
+  const albums=select('Filter album','',[['','Semua album']],v=>{album=v;limit=24;render()});
+  const reload=button('Muat ulang galeri',()=>void load(true));
+  const more=button('Tampilkan lebih banyak',()=>{limit+=24;render()});more.hidden=true;
+  tools.append(search,albums,reload);panel.append(tools,notice,results,more);
+  function render(){
+   if(!panel.isConnected||!data)return;
+   const matches=data.photos.filter(p=>(!album||p.album===album)&&(!filter||[p.caption,data.albums.get(p.album)||''].join(' ').toLowerCase().includes(filter)));
+   notice.textContent=matches.length?matches.length+' foto publik tersedia.':'Tidak ada foto yang cocok.';
+   results.replaceChildren();
+   for(const photo of matches.slice(0,limit)){
+    const name=photo.caption||data.albums.get(photo.album)||'Foto publik';
+    const item=button('Pilih '+name,()=>{if(busy||!panel.isConnected||!value?.blocks.includes(block))return;choose(photo);panel.open=false});
+    item.textContent='';item.classList.add('f4-cms-asset');item.setAttribute('aria-label','Pilih '+name);item.setAttribute('aria-pressed',String(block.url===photo.url));
+    const img=el('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=photo.url;
+    item.append(img,el('span',name));results.append(item);
+   }
+   more.hidden=matches.length<=limit;
+  }
+  async function load(force=false){
+   const seq=++request;data=null;results.replaceChildren();more.hidden=true;notice.textContent='Memuat galeri publik…';reload.disabled=true;
+   try{const next=await readAssets(force);if(seq!==request||!panel.isConnected)return;data=next;
+    albums.replaceChildren();const first=el('option','Semua album');first.value='';albums.append(first);
+    for(const key of new Set(data.photos.map(p=>p.album))){if(!key||!data.albums.has(key))continue;const opt=el('option',data.albums.get(key));opt.value=key;albums.append(opt)}
+    if(![...albums.options].some(o=>o.value===album))album='';albums.value=album;render();
+   }catch{if(seq===request&&panel.isConnected)notice.textContent='Galeri gagal dimuat. Gunakan Muat ulang galeri.'}
+   finally{if(seq===request&&panel.isConnected)reload.disabled=false}
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open&&!data&&!reload.disabled)void load()});
+  return panel;
+ }
  const previewRead=url=>{if(!previewCache.has(url)){const task=send(url,{credentials:'omit'}).catch(e=>{previewCache.delete(url);throw e});previewCache.set(url,task)}return previewCache.get(url)};
  const status=(text,error=false)=>{if(current()){note.textContent=text;note.dataset.error=String(error)}};
  const persist=async(action,extra={})=>{
@@ -172,7 +231,10 @@ export async function mountStudio(root,{send}){
    const set=(k,v)=>{block[k]=v;dirty=true;status('Perubahan belum disimpan.');drawPreview()};
    if(block.type==='module')box.append(select('Sumber data',block.module,Object.entries(modules),v=>set('module',v)),input('Judul blok (opsional)',block.text,v=>set('text',v),{max:120}));
    else{
-    if(block.type==='image')box.append(input('Tautan gambar HTTPS',block.url,v=>set('url',v),{max:1200}));
+    if(block.type==='image'){
+     const urlInput=input('Tautan gambar HTTPS',block.url,v=>set('url',v),{max:1200});
+     box.append(urlInput,assetPicker(block,photo=>{block.url=photo.url;urlInput.value=photo.url;dirty=true;status('Perubahan belum disimpan.');drawPreview()}));
+    }
     box.append(input(block.type==='image'?'Keterangan gambar':block.type==='button'?'Teks tombol':block.type==='heading'?'Subjudul':'Isi teks',block.text,v=>set('text',v),{area:block.type==='text',max:block.type==='text'?4000:180}));
     if(block.type==='button')box.append(input('Tautan tujuan',block.url,v=>set('url',v),{max:1200}));
    }
