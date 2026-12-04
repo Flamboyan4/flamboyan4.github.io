@@ -160,3 +160,11 @@ for(const components of [{'book-balance':{metricFont:23}},{'book-balance':{metri
 assert.equal((await write({id:'site',revision:23,action:'publish',value:bookNative})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,bookNative.components);
 console.log('CMS_NATIVE_BOOK_GRID_TYPOGRAPHY_VALIDATED_OK');
+
+const bankNative={...defaults,components:{'bank-admin-balance':{metricFont:36,metricAlign:'center',responsive:{phone:{metricFont:28}}},'bank-admin-operations':{columns:1,gap:12,responsive:{desktop:{columns:2,gap:16}}}}};
+for(const components of [{'bank-admin-balance':{metricFont:23}},{'bank-admin-balance':{metricFont:45}},{'bank-admin-operations':{columns:3}},{'bank-admin-operations':{responsive:{phone:{columns:3}}}},{'bank-member-balance':{metricFont:30}},{'bank-admin-operations':{metricAlign:'center'}}]){
+ assert.equal((await write({id:'site',revision:24,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:24,action:'publish',value:bankNative})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,bankNative.components);
+console.log('CMS_NATIVE_BANK_GRID_TYPOGRAPHY_VALIDATED_OK');
