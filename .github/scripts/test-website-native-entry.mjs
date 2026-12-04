@@ -117,11 +117,25 @@ try{
  await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-input-panel');
  await editor.getByRole('slider',{name:'Padding',exact:true}).fill('16');
  assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'16px');
+ const device=editor.getByRole('combobox',{name:'Perangkat yang diedit'});
+ await device.selectOption('phone');
+ await editor.getByRole('slider',{name:'Padding',exact:true}).fill('6');
+ assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'16px');
+ await device.selectOption('tablet');
+ await editor.getByRole('slider',{name:'Padding',exact:true}).fill('10');
+ await device.selectOption('desktop');
+ await editor.getByRole('slider',{name:'Padding',exact:true}).fill('20');
+ assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'20px');
  for(const width of [390,768,1366]){
   await page.setViewportSize({width,height:900});
   await page.waitForFunction(w=>document.querySelector('.f4-live-viewport')?.textContent.startsWith(w+' ×'),width);
   assert.ok(await editor.evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}));
+  await page.waitForFunction(padding=>getComputedStyle(document.querySelector('#tab-input')).paddingTop===padding+'px',width===390?6:width===768?10:20);
  }
+ await editor.getByRole('button',{name:'Reset Padding',exact:true}).click();
+ assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'16px');
+ await editor.getByRole('button',{name:'Urungkan',exact:true}).click();
+ assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'20px');
  await editor.getByRole('button',{name:'Pratinjau bersih'}).click();
  assert.equal(await page.locator('[data-f4-studio-selected]').count(),0);
  assert.equal(await editor.locator('.f4-live-controls').isVisible(),false);
@@ -130,6 +144,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Draf tersimpan.');
  assert.equal(entry.draft.components['cash-private-activity'].padding,12);
  assert.equal(entry.draft.components['book-input-panel'].padding,16);
+ assert.deepEqual(entry.draft.components['book-input-panel'].responsive,{phone:{padding:6},tablet:{padding:10},desktop:{padding:20}});
  assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);
  assert.equal(entry.draft.design.bank.contentWidth,1080);assert.equal(entry.published,null);
  assert.equal(writes.length,3,JSON.stringify(writes));
