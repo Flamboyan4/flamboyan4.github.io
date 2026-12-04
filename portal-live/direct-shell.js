@@ -1341,7 +1341,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-archive-v29');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-restore-v30');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1364,7 +1364,7 @@ window.F4LiveStudio={
    },
    async persist(action,value,rev,extra={}){
     if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
-    const result=await api('/api/v2/admin/website',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'site',revision:rev,action,value,...(action==='restore'?{restoreRevision:extra.restoreRevision}:{})})});
+    const result=await api('/api/v2/admin/website',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'site',revision:rev,action,value,...(action==='restore'?{restoreRevision:extra.restoreRevision}:action==='import'?{archiveDigest:extra.archiveDigest}:{})})});
     if(action==='publish'){state.published=result.entry.published;document.dispatchEvent(new CustomEvent('f4:website-published'))}
     return result.entry;
    },

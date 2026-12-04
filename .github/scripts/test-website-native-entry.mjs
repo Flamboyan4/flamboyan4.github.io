@@ -475,6 +475,27 @@ try{
   assert.equal(await memberPage.locator('.f4-live-studio').count(),0);
   console.log('CMS_NATIVE_MEMBER_PUBLISHED_RESPONSIVE_AND_PRIVACY_OK');
  }finally{await memberPage.close()}
+ await page.setViewportSize({width:1366,height:900});
+ await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('release');
+ const archiveFile=editor.getByLabel('File arsip desain');
+ const archiveHash=editor.getByRole('textbox',{name:'SHA-256 arsip',exact:true});
+ await archiveFile.setInputFiles({name:'published.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(published))});
+ await archiveHash.fill('0'.repeat(64));
+ await editor.getByRole('button',{name:'Impor sebagai draf'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Impor gagal: SHA-256 arsip tidak cocok.');
+ assert.equal(writes.length,5);
+ await archiveHash.fill(digest);
+ page.once('dialog',d=>d.dismiss());
+ await editor.getByRole('button',{name:'Impor sebagai draf'}).click();
+ await editor.getByRole('button',{name:'Impor sebagai draf'}).waitFor({state:'visible'});
+ await page.waitForFunction(()=>!document.querySelector('.f4-live-fields')?.inert);
+ assert.equal(writes.length,5);
+ page.once('dialog',d=>d.accept());
+ await editor.getByRole('button',{name:'Impor sebagai draf'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Arsip dipulihkan sebagai draf.');
+ assert.equal(writes.length,6);assert.equal(entry.revision,6);assert.equal(writes[5].action,'import');assert.equal(writes[5].archiveDigest,digest);
+ assert.deepEqual(entry.draft,published);assert.deepEqual(entry.published,published);
+ console.log('CMS_NATIVE_ARCHIVE_IMPORT_DRAFT_ONLY_OK');
  console.log('CMS_NATIVE_SHORT_VIEWPORT_WORKSPACE_REACHABLE_OK');
  console.log('CMS_NATIVE_PUBLICATION_VERIFY_RESTORE_OK');
  console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');
