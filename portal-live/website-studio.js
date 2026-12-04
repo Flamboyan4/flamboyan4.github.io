@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261204-studio-assets-v16';
+import {renderPage,modules,bindingFields,defaultBindingFields} from './website-renderer.js?v=20261204-studio-binding-v17';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
@@ -229,7 +229,20 @@ export async function mountStudio(root,{send}){
    const up=button('Pindah atas',()=>shift(-1),{icon:'up',iconOnly:true}),down=button('Pindah bawah',()=>shift(1),{icon:'down',iconOnly:true});up.disabled=i===0;down.disabled=i===value.blocks.length-1;
    actions.append(up,down,button('Duplikat blok',()=>{if(value.blocks.length>=30){status('Maksimal 30 blok per laman.',true);return}value.blocks.splice(i+1,0,clone(block));dirty=true;draw()}),button('Hapus blok',()=>{value.blocks.splice(i,1);dirty=true;draw()},{icon:'remove',iconOnly:true,danger:true}));bar.append(el('strong',(i+1)+'. '+blockTypes[block.type]),actions);box.append(bar);
    const set=(k,v)=>{block[k]=v;dirty=true;status('Perubahan belum disimpan.');drawPreview()};
-   if(block.type==='module')box.append(select('Sumber data',block.module,Object.entries(modules),v=>set('module',v)),input('Judul blok (opsional)',block.text,v=>set('text',v),{max:120}));
+   if(block.type==='module'){
+    box.append(select('Sumber data',block.module,Object.entries(modules),v=>{block.module=v;if(block.binding){delete block.binding.fields;if(!Object.keys(block.binding).length)delete block.binding}dirty=true;status('Perubahan belum disimpan.');draw()}),input('Judul blok (opsional)',block.text,v=>set('text',v),{max:120}));
+    const binding=el('details',undefined,'f4-cms-binding');binding.open=true;binding.append(el('summary','Pengaturan data'),el('p','Data publik otomatis mengikuti modul sumber. Judul selalu ditampilkan.','f4-cms-note'));
+    const update=(key,v)=>{block.binding||={};block.binding[key]=v;dirty=true;status('Perubahan belum disimpan.');drawPreview()};
+    const controls=el('div',undefined,'f4-cms-binding-controls');
+    const limit=el('label','Jumlah data');limit.append(select('Jumlah data',String(block.binding?.limit??6),Array.from({length:12},(_,i)=>[String(i+1),String(i+1)]),v=>update('limit',Number(v))));
+    const arrangement=el('label','Tampilan data');arrangement.append(select('Tampilan data',block.binding?.layout||'list',[['list','Daftar'],['grid','Grid']],v=>update('layout',v)));
+    controls.append(limit,arrangement);binding.append(controls);
+    const fields=el('div',undefined,'f4-cms-binding-fields');fields.append(el('strong','Informasi yang ditampilkan'));
+    for(const [key,label] of bindingFields[block.module]||[]){
+     fields.append(check(label,(block.binding?.fields??defaultBindingFields(block.module)).includes(key),checked=>{const selected=new Set(block.binding?.fields??defaultBindingFields(block.module));if(checked)selected.add(key);else selected.delete(key);update('fields',[...selected])}));
+    }
+    binding.append(fields,button('Reset pengaturan data',()=>{delete block.binding;dirty=true;status('Perubahan belum disimpan.');draw()}));box.append(binding);
+   }
    else{
     if(block.type==='image'){
      const urlInput=input('Tautan gambar HTTPS',block.url,v=>set('url',v),{max:1200});

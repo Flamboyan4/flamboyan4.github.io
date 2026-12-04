@@ -8605,6 +8605,18 @@ function f4CmsPageStyle(value,block=false){
  }
  return output;
 }
+function f4CmsBinding(value,module){
+ if(value===undefined)return undefined;
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Binding modul tidak valid.');
+ const out={},allowed={agenda:['date','description','location','status'],projects:['description'],documentation:['date','description','category'],'bank-progress':['date','description','stage','status','nextStep']}[module];
+ for(const [key,v] of Object.entries(value)){
+  if(key==='limit'&&Number.isInteger(v)&&v>=1&&v<=12)out.limit=v;
+  else if(key==='layout'&&['list','grid'].includes(v))out.layout=v;
+  else if(key==='fields'&&Array.isArray(v)&&v.length<=allowed.length&&new Set(v).size===v.length&&v.every(x=>allowed.includes(x)))out.fields=v;
+  else throw Error('Pengaturan binding tidak didukung.');
+ }
+ return Object.keys(out).length?out:undefined;
+}
 function f4CmsNormalize(kind,value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
  if(kind==='site'){
@@ -8624,7 +8636,7 @@ function f4CmsNormalize(kind,value){
    if(b.type==='text')return {type:b.type,style,text:f4CmsText(b.text,4000,true)};
    if(b.type==='image')return {type:b.type,style,url:f4CmsUrl(b.url,true),text:f4CmsText(b.text||'',180)};
    if(b.type==='button')return {type:b.type,style,text:f4CmsText(b.text,80,true),url:f4CmsUrl(b.url)};
-   if(b.type==='module'&&['agenda','projects','documentation','bank-progress'].includes(b.module))return {type:b.type,style,module:b.module,text:f4CmsText(b.text||'',120)};
+   if(b.type==='module'&&['agenda','projects','documentation','bank-progress'].includes(b.module)){const binding=f4CmsBinding(b.binding,b.module);return {type:b.type,style,module:b.module,text:f4CmsText(b.text||'',120),...(binding?{binding}:{})}}
    throw Error('Jenis blok tidak tersedia.');
   })};
  if(!Number.isInteger(result.menuOrder)||result.menuOrder<0||result.menuOrder>10000)throw Error('Urutan menu tidak valid.');
