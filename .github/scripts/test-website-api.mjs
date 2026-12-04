@@ -152,3 +152,11 @@ assert.equal((await read('binding-uji')).status,404);
 assert.equal((await write({id:'binding-uji',revision:1,action:'publish',value:boundPage})).status,200);
 assert.deepEqual((await (await read('binding-uji')).json()).page.blocks[0].binding,boundPage.blocks[0].binding);
 console.log('CMS_PUBLIC_MODULE_BINDING_VALIDATED_OK');
+
+const bookNative={...defaults,components:{'book-balance':{metricFont:38,metricAlign:'center',responsive:{phone:{metricFont:28,metricAlign:'left'}}},'book-actions':{columns:2,gap:14,responsive:{phone:{columns:3,gap:8}}}}};
+for(const components of [{'book-balance':{metricFont:23}},{'book-balance':{metricFont:45}},{'book-balance':{columns:2}},{'book-actions':{metricAlign:'center'}},{'book-actions':{responsive:{phone:{columns:4}}}}]){
+ assert.equal((await write({id:'site',revision:23,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:23,action:'publish',value:bookNative})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,bookNative.components);
+console.log('CMS_NATIVE_BOOK_GRID_TYPOGRAPHY_VALIDATED_OK');
