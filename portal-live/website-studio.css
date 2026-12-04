@@ -99,3 +99,5 @@
 .f4-studio-pick-overlay{position:absolute;inset:0;cursor:crosshair;touch-action:pan-y}
 .f4-studio-menu-row select{width:100%;min-width:0}
 .f4-studio-menu-row .f4-cms-actions{grid-column:1/-1;justify-content:flex-end}
+
+.f4-studio-canvas>.f4-cms-note[role=status]{margin:4px 0 10px;font-size:12px;line-height:1.5}

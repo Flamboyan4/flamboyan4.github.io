@@ -8512,12 +8512,13 @@ function f4CmsIcon(value){
  if(typeof value!=='string'||!F4_STUDIO_ICONS.includes(value))throw Error('Ikon tidak tersedia.');
  return value;
 }
+const F4_STUDIO_EXTRA_COMPONENTS=["bank-public-banner","bank-public-schedule","bank-public-metrics","bank-public-waste","bank-public-guide","bank-public-trend","bank-public-types","bank-member-card","bank-member-balance","bank-admin-balance","bank-admin-chart","bank-admin-schedule","bank-admin-operations","bank-admin-shortcuts","bank-saving-balance","bank-saving-chart","bank-saving-history","bank-deposit-form","bank-sale-form","bank-report-overview","bank-report-controls","bank-report-results","book-balance","book-actions","book-payments","book-recent","book-attention","book-monitor-panel","book-input-panel","book-cash-panel","book-report-panel","book-history-panel","sa-overview-metrics","sa-overview-menu","sa-accounts-panel","sa-accounts-filters"];
 function f4CmsComponents(value){
  if(value===undefined)return {};
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Komponen tidak valid.');
  const out={};
  for(const [key,config] of Object.entries(value)){
-  if(!F4_STUDIO_HOME.includes(key)||!config||typeof config!=='object'||Array.isArray(config))throw Error('Komponen tidak tersedia.');
+  if(!F4_STUDIO_HOME.includes(key)&&!F4_STUDIO_EXTRA_COMPONENTS.includes(key)||!config||typeof config!=='object'||Array.isArray(config))throw Error('Komponen tidak tersedia.');
   const result={};
   for(const [name,v] of Object.entries(config)){
    if(name==='background'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Warna tidak valid.');result[name]=v.toUpperCase()}

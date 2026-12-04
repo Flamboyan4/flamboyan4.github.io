@@ -1221,6 +1221,10 @@ function cmsPortalMenu(site){
   cmsMoveSlots(side,part,part.slice().sort((a,b)=>(rank.get(a.dataset.f4Panel)??999)-(rank.get(b.dataset.f4Panel)??999)));
  }
 }
+const cmsExtraComponents={"bank-public-banner":".v17-public-main > .v17-public-banner","bank-public-schedule":".v17-public-main > .bank-public-schedule","bank-public-metrics":"#v17PublicMetrics","bank-public-waste":"#v17WasteTypes","bank-public-guide":"#v17Program","bank-public-trend":".f4-public-insight[aria-labelledby='f4PubTrendTitle']","bank-public-types":".f4-public-insight[aria-labelledby='f4PubTypesTitle']","bank-member-card":"#f4BankMemberCard","bank-member-balance":"#f4BankAppMemberBalance","bank-admin-balance":"#f4BankAppAdminHero","bank-admin-chart":"#f4BankAdminDepositChart","bank-admin-schedule":"#f4BankAdminScheduleCard","bank-admin-operations":"#f4BankAdminOperations","bank-admin-shortcuts":"#f4BankAdminShortcuts","bank-saving-balance":"#f4BankSavingsHero","bank-saving-chart":"#f4BankSavingsChart","bank-saving-history":"#f4BankSavingsHistoryPanel","bank-deposit-form":"#pageSetoran","bank-sale-form":"#pagePenjualan","bank-report-overview":"#f4BankAdminReportOverview","bank-report-controls":"#v33ReportControls","bank-report-results":"#f4BankReportResults","book-balance":"#tab-home .bh-balance","book-actions":"#tab-home .bh-actions","book-payments":"#tab-home .bh-pay","book-recent":"#tab-home .bh-recent","book-attention":"#tab-home .bh-attention","book-monitor-panel":"#tab-monitor","book-input-panel":"#tab-input","book-cash-panel":"#tab-kas","book-report-panel":"#tab-laporan","book-history-panel":"#tab-riwayat","sa-overview-metrics":"#f4-account-page .sa-overview-grid","sa-overview-menu":"#f4-account-page .sa-work-menu","sa-accounts-panel":"#f4-account-page .sa-accounts-shell","sa-accounts-filters":"#f4-account-page .sa-account-filters"};
+function cmsExtraComponentLayout(site){
+ for(const [key,selector] of Object.entries(cmsExtraComponents))for(const node of document.querySelectorAll(selector))cmsComponentStyle(node,key,site?.components?.[key]);
+}
 function cmsHomeLayout(site){
  const main=document.getElementById('f4-portal-home-main');if(!main)return;
  const mapping={banner:document.getElementById('banner-slider-container')?.closest('section'),cash:document.getElementById('f4-public-cash'),agenda:document.getElementById('rencana'),arisan:document.getElementById('arisan'),projects:document.getElementById('projek'),stories:document.getElementById('cerita-warga'),chat:document.getElementById('komentar-warga')};
@@ -1252,6 +1256,7 @@ function cmsApplyPresentation(site){
  cmsBrand(site);
  cmsPortalMenu(site);
  cmsHomeLayout(site);
+ cmsExtraComponentLayout(site);
  const apply=(query,scope,selector,key,caption)=>cmsMenuApply(document.querySelector(query),scope,selector,key,caption,site);
  apply('#v18PublicSide','bankPublic','button[data-public-menu]',n=>n.dataset.publicMenu,'.f4-bank-nav-label');
  const bankRole=(document.body.dataset.f4BankRole||'').toLowerCase();
@@ -1273,7 +1278,7 @@ function cmsSchedulePresentation(){
  if(cmsPresentationQueued)return;cmsPresentationQueued=true;
  queueMicrotask(()=>{cmsPresentationQueued=false;cmsApplyPresentation(cmsActiveSite)});
 }
-const cmsManagedParents='#f4-portal-home-main,#f4-direct-sidebar,#v18PublicSide,#v16NavList,#side-drawer .f4-book-menu-list,#f4-sa-sidebar,#f4-direct-bar .f4-nav-links,#f4-direct-dock';
+const cmsManagedParents=['#f4-portal-home-main','#f4-direct-sidebar','#v18PublicSide','#v16NavList','#side-drawer .f4-book-menu-list','#f4-sa-sidebar','#f4-direct-bar .f4-nav-links','#f4-direct-dock',...Object.values(cmsExtraComponents)].join(',');
 if(window.MutationObserver){
  const observer=new MutationObserver(records=>{
   if(records.some(r=>r.target.matches?.(cmsManagedParents)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(cmsManagedParents)||n.querySelector(cmsManagedParents)))))cmsSchedulePresentation();

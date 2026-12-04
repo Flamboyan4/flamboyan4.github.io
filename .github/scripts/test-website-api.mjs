@@ -96,3 +96,14 @@ for(const bad of [{components:{cash:{hidden:true}}},{components:{cash:{backgroun
 assert.equal((await write({id:'site',revision:12,action:'publish',value:defaults})).status,200);
 const resetSettings=(await (await read()).json()).site;assert.deepEqual(resetSettings.components,{});assert.deepEqual(resetSettings.report,{});
 console.log('CMS_NATIVE_COMPONENT_ICON_PDF_SETTINGS_OK');
+
+const extraComponents={...defaults,components:{'bank-admin-balance':{radius:12},'book-payments':{padding:16},'sa-accounts-panel':{background:'#ffffff'}}};
+assert.equal((await write({id:'site',revision:13,action:'save',value:extraComponents})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{});
+assert.equal((await write({id:'site',revision:14,action:'publish',value:extraComponents})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{'bank-admin-balance':{radius:12},'book-payments':{padding:16},'sa-accounts-panel':{background:'#FFFFFF'}});
+assert.equal((await write({id:'site',revision:15,action:'publish',value:{...defaults,components:{'book-payments':{hidden:true}}}})).status,400);
+assert.equal((await write({id:'site',revision:15,action:'publish',value:{...defaults,components:{'body *':{padding:3}}}})).status,400);
+assert.equal((await write({id:'site',revision:15,action:'publish',value:defaults})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,{});
+console.log('CMS_CROSS_PORTAL_COMPONENTS_VALIDATED_OK');
