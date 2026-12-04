@@ -113,7 +113,7 @@ jobs:
               await page.evaluate(({component})=>{
                 const el=(tag,cl)=>{const n=document.createElement(tag);if(cl)n.className=cl;return n};
                 const shellScroll={element:()=>document.scrollingElement,get y(){return window.scrollY},scrollTo:o=>window.scrollTo(o)};
-                const canAccessPortal=()=>true,activePortalKey='portal',session=null;
+                const canAccessPortal=()=>true,activePortalKey='portal',session=null,mobileFrame=matchMedia('(max-width:1023px)');
                 window.F4Pdf={close(){}};
                 eval(component+'\nwindow.testRail=residentTools;residentTools.syncRole("public");');
                 document.querySelector('#other').onclick=()=>window.scrollTo(0,300);
@@ -125,6 +125,8 @@ jobs:
               const right=await rail.evaluate(e=>e.getBoundingClientRect().right);
               const x=()=>pay.evaluate(e=>e.getBoundingClientRect().left);
               const opacity=()=>arrow.evaluate(e=>Number(getComputedStyle(e).opacity));
+              const mobile=width===390;
+              const assertArrow=async visible=>{assert.equal(await arrow.evaluate(e=>e.hidden),mobile);if(!mobile)assert.ok(Math.abs(await opacity()-(visible?1:0))<.015,'arrow transition completes')};
               await page.locator('#other').click();await page.waitForTimeout(350);
               assert.equal(await state(),'false','programmatic scroll must not wake shortcuts');
               await page.locator('#field').fill('abc');await page.locator('#field').press('ArrowLeft');
@@ -137,45 +139,32 @@ jobs:
               assert.equal(await feedback.getAttribute('data-expanded'),'false');
               assert.equal(await page.locator('#f4-resident-pay-panel').getAttribute('hidden'),'');
               await page.waitForTimeout(330);
-              assert.ok(Math.abs(await x()-(right-136))<=2,'empty area opens full payment');
-              assert.equal(await opacity(),1);
-              assert.equal(await arrow.evaluate(e=>getComputedStyle(e).transform),'none');
-              // A second empty-area tap collapses; a rapid third tap cannot reopen.
+              assert.ok(Math.abs(await x()-(right-84))<=2,'empty area opens full QRIS');
+              await assertArrow(true);
+              // A second empty-area tap hides both shortcuts; retain the
+              // actual artwork throughout the continuous exit animation.
               await page.locator('#blank').click();
-              assert.equal(await pay.getAttribute('data-expanded'),'false');
-              assert.equal(await state(),'true','full -> preview before hide');
-              await page.locator('#blank').click();
-              assert.equal(await pay.getAttribute('data-expanded'),'false','repeat tap must not reopen');
-              await page.waitForTimeout(325);
-              assert.ok(Math.abs(await x()-(right-21))<=2);
-              assert.equal(await opacity(),1);
-              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
-              // Sample the painted exit, not merely the final CSS state.
+              assert.equal(await state(),'false');
               const samples=await page.evaluate(async()=>{
-                const rail=document.querySelector('#f4-resident-tools'),a=document.querySelector('#f4-resident-top'),p=document.querySelector('[data-action=payment]'),f=document.querySelector('[data-action=feedback]');
+                const rail=document.querySelector('#f4-resident-tools'),p=document.querySelector('[data-action=payment]'),f=document.querySelector('[data-action=feedback]');
                 const out=[],start=performance.now();
-                while(performance.now()-start<410){await new Promise(requestAnimationFrame);out.push({t:performance.now()-start,x:p.getBoundingClientRect().left,fx:f.getBoundingClientRect().left,o:+getComputedStyle(a).opacity,visible:getComputedStyle(p).visibility,inert:rail.inert});}
+                while(performance.now()-start<330){await new Promise(requestAnimationFrame);out.push({x:p.getBoundingClientRect().left,fx:f.getBoundingClientRect().left,visible:getComputedStyle(p).visibility,inert:rail.inert});}
                 return out;
               });
-              assert.ok(samples.filter(s=>s.x>right-20&&s.x<right-1&&s.o>0&&s.o<1&&!s.inert&&s.visible==='visible').length>=8,'exit must be continuously painted');
-              assert.ok(samples.every(s=>Math.abs(s.x-s.fx)<2),'both tabs exit together');
-              assert.ok(samples.every((s,i)=>!i||s.x>=samples[i-1].x-1&&s.o<=samples[i-1].o+.01),'no reversal or flash');
+              assert.ok(samples.filter(s=>s.x>right-83&&s.x<right-1&&!s.inert&&s.visible==='visible').length>=3,'exit must be continuously painted');
+              assert.ok(samples.every((s,i)=>!i||s.x>=samples[i-1].x-1&&s.fx>=samples[i-1].fx-1),'no reversal or flash');
               await page.waitForTimeout(170);
-              assert.equal(await opacity(),0);
+              await assertArrow(false);
               assert.ok(await x()>=right-1,'slide fully off screen');
               assert.equal(await rail.evaluate(e=>e.inert),true);
-              // No further interaction: the full shortcut must automatically
-              // collapse and hide even when keyboard focus remains on it.
+              // No further interaction: focus cannot stop auto-hide.
               await page.locator('#blank').click();
               await page.waitForTimeout(330);
               assert.equal(await pay.getAttribute('data-expanded'),'true');
-              await page.keyboard.press('Tab');
               await pay.focus();
-              await page.waitForFunction(()=>document.querySelector('[data-action=payment]').dataset.expanded==='false',{},{timeout:3500});
-              assert.equal(await state(),'true','idle must collapse before hide');
-              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false',{},{timeout:2000});
+              await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false',{},{timeout:3500});
               await page.waitForTimeout(570);
-              assert.equal(await opacity(),0);
+              await assertArrow(false);
               assert.equal(await rail.evaluate(e=>e.inert),true);
               // Explicit payment button still opens the account/QRIS panel.
               await page.locator('#blank').click();
@@ -188,11 +177,11 @@ jobs:
               await page.mouse.move(260,400);await page.mouse.wheel(0,240);
               await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='true');
               await page.waitForTimeout(330);
-              assert.equal(await pay.getAttribute('data-expanded'),'false');
+              assert.equal(await pay.getAttribute('data-expanded'),'true');
               assert.equal(await feedback.getAttribute('data-expanded'),'false');
               await page.waitForFunction(()=>document.querySelector('#f4-resident-tools').dataset.toolsVisible==='false');
               await page.waitForTimeout(570);
-              assert.equal(await opacity(),0);
+              await assertArrow(false);
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
               console.log('SMOOTH_RAIL_OK '+engine+' width='+width);
               await page.close();

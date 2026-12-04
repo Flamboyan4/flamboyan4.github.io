@@ -1,6 +1,6 @@
 
 
-.f4-cms,.f4-cms-public{--cms-accent:#5145cd;--cms-border:#e1e5ed;--cms-text:#26344f;color:var(--cms-text);font:14px/1.5 system-ui,sans-serif;min-width:0}
+.f4-cms,.f4-cms-public{--cms-accent:var(--cms-style-accent,var(--f4-studio-primary,#5145cd));--cms-border:#e1e5ed;--cms-text:#26344f;color:var(--cms-text);font:14px/1.5 system-ui,sans-serif;min-width:0}
 .f4-cms *,.f4-cms-public *{box-sizing:border-box}
 .f4-cms button,.f4-cms input,.f4-cms textarea,.f4-cms select{font:inherit}
 .f4-cms button{cursor:pointer}
@@ -55,3 +55,43 @@
 .f4-cms-module-list small{display:block;color:#64748b}
 .f4-cms-module-list p{margin:4px 0}
 @media(max-width:900px){.f4-cms-editor{grid-template-columns:minmax(0,1fr)}.f4-cms-nav-row{grid-template-columns:minmax(80px,1fr) minmax(100px,1fr) auto auto}}
+
+.f4-studio-workspace{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);gap:18px;align-items:start}
+.f4-studio-inspector{min-width:0;display:grid;gap:12px}
+.f4-studio-fields{display:grid;gap:12px}
+.f4-studio-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding-block:7px;border-bottom:1px solid var(--cms-border)}
+.f4-studio-field label{font-weight:650;font-size:13px}
+.f4-studio-field small{font-size:11px;color:#667085;text-align:right}
+.f4-studio-field input[type=color]{padding:2px;min-height:32px;height:32px}
+.f4-studio-field input[type=range]{padding:0;accent-color:var(--cms-accent)}
+.f4-studio-field .f4-cms-btn{min-height:30px;padding:5px 8px}
+.f4-studio-canvas{min-width:0}
+.f4-studio-canvas .f4-cms-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+.f4-studio-viewport{overflow:hidden;background:#f4f5f8;border:1px solid var(--cms-border);border-radius:10px;position:relative}
+.f4-studio-iframe{display:block;transform-origin:top left;border:0;background:white;pointer-events:none}
+@media(max-width:900px){.f4-studio-workspace{grid-template-columns:minmax(0,1fr)}}
+
+.f4-studio-order-list{display:grid;gap:6px;min-width:0}
+.f4-studio-order-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--cms-border);cursor:grab}
+.f4-studio-order-index{font-size:12px;color:#667085;font-variant-numeric:tabular-nums}
+.f4-studio-order-row strong,.f4-studio-menu-row strong{font-size:13px}
+.f4-studio-order-row .f4-cms-btn{padding:5px 7px;min-height:30px}
+.f4-studio-menu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--cms-border)}
+.f4-studio-menu-row strong{grid-column:1/-1}
+.f4-studio-menu-row input{min-width:0}
+.f4-studio-menu-workspace{grid-template-columns:minmax(230px,320px) minmax(0,1fr)}
+.f4-studio-canvas .f4-studio-compact-toolbar{display:flex;flex-wrap:wrap}
+@media(max-width:900px){.f4-studio-menu-workspace{grid-template-columns:minmax(0,1fr)}}
+
+.f4-cms-public[data-cms-style-background],.f4-cms-public [data-cms-block][data-cms-style-background]{background-color:var(--cms-style-bg)}
+.f4-cms-public[data-cms-style-text],.f4-cms-public [data-cms-block][data-cms-style-text]{color:var(--cms-style-text)}
+.f4-cms-public[data-cms-style-padding],.f4-cms-public [data-cms-block][data-cms-style-padding]{padding:var(--cms-style-padding)}
+.f4-cms-public[data-cms-style-radius],.f4-cms-public [data-cms-block][data-cms-style-radius]{border-radius:var(--cms-style-radius)}
+.f4-cms-public[data-cms-style-align],.f4-cms-public [data-cms-block][data-cms-style-align]{text-align:var(--cms-style-align)}
+.f4-cms-public[data-cms-style-titlesize] h1{font-size:var(--cms-style-title)}
+.f4-cms-style-controls{display:grid;gap:8px;padding:8px 0}
+.f4-cms-style-controls summary{font-weight:650;cursor:pointer;padding-block:6px}
+.f4-cms-style-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,110px) auto;align-items:center;gap:6px}
+.f4-cms-style-row label{font-size:12px}
+.f4-cms-style-row input[type=color]{padding:2px;height:34px}
+.f4-cms-style-row button{min-height:32px;padding:5px 7px}

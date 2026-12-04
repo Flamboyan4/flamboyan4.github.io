@@ -501,7 +501,7 @@ function afterPaint(){
 }
 // One entrance per freshly mounted view. No observers or repeated animation on data refresh.
 function animatePageEntrance(){
- if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
+ if(document.hidden||document.documentElement.hasAttribute('data-f4-studio-no-entrance')||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
  const roots={
   portal:'#f4-portal-home-main>section,#f4-portal-home-main>div',
   bank:'#f4BankAppHome>*:not(#f4MemberContent):not(#f4MemberAside),#f4MemberContent>.v14-panel,#f4MemberAside,.f4-bank-screen:not(.hidden)>*,#v12Private:not(.hidden)>*,#v11Public:not(.hidden) .v17-public-main>*',
@@ -1112,8 +1112,166 @@ async function configureCmsSide(side){
   if(other)other.before(b);else side.append(b);
  }
  applyCmsMeta(data);
+ cmsApplyPresentation(cmsPreviewSite||data.site);
 }
-document.addEventListener('f4:website-published',()=>{cmsMenuSnapshot=null;cmsMenuLoadedAt=0});
+function invalidateCmsMenu(){cmsMenuSnapshot=null;cmsMenuLoadedAt=0}
+const cmsPublicationChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('f4-website-presentation-v1'):null;
+document.addEventListener('f4:website-published',()=>{invalidateCmsMenu();cmsPublicationChannel?.postMessage('published')});
+cmsPublicationChannel?.addEventListener('message',event=>{if(event.data==='published'){invalidateCmsMenu();void refreshCmsDesign();const side=document.querySelector('#f4-direct-sidebar:not([data-bank-drawer])');if(side)void configureCmsSide(side)}});
+
+
+// Presentation only: operate on existing route nodes; never create an access route.
+const cmsMenuRegistry={"bankPublic":{"label":"Bank Sampah · Publik","groups":[{"label":"Menu","items":[["dashboard","Beranda"],["setoran","Setoran"],["kegiatan","Kegiatan"],["informasi","Informasi"]]}]},"bankMember":{"label":"Bank Sampah · Anggota","groups":[{"label":"Menu","items":[["home","Beranda"],["saving","Tabungan"],["withdrawal","Pencairan"],["statement","Riwayat"],["memberreport","Laporan"]]},{"label":"Lainnya","items":[["memberinfo","Info Bank Sampah"],["memberdocs","Dokumentasi"]]}]},"bankAdmin":{"label":"Bank Sampah · Pengelola","groups":[{"label":"Menu","items":[["home","Beranda"],["rekonsiliasi","Cek & Sahkan"],["bank-admin-history","Riwayat"],["bank-admin-cash","Debit/Kredit"],["bank-payout-admin","Pencairan"]]},{"label":"Lainnya","items":[["master","Harga Barang"],["admin","Data Anggota"],["tabungan","Saldo Warga"],["laporan","Laporan"],["bank-admin-docs","Dokumentasi"],["deposit","Setoran"],["sale","Penjualan"]]}]},"book":{"label":"Pembukuan","groups":[{"label":"Menu","items":[["home","Beranda"],["monitor","Iuran"],["inputdata","Input Data"],["bookcash","Batch Kas"],["laporan","Laporan & Rekap"]]},{"label":"Lainnya","items":[["riwayat","Semua riwayat"],["dataacuan","Data Acuan"]]}]},"superadmin":{"label":"Superadmin","groups":[{"label":"Menu","items":[["overview","Ringkasan Sistem"],["website","Website"],["treasury","Pusat Keuangan"],["accounts","Akun & Hak Akses"],["content","Portal Utama"],["bank","Bank Sampah"],["masters","Data & Aturan"],["audit","Pengaturan & Audit"]]}]},"navbar":{"label":"Navbar lintas portal","groups":[{"label":"Portal","items":[["portal","Portal Utama"],["bank","Bank Sampah"],["book","Pembukuan"],["superadmin","Superadmin"],["donor","Laporan Donatur"]]}]},"dockPublic":{"label":"Menu bawah · Publik","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"]]}]},"dockWarga":{"label":"Menu bawah · Warga","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["finance","Keuangan"],["agenda","Agenda"],["profile","Profil"]]}]},"dockAdmin":{"label":"Menu bawah · Pengelola","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["deposit","Input"],["sale","Penjualan"],["report","Laporan"]]}]},"dockSuperadmin":{"label":"Menu bawah · Superadmin","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["input","Input"],["book","Buku Kas"],["superadmin","Superadmin"]]}]}};
+const cmsHomeRegistry=[["banner","Banner utama"],["cash","Kas lingkungan"],["agenda","Kalender & agenda"],["arisan","Arisan"],["projects","Projek"],["stories","Dokumentasi warga"],["chat","Obrolan warga"]];
+const cmsOriginalLabels=new WeakMap(),cmsOriginalOrders=new WeakMap();
+let cmsActiveSite=null,cmsPreviewSite=null,cmsPresentationQueued=false;
+function cmsMoveSlots(parent,nodes,ordered){
+ if(nodes.length!==ordered.length||nodes.every((node,i)=>node===ordered[i]))return;
+ const moving=new Set(nodes);let index=0;
+ const target=[...parent.children].map(node=>moving.has(node)?ordered[index++]:node);
+ let anchor=null;
+ for(let i=target.length-1;i>=0;i--){const node=target[i];if(moving.has(node)&&node.nextElementSibling!==anchor)parent.insertBefore(node,anchor);anchor=node}
+}
+function cmsMenuApply(parent,scope,selector,keyFor,labelSelector,site){
+ if(!parent||!cmsMenuRegistry[scope])return;
+ const spec=cmsMenuRegistry[scope],rows=site?.menus?.[scope],registry=spec.groups.flatMap(g=>g.items);
+ const supported=new Set(registry.map(x=>x[0]));
+ const nodes=[...parent.children].filter(n=>n.matches(selector)&&supported.has(keyFor(n)));
+ let orders=cmsOriginalOrders.get(parent);if(!orders){orders={};cmsOriginalOrders.set(parent,orders)}
+ if(!orders[scope]||nodes.some(n=>!orders[scope].includes(keyFor(n))))orders[scope]=nodes.map(keyFor);
+ const labels=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.label]):[]);
+ for(const node of nodes){
+  const caption=node.querySelector(labelSelector);if(!caption)continue;
+  if(!cmsOriginalLabels.has(node))cmsOriginalLabels.set(node,{text:caption.textContent,aria:node.getAttribute('aria-label'),title:node.getAttribute('title')});
+  const original=cmsOriginalLabels.get(node),label=labels.get(keyFor(node))||original.text;
+  if(caption.textContent!==label)caption.textContent=label;
+  if(node.getAttribute('aria-label')!==(labels.get(keyFor(node))||original.aria)){if(labels.get(keyFor(node))||original.aria)node.setAttribute('aria-label',labels.get(keyFor(node))||original.aria);else node.removeAttribute('aria-label')}
+  if(original.title!==null)node.title=labels.get(keyFor(node))||original.title;
+ }
+ if(spec.fixed)return;
+ // Respect actual group boundaries even when a role has fewer available routes.
+ const rank=new Map((Array.isArray(rows)?rows.map(x=>x.key):orders[scope]).map((k,i)=>[k,i]));
+ for(const group of spec.groups){
+  const keys=new Set(group.items.map(x=>x[0])),part=nodes.filter(n=>keys.has(keyFor(n)));
+  const ordered=part.slice().sort((a,b)=>(rank.get(keyFor(a))??999)-(rank.get(keyFor(b))??999));
+  cmsMoveSlots(parent,part,ordered);
+ }
+}
+function cmsPortalMenu(site){
+ const side=document.querySelector('#f4-direct-sidebar:not([data-bank-drawer])');
+ if(!side)return;
+ const labels={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
+ const rows=Array.isArray(site?.nav)?site.nav:Object.keys(labels).map(key=>({key,label:'',visible:true}));
+ const nodes=[...side.querySelectorAll(':scope > [data-f4-panel]')].filter(n=>Object.hasOwn(labels,n.dataset.f4Panel));
+ for(const node of nodes){
+  const key=node.dataset.f4Panel,item=rows.find(x=>x.key===key),caption=node.querySelector('.f4-direct-menu-label'),label=item?.label||labels[key];
+  if(caption&&caption.textContent!==label)caption.textContent=label;
+  if(node.getAttribute('aria-label')!==label)node.setAttribute('aria-label',label);
+  node.classList.toggle('f4-cms-menu-hidden',key!=='beranda'&&item?.visible===false);
+ }
+ const rank=new Map(rows.map((r,i)=>[r.key,i]));
+ for(const group of [['beranda','keuangan','kalender','projek','komentar'],['dokumentasi','inventaris']]){
+  const part=nodes.filter(n=>group.includes(n.dataset.f4Panel));
+  cmsMoveSlots(side,part,part.slice().sort((a,b)=>(rank.get(a.dataset.f4Panel)??999)-(rank.get(b.dataset.f4Panel)??999)));
+ }
+}
+function cmsHomeLayout(site){
+ const main=document.getElementById('f4-portal-home-main');if(!main)return;
+ const mapping={banner:document.getElementById('banner-slider-container')?.closest('section'),cash:document.getElementById('f4-public-cash'),agenda:document.getElementById('rencana'),arisan:document.getElementById('arisan'),projects:document.getElementById('projek'),stories:document.getElementById('cerita-warga'),chat:document.getElementById('komentar-warga')};
+ const defaults=cmsHomeRegistry.map(x=>x[0]),order=Array.isArray(site?.homeOrder)?site.homeOrder:defaults;
+ const wanted=order.map(k=>mapping[k]).filter(n=>n?.parentElement===main);
+ const nodes=[...main.children].filter(n=>wanted.includes(n));
+ if(wanted.length===defaults.length)cmsMoveSlots(main,nodes,wanted);
+}
+const cmsBrandDefaults=new WeakMap();
+function cmsBrand(site){
+ const options=site?.options||{};
+ const safe=raw=>{try{if(!raw)return '';const url=new URL(raw,location.origin);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}};
+ for(const [selector,property,value] of [
+  ['#f4-direct-sidebar .f4-direct-brand img,#f4-sa-sidebar .f4-direct-brand img,#v16Brand img,#v18PublicSide .v17-public-logo img,#side-drawer .f4-book-brand-logo','src',safe(options.logo)],
+  ['link[rel="icon"],link[rel="shortcut icon"]','href',safe(options.favicon)]
+ ]){
+  for(const node of document.querySelectorAll(selector)){
+   if(!cmsBrandDefaults.has(node))cmsBrandDefaults.set(node,node.getAttribute(property));
+   const next=value||cmsBrandDefaults.get(node);
+   if(next&&node.getAttribute(property)!==next)node.setAttribute(property,next);
+  }
+ }
+ document.documentElement.toggleAttribute('data-f4-studio-no-entrance',options.entrance===false);
+}
+function cmsApplyPresentation(site){
+ cmsActiveSite=site||null;
+ cmsBrand(site);
+ cmsPortalMenu(site);
+ cmsHomeLayout(site);
+ const apply=(query,scope,selector,key,caption)=>cmsMenuApply(document.querySelector(query),scope,selector,key,caption,site);
+ apply('#v18PublicSide','bankPublic','button[data-public-menu]',n=>n.dataset.publicMenu,'.f4-bank-nav-label');
+ const bankRole=(document.body.dataset.f4BankRole||'').toLowerCase();
+ const admin=['admin','superadmin'].includes(bankRole);
+ const memberKeys={dashboard:'home',pribadi:'saving','bank-payout':'withdrawal','bank-history':'statement','bank-report':'memberreport','bank-member-info':'memberinfo','bank-member-docs':'memberdocs'};
+ const adminKeys={dashboard:'home',setoran:'deposit',penjualan:'sale'};
+ const bankKey=n=>n.dataset.group||(admin?adminKeys[n.dataset.bankAppRoute]:memberKeys[n.dataset.bankAppRoute])||n.dataset.bankAppRoute;
+ if(admin||['warga','anggota'].includes(bankRole)){
+  apply('#v16NavList',admin?'bankAdmin':'bankMember','button[data-group],button[data-bank-app-route]',bankKey,'.f4-bank-nav-label');
+  apply('#f4-direct-sidebar[data-bank-drawer]',admin?'bankAdmin':'bankMember','button[data-bank-app-route]',bankKey,'.f4-direct-menu-label');
+ }
+ apply('#side-drawer .f4-book-menu-list','book','button[data-menu-group]',n=>n.dataset.menuGroup,'span');
+ apply('#f4-sa-sidebar','superadmin','button[data-sa-group]',n=>n.dataset.saGroup,'.f4-direct-menu-label');
+ apply('#f4-direct-bar .f4-nav-links','navbar','a[data-f4-portal-target]',n=>n.dataset.f4PortalTarget,'.f4-navbar-label');
+ const dock=document.getElementById('f4-direct-dock'),dockScope={public:'dockPublic',warga:'dockWarga',admin:'dockAdmin',superadmin:'dockSuperadmin'}[dock?.dataset.role];
+ if(dockScope)cmsMenuApply(dock,dockScope,'button[data-dock-key]',n=>n.dataset.dockKey,'.f4-direct-dock-label',site);
+}
+function cmsSchedulePresentation(){
+ if(cmsPresentationQueued)return;cmsPresentationQueued=true;
+ queueMicrotask(()=>{cmsPresentationQueued=false;cmsApplyPresentation(cmsActiveSite)});
+}
+const cmsManagedParents='#f4-portal-home-main,#f4-direct-sidebar,#v18PublicSide,#v16NavList,#side-drawer .f4-book-menu-list,#f4-sa-sidebar,#f4-direct-bar .f4-nav-links,#f4-direct-dock';
+if(window.MutationObserver){
+ const observer=new MutationObserver(records=>{
+  if(records.some(r=>r.target.matches?.(cmsManagedParents)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches(cmsManagedParents)||n.querySelector(cmsManagedParents)))))cmsSchedulePresentation();
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+}
+
+// One managed set of variables on the document root; no stylesheet injection.
+const cmsDesignFields={primary:['--f4-studio-primary','color'],tint:['--f4-studio-tint','color'],line:['--f4-studio-line','color'],contentWidth:['--f4-studio-content-width',760,1440],gutter:['--f4-studio-gutter',8,40],controlRadius:['--f4-studio-control-radius',4,24],controlHeight:['--f4-studio-control-height',36,56],inputFont:['--f4-studio-input-font',13,18],panelRadius:['--f4-studio-panel-radius',4,28],sideIcon:['--f4-studio-side-icon',16,26],sideRow:['--f4-studio-side-row',36,56],gridGap:['--f4-studio-grid-gap',8,32]};
+const cmsPreviewMode=window.parent!==window&&new URLSearchParams(location.search).get('f4studio')==='preview';
+let cmsPreviewDesign=null;
+function applyCmsDesign(design){
+ const scope=['bank','book','superadmin'].includes(activePortalKey)?activePortalKey:'portal';
+ const values={...(design?.global||{}),...(design?.[scope]||{})};
+ const style=document.documentElement.style;
+ for(const [key,[property,min,max]] of Object.entries(cmsDesignFields)){
+  const val=values[key];
+  const valid=min==='color'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=min&&val<=max;
+  if(valid)style.setProperty(property,min==='color'?val:val+'px');
+  else style.removeProperty(property);
+ }
+}
+async function refreshCmsDesign(){
+ if(cmsPreviewDesign!==null){applyCmsDesign(cmsPreviewDesign);cmsApplyPresentation(cmsPreviewSite);return}
+ if(cmsMenuSnapshot){applyCmsDesign(cmsMenuSnapshot.site?.design);cmsApplyPresentation(cmsMenuSnapshot.site)}
+ else if(cmsActiveSite){applyCmsDesign(cmsActiveSite.design);cmsApplyPresentation(cmsActiveSite)}
+ else applyCmsDesign(undefined);
+ const data=await readCmsMenu();
+ if(data&&cmsPreviewDesign===null){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
+}
+if(cmsPreviewMode){
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='f4:studio-design')return;
+  if(!event.data.design||typeof event.data.design!=='object')return;
+  cmsPreviewDesign=event.data.design;cmsPreviewSite=event.data.site||{design:cmsPreviewDesign};applyCmsDesign(cmsPreviewDesign);cmsApplyPresentation(cmsPreviewSite);
+ });
+ document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation()},true);
+ window.parent.postMessage({type:'f4:studio-ready'},location.origin);
+}
+document.addEventListener('f4:portal-changed',()=>void refreshCmsDesign());
+window.addEventListener('f4-shared-bank-route',cmsSchedulePresentation);
+window.addEventListener('f4-shared-book-route',cmsSchedulePresentation);
+document.addEventListener('f4:website-published',()=>void refreshCmsDesign());
+window.addEventListener('focus',()=>void refreshCmsDesign());
+void refreshCmsDesign();
+
 function makePortalSide(){
  if(portal!=='portal'&&portal!=='simple')return;
  const side=el('aside');side.id='f4-direct-sidebar';

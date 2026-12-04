@@ -6,11 +6,21 @@ function href(value,externalOnly=false){
  try{const raw=String(value||'');if(!externalOnly&&/^\/(?!\/)[a-zA-Z0-9_/?=&%#.-]*$/.test(raw))return raw;const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }
 function link(label,url,cls){const a=node('a',label,cls);a.href=href(url)||'/';return a}
+const styleFields={background:['--cms-style-bg','color'],text:['--cms-style-text','color'],accent:['--cms-style-accent','color'],radius:['--cms-style-radius',0,32],padding:['--cms-style-padding',0,48],align:['--cms-style-align','choice','left','center','right'],titleSize:['--cms-style-title',22,48]};
+function applyStyle(element,value={}){
+ for(const [key,[name,type,...bounds]] of Object.entries(styleFields)){
+  const v=value?.[key],valid=type==='color'?typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v):type==='choice'?bounds.includes(v):Number.isInteger(v)&&v>=type&&v<=bounds[0];
+  element.toggleAttribute('data-cms-style-'+key.toLowerCase(),valid);
+  if(valid)element.style.setProperty(name,type==='color'||type==='choice'?v:v+'px');
+  else element.style.removeProperty(name);
+ }
+}
 export function renderPage(root,data,{preview=false,read}={}){
- root.replaceChildren();root.classList.toggle('f4-cms-wide',data.layout==='wide');
+ root.replaceChildren();root.classList.toggle('f4-cms-wide',data.layout==='wide');applyStyle(root,data.style);
  const title=node('header',undefined,'f4-cms-page-heading');title.append(node('h1',data.title||'Judul laman'));
  if(data.description)title.append(node('p',data.description));root.append(title);
- for(const block of data.blocks||[]){
+ for(const [index,block] of (data.blocks||[]).entries()){
+  const count=root.childElementCount;
   if(block.type==='heading')root.append(node('h2',block.text));
   else if(block.type==='text')root.append(node('p',block.text,'f4-cms-paragraph'));
   else if(block.type==='image'){
@@ -39,6 +49,7 @@ export function renderPage(root,data,{preview=false,read}={}){
     }).catch(()=>{if(list.isConnected)list.replaceChildren(node('p','Data belum dapat dimuat.','f4-cms-note'))});
    }else list.replaceChildren(node('p','Data otomatis mengikuti modul sumber.','f4-cms-note'));
   }
+  if(root.childElementCount>count){const item=root.lastElementChild;item.dataset.cmsBlock=String(index);applyStyle(item,block.style)}
  }
  if(!(data.blocks||[]).length)root.append(node('p',preview?'Tambahkan blok untuk mengisi laman.':'Belum ada konten.','f4-cms-note'));
  if(preview)for(const a of root.querySelectorAll('a'))a.addEventListener('click',e=>e.preventDefault());
