@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261203-cms-v1';
+import {renderPage,modules} from './website-renderer.js?v=20261204-studio-layout-v3';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
@@ -71,8 +71,9 @@ export async function mountStudio(root,{send}){
  }
  async function leave(){if(busy)return;if(dirty&&!await confirm('Buang perubahan yang belum disimpan?'))return;editing=null;value=null;versionRows=[];dirty=false;status('');draw()}
  function drawPreview(){
-  const target=body.querySelector('.f4-cms-preview-frame .f4-cms-public');if(!target||!value)return;
-  renderPage(target,value,{preview:true,read:previewRead});
+  const target=body.querySelector('.f4-cms-preview-frame .f4-cms-public');if(!value)return;
+  if(target)renderPage(target,value,{preview:true,read:previewRead});
+  const frame=body.querySelector('iframe[data-cms-page-preview]');if(frame)try{frame.contentWindow?.postMessage({type:'f4:studio-page',page:value},location.origin)}catch{}
  }
  function showHistory(parent){
   if(!versionRows.length)return;
@@ -109,6 +110,24 @@ export async function mountStudio(root,{send}){
   }
   renderRows();
  }
+ function styleControls(model,{block=false}={}){
+  const box=el('details',undefined,'f4-cms-style-controls');box.append(el('summary',block?'Gaya blok':'Gaya laman'));
+  const fields=[['background','Warna latar','color','#ffffff'],['text','Warna teks','color','#26344f'],['radius','Sudut (px)','number',0,0,32],['padding','Padding (px)','number',16,0,48],['align','Perataan','choice','left']];
+  if(!block)fields.splice(2,0,['accent','Warna aksen','color','#5145cd'],['titleSize','Ukuran judul (px)','number',34,22,48]);
+  for(const [key,label,type,fallback,min,max] of fields){
+   const row=el('div',undefined,'f4-cms-style-row'),name=el('label',label);
+   const val=model.style?.[key];
+   let control;
+   const set=v=>{model.style||={};if(v===null)delete model.style[key];else model.style[key]=v;dirty=true;status('Perubahan belum disimpan.');drawPreview()};
+   if(type==='choice')control=select(label,val??fallback,[['left','Kiri'],['center','Tengah'],['right','Kanan']],v=>{set(v);reset.disabled=false});
+   else{control=el('input');control.type=type;control.value=val??fallback;control.setAttribute('aria-label',label);if(type==='number'){control.min=String(min);control.max=String(max);control.step='1'}
+    control.oninput=()=>{if(type==='number'&&(control.value===''||!control.validity.valid))return;set(type==='number'?Number(control.value):control.value);reset.disabled=false};
+   }
+   const reset=button('Reset '+label,()=>{set(null);control.value=fallback;reset.disabled=true},{icon:'remove',iconOnly:true});reset.disabled=val===undefined;
+   row.append(name,control,reset);box.append(row);
+  }
+  return box;
+ }
  function pageEditor(){
   const toolbar=el('div',undefined,'f4-cms-toolbar');toolbar.append(button('Semua laman',leave),el('span',editing.published?'Terbit · v'+editing.revision:editing.id?'Draf · v'+editing.revision:'Laman baru','f4-cms-status'));showActions(toolbar);body.append(toolbar);
   const layout=el('div',undefined,'f4-cms-editor'),fields=el('div',undefined,'f4-cms-fields'),preview=el('div',undefined,'f4-cms-preview');
@@ -116,6 +135,7 @@ export async function mountStudio(root,{send}){
   const slugInput=input('Alamat laman (slug)',editing.id||editing.slug||slugOf(value.title),v=>{editing.slug=slugOf(v);dirty=true;status('Perubahan belum disimpan.')},{max:70});slugInput.disabled=!!editing.id;
   fields.append(titleInput,slugInput,input('Deskripsi singkat / SEO',value.description,v=>change('description',v),{max:300,area:true}),
    select('Lebar laman',value.layout,[['article','Artikel'],['wide','Lebar']],v=>change('layout',v)));
+  fields.append(styleControls(value));
   fields.append(check('Tampilkan pada menu Portal Utama',value.menu,v=>{change('menu',v,false);draw()}));
   if(value.menu)fields.append(input('Nama di menu (opsional)',value.menuLabel,v=>change('menuLabel',v,false),{max:40}),input('Urutan menu tambahan',value.menuOrder,v=>change('menuOrder',Number(v),false),{type:'number'}));
   const head=el('div',undefined,'f4-cms-toolbar');head.append(el('h3','Susunan blok'),select('Tambah blok','',[['','Tambah blok…'],...Object.entries(blockTypes)],v=>{
@@ -134,11 +154,18 @@ export async function mountStudio(root,{send}){
     box.append(input(block.type==='image'?'Keterangan gambar':block.type==='button'?'Teks tombol':block.type==='heading'?'Subjudul':'Isi teks',block.text,v=>set('text',v),{area:block.type==='text',max:block.type==='text'?4000:180}));
     if(block.type==='button')box.append(input('Tautan tujuan',block.url,v=>set('url',v),{max:1200}));
    }
-   blocks.append(box);
+   box.append(styleControls(block,{block:true}));blocks.append(box);
   });
   if(!value.blocks.length)blocks.append(el('p','Pilih jenis blok di atas.','f4-cms-note'));
   showHistory(fields);
-  const previewBar=el('div',undefined,'f4-cms-toolbar');previewBar.append(el('h3','Pratinjau'),button(phone?'Mode PC':'Mode HP',()=>{phone=!phone;draw()}));const frame=el('div',undefined,'f4-cms-preview-frame');frame.dataset.phone=String(phone);frame.append(el('article',undefined,'f4-cms-public'));preview.append(previewBar,frame);layout.append(fields,preview);body.append(layout);drawPreview();
+  const previewBar=el('div',undefined,'f4-cms-toolbar');previewBar.append(el('h3','Pratinjau'),button(phone?'Mode PC':'Mode HP',()=>{phone=!phone;draw()}));const frame=el('div',undefined,'f4-cms-preview-frame');frame.dataset.phone=String(phone);frame.append(el('article',undefined,'f4-cms-public'));
+  previewBar.append(button('Website asli',()=>{frame.hidden=true;const old=preview.querySelector('iframe[data-cms-page-preview]');if(old){old.parentElement.hidden=false;return}
+   const viewport=el('div',undefined,'f4-studio-viewport'),live=el('iframe',undefined,'f4-studio-iframe');live.dataset.cmsPagePreview='';live.title='Pratinjau laman pada website asli';live.inert=true;live.tabIndex=-1;live.setAttribute('sandbox','allow-scripts allow-same-origin');
+   live.onload=drawPreview;live.src='/laman/?f4studio=preview&f4ui='+encodeURIComponent(document.documentElement.dataset.f4Release||'20261204-studio-layout-v3');viewport.append(live);preview.append(viewport);
+   const fit=()=>{const width=phone?390:1366,scale=Math.min(1,viewport.clientWidth/width);live.style.width=width+'px';live.style.height='1000px';live.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(1000*scale)+'px'};
+   const observer=new ResizeObserver(()=>{if(!viewport.isConnected){observer.disconnect();return}fit()});observer.observe(viewport);fit();
+  }),button('Konten',()=>{const live=preview.querySelector('iframe[data-cms-page-preview]');if(live)live.parentElement.hidden=true;frame.hidden=false}));
+  preview.append(previewBar,frame);layout.append(fields,preview);body.append(layout);drawPreview();
  }
 
  const designPortals={portal:['Portal Utama','/'],bank:['Bank Sampah','/bank-sampah/'],book:['Pembukuan','/pembukuan/'],superadmin:['Superadmin','/superadmin/']};
@@ -153,7 +180,7 @@ export async function mountStudio(root,{send}){
   const wrapper=el('div',undefined,'f4-studio-workspace'),controls=el('section',undefined,'f4-studio-inspector'),canvas=el('section',undefined,'f4-studio-canvas'),bar=el('div',undefined,'f4-cms-toolbar');
   const frame=el('iframe',undefined,'f4-studio-iframe');frame.title='Pratinjau website asli';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.setAttribute('tabindex','-1');frame.inert=true;
   const viewport=el('div',undefined,'f4-studio-viewport');viewport.append(frame);canvas.append(bar,viewport);
-  const sendPreview=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{},site:{design:value?.design||{},menus:value?.menus||{},nav:value?.nav,homeOrder:value?.homeOrder}},location.origin)}catch{}};
+  const sendPreview=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{},site:{design:value?.design||{},menus:value?.menus||{},nav:value?.nav,homeOrder:value?.homeOrder,options:value?.options}},location.origin)}catch{}};
   frame.addEventListener('load',sendPreview);
   const route=()=>{const url=new URL(designPortals[designPortal][1]+designPage,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-layout-v3');frame.src=url.href};
   const fit=()=>{const width=device==='hp'?390:device==='tablet'?768:1366;const scale=Math.min(1,viewport.clientWidth/width);frame.style.width=width+'px';frame.style.height='950px';frame.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(950*scale)+'px'};
@@ -188,7 +215,7 @@ export async function mountStudio(root,{send}){
   const canvas=el('section',undefined,'f4-studio-canvas'),bar=el('div',undefined,'f4-cms-toolbar'),viewport=el('div',undefined,'f4-studio-viewport'),frame=el('iframe',undefined,'f4-studio-iframe');
   frame.title='Pratinjau website asli';frame.inert=true;frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.tabIndex=-1;
   let phoneMode=mobile;
-  const update=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{},site:{design:value?.design||{},menus:value?.menus||{},nav:value?.nav,homeOrder:value?.homeOrder}},location.origin)}catch{}};
+  const update=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{},site:{design:value?.design||{},menus:value?.menus||{},nav:value?.nav,homeOrder:value?.homeOrder,options:value?.options}},location.origin)}catch{}};
   const url=new URL(designPortals[portalKey][1]+page,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-layout-v3');
   frame.onload=update;frame.src=url.href;
   const fit=()=>{const width=phoneMode?390:1366,scale=Math.min(1,viewport.clientWidth/width);frame.style.width=width+'px';frame.style.height='1000px';frame.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(1000*scale)+'px'};
@@ -257,7 +284,10 @@ export async function mountStudio(root,{send}){
   if(tab==='design'){designEditor();showHistory(body);return}
   if(tab==='layout'){layoutEditor();showHistory(body);return}
   if(tab==='settings'){
-   const fields=el('div',undefined,'f4-cms-fields');fields.append(input('Judul website',value.title,v=>change('title',v,false),{max:100}),input('Deskripsi website',value.description,v=>change('description',v,false),{max:300,area:true}),el('p','Judul dan deskripsi diterapkan pada Portal Utama setelah publikasi.','f4-cms-note'));body.append(fields);
+   const wrap=el('div',undefined,'f4-studio-workspace'),fields=el('div',undefined,'f4-cms-fields');wrap.append(fields);body.append(wrap);
+   const update=compactPreview(wrap);
+   const opt=(key,val)=>{value.options||={};if(val===''||val===null)delete value.options[key];else value.options[key]=val;dirty=true;status('Perubahan belum disimpan.');update()};
+   fields.append(el('h3','Identitas'),input('Judul website',value.title,v=>change('title',v,false),{max:100}),input('Deskripsi website',value.description,v=>change('description',v,false),{max:300,area:true}),el('h3','Aset identitas'),input('Alamat logo (HTTPS / path)',value.options?.logo||'',v=>opt('logo',v),{max:1200}),input('Alamat favicon (HTTPS / path)',value.options?.favicon||'',v=>opt('favicon',v),{max:1200}),el('p','Kosongkan untuk kembali ke logo dan favicon bawaan. Judul dan deskripsi tetap berlaku pada Portal Utama.','f4-cms-note'),el('h3','Perilaku tampilan'),check('Animasi kemunculan halaman',value.options?.entrance!==false,v=>opt('entrance',v)),button('Reset identitas visual',()=>{value.options={};dirty=true;status('Perubahan belum disimpan.');draw()}));
   }else{
    if(extendedMenuEditor()){showHistory(body);return}
    body.append(el('p','Urutkan menu dalam kelompok Menu atau Lainnya. Menu akun dan hak akses tetap dilindungi. Beranda selalu tersedia.','f4-cms-note'));

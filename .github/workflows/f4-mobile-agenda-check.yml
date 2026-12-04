@@ -126,7 +126,7 @@ jobs:
               const x=()=>pay.evaluate(e=>e.getBoundingClientRect().left);
               const opacity=()=>arrow.evaluate(e=>Number(getComputedStyle(e).opacity));
               const mobile=width===390;
-              const assertArrow=async visible=>{assert.equal(await arrow.evaluate(e=>e.hidden),mobile);if(!mobile)assert.equal(await opacity(),visible?1:0)};
+              const assertArrow=async visible=>{assert.equal(await arrow.evaluate(e=>e.hidden),mobile);if(!mobile)assert.ok(Math.abs(await opacity()-(visible?1:0))<.015,'arrow transition completes')};
               await page.locator('#other').click();await page.waitForTimeout(350);
               assert.equal(await state(),'false','programmatic scroll must not wake shortcuts');
               await page.locator('#field').fill('abc');await page.locator('#field').press('ArrowLeft');

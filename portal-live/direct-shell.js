@@ -501,7 +501,7 @@ function afterPaint(){
 }
 // One entrance per freshly mounted view. No observers or repeated animation on data refresh.
 function animatePageEntrance(){
- if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
+ if(document.hidden||document.documentElement.hasAttribute('data-f4-studio-no-entrance')||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
  const roots={
   portal:'#f4-portal-home-main>section,#f4-portal-home-main>div',
   bank:'#f4BankAppHome>*:not(#f4MemberContent):not(#f4MemberAside),#f4MemberContent>.v14-panel,#f4MemberAside,.f4-bank-screen:not(.hidden)>*,#v12Private:not(.hidden)>*,#v11Public:not(.hidden) .v17-public-main>*',
@@ -1180,8 +1180,25 @@ function cmsHomeLayout(site){
  const nodes=[...main.children].filter(n=>wanted.includes(n));
  if(wanted.length===defaults.length)cmsMoveSlots(main,nodes,wanted);
 }
+const cmsBrandDefaults=new WeakMap();
+function cmsBrand(site){
+ const options=site?.options||{};
+ const safe=raw=>{try{if(!raw)return '';const url=new URL(raw,location.origin);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}};
+ for(const [selector,property,value] of [
+  ['#f4-direct-sidebar .f4-direct-brand img,#f4-sa-sidebar .f4-direct-brand img,#v16Brand img,#v18PublicSide .v17-public-logo img,#side-drawer .f4-book-brand-logo','src',safe(options.logo)],
+  ['link[rel="icon"],link[rel="shortcut icon"]','href',safe(options.favicon)]
+ ]){
+  for(const node of document.querySelectorAll(selector)){
+   if(!cmsBrandDefaults.has(node))cmsBrandDefaults.set(node,node.getAttribute(property));
+   const next=value||cmsBrandDefaults.get(node);
+   if(next&&node.getAttribute(property)!==next)node.setAttribute(property,next);
+  }
+ }
+ document.documentElement.toggleAttribute('data-f4-studio-no-entrance',options.entrance===false);
+}
 function cmsApplyPresentation(site){
  cmsActiveSite=site||null;
+ cmsBrand(site);
  cmsPortalMenu(site);
  cmsHomeLayout(site);
  const apply=(query,scope,selector,key,caption)=>cmsMenuApply(document.querySelector(query),scope,selector,key,caption,site);

@@ -72,3 +72,13 @@ assert.equal((await write({id:'site',revision:8,action:'publish',value:{...defau
 assert.deepEqual((await (await read()).json()).site.menus,{});
 assert.equal((await (await read()).json()).site.homeOrder,null);
 console.log('CMS_MENU_LAYOUT_VALIDATION_PUBLISH_RESET_OK');
+
+const pageStyle={...page,style:{background:'#ffffff',accent:'#5145cd',titleSize:32},blocks:[{type:'text',text:'Styled',style:{align:'center',padding:12}}]};
+assert.equal((await write({id:'style-cms',revision:0,action:'publish',value:pageStyle})).status,200);
+const styled=(await (await read('style-cms')).json()).page;
+assert.equal(styled.style.accent,'#5145CD');assert.deepEqual(styled.blocks[0].style,{align:'center',padding:12});
+assert.equal((await write({id:'style-cms',revision:1,action:'publish',value:{...pageStyle,style:{background:'url(https://evil.invalid)'}}})).status,400);
+assert.equal((await write({id:'site',revision:9,action:'publish',value:{...defaults,options:{logo:'/assets/logo-flamboyan.svg',favicon:'/assets/logo-flamboyan.svg',entrance:false}}})).status,200);
+assert.equal((await (await read()).json()).site.options.entrance,false);
+assert.equal((await write({id:'site',revision:10,action:'publish',value:{...defaults,options:{logo:'javascript:alert(1)'}}})).status,400);
+console.log('CMS_PAGE_STYLE_SITE_OPTIONS_OK');

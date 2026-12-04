@@ -35,6 +35,9 @@ try{
  await page.getByRole('textbox',{name:'Isi teks'}).fill('<img src=x onerror=alert(1)>Konten uji');
  assert.equal(await page.locator('.f4-cms-preview-frame img').count(),0);
  assert.ok((await page.locator('.f4-cms-preview-frame').textContent()).includes('Konten uji'));
+ await page.getByText('Gaya blok',{exact:true}).click();
+ await page.getByRole('spinbutton',{name:'Padding (px)'}).fill('12');
+ assert.equal(await page.locator('.f4-cms-preview-frame [data-cms-block="0"]').evaluate(n=>n.style.getPropertyValue('--cms-style-padding')),'12px');
  await page.getByRole('combobox',{name:'Tambah blok'}).selectOption('module');
  await page.waitForFunction(()=>document.querySelector('.f4-cms-preview-frame')?.textContent.includes('Agenda dinamis'));
  await page.getByRole('checkbox',{name:'Tampilkan pada menu Portal Utama'}).check();

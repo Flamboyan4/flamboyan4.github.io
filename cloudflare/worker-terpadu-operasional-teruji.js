@@ -8529,25 +8529,51 @@ function f4CmsHomeOrder(value){
  if(!Array.isArray(value)||value.length!==F4_STUDIO_HOME.length||new Set(value).size!==F4_STUDIO_HOME.length||value.some(x=>!F4_STUDIO_HOME.includes(x)))throw Error('Susunan beranda tidak valid.');
  return value.slice();
 }
+function f4CmsSiteOptions(value){
+ if(value===undefined)return {};
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Pengaturan website tidak valid.');
+ const output={};
+ for(const [key,val] of Object.entries(value)){
+  if(['logo','favicon'].includes(key)){const raw=f4CmsText(val,1200);if(raw)output[key]=f4CmsUrl(raw)}
+  else if(key==='entrance'){if(typeof val!=='boolean')throw Error('Animasi tidak valid.');output[key]=val}
+  else throw Error('Pengaturan website tidak didukung.');
+ }
+ return output;
+}
+const F4_CMS_PAGE_STYLE={background:['color'],text:['color'],accent:['color'],radius:[0,32],padding:[0,48],align:['choice','left','center','right'],titleSize:[22,48]};
+function f4CmsPageStyle(value,block=false){
+ if(value===undefined)return {};
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Gaya tidak valid.');
+ const output={};
+ for(const [key,val] of Object.entries(value)){
+  if(!Object.hasOwn(F4_CMS_PAGE_STYLE,key)||block&&['accent','titleSize'].includes(key))throw Error('Gaya tidak didukung.');
+  const rule=F4_CMS_PAGE_STYLE[key];
+  if(rule[0]==='color'){if(typeof val!=='string'||!/^#[0-9a-f]{6}$/i.test(val))throw Error('Warna harus HEX.');output[key]=val.toUpperCase()}
+  else if(rule[0]==='choice'){if(!rule.slice(1).includes(val))throw Error('Perataan tidak valid.');output[key]=val}
+  else{if(!Number.isInteger(val)||val<rule[0]||val>rule[1])throw Error('Ukuran di luar batas.');output[key]=val}
+ }
+ return output;
+}
 function f4CmsNormalize(kind,value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
  if(kind==='site'){
   if(!Array.isArray(value.nav)||value.nav.length!==F4_CMS_NAV.length||new Set(value.nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
-  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),nav:value.nav.map(x=>{
+  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),options:f4CmsSiteOptions(value.options),nav:value.nav.map(x=>{
    if(!F4_CMS_NAV.includes(x.key)||typeof x.visible!=='boolean')throw Error('Menu tidak valid.');
    return {key:x.key,label:f4CmsText(x.label||'',40),visible:x.key==='beranda'||x.visible};
   })};
  }
  if(!Array.isArray(value.blocks)||value.blocks.length>30)throw Error('Maksimal 30 blok per laman.');
  const result={title:f4CmsText(value.title,120,true),description:f4CmsText(value.description||'',300),
-  layout:value.layout==='wide'?'wide':'article',menu:!!value.menu,menuLabel:f4CmsText(value.menuLabel||'',40),
+  layout:value.layout==='wide'?'wide':'article',style:f4CmsPageStyle(value.style),menu:!!value.menu,menuLabel:f4CmsText(value.menuLabel||'',40),
   menuOrder:Number(value.menuOrder??100),blocks:value.blocks.map(b=>{
    if(!b||typeof b!=='object')throw Error('Blok tidak valid.');
-   if(b.type==='heading')return {type:b.type,text:f4CmsText(b.text,120,true)};
-   if(b.type==='text')return {type:b.type,text:f4CmsText(b.text,4000,true)};
-   if(b.type==='image')return {type:b.type,url:f4CmsUrl(b.url,true),text:f4CmsText(b.text||'',180)};
-   if(b.type==='button')return {type:b.type,text:f4CmsText(b.text,80,true),url:f4CmsUrl(b.url)};
-   if(b.type==='module'&&['agenda','projects','documentation','bank-progress'].includes(b.module))return {type:b.type,module:b.module,text:f4CmsText(b.text||'',120)};
+   const style=f4CmsPageStyle(b.style,true);
+   if(b.type==='heading')return {type:b.type,style,text:f4CmsText(b.text,120,true)};
+   if(b.type==='text')return {type:b.type,style,text:f4CmsText(b.text,4000,true)};
+   if(b.type==='image')return {type:b.type,style,url:f4CmsUrl(b.url,true),text:f4CmsText(b.text||'',180)};
+   if(b.type==='button')return {type:b.type,style,text:f4CmsText(b.text,80,true),url:f4CmsUrl(b.url)};
+   if(b.type==='module'&&['agenda','projects','documentation','bank-progress'].includes(b.module))return {type:b.type,style,module:b.module,text:f4CmsText(b.text||'',120)};
    throw Error('Jenis blok tidak tersedia.');
   })};
  if(!Number.isInteger(result.menuOrder)||result.menuOrder<0||result.menuOrder>10000)throw Error('Urutan menu tidak valid.');
