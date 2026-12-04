@@ -80,11 +80,11 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 
 #f4-account-page .sa-work-menu{margin-top:var(--f4-space-5,24px)}
 .sa-work-menu header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sa-work-menu h3{font-size:18px;margin:0;color:var(--navy);font-weight:750}
+.sa-work-menu h3{font-size:var(--f4-component-titleFont,18px);margin:0;color:var(--navy);font-weight:750}
 #f4-account-page>main .sa-work-menu header p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sa-work-menu input{width:min(100%,320px);min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:10px;background:white;color:var(--navy);font:14px/1.35 system-ui}
 .sa-work-menu input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.sa-work-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--f4-space-4,16px);margin:16px 0}
+.sa-work-groups{display:grid;grid-template-columns:repeat(var(--f4-component-workColumns,2),minmax(0,1fr));align-items:start;gap:var(--f4-component-gap,var(--f4-space-4,16px));margin:16px 0}
 .sa-work-group{min-width:0;border:1px solid var(--edge);border-radius:12px;background:#fff;padding:0 12px}
 .sa-work-group[hidden]{display:none}
 .sa-work-group summary{display:flex;align-items:center;gap:10px;min-height:64px;cursor:pointer;list-style:none;color:var(--navy)}
@@ -99,7 +99,7 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 .sa-work-link::after{content:"";width:6px;height:6px;flex:none;margin-right:5px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg)}
 @media(hover:hover) and (pointer:fine){.sa-work-link:hover{color:var(--blue);background:var(--tint)}}
 #f4-account-page .f4-work-heading .sa-overview-status{margin:12px 0 0}
-@media(max-width:767px){.sa-work-groups{grid-template-columns:minmax(0,1fr);gap:8px}.sa-work-menu input{width:100%}.sa-work-menu header{align-items:stretch}}
+@media(max-width:767px){.sa-work-groups{grid-template-columns:minmax(0,1fr);gap:var(--f4-component-gap,8px)}.sa-work-menu input{width:100%}.sa-work-menu header{align-items:stretch}}
 /* Bank Sampah public and signed-in workspaces. */
 #dashboardView .stat,#dashboardView .metric{background:white;border:1px solid #e2ebe6;border-radius:var(--f4-panel-radius,12px);padding:16px;box-shadow:0 3px 12px #17462e04;position:relative}
 #dashboardView .stat strong,#dashboardView .metric strong{color:#224539;font-size:24px;letter-spacing:-.5px}
