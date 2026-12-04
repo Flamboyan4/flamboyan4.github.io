@@ -27,7 +27,7 @@ export async function buildDesign({root=process.cwd(),expected,sourceCommit,outp
    assert.ok(unit==='color'?typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value):Number.isInteger(value),'Invalid design value');
    return [property+':'+value+(unit==='px'?'px':'')];
   });
-  if(declarations.length)css.push('html[data-f4-starting][data-f4-shell="'+scope+'"]{'+declarations.join(';')+'}');
+  if(declarations.length){const selector='html[data-f4-starting][data-f4-shell="'+scope+'"]'+(scope==='portal'?',html[data-f4-starting][data-f4-shell="simple"]':'');css.push(selector+'{'+declarations.join(';')+'}');}
  }
  const sheet=css.join('\n')+'\n',asset='portal-live/website-design-build.css';
  const files=new Map([[asset,sheet]]);
