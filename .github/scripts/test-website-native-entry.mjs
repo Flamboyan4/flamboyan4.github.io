@@ -16,6 +16,7 @@ try{
   const req=route.request(),u=new URL(req.url()),method=req.method();
   if(u.origin===api){
    if(method==='OPTIONS')return response(route,{},204);
+   if(u.pathname==='/api/v2/auth/renew'&&method==='POST')return response(route,{ok:true});
    if(u.pathname==='/api/v2/auth/session')return response(route,{ok:true,account:{id:'fixture-admin',role:'superadmin',displayName:'Admin Pengujian',username:'fixture'}});
    if(u.pathname==='/api/v2/public/website')return response(route,{ok:true,site:entry?.published??null,menu:[]});
    if(u.pathname==='/api/v2/admin/website'){
@@ -53,16 +54,16 @@ try{
  assert.equal(await target.evaluate(n=>n.style.getPropertyValue('--f4-component-padding')),'18px');
  assert.equal(await page.evaluate(()=>window.originalStudioMetric===document.querySelector('[data-f4-studio-component="sa-overview-metrics"]')),true);
  assert.equal(await page.locator('iframe').count(),0);
- assert.equal(writes.length,0);
+ assert.equal(writes.length,0,JSON.stringify(writes));
  await editor.getByRole('button',{name:'Simpan draf',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Draf tersimpan.');
- assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);assert.equal(entry.published,null);assert.equal(writes.length,1);
+ assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);assert.equal(entry.published,null);assert.equal(writes.length,1,JSON.stringify(writes));
  await editor.getByRole('button',{name:'Tutup',exact:true}).click();
  await page.getByRole('tab',{name:'Editor visual',exact:true}).click({timeout:30000});
  await page.getByRole('button',{name:'Mulai edit langsung',exact:true}).click();
  await editor.waitFor({state:'visible',timeout:30000});
  await page.waitForFunction(()=>document.querySelector('[data-f4-studio-component="sa-overview-metrics"]')?.style.getPropertyValue('--f4-component-padding')==='18px',{},{timeout:30000});
- assert.equal(writes.length,1);
+ assert.equal(writes.length,1,JSON.stringify(writes));
  assert.equal(errors.length,0,errors.join('\n'));
  console.log('CMS_NATIVE_SUPERADMIN_ENTRY_NULL_PUBLISHED_DRAFT_UNDO_REDO_OK');
 }finally{await browser.close()}
