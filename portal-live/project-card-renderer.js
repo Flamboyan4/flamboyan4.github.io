@@ -20,7 +20,14 @@ export function renderProjectCard(row,{bankData=null,portalData=null,fullCash=nu
  const fallback=row._cover||projectPhoto(row)||(bank&&['auto','latest'].includes(mode)?'/assets/banner-bank-sampah.jpg':'');
  const instagram=connection?.kind==='instagram'&&!connection.pending;
  const photo=mode==='none'?'':(['auto','latest'].includes(mode)?selectedPhoto||latestImage:'')||fallback;
- if(instagram&&['auto','latest'].includes(mode)&&!row._deferInstagramEmbed){const frame=el('iframe','f4c-instagram-embed');frame.title='Profil dan postingan Instagram '+connection.meta;frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');frame.src=connection.embedUrl;card.append(frame)}
+ const instagramPreview=instagram&&['auto','latest'].includes(mode);
+ if(instagramPreview&&!row._deferInstagramEmbed){
+  const media=el('div','f4c-instagram-preview'),frame=el('iframe','f4c-instagram-embed');
+  frame.title='Pratinjau profil dan postingan Instagram '+connection.meta;frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+  frame.tabIndex=-1;frame.src=connection.embedUrl;media.append(frame);
+  if(!preview&&onLink){const open=el('button','f4c-instagram-open');open.type='button';open.setAttribute('aria-label','Buka profil Instagram '+connection.meta);open.onclick=()=>onLink(connection.url);media.append(open)}
+  card.append(media)
+ }
  if(photo&&(!instagram||mode==='manual')){const cover=el((onGallery||instagram&&onLink)&&!preview?'button':'div','f4c-cover');if(cover.tagName==='BUTTON'){cover.type='button';cover.setAttribute('aria-label','Lihat foto '+title);cover.onclick=instagram?()=>onLink(connection.url):onGallery}const img=el('img');img.src=photo;img.alt='Foto '+title;img.loading='lazy';img.onerror=()=>{if(fallback&&img.getAttribute('src')!==fallback)img.src=fallback;else cover.remove()};cover.append(img);card.append(cover)}
  const body=el('div','f4c-body'),data=row.ringkasan,orders=mod==='jersey'?row._orderSummary:data;
  const total=finance==='total'?n(fullCash):finance==='category'||kind==='kas'?(n(data?.danaMasukRp)===null||n(data?.danaKeluarRp)===null?null:n(data.danaMasukRp)-n(data.danaKeluarRp)):n((order?orders:data)?.danaMasukRp);
@@ -32,7 +39,7 @@ export function renderProjectCard(row,{bankData=null,portalData=null,fullCash=nu
   if(connection.pending||connection.unavailable)body.append(el('p','f4c-note',connection.label));
   else{
    if(connection.heading)body.append(el('strong','f4c-latest',connection.heading));
-   if(connection.meta)body.append(el('p','f4c-meta',connection.meta));
+   if(connection.meta&&(!instagramPreview||row._deferInstagramEmbed))body.append(el('p','f4c-meta',connection.meta));
    if(connection.item&&connection.description)body.append(el('p','f4c-description',connection.description));
    if(connection.item&&bank&&connection.item.next_step)body.append(el('p','f4c-note','Berikutnya: '+connection.item.next_step));
    if(connection.stats?.length){const grid=el('div','f4c-stats');grid.style.gridTemplateColumns='repeat('+connection.stats.length+',minmax(0,1fr))';for(const [label,value] of connection.stats)grid.append(stat(label,value,'is-indigo'));body.append(grid)}
