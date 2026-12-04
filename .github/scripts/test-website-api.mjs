@@ -142,3 +142,13 @@ for(const components of [{'sa-overview-metrics':{metricFont:15}},{'sa-overview-m
 assert.equal((await write({id:'site',revision:22,action:'publish',value:metricConfig})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,metricConfig.components);
 console.log('CMS_SCOPED_TYPOGRAPHY_VALIDATED_OK');
+
+const boundPage={title:'Binding uji',blocks:[{type:'module',module:'agenda',text:'Agenda',binding:{fields:['location','status'],limit:3,layout:'grid'}}]};
+for(const binding of [{fields:['saldoRp']},{fields:['stage']},{fields:['date','date']},{limit:13},{limit:0},{layout:'html'},{url:'https://example.com'}]){
+ assert.equal((await write({id:'binding-uji',revision:0,action:'save',value:{...boundPage,blocks:[{...boundPage.blocks[0],binding}]}})).status,400);
+}
+assert.equal((await write({id:'binding-uji',revision:0,action:'save',value:boundPage})).status,200);
+assert.equal((await read('binding-uji')).status,404);
+assert.equal((await write({id:'binding-uji',revision:1,action:'publish',value:boundPage})).status,200);
+assert.deepEqual((await (await read('binding-uji')).json()).page.blocks[0].binding,boundPage.blocks[0].binding);
+console.log('CMS_PUBLIC_MODULE_BINDING_VALIDATED_OK');
