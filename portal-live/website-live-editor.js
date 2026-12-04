@@ -17,9 +17,12 @@ const iconChoices=[['','Bawaan'],['home','Rumah'],['bank','Daur ulang'],['book',
 const navScopePortal=key=>key.startsWith('bank')?'bank':key==='book'?'book':key==='superadmin'?'superadmin':'portal';
 const portalMenuScope=key=>key==='bank'?'bankAdmin':key==='book'?'book':key==='superadmin'?'superadmin':'portal';
 const defaultRoute=key=>key==='superadmin'?'?halaman=overview':'';
+const deviceNames={all:'Semua perangkat',phone:'HP',tablet:'Tablet',desktop:'PC'};
+const deviceMedia=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768px)')];
+const actualDevice=()=>deviceMedia[0].matches?'desktop':deviceMedia[1].matches?'tablet':'phone';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
  let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
- const past=[],future=[];let gesture=null,menuScope='portal';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
+ const past=[],future=[];let gesture=null,menuScope='portal',deviceScope='all';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
  function travel(from,to){if(busy||!from.length)return;gesture=null;to.push(structuredClone(draft));draft=from.pop();changed();render();syncHistory()}
@@ -31,7 +34,9 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const portalSelect=select('Portal yang diedit',Object.entries(portals).map(([k,v])=>[k,v[0]]),portal,v=>void navigate(v,defaultRoute(v)));
  const pageSelect=select('Laman',pages[portal],page,v=>void navigate(portal,v));
  const viewport=el('span',undefined,'f4-live-viewport');viewport.setAttribute('aria-label','Ukuran viewport asli');
- const resize=()=>{viewport.textContent=window.innerWidth+' × '+window.innerHeight+' px · viewport asli'};resize();window.addEventListener('resize',resize);
+ const resize=()=>{viewport.textContent=window.innerWidth+' × '+window.innerHeight+' px · '+deviceNames[actualDevice()]+' · viewport asli'};resize();window.addEventListener('resize',resize);
+ const deviceChanged=()=>{resize();if(!closed&&section==='component'){gesture=null;render()}};
+ for(const media of deviceMedia)media.addEventListener('change',deviceChanged);
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
  const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
@@ -58,26 +63,33 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(section==='menu'){renderMenu();return}
   if(section==='settings'){renderSettings();return}
   if(section==='component'&&!selected){fields.append(el('p','Pilih bagian pada halaman atau struktur komponen.','f4-live-note'));return}
-  const scope=global?'global':portal,config=selected?(draft.components?.[selected]||{}):(draft.design?.[scope]||{});
+  const scope=global?'global':portal,component=selected?(draft.components?.[selected]||{}):null,device=selected?deviceScope:'all';
+  const config=selected?(device==='all'?component:component.responsive?.[device]||{}):(draft.design?.[scope]||{});
+  if(selected){
+   fields.append(select('Perangkat yang diedit',Object.entries(deviceNames),deviceScope,v=>{gesture=null;deviceScope=v;render()}));
+   const message=device==='all'?'Nilai dasar berlaku untuk semua perangkat, kecuali pengaturan khusus.':device===actualDevice()?'Pengaturan khusus '+deviceNames[device]+' · perubahan langsung terlihat.':'Mengedit '+deviceNames[device]+', tetapi layar saat ini '+deviceNames[actualDevice()]+'. Ubah ukuran jendela untuk melihat hasil asli.';
+   fields.append(el('p',message,'f4-live-note'));
+  }
   const heading=el('p',selected?(labels[selected]||selected):global?'Global · desain khusus portal tetap diutamakan':'Hanya '+portals[portal][0],'f4-live-note');fields.append(heading);
   const base=portal==='bank'?['#087c6c','#e3f6f1','#b9e7dc']:portal==='book'?['#7035c9','#eee7ff','#e5dafa']:portal==='superadmin'?['#6650cc','#f1edff','#e4dff4']:['#5145cd','#edebfa','#dcd8f5'];
   const node=selected?editableComponents().find(n=>n.dataset.f4StudioComponent===selected):null;
-  const computed=node?getComputedStyle(node):null;
+  const computed=node&&(device==='all'||device===actualDevice())?getComputedStyle(node):null;
   const actual=(key,type,min,max)=>{if(!computed)return undefined;const property={background:'backgroundColor',padding:'paddingTop',radius:'borderTopLeftRadius'}[key],raw=computed[property];if(type==='number'){const n=Math.round(parseFloat(raw));return Number.isFinite(n)&&n>=min&&n<=max?n:undefined}const match=raw.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);return match?'#'+match.slice(1).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):undefined};
   const options=selected?[['background','Warna latar','color'],['padding','Padding','number',0,32,0],['radius','Sudut','number',0,32,0]]:designFields;
   for(const [i,[key,label,type,min,max,fallback]] of options.entries()){
    const row=el('div',undefined,'f4-live-field'),input=el('input'),display=el('small'),caption=el('label',label);
    input.type=type==='color'?'color':'range';input.setAttribute('aria-label',label);
    if(type==='number'){input.min=String(min);input.max=String(max);input.step='1'}
-   const inherited=!selected&&!global?draft.design?.global?.[key]:undefined,own=config[key],override=!selected&&global&&draft.design?.[portal]?.[key]!==undefined;
-   input.value=own??inherited??actual(key,type,min,max)??(type==='color'?(selected?'#ffffff':base[i]):fallback);
-   display.textContent=override?'Ditimpa portal':own===undefined?(inherited===undefined?'Bawaan':'Global'):String(own)+(type==='number'?' px':'');
+   const inherited=selected&&device!=='all'?component[key]:!selected&&!global?draft.design?.global?.[key]:undefined,own=config[key],override=selected?device==='all'&&component.responsive?.[actualDevice()]?.[key]!==undefined:global&&draft.design?.[portal]?.[key]!==undefined;
+   input.value=own??inherited??(!override?actual(key,type,min,max):undefined)??(type==='color'?(selected?'#ffffff':base[i]):fallback);
+   const overrideText=selected?'Ditimpa '+deviceNames[actualDevice()]:'Ditimpa portal';
+   display.textContent=override?overrideText:own===undefined?(inherited===undefined?'Bawaan':selected?'Nilai dasar':'Global'):String(own)+(type==='number'?' px':'');
    const reset=button('Reset',()=>{write(key,null);render()});reset.setAttribute('aria-label','Reset '+label);reset.disabled=own===undefined;
-   input.oninput=()=>{const val=type==='color'?input.value:Number(input.value);if(gesture!==input){checkpoint();gesture=input}write(key,val,false);display.textContent=override?'Ditimpa portal':String(val)+(type==='number'?' px':'');reset.disabled=false};
+   input.oninput=()=>{const val=type==='color'?input.value:Number(input.value);if(gesture!==input){checkpoint();gesture=input}write(key,val,false);display.textContent=override?overrideText:String(val)+(type==='number'?' px':'');reset.disabled=false};
    input.onchange=()=>{gesture=null};input.onblur=()=>{gesture=null};row.append(caption,display,input,reset);fields.append(row);
   }
-  if(selected&&['banner','stories'].includes(selected)){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=!config.hidden;c.onchange=()=>write('hidden',c.checked?null:true);l.append(c,document.createTextNode(' Tampilkan bagian'));fields.append(l)}
-  fields.append(button('Reset bagian ini',()=>{checkpoint();if(selected)delete draft.components?.[selected];else delete draft.design?.[scope];changed();render()}));
+  if(selected&&device==='all'&&['banner','stories'].includes(selected)){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=!config.hidden;c.onchange=()=>write('hidden',c.checked?null:true);l.append(c,document.createTextNode(' Tampilkan bagian'));fields.append(l)}
+  fields.append(button('Reset bagian ini',()=>{checkpoint();if(selected){if(device==='all'){for(const field of ['background','padding','radius','hidden'])delete component[field]}else if(component.responsive)delete component.responsive[device];pruneComponent(selected)}else delete draft.design?.[scope];changed();render()}));
  }
  function editText(label,value,callback,max=1200,area=false){
   const field=el('label',undefined,'f4-live-text-field');field.append(el('span',label));const input=el(area?'textarea':'input');input.setAttribute('aria-label',label);input.maxLength=max;input.value=value??'';input.placeholder=label;
@@ -114,7 +126,12 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  }
  function renderLayout(){if(portal!=='portal'||page!==''){fields.append(el('p','Susunan yang tersedia saat ini adalah beranda Portal Utama.','f4-live-note'),button('Buka beranda Portal Utama',()=>void navigate('portal','')));return}const order=draft.homeOrder||homeOrder;fields.append(el('p','Urutkan bagian asli. Data dan fungsi tidak dipindahkan ke salinan.','f4-live-note'));for(const [i,key] of order.entries()){const row=el('div',undefined,'f4-live-order'),label=el('span',labels[key]||key);const move=delta=>{const next=order.slice(),j=i+delta;if(j<0||j>=next.length)return;checkpoint();[next[i],next[j]]=[next[j],next[i]];draft.homeOrder=next;changed();render()};const up=button('Naik',()=>move(-1)),down=button('Turun',()=>move(1));up.setAttribute('aria-label','Naik '+(labels[key]||key));down.setAttribute('aria-label','Turun '+(labels[key]||key));up.disabled=i===0;down.disabled=i===order.length-1;row.append(label,up,down);fields.append(row)}fields.append(button('Reset susunan',()=>{checkpoint();delete draft.homeOrder;changed();render()}))}
  function changed(){dirty=saved===null||JSON.stringify(draft)!==saved;if(bridge.apply(draft))status(dirty?'Perubahan belum disimpan.':'Draf tersimpan.');else status('Sesi editor tidak tersedia.',true);syncHistory()}
- function write(key,val,record=true){if(record){gesture=null;checkpoint()}const parent=selected?(draft.components||={}):(draft.design||={}),scope=selected|| (global?'global':portal);parent[scope]||={};if(val===null)delete parent[scope][key];else parent[scope][key]=val;if(!Object.keys(parent[scope]).length)delete parent[scope];changed()}
+ function pruneComponent(key){
+  const config=draft.components?.[key];if(!config)return;
+  if(config.responsive){for(const [device,values] of Object.entries(config.responsive))if(!Object.keys(values).length)delete config.responsive[device];if(!Object.keys(config.responsive).length)delete config.responsive}
+  if(!Object.keys(config).length)delete draft.components[key];
+ }
+ function write(key,val,record=true){if(record){gesture=null;checkpoint()}const parent=selected?(draft.components||={}):(draft.design||={}),scope=selected|| (global?'global':portal);parent[scope]||={};let target=parent[scope];if(selected&&deviceScope!=='all'){target.responsive||={};target.responsive[deviceScope]||={};target=target.responsive[deviceScope]}if(val===null)delete target[key];else target[key]=val;if(selected)pruneComponent(scope);else if(!Object.keys(parent[scope]).length)delete parent[scope];changed()}
  function setBusy(value){busy=value;for(const n of [portalSelect,pageSelect,globalCheck,mode,picker,save,publish,exit,previewButton])n.disabled=value;fields.inert=value;layers.inert=value;syncHistory()}
  async function navigate(key,route){
   if(busy||closed)return;setBusy(true);status('Membuka laman asli…');
@@ -135,7 +152,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  let queued=0;const observer=new MutationObserver(records=>{if(records.every(r=>panel.contains(r.target))||queued)return;queued=requestAnimationFrame(()=>{queued=0;if(!closed)refreshPicker()})});
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-f4-studio-component','hidden']});
  document.body.append(panel);
- async function close(back=true){if(closed)return;closed=true;observer.disconnect();cancelAnimationFrame(queued);clearOutline();for(const [type,handler] of listeners)window.removeEventListener(type,handler,true);window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('resize',resize);panel.remove();await bridge.finish(back)}
+ async function close(back=true){if(closed)return;closed=true;observer.disconnect();cancelAnimationFrame(queued);clearOutline();for(const [type,handler] of listeners)window.removeEventListener(type,handler,true);window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('resize',resize);for(const media of deviceMedia)media.removeEventListener('change',deviceChanged);panel.remove();await bridge.finish(back)}
  async function requestClose(){if(busy)return;if(dirty&&!window.confirm('Buang perubahan yang belum disimpan?'))return;await close(true)}
  return {close,async start(){if(!bridge.allowed())throw Error('Akses editor ditolak.');bridge.apply(draft);render();const key=['layout','menu','settings'].includes(initialMode)?'portal':bridge.current()==='superadmin'?'superadmin':'portal';await navigate(key,key==='superadmin'?'?halaman=overview':'')}};
 }
