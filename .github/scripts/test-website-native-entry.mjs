@@ -412,6 +412,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Konfigurasi publik cocok dengan versi yang diterbitkan.');
  assert.equal(entry.revision,4);assert.equal(writes.length,4);
  const digest=await editor.getByRole('textbox',{name:'SHA-256 desain publik'}).inputValue();assert.match(digest,/^[0-9a-f]{64}$/);
+ assert.equal(await editor.getByRole('link',{name:'Arsipkan desain ke GitHub'}).getAttribute('href'),'https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml');
  const published=structuredClone(entry.published);
  publicMismatch=true;
  await editor.getByRole('button',{name:'Periksa desain publik'}).click();

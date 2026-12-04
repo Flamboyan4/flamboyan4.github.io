@@ -1,0 +1,61 @@
+name: F4 Archive Published Website Design
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha256:
+        description: 'SHA-256 dari desain publik yang sudah diverifikasi di editor'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: f4-website-design-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Require main workflow
+        run: test "$GITHUB_REF" = "refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public design and generate canonical snapshot
+        env:
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        run: node .github/scripts/verify-website-release.mjs --snapshot
+      - name: Archive immutable snapshot on a separate branch
+        env:
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="${EXPECTED_SHA256,,}"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          branch="website-design/$digest"
+          snapshot="website-design/published.json"
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            git show "FETCH_HEAD:$snapshot" > /tmp/f4-existing-design.json
+            cmp "$snapshot" /tmp/f4-existing-design.json
+            echo "Identical snapshot already exists; no changes made."
+          else
+            code=$?
+            test "$code" -eq 2
+            git switch -c "$branch"
+            git add -- "$snapshot"
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive public website design $digest"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          {
+            echo "### Verified website design archive"
+            echo "SHA-256: \`$digest\`"
+            echo "[Snapshot](https://github.com/$GITHUB_REPOSITORY/blob/$branch/$snapshot)"
+            echo "Main and the live website were not modified."
+          } >> "$GITHUB_STEP_SUMMARY"

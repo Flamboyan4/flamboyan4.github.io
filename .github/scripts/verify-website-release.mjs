@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const expected=String(process.env.EXPECTED_SHA256||'').trim().toLowerCase();
 assert.match(expected,/^[0-9a-f]{64}$/,'Expected SHA-256 must be a 64-character hex digest');
@@ -17,5 +17,10 @@ f4CmsNormalize('site',data.site);
 const shell=await fetch('https://flamboyan4.web.id/portal-live/direct-shell.js',{signal:AbortSignal.timeout(20000),redirect:'error'});
 assert.equal(shell.status,200,'Apex shell not available');
 assert.ok((await shell.text()).includes('F4LiveStudio'),'Apex shell lacks native builder bridge');
+if(process.argv.includes('--snapshot')){
+ mkdirSync('website-design',{recursive:true});
+ writeFileSync('website-design/published.json',JSON.stringify(canonical(data.site))+'\n',{encoding:'utf8'});
+ console.log('Verified public design snapshot written locally.');
+}
 console.log('PUBLIC_DESIGN_SHA256='+actual);
 console.log('REPOSITORY_SCHEMA_AND_PUBLIC_API_OK; read-only verification, no deployment');

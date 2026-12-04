@@ -208,6 +208,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    const hash=el('input');hash.readOnly=true;hash.value=releaseDigest;hash.setAttribute('aria-label','SHA-256 desain publik');fields.append(hash);
    fields.append(button('Salin SHA-256',async()=>{try{await navigator.clipboard.writeText(releaseDigest);status('SHA-256 disalin.')}catch{status('Salin SHA-256 dari kolom di atas.',true)}}));
    const github=el('a','Buka pemeriksaan GitHub');github.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-release-verification.yml';github.target='_blank';github.rel='noopener noreferrer';fields.append(github,el('p','Jalankan Run workflow menggunakan SHA-256 ini. Pemeriksaan tidak mengubah website.','f4-live-note'));
+   const archive=el('a','Arsipkan desain ke GitHub');archive.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml';archive.target='_blank';archive.rel='noopener noreferrer';fields.append(archive,el('p','Jalankan Run workflow dari main dengan SHA-256 di atas. Desain publik disimpan sebagai commit pada branch arsip terpisah. Tidak mengubah main, kode halaman, atau data warga.','f4-live-note'));
   }
   for(const item of releaseRows){
    const row=el('div',undefined,'f4-live-release-row');
