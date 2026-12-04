@@ -1335,7 +1335,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-type-v14');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-release-v18');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1351,11 +1351,28 @@ window.F4LiveStudio={
     if(ok&&cmsLiveSession===state){await window.F4PortalRuntime?.waitForView?.();bridge.apply(state.site);}
     return ok;
    },
-   async persist(action,value,rev){
+   async history(){
     if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
-    const result=await api('/api/v2/admin/website',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'site',revision:rev,action,value})});
+    return api('/api/v2/admin/website?id=site');
+   },
+   async persist(action,value,rev,extra={}){
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    const result=await api('/api/v2/admin/website',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'site',revision:rev,action,value,...(action==='restore'?{restoreRevision:extra.restoreRevision}:{})})});
     if(action==='publish'){state.published=result.entry.published;document.dispatchEvent(new CustomEvent('f4:website-published'))}
     return result.entry;
+   },
+   async verify(){
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    const expected=state.published;
+    if(!expected)throw Error('Belum ada desain yang diterbitkan.');
+    const response=await fetch(API+'/api/v2/public/website',{credentials:'omit',cache:'no-store'});
+    if(!response.ok)throw Error('API publik belum dapat diperiksa.');
+    const actual=await response.json();
+    const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+    const content=JSON.stringify(canonical(expected));
+    if(actual.ok!==true||JSON.stringify(canonical(actual.site))!==content)throw Error('Konfigurasi publik belum sama dengan versi yang disimpan.');
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content));
+    return [...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');
    },
    async finish(back){
     if(cmsLiveSession!==state)return;

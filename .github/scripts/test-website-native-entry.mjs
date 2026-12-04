@@ -8,8 +8,8 @@ const root=resolve('.'),origin='https://flamboyan4.web.id',api='https://api.flam
 const defaults={title:'Flamboyan 4 | Portal Warga',description:'Informasi lingkungan',nav:['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'].map(key=>({key,label:'',visible:true}))};
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1366,height:900}});
-let entry=null;const writes=[],errors=[];
-page.on('pageerror',e=>errors.push(String(e)));
+let entry=null,publicMismatch=false;const writes=[],errors=[],versions=[];
+page.on('pageerror',e=>errors.push(e.stack||String(e)));
 const response=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'},body:JSON.stringify(data)});
 try{
  await page.route('**/*',async route=>{
@@ -18,10 +18,10 @@ try{
    if(method==='OPTIONS')return response(route,{},204);
    if(u.pathname==='/api/v2/auth/renew'&&method==='POST')return response(route,{ok:true});
    if(u.pathname==='/api/v2/auth/session')return response(route,{ok:true,account:{id:'fixture-admin',role:'superadmin',displayName:'Admin Pengujian',username:'fixture'}});
-   if(u.pathname==='/api/v2/public/website')return response(route,{ok:true,site:entry?.published??null,menu:[]});
+   if(u.pathname==='/api/v2/public/website')return response(route,{ok:true,site:publicMismatch?null:entry?.published??null,menu:[]});
    if(u.pathname==='/api/v2/admin/website'){
-    if(method==='POST'){const body=req.postDataJSON();writes.push(body);assert.equal(body.revision,entry?.revision??0);entry={id:'site',kind:'site',revision:body.revision+1,draft:body.value,published:body.action==='publish'?body.value:entry?.published??null,updatedAt:'2026-12-04'};return response(route,{ok:true,entry})}
-    if(u.searchParams.has('id'))return entry?response(route,{ok:true,entry,versions:[]}):response(route,{ok:false,error:'Laman belum tersimpan'},404);
+    if(method==='POST'){const body=req.postDataJSON();writes.push(body);assert.equal(body.revision,entry?.revision??0);entry={id:'site',kind:'site',revision:body.revision+1,draft:body.action==='restore'?structuredClone(versions.find(v=>v.revision===body.restoreRevision).draft):body.value,published:body.action==='publish'?body.value:entry?.published??null,updatedAt:'2026-12-04'};versions.unshift({revision:entry.revision,action:body.action,draft:structuredClone(entry.draft),created_at:'2026-12-04'});return response(route,{ok:true,entry})}
+    if(u.searchParams.has('id'))return entry?response(route,{ok:true,entry,versions:versions.map(({draft,...v})=>v)}):response(route,{ok:false,error:'Laman belum tersimpan'},404);
     return response(route,{ok:true,entries:entry?[entry]:[],siteDefault:defaults});
    }
    if(!['GET','HEAD'].includes(method)){writes.push({unexpected:u.pathname});return response(route,{ok:false,error:'Write blocked by test'},403)}
@@ -192,6 +192,44 @@ try{
  await page.waitForFunction(()=>new URL(location.href).searchParams.get('halaman')==='overview'&&document.querySelector('#f4-account-page .sa-overview-grid')?.getClientRects().length>0);
  assert.equal(await page.evaluate(()=>window.nativeEditorIdentity===document.querySelector('.f4-live-studio')),true);
  assert.equal(writes.length,3,JSON.stringify(writes));
+ await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('release');
+ await editor.getByRole('button',{name:'Muat riwayat versi'}).click();
+ await editor.getByRole('button',{name:'Pulihkan v1',exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await editor.getByRole('button',{name:'Publikasikan',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Konfigurasi publik cocok dengan versi yang diterbitkan.');
+ assert.equal(entry.revision,4);assert.equal(writes.length,4);
+ const digest=await editor.getByRole('textbox',{name:'SHA-256 desain publik'}).inputValue();assert.match(digest,/^[0-9a-f]{64}$/);
+ const published=structuredClone(entry.published);
+ publicMismatch=true;
+ await editor.getByRole('button',{name:'Periksa desain publik'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent.startsWith('Verifikasi publik belum berhasil'));
+ assert.equal(writes.length,4);assert.equal(entry.revision,4);
+ publicMismatch=false;
+ await editor.getByRole('button',{name:'Periksa desain publik'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Konfigurasi publik cocok dengan versi yang diterbitkan.');
+ assert.equal(await editor.getByRole('textbox',{name:'SHA-256 desain publik'}).inputValue(),digest);
+ await editor.getByRole('button',{name:'Muat riwayat versi'}).click();
+ await editor.getByRole('button',{name:'Pulihkan v1',exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await editor.getByRole('button',{name:'Pulihkan v1',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Versi dipulihkan sebagai draf.');
+ assert.equal(writes.length,5);assert.equal(entry.revision,5);assert.deepEqual(entry.published,published);assert.deepEqual(entry.draft,versions.find(v=>v.revision===1).draft);
+ assert.equal(errors.length,0,errors.join('\n'));
+ await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('component');
+ await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('sa-overview-metrics');
+ await page.setViewportSize({width:390,height:500});
+ await page.waitForFunction(()=>document.querySelector('.f4-live-viewport')?.textContent.startsWith('390 × 500'));
+ const mobileControls=editor.locator('.f4-live-controls');
+ assert.ok(await mobileControls.evaluate(n=>n.scrollHeight>n.clientHeight&&getComputedStyle(n).overflowY==='auto'));
+ const mobilePadding=editor.getByRole('slider',{name:'Padding',exact:true});
+ await mobilePadding.scrollIntoViewIfNeeded();
+ assert.ok(await mobilePadding.evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.f4-live-controls').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1}));
+ await editor.getByRole('button',{name:'Simpan draf',exact:true}).scrollIntoViewIfNeeded();
+ assert.ok(await editor.getByRole('button',{name:'Simpan draf',exact:true}).evaluate(n=>{const a=n.getBoundingClientRect(),b=n.closest('.f4-live-controls').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1}));
+ assert.equal(writes.length,5);
+ console.log('CMS_NATIVE_SHORT_VIEWPORT_WORKSPACE_REACHABLE_OK');
+ console.log('CMS_NATIVE_PUBLICATION_VERIFY_RESTORE_OK');
  console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');
  console.log('CMS_NATIVE_SUPERADMIN_ENTRY_NULL_PUBLISHED_DRAFT_UNDO_REDO_OK');
 }finally{await browser.close()}

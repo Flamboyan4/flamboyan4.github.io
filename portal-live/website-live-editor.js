@@ -22,7 +22,7 @@ const deviceMedia=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768
 const actualDevice=()=>deviceMedia[0].matches?'desktop':deviceMedia[1].matches?'tablet':'phone';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
  let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
- const past=[],future=[];let gesture=null,menuScope='portal',deviceScope='all';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
+ const past=[],future=[];let gesture=null,menuScope='portal',deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false;const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
  function travel(from,to){if(busy||!from.length)return;gesture=null;to.push(structuredClone(draft));draft=from.pop();changed();render();syncHistory()}
@@ -38,7 +38,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const deviceChanged=()=>{resize();if(!closed&&section==='component'){gesture=null;render()}};
  for(const media of deviceMedia)media.addEventListener('change',deviceChanged);
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
- const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
+ const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website'],['release','Riwayat publikasi']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
  const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
@@ -55,10 +55,11 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  function clearOutline(){for(const n of document.querySelectorAll('[data-f4-studio-selected]'))n.removeAttribute('data-f4-studio-selected')}
  function mark(scroll=false){clearOutline();if(preview)return;const node=visibleComponents().find(n=>n.dataset.f4StudioComponent===selected);if(node){node.setAttribute('data-f4-studio-selected','');if(scroll)node.scrollIntoView({block:'center',behavior:'instant'})}}
  let layerSignature='';
- function refreshPicker(){const nodes=editableComponents(),keys=[...new Set(nodes.map(n=>n.dataset.f4StudioComponent))],signature=JSON.stringify([keys,selected,section,keys.map(k=>draft.components?.[k]?.hidden===true)]);picker.hidden=section!=='component';layers.hidden=section!=='component';if(signature!==layerSignature){layerSignature=signature;picker.replaceChildren();layers.replaceChildren();for(const key of keys){const label=(labels[key]||key.replaceAll('-',' '))+(draft.components?.[key]?.hidden?' · disembunyikan':''),o=el('option',label);o.value=key;picker.append(o);const node=nodes.find(n=>n.dataset.f4StudioComponent===key),depth=node?.parentElement?.closest('[data-f4-studio-component]')?1:0;const b=button(label,()=>{selected=key;section='component';render();mark(true)});b.dataset.depth=String(depth);b.setAttribute('aria-pressed',String(selected===key));layers.append(b)}if(!keys.length)layers.append(el('p','Belum ada komponen terdaftar yang terlihat pada laman ini.','f4-live-note'));picker.value=selected;}mark()}
+ function refreshPicker(){const nodes=editableComponents(),keys=[...new Set(nodes.map(n=>n.dataset.f4StudioComponent))],previous=selected;if(section==='component'&&!keys.includes(selected))selected=keys[0]||'';const signature=JSON.stringify([keys,selected,section,keys.map(k=>draft.components?.[k]?.hidden===true)]);picker.hidden=section!=='component';layers.hidden=section!=='component';if(signature!==layerSignature){layerSignature=signature;picker.replaceChildren();layers.replaceChildren();for(const key of keys){const label=(labels[key]||key.replaceAll('-',' '))+(draft.components?.[key]?.hidden?' · disembunyikan':''),o=el('option',label);o.value=key;picker.append(o);const node=nodes.find(n=>n.dataset.f4StudioComponent===key),depth=node?.parentElement?.closest('[data-f4-studio-component]')?1:0;const b=button(label,()=>{selected=key;section='component';render();mark(true)});b.dataset.depth=String(depth);b.setAttribute('aria-pressed',String(selected===key));layers.append(b)}if(!keys.length)layers.append(el('p','Belum ada komponen terdaftar yang terlihat pada laman ini.','f4-live-note'));picker.value=selected;}mark();return previous!==selected}
  function syncRouteFields(){portalSelect.value=portal;pageSelect.replaceChildren();for(const [k,l] of pages[portal]){const o=el('option',l);o.value=k;pageSelect.append(o)}pageSelect.value=page}
  function render(){
   if(closed)return;fields.replaceChildren();mode.value=section;globalLabel.hidden=section!=='theme';refreshPicker();
+  if(section==='release'){renderRelease();return}
   if(section==='layout'){renderLayout();return}
   if(section==='menu'){renderMenu();return}
   if(section==='settings'){renderSettings();return}
@@ -167,9 +168,48 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(busy||closed)return;setBusy(true);status('Membuka laman asli…');
   try{if(!await bridge.navigate(portals[key][1]+route))throw Error('Laman belum dapat dibuka. Periksa akses akun.');portal=key;page=route;inspector.scrollTop=0;if(section==='menu'&&navScopePortal(menuScope)!==key)menuScope=portalMenuScope(key);selected=section==='component'?editableComponents()[0]?.dataset.f4StudioComponent||'':'';clearOutline();syncRouteFields();bridge.apply(draft);render();status(dirty?'Perubahan belum disimpan.':'Draf · belum berlaku untuk warga')}catch(e){syncRouteFields();status(e.message,true)}finally{setBusy(false)}
  }
- async function persist(action){
-  if(busy||closed)return;if(action==='publish'&&!window.confirm('Publikasikan perubahan desain ke website aktif?'))return;setBusy(true);
-  try{const entry=await bridge.persist(action,draft,rev);rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;bridge.apply(draft);render();status(action==='publish'?'Desain sudah dipublikasikan.':'Draf tersimpan.')}catch(e){status(e.message,true)}finally{setBusy(false)}
+ function renderRelease(){
+  fields.append(el('h3','Riwayat publikasi'),el('p','Revisi draf: '+rev+'. Pemulihan versi hanya mengubah draf, bukan desain yang sedang terbit.','f4-live-note'));
+  fields.append(button('Muat riwayat versi',()=>void loadRelease()),button('Periksa desain publik',()=>void verifyRelease()));
+  if(releaseMessage)fields.append(el('p',releaseMessage,'f4-live-note'));
+  if(releaseDigest){
+   const hash=el('input');hash.readOnly=true;hash.value=releaseDigest;hash.setAttribute('aria-label','SHA-256 desain publik');fields.append(hash);
+   fields.append(button('Salin SHA-256',async()=>{try{await navigator.clipboard.writeText(releaseDigest);status('SHA-256 disalin.')}catch{status('Salin SHA-256 dari kolom di atas.',true)}}));
+   const github=el('a','Buka pemeriksaan GitHub');github.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-release-verification.yml';github.target='_blank';github.rel='noopener noreferrer';fields.append(github,el('p','Jalankan Run workflow menggunakan SHA-256 ini. Pemeriksaan tidak mengubah website.','f4-live-note'));
+  }
+  for(const item of releaseRows){
+   const row=el('div',undefined,'f4-live-release-row');
+   row.append(el('strong','v'+item.revision+' · '+({save:'Draf',publish:'Publikasi',restore:'Pemulihan',unpublish:'Tarik publikasi'}[item.action]||item.action)),el('small',String(item.created_at||'').slice(0,16)));
+   const restore=button('Pulihkan v'+item.revision,()=>void persist('restore',item.revision));restore.disabled=item.revision===rev;row.append(restore);fields.append(row);
+  }
+ }
+ async function loadRelease(){
+  if(busy||closed||!bridge.history)return;setBusy(true);status('Memuat riwayat…');
+  try{const result=await bridge.history();releaseRows=result.versions||[];status(result.entry?.revision===rev?'Riwayat dimuat.':'Revisi server sudah berubah. Muat ulang editor sebelum menyimpan.',result.entry?.revision!==rev);render()}
+  catch(e){status(e.message,true)}finally{setBusy(false)}
+ }
+ async function checkPublic(){
+  releaseDigest='';releaseMessage='';
+  try{releaseDigest=await bridge.verify();releaseMessage='Konfigurasi publik cocok dengan versi yang diterbitkan.';releaseError=false}
+  catch(e){releaseMessage='Verifikasi publik belum berhasil: '+e.message;releaseError=true}
+  status(releaseMessage,releaseError);if(section==='release')render();
+ }
+ async function verifyRelease(){
+  if(busy||closed||!bridge.verify)return;setBusy(true);
+  try{await checkPublic()}finally{setBusy(false)}
+ }
+ async function persist(action,restoreRevision){
+  if(busy||closed)return;
+  if(action==='publish'&&!window.confirm('Publikasikan desain melalui CMS? Perubahan langsung berlaku bagi warga, bukan commit GitHub.'))return;
+  if(action==='restore'&&!window.confirm('Pulihkan v'+restoreRevision+' sebagai draf? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
+  setBusy(true);
+  try{
+   const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
+   if(action==='restore'){past.length=0;future.length=0}
+   bridge.apply(draft);releaseRows=[];render();
+   if(action==='publish'){status('Publikasi tersimpan. Memeriksa konfigurasi publik…');if(bridge.verify)await checkPublic();else status('Publikasi tersimpan; verifikasi publik belum tersedia.',true)}
+   else status(action==='restore'?'Versi dipulihkan sebagai draf.':'Draf tersimpan.');
+  }catch(e){status(e.message,true)}finally{setBusy(false)}
  }
  function outside(e){return !panel.contains(e.target)}
  function block(e){if(!outside(e))return;e.preventDefault();e.stopImmediatePropagation()}
@@ -179,7 +219,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const listeners=[['click',click],['dblclick',block],['auxclick',block],['submit',block],['change',block],['input',block],['keydown',keydown],['pointerdown',block]];
  for(const [type,handler] of listeners)window.addEventListener(type,handler,true);
  window.addEventListener('beforeunload',beforeUnload);
- let queued=0;const observer=new MutationObserver(records=>{if(records.every(r=>panel.contains(r.target))||queued)return;queued=requestAnimationFrame(()=>{queued=0;if(!closed)refreshPicker()})});
+ let queued=0;const observer=new MutationObserver(records=>{if(records.every(r=>panel.contains(r.target))||queued)return;queued=requestAnimationFrame(()=>{queued=0;if(!closed&&!busy&&refreshPicker()){gesture=null;render()}})});
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-f4-studio-component','hidden']});
  document.body.append(panel);
  async function close(back=true){if(closed)return;closed=true;observer.disconnect();cancelAnimationFrame(queued);clearOutline();for(const [type,handler] of listeners)window.removeEventListener(type,handler,true);window.removeEventListener('beforeunload',beforeUnload);window.removeEventListener('resize',resize);for(const media of deviceMedia)media.removeEventListener('change',deviceChanged);panel.remove();await bridge.finish(back)}
