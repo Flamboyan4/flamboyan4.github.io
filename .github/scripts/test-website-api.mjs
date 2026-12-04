@@ -184,3 +184,11 @@ for(const components of [{agenda:{titleFont:13}},{agenda:{gap:33}},{agenda:{proj
 assert.equal((await write({id:'site',revision:26,action:'publish',value:contentNative})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,contentNative.components);
 console.log('CMS_NATIVE_AGENDA_PROJECT_CONTROLS_VALIDATED_OK');
+
+const bookTypography={...defaults,components:{'book-payments':{titleFont:21,metricFont:28,responsive:{phone:{titleFont:16,metricFont:20}}},'book-recent':{titleFont:19},'book-attention':{titleFont:18}}};
+for(const components of [{'book-payments':{metricFont:15}},{'book-payments':{metricFont:33}},{'book-payments':{metricAlign:'center'}},{'book-recent':{metricFont:22}},{'book-attention':{titleFont:25}},{'book-actions':{titleFont:20}},{'book-payments':{responsive:{phone:{metricFont:33}}}},{'book-recent':{responsive:{tablet:{gap:8}}}}]){
+ assert.equal((await write({id:'site',revision:27,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:27,action:'publish',value:bookTypography})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,bookTypography.components);
+console.log('CMS_NATIVE_BOOK_SECTION_TYPOGRAPHY_VALIDATED_OK');
