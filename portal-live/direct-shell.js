@@ -1168,10 +1168,11 @@ function cmsComponentStyle(node,key,config){
   node.toggleAttribute('data-f4-studio-'+field,valid);
   if(valid)node.style.setProperty(variable,type==='color'?val:val+'px');else node.style.removeProperty(variable);
  }
- if(key==='sa-overview-metrics')for(const [field,min,max,unit] of [['columns',1,3,''],['gap',0,32,'px']]){
+ if(key==='sa-overview-metrics')for(const [field,min,max,unit] of [['columns',1,3,''],['gap',0,32,'px'],['metricFont',16,36,'px']]){
   const value=values[field],property='--f4-component-'+field;
   if(Number.isInteger(value)&&value>=min&&value<=max)node.style.setProperty(property,value+unit);else node.style.removeProperty(property);
  }
+ if(key==='sa-overview-metrics'){const align=values.metricAlign;if(['left','center','right'].includes(align))node.style.setProperty('--f4-component-metricAlign',align);else node.style.removeProperty('--f4-component-metricAlign')}
  node.toggleAttribute('data-f4-studio-hidden',['banner','stories'].includes(key)&&values.hidden===true);
 }
 
@@ -1334,7 +1335,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-layout-v13');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-type-v14');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
