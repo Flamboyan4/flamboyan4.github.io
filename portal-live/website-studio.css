@@ -101,3 +101,5 @@
 .f4-studio-menu-row .f4-cms-actions{grid-column:1/-1;justify-content:flex-end}
 
 .f4-studio-canvas>.f4-cms-note[role=status]{margin:4px 0 10px;font-size:12px;line-height:1.5}
+
+.f4-studio-live-entry{display:grid;gap:10px;max-width:560px;padding:16px 0}.f4-studio-live-entry>.f4-cms-btn{justify-self:start}

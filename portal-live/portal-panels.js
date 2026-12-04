@@ -123,7 +123,7 @@ __f4.globals.document.querySelectorAll('a[href^="/?halaman="]').forEach(link=>{
  });
 });
 __f4.window.addEventListener('message',event=>{
- if(event.origin!==__f4.globals.location.origin||event.source!==__f4.window.parent)return;
+ if(event.origin!==__f4.globals.location.origin||event.source!==window)return;
  if(event.data?.type==='f4:portal-panel')showPanel((0,__f4.globals.String)(event.data.panel||'beranda'));
  if(event.data?.type==='f4:demo-role'){
   const priorRole=current.role;
