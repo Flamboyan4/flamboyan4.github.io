@@ -68,6 +68,15 @@ try{
  await editor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('bank');
  await page.waitForFunction(()=>location.pathname==='/bank-sampah/'&&window.F4PortalRuntime?.ready()&&!document.documentElement.hasAttribute('data-f4-swapping'),{},{timeout:45000});
  await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('theme');
+ // The native viewport is not resized; only the inspector scrolls and the footer remains accessible.
+ const dockBefore=await editor.evaluate(n=>({viewport:innerWidth,right:n.getBoundingClientRect().right}));
+ await editor.getByRole('button',{name:'Pindah panel'}).click();
+ assert.equal(await editor.evaluate(n=>Math.round(n.getBoundingClientRect().left)),12);
+ assert.equal(await page.evaluate(()=>innerWidth),dockBefore.viewport);
+ await editor.getByRole('button',{name:'Pindah panel'}).click();
+ assert.equal(await editor.evaluate(n=>n.getBoundingClientRect().right),dockBefore.right);
+ const positions=await editor.evaluate(n=>{const i=n.querySelector('.f4-live-inspector'),footer=n.querySelector('.f4-live-footer'),toolbar=n.querySelector('.f4-live-toolbar');const before=[toolbar.getBoundingClientRect().top,footer.getBoundingClientRect().top];i.scrollTop=i.scrollHeight;return {before,after:[toolbar.getBoundingClientRect().top,footer.getBoundingClientRect().top],scroll:i.scrollTop,overflow:i.scrollHeight>i.clientHeight}});
+ assert.equal(positions.overflow,true);assert.ok(positions.scroll>0);assert.deepEqual(positions.before,positions.after);
  await editor.getByRole('slider',{name:'Lebar konten PC'}).fill('1080');
  assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--f4-studio-content-width')),'1080px');
  await editor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('superadmin');
