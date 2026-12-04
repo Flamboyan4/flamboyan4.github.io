@@ -168,3 +168,11 @@ for(const components of [{'bank-admin-balance':{metricFont:23}},{'bank-admin-bal
 assert.equal((await write({id:'site',revision:24,action:'publish',value:bankNative})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,bankNative.components);
 console.log('CMS_NATIVE_BANK_GRID_TYPOGRAPHY_VALIDATED_OK');
+
+const portalNative={...defaults,components:{cash:{metricFont:32,metricAlign:'center'},'cash-private-summary':{metricFont:34,metricAlign:'right',responsive:{phone:{metricFont:26}}},arisan:{metricFont:22,metricAlign:'left'},stories:{columns:2,gap:12,responsive:{phone:{columns:1,gap:8}}}}};
+for(const components of [{cash:{metricFont:23}},{arisan:{metricFont:33}},{stories:{columns:4}},{stories:{metricFont:30}},{'cash-private-summary':{columns:2}},{arisan:{responsive:{phone:{metricAlign:'justify'}}}}]){
+ assert.equal((await write({id:'site',revision:25,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:25,action:'publish',value:portalNative})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,portalNative.components);
+console.log('CMS_NATIVE_PORTAL_TYPOGRAPHY_GRID_VALIDATED_OK');
