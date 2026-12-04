@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261204-studio-layout-v13';
+import {renderPage,modules} from './website-renderer.js?v=20261204-studio-type-v14';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
@@ -9,6 +9,15 @@ const fresh=()=>({title:'',description:'',layout:'article',menu:false,menuLabel:
 const iconChoices=[["","Bawaan"],["home","Rumah"],["bank","Daur ulang"],["book","Buku kas"],["cash","Dompet"],["cash-out","Tarik tunai"],["calendar","Kalender"],["clock","Riwayat"],["image","Foto"],["inventory","Inventaris"],["project","Projek"],["message","Obrolan"],["meeting","Rapat"],["pay","Pembayaran"],["user","Akun"],["superadmin","Perisai"],["donor","Pendanaan"]];
 const pageTemplates={agenda:{title:'Agenda kegiatan',layout:'wide',blocks:[{type:'module',module:'agenda',text:'Agenda kegiatan'}]},projects:{title:'Projek warga',layout:'wide',blocks:[{type:'module',module:'projects',text:'Projek warga'}]},documentation:{title:'Dokumentasi',layout:'wide',blocks:[{type:'module',module:'documentation',text:'Dokumentasi warga'}]},bank:{title:'Perkembangan Bank Sampah',layout:'wide',blocks:[{type:'module',module:'bank-progress',text:'Perkembangan Bank Sampah'}]},info:{title:'Informasi lingkungan',layout:'article',blocks:[{type:'heading',text:'Informasi'},{type:'text',text:''}]}};
 const blockTypes={heading:'Subjudul',text:'Teks',image:'Gambar',button:'Tombol tautan',module:'Data modul'};
+const blockLibrary=[
+ {label:'Konten',items:[
+  ['heading','Subjudul','Judul bagian','M4 6h16M4 12h10M4 18h16',{type:'heading',text:''}],
+  ['text','Teks','Paragraf informasi','M4 5h16M4 10h16M4 15h16M4 20h10',{type:'text',text:''}],
+  ['image','Gambar','Foto dengan keterangan','M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8h.01',{type:'image',url:'',text:''}],
+  ['button','Tombol tautan','Aksi menuju laman','M4 7h16v10H4zM9 12h6m-2-2 2 2-2 2',{type:'button',url:'',text:''}]
+ ]},
+ {label:'Modul terhubung',items:Object.entries(modules).map(([key,name])=>[key,name,'Data publik otomatis',({agenda:'M4 6h16v15H4zM8 3v6m8-6v6M4 11h16',projects:'M4 7h6l2 3h8v10H4z',documentation:'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5','bank-progress':'M4 19V5m0 14h16M8 15l4-5 4 3 4-7'})[key],{type:'module',module:key,text:''}])}
+];
 const button=(label,fn,{icon,primary=false,danger=false,iconOnly=false}={})=>{
  const b=el('button',undefined,'f4-cms-btn'+(primary?' primary':'')+(danger?' danger':''));b.type='button';
  if(icon){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[icon]);svg.append(p);b.append(svg)}
@@ -140,9 +149,20 @@ export async function mountStudio(root,{send}){
   fields.append(styleControls(value));
   fields.append(check('Tampilkan pada menu Portal Utama',value.menu,v=>{change('menu',v,false);draw()}));
   if(value.menu)fields.append(input('Nama di menu (opsional)',value.menuLabel,v=>change('menuLabel',v,false),{max:40}),input('Urutan menu tambahan',value.menuOrder,v=>change('menuOrder',Number(v),false),{type:'number'}));
-  const head=el('div',undefined,'f4-cms-toolbar');head.append(el('h3','Susunan blok'),select('Tambah blok','',[['','Tambah blok…'],...Object.entries(blockTypes)],v=>{
-   if(!v)return;value.blocks.push(v==='module'?{type:v,module:'agenda',text:''}:v==='image'?{type:v,url:'',text:''}:v==='button'?{type:v,text:'',url:''}:{type:v,text:''});dirty=true;draw();
-  }));fields.append(head);
+  const head=el('div',undefined,'f4-cms-toolbar');head.append(el('h3','Susunan blok'),el('span',value.blocks.length+' / 30','f4-cms-status'));fields.append(head);
+  const library=el('details',undefined,'f4-cms-library');library.open=!value.blocks.length;
+  library.append(el('summary','Tambah blok dari library'));
+  for(const group of blockLibrary){
+   library.append(el('h4',group.label));const grid=el('div',undefined,'f4-cms-library-grid');
+   for(const [key,name,description,path,defaults] of group.items){
+    const add=button('Tambah '+name,()=>{if(value.blocks.length>=30){status('Maksimal 30 blok per laman.',true);return}value.blocks.push(clone(defaults));dirty=true;draw();const rows=body.querySelectorAll('.f4-cms-block');rows[rows.length-1]?.querySelector('input:not([type=checkbox]),textarea,select')?.focus({preventScroll:false})},{iconOnly:false});
+    add.textContent='';add.setAttribute('aria-label','Tambah '+name);add.dataset.libraryKey=key;add.disabled=value.blocks.length>=30;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);
+    const copy=el('span');copy.append(el('strong',name),el('small',description));add.append(svg,copy);grid.append(add);
+   }
+   library.append(grid);
+  }
+  fields.append(library);
   const blocks=el('div',undefined,'f4-cms-blocks');fields.append(blocks);
   value.blocks.forEach((block,i)=>{
    const box=el('div',undefined,'f4-cms-block'),bar=el('div',undefined,'f4-cms-row'),actions=el('div',undefined,'f4-cms-actions');
@@ -158,7 +178,7 @@ export async function mountStudio(root,{send}){
    }
    box.append(styleControls(block,{block:true}));blocks.append(box);
   });
-  if(!value.blocks.length)blocks.append(el('p','Pilih jenis blok di atas.','f4-cms-note'));
+  if(!value.blocks.length)blocks.append(el('p','Pilih blok dari library di atas.','f4-cms-note'));
   showHistory(fields);
   const previewBar=el('div',undefined,'f4-cms-toolbar');previewBar.append(el('h3','Pratinjau'),button(phone?'Mode PC':'Mode HP',()=>{phone=!phone;draw()}));const frame=el('div',undefined,'f4-cms-preview-frame');frame.dataset.phone=String(phone);frame.append(el('article',undefined,'f4-cms-public'));
 
