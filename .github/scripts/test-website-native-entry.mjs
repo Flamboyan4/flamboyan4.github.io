@@ -190,6 +190,20 @@ try{
  assert.deepEqual(await memberPreview.locator('li').evaluateAll(nodes=>nodes.slice(0,3).map(n=>n.dataset.previewKey)),['home','saving','withdrawal']);
  await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('roles');
  assert.equal(await editor.locator('[data-preview-scope="bankMember"] [data-preview-key="withdrawal"]').textContent(),'Tarik saldo');
+ await editor.getByRole('button',{name:'Atur saldo & tabungan anggota'}).click();
+ const memberComponent=editor.getByRole('combobox',{name:'Komponen anggota'});
+ assert.equal(await memberComponent.inputValue(),'bank-member-balance');
+ await editor.getByRole('slider',{name:'Ukuran angka'}).fill('36');
+ await editor.getByRole('combobox',{name:'Perangkat yang diedit'}).selectOption('phone');
+ await editor.getByRole('slider',{name:'Ukuran angka'}).fill('28');
+ await editor.getByRole('combobox',{name:'Perangkat yang diedit'}).selectOption('all');
+ await memberComponent.selectOption('bank-saving-balance');
+ await editor.getByRole('slider',{name:'Ukuran angka'}).fill('38');
+ await editor.getByRole('button',{name:'Reset Ukuran angka'}).click();
+ await editor.getByRole('button',{name:'Urungkan',exact:true}).click();
+ assert.equal(await editor.getByRole('slider',{name:'Ukuran angka'}).inputValue(),'38');
+ assert.equal(await page.locator('[data-f4-studio-selected]').count(),0);
+ await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('roles');
  await roleSelector.selectOption('admin');
  assert.deepEqual(await scopes(),['bankAdmin','dockAdmin']);
  await roleSelector.selectOption('superadmin');
@@ -203,6 +217,7 @@ try{
  await editor.getByRole('button',{name:'Simpan draf',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Draf tersimpan.');
  assert.equal(entry.draft.design.bank.contentWidth,1080);assert.equal(entry.draft.components['bank-admin-balance'].metricFont,36);assert.equal(entry.draft.components['bank-admin-operations'].columns,1);assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);assert.equal(entry.draft.title,'Flamboyan 4 Uji');assert.equal(entry.draft.menus.superadmin[0].label,'Ringkasan Sistem Uji');assert.equal(entry.published,null);
+ assert.deepEqual(entry.draft.components['bank-member-balance'],{metricFont:36,responsive:{phone:{metricFont:28}}});assert.deepEqual(entry.draft.components['bank-saving-balance'],{metricFont:38});
  assert.equal(writes.length,2,JSON.stringify(writes));
  assert.equal(await page.locator('iframe').count(),0);
  assert.equal(errors.length,0,errors.join('\n'));
