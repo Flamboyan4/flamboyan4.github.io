@@ -44,9 +44,10 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
  const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
+ const publishArchive=button('Publikasikan & arsipkan',()=>void persist('publish',undefined,true));
  const undo=button('Urungkan',()=>travel(past,future)),redo=button('Ulangi',()=>travel(future,past)),previewButton=button('Pratinjau bersih',()=>{preview=!preview;panel.toggleAttribute('data-preview',preview);previewButton.textContent=preview?'Kembali mengedit':'Pratinjau bersih';if(preview){clearOutline();panel.setAttribute('data-minimized','');minimize.textContent='Buka editor'}else mark()});
  const history=el('div',undefined,'f4-live-actions');history.append(undo,redo,previewButton);
- const actions=el('div',undefined,'f4-live-actions');actions.append(save,publish);
+ const actions=el('div',undefined,'f4-live-actions');actions.append(save,publish,publishArchive);
  const toolbar=el('div',undefined,'f4-live-toolbar'),routes=el('div',undefined,'f4-live-routes'),inspector=el('div',undefined,'f4-live-inspector'),footer=el('div',undefined,'f4-live-footer');
  routes.append(portalSelect,pageSelect);toolbar.append(routes,viewport,history,mode);
  inspector.setAttribute('aria-label','Pengaturan editor');inspector.append(globalLabel,layers,picker,fields);
@@ -195,7 +196,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(!Object.keys(config).length)delete draft.components[key];
  }
  function write(key,val,record=true){if(record){gesture=null;checkpoint()}const parent=selected?(draft.components||={}):(draft.design||={}),scope=selected|| (global?'global':portal);parent[scope]||={};let target=parent[scope];if(selected&&deviceScope!=='all'){target.responsive||={};target.responsive[deviceScope]||={};target=target.responsive[deviceScope]}if(val===null)delete target[key];else target[key]=val;if(selected)pruneComponent(scope);else if(!Object.keys(parent[scope]).length)delete parent[scope];changed()}
- function setBusy(value){busy=value;for(const n of [portalSelect,pageSelect,globalCheck,mode,picker,save,publish,exit,previewButton])n.disabled=value;fields.inert=value;layers.inert=value;syncHistory()}
+ function setBusy(value){busy=value;for(const n of [portalSelect,pageSelect,globalCheck,mode,picker,save,publish,publishArchive,exit,previewButton])n.disabled=value;fields.inert=value;layers.inert=value;syncHistory()}
  async function navigate(key,route){
   if(busy||closed)return;setBusy(true);status('Membuka laman asli…');
   try{if(!await bridge.navigate(portals[key][1]+route))throw Error('Laman belum dapat dibuka. Periksa akses akun.');portal=key;page=route;inspector.scrollTop=0;if(section==='menu'&&navScopePortal(menuScope)!==key)menuScope=portalMenuScope(key);selected=section==='role-components'?roleComponent:section==='component'?editableComponents()[0]?.dataset.f4StudioComponent||'':'';clearOutline();syncRouteFields();bridge.apply(draft);render();status(dirty?'Perubahan belum disimpan.':'Draf · belum berlaku untuk warga')}catch(e){syncRouteFields();status(e.message,true)}finally{setBusy(false)}
@@ -208,7 +209,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    const hash=el('input');hash.readOnly=true;hash.value=releaseDigest;hash.setAttribute('aria-label','SHA-256 desain publik');fields.append(hash);
    fields.append(button('Salin SHA-256',async()=>{try{await navigator.clipboard.writeText(releaseDigest);status('SHA-256 disalin.')}catch{status('Salin SHA-256 dari kolom di atas.',true)}}));
    const github=el('a','Buka pemeriksaan GitHub');github.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-release-verification.yml';github.target='_blank';github.rel='noopener noreferrer';fields.append(github,el('p','Jalankan Run workflow menggunakan SHA-256 ini. Pemeriksaan tidak mengubah website.','f4-live-note'));
-   fields.append(button('Periksa arsip GitHub',()=>void checkArchive()));
+   fields.append(button('Periksa arsip GitHub',()=>void checkArchive()),button('Minta arsip GitHub',()=>void requestArchive()));
    if(archiveMessage){const result=el('p',archiveMessage,'f4-live-note');result.dataset.archiveStatus=archiveStatus;result.setAttribute('role','status');fields.append(result)}
    if(archiveStatus==='verified'){const snapshot=el('a','Buka arsip terverifikasi');snapshot.href='https://github.com/Flamboyan4/flamboyan4.github.io/blob/website-design/'+releaseDigest+'/website-design/published.json';snapshot.target='_blank';snapshot.rel='noopener noreferrer';fields.append(snapshot)}
    const archive=el('a','Arsipkan desain ke GitHub');archive.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml';archive.target='_blank';archive.rel='noopener noreferrer';fields.append(archive,el('p','Jalankan Run workflow dari main dengan SHA-256 di atas. Desain publik disimpan sebagai commit pada branch arsip terpisah. Tidak mengubah main, kode halaman, atau data warga.','f4-live-note'));
@@ -249,6 +250,20 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   }catch(e){archiveStatus='error';archiveMessage='Verifikasi arsip gagal: '+e.message}
   status(archiveMessage,archiveStatus==='error');render();setBusy(false);
  }
+ async function dispatchArchive(){
+  archiveStatus='';archiveMessage='';
+  try{
+   if(!releaseDigest||!bridge.requestArchive)throw Error('Verifikasi publik diperlukan.');
+   await bridge.requestArchive(releaseDigest);
+   archiveStatus='requested';archiveMessage='Permintaan arsip diterima GitHub. Hasil commit belum terverifikasi.';
+  }catch(e){archiveStatus='error';archiveMessage='Arsip belum dikonfirmasi: '+e.message}
+  status(archiveMessage,archiveStatus==='error');if(section==='release')render();
+ }
+ async function requestArchive(){
+  if(busy||closed||!releaseDigest)return;
+  if(!window.confirm('Kirim permintaan arsip desain publik ke GitHub?'))return;
+  setBusy(true);try{await dispatchArchive()}finally{setBusy(false)}
+ }
  async function importArchive(file,hash){
   if(busy||closed)return;
   hash=String(hash||'').trim().toLowerCase();
@@ -267,16 +282,16 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    bridge.apply(draft);releaseRows=[];render();status('Arsip dipulihkan sebagai draf.');
   }catch(e){status('Impor gagal: '+e.message,true)}finally{setBusy(false)}
  }
- async function persist(action,restoreRevision){
+ async function persist(action,restoreRevision,withArchive=false){
   if(busy||closed)return;
-  if(action==='publish'&&!window.confirm('Publikasikan desain melalui CMS? Perubahan langsung berlaku bagi warga, bukan commit GitHub.'))return;
+  if(action==='publish'&&!window.confirm(withArchive?'Publikasikan desain ke CMS dan minta arsip GitHub? Desain berlaku bagi warga meskipun pengarsipan gagal.':'Publikasikan desain melalui CMS? Perubahan langsung berlaku bagi warga, bukan commit GitHub.'))return;
   if(action==='restore'&&!window.confirm('Pulihkan v'+restoreRevision+' sebagai draf? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
   setBusy(true);
   try{
    const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
    if(action==='restore'){past.length=0;future.length=0}
    bridge.apply(draft);releaseRows=[];render();
-   if(action==='publish'){status('Publikasi tersimpan. Memeriksa konfigurasi publik…');if(bridge.verify)await checkPublic();else status('Publikasi tersimpan; verifikasi publik belum tersedia.',true)}
+   if(action==='publish'){status('Publikasi tersimpan. Memeriksa konfigurasi publik…');if(bridge.verify){await checkPublic();if(withArchive&&releaseDigest){section='release';selected='';clearOutline();await dispatchArchive();status('Publikasi berhasil. '+archiveMessage,archiveStatus==='error')}else if(withArchive){section='release';selected='';render();status('Publikasi tersimpan, tetapi verifikasi publik gagal. Arsip tidak diminta.',true)}}else status('Publikasi tersimpan; verifikasi publik belum tersedia.',true)}
    else status(action==='restore'?'Versi dipulihkan sebagai draf.':'Draf tersimpan.');
   }catch(e){status(e.message,true)}finally{setBusy(false)}
  }

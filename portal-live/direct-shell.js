@@ -1341,7 +1341,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-archive-status-v31');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-publish-archive-v32');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1380,6 +1380,14 @@ window.F4LiveStudio={
     if(actual.ok!==true||JSON.stringify(canonical(actual.site))!==content)throw Error('Konfigurasi publik belum sama dengan versi yang disimpan.');
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content));
     return [...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');
+   },
+   async requestArchive(hash){
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    if(!/^[a-f0-9]{64}$/.test(hash)||await bridge.verify()!==hash)throw Error('Desain publik berubah. Verifikasi ulang.');
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    const result=await api('/api/v2/admin/website/archive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sha256:hash})});
+    if(result.status!=='requested'||result.sha256!==hash)throw Error('Permintaan arsip belum dapat dikonfirmasi.');
+    return result;
    },
    async verifyArchive(hash){
     if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');

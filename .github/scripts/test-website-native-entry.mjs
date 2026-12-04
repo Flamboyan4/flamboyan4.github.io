@@ -8,7 +8,7 @@ const root=resolve('.'),origin='https://flamboyan4.web.id',api='https://api.flam
 const defaults={title:'Flamboyan 4 | Portal Warga',description:'Informasi lingkungan',nav:['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'].map(key=>({key,label:'',visible:true}))};
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1366,height:900}});
-let entry=null,publicMismatch=false,archiveFixture='missing';const writes=[],errors=[],versions=[];
+let entry=null,publicMismatch=false,archiveFixture='missing',dispatchFixture='missing';const archiveRequests=[],writes=[],errors=[],versions=[];
 page.on('pageerror',e=>errors.push(e.stack||String(e)));
 const response=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'},body:JSON.stringify(data)});
 try{
@@ -35,6 +35,11 @@ try{
     if(u.pathname==='/api/member/bank/payout-requests')return response(route,{ok:true,items:[]});
    }
    if(u.pathname==='/api/v2/public/website')return response(route,{ok:true,site:publicMismatch?null:entry?.published??null,menu:[]});
+   if(u.pathname==='/api/v2/admin/website/archive'){
+    assert.equal(method,'POST');const data=req.postDataJSON();assert.deepEqual(Object.keys(data),['sha256']);archiveRequests.push(data);
+    if(dispatchFixture==='missing')return response(route,{ok:false,error:'Integrasi GitHub belum dikonfigurasi. Gunakan Run workflow manual.'},503);
+    return response(route,{ok:true,status:'requested',sha256:data.sha256});
+   }
    if(u.pathname==='/api/v2/admin/website'){
     if(method==='POST'){const body=req.postDataJSON();writes.push(body);assert.equal(body.revision,entry?.revision??0);entry={id:'site',kind:'site',revision:body.revision+1,draft:body.action==='restore'?structuredClone(versions.find(v=>v.revision===body.restoreRevision).draft):body.value,published:body.action==='publish'?body.value:entry?.published??null,updatedAt:'2026-12-04'};versions.unshift({revision:entry.revision,action:body.action,draft:structuredClone(entry.draft),created_at:'2026-12-04'});return response(route,{ok:true,entry})}
     if(u.searchParams.has('id'))return entry?response(route,{ok:true,entry,versions:versions.map(({draft,...v})=>v)}):response(route,{ok:false,error:'Laman belum tersimpan'},404);
@@ -522,6 +527,27 @@ try{
  assert.equal(writes.length,6);assert.equal(entry.revision,6);assert.equal(writes[5].action,'import');assert.equal(writes[5].archiveDigest,digest);
  assert.deepEqual(entry.draft,published);assert.deepEqual(entry.published,published);
  console.log('CMS_NATIVE_ARCHIVE_IMPORT_DRAFT_ONLY_OK');
+ const publishAndArchive=editor.getByRole('button',{name:'Publikasikan & arsipkan',exact:true});
+ page.once('dialog',d=>d.dismiss());
+ await publishAndArchive.click();
+ assert.equal(writes.length,6);assert.equal(archiveRequests.length,0);
+ page.once('dialog',d=>d.accept());
+ await publishAndArchive.click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent.startsWith('Publikasi berhasil. Arsip belum dikonfirmasi:'));
+ assert.equal(writes.length,7);assert.equal(entry.revision,7);assert.deepEqual(entry.published,published);
+ assert.deepEqual(archiveRequests,[{sha256:digest}]);
+ dispatchFixture='accepted';
+ page.once('dialog',d=>d.accept());
+ await editor.getByRole('button',{name:'Minta arsip GitHub',exact:true}).click();
+ await editor.locator('[data-archive-status="requested"]').waitFor();
+ assert.equal(writes.length,7);assert.equal(archiveRequests.length,2);
+ assert.equal(await editor.getByRole('link',{name:'Buka arsip terverifikasi'}).count(),0);
+ publicMismatch=true;
+ page.once('dialog',d=>d.accept());
+ await publishAndArchive.click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Publikasi tersimpan, tetapi verifikasi publik gagal. Arsip tidak diminta.');
+ assert.equal(writes.length,8);assert.equal(archiveRequests.length,2);
+ console.log('CMS_NATIVE_PUBLISH_ARCHIVE_PARTIAL_FAILURE_AND_RETRY_OK');
  console.log('CMS_NATIVE_SHORT_VIEWPORT_WORKSPACE_REACHABLE_OK');
  console.log('CMS_NATIVE_PUBLICATION_VERIFY_RESTORE_OK');
  console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');

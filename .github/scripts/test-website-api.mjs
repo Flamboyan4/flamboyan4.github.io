@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 const source=readFileSync('cloudflare/worker-terpadu-operasional-teruji.js','utf8');
-const {f4CmsPublic,f4CmsAdmin}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {f4CmsPublic,f4CmsAdmin};').toString('base64'));
+const {f4CmsPublic,f4CmsAdmin,f4CmsArchiveDispatch}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {f4CmsPublic,f4CmsAdmin,f4CmsArchiveDispatch};').toString('base64'));
 const sqlite=new DatabaseSync(':memory:');
 sqlite.exec('CREATE TABLE audit_log(id TEXT PRIMARY KEY,actor_account_id TEXT,scope TEXT,action TEXT,target_type TEXT,target_id TEXT,before_json TEXT,after_json TEXT)');
 const db={
@@ -256,3 +256,28 @@ assert.equal(importedEntry.revision,32);assert.deepEqual(importedEntry.draft,arc
 assert.deepEqual((await (await read()).json()).site,archiveSite);
 assert.equal((await (await f4CmsAdmin(new Request(url+'?id=site'),env,admin,new URL(url+'?id=site'))).json()).versions[0].action,'import');
 console.log('CMS_GITHUB_ARCHIVE_IMPORT_DRAFT_ONLY_OK');
+
+const dispatch=(hash=archiveHash,who=admin,origin='https://flamboyan4.web.id',token='fixture-only-token')=>f4CmsArchiveDispatch(req({sha256:hash},origin),{DB:db,F4_GITHUB_ARCHIVE_TOKEN:token},who);
+const dispatchCalls=[];const fetchBeforeDispatch=globalThis.fetch;
+let dispatchHttpStatus=204;
+try{
+ globalThis.fetch=async (url,options)=>{dispatchCalls.push({url,options});return new Response(null,{status:dispatchHttpStatus})};
+ assert.equal((await dispatch(archiveHash,null)).status,401);
+ assert.equal((await dispatch(archiveHash,{id:'member',role:'warga'})).status,403);
+ assert.equal((await dispatch(archiveHash,admin,'https://evil.invalid')).status,403);
+ assert.equal((await dispatch('wrong')).status,400);
+ assert.equal((await dispatch('0'.repeat(64))).status,409);
+ assert.equal((await dispatch(archiveHash,admin,'https://flamboyan4.web.id','')).status,503);
+ assert.equal(dispatchCalls.length,0);
+ const accepted=await dispatch();
+ assert.equal(accepted.status,200);assert.equal((await accepted.json()).status,'requested');
+ assert.equal(dispatchCalls.length,1);
+ assert.equal(dispatchCalls[0].url,'https://api.github.com/repos/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml/dispatches');
+ assert.deepEqual(JSON.parse(dispatchCalls[0].options.body),{ref:'main',inputs:{expected_sha256:archiveHash}});
+ assert.equal(dispatchCalls[0].options.headers.Authorization,'Bearer fixture-only-token');
+ dispatchHttpStatus=403;const refused=await dispatch();assert.equal(refused.status,502);
+ assert.ok(!(await refused.text()).includes('fixture-only-token'));
+ assert.deepEqual((await (await read()).json()).site,archiveSite);
+ assert.equal((await (await f4CmsAdmin(new Request(url+'?id=site'),env,admin,new URL(url+'?id=site'))).json()).entry.revision,32);
+ console.log('CMS_ARCHIVE_DISPATCH_AUTH_HASH_SECRET_AND_READONLY_OK');
+}finally{globalThis.fetch=fetchBeforeDispatch}
