@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261204-studio-cross-portal-v5';
+import {renderPage,modules} from './website-renderer.js?v=20261204-studio-live-v7';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
@@ -36,7 +36,8 @@ const check=(label,value,change)=>{const l=el('label',undefined,'f4-cms-check');
 const confirm=async message=>(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(message);
 export async function mountStudio(root,{send}){
  let componentKey='cash',componentGroup='portal-home';
- let entries=[],siteDefault=null,tab='pages',editing=null,value=null,dirty=false,busy=false,phone=false,versionRows=[],query='',sequence=0,designScope='global',designPortal='portal',designPage='',device='pc',menuScope='portal';
+ let entries=[],siteDefault=null,tab='pages',editing=null,value=null,dirty=false,busy=false,phone=false,versionRows=[],query='',sequence=0,menuScope='portal';
+ 
  const tabs=el('nav',undefined,'f4-cms-tabs'),body=el('div'),note=el('p',undefined,'f4-cms-note');note.setAttribute('role','status');
  root.replaceChildren(tabs,note,body);
  const current=()=>root.isConnected;
@@ -49,7 +50,7 @@ export async function mountStudio(root,{send}){
   if(!id||id==='site'&&tab==='pages'){status('Alamat laman tidak valid.',true);return}
   if(action==='publish'&&!await confirm(tab==='pages'?'Publikasikan laman dan perubahan menu ini?':'Terapkan pengaturan website ke publik?'))return;
   if(action==='unpublish'&&!await confirm('Tarik publikasi? Draf dan riwayat versi tetap tersimpan.'))return;
-  busy=true;for(const b of body.querySelectorAll('button'))b.disabled=true;status('Menyimpan…');
+  busy=true;const disabledBefore=new Map([...body.querySelectorAll('button')].map(b=>[b,b.disabled]));for(const b of disabledBefore.keys())b.disabled=true;status('Menyimpan…');
   try{
    const result=await send(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,revision:editing.revision||0,action,value,...extra})});
    if(!current())return;
@@ -58,8 +59,8 @@ export async function mountStudio(root,{send}){
    if(action==='publish'||action==='unpublish')document.dispatchEvent(new CustomEvent('f4:website-published'));
    status(action==='publish'?'Perubahan dipublikasikan.':action==='unpublish'?'Publikasi ditarik.':action==='restore'?'Versi dipulihkan sebagai draf.':'Draf tersimpan.');
    await versions();draw();
-  }catch(e){status(e.message,true);for(const b of body.querySelectorAll('button'))b.disabled=false}
-  finally{busy=false}
+  }catch(e){status(e.message,true)}
+  finally{busy=false;for(const [b,disabled] of disabledBefore)if(b.isConnected)b.disabled=disabled}
  };
  async function versions(){
   if(!editing?.id){versionRows=[];return}
@@ -175,7 +176,7 @@ export async function mountStudio(root,{send}){
   const previewBar=el('div',undefined,'f4-cms-toolbar');previewBar.append(el('h3','Pratinjau'),button(phone?'Mode PC':'Mode HP',()=>{phone=!phone;draw()}));const frame=el('div',undefined,'f4-cms-preview-frame');frame.dataset.phone=String(phone);frame.append(el('article',undefined,'f4-cms-public'));
   previewBar.append(button('Website asli',()=>{frame.hidden=true;const old=preview.querySelector('iframe[data-cms-page-preview]');if(old){old.parentElement.hidden=false;return}
    const viewport=el('div',undefined,'f4-studio-viewport'),live=el('iframe',undefined,'f4-studio-iframe');live.dataset.cmsPagePreview='';live.title='Pratinjau laman pada website asli';live.inert=true;live.tabIndex=-1;live.setAttribute('sandbox','allow-scripts allow-same-origin');
-   connectPreview(live,drawPreview);live.src='/laman/?f4studio=preview&f4ui='+encodeURIComponent(document.documentElement.dataset.f4Release||'20261204-studio-cross-portal-v5');viewport.append(live);preview.append(viewport);
+   connectPreview(live,drawPreview);live.src='/laman/?f4studio=preview&f4ui='+encodeURIComponent(document.documentElement.dataset.f4Release||'20261204-studio-live-v7');viewport.append(live);preview.append(viewport);
    const fit=()=>{const width=phone?390:1366,scale=Math.min(1,viewport.clientWidth/width);live.style.width=width+'px';live.style.height='1000px';live.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(1000*scale)+'px'};
    const observer=new ResizeObserver(()=>{if(!viewport.isConnected){observer.disconnect();return}fit()});observer.observe(viewport);fit();
   }),button('Konten',()=>{const live=preview.querySelector('iframe[data-cms-page-preview]');if(live)live.parentElement.hidden=true;frame.hidden=false}));
@@ -191,41 +192,18 @@ export async function mountStudio(root,{send}){
   ['panelRadius','Sudut panel','number',4,28,12],['sideIcon','Ukuran ikon sidebar','number',16,26,18],['sideRow','Tinggi menu sidebar','number',36,56,43],['gridGap','Jarak grid','number',8,32,16]
  ];
  function designEditor(){
-  const wrapper=el('div',undefined,'f4-studio-workspace'),controls=el('section',undefined,'f4-studio-inspector'),canvas=el('section',undefined,'f4-studio-canvas'),bar=el('div',undefined,'f4-cms-toolbar');
-  const frame=el('iframe',undefined,'f4-studio-iframe');frame.title='Pratinjau website asli';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.setAttribute('tabindex','-1');frame.inert=true;
-  const viewport=el('div',undefined,'f4-studio-viewport');viewport.append(frame);canvas.append(bar,viewport);
-  const sendPreview=()=>{try{frame.contentWindow?.postMessage({type:'f4:studio-design',design:value?.design||{},site:{design:value?.design||{},menus:value?.menus||{},nav:value?.nav,homeOrder:value?.homeOrder,components:value?.components,report:value?.report,options:value?.options}},location.origin)}catch{}};
-  connectPreview(frame,sendPreview);
-  const route=()=>{const url=new URL(designPortals[designPortal][1]+designPage,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-cross-portal-v5');frame.src=url.href};
-  const fit=()=>{const width=device==='hp'?390:device==='tablet'?768:1366;const scale=Math.min(1,viewport.clientWidth/width);frame.style.width=width+'px';frame.style.height='950px';frame.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(950*scale)+'px'};
-  const observer=new ResizeObserver(()=>{if(!viewport.isConnected){observer.disconnect();return}fit()});
-  observer.observe(viewport);
-  const portalSelect=select('Portal pratinjau',designPortal,Object.entries(designPortals).map(([k,v])=>[k,v[0]]),v=>{designPortal=v;designPage='';draw()});
-  const pageSelect=select('Laman pratinjau',designPage,designPages[designPortal],v=>{designPage=v;route()});
-  bar.append(portalSelect,pageSelect,select('Ukuran layar',device,[['pc','PC'],['tablet','Tablet'],['hp','HP']],v=>{device=v;fit()}));
-  controls.append(el('h3','Lingkup desain'),select('Lingkup desain',designScope,[['global','Global · semua portal'],...Object.entries(designPortals).map(([k,v])=>[k,v[0]])],v=>{designScope=v;renderFields()}));
-  const group=el('div',undefined,'f4-studio-fields');controls.append(group);
-  function write(key,val){value.design ||= {};value.design[designScope] ||= {};if(val===null){delete value.design[designScope][key];if(!Object.keys(value.design[designScope]).length)delete value.design[designScope]}else value.design[designScope][key]=val;dirty=true;status('Perubahan belum disimpan.');sendPreview()}
-  function renderFields(){
-   group.replaceChildren();
-   const colors=designPortal==='bank'?['#087c6c','#e3f6f1','#b9e7dc']:designPortal==='book'?['#7035c9','#eee7ff','#e5dafa']:designPortal==='superadmin'?['#6650cc','#f1edff','#e4dff4']:['#5145cd','#edebfa','#dcd8f5'];
-   for(const [i,[key,label,kind,min,max,fallback]] of designFields.entries()){
-    const row=el('div',undefined,'f4-studio-field'),title=el('label',label),n=el('input');n.type=kind==='color'?'color':'range';n.setAttribute('aria-label',label);
-    const own=value.design?.[designScope]?.[key],inherited=designScope==='global'?undefined:value.design?.global?.[key];const base=kind==='color'?colors[i]:fallback;
-    if(kind==='number'){n.min=String(min);n.max=String(max);n.step='1'}
-    n.value=own??inherited??base;const amount=el('small',own===undefined?'Bawaan / global':String(own)+(kind==='number'?' px':''));
-    n.addEventListener('input',()=>{const val=kind==='color'?n.value:Number(n.value);write(key,val);amount.textContent=String(val)+(kind==='number'?' px':'');reset.disabled=false});
-    const reset=button('Reset '+label,()=>{write(key,null);renderFields()},{icon:'remove',iconOnly:true});reset.disabled=own===undefined;
-    row.append(title,amount,n,reset);group.append(row);
-   }
-  }
-  controls.append(el('p','Nilai portal mengalahkan global. Reset mengembalikan nilai bawaan tanpa menambah CSS.','f4-cms-note'),button('Reset lingkup',async()=>{if(!await confirm('Hapus semua pengaturan desain pada lingkup ini?'))return;if(value.design)delete value.design[designScope];dirty=true;status('Perubahan belum disimpan.');renderFields();sendPreview()}));
-  wrapper.append(controls,canvas);body.append(el('p','Pratinjau menggunakan halaman website asli. Aksi transaksi dinonaktifkan di dalam pratinjau. Perubahan desain belum berlaku untuk pengunjung hingga dipublikasikan.','f4-cms-note'),wrapper);renderFields();route();fit();
+  const wrap=el('section',undefined,'f4-studio-live-entry');
+  wrap.append(el('h3','Edit langsung pada website'),el('p','Buka halaman asli dalam mode edit. Tidak ada iframe, salinan website, atau pemilih lingkup terpisah. Klik komponen pada halaman untuk mengubah tampilannya. Draf belum berlaku bagi warga sampai dipublikasikan.','f4-cms-note'));
+  const start=button('Mulai edit langsung',async()=>{
+   if(!window.F4LiveStudio){status('Editor langsung belum tersedia. Muat ulang website.',true);return}
+   start.disabled=true;
+   try{await window.F4LiveStudio.open({site:clone(value),revision:editing.revision||0,dirty})}catch(e){status(e.message,true)}finally{start.disabled=false}
+  },{primary:true});
+  wrap.append(start);body.append(wrap);return ()=>{};
  }
-
  const menuRegistry={"bankPublic":{"label":"Bank Sampah · Publik","groups":[{"label":"Menu","items":[["dashboard","Beranda"],["setoran","Setoran"],["kegiatan","Kegiatan"],["informasi","Informasi"]]}]},"bankMember":{"label":"Bank Sampah · Anggota","groups":[{"label":"Menu","items":[["home","Beranda"],["saving","Tabungan"],["withdrawal","Pencairan"],["statement","Riwayat"],["memberreport","Laporan"]]},{"label":"Lainnya","items":[["memberinfo","Info Bank Sampah"],["memberdocs","Dokumentasi"]]}]},"bankAdmin":{"label":"Bank Sampah · Pengelola","groups":[{"label":"Menu","items":[["home","Beranda"],["rekonsiliasi","Cek & Sahkan"],["bank-admin-history","Riwayat"],["bank-admin-cash","Debit/Kredit"],["bank-payout-admin","Pencairan"]]},{"label":"Lainnya","items":[["master","Harga Barang"],["admin","Data Anggota"],["tabungan","Saldo Warga"],["laporan","Laporan"],["bank-admin-docs","Dokumentasi"],["deposit","Setoran"],["sale","Penjualan"]]}]},"book":{"label":"Pembukuan","groups":[{"label":"Menu","items":[["home","Beranda"],["monitor","Iuran"],["inputdata","Input Data"],["bookcash","Batch Kas"],["laporan","Laporan & Rekap"]]},{"label":"Lainnya","items":[["riwayat","Semua riwayat"],["dataacuan","Data Acuan"]]}]},"superadmin":{"label":"Superadmin","groups":[{"label":"Menu","items":[["overview","Ringkasan Sistem"],["website","Website"],["treasury","Pusat Keuangan"],["accounts","Akun & Hak Akses"],["content","Portal Utama"],["bank","Bank Sampah"],["masters","Data & Aturan"],["audit","Pengaturan & Audit"]]}]},"navbar":{"label":"Navbar lintas portal","groups":[{"label":"Portal","items":[["portal","Portal Utama"],["bank","Bank Sampah"],["book","Pembukuan"],["superadmin","Superadmin"],["donor","Laporan Donatur"]]}]},"dockPublic":{"label":"Menu bawah · Publik","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"]]}]},"dockWarga":{"label":"Menu bawah · Warga","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["finance","Keuangan"],["agenda","Agenda"],["profile","Profil"]]}]},"dockAdmin":{"label":"Menu bawah · Pengelola","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["deposit","Input"],["sale","Penjualan"],["report","Laporan"]]}]},"dockSuperadmin":{"label":"Menu bawah · Superadmin","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["input","Input"],["book","Buku Kas"],["superadmin","Superadmin"]]}]}};
  const homeRegistry=[["banner","Banner utama"],["cash","Kas lingkungan"],["agenda","Kalender & agenda"],["arisan","Arisan"],["projects","Projek"],["stories","Dokumentasi warga"],["chat","Obrolan warga"]];
- const componentGroups=[['portal-home','portal','','Portal Utama · Beranda',homeRegistry],...[["bank-public","bank","?view=public","Bank Sampah · Publik",[["bank-public-banner","Banner"],["bank-public-schedule","Jadwal penimbangan"],["bank-public-metrics","Ringkasan hasil"],["bank-public-waste","Jenis sampah"],["bank-public-guide","Cara menyetor"],["bank-public-trend","Grafik setoran"],["bank-public-types","Grafik jenis sampah"]]],["bank-home","bank","?halaman=dashboard","Bank Sampah · Beranda akun",[["bank-member-card","Kartu anggota"],["bank-member-balance","Total saldo anggota"],["bank-admin-balance","Ringkasan hasil pengelola"],["bank-admin-chart","Grafik setoran pengelola"],["bank-admin-schedule","Jadwal pengelola"],["bank-admin-operations","Aksi pengelola"],["bank-admin-shortcuts","Pintasan pengelola"]]],["bank-saving","bank","?halaman=pribadi","Bank Sampah · Tabungan anggota",[["bank-saving-balance","Saldo tabungan"],["bank-saving-chart","Grafik tabungan"],["bank-saving-history","Riwayat tabungan"]]],["bank-deposit","bank","?halaman=setoran","Bank Sampah · Setoran",[["bank-deposit-form","Panel setoran"]]],["bank-sale","bank","?halaman=penjualan","Bank Sampah · Penjualan",[["bank-sale-form","Panel penjualan"]]],["bank-report","bank","?halaman=laporan","Bank Sampah · Laporan pengelola",[["bank-report-overview","Ringkasan laporan"],["bank-report-controls","Filter laporan"],["bank-report-results","Hasil laporan"]]],["book-home","book","","Pembukuan · Beranda",[["book-balance","Saldo kas lorong"],["book-actions","Aksi utama"],["book-payments","Pembayaran warga"],["book-recent","Transaksi terakhir"],["book-attention","Perlu perhatian"]]],["book-monitor","book","?halaman=monitor","Pembukuan · Iuran",[["book-monitor-panel","Panel iuran"]]],["book-input","book","?halaman=input","Pembukuan · Input",[["book-input-panel","Panel input iuran"]]],["book-cash","book","?halaman=kas","Pembukuan · Batch Kas",[["book-cash-panel","Panel batch kas"]]],["book-report","book","?halaman=laporan","Pembukuan · Laporan",[["book-report-panel","Panel laporan"]]],["book-history","book","?halaman=riwayat","Pembukuan · Riwayat",[["book-history-panel","Panel riwayat"]]],["sa-overview","superadmin","?halaman=overview","Superadmin · Ringkasan",[["sa-overview-metrics","Ringkasan sistem"],["sa-overview-menu","Menu pengelolaan"]]],["sa-accounts","superadmin","?halaman=accounts","Superadmin · Akun",[["sa-accounts-panel","Panel akun"],["sa-accounts-filters","Filter akun"]]]]];
+ const componentGroups=[['portal-home','portal','','Portal Utama · Beranda',[...homeRegistry,['cash-private','Keuangan lingkungan (akun)'],['cash-private-summary','Kartu saldo dan ringkasan'],['cash-private-activity','Aktivitas kas terbaru']]],...[["bank-public","bank","?view=public","Bank Sampah · Publik",[["bank-public-banner","Banner"],["bank-public-schedule","Jadwal penimbangan"],["bank-public-metrics","Ringkasan hasil"],["bank-public-waste","Jenis sampah"],["bank-public-guide","Cara menyetor"],["bank-public-trend","Grafik setoran"],["bank-public-types","Grafik jenis sampah"]]],["bank-home","bank","?halaman=dashboard","Bank Sampah · Beranda akun",[["bank-member-card","Kartu anggota"],["bank-member-balance","Total saldo anggota"],["bank-admin-balance","Ringkasan hasil pengelola"],["bank-admin-chart","Grafik setoran pengelola"],["bank-admin-schedule","Jadwal pengelola"],["bank-admin-operations","Aksi pengelola"],["bank-admin-shortcuts","Pintasan pengelola"]]],["bank-saving","bank","?halaman=pribadi","Bank Sampah · Tabungan anggota",[["bank-saving-balance","Saldo tabungan"],["bank-saving-chart","Grafik tabungan"],["bank-saving-history","Riwayat tabungan"]]],["bank-deposit","bank","?halaman=setoran","Bank Sampah · Setoran",[["bank-deposit-form","Panel setoran"]]],["bank-sale","bank","?halaman=penjualan","Bank Sampah · Penjualan",[["bank-sale-form","Panel penjualan"]]],["bank-report","bank","?halaman=laporan","Bank Sampah · Laporan pengelola",[["bank-report-overview","Ringkasan laporan"],["bank-report-controls","Filter laporan"],["bank-report-results","Hasil laporan"]]],["book-home","book","","Pembukuan · Beranda",[["book-balance","Saldo kas lorong"],["book-actions","Aksi utama"],["book-payments","Pembayaran warga"],["book-recent","Transaksi terakhir"],["book-attention","Perlu perhatian"]]],["book-monitor","book","?halaman=monitor","Pembukuan · Iuran",[["book-monitor-panel","Panel iuran"]]],["book-input","book","?halaman=input","Pembukuan · Input",[["book-input-panel","Panel input iuran"]]],["book-cash","book","?halaman=kas","Pembukuan · Batch Kas",[["book-cash-panel","Panel batch kas"]]],["book-report","book","?halaman=laporan","Pembukuan · Laporan",[["book-report-panel","Panel laporan"]]],["book-history","book","?halaman=riwayat","Pembukuan · Riwayat",[["book-history-panel","Panel riwayat"]]],["sa-overview","superadmin","?halaman=overview","Superadmin · Ringkasan",[["sa-overview-metrics","Ringkasan sistem"],["sa-overview-menu","Menu pengelolaan"]]],["sa-accounts","superadmin","?halaman=accounts","Superadmin · Akun",[["sa-accounts-panel","Panel akun"],["sa-accounts-filters","Filter akun"]]]]];
  function compactPreview(target,{portalKey='portal',page='',mobile=false,onPick=null}={}){
   const canvas=el('section',undefined,'f4-studio-canvas'),bar=el('div',undefined,'f4-cms-toolbar'),viewport=el('div',undefined,'f4-studio-viewport'),frame=el('iframe',undefined,'f4-studio-iframe');
   frame.title='Pratinjau website asli';frame.inert=true;frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.tabIndex=-1;
@@ -249,7 +227,7 @@ export async function mountStudio(root,{send}){
    try{childObserver=new MutationObserver(queueSelection);childObserver.observe(frame.contentDocument.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-f4-studio-component','hidden','class']})}catch{}
    queueSelection();
   });
-  const url=new URL(designPortals[portalKey][1]+page,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-cross-portal-v5');
+  const url=new URL(designPortals[portalKey][1]+page,location.origin);url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',document.documentElement.dataset.f4Release||'20261204-studio-live-v7');
   connectPreview(frame,update);frame.src=url.href;
   const fit=()=>{const width=phoneMode?390:1366,scale=Math.min(1,viewport.clientWidth/width);frame.style.width=width+'px';frame.style.height='1000px';frame.style.transform='scale('+scale+')';viewport.style.height=Math.ceil(1000*scale)+'px'};
   bar.append(el('h3','Pratinjau'),button('PC / HP',()=>{phoneMode=!phoneMode;fit()}),button('Gulir ke bawah',()=>{try{(frame.contentWindow.F4ShellScroll||frame.contentWindow).scrollBy(0,650)}catch{}}),button('Ke atas',()=>{try{(frame.contentWindow.F4ShellScroll||frame.contentWindow).scrollTo(0,0)}catch{}}));

@@ -253,7 +253,7 @@ async function websiteStudio(){
  const mount=el('section',__f4.globals.undefined,'f4-cms');main.append(mount);
  mount.append(el('p','Memuat Website Studio…','f4-admin-note'));
  try{
-  const mod=await import('/portal-live/website-studio.js?v=20261204-studio-cross-portal-v5');
+  const mod=await import('/portal-live/website-studio.js?v=20261204-studio-live-v7');
   if(!mount.isConnected)return;
   await mod.mountStudio(mount,{send:async(url,options={})=>{
    const response=await (0,__f4.globals.fetch)(url,{credentials:'include',cache:'no-store',...options});
