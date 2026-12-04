@@ -1158,9 +1158,11 @@ function cmsReplaceIcon(node,caption,key){
  if(wanted){replacement.setAttribute('aria-hidden','true');replacement.classList.add('f4-studio-menu-icon')}
  item.current.replaceWith(replacement);item.current=replacement;item.key=wanted;
 }
+const cmsDesktopMedia=matchMedia('(min-width: 1024px)'),cmsTabletMedia=matchMedia('(min-width: 768px)');
+const cmsDevice=()=>cmsDesktopMedia.matches?'desktop':cmsTabletMedia.matches?'tablet':'phone';
 function cmsComponentStyle(node,key,config){
  node.dataset.f4StudioComponent=key;
- const values=config||{},fields={background:['--f4-component-background','color'],padding:['--f4-component-padding','number'],radius:['--f4-component-radius','number']};
+ const values={...(config||{}),...(config?.responsive?.[cmsDevice()]||{})},fields={background:['--f4-component-background','color'],padding:['--f4-component-padding','number'],radius:['--f4-component-radius','number']};
  for(const [field,[variable,type]] of Object.entries(fields)){
   const val=values[field],valid=type==='color'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=0&&val<=32;
   node.toggleAttribute('data-f4-studio-'+field,valid);
@@ -1277,6 +1279,7 @@ function cmsApplyPresentation(site){
  const dock=document.getElementById('f4-direct-dock'),dockScope={public:'dockPublic',warga:'dockWarga',admin:'dockAdmin',superadmin:'dockSuperadmin'}[dock?.dataset.role];
  if(dockScope)cmsMenuApply(dock,dockScope,'button[data-dock-key]',n=>n.dataset.dockKey,'.f4-direct-dock-label',site);
 }
+for(const media of [cmsDesktopMedia,cmsTabletMedia])media.addEventListener('change',()=>{cmsHomeLayout(cmsActiveSite);cmsExtraComponentLayout(cmsActiveSite)});
 function cmsSchedulePresentation(){
  if(cmsPresentationQueued)return;cmsPresentationQueued=true;
  queueMicrotask(()=>{cmsPresentationQueued=false;cmsApplyPresentation(cmsActiveSite)});
@@ -1327,7 +1330,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-workspace-v11');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-responsive-v12');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
