@@ -65,10 +65,10 @@
 .f4-studio-field input[type=color]{padding:2px;min-height:32px;height:32px}
 .f4-studio-field input[type=range]{padding:0;accent-color:var(--cms-accent)}
 .f4-studio-field .f4-cms-btn{min-height:30px;padding:5px 8px}
-.f4-studio-canvas{min-width:0}
+.f4-studio-canvas{min-width:0}.f4-studio-canvas[data-f4-studio-full]{position:fixed;inset:0;z-index:2147483000;background:#fff;padding:8px;overflow:auto;overscroll-behavior:contain}.f4-studio-canvas[data-f4-studio-full] .f4-studio-viewport{overflow:auto;border:0;border-radius:0}
 .f4-studio-canvas .f4-cms-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
 .f4-studio-viewport{overflow:hidden;background:#f4f5f8;border:1px solid var(--cms-border);border-radius:10px;position:relative}
-.f4-studio-iframe{display:block;transform-origin:top left;border:0;background:white;pointer-events:none}
+.f4-studio-iframe{display:block;transform-origin:top left;border:0;background:white;pointer-events:none;max-width:none}
 @media(max-width:900px){.f4-studio-workspace{grid-template-columns:minmax(0,1fr)}}
 
 .f4-studio-order-list{display:grid;gap:6px;min-width:0}

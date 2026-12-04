@@ -624,6 +624,7 @@ window.F4PortalNavigation={
   if(sessionCheckCompleted)notifyRole();rememberActiveUrl();
   // Section order belongs to the home content, not the shared navigation shell.
   window.F4MobileSheets?.refresh?.();
+  if(cmsPreviewMode)window.parent.postMessage({type:'f4:studio-ready'},location.origin);
  },
  register(key,factory,{mounted}={}){
   if(!['portal','bank','book','superadmin','rapat','dokumentasi','cms',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
@@ -1310,6 +1311,12 @@ async function refreshCmsDesign(){
  if(data&&cmsPreviewDesign===null){applyCmsDesign(data.site?.design);cmsApplyPresentation(data.site)}
 }
 if(cmsPreviewMode){
+ window.F4StudioPreview={ready:()=>!!mountedContent&&sessionCheckCompleted&&!navigationPending,async navigate(path){
+  const url=new URL(path,location.origin),key=portalKey(url.pathname);
+  if(url.origin!==location.origin||!['portal','bank','book','superadmin'].includes(key)||!mountedContent||!contentAdapters.has(key)||!sessionCheckCompleted||navigationPending)return false;
+  url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',shellRelease);
+  return navigatePortal(url.href,{replace:true});
+ }};
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='f4:studio-design')return;
   if(!event.data.design||typeof event.data.design!=='object')return;
@@ -1518,6 +1525,7 @@ if(portal==='portal'&&legacy){
 }
 try{sessionStorage.removeItem('f4-native-account-refresh')}catch{}
 window.F4PortalNavigation.initialSession=refreshSession().then(()=>{
+ if(cmsPreviewMode)window.parent.postMessage({type:'f4:studio-ready'},location.origin);
  if(location.hash==='#akun'){
   history.replaceState(history.state,'',location.pathname+location.search);
   if(role!=='public')openAccountProfile();
