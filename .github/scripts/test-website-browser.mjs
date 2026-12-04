@@ -76,6 +76,14 @@ try{
  await page.getByRole('combobox',{name:'Ikon Iuran'}).selectOption('cash');
  await page.getByRole('tab',{name:'Komponen',exact:true}).click();
  await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('12');
+ await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('book-home');
+ await page.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-payments');
+ await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('16');
+ await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('bank-home');
+ await page.getByRole('combobox',{name:'Komponen halaman'}).selectOption('bank-admin-balance');
+ await page.getByRole('slider',{name:'Sudut bagian (px)'}).fill('12');
+ await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('sa-accounts');
+ await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('10');
  await page.getByRole('tab',{name:'PDF',exact:true}).click();
  await page.getByRole('combobox',{name:'Margin laporan'}).selectOption('26');
  await page.evaluate(()=>{window.F4Pdf={openHTML:(html,options)=>window.testReport=options}});
@@ -84,6 +92,7 @@ try{
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.report?.margin===26);
  assert.equal(await page.evaluate(()=>window.cmsEntries.find(x=>x.id==='site').draft.components.cash.padding),12);
+ assert.deepEqual(await page.evaluate(()=>{const c=window.cmsEntries.find(x=>x.id==='site').draft.components;return [c['book-payments'].padding,c['bank-admin-balance'].radius,c['sa-accounts-panel'].padding]}),[16,12,10]);
  await page.setViewportSize({width:390,height:780});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const shell=readFileSync('portal-live/direct-shell.js','utf8');
@@ -117,6 +126,21 @@ try{
   const details={ok:!!ok,reset:!!reset,repeated};d.remove();return details;
  },presentation);
  assert.deepEqual(navigationResult,{ok:true,reset:true,repeated:true});
+ const crossPortal=await page.evaluate(source=>{
+  const fixture=document.createElement('div');fixture.innerHTML='<div id="tab-home"><section class="bh-pay"><button>Rincian</button></section></div><section id="f4BankAppAdminHero"><strong>Rp100</strong></section><div id="f4-account-page"><section class="sa-accounts-shell"></section></div>';
+  document.body.append(fixture);const apply=new Function('document',source+'return cmsApplyPresentation')(document);
+  const [book,bank,sa]=[fixture.querySelector('.bh-pay'),fixture.querySelector('#f4BankAppAdminHero'),fixture.querySelector('.sa-accounts-shell')];
+  const button=book.querySelector('button');let clicks=0;button.onclick=()=>clicks++;
+  const styles=document.querySelectorAll('style,link[rel=stylesheet]').length;
+  for(let i=0;i<20;i++)apply({components:{'book-payments':{padding:16},'bank-admin-balance':{radius:12},'sa-accounts-panel':{background:'#FFFFFF'}}});
+  const correct=book.style.getPropertyValue('--f4-component-padding')==='16px'&&bank.style.getPropertyValue('--f4-component-radius')==='12px'&&sa.style.getPropertyValue('--f4-component-background')==='#FFFFFF';
+  button.click();apply(null);
+  const reset=[book,bank,sa].every(n=>[...n.style].every(k=>!k.startsWith('--f4-component-')));
+  const intact=clicks===1&&book.querySelector('button')===button&&bank.textContent==='Rp100'&&document.querySelectorAll('style,link[rel=stylesheet]').length===styles;
+  fixture.remove();return {correct,reset,intact};
+ },presentation);
+ assert.deepEqual(crossPortal,{correct:true,reset:true,intact:true});
+ console.log('CMS_BROWSER_CROSS_PORTAL_COMPONENTS_RESET_OK');
  const pdfSource=readFileSync('portal-live/pdf-export.js','utf8');
  const configSource=pdfSource.slice(pdfSource.indexOf('const reportPaper='),pdfSource.indexOf('function isStandardReport'));
  const checkReport=new Function(configSource+'return normalizeReportPaper')();
