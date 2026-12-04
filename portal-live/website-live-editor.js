@@ -26,20 +26,24 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const panel=el('aside',undefined,'f4-live-studio');panel.dataset.f4Persistent='studio';panel.dataset.f4PickerSkip='';panel.setAttribute('aria-label','Editor website langsung');
  const head=el('div',undefined,'f4-live-head'),controls=el('div',undefined,'f4-live-controls'),fields=el('div',undefined,'f4-live-fields'),notice=el('p','Draf · belum berlaku untuk warga','f4-live-notice');notice.setAttribute('role','status');
  const title=el('strong','Edit website langsung'),minimize=button('Ringkas',()=>{const hidden=panel.toggleAttribute('data-minimized');minimize.textContent=hidden?'Buka editor':'Ringkas';if(!hidden&&preview){preview=false;panel.removeAttribute('data-preview');previewButton.textContent='Pratinjau bersih';mark()}}),exit=button('Tutup',()=>void requestClose());
- head.append(title,minimize,exit);panel.append(head,controls);
+ const side=button('Pindah panel',()=>{const left=panel.toggleAttribute('data-left');side.setAttribute('aria-pressed',String(left));side.title=left?'Pindah ke kanan':'Pindah ke kiri'});side.setAttribute('aria-pressed','false');side.title='Pindah ke kiri';
+ head.append(title,side,minimize,exit);panel.append(head,controls);
  const portalSelect=select('Portal yang diedit',Object.entries(portals).map(([k,v])=>[k,v[0]]),portal,v=>void navigate(v,defaultRoute(v)));
  const pageSelect=select('Laman',pages[portal],page,v=>void navigate(portal,v));
  const viewport=el('span',undefined,'f4-live-viewport');viewport.setAttribute('aria-label','Ukuran viewport asli');
  const resize=()=>{viewport.textContent=window.innerWidth+' × '+window.innerHeight+' px · viewport asli'};resize();window.addEventListener('resize',resize);
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
- const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website']],'theme',v=>{section=v;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
+ const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
  const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
  const undo=button('Urungkan',()=>travel(past,future)),redo=button('Ulangi',()=>travel(future,past)),previewButton=button('Pratinjau bersih',()=>{preview=!preview;panel.toggleAttribute('data-preview',preview);previewButton.textContent=preview?'Kembali mengedit':'Pratinjau bersih';if(preview){clearOutline();panel.setAttribute('data-minimized','');minimize.textContent='Buka editor'}else mark()});
  const history=el('div',undefined,'f4-live-actions');history.append(undo,redo,previewButton);
  const actions=el('div',undefined,'f4-live-actions');actions.append(save,publish);
- controls.append(portalSelect,pageSelect,viewport,history,mode,globalLabel,notice,layers,picker,fields,actions);syncHistory();
+ const toolbar=el('div',undefined,'f4-live-toolbar'),routes=el('div',undefined,'f4-live-routes'),inspector=el('div',undefined,'f4-live-inspector'),footer=el('div',undefined,'f4-live-footer');
+ routes.append(portalSelect,pageSelect);toolbar.append(routes,viewport,history,mode);
+ inspector.setAttribute('aria-label','Pengaturan editor');inspector.append(globalLabel,layers,picker,fields);
+ footer.append(notice,actions);controls.append(toolbar,inspector,footer);syncHistory();
  function status(text,error=false){notice.textContent=text;notice.dataset.error=String(error)}
  function visibleComponents(){return [...document.querySelectorAll('[data-f4-studio-component]')].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden')}
  function editableComponents(){const visible=new Set(visibleComponents());return [...document.querySelectorAll('[data-f4-studio-component]')].filter(n=>visible.has(n)||(['banner','stories'].includes(n.dataset.f4StudioComponent)&&draft.components?.[n.dataset.f4StudioComponent]?.hidden===true&&n.hasAttribute('data-f4-studio-hidden')))}
@@ -114,7 +118,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  function setBusy(value){busy=value;for(const n of [portalSelect,pageSelect,globalCheck,mode,picker,save,publish,exit,previewButton])n.disabled=value;fields.inert=value;layers.inert=value;syncHistory()}
  async function navigate(key,route){
   if(busy||closed)return;setBusy(true);status('Membuka laman asli…');
-  try{if(!await bridge.navigate(portals[key][1]+route))throw Error('Laman belum dapat dibuka. Periksa akses akun.');portal=key;page=route;if(section==='menu'&&navScopePortal(menuScope)!==key)menuScope=portalMenuScope(key);selected=section==='component'?editableComponents()[0]?.dataset.f4StudioComponent||'':'';clearOutline();syncRouteFields();bridge.apply(draft);render();status(dirty?'Perubahan belum disimpan.':'Draf · belum berlaku untuk warga')}catch(e){syncRouteFields();status(e.message,true)}finally{setBusy(false)}
+  try{if(!await bridge.navigate(portals[key][1]+route))throw Error('Laman belum dapat dibuka. Periksa akses akun.');portal=key;page=route;inspector.scrollTop=0;if(section==='menu'&&navScopePortal(menuScope)!==key)menuScope=portalMenuScope(key);selected=section==='component'?editableComponents()[0]?.dataset.f4StudioComponent||'':'';clearOutline();syncRouteFields();bridge.apply(draft);render();status(dirty?'Perubahan belum disimpan.':'Draf · belum berlaku untuk warga')}catch(e){syncRouteFields();status(e.message,true)}finally{setBusy(false)}
  }
  async function persist(action){
   if(busy||closed)return;if(action==='publish'&&!window.confirm('Publikasikan perubahan desain ke website aktif?'))return;setBusy(true);
