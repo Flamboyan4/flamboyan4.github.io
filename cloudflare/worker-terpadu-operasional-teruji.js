@@ -8668,6 +8668,30 @@ async function f4CmsPublic(db,url){
   .map(p=>({slug:p.id,label:p.menuLabel||p.title,order:p.menuOrder})).sort((a,b)=>a.order-b.order||a.label.localeCompare(b.label));
  return ok({site:site?JSON.parse(site.published_json):null,menu});
 }
+async function f4CmsArchiveDispatch(request,env,who){
+ const denied=superadmin(who);if(denied)return denied;
+ if(request.method!=='POST')return err('Metode tidak didukung.',405);
+ if(request.headers.get('origin')!=='https://flamboyan4.web.id')return err('Asal permintaan tidak diizinkan.',403);
+ let p;try{p=await body(request)}catch(e){return err(e.message,400)}
+ const hash=String(p?.sha256||'').trim().toLowerCase();
+ if(!/^[a-f0-9]{64}$/.test(hash))return err('SHA-256 tidak valid.',400);
+ const exists=await one(env.DB,"SELECT name FROM sqlite_master WHERE type='table' AND name='f4_cms_entries'");
+ const row=exists?await one(env.DB,"SELECT published_json FROM f4_cms_entries WHERE id='site' AND kind='site'"):null;
+ if(!row?.published_json)return err('Belum ada desain yang diterbitkan.',409);
+ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+ const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(JSON.parse(row.published_json)))))),n=>n.toString(16).padStart(2,'0')).join('');
+ if(actual!==hash)return err('Desain publik berubah. Verifikasi ulang sebelum mengarsipkan.',409);
+ const secret=String(env.F4_GITHUB_ARCHIVE_TOKEN||'').trim();
+ if(!secret)return err('Integrasi GitHub belum dikonfigurasi. Gunakan Run workflow manual.',503);
+ try{
+  const response=await fetch('https://api.github.com/repos/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml/dispatches',{
+   method:'POST',headers:{Authorization:'Bearer '+secret,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'F4-Website-Archive'},
+   body:JSON.stringify({ref:'main',inputs:{expected_sha256:hash}}),redirect:'error',signal:AbortSignal.timeout(12000)
+  });
+  if(![200,204].includes(response.status))return err('GitHub menolak permintaan arsip (HTTP '+response.status+').',502);
+  return ok({status:'requested',sha256:hash});
+ }catch{return err('Permintaan arsip GitHub tidak dapat dikonfirmasi. Periksa Actions sebelum mencoba ulang.',502)}
+}
 async function f4CmsAdmin(request,env,who,url){
  const denied=superadmin(who);if(denied)return denied;
  const db=env.DB;
@@ -8756,6 +8780,7 @@ async function handle(request, env) {
   if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
   const who = await identity(request, env.DB);
   if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
+  if(path==="/api/v2/admin/website/archive")return f4CmsArchiveDispatch(request,env,who);
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
   // Ini mencegah akses laporan warga/bank milik anggota melalui URL API langsung.
   const donorAllowedRoutes=new Set(["/api/donor/dashboard","/api/v2/auth/session","/api/v2/auth/renew",
