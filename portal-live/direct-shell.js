@@ -1341,7 +1341,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-restore-v30');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-archive-status-v31');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1380,6 +1380,24 @@ window.F4LiveStudio={
     if(actual.ok!==true||JSON.stringify(canonical(actual.site))!==content)throw Error('Konfigurasi publik belum sama dengan versi yang disimpan.');
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content));
     return [...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');
+   },
+   async verifyArchive(hash){
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    if(!/^[a-f0-9]{64}$/.test(hash))throw Error('SHA-256 tidak valid.');
+    if(await bridge.verify()!==hash)throw Error('Desain publik berubah. Periksa kembali desain publik.');
+    const response=await fetch('https://raw.githubusercontent.com/Flamboyan4/flamboyan4.github.io/refs/heads/website-design/'+hash+'/website-design/published.json',{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    if(response.status===404)return {status:'unavailable'};
+    if(!response.ok)throw Error('GitHub tidak dapat diperiksa (HTTP '+response.status+').');
+    const raw=await response.text();
+    if(new TextEncoder().encode(raw).length>262144)throw Error('Ukuran arsip melampaui batas.');
+    const value=JSON.parse(raw),canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(value))));
+    const actual=[...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');
+    if(actual!==hash)throw Error('Isi arsip tidak cocok dengan SHA-256 desain publik.');
+    if(!cmsLiveAllowed()||cmsLiveSession!==state)throw Error('Sesi editor berakhir.');
+    if(await bridge.verify()!==hash)throw Error('Desain publik berubah saat diperiksa.');
+    return {status:'verified'};
    },
    async finish(back){
     if(cmsLiveSession!==state)return;
