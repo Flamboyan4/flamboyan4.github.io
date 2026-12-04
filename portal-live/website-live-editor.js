@@ -24,7 +24,7 @@ const deviceMedia=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768
 const actualDevice=()=>deviceMedia[0].matches?'desktop':deviceMedia[1].matches?'tablet':'phone';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
  let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
- const past=[],future=[];let gesture=null,menuScope='portal',rolePreview='public',roleComponent=memberComponents[0],deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false;const menus={portal:portalMenu,...(bridge.menus?.()||{})};
+ const past=[],future=[];let gesture=null,menuScope='portal',rolePreview='public',roleComponent=memberComponents[0],deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false,archiveStatus='',archiveMessage='';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
  function travel(from,to){if(busy||!from.length)return;gesture=null;to.push(structuredClone(draft));draft=from.pop();changed();render();syncHistory()}
@@ -208,6 +208,9 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    const hash=el('input');hash.readOnly=true;hash.value=releaseDigest;hash.setAttribute('aria-label','SHA-256 desain publik');fields.append(hash);
    fields.append(button('Salin SHA-256',async()=>{try{await navigator.clipboard.writeText(releaseDigest);status('SHA-256 disalin.')}catch{status('Salin SHA-256 dari kolom di atas.',true)}}));
    const github=el('a','Buka pemeriksaan GitHub');github.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-release-verification.yml';github.target='_blank';github.rel='noopener noreferrer';fields.append(github,el('p','Jalankan Run workflow menggunakan SHA-256 ini. Pemeriksaan tidak mengubah website.','f4-live-note'));
+   fields.append(button('Periksa arsip GitHub',()=>void checkArchive()));
+   if(archiveMessage){const result=el('p',archiveMessage,'f4-live-note');result.dataset.archiveStatus=archiveStatus;result.setAttribute('role','status');fields.append(result)}
+   if(archiveStatus==='verified'){const snapshot=el('a','Buka arsip terverifikasi');snapshot.href='https://github.com/Flamboyan4/flamboyan4.github.io/blob/website-design/'+releaseDigest+'/website-design/published.json';snapshot.target='_blank';snapshot.rel='noopener noreferrer';fields.append(snapshot)}
    const archive=el('a','Arsipkan desain ke GitHub');archive.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml';archive.target='_blank';archive.rel='noopener noreferrer';fields.append(archive,el('p','Jalankan Run workflow dari main dengan SHA-256 di atas. Desain publik disimpan sebagai commit pada branch arsip terpisah. Tidak mengubah main, kode halaman, atau data warga.','f4-live-note'));
   }
   const importFields=el('div',undefined,'f4-live-fields');
@@ -227,7 +230,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   catch(e){status(e.message,true)}finally{setBusy(false)}
  }
  async function checkPublic(){
-  releaseDigest='';releaseMessage='';
+  releaseDigest='';releaseMessage='';archiveStatus='';archiveMessage='';
   try{releaseDigest=await bridge.verify();releaseMessage='Konfigurasi publik cocok dengan versi yang diterbitkan.';releaseError=false}
   catch(e){releaseMessage='Verifikasi publik belum berhasil: '+e.message;releaseError=true}
   status(releaseMessage,releaseError);if(section==='release')render();
@@ -235,6 +238,16 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  async function verifyRelease(){
   if(busy||closed||!bridge.verify)return;setBusy(true);
   try{await checkPublic()}finally{setBusy(false)}
+ }
+ async function checkArchive(){
+  if(busy||closed||!releaseDigest||!bridge.verifyArchive)return;
+  setBusy(true);archiveStatus='';archiveMessage='';status('Memeriksa arsip GitHub…');
+  try{
+   const result=await bridge.verifyArchive(releaseDigest);
+   archiveStatus=result.status;
+   archiveMessage=result.status==='verified'?'Arsip GitHub terverifikasi · sesuai desain publik.':'Arsip GitHub belum tersedia atau tidak dapat diakses secara publik.';
+  }catch(e){archiveStatus='error';archiveMessage='Verifikasi arsip gagal: '+e.message}
+  status(archiveMessage,archiveStatus==='error');render();setBusy(false);
  }
  async function importArchive(file,hash){
   if(busy||closed)return;
