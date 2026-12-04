@@ -8687,11 +8687,12 @@ async function f4CmsAdmin(request,env,who,url){
  if(request.headers.get('origin')!=='https://flamboyan4.web.id')return err('Asal permintaan tidak diizinkan.',403);
  let p;try{p=await body(request)}catch(e){return err(e.message,400)}
  const id=String(p.id||''),kind=id===F4_CMS_SITE?'site':'page',action=String(p.action||''),expected=Number(p.revision);
- if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>70||!Number.isInteger(expected)||expected<0||!['save','publish','unpublish','restore'].includes(action))return err('Permintaan tidak valid.',400);
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>70||!Number.isInteger(expected)||expected<0||!['save','publish','unpublish','restore','import'].includes(action))return err('Permintaan tidak valid.',400);
  await f4CmsSchema(db);
  const old=await one(db,"SELECT * FROM f4_cms_entries WHERE id=?",[id]);
  if(Number(old?.revision||0)!==expected)return err('Versi sudah berubah. Muat ulang sebelum menyimpan.',409);
- if(!old&&action!=='save'&&action!=='publish')return err('Laman belum tersimpan.',404);
+ if(action==='import'&&kind!=='site')return err('Arsip hanya berlaku untuk desain website.',400);
+ if(!old&&action!=='save'&&action!=='publish'&&action!=='import')return err('Laman belum tersimpan.',404);
  if(!old&&kind==='page'){
   const count=await one(db,"SELECT COUNT(*) AS n FROM f4_cms_entries WHERE kind='page'");
   if(Number(count?.n)>=100)return err('Batas 100 laman tercapai.',409);
@@ -8702,6 +8703,15 @@ async function f4CmsAdmin(request,env,who,url){
    const previous=await one(db,"SELECT draft_json FROM f4_cms_versions WHERE entry_id=? AND revision=?",[id,Number(p.restoreRevision)]);
    if(!previous)return err('Versi tidak ditemukan.',404);
    draft=JSON.stringify(f4CmsNormalize(kind,JSON.parse(previous.draft_json)));
+  }else if(action==='import'){
+   const expectedDigest=String(p.archiveDigest||'').trim().toLowerCase();
+   if(!/^[a-f0-9]{64}$/.test(expectedDigest))throw Error('SHA-256 arsip tidak valid.');
+   const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+   const normalized=f4CmsNormalize(kind,p.value),bytes=JSON.stringify(canonical(p.value));
+   if(JSON.stringify(canonical(normalized))!==bytes)throw Error('Arsip tidak sesuai skema desain aktif.');
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bytes))),n=>n.toString(16).padStart(2,'0')).join('');
+   if(digest!==expectedDigest)throw Error('SHA-256 arsip tidak cocok.');
+   draft=JSON.stringify(normalized);
   }else if(action==='unpublish'){draft=old.draft_json;published=null}
   else{
    draft=JSON.stringify(f4CmsNormalize(kind,p.value));
