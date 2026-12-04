@@ -9,3 +9,7 @@ Instruksi tetap pemilik proyek — 27 November 2026.
 - Untuk SPA, jadikan navbar atas dan menu bawah permanen; hanya isi portal yang berganti. Gunakan source asli, bukan aplikasi pengganti, tanpa iframe dan tanpa sistem legacy tambahan.
 - Perbarui CSS yang sudah ada; jangan menumpuk CSS override atau memakai `!important`. Ikon menggunakan SVG.
 - Sebelum menyatakan selesai, verifikasi perubahan yang benar-benar tersimpan dan jelaskan secara jujur apa yang belum selesai.
+
+## Skill Website Builder
+
+Untuk seluruh pekerjaan Website Builder / Website Studio, termasuk riset, perbaikan preview, desain, integrasi komponen, CSS, dan publikasi: baca [.agents/skills/flamboyan-website-builder/SKILL.md](.agents/skills/flamboyan-website-builder/SKILL.md) serta referensi yang relevan sebelum mengubah source. Panggilan "pakai skill Website Builder Flamboyan 4" merujuk ke playbook ini. Instruksi pemilik di atas tetap berlaku. Riset tidak mengizinkan perubahan runtime.
