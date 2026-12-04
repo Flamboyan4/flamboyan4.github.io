@@ -800,3 +800,7 @@ button.f4-share-icon:disabled{opacity:.45;cursor:default}
 
 /* Website menu visibility is presentation only; existing route and role guards remain. */
 body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
+
+/* Native icon sizing applies to Website Studio replacements as well. */
+:is(#side-drawer,#v18PublicSide,#v16NavList,#f4-direct-sidebar,#f4-sa-sidebar) .f4-studio-menu-icon{display:block;flex:none;width:var(--f4-side-icon-size);height:var(--f4-side-icon-size)}
+#f4-direct-dock .f4-direct-dock-icon>.f4-studio-menu-icon{width:26px;height:26px}
