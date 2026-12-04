@@ -13,3 +13,7 @@ Instruksi tetap pemilik proyek — 27 November 2026.
 ## Skill Website Builder
 
 Untuk seluruh pekerjaan Website Builder / Website Studio, termasuk riset, perbaikan preview, desain, integrasi komponen, CSS, dan publikasi: baca [.agents/skills/flamboyan-website-builder/SKILL.md](.agents/skills/flamboyan-website-builder/SKILL.md) serta referensi yang relevan sebelum mengubah source. Panggilan "pakai skill Website Builder Flamboyan 4" merujuk ke playbook ini. Instruksi pemilik di atas tetap berlaku. Riset tidak mengizinkan perubahan runtime.
+
+## Skill standar pengembangan dan UI Flamboyan 4 (wajib untuk semua pekerjaan)
+
+Baca [.agents/skills/flamboyan-development-standards/SKILL.md](.agents/skills/flamboyan-development-standards/SKILL.md) beserta referensi sesuai scope sebelum mengubah website, termasuk UI premium, hierarki, keterbacaan, layout, konsistensi, komponen, responsif, coding, data, pengujian dan deployment. Perintah "gunakan skill standar pengembangan Flamboyan 4" merujuk ke skill ini. Untuk Website Builder baca kedua skill. Ketentuan pengguna terbaru dan spesifik mengalahkan catatan lama. Pedoman teknis bukan persetujuan desain baru; jangan mengubah runtime untuk tugas riset/dokumentasi saja.

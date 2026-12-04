@@ -1,0 +1,45 @@
+# Keputusan proyek, sumber dan prioritas
+
+Tanggal rangkuman 4 Desember 2026. Ini baseline berdasarkan instruksi repository AGENTS.md, percakapan pengguna yang dapat dipulihkan, dan kesepakatan yang tercatat dalam konteks proyek. Tidak mengklaim semua desain sudah benar-benar diterapkan. Untuk bentuk persis screenshot, buka acuan aslinya; deskripsi ini bukan pengganti gambar. Aturan finansial operasional tidak ditetapkan ulang di skill UI; lihat sumber aturan terbaru dan data asli jika tugas menyentuh transaksi.
+
+## Keputusan yang perlu selalu dijaga
+| Scope | Keputusan | Sumber waktu / status |
+|---|---|---|
+| Semua coding | Source asli, no demo/duplikasi/SPA iframe, shared nav, no CSS override/important, SVG, verifikasi | AGENTS.md 27 Nov 2026, WAJIB |
+| Premium | Simple bukan teks kecil; hierarki, keterbacaan, keseimbangan, whitespace, kurangi nested cards/border | 1–3 Des, WAJIB |
+| Warna | Putih, cerah hidup segar; Portal Utama biru keunguan, Bank Sampah hijau daun/kuning aksi, Pembukuan bukan oranye | koreksi berulang Nov–Des, WAJIB |
+| Sidebar PC | Konsisten ukuran/padding/icon/teks, fixed terhadap konten | 28 Nov dan 3 Des, WAJIB |
+| Bottom nav | Superadmin Beranda–Bank Sampah–Input–Buku Kas–Superadmin; Buku Kas membuka beranda Pembukuan | 3 Des, WAJIB |
+| Role publik | 2 bottom nav, Beranda dan Bank Sampah | 28 Nov, WAJIB |
+| Navigasi bank | Anggota/pengelola sesuai role, pencairan icon tarik tunai, setoran kuning | Nov–3 Des, WAJIB |
+| Field | Placeholder label hilang saat diisi, ukuran seragam, custom dropdown menempel bukan sheet/native | 26–30 Nov, 3 Des, WAJIB |
+| Time picker | Custom pengalaman Android, bukan kembali native Android | 3 Des, WAJIB |
+| Gulir atas HP | Hapus tombol scroll-up pada HP; mengganti kebijakan sebelumnya | 3 Des, WAJIB |
+| Animasi | Awal muncul halus bertahap, jangan kedip; jangan animasikan ulang saat setiap refresh/card screenshot | 3 Des, PREFERENSI/WAJIB no flicker |
+| Navbar | Ikon semantik sama di PC/HP; pemisah Rapat dari portal lain untuk mencegah salah klik | 2 Des, WAJIB |
+| Beranda | Agenda di atas Arisan; bagian terpisah whitespace, judul ringkas, kartu saldo mobile banking, info arisan bulan ini/depan | 28 Nov–2 Des, WAJIB/PREFERENSI |
+| Rincian keuangan | Nominal dominan, transaksi kiri, chart/donat kanan proporsional, scroll/next page, jangan terlalu memanjang | 26 Nov–2 Des, PREFERENSI |
+| Proyek | Card template sesuai jenis penggalangan dana/kegiatan/pemesanan, terhubung otomatis ke sumber modul, bukan data manual; foto/dana/progres/tabel sesuai konfigurasi | 1–2 Des, WAJIB |
+| Bank Sampah | Saldo anggota default tersembunyi, ikon mata tanpa latar; total belum dicairkan, saldo bisa dicairkan, saldo menunggu penjualan; publik belum terjual | Nov, WAJIB |
+| Bank Sampah publik | Tabel setoran ringkas per jenis kode; No/keterangan kode/garis tepi, bukan laporan penjualan utama | Nov, WAJIB |
+| Dokumentasi | Viewer/komentar ala IG/FB, notifikasi dapat membawa ke konten; thumbnail/feed dan multi upload sesuai fitur yang disetujui | Nov–Des, PREFERENSI/WAJIB fungsi |
+| Superadmin | Kelola semua data sesuai izin, CRUD, modul terhubung, tabel No/dot; edit ringkas langsung/popup bila memang disetujui | Nov–3 Des, WAJIB |
+| Pembukuan | Alur input lebih cepat, metode bayar/resi terjangkau, tidak mengubah kewajiban, dua kolom Pinjaman/Denda jika muat; desktop tab atas sejajar judul | 1–3 Des, WAJIB/PREFERENSI |
+| Laporan | Margin normal, kop di luar margin isi, garis tipis, tanda tangan kanan bawah, teks tidak pecah, standar lintas portal | 1–2 Des, WAJIB |
+| Share | Satu format domain utama /s/...; preview WA konten, bukan logo generik | 28 Nov, WAJIB |
+| Builder | Workspace terpadu, real canvas, source asli dan no CSS growth; tidak mengubah transaksi | 4 Des, skill khusus |
+
+## Konflik yang tidak boleh dihidupkan kembali
+- Catatan desain lama yang menyebut Pembukuan oranye bukan persetujuan pengguna; pengguna secara eksplisit mengoreksi bahwa ia tidak pernah meminta warna itu.
+- Catatan lama scroll-up di HP yang muncul saat aktivitas digantikan permintaan hapus 3 Des. Jangan otomatis berlaku pada tombol Pembayaran/Masukan; itu scope lain.
+- Jangan mengubah Buku Kas menjadi Riwayat atau tujuan Batch Kas hanya untuk menyelesaikan bug navigasi.
+- Native Android picker bukan solusi untuk permintaan custom time picker yang mirip Android.
+- Tidak semua “premium” berarti warna pastel, font kecil, card dan border tambahan. Whitespace antarkelompok tidak berarti jarak tabel/transaksi besar.
+- Dokumentasi awal desktop/HP sidebar tidak mengalahkan keputusan role-based sidebar yang lebih baru.
+- Tidak menganggap contoh palet/angka ukuran dari usulan asisten sebagai token final. Ukur source dan lihat acuan. Nilai yang disetujui pengguna dapat ditetapkan di versi skill berikutnya.
+
+## Sumber dan ruang lingkup
+Sumber repository: AGENTS.md (instruksi tetap 27 Nov 2026), skill flamboyan-website-builder v1.0, dan riwayat percakapan proyek 16 Okt–4 Des 2026 yang dapat dirangkum. Acuan desain Appbrainy dan mobile banking adalah konsep yang disebut pengguna, bukan hasil audit pixel. Dokumentasi lama yang muncul dalam pencarian konteks tidak dibaca ulang penuh sebagai sumber final; konflik dikalahkan koreksi terbaru pengguna. Standar UI di sini menyimpan keputusan lintas chat; tidak mencatat setiap detail fitur, nilai finansial, atau setiap screenshot. Audit actual source sebelum perbaikan dan update skill jika ada keputusan yang lebih baru. Jika diminta standar ukuran pasti, audit lalu usulkan/konfirmasi, jangan mengklaim sudah disepakati.
+
+## Log versi
+v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; menambah pedoman audit dan acceptance yang eksplisit sebagai rekomendasi teknis. Tidak ada perubahan runtime, database, UI atau workflow. Skill builder tetap terpisah, menggunakan aturan umum ini.

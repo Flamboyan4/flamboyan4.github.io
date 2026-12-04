@@ -9,7 +9,7 @@ Diperbarui 4 Desember 2026. Ini adalah playbook pengembangan yang dapat digunaka
 
 ## Sebelum mengerjakan
 
-1. Baca AGENTS.md di root repository dan patuhi instruksi pemilik yang terbaru. Buka referensi lokal sesuai pekerjaan: [architecture.md](references/architecture.md), [repository-audit.md](references/repository-audit.md), [release-and-tests.md](references/release-and-tests.md), [sources.md](references/sources.md).
+1. Baca AGENTS.md di root repository dan patuhi instruksi pemilik yang terbaru. Baca juga ../flamboyan-development-standards/SKILL.md sebagai standar umum wajib seluruh website; aturan dan koreksi terbaru pengguna mengalahkan catatan lama di skill ini. Buka referensi lokal sesuai pekerjaan: [architecture.md](references/architecture.md), [repository-audit.md](references/repository-audit.md), [release-and-tests.md](references/release-and-tests.md), [sources.md](references/sources.md).
 2. Periksa HEAD main aktual di Flamboyan4/flamboyan4.github.io, file source yang benar-benar digunakan, versi asset, role, API dan status deployment. Jangan mengandalkan ringkasan chat sebagai bukti implementasi.
 3. Tentukan apakah permintaan adalah riset, rancangan, audit, atau implementasi. Riset saja tidak mengizinkan perubahan runtime atau transaksi. Bila pengguna meminta perbaikan, edit source asli pada path yang digunakan, jalankan pengujian, dan selesaikan penerapan yang diizinkan; jangan berhenti di simulasi.
 4. Sebelum menambah fitur, telusuri kegagalan terakhir, jalur klik nyata, console/network, dan arsitektur yang sudah ada. Jangan menyatakan penyebab pasti tanpa bukti.
