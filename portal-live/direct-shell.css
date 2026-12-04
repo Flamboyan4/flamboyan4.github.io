@@ -854,4 +854,5 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 
 .f4-live-viewport{font-size:12px;color:#637087;font-variant-numeric:tabular-nums}
 @media(max-width:767px){.f4-live-studio{bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:min(72dvh,calc(100dvh - 100px))}.f4-live-studio[data-minimized]{width:auto;max-width:calc(100vw - 24px)}.f4-live-toolbar,.f4-live-footer{padding:8px 10px;gap:6px}.f4-live-inspector{padding:10px}.f4-live-head{padding:8px 10px;gap:6px}}
+@media(max-height:620px){.f4-live-controls{overflow:auto;overscroll-behavior:contain}.f4-live-inspector{flex:none;overflow:visible}.f4-live-head strong{flex:1 1 auto}.f4-live-toolbar,.f4-live-footer{padding:8px 10px;gap:6px}}
 .f4-live-studio button.f4-live-primary{background:#5145cd;color:#fff;border-color:#5145cd}
