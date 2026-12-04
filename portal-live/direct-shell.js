@@ -1150,9 +1150,6 @@ function cmsReplaceIcon(node,caption,key){
   replacement.setAttribute('viewBox','0 0 24 24');replacement.setAttribute('fill','none');replacement.setAttribute('stroke','currentColor');replacement.setAttribute('stroke-width','1.8');
   replacement.innerHTML='<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>';
  }else if(wanted){
-  replacement=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  replacement.setAttribute('viewBox','0 0 24 24');
-  const image=document.createElementNS('http://www.w3.org/2000/svg','image');
   // Shared mask icons keep the original active/hover text colour.
   replacement=document.createElement('span');replacement.className='f4-svg-icon f4-svg-'+wanted+' f4-studio-menu-icon';
  }
@@ -1188,7 +1185,7 @@ function cmsMenuApply(parent,scope,selector,keyFor,labelSelector,site){
  if(!orders[scope]||nodes.some(n=>!orders[scope].includes(keyFor(n))))orders[scope]=nodes.map(keyFor);
  const labels=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.label]):[]),iconMap=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.icon]):[]);
  for(const node of nodes){
-  const caption=node.querySelector(labelSelector);if(!caption)continue;
+  const caption=[...node.querySelectorAll(labelSelector)].find(n=>!n.matches('.f4-svg-icon,.f4-studio-menu-icon,.f4-direct-dock-icon')&&!n.closest('.f4-direct-dock-icon'));if(!caption)continue;
   if(!cmsOriginalLabels.has(node))cmsOriginalLabels.set(node,{text:caption.textContent,aria:node.getAttribute('aria-label'),title:node.getAttribute('title')});
   const original=cmsOriginalLabels.get(node),label=labels.get(keyFor(node))||original.text;
   if(caption.textContent!==label)caption.textContent=label;
@@ -1266,7 +1263,7 @@ function cmsApplyPresentation(site){
   apply('#v16NavList',admin?'bankAdmin':'bankMember','button[data-group],button[data-bank-app-route]',bankKey,'.f4-bank-nav-label');
   apply('#f4-direct-sidebar[data-bank-drawer]',admin?'bankAdmin':'bankMember','button[data-bank-app-route]',bankKey,'.f4-direct-menu-label');
  }
- apply('#side-drawer .f4-book-menu-list','book','button[data-menu-group]',n=>n.dataset.menuGroup,'span');
+ apply('#side-drawer .f4-book-menu-list','book','button[data-menu-group]',n=>n.dataset.menuGroup,':scope > span:not(.f4-svg-icon):not(.f4-studio-menu-icon)');
  apply('#f4-sa-sidebar','superadmin','button[data-sa-group]',n=>n.dataset.saGroup,'.f4-direct-menu-label');
  apply('#f4-direct-bar .f4-nav-links','navbar','a[data-f4-portal-target]',n=>n.dataset.f4PortalTarget,'.f4-navbar-label');
  const dock=document.getElementById('f4-direct-dock'),dockScope={public:'dockPublic',warga:'dockWarga',admin:'dockAdmin',superadmin:'dockSuperadmin'}[dock?.dataset.role];

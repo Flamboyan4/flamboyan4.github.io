@@ -110,11 +110,13 @@ try{
   const nav=d.querySelector('.f4-book-menu-list'),main=d.querySelector('main'),original=nav.querySelector('[data-menu-group="monitor"]');let clicked=0;original.onclick=()=>clicked++;
   apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:'cash'},{key:'home',label:''}]},components:{cash:{padding:12,background:'#ffffff'}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
   const ok=nav.firstElementChild===original&&original.textContent==='Pantau Iuran'&&main.firstElementChild.id==='f4-public-cash'&&main.children[2].id==='keuangan'&&original.querySelector('.f4-svg-cash')&&main.firstElementChild.style.getPropertyValue('--f4-component-padding')==='12px';
+  for(let i=0;i<20;i++)apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:i%2?'cash':'calendar'},{key:'home',label:''}]},components:{cash:{padding:12}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
+  const repeated=original.querySelectorAll('.f4-studio-menu-icon').length===1&&original.textContent==='Pantau Iuran';
   original.click();apply(null);
   const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.querySelector('#banner-slider-container')&&clicked===1&&original.querySelector('i')&&!main.querySelector('#f4-public-cash').style.getPropertyValue('--f4-component-padding');
-  d.remove();return !!(ok&&reset);
+  const details={ok:!!ok,reset:!!reset,repeated};d.remove();return details;
  },presentation);
- assert.equal(navigationResult,true);
+ assert.deepEqual(navigationResult,{ok:true,reset:true,repeated:true});
  const pdfSource=readFileSync('portal-live/pdf-export.js','utf8');
  const configSource=pdfSource.slice(pdfSource.indexOf('const reportPaper='),pdfSource.indexOf('function isStandardReport'));
  const checkReport=new Function(configSource+'return normalizeReportPaper')();
