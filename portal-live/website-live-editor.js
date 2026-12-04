@@ -11,6 +11,7 @@ const pages={portal:[['','Beranda'],['?halaman=kas-warga','Kas warga'],['?halama
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
 function select(label,choices,value,onchange){const s=el('select');s.setAttribute('aria-label',label);for(const [key,name] of choices){const o=el('option',name);o.value=key;s.append(o)}s.value=value;s.onchange=()=>onchange(s.value);return s}
+const roleMenus={public:{label:'Publik',scopes:['bankPublic','dockPublic']},warga:{label:'Warga / anggota',scopes:['bankMember','dockWarga']},admin:{label:'Pengelola',scopes:['bankAdmin','dockAdmin']},superadmin:{label:'Superadmin',scopes:['superadmin','book','bankAdmin','dockSuperadmin']}};
 const homeOrder=['banner','cash','agenda','arisan','projects','stories','chat'];
 const portalMenu={label:'Portal Utama',groups:[{label:'Menu',items:[['beranda','Beranda'],['keuangan','Kas Warga'],['kalender','Kalender'],['projek','Projek'],['komentar','Obrolan']]},{label:'Lainnya',items:[['dokumentasi','Dokumentasi'],['inventaris','Inventaris']]}]};
 const iconChoices=[['','Bawaan'],['home','Rumah'],['bank','Daur ulang'],['book','Buku kas'],['cash','Dompet'],['cash-out','Tarik tunai'],['calendar','Kalender'],['clock','Riwayat'],['image','Foto'],['inventory','Inventaris'],['project','Projek'],['message','Obrolan'],['meeting','Rapat'],['pay','Pembayaran'],['user','Akun'],['superadmin','Perisai'],['donor','Pendanaan']];
@@ -22,7 +23,7 @@ const deviceMedia=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768
 const actualDevice=()=>deviceMedia[0].matches?'desktop':deviceMedia[1].matches?'tablet':'phone';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
  let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
- const past=[],future=[];let gesture=null,menuScope='portal',deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false;const menus={portal:portalMenu,...(bridge.menus?.()||{})};
+ const past=[],future=[];let gesture=null,menuScope='portal',rolePreview='public',deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false;const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
  function travel(from,to){if(busy||!from.length)return;gesture=null;to.push(structuredClone(draft));draft=from.pop();changed();render();syncHistory()}
@@ -38,7 +39,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const deviceChanged=()=>{resize();if(!closed&&section==='component'){gesture=null;render()}};
  for(const media of deviceMedia)media.addEventListener('change',deviceChanged);
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
- const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['settings','Identitas website'],['release','Riwayat publikasi']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
+ const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['roles','Pratinjau peran'],['settings','Identitas website'],['release','Riwayat publikasi']],'theme',v=>{section=v;inspector.scrollTop=0;if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
  const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
@@ -62,6 +63,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(section==='release'){renderRelease();return}
   if(section==='layout'){renderLayout();return}
   if(section==='menu'){renderMenu();return}
+  if(section==='roles'){renderRolePreview();return}
   if(section==='settings'){renderSettings();return}
   if(section==='component'&&!selected){fields.append(el('p','Pilih bagian pada halaman atau struktur komponen.','f4-live-note'));return}
   const scope=global?'global':portal,component=selected?(draft.components?.[selected]||{}):null,device=selected?deviceScope:'all';
@@ -112,13 +114,39 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   fields.append(editText('Alamat logo (HTTPS / path)',draft.options?.logo,v=>option('logo',v)),editText('Alamat favicon (HTTPS / path)',draft.options?.favicon,v=>option('favicon',v)));
   const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=draft.options?.entrance!==false;c.onchange=()=>{checkpoint();option('entrance',c.checked);changed()};l.append(c,document.createTextNode(' Animasi kemunculan halaman'));fields.append(l,button('Reset identitas visual',()=>{checkpoint();delete draft.options;changed();render()}));
  }
+ function menuPreview(scope){
+  const spec=menus[scope]||portalMenu,original=spec.groups.flatMap(g=>g.items),rows=scope==='portal'?draft.nav:(draft.menus?.[scope]||original.map(([key])=>({key,label:''})));
+  const box=el('section',undefined,'f4-live-menu-preview');box.setAttribute('aria-label','Pratinjau '+spec.label);box.dataset.previewScope=scope;
+  box.append(el('strong',spec.label));
+  for(const group of spec.groups){
+   const keys=new Set(group.items.map(([key])=>key)),list=el('ul',undefined,spec.fixed?'f4-live-menu-preview-dock':'f4-live-menu-preview-list');
+   if(!spec.fixed)box.append(el('small',group.label));
+   for(const item of rows||[]){
+    if(!keys.has(item.key)||(scope==='portal'&&item.visible===false&&item.key!=='beranda'))continue;
+    const li=el('li');li.dataset.previewKey=item.key;
+    const name=group.items.find(([key])=>key===item.key)?.[1]||item.key;
+    const icon=bridge.menuIcon?.(item.icon);
+    if(icon)li.append(icon);
+    li.append(el('span',item.label||name));list.append(li);
+   }
+   if(spec.fixed)list.style.setProperty('--f4-preview-menu-count',String(Math.max(1,list.children.length)));
+   box.append(list);
+  }
+  return box;
+ }
+ function renderRolePreview(){
+  fields.append(el('h3','Pratinjau navigasi per peran'),select('Peran pratinjau',Object.entries(roleMenus).map(([key,value])=>[key,value.label]),rolePreview,v=>{rolePreview=v;render()}));
+  fields.append(el('p','Skema menu dari draf, bukan halaman akun asli. Ikon bawaan tidak disimulasikan; ikon pilihan ditampilkan. Tidak membuka data pribadi, mengubah login, atau memberikan hak akses.','f4-live-note'));
+  for(const scope of roleMenus[rolePreview].scopes){if(!menus[scope])continue;fields.append(menuPreview(scope),button('Edit '+menus[scope].label,()=>{menuScope=scope;section='menu';render()}))}
+ }
  function renderMenu(){
   const spec=menus[menuScope]||portalMenu;
   const scope=select('Area navigasi',Object.entries(menus).map(([key,item])=>[key,item.label]),menuScope,v=>{menuScope=v;render();const target=navScopePortal(v);if(target!==portal)void navigate(target,defaultRoute(target))});
   fields.append(scope,el('p',spec.fixed?'Posisi dan jumlah menu bawah tetap.':'Urutkan menu dalam kelompoknya. Akses dan tujuan asli tetap dilindungi.','f4-live-note'));
   const expected=navScopePortal(menuScope);if(expected!==portal||['bankPublic','bankMember','dockPublic','dockWarga','dockAdmin'].includes(menuScope))fields.append(el('p','Sebagian menu hanya terlihat pada hak akses yang sesuai. Editor tidak mengganti identitas akun.','f4-live-note'));
+  const previewBox=el('div');const refreshPreview=()=>previewBox.replaceChildren(menuPreview(menuScope));refreshPreview();fields.append(el('p','Pratinjau susunan menu dari draf; ikon bawaan tidak disimulasikan.','f4-live-note'),previewBox);
   const original=spec.groups.flatMap(g=>g.items),rows=structuredClone(menuScope==='portal'?draft.nav:(draft.menus?.[menuScope]||original.map(([key])=>({key,label:''}))));
-  const update=()=>{if(menuScope==='portal')draft.nav=structuredClone(rows);else{draft.menus||={};draft.menus[menuScope]=structuredClone(rows)}};
+  const update=()=>{if(menuScope==='portal')draft.nav=structuredClone(rows);else{draft.menus||={};draft.menus[menuScope]=structuredClone(rows)}refreshPreview()};
   let offset=0;
   for(const group of spec.groups){
    fields.append(el('h3',group.label));

@@ -1128,6 +1128,20 @@ const cmsHomeRegistry=[["banner","Banner utama"],["cash","Kas lingkungan"],["age
 
 const cmsAllowedIcons=new Set(["home","bank","book","cash","cash-out","calendar","clock","image","inventory","project","message","meeting","pay","user","superadmin","donor"]);
 const cmsIconDefaults=new WeakMap();
+function cmsCreateMenuIcon(wanted){
+ if(!cmsAllowedIcons.has(wanted))return null;
+ let replacement;
+ if(wanted==='cash-out'){
+  replacement=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  replacement.setAttribute('viewBox','0 0 24 24');replacement.setAttribute('fill','none');replacement.setAttribute('stroke','currentColor');replacement.setAttribute('stroke-width','1.8');
+  replacement.innerHTML='<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>';
+ }else if(wanted){
+  // Shared mask icons keep the original active/hover text colour.
+  replacement=document.createElement('span');replacement.className='f4-svg-icon f4-svg-'+wanted+' f4-studio-menu-icon';
+ }
+ if(wanted){replacement.setAttribute('aria-hidden','true');replacement.classList.add('f4-studio-menu-icon')}
+ return replacement||null;
+}
 function cmsReplaceIcon(node,caption,key){
  if(!caption)return;
  const dock=node.querySelector('.f4-direct-dock-icon');
@@ -1146,16 +1160,7 @@ function cmsReplaceIcon(node,caption,key){
  }
  const wanted=cmsAllowedIcons.has(key)?key:'';
  if(item.key===wanted)return;
- let replacement=item.original;
- if(wanted==='cash-out'){
-  replacement=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  replacement.setAttribute('viewBox','0 0 24 24');replacement.setAttribute('fill','none');replacement.setAttribute('stroke','currentColor');replacement.setAttribute('stroke-width','1.8');
-  replacement.innerHTML='<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>';
- }else if(wanted){
-  // Shared mask icons keep the original active/hover text colour.
-  replacement=document.createElement('span');replacement.className='f4-svg-icon f4-svg-'+wanted+' f4-studio-menu-icon';
- }
- if(wanted){replacement.setAttribute('aria-hidden','true');replacement.classList.add('f4-studio-menu-icon')}
+ const replacement=cmsCreateMenuIcon(wanted)||item.original;
  item.current.replaceWith(replacement);item.current=replacement;item.key=wanted;
 }
 const cmsDesktopMedia=matchMedia('(min-width: 1024px)'),cmsTabletMedia=matchMedia('(min-width: 768px)');
@@ -1336,13 +1341,14 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-superadmin-v25');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-role-v26');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
    allowed:cmsLiveAllowed,
    current:()=>activePortalKey,
    menus:()=>structuredClone(cmsMenuRegistry),
+   menuIcon:cmsCreateMenuIcon,
    apply(next){if(!cmsLiveAllowed()||cmsLiveSession!==state)return false;state.site=next;applyCmsDesign(next.design);cmsApplyPresentation(next);return true},
    async navigate(path){
     if(!cmsLiveAllowed()||cmsLiveSession!==state||navigationPending)return false;
