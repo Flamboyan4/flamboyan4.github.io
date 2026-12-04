@@ -192,3 +192,11 @@ for(const components of [{'book-payments':{metricFont:15}},{'book-payments':{met
 assert.equal((await write({id:'site',revision:27,action:'publish',value:bookTypography})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,bookTypography.components);
 console.log('CMS_NATIVE_BOOK_SECTION_TYPOGRAPHY_VALIDATED_OK');
+
+const workLayout={...defaults,components:{'sa-overview-menu':{titleFont:20,gap:18,workColumns:3,responsive:{phone:{gap:10,titleFont:16},tablet:{workColumns:2}}}}};
+for(const components of [{'sa-overview-menu':{workColumns:0}},{'sa-overview-menu':{workColumns:4}},{'sa-overview-menu':{titleFont:25}},{'sa-overview-menu':{gap:33}},{'sa-overview-menu':{responsive:{phone:{workColumns:2}}}},{'sa-overview-menu':{metricAlign:'center'}},{'sa-overview-metrics':{workColumns:2}}]){
+ assert.equal((await write({id:'site',revision:28,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:28,action:'publish',value:workLayout})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,workLayout.components);
+console.log('CMS_NATIVE_SUPERADMIN_WORK_LAYOUT_VALIDATED_OK');
