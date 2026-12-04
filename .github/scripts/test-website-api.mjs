@@ -281,3 +281,34 @@ try{
  assert.equal((await (await f4CmsAdmin(new Request(url+'?id=site'),env,admin,new URL(url+'?id=site'))).json()).entry.revision,32);
  console.log('CMS_ARCHIVE_DISPATCH_AUTH_HASH_SECRET_AND_READONLY_OK');
 }finally{globalThis.fetch=fetchBeforeDispatch}
+
+// Compile from real repository HTML and CSS variable contract, never from a mock page.
+const {buildDesign,entryPoints}=await import('./build-website-design.mjs');
+const buildRoot=mkdtempSync(join(tmpdir(),'f4-design-build-'));
+try{
+ const buildInput=join(buildRoot,'input'),out=join(buildRoot,'output'),again=join(buildRoot,'again');
+ const paths=['cloudflare/worker-terpadu-operasional-teruji.js','portal-live/direct-shell.js',...entryPoints];
+ for(const path of paths){const dest=join(buildInput,path);mkdirSync(join(dest,'..'),{recursive:true});writeFileSync(dest,readFileSync(path))}
+ const buildSite={...archiveSite,design:{global:{primary:'#123456',contentWidth:1120},bank:{primary:'#43A047',gutter:24},book:{contentWidth:1040}}};
+ const buildBytes=JSON.stringify(archiveCanonical(buildSite)),buildHash=createHash('sha256').update(buildBytes).digest('hex');
+ mkdirSync(join(buildInput,'website-design'),{recursive:true});
+ writeFileSync(join(buildInput,'website-design/published.json'),buildBytes+'\n');
+ const options={root:buildInput,expected:buildHash,sourceCommit:'a'.repeat(40)};
+ await assert.rejects(buildDesign({...options,expected:'0'.repeat(64),outputDir:out}),/Snapshot digest mismatch/);
+ assert.equal(existsSync(out),false);
+ const manifest=await buildDesign({...options,outputDir:out});
+ assert.equal(manifest.designSha256,buildHash);assert.equal(manifest.sourceCommit,'a'.repeat(40));assert.equal(manifest.scope,'startup-theme-only');
+ const css=readFileSync(join(out,'portal-live/website-design-build.css'),'utf8');
+ assert.match(css,/html\[data-f4-starting\]\[data-f4-shell="bank"\]\{[^}]*--f4-studio-primary:#43A047;[^}]*--f4-studio-content-width:1120px;[^}]*--f4-studio-gutter:24px/);
+ assert.match(css,/html\[data-f4-starting\]\[data-f4-shell="book"\]\{[^}]*--f4-studio-content-width:1040px/);
+ assert.ok(!css.includes('!important'));
+ for(const path of entryPoints){
+  const built=readFileSync(join(out,path),'utf8'),original=readFileSync(path,'utf8');
+  assert.equal(built.replace(/\n<link rel="stylesheet" href="\/portal-live\/website-design-build\.css\?v=[a-f0-9]{64}" data-f4-design-build data-f4-persistent="shell">/,''),original);
+  assert.equal(createHash('sha256').update(built).digest('hex'),manifest.files[path]);
+ }
+ assert.deepEqual(await buildDesign({...options,outputDir:again}),manifest);
+ for(const path of Object.keys(manifest.files))assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(again,path)));
+ assert.equal(existsSync(join(out,'cloudflare')),false);
+ console.log('CMS_NATIVE_DESIGN_BUILD_DETERMINISTIC_OVERLAY_OK');
+}finally{rmSync(buildRoot,{recursive:true,force:true})}
