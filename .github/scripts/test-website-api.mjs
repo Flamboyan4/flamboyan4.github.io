@@ -162,7 +162,7 @@ assert.deepEqual((await (await read()).json()).site.components,bookNative.compon
 console.log('CMS_NATIVE_BOOK_GRID_TYPOGRAPHY_VALIDATED_OK');
 
 const bankNative={...defaults,components:{'bank-admin-balance':{metricFont:36,metricAlign:'center',responsive:{phone:{metricFont:28}}},'bank-admin-operations':{columns:1,gap:12,responsive:{desktop:{columns:2,gap:16}}}}};
-for(const components of [{'bank-admin-balance':{metricFont:23}},{'bank-admin-balance':{metricFont:45}},{'bank-admin-operations':{columns:3}},{'bank-admin-operations':{responsive:{phone:{columns:3}}}},{'bank-member-balance':{metricFont:30}},{'bank-admin-operations':{metricAlign:'center'}}]){
+for(const components of [{'bank-admin-balance':{metricFont:23}},{'bank-admin-balance':{metricFont:45}},{'bank-admin-operations':{columns:3}},{'bank-admin-operations':{responsive:{phone:{columns:3}}}},{'bank-member-balance':{metricFont:23}},{'bank-admin-operations':{metricAlign:'center'}}]){
  assert.equal((await write({id:'site',revision:24,action:'publish',value:{...defaults,components}})).status,400);
 }
 assert.equal((await write({id:'site',revision:24,action:'publish',value:bankNative})).status,200);
@@ -200,3 +200,11 @@ for(const components of [{'sa-overview-menu':{workColumns:0}},{'sa-overview-menu
 assert.equal((await write({id:'site',revision:28,action:'publish',value:workLayout})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,workLayout.components);
 console.log('CMS_NATIVE_SUPERADMIN_WORK_LAYOUT_VALIDATED_OK');
+
+const memberTypography={...defaults,components:{'bank-member-balance':{metricFont:36,responsive:{phone:{metricFont:28}}},'bank-saving-balance':{metricFont:38}}};
+for(const components of [{'bank-member-balance':{metricFont:45}},{'bank-saving-balance':{metricFont:23}},{'bank-saving-balance':{metricAlign:'center'}},{'bank-member-balance':{responsive:{phone:{metricFont:45}}}},{'bank-member-card':{metricFont:30}}]){
+ assert.equal((await write({id:'site',revision:29,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:29,action:'publish',value:memberTypography})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,memberTypography.components);
+console.log('CMS_NATIVE_MEMBER_BALANCE_TYPOGRAPHY_VALIDATED_OK');
