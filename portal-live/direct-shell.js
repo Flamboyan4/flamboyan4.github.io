@@ -1173,7 +1173,7 @@ function cmsComponentStyle(node,key,config){
   node.toggleAttribute('data-f4-studio-'+field,valid);
   if(valid)node.style.setProperty(variable,type==='color'?val:val+'px');else node.style.removeProperty(variable);
  }
- const scopedFields=[...(['agenda','projects','sa-overview-menu'].includes(key)?[['gap',0,32,'px']]:[]),...(key==='sa-overview-menu'?[['workColumns',1,3,'']]:[]),...(['agenda','projects','book-payments','book-recent','book-attention','sa-overview-menu'].includes(key)?[['titleFont',14,24,'px']]:[]),...(key==='book-payments'?[['metricFont',16,32,'px']]:[]),...(key==='projects'?[['projectColumns',1,3,'']]:[]),...(['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)?[['columns',1,key==='bank-admin-operations'?2:3,''],['gap',0,32,'px']]:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)?[['metricFont',['sa-overview-metrics','arisan'].includes(key)?16:24,key==='arisan'?32:key==='sa-overview-metrics'?36:44,'px']]:[])];
+ const scopedFields=[...(['agenda','projects','sa-overview-menu'].includes(key)?[['gap',0,32,'px']]:[]),...(key==='sa-overview-menu'?[['workColumns',1,3,'']]:[]),...(['agenda','projects','book-payments','book-recent','book-attention','sa-overview-menu'].includes(key)?[['titleFont',14,24,'px']]:[]),...(key==='book-payments'?[['metricFont',16,32,'px']]:[]),...(['bank-member-balance','bank-saving-balance'].includes(key)?[['metricFont',24,44,'px']]:[]),...(key==='projects'?[['projectColumns',1,3,'']]:[]),...(['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)?[['columns',1,key==='bank-admin-operations'?2:3,''],['gap',0,32,'px']]:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)?[['metricFont',['sa-overview-metrics','arisan'].includes(key)?16:24,key==='arisan'?32:key==='sa-overview-metrics'?36:44,'px']]:[])];
  for(const [field,min,max,unit] of scopedFields){
   const value=values[field],property='--f4-component-'+field;
   if(Number.isInteger(value)&&value>=min&&value<=max)node.style.setProperty(property,value+unit);else node.style.removeProperty(property);
@@ -1341,7 +1341,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-role-v26');
+  const module=await import('/portal-live/website-live-editor.js?v=20261204-studio-member-v27');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
