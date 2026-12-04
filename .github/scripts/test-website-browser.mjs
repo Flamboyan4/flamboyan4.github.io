@@ -55,11 +55,11 @@ try{
  await page.getByRole('tab',{name:'Editor visual'}).click();
  assert.equal(await page.locator('iframe').count(),0);
  await page.evaluate(()=>{
-  window.F4LiveStudio={open:async({site,revision})=>{
-   const fixture=document.createElement('section');fixture.id='live-original';fixture.dataset.f4StudioComponent='cash-private';fixture.innerHTML='<button id="live-action">Transaksi</button>';document.body.append(fixture);
+  window.F4LiveStudio={open:async({site,revision,mode})=>{
+   const fixture=document.createElement('section');fixture.id='live-original';fixture.dataset.f4StudioComponent='cash-private';fixture.innerHTML='<button id="live-action">Transaksi</button><section data-f4-studio-component="cash">Kas publik</section><section data-f4-studio-component="book-payments">Pembayaran</section><section data-f4-studio-component="bank-admin-balance">Saldo pengelola</section><section data-f4-studio-component="sa-accounts-panel">Akun</section>';document.body.append(fixture);
    window.liveClicks=0;fixture.querySelector('button').onclick=()=>window.liveClicks++;
    const {mountLiveEditor}=await import('/portal-live/website-live-editor.js');
-   const editor=mountLiveEditor({site,revision,bridge:{allowed:()=>true,current:()=> 'portal',navigate:async path=>{window.liveRoute=path;return true},apply:next=>{window.liveDraft=structuredClone(next);return true},persist:async(action,value,rev)=>({draft:structuredClone(value),revision:rev+1}),finish:async()=>fixture.remove()}});
+   const editor=mountLiveEditor({site,revision,initialMode:mode,bridge:{allowed:()=>true,current:()=> 'portal',navigate:async path=>{window.liveRoute=path;return true},apply:next=>{window.liveDraft=structuredClone(next);return true},persist:async(action,value,rev)=>{window.liveSaved=structuredClone(value);return {draft:structuredClone(value),revision:rev+1}},finish:async()=>fixture.remove()}});
    await editor.start();
   }};
  });
@@ -81,12 +81,17 @@ try{
  assert.equal(await page.locator('.f4-live-studio').count(),0);
  console.log('CMS_LIVE_EDITOR_NATIVE_DOM_SCOPE_NO_IFRAME_OK');
  await page.getByRole('tab',{name:'Susunan'}).click();
- await page.getByRole('button',{name:'Naik Kas lingkungan'}).click();
- await page.getByRole('tab',{name:'Pengaturan'}).click();
- await page.getByRole('tab',{name:'Susunan'}).click();
- assert.equal(await page.locator('.f4-studio-order-row').first().getAttribute('data-component'),'cash');
- await page.getByRole('button',{name:'Simpan draf'}).click();
- await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.homeOrder?.[0]==='cash');
+ await page.getByRole('button',{name:'Mulai edit langsung'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-order'));
+ const layoutEditor=page.locator('.f4-live-studio');
+ await layoutEditor.getByRole('button',{name:'Naik Ringkasan kas publik'}).click();
+ assert.equal(await page.evaluate(()=>window.liveDraft.homeOrder[0]),'cash');
+ await layoutEditor.getByRole('button',{name:'Urungkan',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.liveDraft.homeOrder??null),null);
+ await layoutEditor.getByRole('button',{name:'Ulangi',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.liveDraft.homeOrder[0]),'cash');
+ await layoutEditor.getByRole('button',{name:'Simpan draf'}).click();
+ await layoutEditor.getByRole('button',{name:'Tutup'}).click();
  await page.getByRole('tab',{name:'Menu',exact:true}).click();
  await page.getByRole('combobox',{name:'Area navigasi'}).selectOption('book');
  await page.getByRole('textbox',{name:'Nama Iuran',exact:true}).fill('Pantau Iuran');
@@ -95,15 +100,23 @@ try{
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.menus?.book?.[0]?.key==='monitor');
  await page.getByRole('combobox',{name:'Ikon Iuran'}).selectOption('cash');
  await page.getByRole('tab',{name:'Komponen',exact:true}).click();
- await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('12');
- await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('book-home');
- await page.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-payments');
- await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('16');
- await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('bank-home');
- await page.getByRole('combobox',{name:'Komponen halaman'}).selectOption('bank-admin-balance');
- await page.getByRole('slider',{name:'Sudut bagian (px)'}).fill('12');
- await page.getByRole('combobox',{name:'Laman komponen'}).selectOption('sa-accounts');
- await page.getByRole('slider',{name:'Padding bagian (px)'}).fill('10');
+ await page.getByRole('button',{name:'Mulai edit langsung'}).click();
+ const componentEditor=page.locator('.f4-live-studio');
+ await componentEditor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('cash');
+ await componentEditor.getByRole('slider',{name:'Padding',exact:true}).fill('12');
+ await componentEditor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('book');
+ await componentEditor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-payments');
+ await componentEditor.getByRole('slider',{name:'Padding',exact:true}).fill('16');
+ await componentEditor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('bank');
+ await componentEditor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('bank-admin-balance');
+ await componentEditor.getByRole('slider',{name:'Sudut',exact:true}).fill('12');
+ await componentEditor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('superadmin');
+ await componentEditor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('sa-accounts-panel');
+ await componentEditor.getByRole('slider',{name:'Padding',exact:true}).fill('10');
+ await componentEditor.getByRole('button',{name:'Simpan draf'}).click();
+ await componentEditor.getByRole('button',{name:'Tutup'}).click();
+ assert.equal(await page.evaluate(()=>window.liveSaved.components.cash.padding),12);
+ assert.deepEqual(await page.evaluate(()=>{const c=window.liveSaved.components;return [c['book-payments'].padding,c['bank-admin-balance'].radius,c['sa-accounts-panel'].padding]}),[16,12,10]);
  await page.getByRole('tab',{name:'PDF',exact:true}).click();
  await page.getByRole('combobox',{name:'Margin laporan'}).selectOption('26');
  await page.evaluate(()=>{window.F4Pdf={openHTML:(html,options)=>window.testReport=options}});
@@ -111,8 +124,8 @@ try{
  assert.equal(await page.evaluate(()=>window.testReport.reportDesign.margin),26);
  await page.getByRole('button',{name:'Simpan draf'}).click();
  await page.waitForFunction(()=>window.cmsEntries.find(x=>x.id==='site')?.draft?.report?.margin===26);
- assert.equal(await page.evaluate(()=>window.cmsEntries.find(x=>x.id==='site').draft.components.cash.padding),12);
- assert.deepEqual(await page.evaluate(()=>{const c=window.cmsEntries.find(x=>x.id==='site').draft.components;return [c['book-payments'].padding,c['bank-admin-balance'].radius,c['sa-accounts-panel'].padding]}),[16,12,10]);
+ // Native workspace's component persistence is covered above and by the actual-shell browser test.
+
  await page.setViewportSize({width:390,height:780});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const shell=readFileSync('portal-live/direct-shell.js','utf8');
