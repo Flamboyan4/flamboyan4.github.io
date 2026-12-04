@@ -1,4 +1,4 @@
-import {renderPage,modules} from './website-renderer.js?v=20261204-studio-native-v10';
+import {renderPage,modules} from './website-renderer.js?v=20261204-studio-workspace-v11';
 const API='https://api.flamboyan4.web.id/api/v2/admin/website';
 const names={beranda:'Beranda',keuangan:'Kas Warga',kalender:'Kalender',projek:'Projek',komentar:'Obrolan',dokumentasi:'Dokumentasi',inventaris:'Inventaris'};
 const icons={add:'M12 5v14M5 12h14',up:'m6 14 6-6 6 6',down:'m6 10 6 6 6-6',remove:'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',edit:'M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',view:'M14 4h6v6m0-6-9 9M10 4H4v16h16v-6'};
