@@ -210,9 +210,14 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    const github=el('a','Buka pemeriksaan GitHub');github.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-release-verification.yml';github.target='_blank';github.rel='noopener noreferrer';fields.append(github,el('p','Jalankan Run workflow menggunakan SHA-256 ini. Pemeriksaan tidak mengubah website.','f4-live-note'));
    const archive=el('a','Arsipkan desain ke GitHub');archive.href='https://github.com/Flamboyan4/flamboyan4.github.io/actions/workflows/website-design-archive.yml';archive.target='_blank';archive.rel='noopener noreferrer';fields.append(archive,el('p','Jalankan Run workflow dari main dengan SHA-256 di atas. Desain publik disimpan sebagai commit pada branch arsip terpisah. Tidak mengubah main, kode halaman, atau data warga.','f4-live-note'));
   }
+  const importFields=el('div',undefined,'f4-live-fields');
+  const fileLabel=el('label',undefined,'f4-live-text-field'),file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','File arsip desain');fileLabel.append(el('span','File published.json'),file);
+  const digestLabel=el('label',undefined,'f4-live-text-field'),digest=el('input');digest.type='text';digest.maxLength=64;digest.autocomplete='off';digest.spellcheck=false;digest.setAttribute('aria-label','SHA-256 arsip');digest.placeholder='64 karakter SHA-256';digestLabel.append(el('span','SHA-256 arsip'),digest);
+  importFields.append(el('h3','Impor arsip GitHub'),el('p','Pilih published.json dari branch arsip dan masukkan SHA-256 pada nama branch. Arsip yang valid mengganti draf tersimpan saja; desain publik tetap utuh.','f4-live-note'),fileLabel,digestLabel,button('Impor sebagai draf',()=>void importArchive(file.files?.[0],digest.value)));
+  fields.append(importFields);
   for(const item of releaseRows){
    const row=el('div',undefined,'f4-live-release-row');
-   row.append(el('strong','v'+item.revision+' · '+({save:'Draf',publish:'Publikasi',restore:'Pemulihan',unpublish:'Tarik publikasi'}[item.action]||item.action)),el('small',String(item.created_at||'').slice(0,16)));
+   row.append(el('strong','v'+item.revision+' · '+({save:'Draf',publish:'Publikasi',restore:'Pemulihan',import:'Impor arsip',unpublish:'Tarik publikasi'}[item.action]||item.action)),el('small',String(item.created_at||'').slice(0,16)));
    const restore=button('Pulihkan v'+item.revision,()=>void persist('restore',item.revision));restore.disabled=item.revision===rev;row.append(restore);fields.append(row);
   }
  }
@@ -230,6 +235,24 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  async function verifyRelease(){
   if(busy||closed||!bridge.verify)return;setBusy(true);
   try{await checkPublic()}finally{setBusy(false)}
+ }
+ async function importArchive(file,hash){
+  if(busy||closed)return;
+  hash=String(hash||'').trim().toLowerCase();
+  if(!file||file.size>262144||!(/^[a-f0-9]{64}$/.test(hash))){status('Pilih JSON maksimal 256 KB dan SHA-256 yang valid.',true);return}
+  setBusy(true);
+  try{
+   const value=JSON.parse(await file.text());
+   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Arsip bukan objek desain.');
+   const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(value))));
+   const actual=[...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');
+   if(actual!==hash)throw Error('SHA-256 arsip tidak cocok.');
+   if(!window.confirm('Impor arsip sebagai draf tersimpan? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
+   const entry=await bridge.persist('import',value,rev,{archiveDigest:hash});
+   rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;past.length=0;future.length=0;
+   bridge.apply(draft);releaseRows=[];render();status('Arsip dipulihkan sebagai draf.');
+  }catch(e){status('Impor gagal: '+e.message,true)}finally{setBusy(false)}
  }
  async function persist(action,restoreRevision){
   if(busy||closed)return;
