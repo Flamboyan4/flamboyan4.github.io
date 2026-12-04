@@ -126,6 +126,14 @@ try{
  assert.equal(writes.length,3,JSON.stringify(writes));
  assert.equal(await page.evaluate(()=>window.nativeEditorIdentity===document.querySelector('.f4-live-studio')&&window.nativeDockIdentity===document.getElementById('f4-direct-dock')&&window.nativeShellIdentity===document.getElementById('f4-direct-bar')),true);
  assert.equal(await page.locator('iframe').count(),0);
+ await editor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('superadmin');
+ await page.waitForFunction(()=>location.pathname==='/superadmin/'&&document.querySelector('#f4-account-page .sa-overview-grid')?.getClientRects().length>0);
+ await editor.getByRole('combobox',{name:'Laman',exact:true}).selectOption('?halaman=accounts');
+ await page.waitForFunction(()=>new URL(location.href).searchParams.get('halaman')==='accounts');
+ await editor.getByRole('combobox',{name:'Laman',exact:true}).selectOption('?halaman=overview');
+ await page.waitForFunction(()=>new URL(location.href).searchParams.get('halaman')==='overview'&&document.querySelector('#f4-account-page .sa-overview-grid')?.getClientRects().length>0);
+ assert.equal(await page.evaluate(()=>window.nativeEditorIdentity===document.querySelector('.f4-live-studio')),true);
+ assert.equal(writes.length,3,JSON.stringify(writes));
  console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');
  console.log('CMS_NATIVE_SUPERADMIN_ENTRY_NULL_PUBLISHED_DRAFT_UNDO_REDO_OK');
 }finally{await browser.close()}
