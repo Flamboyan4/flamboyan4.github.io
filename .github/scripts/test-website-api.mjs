@@ -82,3 +82,17 @@ assert.equal((await write({id:'site',revision:9,action:'publish',value:{...defau
 assert.equal((await (await read()).json()).site.options.entrance,false);
 assert.equal((await write({id:'site',revision:10,action:'publish',value:{...defaults,options:{logo:'javascript:alert(1)'}}})).status,400);
 console.log('CMS_PAGE_STYLE_SITE_OPTIONS_OK');
+
+const settings={...defaults,components:{cash:{background:'#fafafa',padding:8,radius:10},banner:{hidden:true}},report:{margin:26,brand:'Flamboyan 4',approval:'Humas Flamboyan 4',accent:'#5145cd'},menus:{book:menuBook.book.map((x,i)=>({...x,...(i===0?{icon:'home'}:{})}))}};
+assert.equal((await write({id:'site',revision:10,action:'save',value:settings})).status,200);
+assert.equal((await (await read()).json()).site.report?.margin,undefined);
+assert.equal((await write({id:'site',revision:11,action:'publish',value:settings})).status,200);
+const liveSettings=(await (await read()).json()).site;
+assert.deepEqual(liveSettings.components,{cash:{background:'#FAFAFA',padding:8,radius:10},banner:{hidden:true}});
+assert.equal(liveSettings.report.margin,26);assert.equal(liveSettings.menus.book[0].icon,'home');
+for(const bad of [{components:{cash:{hidden:true}}},{components:{cash:{background:'url(x)'}}},{report:{margin:12}},{report:{accent:'red;'}} ,{menus:{book:settings.menus.book.map(x=>({...x,icon:'<svg>'}))}}]){
+ assert.equal((await write({id:'site',revision:12,action:'publish',value:{...settings,...bad}})).status,400);
+}
+assert.equal((await write({id:'site',revision:12,action:'publish',value:defaults})).status,200);
+const resetSettings=(await (await read()).json()).site;assert.deepEqual(resetSettings.components,{});assert.deepEqual(resetSettings.report,{});
+console.log('CMS_NATIVE_COMPONENT_ICON_PDF_SETTINGS_OK');

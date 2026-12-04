@@ -24,7 +24,7 @@ const API='https://api.flamboyan4.web.id';
 // Single lazy PDF preview service. Capture report content before any portal
 // mutation, then load the renderer only when a user requests an export.
 let pdfLoad=null,pdfRequest=0;
-function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261202-standard-report-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
+function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261204-studio-components-v4';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
 function pdfRun(method,args){const token=++pdfRequest;return loadPdf().then(engine=>{if(token===pdfRequest)return engine[method](...args)}).catch(e=>{if(token===pdfRequest){if(window.f4UiDialog?.alert)window.f4UiDialog.alert(e.message);else alert(e.message)}})}
 const pdfEsc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.F4Pdf={
@@ -1123,6 +1123,53 @@ cmsPublicationChannel?.addEventListener('message',event=>{if(event.data==='publi
 // Presentation only: operate on existing route nodes; never create an access route.
 const cmsMenuRegistry={"bankPublic":{"label":"Bank Sampah · Publik","groups":[{"label":"Menu","items":[["dashboard","Beranda"],["setoran","Setoran"],["kegiatan","Kegiatan"],["informasi","Informasi"]]}]},"bankMember":{"label":"Bank Sampah · Anggota","groups":[{"label":"Menu","items":[["home","Beranda"],["saving","Tabungan"],["withdrawal","Pencairan"],["statement","Riwayat"],["memberreport","Laporan"]]},{"label":"Lainnya","items":[["memberinfo","Info Bank Sampah"],["memberdocs","Dokumentasi"]]}]},"bankAdmin":{"label":"Bank Sampah · Pengelola","groups":[{"label":"Menu","items":[["home","Beranda"],["rekonsiliasi","Cek & Sahkan"],["bank-admin-history","Riwayat"],["bank-admin-cash","Debit/Kredit"],["bank-payout-admin","Pencairan"]]},{"label":"Lainnya","items":[["master","Harga Barang"],["admin","Data Anggota"],["tabungan","Saldo Warga"],["laporan","Laporan"],["bank-admin-docs","Dokumentasi"],["deposit","Setoran"],["sale","Penjualan"]]}]},"book":{"label":"Pembukuan","groups":[{"label":"Menu","items":[["home","Beranda"],["monitor","Iuran"],["inputdata","Input Data"],["bookcash","Batch Kas"],["laporan","Laporan & Rekap"]]},{"label":"Lainnya","items":[["riwayat","Semua riwayat"],["dataacuan","Data Acuan"]]}]},"superadmin":{"label":"Superadmin","groups":[{"label":"Menu","items":[["overview","Ringkasan Sistem"],["website","Website"],["treasury","Pusat Keuangan"],["accounts","Akun & Hak Akses"],["content","Portal Utama"],["bank","Bank Sampah"],["masters","Data & Aturan"],["audit","Pengaturan & Audit"]]}]},"navbar":{"label":"Navbar lintas portal","groups":[{"label":"Portal","items":[["portal","Portal Utama"],["bank","Bank Sampah"],["book","Pembukuan"],["superadmin","Superadmin"],["donor","Laporan Donatur"]]}]},"dockPublic":{"label":"Menu bawah · Publik","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"]]}]},"dockWarga":{"label":"Menu bawah · Warga","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["finance","Keuangan"],["agenda","Agenda"],["profile","Profil"]]}]},"dockAdmin":{"label":"Menu bawah · Pengelola","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["deposit","Input"],["sale","Penjualan"],["report","Laporan"]]}]},"dockSuperadmin":{"label":"Menu bawah · Superadmin","fixed":true,"groups":[{"label":"Menu","items":[["home","Beranda"],["bank","Bank Sampah"],["input","Input"],["book","Buku Kas"],["superadmin","Superadmin"]]}]}};
 const cmsHomeRegistry=[["banner","Banner utama"],["cash","Kas lingkungan"],["agenda","Kalender & agenda"],["arisan","Arisan"],["projects","Projek"],["stories","Dokumentasi warga"],["chat","Obrolan warga"]];
+
+const cmsAllowedIcons=new Set(["home","bank","book","cash","cash-out","calendar","clock","image","inventory","project","message","meeting","pay","user","superadmin","donor"]);
+const cmsIconDefaults=new WeakMap();
+function cmsReplaceIcon(node,caption,key){
+ if(!caption)return;
+ const dock=node.querySelector('.f4-direct-dock-icon');
+ const parent=dock||node;
+ let item=cmsIconDefaults.get(node);
+ if(!item){
+  const original=dock?dock.firstElementChild:caption.previousElementSibling;
+  if(!original)return;
+  item={original,current:original,key:''};cmsIconDefaults.set(node,item);
+ }
+ // Native navigation may rebuild a button in place; recapture its new icon.
+ if(item.current.parentNode!==parent){
+  const original=dock?dock.firstElementChild:caption.previousElementSibling;
+  if(!original)return;
+  item={original,current:original,key:''};cmsIconDefaults.set(node,item);
+ }
+ const wanted=cmsAllowedIcons.has(key)?key:'';
+ if(item.key===wanted)return;
+ let replacement=item.original;
+ if(wanted==='cash-out'){
+  replacement=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  replacement.setAttribute('viewBox','0 0 24 24');replacement.setAttribute('fill','none');replacement.setAttribute('stroke','currentColor');replacement.setAttribute('stroke-width','1.8');
+  replacement.innerHTML='<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>';
+ }else if(wanted){
+  replacement=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  replacement.setAttribute('viewBox','0 0 24 24');
+  const image=document.createElementNS('http://www.w3.org/2000/svg','image');
+  // Shared mask icons keep the original active/hover text colour.
+  replacement=document.createElement('span');replacement.className='f4-svg-icon f4-svg-'+wanted+' f4-studio-menu-icon';
+ }
+ if(wanted){replacement.setAttribute('aria-hidden','true');replacement.classList.add('f4-studio-menu-icon')}
+ item.current.replaceWith(replacement);item.current=replacement;item.key=wanted;
+}
+function cmsComponentStyle(node,key,config){
+ node.dataset.f4StudioComponent=key;
+ const values=config||{},fields={background:['--f4-component-background','color'],padding:['--f4-component-padding','number'],radius:['--f4-component-radius','number']};
+ for(const [field,[variable,type]] of Object.entries(fields)){
+  const val=values[field],valid=type==='color'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=0&&val<=32;
+  node.toggleAttribute('data-f4-studio-'+field,valid);
+  if(valid)node.style.setProperty(variable,type==='color'?val:val+'px');else node.style.removeProperty(variable);
+ }
+ node.toggleAttribute('data-f4-studio-hidden',['banner','stories'].includes(key)&&values.hidden===true);
+}
+
 const cmsOriginalLabels=new WeakMap(),cmsOriginalOrders=new WeakMap();
 let cmsActiveSite=null,cmsPreviewSite=null,cmsPresentationQueued=false;
 function cmsMoveSlots(parent,nodes,ordered){
@@ -1139,7 +1186,7 @@ function cmsMenuApply(parent,scope,selector,keyFor,labelSelector,site){
  const nodes=[...parent.children].filter(n=>n.matches(selector)&&supported.has(keyFor(n)));
  let orders=cmsOriginalOrders.get(parent);if(!orders){orders={};cmsOriginalOrders.set(parent,orders)}
  if(!orders[scope]||nodes.some(n=>!orders[scope].includes(keyFor(n))))orders[scope]=nodes.map(keyFor);
- const labels=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.label]):[]);
+ const labels=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.label]):[]),iconMap=new Map(Array.isArray(rows)?rows.map(x=>[x.key,x.icon]):[]);
  for(const node of nodes){
   const caption=node.querySelector(labelSelector);if(!caption)continue;
   if(!cmsOriginalLabels.has(node))cmsOriginalLabels.set(node,{text:caption.textContent,aria:node.getAttribute('aria-label'),title:node.getAttribute('title')});
@@ -1147,6 +1194,7 @@ function cmsMenuApply(parent,scope,selector,keyFor,labelSelector,site){
   if(caption.textContent!==label)caption.textContent=label;
   if(node.getAttribute('aria-label')!==(labels.get(keyFor(node))||original.aria)){if(labels.get(keyFor(node))||original.aria)node.setAttribute('aria-label',labels.get(keyFor(node))||original.aria);else node.removeAttribute('aria-label')}
   if(original.title!==null)node.title=labels.get(keyFor(node))||original.title;
+  cmsReplaceIcon(node,caption,iconMap.get(keyFor(node)));
  }
  if(spec.fixed)return;
  // Respect actual group boundaries even when a role has fewer available routes.
@@ -1168,6 +1216,7 @@ function cmsPortalMenu(site){
   if(caption&&caption.textContent!==label)caption.textContent=label;
   if(node.getAttribute('aria-label')!==label)node.setAttribute('aria-label',label);
   node.classList.toggle('f4-cms-menu-hidden',key!=='beranda'&&item?.visible===false);
+  cmsReplaceIcon(node,caption,item?.icon);
  }
  const rank=new Map(rows.map((r,i)=>[r.key,i]));
  for(const group of [['beranda','keuangan','kalender','projek','komentar'],['dokumentasi','inventaris']]){
@@ -1178,11 +1227,13 @@ function cmsPortalMenu(site){
 function cmsHomeLayout(site){
  const main=document.getElementById('f4-portal-home-main');if(!main)return;
  const mapping={banner:document.getElementById('banner-slider-container')?.closest('section'),cash:document.getElementById('f4-public-cash'),agenda:document.getElementById('rencana'),arisan:document.getElementById('arisan'),projects:document.getElementById('projek'),stories:document.getElementById('cerita-warga'),chat:document.getElementById('komentar-warga')};
+ for(const [key,node] of Object.entries(mapping))if(node?.parentElement===main)cmsComponentStyle(node,key,site?.components?.[key]);
  const defaults=cmsHomeRegistry.map(x=>x[0]),order=Array.isArray(site?.homeOrder)?site.homeOrder:defaults;
  const wanted=order.map(k=>mapping[k]).filter(n=>n?.parentElement===main);
  const nodes=[...main.children].filter(n=>wanted.includes(n));
  if(wanted.length===defaults.length)cmsMoveSlots(main,nodes,wanted);
 }
+window.F4WebsitePresentation={report:()=>({...cmsActiveSite?.report})};
 const cmsBrandDefaults=new WeakMap();
 function cmsBrand(site){
  const options=site?.options||{};

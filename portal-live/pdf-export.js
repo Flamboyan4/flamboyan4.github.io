@@ -4,14 +4,23 @@
 'use strict';
 const LIB='/portal-live/vendor/html2pdf-0.12.1.bundle.min.js';
 const px=96/25.4,pt=72/25.4;
-const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+function normalizeReportPaper(value={}){
+ const out={...reportPaper};
+ const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max&&!/[\r\n]/.test(v)?v.trim():null;
+ if(Number.isInteger(value.margin)&&value.margin>=24&&value.margin<=32)out.margin=value.margin;
+ for(const [key,max] of [['brand',48],['address',70],['approval',32]]){const v=clean(value[key],max);if(v)out[key]=v}
+ if(typeof value.accent==='string'&&/^#[0-9a-f]{6}$/i.test(value.accent))out.accent=value.accent;
+ return out;
+}
+
 function isStandardReport(parsed,options){
  if(options.standardReport===false)return false;
  if(options.standardReport===true)return true;
  const title=String(options.title||parsed.title||'').trim();
  return /^(laporan\b|rekap\b|tutup buku\b)/i.test(title)||!!parsed.querySelector('#report-print-area,#v10Print,#v27PrintReport,.report-letterhead,.v29-kop');
 }
-function standardReportParts(d,source){
+function standardReportParts(d,source,reportPaper){
  // Remove only known report letterheads and approvals. Keep headings, period,
  // financial notes, charts and source tables intact.
  for(const kop of [...source.querySelectorAll('.report-letterhead,.v29-kop')])kop.remove();
@@ -31,7 +40,7 @@ function standardReportParts(d,source){
  logo.src=reportPaper.logoURL;logo.alt='Logo Flamboyan 4';logo.loading='eager';
  brand.textContent=reportPaper.brand;address.textContent=reportPaper.address;words.append(brand,address);header.append(logo,words);
  const approval=el(d,'div','f4-standard-approval'),first=el(d,'div'),second=el(d,'div');
- first.textContent='Mengetahui,';second.textContent='Humas Flamboyan 4';approval.append(first,second);source.append(approval);
+ first.textContent='Mengetahui,';second.textContent=reportPaper.approval;approval.append(first,second);source.append(approval);
  return header;
 }
 let active=null;
@@ -86,6 +95,7 @@ async function assets(s,d){
  await d.fonts?.ready;check(s);
 }
 async function makeFrame(s,html,options){
+ const reportPaper=s.report;
  const parsed=new DOMParser().parseFromString(html,'text/html');
  const raw=[...parsed.querySelectorAll('style')].map(n=>n.textContent).join('\n');
  const standard=isStandardReport(parsed,options);
@@ -101,7 +111,7 @@ async function makeFrame(s,html,options){
  '\n.f4-pdf-flow #report-print-area,.f4-pdf-flow #v10Print,.f4-pdf-flow #v27PrintReport{display:block;position:static;inset:auto;transform:none;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible;visibility:visible}'+
  '\n.f4-pdf-flow table{max-width:100%;min-width:0}.f4-pdf-flow .report-table-wrap{overflow:visible;max-width:100%}.f4-pdf-flow .no-print,.f4-pdf-flow .bar{display:none}';
  if(standard)style.textContent+=
- '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid #5b21b6;padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#2e1065;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid '+reportPaper.accent+';padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#2e1065;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
  '\n.f4-pdf-paper>.f4-standard-letterhead img{display:block;width:33pt;height:33pt;max-width:none;max-height:none;object-fit:contain;flex:none;margin:0;padding:0}'+
  '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#2e1065}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
  '\n.f4-pdf-flow .f4-standard-title{text-align:center;margin:0 0 7pt;padding:0}.f4-pdf-flow .f4-standard-title h1{font:700 11pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 3pt;color:#172033}.f4-pdf-flow .f4-standard-title p{font:400 8pt/1.2 Arial,Helvetica,sans-serif;margin:0;color:#475569}'+
@@ -111,7 +121,7 @@ async function makeFrame(s,html,options){
  clean(parsed.body);parsed.body.querySelectorAll('style,link,base').forEach(n=>n.remove());
  const source=el(d,'div');for(const n of [...parsed.body.childNodes])source.append(d.importNode(n,true));
  // Source is laid out at the exact paper content width, with images decoded.
- const header=standard?standardReportParts(d,source):null;
+ const header=standard?standardReportParts(d,source,reportPaper):null;
  source.style.width=(spec.w-spec.l-spec.r)*px+'px';d.body.append(source);if(header)d.body.append(header);
  await assets(s,d);if(header){header.remove();spec.header=header;}
  const script=el(d,'script');script.src=LIB;
@@ -176,6 +186,7 @@ function pdfBlob(pages,wmm,hmm){
 }
 
 async function renderRtVector(s,d){
+ const reportPaper=s.report;
  const W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt,enc=new TextEncoder();
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
  const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
@@ -185,8 +196,8 @@ async function renderRtVector(s,d){
  const table=d.querySelector('.rt-table')||d.querySelector('table');
  if(!table?.tHead||!table.tBodies.length)throw Error('Tabel setoran tidak tersedia.');
  const modern=!!d.querySelector('.rt-table'),head=d.querySelector('.rt-head,.header');
- const brand=norm(d.querySelector('.rt-brand')?.textContent||'FLAMBOYAN 4 (HUMAS 3)');
- const address=norm(d.querySelector('.rt-address,.headtext p')?.textContent||'RT 001 RW 026 • Pesona Kahuripan 2');
+ const brand=norm(reportPaper.brand);
+ const address=norm(reportPaper.address);
  const title=norm(d.querySelector('.rt-title h1,.headtext h1')?.textContent||'LAPORAN SETORAN IURAN WARGA');
  const period=norm(d.querySelector('.rt-title p,.periode')?.textContent||'');
  const noteNode=d.querySelector('.rt-note,.handover .note'),note=norm(noteNode?.textContent||'');
@@ -235,10 +246,10 @@ async function renderRtVector(s,d){
  // Letterhead occupies its own header band, outside the normal body margins.
  const hy=headerTop;
  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-hy-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
- text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,'#5b21b6');
+ text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
  y=M;text(title,W/2,y,11,true,'#172033','center');y+=14;text(period,W/2,y,8,false,'#475569','center');y+=15;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
- const noteGroups=noteItems.map(item=>({lines:wrap(item.text,BW-112,7.4,false),mark:item.mark}));
+ const noteGroups=noteItems.map(item=>({lines:wrap(item.text,BW-Math.max(112,measure(reportPaper.approval,8,true)+14),7.4,false),mark:item.mark}));
  const noteHeight=noteGroups.reduce((sum,g)=>sum+g.lines.length*9,0)+Math.max(0,noteGroups.length-1)*3;
  const tail=Math.max(24,noteHeight)+8;
  const footH=model.foot.reduce((n,r)=>n+r.height,0);
@@ -246,7 +257,7 @@ async function renderRtVector(s,d){
  if(y+footH+tail>H-M){flush();start()}for(const r of model.foot)draw(r);flush();y+=8;
  const approvalY=y;
  for(const [i,g] of noteGroups.entries()){if(i)y+=3;for(const t of g.lines){const mark=g.mark;if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),7.4,false);rect(xx,y,measure(mark,7.4,false),9,'#fde68a')}text(t,M,y,7.4,false,'#334155');y+=9}}
- text('Mengetahui,',W-M,approvalY,8,true,'#172033','right');text('Humas Flamboyan 4',W-M,approvalY+10,8,true,'#172033','right');
+ text('Mengetahui,',W-M,approvalY,8,true,'#172033','right');text(reportPaper.approval,W-M,approvalY+10,8,true,'#172033','right');
  // PDF 1.4: Type1 fonts, content streams and the small logo XObject.
  const chunks=[],offset=[0];let pos=0;function put(v){const b=typeof v==='string'?enc.encode(v):v;chunks.push(b);pos+=b.byteLength}
  function obj(id,v){offset[id]=pos;put(id+' 0 obj\n');put(v);put('\nendobj\n')}
@@ -263,6 +274,7 @@ async function renderRtVector(s,d){
 
 async function openHTML(html,options={}){
  const parsed=new DOMParser().parseFromString(html,'text/html');const s=session(options.title||parsed.title||'Laporan Flamboyan 4');
+ s.report=normalizeReportPaper(options.reportDesign||window.F4WebsitePresentation?.report?.()||{});
  try{
   if(options.vectorRT===true||parsed.querySelector('.rt-table,.handover .humas')&&parsed.querySelector('.rt-head,.headtext .periode')){await renderRtVector(s,parsed);return}
   const {d,source,spec,worker}=await makeFrame(s,html,options);check(s);

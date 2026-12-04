@@ -20,6 +20,8 @@ jobs:
       - name: Syntax and isolated SQLite tests
         run: |
           node --check portal-live/direct-shell.js
+          node --check portal-live/pdf-export.js
+          node --check portal-live/portal-panels.js
           node --check portal-live/portal-runtime.js
           node --check portal-live/superadmin-content.js
           node --check portal-live/website-page.js

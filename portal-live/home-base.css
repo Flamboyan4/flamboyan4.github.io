@@ -304,3 +304,9 @@ body:has(
 }
 @media(prefers-reduced-motion:reduce){
 }
+
+/* Website Studio owns only the approved properties of native home sections. */
+#f4-portal-home-main>[data-f4-studio-component][data-f4-studio-background]{background-color:var(--f4-component-background)}
+#f4-portal-home-main>[data-f4-studio-component][data-f4-studio-padding]{box-sizing:border-box;padding:var(--f4-component-padding)}
+#f4-portal-home-main>[data-f4-studio-component][data-f4-studio-radius]{border-radius:var(--f4-component-radius)}
+#f4-portal-home-main>[data-f4-studio-component][data-f4-studio-hidden]{display:none}
