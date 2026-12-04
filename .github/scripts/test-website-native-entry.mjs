@@ -237,6 +237,35 @@ try{
  assert.equal(await bookActions.evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(/\s+/).length),2);
  assert.equal(await bookActions.evaluate(n=>getComputedStyle(n).columnGap),'14px');
  assert.equal(await bookActions.locator('button,a').count(),actionsBefore);
+ for(const [component,size] of [['book-payments',21],['book-recent',19],['book-attention',18]]){
+  await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption(component);
+  const heading=page.locator('[data-f4-studio-component="'+component+'"] .bh-heading h2').first();
+  const defaultTitle=await heading.evaluate(n=>getComputedStyle(n).fontSize);
+  const originalTitle=await heading.textContent();
+  await editor.getByRole('slider',{name:'Ukuran judul'}).fill(String(size));
+  assert.equal(await heading.evaluate(n=>getComputedStyle(n).fontSize),size+'px');
+  assert.equal(await heading.textContent(),originalTitle);
+  await editor.getByRole('button',{name:'Reset Ukuran judul'}).click();
+  assert.equal(await heading.evaluate(n=>getComputedStyle(n).fontSize),defaultTitle);
+  await editor.getByRole('button',{name:'Urungkan',exact:true}).click();
+  assert.equal(await heading.evaluate(n=>getComputedStyle(n).fontSize),size+'px');
+ }
+ await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-payments');
+ const paymentCount=page.locator('.bh-pay .bh-payment-groups .bh-count strong').first();
+ const originalCount=await paymentCount.textContent();
+ await editor.getByRole('slider',{name:'Ukuran angka'}).fill('28');
+ assert.equal(await paymentCount.evaluate(n=>getComputedStyle(n).fontSize),'28px');
+ assert.equal(await paymentCount.textContent(),originalCount);
+ await editor.getByRole('combobox',{name:'Perangkat yang diedit'}).selectOption('phone');
+ await editor.getByRole('slider',{name:'Ukuran judul'}).fill('16');
+ await editor.getByRole('slider',{name:'Ukuran angka'}).fill('20');
+ assert.equal(await paymentCount.evaluate(n=>getComputedStyle(n).fontSize),'28px');
+ await page.setViewportSize({width:390,height:844});
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('.bh-pay .bh-payment-groups .bh-count strong')).fontSize==='20px');
+ assert.equal(await page.locator('.bh-pay .bh-heading h2').first().evaluate(n=>getComputedStyle(n).fontSize),'16px');
+ await page.setViewportSize({width:1366,height:900});
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('.bh-pay .bh-payment-groups .bh-count strong')).fontSize==='28px');
+ await editor.getByRole('combobox',{name:'Perangkat yang diedit'}).selectOption('all');
  await editor.getByRole('combobox',{name:'Laman',exact:true}).selectOption('?halaman=input');
  await page.waitForFunction(()=>document.querySelector('#tab-input')?.getClientRects().length>0,{},{timeout:20000});
  await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-input-panel');
@@ -271,6 +300,8 @@ try{
  assert.equal(entry.draft.components.agenda.titleFont,19);assert.equal(entry.draft.components.agenda.gap,12);assert.equal(entry.draft.components.projects.titleFont,18);assert.equal(entry.draft.components.projects.gap,20);assert.equal(entry.draft.components.projects.projectColumns,2);
  assert.equal(entry.draft.components['cash-private-summary'].metricFont,34);assert.equal(entry.draft.components.arisan.metricFont,28);assert.equal(entry.draft.components.stories.columns,2);assert.equal(entry.draft.components.stories.gap,12);
  assert.equal(entry.draft.components['book-input-panel'].padding,16);
+ assert.deepEqual(entry.draft.components['book-payments'],{titleFont:21,metricFont:28,responsive:{phone:{titleFont:16,metricFont:20}}});
+ assert.equal(entry.draft.components['book-recent'].titleFont,19);assert.equal(entry.draft.components['book-attention'].titleFont,18);
  assert.equal(entry.draft.components['book-balance'].metricFont,38);assert.equal(entry.draft.components['book-balance'].metricAlign,'center');assert.equal(entry.draft.components['book-actions'].columns,2);assert.equal(entry.draft.components['book-actions'].gap,14);
  assert.deepEqual(entry.draft.components['book-input-panel'].responsive,{phone:{padding:6},tablet:{padding:10},desktop:{padding:20}});
  assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);
