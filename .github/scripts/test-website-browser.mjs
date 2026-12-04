@@ -31,7 +31,7 @@ try{
      {id:'p6',albumId:'a',driveId:'r2:00000000-0000-0000-0000-000000000001',url:'https://api.flamboyan4.web.id/api/v2/gallery/image/r2%3A00000000-0000-0000-0000-000000000001',status:'baru',caption:'Foto R2'}
     ]};
    }
-   if(url.includes('/public/'))return {ok:true,agenda:[{title:'Agenda dinamis'}]};
+   if(url.includes('/public/'))return {ok:true,agenda:[{title:'Agenda dinamis',starts_on:'2026-12-05',description:'Deskripsi agenda',location:'Balai warga',status:'terjadwal',saldoRp:987654321},{title:'Agenda kedua'}]};
    if(options.method==='POST'){
     const p=JSON.parse(options.body);window.cmsWrites.push(p);
     const previous=window.cmsEntries.find(x=>x.id===p.id);
@@ -54,6 +54,18 @@ try{
  await page.getByText('Tambah blok dari library',{exact:true}).click();
  await page.getByRole('button',{name:'Tambah Agenda kegiatan',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.f4-cms-preview-frame')?.textContent.includes('Agenda dinamis'));
+ const binding=page.locator('.f4-cms-binding').first();
+ await binding.getByRole('combobox',{name:'Jumlah data'}).selectOption('1');
+ await binding.getByRole('combobox',{name:'Tampilan data'}).selectOption('grid');
+ await binding.getByRole('checkbox',{name:'Deskripsi',exact:true}).uncheck();
+ await binding.getByRole('checkbox',{name:'Lokasi',exact:true}).check();
+ const modulePreview=page.locator('.f4-cms-preview-frame .f4-cms-module-list').first();
+ await modulePreview.getByText('Lokasi: Balai warga',{exact:true}).waitFor();
+ assert.equal(await modulePreview.getAttribute('data-layout'),'grid');
+ assert.equal(await modulePreview.locator('article').count(),1);
+ assert.ok(!(await modulePreview.textContent()).includes('Deskripsi agenda'));
+ assert.ok(!(await modulePreview.textContent()).includes('987654321'));
+
  await page.getByText('Tambah blok dari library',{exact:true}).click();
  await page.getByRole('button',{name:'Tambah Perkembangan Bank Sampah',exact:true}).click();
  assert.equal(await page.getByRole('combobox',{name:'Sumber data'}).last().inputValue(),'bank-progress');
@@ -81,6 +93,7 @@ try{
  await page.waitForFunction(()=>window.cmsEntries[0]?.revision===1);
  assert.equal(await page.evaluate(()=>window.cmsEntries[0].published),null);
  assert.deepEqual(await page.evaluate(()=>window.cmsEntries[0].draft.blocks.map(b=>[b.type,b.module??null])),[['text',null],['module','agenda'],['image',null]]);
+ assert.deepEqual(await page.evaluate(()=>window.cmsEntries[0].draft.blocks[1].binding),{limit:1,layout:'grid',fields:['date','location']});
  assert.equal(await page.evaluate(()=>window.cmsEntries[0].draft.blocks[2].url),'https://lh3.googleusercontent.com/d/photo123');
  await page.getByRole('button',{name:'Publikasikan'}).click();
  await page.waitForFunction(()=>window.cmsEntries[0]?.published?.title==='Informasi Lingkungan');
