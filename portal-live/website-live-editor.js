@@ -74,8 +74,8 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   const base=portal==='bank'?['#087c6c','#e3f6f1','#b9e7dc']:portal==='book'?['#7035c9','#eee7ff','#e5dafa']:portal==='superadmin'?['#6650cc','#f1edff','#e4dff4']:['#5145cd','#edebfa','#dcd8f5'];
   const node=selected?editableComponents().find(n=>n.dataset.f4StudioComponent===selected):null;
   const computed=node&&(device==='all'||device===actualDevice())?getComputedStyle(node):null;
-  const actual=(key,type,min,max)=>{if(!computed)return undefined;if(key==='columns'){const columns=computed.gridTemplateColumns.trim().split(/\s+/).length;return columns>=1&&columns<=3?columns:undefined}const property={background:'backgroundColor',padding:'paddingTop',radius:'borderTopLeftRadius',gap:'columnGap'}[key],raw=computed[property];if(type==='number'){const n=Math.round(parseFloat(raw));return Number.isFinite(n)&&n>=min&&n<=max?n:undefined}const match=raw.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);return match?'#'+match.slice(1).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):undefined};
-  const options=selected?[['background','Warna latar','color'],['padding','Padding','number',0,32,0],['radius','Sudut','number',0,32,0],...(selected==='sa-overview-metrics'?[['columns','Jumlah kolom','number',1,3,3],['gap','Jarak grid','number',0,32,12]]:[])]:designFields;
+  const actual=(key,type,min,max)=>{if(!computed)return undefined;if(key==='metricFont'){const metric=node.querySelector('.sa-metric-copy strong');const value=metric?Math.round(parseFloat(getComputedStyle(metric).fontSize)):NaN;return Number.isFinite(value)&&value>=min&&value<=max?value:undefined}if(key==='columns'){const columns=computed.gridTemplateColumns.trim().split(/\s+/).length;return columns>=1&&columns<=3?columns:undefined}const property={background:'backgroundColor',padding:'paddingTop',radius:'borderTopLeftRadius',gap:'columnGap'}[key],raw=computed[property];if(type==='number'){const n=Math.round(parseFloat(raw));return Number.isFinite(n)&&n>=min&&n<=max?n:undefined}const match=raw.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);return match?'#'+match.slice(1).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):undefined};
+  const options=selected?[['background','Warna latar','color'],['padding','Padding','number',0,32,0],['radius','Sudut','number',0,32,0],...(selected==='sa-overview-metrics'?[['columns','Jumlah kolom','number',1,3,3],['gap','Jarak grid','number',0,32,12],['metricFont','Ukuran angka','number',16,36,22]]:[])]:designFields;
   for(const [i,[key,label,type,min,max,fallback]] of options.entries()){
    const row=el('div',undefined,'f4-live-field'),input=el('input'),display=el('small'),caption=el('label',label);
    input.type=type==='color'?'color':'range';input.setAttribute('aria-label',label);
@@ -88,6 +88,14 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    const reset=button('Reset',()=>{write(key,null);render()});reset.setAttribute('aria-label','Reset '+label);reset.disabled=own===undefined;
    input.oninput=()=>{const val=type==='color'?input.value:Number(input.value);if(gesture!==input){checkpoint();gesture=input}write(key,val,false);display.textContent=override?overrideText:String(val)+unit;reset.disabled=false};
    input.onchange=()=>{gesture=null};input.onblur=()=>{gesture=null};row.append(caption,display,input,reset);fields.append(row);
+  }
+  if(selected==='sa-overview-metrics'){
+   const row=el('div',undefined,'f4-live-field'),caption=el('label','Perataan angka'),display=el('small');
+   const own=config.metricAlign,inherited=device!=='all'?component.metricAlign:undefined,overridden=device==='all'&&component.responsive?.[actualDevice()]?.metricAlign!==undefined;
+   display.textContent=overridden?'Ditimpa '+deviceNames[actualDevice()]:own?'Khusus':inherited?'Nilai dasar':'Bawaan';
+   const input=select('Perataan angka',[['','Bawaan / warisan'],['left','Kiri'],['center','Tengah'],['right','Kanan']],own||'',v=>{write('metricAlign',v||null);render()});
+   const reset=button('Reset',()=>{write('metricAlign',null);render()});reset.setAttribute('aria-label','Reset Perataan angka');reset.disabled=!own;
+   row.append(caption,display,input,reset);fields.append(row);
   }
   if(selected&&device==='all'&&['banner','stories'].includes(selected)){const l=el('label',undefined,'f4-live-check'),c=el('input');c.type='checkbox';c.checked=!config.hidden;c.onchange=()=>write('hidden',c.checked?null:true);l.append(c,document.createTextNode(' Tampilkan bagian'));fields.append(l)}
   fields.append(button('Reset bagian ini',()=>{checkpoint();if(selected){const current=draft.components?.[selected];if(current){if(device==='all'){for(const field of Object.keys(current))if(field!=='responsive')delete current[field]}else if(current.responsive)delete current.responsive[device];pruneComponent(selected)}}else delete draft.design?.[scope];changed();render()}));
