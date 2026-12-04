@@ -134,3 +134,11 @@ for(const components of [{'sa-overview-metrics':{columns:0}},{'sa-overview-metri
 assert.equal((await write({id:'site',revision:21,action:'publish',value:gridConfig})).status,200);
 assert.deepEqual((await (await read()).json()).site.components,gridConfig.components);
 console.log('CMS_SCOPED_GRID_VALIDATED_OK');
+
+const metricConfig={...defaults,components:{'sa-overview-metrics':{metricFont:26,metricAlign:'center',responsive:{phone:{metricFont:18,metricAlign:'left'}}}}};
+for(const components of [{'sa-overview-metrics':{metricFont:15}},{'sa-overview-metrics':{metricFont:37}},{'sa-overview-metrics':{metricAlign:'justify'}},{'sa-overview-metrics':{responsive:{phone:{metricAlign:'center;display:none'}}}},{'book-input-panel':{metricFont:26}}]){
+ assert.equal((await write({id:'site',revision:22,action:'publish',value:{...defaults,components}})).status,400);
+}
+assert.equal((await write({id:'site',revision:22,action:'publish',value:metricConfig})).status,200);
+assert.deepEqual((await (await read()).json()).site.components,metricConfig.components);
+console.log('CMS_SCOPED_TYPOGRAPHY_VALIDATED_OK');
