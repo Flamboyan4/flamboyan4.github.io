@@ -46,6 +46,7 @@ function scopeFor(key){
  const scopedFetch=async(input,init={})=>{
   assert();const method=String(init.method||(input instanceof Request?input.method:'GET')).toUpperCase(),write=!['GET','HEAD','OPTIONS'].includes(method);
   if(write&&leaving)throw Error('Perpindahan portal sedang berlangsung.');
+  if(write&&window.F4LiveStudio?.isActive())throw Error('Aksi operasional tidak tersedia selama mode edit website.');
   const c=new AbortController(),signal=init.signal||(input instanceof Request?input.signal:null),abort=()=>c.abort(signal?.reason);
   if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
   // Home's above-the-fold data must not wait on gallery rankings, per-photo reactions,
