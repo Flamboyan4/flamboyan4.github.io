@@ -8524,8 +8524,9 @@ function f4CmsComponents(value){
    if(name==='background'){if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Warna tidak valid.');result[name]=v.toUpperCase()}
    else if(name==='padding'||name==='radius'){if(!Number.isInteger(v)||v<0||v>32)throw Error('Ukuran komponen di luar batas.');result[name]=v}
    else if((name==='columns'||name==='gap')&&['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)){if(!Number.isInteger(v)||v<(name==='columns'?1:0)||v>(name==='columns'?(key==='bank-admin-operations'?2:3):32))throw Error('Ukuran grid di luar batas.');result[name]=v}
-   else if(name==='gap'&&['agenda','projects'].includes(key)){if(!Number.isInteger(v)||v<0||v>32)throw Error('Jarak konten di luar batas.');result[name]=v}
-   else if(name==='titleFont'&&['agenda','projects','book-payments','book-recent','book-attention'].includes(key)){if(!Number.isInteger(v)||v<14||v>24)throw Error('Ukuran judul di luar batas.');result[name]=v}
+   else if(name==='gap'&&['agenda','projects','sa-overview-menu'].includes(key)){if(!Number.isInteger(v)||v<0||v>32)throw Error('Jarak konten di luar batas.');result[name]=v}
+   else if(name==='titleFont'&&['agenda','projects','book-payments','book-recent','book-attention','sa-overview-menu'].includes(key)){if(!Number.isInteger(v)||v<14||v>24)throw Error('Ukuran judul di luar batas.');result[name]=v}
+   else if(name==='workColumns'&&key==='sa-overview-menu'){if(!Number.isInteger(v)||v<1||v>3)throw Error('Jumlah kolom di luar batas.');result[name]=v}
    else if(name==='projectColumns'&&key==='projects'){if(!Number.isInteger(v)||v<1||v>3)throw Error('Jumlah card di luar batas.');result[name]=v}
    else if(name==='metricFont'&&key==='book-payments'){if(!Number.isInteger(v)||v<16||v>32)throw Error('Ukuran angka di luar batas.');result[name]=v}
    else if(name==='metricFont'&&['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)){if(!Number.isInteger(v)||v<(['sa-overview-metrics','arisan'].includes(key)?16:24)||v>(key==='arisan'?32:key==='sa-overview-metrics'?36:44))throw Error('Ukuran angka di luar batas.');result[name]=v}
@@ -8536,7 +8537,7 @@ function f4CmsComponents(value){
     const responsive={};
     for(const [device,styles] of Object.entries(v)){
      if(!['phone','tablet','desktop'].includes(device)||!styles||typeof styles!=='object'||Array.isArray(styles))throw Error('Perangkat tidak valid.');
-     if(Object.keys(styles).some(k=>!['background','padding','radius',...(['agenda','projects'].includes(key)?['gap']:[]),...(['agenda','projects','book-payments','book-recent','book-attention'].includes(key)?['titleFont']:[]),...(key==='book-payments'?['metricFont']:[]),...(key==='projects'&&device!=='phone'?['projectColumns']:[]),...(['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)?['columns','gap']:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)?['metricFont','metricAlign']:[])].includes(k)))throw Error('Properti perangkat tidak tersedia.');
+     if(Object.keys(styles).some(k=>!['background','padding','radius',...(['agenda','projects','sa-overview-menu'].includes(key)?['gap']:[]),...(key==='sa-overview-menu'&&device!=='phone'?['workColumns']:[]),...(['agenda','projects','book-payments','book-recent','book-attention','sa-overview-menu'].includes(key)?['titleFont']:[]),...(key==='book-payments'?['metricFont']:[]),...(key==='projects'&&device!=='phone'?['projectColumns']:[]),...(['sa-overview-metrics','book-actions','bank-admin-operations','stories'].includes(key)?['columns','gap']:[]),...(['sa-overview-metrics','book-balance','bank-admin-balance','cash','cash-private-summary','arisan'].includes(key)?['metricFont','metricAlign']:[])].includes(k)))throw Error('Properti perangkat tidak tersedia.');
      const normalized=f4CmsComponents({[key]:styles})[key];
      if(normalized)responsive[device]=normalized;
     }
