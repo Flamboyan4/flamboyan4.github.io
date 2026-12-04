@@ -27,7 +27,7 @@ try{
    if(!['GET','HEAD'].includes(method)){writes.push({unexpected:u.pathname});return response(route,{ok:false,error:'Write blocked by test'},403)}
    return response(route,{ok:true,data:[],rows:[],items:[],accounts:[],residents:[],projects:[],notifications:[]});
   }
-  if(u.origin!==origin)return route.abort();
+  if(u.origin!==origin){const library=['https://cdn.tailwindcss.com/','https://unpkg.com/lucide@latest','https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js','https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js','https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js'];if(method==='GET'&&req.resourceType()==='script'&&library.includes(u.href))return route.continue();return route.abort();}
   let path=resolve(root,'.'+decodeURIComponent(u.pathname));
   if(path!==root&&!path.startsWith(root+sep))return route.abort();
   if(existsSync(path)&&statSync(path).isDirectory())path=resolve(path,'index.html');
@@ -87,5 +87,45 @@ try{
  assert.equal(await page.locator('iframe').count(),0);
  assert.equal(errors.length,0,errors.join('\n'));
  console.log('CMS_NATIVE_CROSS_PORTAL_EDITOR_MENU_SETTINGS_DRAFT_OK');
+ // Expand the real source integration to the two remaining portals.
+ await editor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('portal');
+ await page.waitForFunction(()=>location.pathname==='/'&&window.F4PortalRuntime?.ready()&&!document.documentElement.hasAttribute('data-f4-swapping'),{},{timeout:60000});
+ await page.waitForFunction(()=>document.querySelector('#keuangan')?.getClientRects().length>0&&document.querySelector('#f4-private-transactions')?.getClientRects().length>0,{},{timeout:20000});
+ assert.equal(await page.locator('#f4-public-cash').isVisible(),false);
+ await editor.getByRole('combobox',{name:'Bagian yang diedit'}).selectOption('component');
+ await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('cash-private-activity');
+ await editor.getByRole('slider',{name:'Padding',exact:true}).fill('12');
+ assert.equal(await page.locator('#f4-private-transactions').evaluate(n=>getComputedStyle(n).paddingTop),'12px');
+ await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('banner');
+ await editor.getByRole('checkbox',{name:'Tampilkan bagian'}).uncheck();
+ await page.waitForFunction(()=>document.querySelector('[data-f4-studio-component="banner"]')?.hasAttribute('data-f4-studio-hidden'));
+ await editor.getByRole('checkbox',{name:'Tampilkan bagian'}).check();
+ assert.equal(await page.locator('[data-f4-studio-component="banner"]').getAttribute('data-f4-studio-hidden'),null);
+ await editor.getByRole('combobox',{name:'Portal yang diedit'}).selectOption('book');
+ await page.waitForFunction(()=>location.pathname==='/pembukuan/'&&window.F4PortalRuntime?.ready()&&!document.documentElement.hasAttribute('data-f4-swapping'),{},{timeout:60000});
+ await editor.getByRole('combobox',{name:'Laman',exact:true}).selectOption('?halaman=input');
+ await page.waitForFunction(()=>document.querySelector('#tab-input')?.getClientRects().length>0,{},{timeout:20000});
+ await editor.getByRole('combobox',{name:'Komponen halaman'}).selectOption('book-input-panel');
+ await editor.getByRole('slider',{name:'Padding',exact:true}).fill('16');
+ assert.equal(await page.locator('#tab-input').evaluate(n=>getComputedStyle(n).paddingTop),'16px');
+ for(const width of [390,768,1366]){
+  await page.setViewportSize({width,height:900});
+  await page.waitForFunction(w=>document.querySelector('.f4-live-viewport')?.textContent.startsWith(w+' ×'),width);
+  assert.ok(await editor.evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}));
+ }
+ await editor.getByRole('button',{name:'Pratinjau bersih'}).click();
+ assert.equal(await page.locator('[data-f4-studio-selected]').count(),0);
+ assert.equal(await editor.locator('.f4-live-controls').isVisible(),false);
+ await editor.getByRole('button',{name:'Buka editor'}).click();
+ await editor.getByRole('button',{name:'Simpan draf'}).click();
+ await page.waitForFunction(()=>document.querySelector('.f4-live-notice')?.textContent==='Draf tersimpan.');
+ assert.equal(entry.draft.components['cash-private-activity'].padding,12);
+ assert.equal(entry.draft.components['book-input-panel'].padding,16);
+ assert.equal(entry.draft.components['sa-overview-metrics'].padding,18);
+ assert.equal(entry.draft.design.bank.contentWidth,1080);assert.equal(entry.published,null);
+ assert.equal(writes.length,3,JSON.stringify(writes));
+ assert.equal(await page.evaluate(()=>window.nativeEditorIdentity===document.querySelector('.f4-live-studio')&&window.nativeDockIdentity===document.getElementById('f4-direct-dock')&&window.nativeShellIdentity===document.getElementById('f4-direct-bar')),true);
+ assert.equal(await page.locator('iframe').count(),0);
+ console.log('CMS_NATIVE_PORTAL_FINANCE_BOOK_FORM_RESPONSIVE_DRAFT_OK');
  console.log('CMS_NATIVE_SUPERADMIN_ENTRY_NULL_PUBLISHED_DRAFT_UNDO_REDO_OK');
 }finally{await browser.close()}
