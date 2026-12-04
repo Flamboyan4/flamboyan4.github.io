@@ -9,7 +9,7 @@ const defaults={title:'Flamboyan 4 | Portal Warga',description:'Informasi lingku
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1366,height:900}});
 let entry=null,publicMismatch=false;const writes=[],errors=[],versions=[];
-page.on('pageerror',e=>errors.push(String(e)));
+page.on('pageerror',e=>errors.push(e.stack||String(e)));
 const response=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'},body:JSON.stringify(data)});
 try{
  await page.route('**/*',async route=>{
