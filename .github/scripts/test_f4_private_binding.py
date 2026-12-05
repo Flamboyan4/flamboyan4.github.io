@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from f4_api_release import private_additions, validate_bindings, d1_id
+from f4_api_release import private_additions, validate_bindings, d1_id, pilot_changes, PILOT_OWNER
 from f4_private_infra import PRIVATE_DB
 from test_f4_private_infra import Fake
 import json
@@ -46,4 +46,40 @@ class TestPrivateBinding(unittest.TestCase):
         old["PERSONAL_DB"]={"type":"d1","id":"community-db"}
         with self.assertRaises(AssertionError):private_additions(call,old)
         with self.assertRaises(AssertionError):d1_id({"id":"a","database_id":"b"})
+class TestFirstPilot(TestPrivateBinding):
+    def pilot_fixture(self,accounts=None,count=0):
+        f,old,original=self.fixture()
+        for b in [{"name":"PERSONAL_DB","type":"d1","id":"private-db"},{"name":"CF_ANALYTICS_TOKEN","type":"secret_text"},{"name":"CF_ANALYTICS_ACCOUNT_ID","type":"plain_text","text":"a"*32}]:
+            f.bindings.append(b);old[b["name"]]=b
+        def call(path,method="GET",data=None,ctype=None):
+            if path=="/d1/database/community-db/query":
+                assert method=="POST" and json.loads(data)["sql"]=="SELECT id FROM accounts WHERE role='superadmin' AND status='aktif' LIMIT 2"
+                return [{"success":True,"results":accounts if accounts is not None else [{"id":"account:superadmin"}]}]
+            if path=="/d1/database/private-db/query" and data and json.loads(data)["sql"]=="SELECT COUNT(*) AS n FROM private_vault_parts":
+                return [{"success":True,"results":[{"n":count}]}]
+            return original(path,method,data,ctype)
+        return f,old,call
+    def test_exact_first_account_only(self):
+        f,old,call=self.pilot_fixture()
+        additions,replacements=pilot_changes(call,old)
+        self.assertEqual(additions,[{"name":"PERSONAL_FINANCE_ALLOWED_OWNERS","type":"plain_text","text":PILOT_OWNER}])
+        self.assertEqual(replacements,[{"name":"PERSONAL_FINANCE_ENABLED","type":"plain_text","text":"true"}])
+        new={**old,**{x["name"]:x for x in additions+replacements}}
+        validate_bindings(old,new,additions,replacements)
+        self.assertEqual(pilot_changes(call,new),([],[]))
+        self.assertEqual((f.created,f.ddl),(1,2))
+        with self.assertRaises(AssertionError):
+            validate_bindings(old,new,additions,replacements+[{"name":"CF_ANALYTICS_TOKEN","type":"plain_text","text":"bad"}])
+    def test_ambiguous_or_existing_vault_blocked(self):
+        for accounts,count in [([],0),([{"id":"other"}],0),([{"id":"account:superadmin"},{"id":"other"}],0),(None,1)]:
+            _,old,call=self.pilot_fixture(accounts,count)
+            with self.assertRaises(AssertionError):pilot_changes(call,old)
+    def test_existing_rollout_and_missing_secret_blocked(self):
+        _,old,call=self.pilot_fixture()
+        old["PERSONAL_FINANCE_ENABLED"]["text"]="true"
+        with self.assertRaises(AssertionError):pilot_changes(call,old)
+        old["PERSONAL_FINANCE_ENABLED"]["text"]="false"
+        old.pop("CF_ANALYTICS_TOKEN")
+        with self.assertRaises(AssertionError):pilot_changes(call,old)
+
 if __name__=="__main__":unittest.main()

@@ -53,10 +53,14 @@ def smoke():
     assert h.get_content_type()=="video/mp4" and b[4:8]==b"ftyp"
     print("PORTAL_API_MEDIA_SHARE_PRIVACY_OK",flush=True)
 
-def validate_bindings(old,new,additions=()):
+def validate_bindings(old,new,additions=(),replacements=()):
     expected={k:v for k,v in old.items() if v.get("type")!="assets"}
     for binding in additions:
         assert binding["name"] not in expected, "Refuse replacement of existing binding"
+        expected[binding["name"]]=binding
+    for binding in replacements:
+        assert binding["name"] in expected and binding["name"] in ("PERSONAL_FINANCE_ENABLED","PERSONAL_FINANCE_ALLOWED_OWNERS"), "Refuse unrelated replacement"
+        assert expected[binding["name"]].get("type")==binding.get("type")=="plain_text", "Unexpected private binding type"
         expected[binding["name"]]=binding
     assert set(new)==set(expected), "Binding set differs, including unexpected ASSETS"
     for name,before in expected.items():
@@ -112,7 +116,44 @@ def verify_private_disabled(bindings):
     assert b"Keuangan Pribadi" in body and b"noindex" in body, "Private source missing"
     print("PRIVATE_BINDING_VERIFIED; FEATURE_DISABLED; UNAUTHENTICATED_ACCESS_DENIED",flush=True)
 
-def deploy_asset_free(call,worker,script,private_setup=False,private_update=False):
+# First pilot: exact existing built-in account only, never infer from a display name.
+PILOT_ACCOUNT_ID="account:superadmin"
+PILOT_OWNER="account:"+PILOT_ACCOUNT_ID
+def pilot_changes(call,old):
+    assert old.get("CF_ANALYTICS_TOKEN",{}).get("type")=="secret_text", "Analytics secret missing"
+    aid=old.get("CF_ANALYTICS_ACCOUNT_ID",{})
+    assert aid.get("type")=="plain_text" and len(aid.get("text",""))==32 and all(c in "0123456789abcdefABCDEF" for c in aid["text"]), "Analytics account missing"
+    assert old.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(old["PERSONAL_DB"]) and d1_id(old["PERSONAL_DB"])!=d1_id(old["DB"]), "Private D1 not isolated"
+    # Only read account ID; do not print names, IDs, passwords or session data.
+    result=call("/d1/database/"+d1_id(old["DB"])+"/query","POST",json.dumps({"sql":"SELECT id FROM accounts WHERE role='superadmin' AND status='aktif' LIMIT 2"}).encode(),"application/json")
+    assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True, "Cannot verify first pilot account"
+    assert result[0].get("results")==[{"id":PILOT_ACCOUNT_ID}], "First pilot account ambiguous or not active"
+    flag=old.get("PERSONAL_FINANCE_ENABLED",{})
+    allowed=old.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{})
+    assert flag.get("type")=="plain_text", "Unknown private feature flag"
+    if flag.get("text")=="true":
+        assert allowed.get("type")=="plain_text" and allowed.get("text")==PILOT_OWNER, "Existing rollout differs; refuse changes"
+        return [],[]
+    assert flag.get("text")=="false" and (not allowed or (allowed.get("type")=="plain_text" and allowed.get("text")=="")), "Unexpected existing rollout"
+    assert not private_additions(call,old), "Private binding/schema not prepared"
+    # Read-only metadata: do not start with an already populated or foreign vault.
+    result=call("/d1/database/"+d1_id(old["PERSONAL_DB"])+"/query","POST",json.dumps({"sql":"SELECT COUNT(*) AS n FROM private_vault_parts"}).encode(),"application/json")
+    assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True and result[0].get("results")==[{"n":0}], "Private vault not empty or unreadable"
+    flag_new={"name":"PERSONAL_FINANCE_ENABLED","type":"plain_text","text":"true"}
+    owner_new={"name":"PERSONAL_FINANCE_ALLOWED_OWNERS","type":"plain_text","text":PILOT_OWNER}
+    return ([] if allowed else [owner_new]),([flag_new,owner_new] if allowed else [flag_new])
+
+def verify_private_pilot(bindings):
+    assert bindings.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(bindings["PERSONAL_DB"])!=d1_id(bindings["DB"]), "Private D1 is not isolated"
+    assert bindings.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true", "Pilot not enabled"
+    assert bindings.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{}).get("text")==PILOT_OWNER, "Unexpected pilot allowlist"
+    for path in ("/api/v2/personal/vault","/api/v2/admin/infrastructure"):
+        read(API+path,401)
+    _,body=read(APEX+"/pribadi/")
+    assert b"Keuangan Pribadi" in body and b"noindex" in body, "Private source missing"
+    print("PRIVATE_SINGLE_ACCOUNT_PILOT_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
+
+def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -133,7 +174,16 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     # Confirm rollback version exists before changing production.
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
-    additions=private_additions(call,old) if private_setup else []
+    assert not (private_pilot and private_setup), "Conflicting release modes"
+    replacements=[]
+    if private_pilot:
+        additions,replacements=pilot_changes(call,old)
+        if not additions and not replacements:
+            verify_private_pilot(old)
+            print("PRIVATE_PILOT_ALREADY_READY; NO_DEPLOYMENT",flush=True)
+            return
+    else:
+        additions=private_additions(call,old) if private_setup else []
     if private_update:assert private_setup and not additions, "Private binding must already be prepared"
     if private_setup and not additions and not private_update:
         verify_private_disabled(old)
@@ -142,7 +192,7 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     # Keep all non-static bindings, including secrets, D1, R2 and write flags.
     metadata={"main_module":"main.js","keep_assets":False,
               "compatibility_date":settings.get("compatibility_date") or "2026-10-21",
-              "bindings":[{"name":k,"type":"inherit"} for k,v in old.items() if v.get("type")!="assets"]+additions,
+              "bindings":[{"name":k,"type":"inherit"} for k,v in old.items() if v.get("type")!="assets" and k not in {b["name"] for b in replacements}]+additions+replacements,
               "annotations":{"workers/message":"F4 API-only deployment; remove old static asset manifest"}}
     for key in ("compatibility_flags","limits","placement","usage_model","logpush","observability","tail_consumers"):
         if settings.get(key) is not None:metadata[key]=settings[key]
@@ -156,12 +206,13 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
         call(path+"?bindings_inherit=strict","PUT",body,"multipart/form-data; boundary="+boundary)
         after=call(path+"/settings")
         new={b["name"]:b for b in after.get("bindings",[])}
-        validate_bindings(old,new,additions)
+        validate_bindings(old,new,additions,replacements)
         # Retry only read-only health probes for propagation; never retry an ambiguous upload.
         for attempt in range(3):
             try:
                 smoke()
                 if private_setup:verify_private_disabled(new)
+                if private_pilot:verify_private_pilot(new)
                 break
             except Exception:
                 if attempt==2:raise
