@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Kelola Donatur | Superadmin Flamboyan 4</title>
 <link rel="stylesheet" href="/donatur/donatur.css?v=20261126-card-standard-admin-cash-v1">
-<link rel="stylesheet" href="/donatur/admin.css?v=20261126-card-standard-admin-cash-v1">
+<link rel="stylesheet" href="/donatur/admin.css?v=20261205-receipt-v3">
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 </head>
 <body>
@@ -136,6 +136,32 @@
       </form>
     </section>
     <section class="admin-card">
+      <h2>Penerimaan &amp; Resi Donasi</h2>
+      <p>Resi diterbitkan setelah pengajuan ditinjau dan uang atau barang benar-benar diterima. Dana uang memakai jurnal yang sudah sah, bukan membuat jurnal baru.</p>
+      <form id="form-receipt" class="field-stack" hidden>
+       <input name="intakeId" type="hidden">
+       <p id="receipt-title"></p>
+       <label>Akun donatur (opsional)<select name="accountId" id="receipt-account"></select></label>
+       <div id="receipt-money" class="field-stack" hidden>
+        <p id="receipt-money-hint"></p>
+        <label id="receipt-link-field">Alokasi dana masuk<select name="financeLinkId" id="receipt-link"></select></label>
+        <label id="receipt-event-field">Jurnal khusus donatur tamu<select name="treasuryEventId" id="receipt-event"></select></label>
+       </div>
+       <div id="receipt-goods" class="field-stack" hidden>
+        <label>Tanggal diterima<input name="receivedOn" type="date"></label>
+        <div id="receipt-items" class="field-stack"></div>
+        <button type="button" id="add-receipt-item">Tambah jenis barang</button>
+        <p>Barang yang diterima akan masuk Inventaris Portal Utama (privat). Jangan catat ulang barang yang sama secara manual.</p>
+       </div>
+       <label>Keterangan resi<textarea name="note" maxlength="1000" rows="3"></textarea></label>
+       <label class="receipt-consent"><input name="confirmed" type="checkbox" required><span>Saya telah mencocokkan identitas donatur, program, serta penerimaan aktual. Barang belum dicatat di inventaris. Saya memahami resi tidak dapat diedit langsung.</span></label>
+       <button type="submit" class="primary">Terbitkan Resi</button>
+       <button type="button" id="cancel-receipt">Batal</button>
+      </form>
+      <p id="receipts-partial" hidden>Daftar resi dibatasi 500 penerimaan terbaru.</p>
+      <div id="receipts" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
       <h2>Riwayat Alokasi</h2>
       <p>Riwayat alokasi dari akun donatur ke jurnal Pusat Keuangan.</p>
       <div id="allocations" class="admin-records"></div>
@@ -145,6 +171,7 @@
  </div>
  <p id="feedback" class="admin-feedback" role="status" aria-live="polite" hidden></p>
 </main>
-<script src="/donatur/admin.js?v=20261205-intake-v2" defer></script>
+<script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
+<script src="/donatur/admin.js?v=20261205-receipt-v3" defer></script>
 </body>
 </html>
