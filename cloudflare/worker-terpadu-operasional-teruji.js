@@ -8501,12 +8501,61 @@ async function donorReceiptSchema(db){
   db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_no_delete BEFORE DELETE ON donor_receipts BEGIN SELECT RAISE(ABORT,'Resi penerimaan tidak dapat dihapus langsung'); END")
  ]);
 }
+
+/* Receipt revisions change document metadata only. Original financial links,
+   amounts, inventory and account ownership are never changed by this action. */
+async function donorReceiptRevisionSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_receipt_revisions(receipt_id TEXT NOT NULL REFERENCES donor_receipts(id),revision INTEGER NOT NULL CHECK(revision>=2),kind TEXT NOT NULL CHECK(kind IN ('correct','void')),donor_name TEXT NOT NULL,note TEXT NOT NULL,reason TEXT NOT NULL CHECK(length(reason)>0),actor_id TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(receipt_id,revision))"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_revision_sequence BEFORE INSERT ON donor_receipt_revisions BEGIN SELECT CASE WHEN NEW.revision<>COALESCE((SELECT MAX(revision) FROM donor_receipt_revisions WHERE receipt_id=NEW.receipt_id),1)+1 THEN RAISE(ABORT,'Versi resi berubah') END; SELECT CASE WHEN EXISTS(SELECT 1 FROM donor_receipt_revisions WHERE receipt_id=NEW.receipt_id AND kind='void') THEN RAISE(ABORT,'Resi sudah dibatalkan') END; END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_revision_no_update BEFORE UPDATE ON donor_receipt_revisions BEGIN SELECT RAISE(ABORT,'Riwayat resi tidak dapat diubah'); END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_revision_no_delete BEFORE DELETE ON donor_receipt_revisions BEGIN SELECT RAISE(ABORT,'Riwayat resi tidak dapat dihapus'); END")
+ ]);
+}
+async function donorReceiptRevisionData(db,owner,receipts){
+ const exists=await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_receipt_revisions'");
+ if(!exists||!receipts.length)return receipts.map(r=>({...r,revision:1,receiptStatus:"aktif",revisions:[]}));
+ // Only revisions of receipts within the authorized, bounded receipt result.
+ const ids=receipts.map(r=>r.id),byId=new Map();
+ for(let offset=0;offset<ids.length;offset+=40){
+  const part=ids.slice(offset,offset+40),marks=part.map(()=>"?").join(",");
+  const params=owner===null?part:[...part,owner];
+  const rows=await list(db,"SELECT v.receipt_id AS receiptId,v.revision,v.kind,v.donor_name AS donorName,v.note,v.reason,v.created_at AS createdAt FROM donor_receipt_revisions v JOIN donor_receipts r ON r.id=v.receipt_id WHERE v.receipt_id IN ("+marks+")"+(owner===null?"":" AND r.account_id=?")+" ORDER BY v.receipt_id,v.revision",params);
+  for(const v of rows){if(!byId.has(v.receiptId))byId.set(v.receiptId,[]);byId.get(v.receiptId).push(v)}
+ }
+ return receipts.map(r=>{const revisions=byId.get(r.id)||[],v=revisions.at(-1);return {...r,originalDonorName:r.donorName,originalNote:r.note,donorName:v?.donorName??r.donorName,note:v?.note??r.note,revision:v?.revision??1,receiptStatus:v?.kind==="void"?"dibatalkan":"aktif",revisions}});
+}
+async function donorReviseReceipt(db,p,who,audit){
+ if(p.confirmed!==true)return err("Konfirmasi koreksi dokumen diperlukan.",400);
+ let id,reason,name,note;const kind=String(p.kind||""),expected=Number(p.expectedRevision);
+ try{id=donorIntakeText(p.id,150);reason=donorIntakeText(p.reason,500);name=donorIntakeText(p.donorName,120);note=donorIntakeText(p.note,1000)}catch(e){return err(e.message,400)}
+ if(!id||!reason||!["correct","void"].includes(kind)||!Number.isSafeInteger(expected)||expected<1||expected>=100||kind==="correct"&&name.length<2)return err("Jenis koreksi, versi, nama dan alasan wajib valid.",400);
+ if(Object.keys(p).some(k=>!["action","id","reason","donorName","note","kind","expectedRevision","confirmed"].includes(k)))return err("Koreksi hanya berlaku untuk dokumen, bukan transaksi atau inventaris.",400);
+ const exists=await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_receipts'");
+ if(!exists)return err("Resi tidak ditemukan.",404);
+ const original=await one(db,"SELECT id,donor_name AS donorName,note FROM donor_receipts WHERE id=?",[id]);
+ if(!original)return err("Resi tidak ditemukan.",404);
+ await donorReceiptRevisionSchema(db);
+ const prev=await one(db,"SELECT revision,kind,donor_name AS donorName,note FROM donor_receipt_revisions WHERE receipt_id=? ORDER BY revision DESC LIMIT 1",[id]);
+ if(prev?.kind==="void"||Number(prev?.revision||1)!==expected)return err("Resi dibatalkan atau versi telah berubah. Muat ulang.",409);
+ const oldName=prev?.donorName??original.donorName,oldNote=prev?.note??original.note;
+ if(kind==="void"){name=oldName;note=oldNote}
+ else if(name===oldName&&note===oldNote)return err("Tidak ada perubahan dokumen.",400);
+ try{
+  await db.batch([
+   db.prepare("INSERT INTO donor_receipt_revisions(receipt_id,revision,kind,donor_name,note,reason,actor_id) VALUES(?,?,?,?,?,?,?)").bind(id,expected+1,kind,name,note,reason,who.id),
+   audit("revise-receipt",id,{revision:expected+1,kind,reason,before:{donorName:oldName,note:oldNote},after:{donorName:name,note}})
+  ]);
+ }catch{return err("Koreksi tidak tersimpan. Muat ulang untuk memeriksa versi resi.",409)}
+ return ok({id,revision:expected+1,receiptStatus:kind==="void"?"dibatalkan":"aktif"});
+}
+
 async function donorReceiptData(db,owner=null){
  const ready=await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_receipts'");
  if(!ready)return {receipts:[],receiptsPartial:false};
  const where=owner===null?"":" WHERE account_id=?";
  const rows=await list(db,"SELECT id,intake_id AS intakeId,account_id AS accountId,program_id AS programId,donor_name AS donorName,program_title AS programTitle,kind,amount_rp AS amountRp,treasury_event_id AS treasuryEventId,finance_link_id AS financeLinkId,items_json AS itemsJson,received_on AS receivedOn,note,issued_at AS issuedAt FROM donor_receipts"+where+" ORDER BY received_on DESC,issued_at DESC,id LIMIT 501",owner===null?[]:[owner]);
- return {receipts:rows.slice(0,500).map(({itemsJson,...r})=>({...r,items:JSON.parse(itemsJson)})),receiptsPartial:rows.length>500};
+ return {receipts:await donorReceiptRevisionData(db,owner,rows.slice(0,500).map(({itemsJson,...r})=>({...r,items:JSON.parse(itemsJson)}))),receiptsPartial:rows.length>500};
 }
 function normalizeDonorReceiptItems(items){
  if(!Array.isArray(items)||items.length<1||items.length>20)throw Error("Isi 1 sampai 20 jenis barang yang diterima.");
@@ -8612,6 +8661,7 @@ async function donorAdminApi(request,env,who) {
     await donorPartnershipSchema(db);
     return donorPartnershipWrite(db,p,who,audit);
   }
+  if(action==="revise-receipt")return donorReviseReceipt(db,p,who,audit);
   if(action==="issue-receipt"){
     if(!await donorIntakeReady(db))return err("Modul pengajuan belum tersedia.",503);
     return donorIssueReceipt(env,p,who,audit);
