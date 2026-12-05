@@ -160,6 +160,18 @@
       </form>
       <p id="receipts-partial" hidden>Daftar resi dibatasi 500 penerimaan terbaru.</p>
       <div id="receipts" class="admin-records"></div>
+<form id="form-revision" class="field-stack" hidden>
+ <h3>Koreksi dokumen resi</h3><p id="revision-title"></p>
+ <input type="hidden" name="id"><input type="hidden" name="expectedRevision">
+ <label>Tindakan<select name="kind"><option value="correct">Perbaiki nama / keterangan</option><option value="void">Batalkan dokumen resi</option></select></label>
+ <div id="revision-fields" class="field-stack">
+ <label>Nama pada resi<input name="donorName" maxlength="120" required></label>
+ <label>Keterangan<textarea name="note" maxlength="1000" rows="3"></textarea></label></div>
+ <label>Alasan koreksi<textarea name="reason" maxlength="500" required rows="3"></textarea></label>
+ <p>Jurnal, nominal, pemilik akun, program, serta inventaris tidak diubah. Pembatalan dokumen bersifat permanen.</p>
+ <label class="receipt-consent"><input name="confirmed" type="checkbox" required><span>Saya mengonfirmasi tindakan koreksi dokumen ini.</span></label>
+ <button type="submit" class="primary">Simpan koreksi</button><button type="button" id="cancel-revision">Batal</button>
+</form>
     </section>
     <section class="admin-card">
       <h2>Riwayat Alokasi</h2>
@@ -172,7 +184,7 @@
  <p id="feedback" class="admin-feedback" role="status" aria-live="polite" hidden></p>
 </main>
 <script src="/donatur/website-theme.js?v=20261205-v1" defer></script>
-<script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
-<script src="/donatur/admin.js?v=20261205-receipt-v3" defer></script>
+<script src="/donatur/receipt-print.js?v=20261205-revision-v6" defer></script>
+<script src="/donatur/admin.js?v=20261205-revision-v6" defer></script>
 </body>
 </html>
