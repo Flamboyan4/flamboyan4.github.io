@@ -19,13 +19,26 @@ export function comparisonWindows(today,period){
 function safeAdd(a,b){const n=a+b;if(!Number.isSafeInteger(n))throw Error("Total pengeluaran melebihi batas.");return n}
 const within=(d,a,b)=>d>=a&&d<=b;
 const change=(current,previous)=>({delta:current-previous,percent:previous?100*(current-previous)/previous:null});
-function bucket(label){return {label,current:0,previous:0,currentCount:0,previousCount:0,discretionaryCurrent:0,discretionaryPrevious:0,items:new Map(),transactions:[]}}
+function bucket(label){return {label,current:0,previous:0,currentCount:0,previousCount:0,discretionaryCurrent:0,discretionaryPrevious:0,impulseCurrent:0,impulsePrevious:0,plannedCurrent:0,unplannedCurrent:0,unknownPlanCurrent:0,products:new Map(),items:new Map(),transactions:[]}}
 function add(b,t,side){
  b[side]=safeAdd(b[side],t.amount);b[side+"Count"]++;
  if(t.priority==="discretionary"){const k=side==="current"?"discretionaryCurrent":"discretionaryPrevious";b[k]=safeAdd(b[k],t.amount)}
- if(side==="current")b.transactions.push(t);
+ if(t.purchasePlan==="impulse"){const k=side==="current"?"impulseCurrent":"impulsePrevious";b[k]=safeAdd(b[k],t.amount)}
+ if(side==="current"){b.transactions.push(t);if(t.purchasePlan!=="impulse"){const k=t.purchasePlan==="planned"?"plannedCurrent":t.purchasePlan==="unplanned"?"unplannedCurrent":"unknownPlanCurrent";b[k]=safeAdd(b[k],t.amount)}}
+ if(t.product&&typeof t.product.name==="string"&&typeof t.product.unit==="string"&&Number.isFinite(t.product.quantity)&&t.product.quantity>0){
+  const p=t.product,key=JSON.stringify([norm(t.category),norm(p.name),p.unit]);
+  if(!b.products.has(key))b.products.set(key,{label:p.name,unit:p.unit,current:0,previous:0,currentQty:0,previousQty:0});
+  const item=b.products.get(key);item[side]=safeAdd(item[side],t.amount);item[side+"Qty"]+=p.quantity;
+ }
 }
-function finish(b){return {...b,...change(b.current,b.previous),items:[...b.items.values()].map(finish).sort((a,b)=>b.delta-a.delta||b.current-a.current),transactions:b.transactions.sort((a,b)=>b.amount-a.amount||b.date.localeCompare(a.date))}}
+export function priceVolume(p){
+ if(!(p.currentQty>0&&p.previousQty>0))return null;
+ const previousPrice=p.previous/p.previousQty,currentPrice=p.current/p.currentQty;
+ const priceEffect=Math.round((currentPrice-previousPrice)*p.currentQty);
+ const volumeEffect=p.current-p.previous-priceEffect;
+ return {...p,previousPrice,currentPrice,priceEffect,volumeEffect,delta:p.current-p.previous};
+}
+function finish(b){return {...b,...change(b.current,b.previous),currentAverage:b.currentCount?b.current/b.currentCount:null,previousAverage:b.previousCount?b.previous/b.previousCount:null,products:[...b.products.values()].map(priceVolume).filter(Boolean).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),items:[...b.items.values()].map(finish).sort((a,b)=>b.delta-a.delta||b.current-a.current),transactions:b.transactions.sort((a,b)=>b.amount-a.amount||b.date.localeCompare(a.date))}}
 export function analyzeExpenses(transactions,today,period="week"){
  const windows=comparisonWindows(today,period),categories=new Map(),totals=bucket("Total");
  let first=null,previousRecords=0,currentRecords=0,unclassified=0,needs=0;
@@ -46,7 +59,7 @@ export function analyzeExpenses(transactions,today,period="week"){
  const rows=[...categories.values()].map(finish).sort((a,b)=>b.delta-a.delta||b.current-a.current);
  // Earliest record is a conservative coverage proxy, not proof of complete bookkeeping.
  const comparable=first!==null&&first<=windows.previousStart;
- return {windows,...change(totals.current,totals.previous),current:totals.current,previous:totals.previous,currentRecords,previousRecords,comparable,rows,drivers:comparable?rows.filter(x=>x.delta>0):[],discretionaryCurrent:totals.discretionaryCurrent,discretionaryPrevious:totals.discretionaryPrevious,needs,unclassified};
+ return {windows,...change(totals.current,totals.previous),current:totals.current,previous:totals.previous,currentRecords,previousRecords,comparable,rows,drivers:comparable?rows.filter(x=>x.delta>0):[],discretionaryCurrent:totals.discretionaryCurrent,discretionaryPrevious:totals.discretionaryPrevious,impulseCurrent:totals.impulseCurrent,impulsePrevious:totals.impulsePrevious,plannedCurrent:totals.plannedCurrent,unplannedCurrent:totals.unplannedCurrent,unknownPlanCurrent:totals.unknownPlanCurrent,products:[...totals.products.values()].map(priceVolume).filter(Boolean),needs,unclassified};
 }
 export function expenseTips(a){
  const tips=[];
@@ -56,6 +69,11 @@ export function expenseTips(a){
   const top=a.drivers[0];tips.push({kind:"driver",label:top.label,delta:top.delta});
   if(top.currentCount>top.previousCount&&top.previousCount>0)tips.push({kind:"frequency",label:top.label,current:top.currentCount,previous:top.previousCount});
  }
+ const price=a.products.filter(p=>p.priceEffect>0).sort((a,b)=>b.priceEffect-a.priceEffect)[0];
+ if(price)tips.push({kind:"price",label:price.label,amount:price.priceEffect});
+ const volume=a.products.filter(p=>p.volumeEffect>0).sort((a,b)=>b.volumeEffect-a.volumeEffect)[0];
+ if(volume)tips.push({kind:"volume",label:volume.label,amount:volume.volumeEffect});
+ if(a.impulseCurrent>0)tips.push({kind:"impulse",amount:a.impulseCurrent,delta:a.impulseCurrent-a.impulsePrevious});
  if(a.discretionaryCurrent>0)tips.push({kind:"discretionary",amount:a.discretionaryCurrent,delta:a.discretionaryCurrent-a.discretionaryPrevious});
  if(a.unclassified>0)tips.push({kind:"classify"});
  if(a.delta<0)tips.push({kind:"decrease",amount:-a.delta});

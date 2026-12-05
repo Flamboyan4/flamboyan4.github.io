@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {comparisonWindows,analyzeExpenses,expenseTips} from "./expense-analysis.mjs";
+import {comparisonWindows,analyzeExpenses,expenseTips,priceVolume} from "./expense-analysis.mjs";
 import {emptyLedger,validateLedger,ledgerPart,combineParts,sealPart,openPart,newKey,summarize} from "./vault.mjs";
 const t=(id,date,amount,category="Sayuran",note="",priority="unknown",type="expense")=>({id,date,amount,category,note,priority,type,wallet:"w",target:null});
 test("compares matching elapsed weekdays and month days including short month",()=>{
@@ -26,4 +26,21 @@ test("priority persists in encrypted month, old records work, balances unchanged
  const restored=combineParts(new Map([["wallets",ledgerPart(l,"wallets")],[part,await openPart(key,"owner",record)]]));
  assert.equal(restored.transactions[0].priority,"need");assert.equal(restored.transactions[1].priority,undefined);assert.equal(summarize(restored,"2026-12").total,875);
  assert.throws(()=>validateLedger({...l,transactions:[{...l.transactions[0],priority:"bad"}]}));
+});
+
+test("price and volume effects reconcile; never infer impulse from spending",()=>{
+ const a=priceVolume({label:"Beras",unit:"kg",previous:140000,current:180000,previousQty:10,currentQty:12});
+ assert.equal(a.priceEffect,12000);assert.equal(a.volumeEffect,28000);assert.equal(a.priceEffect+a.volumeEffect,a.delta);
+ assert.equal(priceVolume({currentQty:1,previousQty:0}),null);
+ const p=(id,date,amount,qty,unit="kg",purchasePlan="unknown")=>({...t(id,date,amount,"Beras"),purchasePlan,product:{name:"Beras A",quantity:qty,unit}});
+ const result=analyzeExpenses([t("0","2026-10-01",1),p("1","2026-11-01",140000,10),p("2","2026-12-01",180000,12),p("3","2026-12-02",30000,1,"pack"),{...t("4","2026-12-02",25000,"Jajan"),purchasePlan:"impulse"},{...t("5","2026-12-03",5000,"Obat"),purchasePlan:"unplanned"}],"2026-12-05","month");
+ assert.equal(result.products.length,1);assert.equal(result.products[0].priceEffect,12000);assert.equal(result.impulseCurrent,25000);assert.equal(result.unplannedCurrent,5000);assert.equal(result.unknownPlanCurrent,210000);
+ assert.ok(expenseTips(result).some(x=>x.kind==="price"));assert.ok(expenseTips(result).some(x=>x.kind==="impulse"));
+});
+test("optional purchase details are validated and encrypted in the existing part",async()=>{
+ const l=emptyLedger();l.wallets=[{id:"w",name:"Tunai",opening:200000}];l.transactions=[{...t("1","2026-12-01",140000),purchasePlan:"planned",product:{name:"Beras A",quantity:10,unit:"kg"}}];
+ const {key}=await newKey(),part="2026-12",record={part,revision:1,...await sealPart(key,"owner",part,1,ledgerPart(l,part))};
+ const restored=combineParts(new Map([["wallets",ledgerPart(l,"wallets")],[part,await openPart(key,"owner",record)]]));
+ assert.deepEqual(restored.transactions,l.transactions);assert.equal(summarize(restored,"2026-12").total,60000);
+ assert.throws(()=>validateLedger({...l,transactions:[{...l.transactions[0],product:{name:"Beras A",quantity:-1,unit:"kg"}}]}));
 });

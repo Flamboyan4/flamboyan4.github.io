@@ -49,6 +49,13 @@ export async function openPart(key,owner,record){
 const money=n=>Number.isSafeInteger(n)&&n>=0;
 const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const date=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
+function validatePurchase(t){
+ if(t.purchasePlan!=null&&(t.type!=="expense"||!["unknown","planned","unplanned","impulse"].includes(t.purchasePlan)))throw Error("Rencana pembelian tidak valid.");
+ if(t.product!=null){
+  const p=t.product;
+  if(t.type!=="expense"||!p||!text(p.name,80)||!["kg","g","liter","ml","pcs","pack"].includes(p.unit)||typeof p.quantity!=="number"||!Number.isFinite(p.quantity)||p.quantity<0.001||p.quantity>1000000||Math.abs(p.quantity*1000-Math.round(p.quantity*1000))>0.00001)throw Error("Rincian jumlah barang tidak valid.");
+ }
+}
 export function validateLedger(l){
   if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
   const ids=new Set(),txIds=new Set(),templateIds=new Set();
@@ -60,11 +67,11 @@ export function validateLedger(l){
     if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");
     if(t.kind==="favorite"?t.interval!==0:(t.type!=="expense"||!Number.isInteger(t.interval)||t.interval<1||t.interval>12))throw Error("Jadwal rutin tidak valid.");
     if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");
-    templateIds.add(t.id);
+    validatePurchase(t);templateIds.add(t.id);
   }
   for(const t of l.transactions){
     if(!text(t.id,80)||txIds.has(t.id)||!ids.has(t.wallet)||!date(t.date)||!money(t.amount)||t.amount===0||!["income","expense","transfer"].includes(t.type)||typeof t.note!=="string"||t.note.length>200||!text(t.category,80))throw Error("Transaksi tidak valid.");
-    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");if(t.templateId!=null&&!text(t.templateId,80))throw Error("Referensi favorit tidak valid.");if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");txIds.add(t.id)
+    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");if(t.templateId!=null&&!text(t.templateId,80))throw Error("Referensi favorit tidak valid.");if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");validatePurchase(t);txIds.add(t.id)
   }
   return l;
 }
