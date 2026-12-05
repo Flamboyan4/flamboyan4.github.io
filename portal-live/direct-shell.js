@@ -1583,7 +1583,7 @@ makePortalSide();
   let profile=owner.querySelector(':scope > .f4-premium-sidebar-profile');
   if(!profile){
    profile=document.createElement('button');profile.type='button';profile.className='f4-premium-sidebar-profile';profile.hidden=true;
-   profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span><svg class="f4-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+   profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span>';
    profile.addEventListener('click',()=>{if(!session?.account)return;if(mobileFrame.matches)openSidebarAccount(profile);else if(!avatar.hidden)avatar.click()});owner.append(profile);
   }
   if(mobile){profile.setAttribute('aria-controls',menu.id);if(!profile.hasAttribute('aria-expanded'))profile.setAttribute('aria-expanded','false');}

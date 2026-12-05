@@ -617,11 +617,9 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  .f4-mobile-account-footer .f4-premium-profile-copy{display:flex;flex:1;flex-direction:column;min-width:0;gap:3px;text-align:left}
  .f4-mobile-account-footer .f4-premium-profile-copy strong{font:700 13px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .f4-mobile-account-footer .f4-premium-profile-copy small{font:500 11px/1.2 system-ui;color:#64748b}
- .f4-mobile-account-footer .f4-account-chevron{width:16px;height:16px;flex:none;transition:transform .15s}
- .f4-mobile-account-footer [aria-expanded="true"] .f4-account-chevron{transform:rotate(180deg)}
  body.f4-direct-book #side-drawer .drawer-panel>.f4-mobile-account-footer{margin-inline:10px;margin-bottom:8px}
 }
-@media(min-width:1024px){.f4-mobile-account-footer,.f4-account-chevron{display:none}}
+@media(min-width:1024px){.f4-mobile-account-footer{display:none}}
 @media (prefers-reduced-motion:reduce){
  body:is(.f4-direct-portal,.f4-direct-simple),body #f4-direct-bar,body.f4-direct-book>main,body.f4-direct-bank :is(#v11Public.v18-public-shell,#dashboardView>.grid),body.f4-direct-superadmin #f4-account-page,body.f4-bank-app-member #dashboardView>.grid>.section{transition-duration:0s}
  body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-superadmin) :is(#f4-direct-sidebar,#f4-sa-sidebar),body.f4-direct-bank :is(#v18PublicSide,#sideNav),body.f4-direct-book #side-drawer,body.f4-direct-superadmin #f4-account-page>aside{transition-duration:0s}
