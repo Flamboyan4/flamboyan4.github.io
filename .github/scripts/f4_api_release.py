@@ -53,19 +53,66 @@ def smoke():
     assert h.get_content_type()=="video/mp4" and b[4:8]==b"ftyp"
     print("PORTAL_API_MEDIA_SHARE_PRIVACY_OK",flush=True)
 
-def validate_bindings(old,new):
+def validate_bindings(old,new,additions=()):
     expected={k:v for k,v in old.items() if v.get("type")!="assets"}
+    for binding in additions:
+        assert binding["name"] not in expected, "Refuse replacement of existing binding"
+        expected[binding["name"]]=binding
     assert set(new)==set(expected), "Binding set differs, including unexpected ASSETS"
     for name,before in expected.items():
         after=new[name]
         assert after.get("type")==before.get("type"), "Binding type changed: "+name
+        if before.get("type")=="d1":
+            assert d1_id(before) and d1_id(after)==d1_id(before), "D1 binding changed: "+name
         for key in ("id","bucket_name","database_id","namespace_id","service","environment","class_name","queue_name","text","dataset"):
+            if before.get("type")=="d1" and key in ("id","database_id"):continue
             if key in before:
                 assert after.get(key)==before[key], "Binding configuration changed: "+name+" / "+key
     assert new["DB"]["type"]=="d1" and new["PHOTOS"]["type"]=="r2_bucket"
     assert not any(x.get("type")=="assets" for x in new.values())
 
-def deploy_asset_free(call,worker,script):
+def d1_id(binding):
+    a,b=binding.get("id"),binding.get("database_id")
+    assert not (a and b and a!=b), "Ambiguous D1 binding ID"
+    return b or a
+
+def private_additions(call,old):
+    from f4_private_infra import prepare, PRIVATE_DB
+    # Refuse any existing active/ambiguous setup; never overwrite old settings.
+    for name,value in (("PERSONAL_FINANCE_ENABLED","false"),("PERSONAL_FINANCE_ALLOWED_OWNERS","")):
+        if name in old:
+            assert old[name].get("type")=="plain_text" and old[name].get("text")==value, "Private rollout not disabled"
+    def query(path,payload=None):
+        if payload is None:return call(path)
+        return call(path,"POST",json.dumps(payload).encode(),"application/json")
+    prepare(query,lambda status:print(status,flush=True),provision=False)
+    matches=[d for d in call("/d1/database?per_page=100&page=1") if d.get("name")==PRIVATE_DB]
+    assert len(matches)==1 and matches[0].get("uuid"), "Private database not ready"
+    target=matches[0]["uuid"]
+    assert target!=d1_id(old["DB"]), "Private DB must not be community DB"
+    assert not any(d1_id(b)==target for k,b in old.items() if k!="PERSONAL_DB" and b.get("type")=="d1"), "Private DB already bound elsewhere"
+    additions=[]
+    if "PERSONAL_DB" in old:
+        assert old["PERSONAL_DB"].get("type")=="d1" and d1_id(old["PERSONAL_DB"])==target, "Wrong existing private DB"
+    else:
+        additions.append({"name":"PERSONAL_DB","type":"d1","database_id":target})
+    if "PERSONAL_FINANCE_ENABLED" not in old:
+        additions.append({"name":"PERSONAL_FINANCE_ENABLED","type":"plain_text","text":"false"})
+    # Missing allowlist is deliberately deny-all; leave absent rather than storing owner IDs.
+    return additions
+
+def verify_private_disabled(bindings):
+    assert bindings.get("PERSONAL_DB",{}).get("type")=="d1", "Missing private D1 binding"
+    assert d1_id(bindings["PERSONAL_DB"])!=d1_id(bindings["DB"]), "Private database shares community DB"
+    assert bindings.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="false", "Private finance not disabled"
+    assert not bindings.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{}).get("text"), "Private allowlist not empty"
+    for path in ("/api/v2/personal/vault","/api/v2/admin/infrastructure"):
+        read(API+path,401)
+    h,body=read(APEX+"/pribadi/")
+    assert b"Keuangan Pribadi" in body and b"noindex" in body, "Private source missing"
+    print("PRIVATE_BINDING_VERIFIED; FEATURE_DISABLED; UNAUTHENTICATED_ACCESS_DENIED",flush=True)
+
+def deploy_asset_free(call,worker,script,private_setup=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -86,10 +133,15 @@ def deploy_asset_free(call,worker,script):
     # Confirm rollback version exists before changing production.
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
+    additions=private_additions(call,old) if private_setup else []
+    if private_setup and not additions:
+        verify_private_disabled(old)
+        print("PRIVATE_BINDING_ALREADY_READY; NO_DEPLOYMENT",flush=True)
+        return
     # Keep all non-static bindings, including secrets, D1, R2 and write flags.
     metadata={"main_module":"main.js","keep_assets":False,
               "compatibility_date":settings.get("compatibility_date") or "2026-10-21",
-              "bindings":[{"name":k,"type":"inherit"} for k,v in old.items() if v.get("type")!="assets"],
+              "bindings":[{"name":k,"type":"inherit"} for k,v in old.items() if v.get("type")!="assets"]+additions,
               "annotations":{"workers/message":"F4 API-only deployment; remove old static asset manifest"}}
     for key in ("compatibility_flags","limits","placement","usage_model","logpush","observability","tail_consumers"):
         if settings.get(key) is not None:metadata[key]=settings[key]
@@ -103,11 +155,12 @@ def deploy_asset_free(call,worker,script):
         call(path+"?bindings_inherit=strict","PUT",body,"multipart/form-data; boundary="+boundary)
         after=call(path+"/settings")
         new={b["name"]:b for b in after.get("bindings",[])}
-        validate_bindings(old,new)
+        validate_bindings(old,new,additions)
         # Retry only read-only health probes for propagation; never retry an ambiguous upload.
         for attempt in range(3):
             try:
                 smoke()
+                if private_setup:verify_private_disabled(new)
                 break
             except Exception:
                 if attempt==2:raise
