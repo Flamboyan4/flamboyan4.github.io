@@ -1,0 +1,22 @@
+name: Personal finance foundation checks
+on:
+  pull_request:
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+  push:
+    branches: ['feature/keuangan-pribadi-private-vault']
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check pribadi/personal.mjs
+          node --check pribadi/vault.mjs
+          node --input-type=module --check < cloudflare/worker-terpadu-operasional-teruji.js
+          node --test pribadi/vault.test.mjs cloudflare/personal-finance/api.test.mjs

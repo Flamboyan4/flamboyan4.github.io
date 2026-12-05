@@ -9261,8 +9261,9 @@ async function f4PersonalVault(request,env,who){
     const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
     data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   }catch{return err("Format tidak valid.",400)}
-  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedRevision,iv")return err("Format tidak valid.",400);
+  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedOwner,expectedRevision,iv")return err("Format tidak valid.",400);
   const {expectedRevision,iv,ciphertext}=data;
+  if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
   const b64=/^[A-Za-z0-9+/]+={0,2}$/;
   if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
       typeof iv!=="string"||iv.length!==16||!b64.test(iv)||
