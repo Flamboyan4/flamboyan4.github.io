@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Donatur & Pendanaan Program | Flamboyan 4</title><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-partnership-v1">
+<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-receipt-v3">
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 </head>
 <body>
@@ -75,6 +75,7 @@
       <section class="tab-panel" id="page-transaction" hidden>
         <div class="section-heading"><h2>Riwayat Keuangan</h2><p>Hanya alokasi yang berkaitan dengan kontribusi Anda.</p></div>
         <div id="transactions"></div>
+        <section class="receipt-section"><div class="section-heading"><h2>Resi Donasi</h2><p>Bukti penerimaan resmi uang atau barang yang ditautkan ke akun Anda.</p></div><div id="donor-receipts" class="receipt-list"></div><p id="donor-receipts-partial" hidden>Menampilkan 500 resi terbaru. Hubungi pengelola untuk arsip lengkap.</p></section>
         <p id="partial-warning" class="muted" hidden>Riwayat pada layar dibatasi 500 transaksi. Hubungi pengurus untuk arsip lengkap.</p>
       </section>
       <section class="tab-panel" id="page-update" hidden>
@@ -110,6 +111,7 @@
     </div>
   </main>
 </div>
-<script src="/donatur/donatur.js?v=20261205-intake-v2" defer></script>
+<script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
+<script src="/donatur/donatur.js?v=20261205-receipt-v3" defer></script>
 </body>
 </html>
