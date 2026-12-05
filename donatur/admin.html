@@ -30,6 +30,7 @@
       <h2>Akun Donatur</h2>
       <p>Satu akun untuk setiap donatur, baik perusahaan maupun perorangan.</p>
       <form id="form-account" class="field-stack">
+       <label>Jenis donatur<select name="donorType" required><option value="">Pilih jenis</option><option value="perorangan">Perorangan</option><option value="perusahaan">Perusahaan / CSR</option></select></label>
        <label>Nama donatur / perusahaan<input name="name" required maxlength="120" placeholder="Nama yang tampil pada laporan"></label>
        <label>Penanggung jawab (opsional)<input name="contactName" maxlength="100"></label>
        <label>Email (opsional)<input type="email" name="contactEmail" maxlength="150"></label>
@@ -38,6 +39,12 @@
        <button class="primary" type="submit">Buat Akun Donatur</button>
       </form>
       <div id="accounts" class="admin-records"></div>
+      <form id="form-donor-type" class="field-stack">
+       <h3>Jenis Akun yang Sudah Ada</h3>
+       <label>Donatur<select name="accountId" id="type-account" required></select></label>
+       <label>Jenis<select name="donorType" required><option value="">Pilih jenis</option><option value="perorangan">Perorangan</option><option value="perusahaan">Perusahaan / CSR</option></select></label>
+       <button type="submit" class="primary">Simpan Jenis</button>
+      </form>
     </section>
     <section class="admin-card">
       <h2>Hubungkan Projek & Pos Dana</h2>
@@ -48,6 +55,13 @@
        <button type="submit" class="primary">Hubungkan Program</button>
       </form>
       <div id="programs" class="admin-records"></div>
+      <form id="form-public-program" class="field-stack">
+       <h3>Publikasi Program Donasi</h3>
+       <label>Program<select name="programId" class="choose-program" required></select></label>
+       <label>Status<select name="published" required><option value="true">Tampilkan di halaman donasi</option><option value="false">Sembunyikan</option></select></label>
+       <button type="submit" class="primary">Simpan Publikasi</button>
+      </form>
+      <p><a href="/donasi/">Buka halaman donasi publik</a></p>
     </section>
     <section class="admin-card">
       <h2>Tautkan Jurnal Dana</h2>
@@ -108,6 +122,20 @@
       <div id="benefits" class="admin-records"></div>
     </section>
     <section class="admin-card">
+      <h2>Pengajuan Donasi Publik</h2>
+      <p>Pengajuan belum merupakan pembayaran atau penerimaan barang. Tinjau, hubungi donatur, lalu gunakan prosedur keuangan resmi jika dana benar-benar diterima.</p>
+      <div id="intakes" class="admin-records"></div>
+      <p id="intake-partial" hidden>Daftar dibatasi 500 pengajuan; pengajuan menunggu diprioritaskan.</p>
+      <form id="form-intake" class="field-stack" hidden>
+       <input name="id" type="hidden">
+       <p id="review-title"></p>
+       <label>Hasil tinjauan<select name="status" required><option value="ditinjau">Ditinjau / tindak lanjut</option><option value="ditolak">Ditolak</option></select></label>
+       <label>Catatan<textarea name="reviewNote" maxlength="1000" rows="3" required></textarea></label>
+       <button class="primary" type="submit">Simpan Tinjauan</button>
+       <button id="cancel-intake" type="button">Batal</button>
+      </form>
+    </section>
+    <section class="admin-card">
       <h2>Riwayat Alokasi</h2>
       <p>Riwayat alokasi dari akun donatur ke jurnal Pusat Keuangan.</p>
       <div id="allocations" class="admin-records"></div>
@@ -117,6 +145,6 @@
  </div>
  <p id="feedback" class="admin-feedback" role="status" aria-live="polite" hidden></p>
 </main>
-<script src="/donatur/admin.js?v=20261205-partnership-v1" defer></script>
+<script src="/donatur/admin.js?v=20261205-intake-v2" defer></script>
 </body>
 </html>
