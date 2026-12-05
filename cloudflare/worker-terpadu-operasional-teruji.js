@@ -3902,6 +3902,9 @@ function future(minutes) {
   return new Date(Date.now() + minutes * 6e4).toISOString().slice(0, 19).replace("T", " ");
 }
 __name(future, "future");
+// Sliding inactivity window for all authenticated portals. Keep cookie and D1 expiry aligned.
+const SESSION_IDLE_MINUTES = 90 * 24 * 60;
+const SESSION_COOKIE_SECONDS = SESSION_IDLE_MINUTES * 60;
 async function login(request, env) {
   if (env.AUTH_ENABLED !== "true") return safeError("Login baru belum diaktifkan dalam fase migrasi.", 503);
   let payload;
@@ -3936,10 +3939,10 @@ async function login(request, env) {
   await db.batch([
     db.prepare("UPDATE "+accountTable+" SET failed_attempts=0,locked_until=NULL WHERE id=?").bind(account.id),
     db.prepare("INSERT INTO "+sessionTable+"(id,account_id,token_hash,expires_at) VALUES(?,?,?,?)")
-      .bind(sessionId,account.id,digest,future(1440))
+      .bind(sessionId,account.id,digest,future(SESSION_IDLE_MINUTES))
   ]);
-  return json({ok:true,role:isDonor?"donatur":account.role,expiresInMinutes:1440},200,
-    {"set-cookie":"f4_session="+token+"; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400"});
+  return json({ok:true,role:isDonor?"donatur":account.role,expiresInMinutes:SESSION_IDLE_MINUTES},200,
+    {"set-cookie":"f4_session="+token+"; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age="+SESSION_COOKIE_SECONDS});
 }
 __name(login, "login");
 async function changePassword(request, env, who) {
@@ -8795,17 +8798,17 @@ async function handle(request, env) {
     const requestOrigin = request.headers.get("origin");
     if (!requestOrigin || !allowedOrigin(request, env)) return safeError("Origin tidak diizinkan.", 403);
     if (!who) return safeError("Sesi tidak valid atau sudah berakhir.", 401);
-    const cookie = /\\bf4_session=([A-Za-z0-9_-]{32,256})(?:;|$)/.exec(request.headers.get("cookie") || "");
+    const cookie = /\bf4_session=([A-Za-z0-9_-]{32,256})(?:;|$)/.exec(request.headers.get("cookie") || "");
     const token = cookie?.[1];
     if (!token) return safeError("Sesi cookie tidak tersedia.", 401);
     const digest = await tokenHash(token);
     const authTable=who.role==="donatur"?"donor_sessions":"sessions";
     const update = await env.DB.prepare(
       "UPDATE "+authTable+" SET expires_at=? WHERE token_hash=? AND account_id=? AND revoked_at IS NULL AND expires_at > CURRENT_TIMESTAMP"
-    ).bind(future(1440), digest, who.id).run();
+    ).bind(future(SESSION_IDLE_MINUTES), digest, who.id).run();
     if (!Number(update.meta?.changes || 0)) return safeError("Sesi tidak valid atau sudah berakhir.", 401);
-    return json({ok:true,expiresInMinutes:1440},200,{
-      "set-cookie": `f4_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400`,
+    return json({ok:true,expiresInMinutes:SESSION_IDLE_MINUTES},200,{
+      "set-cookie": `f4_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_COOKIE_SECONDS}`,
       "cache-control": "no-store"
     });
   }
