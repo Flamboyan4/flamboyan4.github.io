@@ -14,6 +14,11 @@
 .field-stack :is(input,select){min-height:42px}
 .field-stack textarea{resize:vertical;min-height:66px;line-height:1.45}
 .field-stack .primary{min-height:42px;justify-self:start}
+.field-stack .receipt-consent{display:flex;align-items:flex-start;font-size:13px;font-weight:500;gap:8px}
+.field-stack .receipt-consent input{width:18px;min-height:18px;height:18px;flex:none;margin:3px 0 0}
+.receipt-item{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}
+.receipt-item legend{font-size:13px;font-weight:650;padding:0 5px}
+.receipt-item button,#add-receipt-item,#cancel-receipt{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--purple);justify-self:start}
 .admin-records{display:grid;gap:7px;margin-top:16px;max-height:270px;overflow:auto}
 .admin-record{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e9eaf1;border-radius:9px;padding:9px 11px}
 .admin-record>div{min-width:0}
