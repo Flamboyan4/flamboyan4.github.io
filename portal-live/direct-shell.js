@@ -127,7 +127,7 @@ function layoutNavbar(){
  closeAccountMenu();avatar.disabled=mobileFrame.matches;
  const bell=document.getElementById('f4-tag-bell');
  const focused=bar.contains(document.activeElement)?document.activeElement:null;
- const controls=mobileFrame.matches?[login,avatar,identity,links,meeting,bell,hamburger,menu]:[hamburger,identity,links,meeting,login,bell,avatar,menu];
+ const controls=mobileFrame.matches?[avatar,identity,links,meeting,login,bell,hamburger,menu]:[hamburger,identity,links,meeting,login,bell,avatar,menu];
  bar.append(...controls.filter(Boolean));
  if(focused?.isConnected)focused.focus({preventScroll:true});
 }
