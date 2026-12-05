@@ -10,6 +10,8 @@ class TestPrivateBinding(unittest.TestCase):
         f=Fake()
         from f4_private_infra import prepare
         prepare(f,lambda _:None)
+        # Cloudflare settings returns an explicit type for plain-text variables.
+        next(b for b in f.bindings if b["name"]=="PERSONAL_FINANCE_ENABLED")["type"]="plain_text"
         old={b["name"]:b for b in f.bindings}
         def call(path,method="GET",data=None,ctype=None):
             return f(path,json.loads(data) if data else None)

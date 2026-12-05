@@ -12,6 +12,7 @@ on:
       - cloudflare/migrations/20261113_donatur_pendanaan.sql
       - .github/workflows/f4-finance-guarded-deploy.yml
       - .github/scripts/f4_api_release.py
+      - .github/scripts/test_f4_private_binding.py
   pull_request:
     paths:
       - cloudflare/worker-terpadu-operasional-teruji.js
