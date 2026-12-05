@@ -188,6 +188,32 @@ def inspect_token_permissions(call, account, emit):
         except Exception:
             emit(scope+"_TOKEN_POLICY_UNVERIFIED")
 
+def inspect_public_admin_asset(emit):
+    """Check actual public HTML and asset without auth or database writes."""
+    import re
+    from urllib.parse import urljoin
+    apex="https://flamboyan4.web.id"
+    def read_public(path):
+        url=urljoin(apex,path)
+        require(url.startswith(apex+"/"), "PUBLIC_ASSET_WRONG_ORIGIN")
+        req=urllib.request.Request(url,headers={"Cache-Control":"no-cache","User-Agent":"F4-Public-Asset-Check/1.0"})
+        with urllib.request.urlopen(req,timeout=20) as res:
+            require(res.geturl().startswith(apex+"/"), "PUBLIC_ASSET_WRONG_ORIGIN")
+            return res.read(4_000_000).decode("utf-8")
+    try:
+        html=read_public("/superadmin/")
+        match=re.search(r'data-f4-src="(/portal-live/superadmin-content\\.js\\?v=[^"]+)"',html)
+        if not match:
+            emit("PUBLIC_ADMIN_ASSET_REFERENCE_UNVERIFIED")
+            return
+        src=match.group(1)
+        expected="/portal-live/superadmin-content.js?v=20261206-analytics-diagnostic-v1"
+        emit("PUBLIC_ADMIN_ASSET_VERSION_CURRENT" if src==expected else "PUBLIC_ADMIN_ASSET_VERSION_OLD")
+        js=read_public(src)
+        emit("PUBLIC_ADMIN_ANALYTICS_DIAGNOSTIC_PRESENT" if "Token ditolak saat verifikasi" in js and "Query GraphQL tidak diterima" in js else "PUBLIC_ADMIN_ANALYTICS_DIAGNOSTIC_MISSING")
+    except Exception:
+        emit("PUBLIC_ADMIN_ASSET_CHECK_UNAVAILABLE")
+
 def main():
     token = os.environ.get("CF_TOKEN", "")
     account = os.environ.get("CF_ACCOUNT", "")
@@ -213,6 +239,7 @@ def main():
         return result.get("result")
     prepare(call, lambda s: print(s,flush=True), provision=os.environ.get("PREPARE_PRIVATE_D1")=="true")
     inspect_runtime(call, account, lambda s: print(s,flush=True))
+    inspect_public_admin_asset(lambda s: print(s,flush=True))
     inspect_token_permissions(call, account, lambda s: print(s,flush=True))
     # Analytics access check, read-only, only dedicated token; never publish account figures.
     analytics = os.environ.get("CF_ANALYTICS_TOKEN","")
