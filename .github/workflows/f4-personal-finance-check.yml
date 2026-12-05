@@ -1,10 +1,10 @@
 name: Personal finance foundation checks
 on:
   pull_request:
-    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','portal-live/direct-shell.js','portal-live/superadmin-content.js','.github/workflows/f4-personal-finance-check.yml']
   push:
-    branches: ['feature/keuangan-pribadi-private-vault']
-    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+    branches: [main]
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','portal-live/direct-shell.js','portal-live/superadmin-content.js','.github/workflows/f4-personal-finance-check.yml']
 permissions:
   contents: read
 jobs:

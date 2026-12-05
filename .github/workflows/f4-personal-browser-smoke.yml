@@ -1,7 +1,7 @@
 name: Personal finance browser smoke
 on:
   push:
-    branches: ['feature/keuangan-pribadi-private-vault']
+    branches: [main]
     paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
   pull_request:
     paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
