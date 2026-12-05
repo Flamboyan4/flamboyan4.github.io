@@ -89,7 +89,7 @@ function renderIntake(){
    }
    if(i.status==='ditinjau'){
      const receipt=(data.receipts||[]).find(r=>r.intakeId===i.id);
-     const btn=node('button',receipt?'Cetak resi':'Terima & resi','primary');btn.type='button';
+     const btn=node('button',receipt?(receipt.receiptStatus==='dibatalkan'?'Lihat resi batal':'Cetak resi'):'Terima & resi','primary');btn.type='button';
      btn.addEventListener('click',()=>receipt?window.F4DonorReceipt(receipt):openReceipt(i));
      row.append(btn);
    }
@@ -143,12 +143,32 @@ function openReceipt(i){
 }
 $('receipt-account').addEventListener('change',refreshReceiptOptions);
 $('cancel-receipt').addEventListener('click',()=>{activeIntake=null;receiptForm.hidden=true;receiptForm.reset()});
+const revisionForm=$('form-revision');
+function syncRevision(){
+ const correct=revisionForm.elements.kind.value==='correct';
+ $('revision-fields').hidden=!correct;
+ for(const key of ['donorName','note'])revisionForm.elements[key].disabled=!correct;
+}
+revisionForm.elements.kind.addEventListener('change',syncRevision);
+$('cancel-revision').addEventListener('click',()=>{revisionForm.hidden=true;revisionForm.reset()});
+function openRevision(r){
+ revisionForm.reset();revisionForm.elements.id.value=r.id;revisionForm.elements.expectedRevision.value=r.revision||1;
+ revisionForm.elements.donorName.value=r.donorName;revisionForm.elements.note.value=r.note||'';
+ $('revision-title').textContent=r.id+' · versi '+(r.revision||1);
+ revisionForm.hidden=false;syncRevision();revisionForm.scrollIntoView({block:'center'});
+}
 function renderReceipts(){
  $('receipts-partial').hidden=!data.receiptsPartial;
  showList('receipts',data.receipts||[],(parent,r)=>{
-   const row=node('div',undefined,'admin-record'),details=node('div'),btn=node('button','Cetak','primary');btn.type='button';
+   const row=node('div',undefined,'admin-record'),details=node('div'),actions=node('div'),btn=node('button',r.receiptStatus==='dibatalkan'?'Lihat':'Cetak','primary');btn.type='button';
    details.append(node('strong',r.donorName+' · '+r.programTitle),node('small',r.receivedOn+' · '+(r.kind==='money'?money(r.amountRp):r.items.length+' jenis barang')),node('small',r.id));
-   btn.addEventListener('click',()=>window.F4DonorReceipt(r));row.append(details,btn);parent.append(row);
+   details.append(node('small','Versi '+(r.revision||1)+' · '+(r.receiptStatus||'aktif')));
+   if(r.revisions?.length){const history=node('details'),summary=node('summary','Riwayat koreksi');history.append(summary,node('p','Asli: '+(r.originalDonorName||r.donorName)+' · '+(r.originalNote||'—')));
+    for(const v of r.revisions)history.append(node('small','v'+v.revision+' · '+(v.kind==='void'?'Dibatalkan':'Dikoreksi')+' · '+v.createdAt+' · '+v.reason));
+    details.append(history)}
+   btn.addEventListener('click',()=>window.F4DonorReceipt(r));actions.append(btn);
+   if(r.receiptStatus!=='dibatalkan'){const correction=node('button','Koreksi','secondary');correction.type='button';correction.addEventListener('click',()=>openRevision(r));actions.append(correction)}
+   row.append(details,actions);parent.append(row);
  });
 }
 function renderPartnerships(donorName,programName){
@@ -197,6 +217,7 @@ function formValues(form){
  const p=Object.fromEntries(new FormData(form).entries());
  if(form.id==='form-benefit')p.partnershipId=form.elements.partnershipId.value;
  if(form.id==='form-public-program')p.published=p.published==='true';
+ if(form.id==='form-revision'){p.confirmed=form.elements.confirmed.checked;p.expectedRevision=Number(p.expectedRevision)}
  if(form.id==='form-receipt'){
    p.confirmed=form.elements.confirmed.checked;
    p.items=activeIntake?.kind==='goods'?[...$('receipt-items').children].map(g=>({name:g.querySelector('[name=itemName]').value,quantity:Number(g.querySelector('[name=itemQuantity]').value),unit:g.querySelector('[name=itemUnit]').value,condition:g.querySelector('[name=itemCondition]').value})):[];
@@ -213,7 +234,7 @@ async function send(action,form){
    body:JSON.stringify({action,...formValues(form)})});
   if(!result.ok)throw Error('Penyimpanan gagal.');
   if(form.id==='form-benefit')resetBenefit();else form.reset();
-  if(form.id==='form-intake')form.hidden=true;
+  if(form.id==='form-intake'||form.id==='form-revision')form.hidden=true;
   if(form.id==='form-receipt'){form.hidden=true;activeIntake=null}
   await load();
   message('Data berhasil disimpan.');
@@ -230,7 +251,8 @@ const actions=[
  ['form-donor-type','set-donor-type'],
  ['form-public-program','set-public-program'],
  ['form-intake','review-intake'],
- ['form-receipt','issue-receipt']
+ ['form-receipt','issue-receipt'],
+ ['form-revision','revise-receipt']
 ];
 for(const [id,action] of actions){
  $(id).addEventListener('submit',event=>{event.preventDefault();void send(action,event.currentTarget)});
