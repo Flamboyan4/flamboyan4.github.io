@@ -662,7 +662,11 @@ $("recovery-check").addEventListener("change",async e=>{
   if(!file||file.size>4096)throw Error("File kunci tidak valid.");
   await checkBackupSession(stamp,expected);
   const k=await parseRecovery(JSON.parse(await file.text()),expected);
-  await openPart(k,expected,records.get("wallets"));await checkBackupSession(stamp,expected);
+  const fresh=await request(endpoint);assertSession(fresh,expected,stamp);
+  const root=fresh.parts?.find(p=>p.part==="wallets");if(!root)throw Error("Data server belum tersedia.");
+  const response=await request(endpoint+"?parts=wallets");assertSession(response,expected,stamp);
+  if(response.records?.length!==1||response.records[0].part!=="wallets"||response.records[0].revision!==root.revision)throw Error("Data berubah. Coba lagi.");
+  await openPart(k,expected,response.records[0]);await checkBackupSession(stamp,expected);
   recoveryVerified=true;backupStatus("Kunci pemulihan cocok dengan data pada perangkat ini.")
  }catch(e){if(stamp===epoch)backupStatus(e.name==="OperationError"?"Kunci tidak cocok.":e.message)}finally{busy=false;input.value=""}
 });

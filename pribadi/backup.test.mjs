@@ -10,7 +10,7 @@ test("encrypted backup has no plaintext, decrypts with recovery key, refuses for
  assert.equal(JSON.stringify(b).includes("private"),false);assert.equal(JSON.stringify(b).includes(recovery),false);
  const k=await parseRecovery({format:"f4-personal-recovery-v1",owner,recovery},owner);
  assert.deepEqual(await verifyBackup(b,owner,k),{createdAt:b.createdAt,parts:2,wallets:1,transactions:1});
- await assert.rejects(()=>verifyBackup(b,"account:other",k));await assert.rejects(()=>verifyBackup(b,owner,newKey().key));
+ await assert.rejects(()=>verifyBackup(b,"account:other",k));const wrong=await newKey();await assert.rejects(()=>verifyBackup(b,owner,wrong.key));
  const altered={...b,records:b.records.map((r,i)=>i?{...r,revision:2}:r)};
  await assert.rejects(()=>verifyBackup(altered,owner,k));
  assert.throws(()=>makeBackup(owner,[records[0],records[0]]));
