@@ -34,7 +34,7 @@ window.F4Pdf={
  close(){pdfRequest++;window.F4PdfEngine?.close()}
 };
 document.addEventListener('f4:portal-changed',()=>window.F4Pdf.close());
-const paths={portal:'/',bank:'/bank-sampah/',book:'/pembukuan/',superadmin:'/superadmin/',donor:'/donatur/',donasi:'/donasi/',rapat:'/rapat/',dokumentasi:'/dokumentasi/',finance:'/keuangan/',agenda:'/agenda/',profile:'/profil/',cms:'/laman/'};
+const paths={portal:'/',bank:'/bank-sampah/',book:'/pembukuan/',superadmin:'/superadmin/',donor:'/donatur/',donatur:'/donatur/preview/',donasi:'/donasi/',rapat:'/rapat/',dokumentasi:'/dokumentasi/',finance:'/keuangan/',agenda:'/agenda/',profile:'/profil/',cms:'/laman/'};
 const residentKeys=['finance','agenda','profile'];
 const pathname=location.pathname;
 const portalKey=path=>Object.keys(paths).find(key=>paths[key]===path.replace(/index\.html$/i,'').replace(/\/?$/,'/'))||null;
@@ -44,7 +44,7 @@ function shellUrl(path){const u=new URL(path,location.origin);if(u.origin!==loca
 // Version ordinary cross-portal links too, including legacy links not built by navButton.
 document.addEventListener('click',event=>{const a=event.target?.closest?.('a[href]');if(!a||a.hasAttribute('download'))return;const u=new URL(a.href,location.origin);const canonical=u.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');if(u.origin===location.origin&&canonical!==location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/')&&Object.values(paths).filter(p=>p!==paths.donor).includes(canonical))a.href=shellUrl(u.href);},true);
 const initialKey=portalKey(pathname)||'portal';
-let portal=['rapat','dokumentasi','cms','donasi',...residentKeys].includes(initialKey)?'simple':initialKey;
+let portal=['rapat','dokumentasi','cms','donasi','donatur',...residentKeys].includes(initialKey)?'simple':initialKey;
 function applyPortalTheme(next){
  document.body.classList.remove('f4-direct-portal','f4-direct-simple','f4-direct-bank','f4-direct-book','f4-direct-superadmin','portal-mode','bank-mode','book-mode','superadmin-mode');
  document.body.classList.add('f4-direct-'+next,next==='book'?'book-mode':next==='bank'?'bank-mode':next==='superadmin'?'superadmin-mode':'portal-mode');
@@ -62,7 +62,7 @@ const navbarIcon=key=>navbarPaths[key]?'<svg viewBox="0 0 24 24" fill="none" str
 function appendNavLabel(node,label){const text=el('span','f4-navbar-label');text.textContent=label;node.append(text)}
 function navButton(key,url,label){
  const a=el('a');a.dataset.f4PortalTarget=key==='home'?'portal':key;a.href=shellUrl(url);a.title=label;a.setAttribute('aria-label',label);a.innerHTML=navbarIcon(key);appendNavLabel(a,label);
- const selected=(key==='home'?'portal':key)===(['dokumentasi','cms','donasi',...residentKeys].includes(initialKey)?'portal':initialKey);
+ const selected=(key==='home'?'portal':key)===(['dokumentasi','cms','donasi','donatur',...residentKeys].includes(initialKey)?'portal':initialKey);
  a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');
  links.append(a);return a;
 }
@@ -530,6 +530,7 @@ function endView(token,animate=false){
  Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;residentTools.refresh();if(animate)animatePageEntrance()}});
 }
 function canAccessPortal(key){
+ if(key==='donatur')return !!cmsLiveSession&&cmsLiveAllowed();
  if(key==='book'||key==='superadmin')return sessionCheckCompleted&&!!session?.account&&role==='superadmin';
  if(key==='donor')return sessionCheckCompleted&&!!session?.account&&role==='donatur';
  if(key==='profile')return sessionCheckCompleted&&!!session?.account&&['warga','admin','superadmin'].includes(role);
@@ -538,10 +539,10 @@ function canAccessPortal(key){
 }
 function updatePortalChrome(key){
  activePortalKey=key;
- portal=['rapat','dokumentasi','cms','donasi',...residentKeys].includes(key)?'simple':key;
+ portal=['rapat','dokumentasi','cms','donasi','donatur',...residentKeys].includes(key)?'simple':key;
  document.documentElement.dataset.f4Shell=portal;
  applyPortalTheme(portal);hamburger.removeAttribute('aria-controls');hamburger.setAttribute('aria-expanded','false');syncPageMenu();dock?.setPortal(residentKeys.includes(key)?key:portal);updateSharedDock();if(sessionCheckCompleted)document.documentElement.classList.remove('f4-auth-pending');
- const selectedPortal=['dokumentasi','cms','donasi',...residentKeys].includes(key)?'portal':key;
+ const selectedPortal=['dokumentasi','cms','donasi','donatur',...residentKeys].includes(key)?'portal':key;
  for(const a of links.querySelectorAll('[data-f4-portal-target]')){const selected=a.dataset.f4PortalTarget===selectedPortal;a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  meeting.setAttribute('aria-current',key==='rapat'?'page':'false');meeting.classList.toggle('f4-selected',key==='rapat');
  syncAccountMenu();
@@ -627,7 +628,7 @@ window.F4PortalNavigation={
   if(cmsPreviewMode){cmsPreviewMounted=true;window.parent.postMessage({type:'f4:studio-ready'},location.origin)}
  },
  register(key,factory,{mounted}={}){
-  if(!['portal','bank','book','superadmin','rapat','dokumentasi','cms','donasi',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
+  if(!['portal','bank','book','superadmin','rapat','dokumentasi','cms','donasi','donatur',...residentKeys].includes(key)||typeof factory?.prepare!=='function')throw Error('Factory konten harus memiliki prepare.');
   if(mounted&&(key!==activePortalKey||typeof mounted.dispose!=='function'||mountedContent))throw Error('Lifecycle konten aktif tidak valid.');
   contentAdapters.set(key,factory);if(mounted)mountedContent=mounted;
  }
@@ -1236,7 +1237,7 @@ function cmsPortalMenu(site){
   cmsMoveSlots(side,part,part.slice().sort((a,b)=>(rank.get(a.dataset.f4Panel)??999)-(rank.get(b.dataset.f4Panel)??999)));
  }
 }
-const cmsExtraComponents={"cash-private":"#keuangan","cash-private-summary":"#f4-cash-summary-slides","cash-private-activity":"#f4-private-transactions","bank-public-banner":".v17-public-main > .v17-public-banner","bank-public-schedule":".v17-public-main > .bank-public-schedule","bank-public-metrics":"#v17PublicMetrics","bank-public-waste":"#v17WasteTypes","bank-public-guide":"#v17Program","bank-public-trend":".f4-public-insight[aria-labelledby='f4PubTrendTitle']","bank-public-types":".f4-public-insight[aria-labelledby='f4PubTypesTitle']","bank-member-card":"#f4BankMemberCard","bank-member-balance":"#f4BankAppMemberBalance","bank-admin-balance":"#f4BankAppAdminHero","bank-admin-chart":"#f4BankAdminDepositChart","bank-admin-schedule":"#f4BankAdminScheduleCard","bank-admin-operations":"#f4BankAdminOperations","bank-admin-shortcuts":"#f4BankAdminShortcuts","bank-saving-balance":"#f4BankSavingsHero","bank-saving-chart":"#f4BankSavingsChart","bank-saving-history":"#f4BankSavingsHistoryPanel","bank-deposit-form":"#pageSetoran","bank-sale-form":"#pagePenjualan","bank-report-overview":"#f4BankAdminReportOverview","bank-report-controls":"#v33ReportControls","bank-report-results":"#f4BankReportResults","book-balance":"#tab-home .bh-balance","book-actions":"#tab-home .bh-actions","book-payments":"#tab-home .bh-pay","book-recent":"#tab-home .bh-recent","book-attention":"#tab-home .bh-attention","book-monitor-panel":"#tab-monitor","book-input-panel":"#tab-input","book-cash-panel":"#tab-kas","book-report-panel":"#tab-laporan","book-history-panel":"#tab-riwayat","sa-overview-metrics":"#f4-account-page .sa-overview-grid","sa-overview-menu":"#f4-account-page .sa-work-menu","sa-accounts-panel":"#f4-account-page .sa-accounts-shell","sa-accounts-filters":"#f4-account-page .sa-account-filters","donation-hero":"#f4-donation-main .hero","donation-programs":"#f4-donation-main #program","donation-form":"#f4-donation-main #request","donation-trust":"#f4-donation-main .trust"};
+const cmsExtraComponents={"cash-private":"#keuangan","cash-private-summary":"#f4-cash-summary-slides","cash-private-activity":"#f4-private-transactions","bank-public-banner":".v17-public-main > .v17-public-banner","bank-public-schedule":".v17-public-main > .bank-public-schedule","bank-public-metrics":"#v17PublicMetrics","bank-public-waste":"#v17WasteTypes","bank-public-guide":"#v17Program","bank-public-trend":".f4-public-insight[aria-labelledby='f4PubTrendTitle']","bank-public-types":".f4-public-insight[aria-labelledby='f4PubTypesTitle']","bank-member-card":"#f4BankMemberCard","bank-member-balance":"#f4BankAppMemberBalance","bank-admin-balance":"#f4BankAppAdminHero","bank-admin-chart":"#f4BankAdminDepositChart","bank-admin-schedule":"#f4BankAdminScheduleCard","bank-admin-operations":"#f4BankAdminOperations","bank-admin-shortcuts":"#f4BankAdminShortcuts","bank-saving-balance":"#f4BankSavingsHero","bank-saving-chart":"#f4BankSavingsChart","bank-saving-history":"#f4BankSavingsHistoryPanel","bank-deposit-form":"#pageSetoran","bank-sale-form":"#pagePenjualan","bank-report-overview":"#f4BankAdminReportOverview","bank-report-controls":"#v33ReportControls","bank-report-results":"#f4BankReportResults","book-balance":"#tab-home .bh-balance","book-actions":"#tab-home .bh-actions","book-payments":"#tab-home .bh-pay","book-recent":"#tab-home .bh-recent","book-attention":"#tab-home .bh-attention","book-monitor-panel":"#tab-monitor","book-input-panel":"#tab-input","book-cash-panel":"#tab-kas","book-report-panel":"#tab-laporan","book-history-panel":"#tab-riwayat","sa-overview-metrics":"#f4-account-page .sa-overview-grid","sa-overview-menu":"#f4-account-page .sa-work-menu","sa-accounts-panel":"#f4-account-page .sa-accounts-shell","sa-accounts-filters":"#f4-account-page .sa-account-filters","donation-hero":"#f4-donation-main .hero","donation-programs":"#f4-donation-main #program","donation-form":"#f4-donation-main #request","donation-trust":"#f4-donation-main .trust","donor-intro":"#f4-donor-preview .intro","donor-summary":"#f4-donor-preview .summary-grid","donor-program":"#f4-donor-preview #page-program","donor-transaction":"#f4-donor-preview #page-transaction","donor-receipts":"#f4-donor-preview .receipt-section","donor-updates":"#f4-donor-preview #page-update","donor-partnership":"#f4-donor-preview #page-partnership","donor-report":"#f4-donor-preview #page-report"};
 function cmsExtraComponentLayout(site){
  for(const [key,selector] of Object.entries(cmsExtraComponents))for(const node of document.querySelectorAll(selector))cmsComponentStyle(node,key,site?.components?.[key]);
 }
@@ -1286,6 +1287,7 @@ function cmsApplyPresentation(site){
  }
  apply('#side-drawer .f4-book-menu-list','book','button[data-menu-group]',n=>n.dataset.menuGroup,':scope > span:not(.f4-svg-icon):not(.f4-studio-menu-icon)');
  apply('#f4-sa-sidebar','superadmin','button[data-sa-group]',n=>n.dataset.saGroup,'.f4-direct-menu-label');
+ apply('#f4-donor-preview .tabs','donorDashboard','button[data-page]',n=>n.dataset.page,'.donor-tab-label');
  apply('#f4-direct-bar .f4-nav-links','navbar','a[data-f4-portal-target]',n=>n.dataset.f4PortalTarget,'.f4-navbar-label');
  const dock=document.getElementById('f4-direct-dock'),dockScope={public:'dockPublic',warga:'dockWarga',admin:'dockAdmin',superadmin:'dockSuperadmin'}[dock?.dataset.role];
  if(dockScope)cmsMenuApply(dock,dockScope,'button[data-dock-key]',n=>n.dataset.dockKey,'.f4-direct-dock-label',site);
@@ -1310,7 +1312,7 @@ let cmsPreviewDesign=null,cmsPreviewMounted=false;
 let cmsLiveSession=null;
 const cmsLiveAllowed=()=>sessionCheckCompleted&&!!session?.account&&role==='superadmin';
 function applyCmsDesign(design){
- const scope=['bank','book','superadmin','donasi'].includes(activePortalKey)?activePortalKey:'portal';
+ const scope=['bank','book','superadmin','donasi','donatur'].includes(activePortalKey)?activePortalKey:'portal';
  const values={...(design?.global||{}),...(design?.[scope]||{})};
  const style=document.documentElement.style;
  for(const [key,[property,min,max]] of Object.entries(cmsDesignFields)){
@@ -1331,6 +1333,7 @@ async function refreshCmsDesign(){
 }
 window.F4LiveStudio={
  isActive:()=>!!cmsLiveSession,
+ canPreviewDonor:()=>!!cmsLiveSession&&cmsLiveAllowed(),
  checkAccess(){if(cmsLiveSession&&!cmsLiveAllowed())void cmsLiveSession.close?.(false)},
  async open({site,revision,dirty=false,mode='theme'}){
   if(cmsPreviewMode||!cmsLiveAllowed())throw Error('Editor hanya tersedia untuk Superadmin terverifikasi.');
@@ -1341,7 +1344,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261205-donor-live-v5');
+  const module=await import('/portal-live/website-live-editor.js?v=20261205-donor-preview-v6');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={
@@ -1353,7 +1356,7 @@ window.F4LiveStudio={
    async navigate(path){
     if(!cmsLiveAllowed()||cmsLiveSession!==state||navigationPending)return false;
     const url=new URL(path,location.origin),key=portalKey(url.pathname);
-    if(url.origin!==location.origin||!['portal','bank','book','superadmin','donasi'].includes(key)||!mountedContent||!contentAdapters.has(key))return false;
+    if(url.origin!==location.origin||!['portal','bank','book','superadmin','donasi','donatur'].includes(key)||!mountedContent||!contentAdapters.has(key))return false;
     const ok=await navigatePortal(url.href);
     if(ok&&cmsLiveSession===state){await window.F4PortalRuntime?.waitForView?.();bridge.apply(state.site);}
     return ok;
@@ -1412,6 +1415,7 @@ window.F4LiveStudio={
     cmsLiveSession=null;cmsActiveSite=state.published;
     applyCmsDesign(state.published?.design);cmsApplyPresentation(state.published);invalidateCmsMenu();void refreshCmsDesign();
     if(back&&cmsLiveAllowed()&&!navigationPending)await navigatePortal('/superadmin/?halaman=website');
+   else if(activePortalKey==='donatur')location.replace(shellUrl('/'));
    }
   };
   cmsLiveSession=state;
