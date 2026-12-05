@@ -859,60 +859,131 @@ async function openWarga(){
 }
 function auditPage(){
  title('Pengaturan & Audit','Pemeriksaan layanan, kontrol dan jejak perubahan');
- const status=section('Koneksi layanan');const list=el('div',__f4.globals.undefined,'sa-list');status.append(list);
- for(const [name,url] of [['Sesi autentikasi','/api/v2/auth/session'],['Master warga','/api/v2/admin/residents'],['Konten projek','/api/v2/admin/content/projects']]){
- const item=el('div',__f4.globals.undefined,'sa-item'),label=el('strong',name),state=el('span','Memeriksa…','sa-chip');item.append(label,state);list.append(item);
- get(url).then(()=>state.textContent='Terhubung').catch(e=>state.textContent='Perlu diperiksa');
+ const root=el('div',__f4.globals.undefined,'sa-audit');
+ main.append(root);
+ const make=(tag,cls,text)=>el(tag,text,cls);
+ const fmt=n=>n.toLocaleString('id-ID');
+ const valid=n=>typeof n==='number'&&__f4.globals.Number.isFinite(n)&&n>=0;
+ const icon=(key)=>{
+  const paths={
+   activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+   database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+   shield:'<path d="m12 3 8 3v6c0 5-3 8-8 10-5-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>',
+   refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+   external:'<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>',
+   check:'<path d="m5 12 4 4L19 6"/>',
+   alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
+   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+   archive:'<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M3 3h18v4H3zM9 12h6"/>',
+   user:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+   cloud:'<path d="M6 19a4 4 0 0 1-1-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10z"/>'
+  };
+  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML=paths[key]||paths.activity;return svg;
+ };
+ const toolbar=make('div','sa-audit-toolbar');
+ const intro=make('div','sa-audit-intro');
+ const overall=make('div','sa-audit-overall','Memeriksa sistem…');overall.setAttribute('role','status');overall.dataset.tone='neutral';
+ const updated=make('div','sa-audit-secondary','Belum diperiksa');
+ intro.append(overall,updated);
+ const refresh=button('Cek infrastruktur',()=>void checkAll(),'sa-action sa-action-primary sa-audit-button');
+ refresh.prepend(icon('refresh'));
+ const cloud=make('a','sa-action sa-audit-button','Cloudflare');cloud.href='https://dash.cloudflare.com/';cloud.target='_blank';cloud.rel='noopener noreferrer';cloud.append(icon('external'));
+ const actions=make('div','sa-audit-actions');actions.append(refresh,cloud);toolbar.append(intro,actions);root.append(toolbar);
+ const layout=make('div','sa-audit-layout');root.append(layout);
+ const left=make('div','sa-audit-column'),right=make('div','sa-audit-column');layout.append(left,right);
+ function panel(parent,label,key,description){
+  const s=make('section','sa-audit-panel'),head=make('div','sa-audit-panel-head'),text=make('div','sa-audit-panel-title'),glyph=make('span','sa-audit-glyph');
+  glyph.append(icon(key));text.append(make('h3','sa-audit-heading',label));
+  if(description)text.append(make('div','sa-audit-secondary',description));
+  head.append(glyph,text);s.append(head);parent.append(s);return s;
  }
- const infra=section('Kesehatan infrastruktur');
- const intro=el('p','Pemeriksaan hanya saat halaman dibuka atau tombol ditekan. Tidak membaca transaksi pribadi.','f4-admin-note');
- const health=el('div',__f4.globals.undefined,'sa-list'),updated=el('p','Belum diperiksa.','f4-admin-note');
- updated.setAttribute('role','status');
- const budget=el('p','Kuota internal Keuangan Pribadi belum diperiksa.','f4-admin-note');
- const usage=el('p','Pemakaian kuota aktual belum terhubung. Tidak ada estimasi yang dianggap sebagai pemakaian nyata.','f4-admin-note');
- const cloud=el('a','Buka Cloudflare Dashboard','sa-action');cloud.href='https://dash.cloudflare.com/';cloud.target='_blank';cloud.rel='noopener noreferrer';
- const refresh=button('Cek infrastruktur',()=>void checkInfrastructure(),'sa-action');
- infra.append(intro,health,budget,updated,usage,refresh,cloud);
- const names={worker:'Worker API',mainDatabase:'Database lingkungan',personalDatabase:'Database pribadi',enabled:'Aktivasi fitur pribadi',rolloutConfigured:'Konfigurasi akses terbatas'};
- const labels={ready:'Terhubung',unbound:'Belum dipasang',schema_missing:'Skema belum tersedia',unavailable:'Perlu diperiksa',enabled:'Aktif',disabled:'Nonaktif',configured:'Dikonfigurasi',not_configured:'Belum dikonfigurasi'};
+ const usagePanel=panel(left,'Pemakaian Cloudflare','cloud','Seluruh akun · pembanding batas harian Free');
+ const usagePeriod=make('div','sa-audit-period','Memuat periode analitik…');
+ const metrics=make('div','sa-audit-metrics');
+ const usageNote=make('div','sa-audit-secondary','Analitik dapat tertunda atau disampling. Paket aktual belum diverifikasi.');
+ const errorLine=make('div','sa-audit-error-line');
+ usagePanel.append(usagePeriod,metrics,errorLine,usageNote);
+ const budgetPanel=panel(left,'Kuota Keuangan Pribadi','shield','Batas internal aplikasi, terpisah dari Cloudflare');
+ const budget=make('div','sa-audit-metrics');budgetPanel.append(budget);
+ const healthPanel=panel(right,'Kesehatan sistem','activity','Koneksi layanan dan database');
+ const health=make('div','sa-audit-status-list');healthPanel.append(health);
+ const accessPanel=panel(right,'Akses Keuangan Pribadi','lock','Aktivasi dan akses terbatas');
+ const access=make('div','sa-audit-status-list');accessPanel.append(access);
+ const servicePanel=panel(right,'Koneksi modul','database','Pemeriksaan akses baca');
+ const services=make('div','sa-audit-status-list');servicePanel.append(services);
+ const log=panel(root,'Audit & Cadangan','archive');
+ const empty=make('div','sa-audit-empty');empty.append(icon('archive'),make('div','sa-audit-secondary','Riwayat audit dan status cadangan belum tersedia.'));log.append(empty);
+ const reasons={redirect_blocked:'Pengalihan API diblokir',authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
+ const metricState=m=>m?.status==='no_data'?'Belum ada data':reasons[m?.reason]||'Belum tersedia';
+ const statusLabels={ready:'Terhubung',unbound:'Belum dipasang',schema_missing:'Skema belum tersedia',unavailable:'Perlu diperiksa',enabled:'Aktif',disabled:'Nonaktif',configured:'Dikonfigurasi',not_configured:'Belum dikonfigurasi',loading:'Memeriksa…'};
+ function statusRow(label,key,state){
+  const row=make('div','sa-audit-status'),name=make('span','sa-audit-status-name',label),glyph=make('span','sa-audit-status-icon'),s=make('span','sa-audit-state',statusLabels[state]||'Tidak diketahui');
+  glyph.append(icon(key));s.dataset.tone=['ready','enabled','configured'].includes(state)?'good':['unavailable','unbound','schema_missing'].includes(state)?'warning':'neutral';
+  row.append(glyph,name,s);return row;
+ }
+ function meter(label,used,limit,unit,unavailable){
+  const row=make('div','sa-audit-meter'),top=make('div','sa-audit-meter-top'),name=make('div','sa-audit-meter-name',label),pct=make('strong','sa-audit-percent');
+  const available=valid(used)&&valid(limit)&&limit>0,ratio=available?used/limit*100:0;
+  const tone=!available?'neutral':ratio>=90?'danger':ratio>=70?'warning':'good';
+  pct.textContent=available?ratio.toLocaleString('id-ID',{maximumFractionDigits:2})+'%':'—';pct.dataset.tone=tone;
+  top.append(name,pct);
+  const numbers=make('div','sa-audit-numbers');
+  numbers.append(make('strong','sa-audit-number',available?fmt(used):'—'),make('span','sa-audit-limit',valid(limit)?' / '+fmt(limit)+' '+unit:''));
+  const track=make('div','sa-audit-track'),fill=make('span','sa-audit-fill');fill.dataset.tone=tone;fill.style.width=(available?__f4.globals.Math.min(100,ratio):0)+'%';track.append(fill);
+  if(available){track.setAttribute('role','progressbar');track.setAttribute('aria-label',label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',(0,__f4.globals.String)(limit));track.setAttribute('aria-valuenow',(0,__f4.globals.String)(__f4.globals.Math.min(limit,used)));track.setAttribute('aria-valuetext',fmt(used)+' dari '+fmt(limit)+' '+unit);}
+  const hint=make('div','sa-audit-meter-hint',available?(used>limit?'Melebihi batas pembanding '+fmt(used-limit):'Sisa '+fmt(limit-used)+' '+unit):unavailable||'Belum tersedia');
+  row.append(top,numbers,track,hint);return row;
+ }
+ function showUsage(u){
+  const w=u?.workers,d=u?.d1;
+  const connected=u?.status==='ready'||u?.status==='partial';
+  const unavailable=u?.status==='not_connected'?'Token analitik belum terhubung':null;
+  usagePeriod.textContent=u?.day?'Periode '+u.day.split('-').reverse().join('/')+' UTC · reset 07.00 WIB':'Periode belum tersedia';
+  metrics.replaceChildren(
+   meter('Permintaan Worker',w?.status==='ready'?w.requests:null,100000,'request',unavailable||metricState(w)),
+   meter('Pembacaan database',d?.status==='ready'?d.rowsRead:null,5000000,'baris',unavailable||metricState(d)),
+   meter('Penulisan database',d?.status==='ready'?d.rowsWritten:null,100000,'baris',unavailable||metricState(d))
+  );
+  const known=w?.status==='ready'&&valid(w.errors);
+  errorLine.replaceChildren(icon(known&&w.errors===0?'check':'alert'),make('span','sa-audit-status-name','Worker error'),make('strong','sa-audit-error-number',known?fmt(w.errors):'—'));
+  errorLine.dataset.tone=known?(w.errors===0?'good':'warning'):'neutral';
+  const tokenLabels={active:'Token aktif',rejected:'Token ditolak',expired:'Token kedaluwarsa',disabled:'Token dinonaktifkan',unverified:'Status token belum terverifikasi'};
+  usageNote.textContent=(connected?'Analitik dapat tertunda atau disampling. Paket aktual belum diverifikasi.':(unavailable||tokenLabels[u?.tokenStatus]||'Analitik belum tersedia')+'. '+ 'Batas Free hanya pembanding.');
+ }
  function showInfrastructure(data){
-  health.replaceChildren();
-  const states={...data.services,enabled:data.personalFinance?.enabled?'enabled':'disabled',rolloutConfigured:data.personalFinance?.rolloutConfigured?'configured':'not_configured'};
-  for(const key of __f4.globals.Object.keys(names)){
-   const item=el('div',__f4.globals.undefined,'sa-item');item.append(el('strong',names[key]),el('span',labels[states[key]]||'Tidak diketahui','sa-chip'));health.append(item)
-  }
-  const q=data.personalFinance?.budget;
-  if(q&&(q.status==='ready'||q.status==='exhausted')){
-   budget.textContent='Kuota internal pribadi: '+q.used.toLocaleString('id-ID')+' / '+q.limit.toLocaleString('id-ID')+' unit · reset 07.00 WIB. Ini bukan pemakaian Cloudflare.';
-   if(q.status==='exhausted')budget.textContent+=' Batas tercapai.';
-  }else budget.textContent='Kuota internal pribadi belum dapat dibaca.';
-  const u=data.usage;
-  const reasons={redirect_blocked:'Pengalihan API diblokir',authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
-  const metricState=m=>m?.status==='no_data'?'Belum ada data':reasons[m?.reason]||'Belum tersedia';
-  if(u?.status==='not_connected')usage.textContent='Pemakaian Cloudflare belum terhubung. Token analitik baca diperlukan.';
-  else if(u&&(u.status==='ready'||u.status==='partial')){
-   const lines=['Analitik Cloudflare · seluruh akun · '+u.day+' UTC'];
-   if(u.workers?.status==='ready')lines.push('Worker: '+u.workers.requests.toLocaleString('id-ID')+' request · '+u.workers.errors.toLocaleString('id-ID')+' error');
-   else lines.push('Worker: '+metricState(u.workers));
-   if(u.d1?.status==='ready')lines.push('D1: '+u.d1.rowsRead.toLocaleString('id-ID')+' baris dibaca · '+u.d1.rowsWritten.toLocaleString('id-ID')+' baris ditulis');
-   else lines.push('D1: '+metricState(u.d1));
-   lines.push('Estimasi analitik; dapat tertunda atau disampling. Bukan tagihan resmi.');usage.textContent=lines.join(' | ');
-  }else if(u?.status==='unavailable'){
-   const tokenLabels={active:'Token aktif',rejected:'Token ditolak saat verifikasi',expired:'Token kedaluwarsa',disabled:'Token dinonaktifkan',unverified:'Status token belum terverifikasi'};
-   usage.textContent='Analitik Cloudflare belum tersedia · '+(tokenLabels[u.tokenStatus]||'Status token belum diketahui')+' | Worker: '+metricState(u.workers)+' | D1: '+metricState(u.d1)+'.';
-  }else usage.textContent='Analitik Cloudflare belum dapat dibaca.';
-  updated.textContent='Diperiksa '+new __f4.globals.Date(data.checkedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';
+  const s=data?.services||{},p=data?.personalFinance||{},q=p.budget;
+  health.replaceChildren(statusRow('Worker API','activity',s.worker||'unavailable'),statusRow('Database lingkungan','database',s.mainDatabase||'unavailable'),statusRow('Database pribadi','database',s.personalDatabase||'unavailable'));
+  access.replaceChildren(statusRow('Aktivasi fitur','lock',p.enabled===true?'enabled':p.enabled===false?'disabled':'unavailable'),statusRow('Akses terbatas','user',p.rolloutConfigured===true?'configured':p.rolloutConfigured===false?'not_configured':'unavailable'));
+  budget.replaceChildren(meter('Penggunaan hari ini',q&&['ready','exhausted'].includes(q.status)?q.used:null,q?.limit,'unit','Kuota belum dapat dibaca'),make('div','sa-audit-secondary','Reset 07.00 WIB · tidak membaca transaksi pribadi.'));
+  showUsage(data?.usage);
+  const ready=[s.worker,s.mainDatabase,s.personalDatabase].every(x=>x==='ready');
+  overall.replaceChildren(icon(ready?'check':'alert'),make('span','',ready?'Infrastruktur terhubung':'Infrastruktur perlu diperiksa'));
+  overall.dataset.tone=ready?'good':'warning';
+  updated.textContent=data?.checkedAt?'Diperiksa '+new __f4.globals.Date(data.checkedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.':'Waktu pemeriksaan belum tersedia';
  }
- async function checkInfrastructure(){
-  if(refresh.disabled)return;refresh.disabled=true;updated.textContent='Memeriksa…';budget.textContent='Memeriksa kuota internal…';health.replaceChildren();
-  try{const data=await get('/api/v2/admin/infrastructure');if(infra.isConnected)showInfrastructure(data)}
-  catch{if(infra.isConnected)updated.textContent='Status infrastruktur belum dapat dibaca. Periksa koneksi atau versi Worker.'}
-  finally{refresh.disabled=false}
+ const endpoints=[['Sesi autentikasi','user','/api/v2/auth/session'],['Master warga','database','/api/v2/admin/residents'],['Konten projek','archive','/api/v2/admin/content/projects']];
+ health.replaceChildren(statusRow('Worker API','activity','loading'),statusRow('Database lingkungan','database','loading'),statusRow('Database pribadi','database','loading'));
+ access.replaceChildren(statusRow('Aktivasi fitur','lock','loading'),statusRow('Akses terbatas','user','loading'));
+ services.replaceChildren(...endpoints.map(([name,key])=>statusRow(name,key,'loading')));
+ showUsage(null);budget.append(meter('Penggunaan hari ini',null,null,'unit','Memeriksa…'));
+ let lastData=null;
+ async function checkAll(){
+  if(refresh.disabled||!root.isConnected)return;
+  refresh.disabled=true;root.setAttribute('aria-busy','true');updated.textContent='Memeriksa…';
+  try{
+   const [infra,...checks]=await __f4.globals.Promise.allSettled([get('/api/v2/admin/infrastructure'),...endpoints.map(x=>get(x[2]))]);
+   if(!root.isConnected)return;
+   services.replaceChildren(...endpoints.map(([name,key],i)=>statusRow(name,key,checks[i].status==='fulfilled'?'ready':'unavailable')));
+   if(infra.status==='fulfilled'){lastData=infra.value;showInfrastructure(lastData)}
+   else{
+    if(lastData){showInfrastructure(lastData);updated.textContent+=' · pembaruan gagal (data terakhir).'}
+    else{showInfrastructure(null);updated.textContent='Pemeriksaan gagal. Coba lagi.'}
+    overall.dataset.tone='warning';overall.replaceChildren(icon('alert'),make('span','','Pemeriksaan belum berhasil'));
+   }
+  }finally{refresh.disabled=false;root.setAttribute('aria-busy','false')}
  }
- void checkInfrastructure();
- const log=section('Audit & Cadangan');
- log.append(el('p','Riwayat audit dan status cadangan belum tersedia.'));
- const btn=button('Periksa ulang koneksi',auditPage,'sa-action');status.append(btn);
+ void checkAll();
 }
 __f4.window.openWarga=openWarga;
 __f4.window.f4SuperadminNavigate=open;

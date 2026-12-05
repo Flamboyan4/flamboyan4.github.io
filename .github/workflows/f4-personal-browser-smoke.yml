@@ -2,9 +2,9 @@ name: Personal finance browser smoke
 on:
   push:
     branches: [main]
-    paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
+    paths: ['pribadi/**','portal-live/superadmin-content.js','superadmin/index.html','.github/scripts/test-audit-dashboard-browser.mjs','.github/workflows/f4-personal-browser-smoke.yml']
   pull_request:
-    paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
+    paths: ['pribadi/**','portal-live/superadmin-content.js','superadmin/index.html','.github/scripts/test-audit-dashboard-browser.mjs','.github/workflows/f4-personal-browser-smoke.yml']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
       - run: node pribadi/fields.browser.mjs
+        env:
+          F4_SCREENSHOTS: /tmp/f4-private-ui
+      - run: node .github/scripts/test-audit-dashboard-browser.mjs
         env:
           F4_SCREENSHOTS: /tmp/f4-private-ui
       - uses: actions/upload-artifact@v4

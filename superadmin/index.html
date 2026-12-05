@@ -100,6 +100,59 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
 .sa-card small{display:block;color:var(--muted);font-size:11px}.sa-card strong{display:block;font-size:22px;color:var(--navy);margin-top:6px}.sa-card span{display:block;color:var(--muted);font-size:11px}
 .sa-section{border:1px solid var(--edge);border-radius:var(--f4-panel-radius,12px);background:#fff;padding:17px;margin:12px 0}
 .sa-section h3{margin:0 0 9px;font-size:16px;color:var(--navy)}
+
+/* Pengaturan & Audit: one scoped layout owner; no shared navigation or table overrides. */
+#f4-account-page .sa-audit{display:grid;gap:18px;min-width:0;font-size:14px;line-height:1.5}
+.sa-audit-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:2px 0 4px}
+.sa-audit-intro,.sa-audit-panel-title{min-width:0}
+.sa-audit-overall{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:750;color:var(--navy)}
+.sa-audit-overall svg,.sa-audit-button svg,.sa-audit-error-line svg,.sa-audit-status-icon svg,.sa-audit-glyph svg,.sa-audit-empty svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sa-audit-overall[data-tone="good"]{color:#168344}
+.sa-audit-overall[data-tone="warning"]{color:#98621c}
+.sa-audit-secondary,.sa-audit-period,.sa-audit-meter-hint{font-size:13px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.sa-audit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sa-audit-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;text-decoration:none;font-size:14px}
+.sa-audit-button:disabled{opacity:.65;cursor:default}
+.sa-audit-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.sa-audit-column{display:grid;gap:18px;min-width:0}
+.sa-audit-panel{padding:20px;border:1px solid var(--edge);border-radius:var(--f4-panel-radius,12px);background:white;min-width:0;display:grid;gap:16px}
+.sa-audit-panel-head{display:flex;align-items:center;gap:12px;min-width:0}
+.sa-audit-glyph{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--blue)}
+.sa-audit-panel .sa-audit-heading{font-size:17px;font-weight:750;line-height:1.3;margin:0 0 2px}
+.sa-audit-period{padding-bottom:9px;border-bottom:1px solid var(--edge)}
+.sa-audit-metrics{display:grid;gap:18px;min-width:0}
+.sa-audit-meter{display:grid;gap:6px;min-width:0}
+.sa-audit-meter-top,.sa-audit-numbers{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sa-audit-meter-name{font-size:14px;font-weight:650;color:var(--navy)}
+.sa-audit-percent{font-size:15px;font-variant-numeric:tabular-nums}
+.sa-audit-percent[data-tone="good"]{color:#168344}
+.sa-audit-percent[data-tone="warning"]{color:#98621c}
+.sa-audit-percent[data-tone="danger"]{color:#b42318}
+.sa-audit-percent[data-tone="neutral"]{color:var(--muted)}
+.sa-audit-numbers{justify-content:flex-start;gap:4px 7px;line-height:1.2}
+.sa-audit-number{font-size:clamp(23px,2.2vw,30px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sa-audit-limit{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.sa-audit-track{height:9px;border-radius:12px;background:#edf0f5;overflow:hidden}
+.sa-audit-fill{height:100%;display:block;border-radius:inherit;background:#168344}
+.sa-audit-fill[data-tone="warning"]{background:#c98515}
+.sa-audit-fill[data-tone="danger"]{background:#d92d20}
+.sa-audit-fill[data-tone="neutral"]{background:#a1aab9}
+.sa-audit-error-line{display:flex;align-items:center;gap:8px;padding:12px 0 0;border-top:1px solid var(--edge);color:var(--muted)}
+.sa-audit-error-line[data-tone="good"] svg{color:#168344}
+.sa-audit-error-line[data-tone="warning"] svg{color:#b42318}
+.sa-audit-error-number{font-size:21px;color:var(--navy);font-variant-numeric:tabular-nums}
+.sa-audit-status-list{display:grid}
+.sa-audit-status{display:flex;align-items:center;gap:9px;padding:11px 0;min-width:0}
+.sa-audit-status+.sa-audit-status{border-top:1px solid var(--edge)}
+.sa-audit-status-icon{display:grid;place-items:center;color:var(--blue);flex:none}
+.sa-audit-status-name{font-size:14px;flex:1;min-width:0;overflow-wrap:anywhere}
+.sa-audit-state{font-size:12px;font-weight:650;color:var(--muted);text-align:right;max-width:49%;overflow-wrap:anywhere}
+.sa-audit-state[data-tone="good"]{color:#168344}
+.sa-audit-state[data-tone="warning"]{color:#98621c}
+.sa-audit-empty{display:flex;align-items:center;gap:10px;color:var(--muted);min-width:0}
+@media(max-width:1000px){.sa-audit-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#f4-account-page .sa-audit{gap:14px}.sa-audit-layout,.sa-audit-column{gap:14px}.sa-audit-panel{padding:16px;gap:14px}.sa-audit-actions{width:100%}.sa-audit-actions .sa-audit-button{flex:1 1 auto}.sa-audit-status-name{font-size:14px}.sa-audit-overall{font-size:16px}}
+
 .sa-list{display:grid;gap:9px}.sa-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--edge);border-radius:var(--f4-panel-radius,12px);background:#fff}
 .sa-item strong{display:block;font-size:13px}.sa-item small{display:block;color:var(--muted);font-size:11px}.sa-chip{background:var(--tint);border-radius:20px;color:var(--blue);padding:5px 9px;font-size:10px;font-weight:800}
 .sa-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--f4-control-gap,10px);margin:12px 0}
@@ -434,7 +487,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261206-analytics-transport-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261206-audit-premium-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261204-instagram-link-v3"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
