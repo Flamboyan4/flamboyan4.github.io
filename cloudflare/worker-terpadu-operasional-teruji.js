@@ -8402,10 +8402,11 @@ async function donorDashboardApi(env,who) {
     [who.id]);
   if(!donor)return safeError("Profil akun donatur tidak ditemukan.",403);
   const [programs,history,updates]=await Promise.all([
-    list(db,"SELECT p.id AS programId,c.title AS title,c.description AS description, p.fund_id AS fundId,COALESCE(SUM(CASE WHEN l.kind='incoming' THEN l.amount_rp ELSE 0 END),0) AS receivedRp,COALESCE(SUM(CASE WHEN l.kind='outgoing' THEN l.amount_rp ELSE 0 END),0) AS spentRp FROM donor_finance_links l JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? GROUP BY p.id,c.title,c.description,p.fund_id ORDER BY c.title LIMIT 100",[donor.id]),
-    list(db,"SELECT l.id,l.program_id AS programId,l.kind,l.amount_rp AS amountRp,l.note,l.proof_url AS proofUrl,e.occurred_on AS occurredOn,e.note AS treasuryNote,c.title AS programTitle FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? ORDER BY e.occurred_on DESC,l.created_at DESC LIMIT 501",[donor.id]),
+    list(db,"SELECT p.id AS programId,c.title AS title,c.description AS description, p.fund_id AS fundId,COALESCE(SUM(CASE WHEN l.kind='incoming' THEN l.amount_rp ELSE 0 END),0) AS receivedRp,COALESCE(SUM(CASE WHEN l.kind='outgoing' THEN l.amount_rp ELSE 0 END),0) AS spentRp FROM donor_finance_links l JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? GROUP BY p.id,c.title,c.description,p.fund_id ORDER BY c.title LIMIT 101",[donor.id]),
+    list(db,"SELECT l.id,l.program_id AS programId,l.kind,l.amount_rp AS amountRp,l.note,l.proof_url AS proofUrl,e.occurred_on AS occurredOn,c.title AS programTitle FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? ORDER BY e.occurred_on DESC,l.created_at DESC LIMIT 501",[donor.id]),
     list(db,"SELECT u.id,u.program_id AS programId,u.title,u.summary,u.occurred_on AS occurredOn,u.progress_percent AS progressPercent,u.photo_url AS photoUrl FROM donor_program_updates u WHERE u.status='terbit' AND EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.donor_account_id=? AND l.program_id=u.program_id AND l.kind='incoming') ORDER BY u.occurred_on DESC,u.created_at DESC LIMIT 100",[donor.id])
   ]);
+  if(programs.length>100)return safeError("Daftar program melebihi batas. Hubungi pengelola untuk laporan lengkap.",503);
   const receivedRp=programs.reduce((sum,p)=>sum+Number(p.receivedRp||0),0);
   const spentRp=programs.reduce((sum,p)=>sum+Number(p.spentRp||0),0);
   const partnershipData=await donorPartnershipData(db,donor.id);
@@ -8418,7 +8419,6 @@ async function donorAdminApi(request,env,who) {
   const db=env.DB;
   if(!await donorReady(db))return safeError("Terapkan migrasi donatur pada D1 terlebih dahulu.",503);
   if(request.method==="GET"){
-    await donorPartnershipSchema(db);
     const [accounts,programs,projects,links,updates,events,catalog]=await Promise.all([
       list(db,"SELECT id AS accountId,donor_name AS name,contact_name AS contactName,contact_email AS contactEmail,username,'donatur' AS role,status FROM donor_accounts ORDER BY donor_name LIMIT 200"),
       list(db,"SELECT p.id,p.project_id AS projectId,p.fund_id AS fundId,p.status,c.title FROM donor_programs p JOIN portal_project_cards c ON c.id=p.project_id ORDER BY c.title LIMIT 200"),
