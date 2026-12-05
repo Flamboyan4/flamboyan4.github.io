@@ -9260,31 +9260,40 @@ async function f4Infrastructure(request,env,who){
 }
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
-  if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)
-    return err("Keuangan pribadi belum diaktifkan.",503);
+  if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return err("Keuangan pribadi belum diaktifkan.",503);
   const owner=f4PersonalOwner(who);
-  // Empty allowlist deliberately denies rollout until explicitly configured.
   if(!f4PersonalAccess(env,who))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
-  const db=env.PERSONAL_DB, url=new URL(request.url);
-  const headers={"cache-control":"no-store","x-robots-tag":"noindex"};
+  const db=env.PERSONAL_DB,url=new URL(request.url),headers={"cache-control":"no-store","x-robots-tag":"noindex"};
+  const stateSQL="SELECT generation,version FROM private_vault_state WHERE owner=?";
+  const stateOf=rows=>rows?.[0]||{generation:0,version:0};
+  const out=(state,extra={})=>json({ok:true,owner,generation:state.generation,version:state.version,...extra},200,headers);
   const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
+  const validNumber=n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER-2;
+  const b64=/^[A-Za-z0-9+/]+={0,2}$/;
+  const envelope=p=>{
+    if(!p||!validPart(p.part)||typeof p.iv!=="string"||p.iv.length!==16||!b64.test(p.iv)||typeof p.ciphertext!=="string"||p.ciphertext.length<24||p.ciphertext.length>256000||p.ciphertext.length%4||!b64.test(p.ciphertext))return false;
+    try{return atob(p.iv).length===12&&atob(p.ciphertext).length>=16}catch{return false}
+  };
   if(request.method==="GET"){
-    if(url.searchParams.get("check")==="1")return json({ok:true,owner},200,headers);
-    const parts=url.searchParams.get("parts");
-    if(parts===null){
-      const rows=await db.prepare("SELECT part,revision FROM private_vault_parts WHERE owner=? ORDER BY part").bind(owner).all();
-      return json({ok:true,owner,parts:rows.results||[]},200,headers);
+    if(url.searchParams.get("check")==="1"){
+      const state=stateOf((await db.prepare(stateSQL).bind(owner).all()).results);return out(state);
     }
-    const ids=parts.split(",");
-    if(!ids.length||ids.length>12||new Set(ids).size!==ids.length||ids.some(p=>!validPart(p)))return err("Bagian data tidak valid.",400);
-    const sql="SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part IN ("+ids.map(()=>"?").join(",")+") ORDER BY part";
-    const rows=await db.prepare(sql).bind(owner,...ids).all();
-    return json({ok:true,owner,records:rows.results||[]},200,headers);
+    const parts=url.searchParams.get("parts");
+    let q;
+    if(parts===null)q=db.prepare("SELECT part,revision FROM private_vault_parts WHERE owner=? ORDER BY part").bind(owner);
+    else{
+      const ids=parts.split(",");
+      if(!ids.length||ids.length>12||new Set(ids).size!==ids.length||ids.some(p=>!validPart(p)))return err("Bagian data tidak valid.",400);
+      q=db.prepare("SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part IN ("+ids.map(()=>"?").join(",")+") ORDER BY part").bind(owner,...ids);
+    }
+    const [s,rows]=await db.batch([db.prepare(stateSQL).bind(owner),q]);
+    return out(stateOf(s.results),parts===null?{parts:rows.results||[]}:{records:rows.results||[]});
   }
   if(request.method!=="POST")return err("Metode tidak diizinkan.",405);
   if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
   if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
-  const max=270000;
+  const action=url.searchParams.get("action")||"save",max=action==="restore"?3300000:action==="delete"?4096:270000;
+  if(!["save","delete","restore"].includes(action))return err("Aksi tidak valid.",400);
   if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
   let data;try{
     const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
@@ -9292,28 +9301,52 @@ async function f4PersonalVault(request,env,who){
     const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
     data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   }catch{return err("Format tidak valid.",400)}
-  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedOwner,expectedRevision,iv,part")return err("Format tidak valid.",400);
+  if(!data||typeof data!=="object"||Array.isArray(data))return err("Format tidak valid.",400);
+  const fields=Object.keys(data).sort().join(",");
+  const required=action==="save"?"ciphertext,expectedGeneration,expectedOwner,expectedRevision,expectedVersion,iv,part":action==="delete"?"confirmation,expectedGeneration,expectedOwner,expectedVersion,password":"expectedGeneration,expectedOwner,expectedVersion,password,records";
+  if(fields!==required)return err("Format tidak valid.",400);
   if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
-  const {part,expectedRevision,iv,ciphertext}=data;
-  const b64=/^[A-Za-z0-9+/]+={0,2}$/;
-  if(!validPart(part)||!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
-      typeof iv!=="string"||iv.length!==16||!b64.test(iv)||
-      typeof ciphertext!=="string"||ciphertext.length<24||ciphertext.length>256000||ciphertext.length%4||!b64.test(ciphertext))
-    return err("Amplop enkripsi tidak valid atau kapasitas bagian penuh.",400);
-  try{if(atob(iv).length!==12||atob(ciphertext).length<16)return err("Amplop enkripsi tidak valid.",400)}
-  catch{return err("Amplop enkripsi tidak valid.",400)}
-  // Root wallets must exist before any monthly part. No implicit activation by writes.
-  const revision=expectedRevision+1;
-  let result;
-  if(expectedRevision===0){
-    const sql=part==="wallets"
-      ?"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) VALUES(?,?,?,?,?) ON CONFLICT(owner,part) DO NOTHING"
-      :"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets') ON CONFLICT(owner,part) DO NOTHING";
-    const params=[owner,part,revision,iv,ciphertext];if(part!=="wallets")params.push(owner);
-    result=await db.prepare(sql).bind(...params).run();
-  }else{
-    result=await db.prepare("UPDATE private_vault_parts SET revision=?,iv=?,ciphertext=?,updated_at=CURRENT_TIMESTAMP WHERE owner=? AND part=? AND revision=?").bind(revision,iv,ciphertext,owner,part,expectedRevision).run();
+  const {expectedGeneration:g,expectedVersion:v}=data;
+  if(!validNumber(g)||!validNumber(v))return err("Versi data tidak valid.",400);
+  const init=db.prepare("INSERT OR IGNORE INTO private_vault_state(owner) VALUES(?)").bind(owner);
+  const op=crypto.randomUUID();
+  const guard="owner=? AND generation=? AND version=?";
+  const ownOp="EXISTS(SELECT 1 FROM private_vault_state WHERE owner=? AND operation=?)";
+  const conflict=()=>err("Data berubah di perangkat lain. Muat ulang sebelum menyimpan.",409);
+  if(action==="save"){
+    const {part,expectedRevision:rev,iv,ciphertext}=data;
+    if(!envelope(data)||!validNumber(rev))return err("Amplop enkripsi tidak valid atau kapasitas bagian penuh.",400);
+    // The version claim and the encrypted write are one D1 batch transaction.
+    // A failed claim leaves the mutation guard false, including after deletion.
+    const root=part==="wallets"?"":" AND EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets')";
+    const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND COALESCE((SELECT revision FROM private_vault_parts WHERE owner=? AND part=?),0)=?"+root).bind(op,owner,g,v,owner,part,rev,...(root?[owner]:[]));
+    const write=db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,?,?,? WHERE "+ownOp+" ON CONFLICT(owner,part) DO UPDATE SET revision=excluded.revision,iv=excluded.iv,ciphertext=excluded.ciphertext,updated_at=CURRENT_TIMESTAMP").bind(owner,part,rev+1,iv,ciphertext,owner,op);
+    const [,claimed,written]=await db.batch([init,claim,write]);
+    if(Number(claimed.meta?.changes)!==1||Number(written.meta?.changes)!==1)return conflict();
+    return out({generation:g,version:v+1},{part,revision:rev+1});
   }
-  if(Number(result.meta?.changes)!==1)return err("Data berubah di perangkat lain. Muat ulang sebelum menyimpan.",409);
-  return json({ok:true,owner,part,revision},200,headers);
+  // Destructive/recovery operations require the current account password, not a second PIN.
+  if(typeof data.password!=="string"||!data.password||data.password.length>128)return err("Password diperlukan.",400);
+  if(action==="delete"&&data.confirmation!=="HAPUS DATA")return err("Konfirmasi penghapusan tidak valid.",400);
+  if(action==="restore"&&(!Array.isArray(data.records)||data.records.length<1||data.records.length>12||new Set(data.records.map(p=>p?.part)).size!==data.records.length||!data.records.some(p=>p?.part==="wallets")||data.records.some(p=>!envelope(p)||Object.keys(p).sort().join(",")!=="ciphertext,iv,part")))return err("Cadangan pemulihan tidak valid atau melebihi 12 bagian.",400);
+  // Per-owner throttle, no password in database or logs. No modification of community login counters.
+  const now=Math.floor(Date.now()/1000);
+  const [,attempt]=await db.batch([init,db.prepare("UPDATE private_vault_state SET reauth_after=? WHERE "+guard+" AND reauth_after<=?").bind(now+30,owner,g,v,now)]);
+  if(Number(attempt.meta?.changes)!==1)return err("Data berubah atau pemeriksaan password dibatasi. Coba lagi setelah 30 detik.",429);
+  const table=who.role==="donatur"?"donor_accounts":"accounts";
+  const account=await env.DB.prepare("SELECT password_hash,password_scheme FROM "+table+" WHERE id=? AND status='aktif'").bind(who.id).first();
+  if(!account||account.password_scheme!=="pbkdf2-sha256"||!await verifyPassword(data.password,account.password_hash))return err("Password akun tidak sesuai.",403);
+  if(action==="delete"){
+    const claim=db.prepare("UPDATE private_vault_state SET generation=generation+1,version=version+1,operation=? WHERE "+guard).bind(op,owner,g,v);
+    const del=db.prepare("DELETE FROM private_vault_parts WHERE owner=? AND "+ownOp).bind(owner,owner,op);
+    const [claimed]=await db.batch([claim,del]);
+    if(Number(claimed.meta?.changes)!==1)return conflict();
+    return out({generation:g+1,version:v+1},{deleted:true});
+  }
+  // Restore only into an empty vault; all parts are inserted together or none are.
+  const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=?)").bind(op,owner,g,v,owner);
+  const writes=data.records.map(p=>db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,1,?,? WHERE "+ownOp).bind(owner,p.part,p.iv,p.ciphertext,owner,op));
+  const results=await db.batch([claim,...writes]);
+  if(Number(results[0].meta?.changes)!==1||results.slice(1).some(x=>Number(x.meta?.changes)!==1))return conflict();
+  return out({generation:g,version:v+1},{restored:true});
 }

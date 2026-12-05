@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {createHash} from "node:crypto";
+import {createHash,pbkdf2Sync} from "node:crypto";
 import {DatabaseSync} from "node:sqlite";
 const source=await readFile(new URL("../worker-terpadu-operasional-teruji.js",import.meta.url),"utf8");
 const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
@@ -9,13 +9,14 @@ const db=new DatabaseSync(":memory:");db.exec(await readFile(new URL("./schema.s
 const digest=x=>createHash("sha256").update(x).digest("hex");
 const tokens={a:"a".repeat(64),b:"b".repeat(64)};
 const accounts=new Map([[digest(tokens.a),{id:"user:a",role:"anggota",status:"aktif"}],[digest(tokens.b),{id:"user:b",role:"superadmin",status:"aktif"}]]);
-const auth={prepare(){return {bind(token){return {first:async()=>accounts.get(token)||null}}}}};
+const password="fixture-password",salt=Buffer.alloc(16,7),hash="pbkdf2-sha256:100000:"+salt.toString("hex")+":"+pbkdf2Sync(password,salt,100000,32,"sha256").toString("hex");
+const auth={prepare(sql){return {bind(token){return {first:async()=>sql.startsWith("SELECT password_hash,password_scheme")?{password_hash:hash,password_scheme:"pbkdf2-sha256"}:accounts.get(token)||null}}}}};
 let queries=0;
-const storage={prepare(sql){queries++;const stmt=db.prepare(sql);return {bind(...params){return {all:async()=>({results:stmt.all(...params)}),run:async()=>({meta:{changes:stmt.run(...params).changes}})}}}}};
+const storage={prepare(sql){queries++;const stmt=db.prepare(sql);return {bind(...params){const execute=()=>/^SELECT/i.test(sql)?{results:stmt.all(...params)}:{meta:{changes:stmt.run(...params).changes}};return {execute,all:async()=>execute(),run:async()=>execute()}}}},async batch(stmts){db.exec("BEGIN");try{const results=stmts.map(s=>s.execute());db.exec("COMMIT");return results}catch(e){db.exec("ROLLBACK");throw e}}};
 const env={DB:auth,PERSONAL_DB:storage,PERSONAL_FINANCE_ENABLED:"true",PERSONAL_FINANCE_ALLOWED_OWNERS:"account:user:a,account:user:b"};
 const call=(token,data,options={})=>worker.fetch(new Request("https://api.flamboyan4.web.id/api/v2/personal/vault"+(options.query||""),{method:data?"POST":"GET",headers:{...(token?{cookie:"f4_session="+token}:{}),origin:options.origin||"https://flamboyan4.web.id",...(data?{"content-type":"application/json"}:{})},...(data?{body:JSON.stringify(data)}:{})}),options.env||env);
 test("actual Worker and SQLite schema: isolation, allowlist, metadata only, incremental reads and CAS",async()=>{
- const cipher={part:"wallets",iv:Buffer.alloc(12,1).toString("base64"),ciphertext:Buffer.alloc(32,2).toString("base64"),expectedOwner:"account:user:a",expectedRevision:0};
+ const cipher={part:"wallets",iv:Buffer.alloc(12,1).toString("base64"),ciphertext:Buffer.alloc(32,2).toString("base64"),expectedOwner:"account:user:a",expectedRevision:0,expectedGeneration:0,expectedVersion:0};
  assert.equal((await call(null)).status,401);
  assert.equal((await call(tokens.a,null,{env:{...env,PERSONAL_FINANCE_ENABLED:"false"}})).status,503);
  assert.equal((await call(tokens.a,null,{env:{...env,PERSONAL_FINANCE_ALLOWED_OWNERS:""}})).status,403);
@@ -25,11 +26,11 @@ test("actual Worker and SQLite schema: isolation, allowlist, metadata only, incr
  assert.equal((await call(tokens.a,{...cipher,part:"2026-12"})).status,409);
  assert.equal((await call(tokens.a,cipher)).status,200);
  assert.equal((await call(tokens.a,cipher)).status,409);
- const before=queries;assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);assert.equal(queries,before);
+ const before=queries;assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);assert.equal(queries,before+1);
  const b=await(await call(tokens.b,null,{query:"?owner=account:user:a&parts=wallets"})).json();assert.equal(b.owner,"account:user:b");assert.deepEqual(b.records,[]);
  const a=await(await call(tokens.a)).json();assert.deepEqual(a.parts,[{part:"wallets",revision:1}]);assert.equal(JSON.stringify(a).includes(cipher.ciphertext),false);
- const month={...cipher,part:"2026-12"};assert.equal((await call(tokens.a,month)).status,200);
- assert.equal((await call(tokens.a,{...month,expectedRevision:1})).status,200);
+ const month={...cipher,part:"2026-12",expectedVersion:1};assert.equal((await call(tokens.a,month)).status,200);
+ assert.equal((await call(tokens.a,{...month,expectedRevision:1,expectedVersion:2})).status,200);
  assert.equal((await call(tokens.a,{...month,expectedRevision:1})).status,409);
  const chunk=await(await call(tokens.a,null,{query:"?parts=2026-12"})).json();assert.equal(chunk.records.length,1);assert.equal(chunk.records[0].revision,2);assert.equal(chunk.records[0].ciphertext,cipher.ciphertext);
  assert.equal((await call(tokens.a,null,{query:"?parts=wallets,invalid"})).status,400);
@@ -50,4 +51,29 @@ test("infrastructure only superadmin, no owner or vault rows exposed",async()=>{
  assert.equal(JSON.stringify(result).includes("user:"),false);assert.equal(JSON.stringify(result).includes("ciphertext"),false);
  const off=await(await callInfra(tokens.b,"GET",{...env,DB:main,PERSONAL_DB:undefined,PERSONAL_FINANCE_ENABLED:"false"})).json();
  assert.equal(off.services.personalDatabase,"unbound");assert.equal(off.personalFinance.enabled,false);
+});
+
+test("global CAS prevents cross-month stale writes; delete invalidates old generation and restore is atomic",async()=>{
+ const a=await(await call(tokens.a)).json();assert.equal(a.version,3);assert.equal(a.generation,0);
+ const record={part:"2027-01",iv:Buffer.alloc(12,1).toString("base64"),ciphertext:Buffer.alloc(32,2).toString("base64")};
+ const post={...record,expectedOwner:"account:user:a",expectedRevision:0,expectedGeneration:0,expectedVersion:2};
+ assert.equal((await call(tokens.a,post)).status,409);
+ const del={confirmation:"HAPUS DATA",expectedOwner:"account:user:a",expectedGeneration:0,expectedVersion:3,password};
+ assert.equal((await call(tokens.b,del,{query:"?action=delete"})).status,409);
+ assert.equal((await call(tokens.a,{...del,password:"wrong"},{query:"?action=delete"})).status,403);
+ assert.equal((await call(tokens.a,del,{query:"?action=delete"})).status,429);
+ db.prepare("UPDATE private_vault_state SET reauth_after=0 WHERE owner=?").run("account:user:a");
+ const deleted=await(await call(tokens.a,del,{query:"?action=delete"})).json();
+ assert.equal(deleted.deleted,true);assert.equal(deleted.generation,1);assert.equal(deleted.version,4);
+ assert.equal((await call(tokens.a,{...post,expectedVersion:3})).status,409);
+ assert.equal((await call(tokens.a,{...post,part:"wallets",expectedGeneration:0,expectedVersion:4})).status,409);
+ assert.deepEqual((await(await call(tokens.a)).json()).parts,[]);
+ db.prepare("UPDATE private_vault_state SET reauth_after=0 WHERE owner=?").run("account:user:a");
+ const restore={expectedOwner:"account:user:a",expectedGeneration:1,expectedVersion:4,password,records:[{...record,part:"wallets"},record]};
+ const result=await(await call(tokens.a,restore,{query:"?action=restore"})).json();
+ assert.equal(result.restored,true);assert.equal(result.version,5);
+ assert.deepEqual((await(await call(tokens.a)).json()).parts,[{part:"2027-01",revision:1},{part:"wallets",revision:1}]);
+ db.prepare("UPDATE private_vault_state SET reauth_after=0 WHERE owner=?").run("account:user:a");
+ assert.equal((await call(tokens.a,{...restore,expectedVersion:5},{query:"?action=restore"})).status,409);
+ assert.equal((await(await call(tokens.b)).json()).parts.length,0);
 });

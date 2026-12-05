@@ -9,3 +9,12 @@ CREATE TABLE IF NOT EXISTS private_vault_parts (
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(owner,part)
 ) STRICT, WITHOUT ROWID;
+
+-- One monotonic owner-wide version; generation survives deletion as a tombstone.
+CREATE TABLE IF NOT EXISTS private_vault_state (
+ owner TEXT PRIMARY KEY,
+ generation INTEGER NOT NULL DEFAULT 0 CHECK(generation>=0),
+ version INTEGER NOT NULL DEFAULT 0 CHECK(version>=0),
+ operation TEXT NOT NULL DEFAULT '',
+ reauth_after INTEGER NOT NULL DEFAULT 0
+) STRICT, WITHOUT ROWID;

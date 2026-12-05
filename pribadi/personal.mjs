@@ -10,10 +10,10 @@ import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel} from
 import {statementXLSX} from "./xlsx.mjs";
 import {correctTransaction} from "./correction.mjs";
 import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,updateWallet,archiveWallet,moveWallet} from "./wallets.mjs";
-import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup} from "./backup.mjs";
+import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false;
+let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null;
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
@@ -24,7 +24,7 @@ function message(s){$("message").textContent=s}
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").hidden=true;$("wallet-editor").open=false;$("wallet-archive").open=false;gate(s);link()}
+function lock(s){++epoch;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").hidden=true;$("wallet-editor").open=false;$("wallet-archive").open=false;gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
 function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -524,52 +524,55 @@ function render(){
 }
 function navigate(next){closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-title").textContent={home:"Beranda",wallets:"Dompet",transactions:"Transaksi",reports:"Laporan",settings:"Pengaturan"}[next];message("");window.scrollTo(0,0)}
 function show(){visible=false;$("privacy").textContent="Tampilkan nominal";$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;$("month").value=localDate().slice(0,7);form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");if(document.hidden){$("app").hidden=true;$("dock").hidden=true}}
+function validState(data){if(!Number.isSafeInteger(data.generation)||data.generation<0||!Number.isSafeInteger(data.version)||data.version<0)throw Error("Versi data tidak valid.");return data}
+const keyScope=(account,g)=>account+"|"+g;
 function assertSession(data,expected,stamp){
  if(stamp!==epoch||data.owner!==expected){if(stamp===epoch)lock("Sesi akun berubah.");throw Error("Sesi akun berubah.")}
 }
 async function loadParts(data,k,stamp,{skipCache=false,verifyManifest=false}={}){
- const expected=owner;assertSession(data,expected,stamp);
- const cached=skipCache?[]:await cachedParts(expected).catch(()=>[]);
+ const expected=owner;assertSession(data,expected,stamp);validState(data);if(data.generation!==generation)throw Error("Generasi data berubah. Muat ulang.");
+ const scope=keyScope(expected,generation);
+ const cached=skipCache?[]:await cachedParts(scope).catch(()=>[]);
  let {keep,missing}=planSync(data.parts,cached);
  const wanted=new Map(data.parts.map(p=>[p.part,p.revision]));
  const found=new Map(keep.map(r=>[r.part,r]));
  for(let i=0;i<missing.length;i+=12){
   const batch=missing.slice(i,i+12),response=await request(endpoint+"?parts="+encodeURIComponent(batch.join(",")));
-  assertSession(response,expected,stamp);
+  assertSession(response,expected,stamp);validState(response);if(response.generation!==data.generation||response.version!==data.version)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
   if(!Array.isArray(response.records)||response.records.length!==batch.length)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
   for(const r of response.records){if(!batch.includes(r.part)||r.revision!==wanted.get(r.part)||found.has(r.part))throw Error("Data berubah saat sinkronisasi. Muat ulang.");found.set(r.part,r)}
  }
  const parts=new Map();
  for(const [part,record] of found)parts.set(part,await openPart(k,expected,record));
  const next=combineParts(parts);summarize(next,localDate().slice(0,7));
- if(verifyManifest){const latest=await request(endpoint);assertSession(latest,expected,stamp);if(!manifestEqual(data.parts,latest.parts))throw Error("Data berubah saat sinkronisasi. Coba lagi.");}
+ if(verifyManifest){const latest=await request(endpoint);assertSession(latest,expected,stamp);if(latest.generation!==data.generation||latest.version!==data.version||!manifestEqual(data.parts,latest.parts))throw Error("Data berubah saat sinkronisasi. Coba lagi.");}
  if(stamp!==epoch||owner!==expected)throw Error("Sesi akun berubah.");
- await cachedParts(expected,[...found.values()]).catch(()=>{});
+ await cachedParts(scope,[...found.values()]).catch(()=>{});
  if(stamp!==epoch||owner!==expected)throw Error("Sesi akun berubah.");
- records=found;ledger=next;key=k;
+ records=found;ledger=next;key=k;version=data.version;
 }
 async function save(next,part){
- if(busy||!owner||!key)throw Error("Sesi tidak tersedia.");busy=true;const stamp=epoch,currentOwner=owner;
+ if(busy||!owner||!key)throw Error("Sesi tidak tersedia.");busy=true;const stamp=epoch,currentOwner=owner,g=generation,v=version;
  try{
   validateLedger(next);summarize(next,localDate().slice(0,7));
   const expectedRevision=records.get(part)?.revision||0;
   const encrypted=await sealPart(key,currentOwner,part,expectedRevision+1,ledgerPart(next,part));
   if(stamp!==epoch)throw Error("Sesi akun berubah.");
-  const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:currentOwner,part,expectedRevision,...encrypted})});
+  const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:currentOwner,expectedGeneration:g,expectedVersion:v,part,expectedRevision,...encrypted})});
   assertSession(result,currentOwner,stamp);
-  if(result.part!==part||result.revision!==expectedRevision+1)throw Error("Konfirmasi penyimpanan tidak valid. Muat ulang.");
-  records.set(part,{part,revision:result.revision,...encrypted});ledger=next;
-  await cachedParts(currentOwner,[...records.values()]).catch(()=>{});
+  if(result.generation!==g||result.version!==v+1||result.part!==part||result.revision!==expectedRevision+1)throw Error("Konfirmasi penyimpanan tidak valid. Muat ulang.");
+  records.set(part,{part,revision:result.revision,...encrypted});ledger=next;version=result.version;
+  await cachedParts(keyScope(currentOwner,g),[...records.values()]).catch(()=>{});
   if(stamp!==epoch)return;
   render();message("Tersimpan.");
- }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else message("Konflik data. Muat ulang sebelum menyimpan kembali.")}throw e}finally{busy=false}
+ }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{busy=false}
 }
 async function initialize(){
  const stamp=epoch;
  try{
   const data=await request(endpoint);if(stamp!==epoch)return;
-  owner=data.owner;const expected=owner;
-  key=await deviceKey(owner);
+  validState(data);owner=data.owner;const expected=owner;generation=data.generation;version=data.version;const g=generation,v=version,scope=keyScope(expected,g);
+  key=await deviceKey(scope);
   if(stamp!==epoch)return;
   if(!Array.isArray(data.parts))throw Error("Indeks sinkronisasi tidak valid.");
   if(!data.parts.length){
@@ -579,23 +582,23 @@ async function initialize(){
     const backup=new Blob([JSON.stringify({format:"f4-personal-recovery-v1",owner:expected,recovery:generated.recovery})],{type:"application/json"});const url=URL.createObjectURL(backup),a=document.createElement("a");a.href=url;a.download="kunci-pemulihan-flamboyan4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     const next=emptyLedger(),part="wallets",encrypted=await sealPart(generated.key,expected,part,1,ledgerPart(next,part));
     if(stamp!==epoch)throw Error("Sesi akun berubah.");
-    const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,part,expectedRevision:0,...encrypted})});assertSession(result,expected,stamp);
-    if(result.part!==part||result.revision!==1)throw Error("Konfirmasi aktivasi tidak valid.");
-    await deviceKey(expected,generated.key);
-    assertSession(result,expected,stamp);records=new Map([[part,{part,revision:1,...encrypted}]]);ledger=next;key=generated.key;
-    await cachedParts(expected,[...records.values()]).catch(()=>{});if(stamp===epoch)show();
-   }catch(error){if(stamp===epoch){gate(error.message);button("Coba lagi",()=>location.reload())}}});return;
+    const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,part,expectedRevision:0,...encrypted})});assertSession(result,expected,stamp);
+    if(result.generation!==g||result.version!==v+1||result.part!==part||result.revision!==1)throw Error("Konfirmasi aktivasi tidak valid.");
+    await deviceKey(scope,generated.key);
+    assertSession(result,expected,stamp);records=new Map([[part,{part,revision:1,...encrypted}]]);ledger=next;key=generated.key;version=result.version;
+    await cachedParts(scope,[...records.values()]).catch(()=>{});if(stamp===epoch)show();
+   }catch(error){if(stamp===epoch){gate(error.message);button("Coba lagi",()=>location.reload())}}});restoreGate(expected,g,v,stamp);return;
   }
   if(key){try{
-    try{await loadParts(data,key,stamp)}catch(e){if(e.name!=="OperationError")throw e;await loadParts(data,key,stamp,{skipCache:true,verifyManifest:true})}
+    try{await loadParts(data,key,stamp,{verifyManifest:true})}catch(e){if(e.name!=="OperationError")throw e;await loadParts(data,key,stamp,{skipCache:true,verifyManifest:true})}
     if(stamp===epoch)show();return;
    }catch(e){if(stamp!==epoch)return;if(e.name!=="OperationError"){gate(e.message);button("Muat ulang",()=>location.reload());link();return}key=null}}
   gate("Perangkat ini memerlukan file kunci pemulihan yang Anda simpan saat aktivasi. Tidak ada PIN harian.");
   const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label","Pilih file kunci pemulihan");$("gate-actions").append(input);
   input.addEventListener("change",async()=>{input.disabled=true;try{
    const file=input.files[0];if(!file||file.size>4096)throw Error("File tidak valid.");const k=await parseRecovery(JSON.parse(await file.text()),expected);
-   const fresh=await request(endpoint);assertSession(fresh,expected,stamp);await loadParts(fresh,k,stamp,{skipCache:true,verifyManifest:true});await deviceKey(expected,k);if(stamp===epoch){recoveryVerified=true;show();}
-  }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"Kunci pemulihan tidak sesuai.":e.message}finally{input.disabled=false}});link();
+   const fresh=await request(endpoint);assertSession(fresh,expected,stamp);await loadParts(fresh,k,stamp,{skipCache:true,verifyManifest:true});await deviceKey(scope,k);if(stamp===epoch){recoveryVerified=true;show();}
+  }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"Kunci pemulihan tidak sesuai.":e.message}finally{input.disabled=false}});deleteGate(expected,g,v,stamp);link();
  }catch(e){if(stamp===epoch){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.message);link()}}
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.nav)));
@@ -622,9 +625,9 @@ $("logout").addEventListener("click",async()=>{if(busy)return;try{await request(
 // No vault download or D1 private-table query just to check an active session.
 let checking=false,lastCheck=0,checkAgain=false;
 async function checkSession(force=false){
- if(!ledger)return;if(checking){if(force)checkAgain=true;return}if(!force&&Date.now()-lastCheck<120000)return;
+ if(!ledger||busy)return;if(checking){if(force)checkAgain=true;return}if(!force&&Date.now()-lastCheck<120000)return;
  checking=true;const stamp=epoch,expected=owner;
- try{const data=await request(endpoint+"?check=1");assertSession(data,expected,stamp);lastCheck=Date.now();if(!document.hidden&&ledger){$("app").hidden=false;$("dock").hidden=false}}
+ try{const data=await request(endpoint+"?check=1");assertSession(data,expected,stamp);if(data.generation!==generation||data.version!==version){lock("Data berubah di perangkat lain. Sinkronkan kembali.");button("Muat ulang",()=>location.reload());return}lastCheck=Date.now();if(!document.hidden&&ledger){$("app").hidden=false;$("dock").hidden=false}}
  catch(e){if(stamp===epoch)lock(e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.")}
  finally{checking=false;if(checkAgain){checkAgain=false;if(ledger&&!document.hidden)void checkSession(true)}}
 }
@@ -686,9 +689,48 @@ $("forget-device").addEventListener("click",async()=>{
  const stamp=epoch,expected=owner;busy=true;
  try{
   await checkBackupSession(stamp,expected);
-  await cachedParts(expected,null);await deviceKey(expected,null);
+  await cachedParts(keyScope(expected,generation),null);await deviceKey(keyScope(expected,generation),null);
   if(stamp===epoch){lock("Kunci perangkat dilepas. Muat ulang dan gunakan file kunci pemulihan.");button("Muat ulang",()=>location.reload())}
  }catch(e){if(stamp===epoch)backupStatus(e.message)}finally{busy=false}
 });
+
+async function eraseVault(expected,g,v,stamp,password,confirmation){
+ if(stamp!==epoch||!confirm("Hapus seluruh data keuangan pribadi dari penyimpanan aktif? Tindakan ini tidak dapat dibatalkan tanpa cadangan."))return false;
+ const result=await request(endpoint+"?action=delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,password,confirmation})});
+ assertSession(result,expected,stamp);
+ if(!result.deleted||result.generation!==g+1||result.version!==v+1)throw Error("Konfirmasi penghapusan tidak valid.");
+ const scope=keyScope(expected,g);await Promise.allSettled([cachedParts(scope,null),deviceKey(scope,null)]);
+ if(stamp===epoch){lock("Data pribadi di penyimpanan aktif telah dihapus. Akun lingkungan tetap tersedia.");button("Kembali ke awal",()=>location.reload())}
+ return true;
+}
+$("delete-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ledger||busy)return;const f=e.currentTarget,stamp=epoch,expected=owner,g=generation,v=version,password=f.elements.password.value,confirmation=f.elements.confirmation.value;f.elements.password.value="";busy=true;
+ try{await eraseVault(expected,g,v,stamp,password,confirmation)}catch(error){if(stamp===epoch)backupStatus(error.message)}finally{busy=false}
+});
+function gateInput(type,label){
+ const el=document.createElement("input");el.type=type;el.setAttribute("aria-label",label);if(type==="file")el.accept=".json,application/json";else el.placeholder=label;return el;
+}
+function deleteGate(expected,g,v,stamp){
+ const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Tidak memiliki kunci? Hapus data pribadi";details.append(summary);
+ const p=document.createElement("p");p.textContent="Data aktif akan dihapus tanpa menghapus akun. Cadangan lama dan retensi layanan tidak ikut dihapus.";details.append(p);
+ const pass=gateInput("password","Password akun"),confirmation=gateInput("text","Ketik HAPUS DATA"),submit=document.createElement("button");pass.autocomplete="current-password";submit.type="button";submit.textContent="Hapus data pribadi";details.append(pass,confirmation,submit);$("gate-actions").append(details);
+ submit.onclick=async()=>{if(busy||stamp!==epoch)return;const password=pass.value;pass.value="";busy=true;try{await eraseVault(expected,g,v,stamp,password,confirmation.value)}catch(e){if(stamp===epoch)$("status").textContent=e.message}finally{busy=false}};
+}
+function restoreGate(expected,g,v,stamp){
+ const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Pulihkan cadangan";details.append(summary);
+ const p=document.createElement("p");p.textContent="Pemulihan hanya ke ruang kosong, maksimal 12 bagian (dompet dan bulan). Pilih cadangan dan kunci pemulihan yang cocok.";details.append(p);
+ const b=gateInput("file","File cadangan"),k=gateInput("file","File kunci pemulihan"),pass=gateInput("password","Password akun"),submit=document.createElement("button");pass.autocomplete="current-password";submit.type="button";submit.textContent="Pulihkan";details.append(b,k,pass,submit);$("gate-actions").append(details);
+ submit.onclick=async()=>{
+  if(busy||stamp!==epoch)return;busy=true;const password=pass.value;pass.value="";
+  try{
+   if(!b.files[0]||b.files[0].size>3300000||!k.files[0]||k.files[0].size>4096||!password)throw Error("Pilih kedua file dan isi password. Batas cadangan pemulihan 3,3 MB.");
+   const recovery=await parseRecovery(JSON.parse(await k.files[0].text()),expected),data=await prepareRestore(JSON.parse(await b.files[0].text()),expected,recovery);
+   if(stamp!==epoch||!confirm("Pulihkan "+data.wallets+" dompet dan "+data.transactions+" transaksi ke ruang kosong?"))return;
+   const result=await request(endpoint+"?action=restore",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,password,records:data.records})});
+   assertSession(result,expected,stamp);if(!result.restored||result.generation!==g||result.version!==v+1)throw Error("Konfirmasi pemulihan tidak valid.");
+   await deviceKey(keyScope(expected,g),recovery);if(stamp===epoch)location.reload();
+  }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"Kunci tidak cocok atau cadangan rusak.":e.message}finally{busy=false}
+ };
+}
 
 installFields();initialize();
