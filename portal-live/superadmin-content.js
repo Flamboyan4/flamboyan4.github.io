@@ -887,7 +887,7 @@ function auditPage(){
    if(q.status==='exhausted')budget.textContent+=' Batas tercapai.';
   }else budget.textContent='Kuota internal pribadi belum dapat dibaca.';
   const u=data.usage;
-  const reasons={authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
+  const reasons={redirect_blocked:'Pengalihan API diblokir',authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
   const metricState=m=>m?.status==='no_data'?'Belum ada data':reasons[m?.reason]||'Belum tersedia';
   if(u?.status==='not_connected')usage.textContent='Pemakaian Cloudflare belum terhubung. Token analitik baca diperlukan.';
   else if(u&&(u.status==='ready'||u.status==='partial')){

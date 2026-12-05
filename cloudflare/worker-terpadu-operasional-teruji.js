@@ -9274,8 +9274,11 @@ function f4PersonalAccess(env,who){
 }
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
 // Read-only account analytics; never use the deploy token or return raw upstream data.
+// Compatibility dates before 2026-12-22 can reject redirect:"error" before network I/O.
+// manual + non-2xx rejection keeps credentials on the fixed API origin without changing runtime flags.
 const F4_ANALYTICS_ENDPOINT="https://api.cloudflare.com/client/v4/graphql";
 function f4AnalyticsFailure(status,errors=[]){
+ if(status>=300&&status<400)return "redirect_blocked";
  if(status===401)return "authentication";
  if(status===403)return "permission";
  if(status===429)return "rate_limit";
@@ -9292,7 +9295,7 @@ function f4AnalyticsFailure(status,errors=[]){
 async function f4VerifyAnalyticsToken(token,account){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3500);
  try{
-  const res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+account+"/tokens/verify",{method:"GET",redirect:"error",headers:{"Authorization":"Bearer "+token,"Accept":"application/json"},signal:abort.signal});
+  const res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+account+"/tokens/verify",{method:"GET",redirect:"manual",headers:{"Authorization":"Bearer "+token,"Accept":"application/json"},signal:abort.signal});
   if(!res.ok)return res.status===401||res.status===403?"rejected":"unverified";
   const data=await res.json(),status=data?.result?.status;
   return data?.success===true&&["active","disabled","expired"].includes(status)?status:"unverified";
@@ -9308,7 +9311,7 @@ async function f4CloudflareUsage(env){
  async function query(query,variables,key,fields){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6500);
   try{
-   const res=await fetch(F4_ANALYTICS_ENDPOINT,{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables}),signal:abort.signal});
+   const res=await fetch(F4_ANALYTICS_ENDPOINT,{method:"POST",redirect:"manual",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables}),signal:abort.signal});
    if(!res.ok)return {status:"unavailable",reason:f4AnalyticsFailure(res.status)};
    const data=await res.json(),accounts=data?.data?.viewer?.accounts;
    if(data.errors?.length)return {status:"unavailable",reason:f4AnalyticsFailure(res.status,data.errors)};
