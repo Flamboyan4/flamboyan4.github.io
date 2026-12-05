@@ -9270,7 +9270,9 @@ async function f4PrivateBudgetStatus(db){
 function f4PersonalOwner(who){return (who.role==="donatur"?"donor:":"account:")+who.id}
 function f4PersonalAccess(env,who){
  if(!who||env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return false;
- const owners=f4PrivateOwners(env);return owners.length<=F4_PRIVATE_PILOT_MAX&&owners.includes(f4PersonalOwner(who));
+ const owners=f4PrivateOwners(env);
+ if(owners.length===1&&owners[0]==="@warga")return who.status==="aktif"&&["anggota","admin","superadmin"].includes(who.role);
+ return owners.length<=F4_PRIVATE_PILOT_MAX&&owners.includes(f4PersonalOwner(who));
 }
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
 // Read-only account analytics; never use the deploy token or return raw upstream data.
@@ -9347,7 +9349,7 @@ async function f4Infrastructure(request,env,who){
  };
  const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready WHERE (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('private_vault_parts','private_vault_state'))=2")]);
  const [budget,usage]=await Promise.all([f4PrivateBudgetStatus(env.PERSONAL_DB),f4CloudflareUsage(env)]),ownerCount=f4PrivateOwners(env).length;
- return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage},200,{"cache-control":"no-store"});
+ return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,rolloutMode:f4PrivateOwners(env).join(",")==="@warga"?"residents":"pilot",pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage},200,{"cache-control":"no-store"});
 }
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);

@@ -130,3 +130,16 @@ test("account analytics read-only, role guard, no secret leakage, partial and mi
   const blocked=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"f".repeat(32)})).json();assert.equal(redirects,3);assert.equal(blocked.usage.workers.reason,"redirect_blocked");assert.equal(blocked.usage.d1.reason,"redirect_blocked");assert.equal(blocked.usage.tokenStatus,"unverified");assert.equal(JSON.stringify(blocked).includes("untrusted.example"),false);
  }finally{globalThis.fetch=original}
 });
+
+test("automatic resident access uses authenticated role and preserves owner isolation",async()=>{
+ const auto={...env,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga"};
+ assert.equal((await call(null,null,{env:auto})).status,401);
+ assert.equal((await call(tokens.a,null,{query:"?check=1",env:auto})).status,200);
+ assert.equal((await call(tokens.b,null,{query:"?check=1",env:auto})).status,200);
+ const x=await(await call(tokens.b,null,{query:"?owner=account:user:a&parts=wallets",env:auto})).json();
+ assert.equal(x.owner,"account:user:b");assert.deepEqual(x.records,[]);
+ const donor={...auth,prepare(){return {bind(){return {first:async()=>({id:"donor:x",role:"donatur",status:"aktif"})}}}}};
+ assert.equal((await call(tokens.a,null,{env:{...auto,DB:donor}})).status,403);
+ assert.equal((await call(tokens.a,null,{env:{...auto,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga,account:user:a"}})).status,200); // explicit owner only, sentinel not wildcard in mixed lists
+ assert.equal((await call(tokens.b,null,{env:{...auto,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga,account:user:a"}})).status,403);
+});

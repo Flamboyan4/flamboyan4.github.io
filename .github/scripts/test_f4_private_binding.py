@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from f4_api_release import private_additions, validate_bindings, d1_id, pilot_changes, PILOT_OWNER
+from f4_api_release import private_additions, validate_bindings, d1_id, pilot_changes, PILOT_OWNER, auto_access_changes
 from f4_private_infra import PRIVATE_DB
 from test_f4_private_infra import Fake
 import json
@@ -59,6 +59,16 @@ class TestFirstPilot(TestPrivateBinding):
                 return [{"success":True,"results":[{"n":count}]}]
             return original(path,method,data,ctype)
         return f,old,call
+    def test_auto_access_only_changes_rollout(self):
+        f,old,call=self.pilot_fixture()
+        additions,replacements=pilot_changes(call,old)
+        current={**old,**{x["name"]:x for x in additions+replacements}}
+        changes=auto_access_changes(call,current)
+        self.assertEqual(changes,[{"name":"PERSONAL_FINANCE_ALLOWED_OWNERS","type":"plain_text","text":"@warga"}])
+        new={**current,**{x["name"]:x for x in changes}}
+        validate_bindings(current,new,[],changes)
+        self.assertEqual(auto_access_changes(call,new),[])
+        with self.assertRaises(AssertionError):auto_access_changes(call,old)
     def test_exact_first_account_only(self):
         f,old,call=self.pilot_fixture()
         additions,replacements=pilot_changes(call,old)

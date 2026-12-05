@@ -1,4 +1,4 @@
-import {emptyLedger,newKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs";
+import {emptyLedger,ensureDeviceKey,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-simple-entry-v1";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,kindLabel} from "./statement.mjs";
@@ -493,7 +493,7 @@ function closeWalletEditor(){
 function openWalletEditor(id=null){
  if(!ledger||busy)return;
  const w=ledger.wallets.find(x=>x.id===id),f=$("wallet-form"),v=f.elements;editingWallet=w?.id||null;f.reset();
- v.name.value=w?.name||"";v.opening.value=w?.opening??0;v.opening.readOnly=!!w;
+ v.name.value=w?.name||"";v.opening.value=w?.opening??0;v.opening.readOnly=!!w&&records.has("wallets");
  v.kind.value=w?.kind||"other";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||"teal";v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
  $("wallet-editor-title").textContent=w?"Ubah dompet":"Tambah dompet";$("wallet-editor").hidden=false;$("wallet-editor").open=true;$("wallet-error").textContent="";refreshFields();v.name.focus();
 }
@@ -525,6 +525,7 @@ $("wallet-cancel").addEventListener("click",closeWalletEditor);
 $("wallet-form").elements.kind.addEventListener("change",()=>{const v=$("wallet-form").elements;v.icon.value=({cash:"wallet",bank:"bank",ewallet:"phone",savings:"shield",other:"coins"})[v.kind.value];refreshFields()});
 
 function render(){
+ $("restore-empty").hidden=records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
  const today=localDate(),m=today.slice(0,7),s=summarize(ledger,m,today),report=summarize(ledger,$("month").value||m,today);
  $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
  renderWallets(s);
@@ -567,13 +568,17 @@ async function save(next,part){
  if(busy||!owner||!key)throw Error("Sesi tidak tersedia.");busy=true;const stamp=epoch,currentOwner=owner,g=generation,v=version;
  try{
   validateLedger(next);summarize(next,localDate().slice(0,7));
-  const expectedRevision=records.get(part)?.revision||0;
-  const encrypted=await sealPart(key,currentOwner,part,expectedRevision+1,ledgerPart(next,part));
-  if(stamp!==epoch)throw Error("Sesi akun berubah.");
-  const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:currentOwner,expectedGeneration:g,expectedVersion:v,part,expectedRevision,...encrypted})});
-  assertSession(result,currentOwner,stamp);
-  if(result.generation!==g||result.version!==v+1||result.part!==part||result.revision!==expectedRevision+1)throw Error("Konfirmasi penyimpanan tidak valid. Muat ulang.");
-  records.set(part,{part,revision:result.revision,...encrypted});ledger=next;version=result.version;
+  const persist=async (value,name)=>{
+   const expectedRevision=records.get(name)?.revision||0,expectedVersion=version;
+   const encrypted=await sealPart(key,currentOwner,name,expectedRevision+1,ledgerPart(value,name));
+   if(stamp!==epoch)throw Error("Sesi akun berubah.");
+   const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:currentOwner,expectedGeneration:g,expectedVersion,part:name,expectedRevision,...encrypted})});
+   assertSession(result,currentOwner,stamp);
+   if(result.generation!==g||result.version!==expectedVersion+1||result.part!==name||result.revision!==expectedRevision+1)throw Error("Konfirmasi penyimpanan tidak valid. Muat ulang.");
+   records.set(name,{part:name,revision:result.revision,...encrypted});version=result.version;
+  };
+  if(part!=="wallets"&&!records.has("wallets"))await persist(ledger,"wallets");
+  await persist(next,part);ledger=next;
   await cachedParts(keyScope(currentOwner,g),[...records.values()]).catch(()=>{});
   if(stamp!==epoch)return;
   render();message("Tersimpan.");
@@ -588,30 +593,22 @@ async function initialize(){
   if(stamp!==epoch)return;
   if(!Array.isArray(data.parts))throw Error("Indeks sinkronisasi tidak valid.");
   if(!data.parts.length){
-   gate("Aktifkan secara opsional. Tidak ada PIN tambahan. Simpan kunci pemulihan untuk perangkat baru.");
-   button("Aktifkan Keuangan Pribadi",async e=>{e.currentTarget.disabled=true;try{
-    const generated=await newKey();
-    const backup=new Blob([JSON.stringify({format:"f4-personal-recovery-v1",owner:expected,recovery:generated.recovery})],{type:"application/json"});const url=URL.createObjectURL(backup),a=document.createElement("a");a.href=url;a.download="kunci-pemulihan-flamboyan4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    const next=emptyLedger(),part="wallets",encrypted=await sealPart(generated.key,expected,part,1,ledgerPart(next,part));
-    if(stamp!==epoch)throw Error("Sesi akun berubah.");
-    const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,part,expectedRevision:0,...encrypted})});assertSession(result,expected,stamp);
-    if(result.generation!==g||result.version!==v+1||result.part!==part||result.revision!==1)throw Error("Konfirmasi aktivasi tidak valid.");
-    await deviceKey(scope,generated.key);
-    assertSession(result,expected,stamp);records=new Map([[part,{part,revision:1,...encrypted}]]);ledger=next;key=generated.key;version=result.version;
-    await cachedParts(scope,[...records.values()]).catch(()=>{});if(stamp===epoch)show();
-   }catch(error){if(stamp===epoch){gate(error.message);button("Coba lagi",()=>location.reload())}}});restoreGate(expected,g,v,stamp);return;
+   key=await ensureDeviceKey(scope);if(stamp!==epoch)return;
+   // No automatic financial write or mandatory setup. The initial cash wallet is local until the first save.
+   records=new Map();ledger={...emptyLedger(),wallets:[{id:"cash",name:"Tunai",opening:0,kind:"cash",icon:"wallet",color:"teal",primary:true,archived:false}]};
+   show();return;
   }
   if(key){try{
     try{await loadParts(data,key,stamp,{verifyManifest:true})}catch(e){if(e.name!=="OperationError")throw e;await loadParts(data,key,stamp,{skipCache:true,verifyManifest:true})}
     if(stamp===epoch)show();return;
    }catch(e){if(stamp!==epoch)return;if(e.name!=="OperationError"){gate(e.message);button("Muat ulang",()=>location.reload());link();return}key=null}}
-  gate("Perangkat ini memerlukan file kunci pemulihan yang Anda simpan saat aktivasi. Tidak ada PIN harian.");
+  gate("Data sudah ada pada perangkat lain. Buka dengan file pemulihan jika tersedia. Jika belum punya, unduh dari Pengaturan pada perangkat lama.");
   const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label","Pilih file kunci pemulihan");$("gate-actions").append(input);
   input.addEventListener("change",async()=>{input.disabled=true;try{
    const file=input.files[0];if(!file||file.size>4096)throw Error("File tidak valid.");const k=await parseRecovery(JSON.parse(await file.text()),expected);
    const fresh=await request(endpoint);assertSession(fresh,expected,stamp);await loadParts(fresh,k,stamp,{skipCache:true,verifyManifest:true});await deviceKey(scope,k);if(stamp===epoch){recoveryVerified=true;show();}
   }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"Kunci pemulihan tidak sesuai.":e.message}finally{input.disabled=false}});deleteGate(expected,g,v,stamp);link();
- }catch(e){if(stamp===epoch){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.message);link()}}
+ }catch(e){if(stamp===epoch){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.status===403?"Akun yang sedang digunakan belum memiliki akses Keuangan Pribadi. Pastikan masuk dengan akun warga atau pengelola.":e.message);link()}}
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.nav)));
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||!activeWallets(ledger).length){navigate("wallets");message("Tambahkan dompet aktif terlebih dahulu.");return}navigate("transactions");setTransactionView("entry");clearTemplate();form.elements.type.value=b.dataset.action;form.elements.wallet.value=defaultWallet(ledger)?.id||"";toggleTarget();if(b.dataset.action==="transfer")form.elements.target.value=activeWallets(ledger).find(w=>w.id!==form.elements.wallet.value)?.id||"";refreshFields()}));
@@ -623,7 +620,7 @@ $("wallet-form").addEventListener("submit",async e=>{
  const patch={name:v.name.value.trim(),kind:v.kind.value,icon:v.icon.value,color:v.color.value,primary:v.primary.checked};
  try{
   let next;
-  if(editingWallet)next=updateWallet(ledger,editingWallet,patch);
+  if(editingWallet){next=updateWallet(ledger,editingWallet,patch);if(!records.has("wallets"))next=validateLedger({...next,wallets:next.wallets.map(w=>w.id===editingWallet?{...w,opening:Number(v.opening.value)}:w)})}
   else next=validateLedger({...ledger,wallets:[...ledger.wallets.map(w=>patch.primary?{...w,primary:false}:w),{id:crypto.randomUUID(),...patch,opening:Number(v.opening.value),archived:false}]});
   await save(next,"wallets");if(patch.primary)form.elements.wallet.value=defaultWallet(ledger)?.id||"";closeWalletEditor();message("Dompet tersimpan.")
  }catch(error){$("wallet-error").textContent=error.message}
@@ -663,6 +660,18 @@ async function checkBackupSession(stamp,expected){
  if(data.generation!==generation||data.version!==version){lock("Data berubah di perangkat lain. Sinkronkan kembali sebelum melanjutkan.");button("Muat ulang",()=>location.reload());throw Error("Versi data berubah.")}
  if(document.hidden)throw Error("Buka kembali halaman sebelum melanjutkan.");
 }
+$("restore-empty").addEventListener("click",()=>{
+ if(!ledger||busy||records.size!==0)return;
+ const expected=owner,g=generation,v=version,stamp=epoch;
+ gate("Pulihkan cadangan (opsional).");restoreGate(expected,g,v,stamp);button("Kembali ke Beranda",()=>show());
+});
+$("recovery-download").addEventListener("click",async()=>{
+ if(!ledger||busy||!key)return;const stamp=epoch,expected=owner,k=key;busy=true;
+ try{await checkBackupSession(stamp,expected);const recovery=await exportRecoveryKey(k);if(stamp!==epoch||document.hidden)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format:"f4-personal-recovery-v1",owner:expected,recovery})],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kunci-pemulihan-flamboyan4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ backupStatus("File pemulihan dibuat. Simpan secara pribadi dan terpisah dari cadangan.");
+ }catch(e){if(stamp===epoch)backupStatus(e.message)}finally{finishBusy()}
+});
 $("backup-export").addEventListener("click",async()=>{
  if(!ledger||busy||!key)return;const stamp=epoch,expected=owner,k=key;busy=true;
  try{

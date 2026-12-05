@@ -3,16 +3,16 @@ const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
 export const emptyLedger=()=>({version:1,wallets:[],transactions:[],templates:[],budgets:[],goals:[],wealth:[]});
 export const toBase64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
 export const fromBase64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
-export async function newKey(){
+export async function newKey(extractable=false){
   const raw=crypto.getRandomValues(new Uint8Array(32));
-  const key=await importKey(toBase64(raw));
+  const key=await importKey(toBase64(raw),extractable);
   const recovery=toBase64(raw);raw.fill(0);
   return {key,recovery};
 }
-export async function importKey(recovery){
+export async function importKey(recovery,extractable=false){
   const raw=fromBase64(recovery);
   if(raw.length!==32)throw Error("Kunci pemulihan tidak valid.");
-  try{return await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"])}
+  try{return await crypto.subtle.importKey("raw",raw,"AES-GCM",extractable,["encrypt","decrypt"])}
   finally{raw.fill(0)}
 }
 export const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
@@ -111,6 +111,20 @@ export function summarize(l,month,through=null){
 export async function deviceKey(owner,write){
   const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-keys",1);req.onupgradeneeded=()=>req.result.createObjectStore("keys");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
   try{return await new Promise((resolve,reject)=>{const tx=db.transaction("keys",write===undefined?"readonly":"readwrite"),store=tx.objectStore("keys"),req=write===null?store.delete(owner):write===undefined?store.get(owner):store.put(write,owner);tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+}
+
+// New vault keys are exportable only for an explicit, optional local recovery file.
+// Atomically choose the existing device key, even if two tabs open a new vault together.
+export async function ensureDeviceKey(scope){
+ const candidate=(await newKey(true)).key;
+ const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-keys",1);req.onupgradeneeded=()=>req.result.createObjectStore("keys");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction("keys","readwrite"),store=tx.objectStore("keys"),req=store.get(scope);let selected;
+ req.onsuccess=()=>{selected=req.result||candidate;if(!req.result)store.put(candidate,scope)};
+ tx.oncomplete=()=>resolve(selected);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+}
+export async function exportRecoveryKey(key){
+ if(!key?.extractable)throw Error("Kunci lama tidak dapat diekspor ulang. Gunakan file pemulihan yang sudah ada.");
+ const raw=new Uint8Array(await crypto.subtle.exportKey("raw",key));try{return toBase64(raw)}finally{raw.fill(0)}
 }
 
  // Only encrypted records are persisted; cache is an optimization, not the source of truth.

@@ -20,6 +20,31 @@ try{
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),month=today.slice(0,7);
  const owner="account:browser-fixture",generated=await newKey(),fixture={...emptyLedger(),wallets:[{id:"bank",name:"Rekening bank utama dengan nama panjang",opening:5000000,kind:"bank",primary:true,icon:"bank",color:"blue"},{id:"cash",name:"Tunai",opening:200000,kind:"cash"},{id:"goal",name:"Dana darurat",opening:500000,kind:"savings"}],transactions:[{id:"t1",date:today,type:"expense",wallet:"bank",amount:350000,category:"Belanja",note:"Contoh pengeluaran",priority:"need"},{id:"t2",date:today,type:"income",wallet:"bank",amount:1000000,category:"Gaji",note:""}],budgets:[{id:"b",month,category:"Belanja",limit:900000}],goals:[{id:"g",name:"Dana darurat",wallet:"goal",target:2000000,deadline:null}],wealth:[{id:"d",kind:"debt",name:"Utang contoh",value:300000,asOf:today,due:today,note:""}]};
  const initial=new Map();for(const part of ["wallets",month])initial.set(part,{part,revision:1,...await sealPart(generated.key,owner,part,1,ledgerPart(fixture,part))});
+ {
+  const page=await browser.newPage({viewport:{width:390,height:800}}),errors=[];let version=0,downloads=0;const posts=[],records=new Map(),owner="account:new-fixture";
+  page.on("pageerror",e=>errors.push(e.message));page.on("download",()=>downloads++);
+  await page.route("https://api.flamboyan4.web.id/**",async route=>{
+   const req=route.request(),url=new URL(req.url()),headers={"access-control-allow-origin":origin,"access-control-allow-credentials":"true","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type"};
+   const send=(status,data)=>route.fulfill({status,contentType:"application/json",headers,body:JSON.stringify(data)});
+   if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+   const state=()=>({ok:true,owner,generation:0,version});
+   if(req.method()==="POST"){const p=req.postDataJSON();assert.equal(p.expectedOwner,owner);assert.equal(p.expectedVersion,version);const record={part:p.part,revision:p.expectedRevision+1,iv:p.iv,ciphertext:p.ciphertext};posts.push(record);records.set(p.part,record);version++;return send(200,{...state(),part:p.part,revision:record.revision})}
+   if(url.searchParams.get("check")==="1")return send(200,state());
+   if(url.searchParams.has("parts"))return send(200,{...state(),records:url.searchParams.get("parts").split(",").map(p=>records.get(p))});
+   return send(200,{...state(),parts:[...records.values()].map(({part,revision})=>({part,revision}))});
+  });
+  await page.goto(origin+"/pribadi/");await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.equal(posts.length,0);assert.equal(downloads,0);
+  assert.match(await page.locator("#home-wallets").innerText(),/Tunai/);
+  await page.locator('[data-action="income"]').click();assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"cash");
+  await page.locator('#transaction-form input[name="amount"]').fill("25000");await page.locator('#transaction-form input[name="category"]').fill("Uji awal");
+  await page.locator('#transaction-form button:not([type])').click();await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"));
+  assert.deepEqual(posts.map(x=>x.part),["wallets",month]);assert.equal(downloads,0);
+  await page.reload();await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.equal(posts.length,2);assert.match(await page.locator("#recent").innerText(),/Uji awal/);
+  await page.locator('[data-nav="settings"]').click();const event=page.waitForEvent("download");await page.locator("#recovery-download").click();const dl=await event;
+  const raw=JSON.parse(readFileSync(await dl.path(),"utf8")),m=await import("./vault.mjs"),k=await m.importKey(raw.recovery);
+  assert.equal(raw.owner,owner);assert.equal((await openPart(k,owner,posts[1])).transactions[0].amount,25000);assert.deepEqual(errors,[]);await page.close();
+  console.log("FIRST_OPEN_NO_ACTIVATION_NO_DOWNLOAD_OK");
+ }
  for(const width of [390,768,1366]){
   const page=await browser.newPage({viewport:{width,height:800}}),errors=[];
   page.on("pageerror",e=>errors.push(e.message));page.on("dialog",dialog=>dialog.accept());

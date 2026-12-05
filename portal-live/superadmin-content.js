@@ -954,7 +954,7 @@ function auditPage(){
  function showInfrastructure(data){
   const s=data?.services||{},p=data?.personalFinance||{},q=p.budget;
   health.replaceChildren(statusRow('Worker API','activity',s.worker||'unavailable'),statusRow('Database lingkungan','database',s.mainDatabase||'unavailable'),statusRow('Database pribadi','database',s.personalDatabase||'unavailable'));
-  access.replaceChildren(statusRow('Aktivasi fitur','lock',p.enabled===true?'enabled':p.enabled===false?'disabled':'unavailable'),statusRow('Akses terbatas','user',p.rolloutConfigured===true?'configured':p.rolloutConfigured===false?'not_configured':'unavailable'));
+  access.replaceChildren(statusRow('Aktivasi fitur','lock',p.enabled===true?'enabled':p.enabled===false?'disabled':'unavailable'),statusRow(p.rolloutMode==='residents'?'Akses akun warga otomatis':'Akses terbatas','user',p.rolloutConfigured===true?'configured':p.rolloutConfigured===false?'not_configured':'unavailable'));
   budget.replaceChildren(meter('Penggunaan hari ini',q&&['ready','exhausted'].includes(q.status)?q.used:null,q?.limit,'unit','Kuota belum dapat dibaca'),make('div','sa-audit-secondary','Reset 07.00 WIB · tidak membaca transaksi pribadi.'));
   showUsage(data?.usage);
   const ready=[s.worker,s.mainDatabase,s.personalDatabase].every(x=>x==='ready');

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {newKey,importKey,sealPart,openPart,emptyLedger,summarize,validateLedger,ledgerPart,combineParts,planSync} from "./vault.mjs";
+import {newKey,exportRecoveryKey,importKey,sealPart,openPart,emptyLedger,summarize,validateLedger,ledgerPart,combineParts,planSync} from "./vault.mjs";
 test("part encryption binds account, month and revision; recovery works",async()=>{
  const {key,recovery}=await newKey(),l=emptyLedger(),part="wallets",payload=ledgerPart(l,part),a=await sealPart(key,"a",part,1,payload),b=await sealPart(key,"a",part,1,payload);
  assert.notEqual(a.iv,b.iv);assert.notEqual(a.ciphertext,b.ciphertext);assert.equal(key.extractable,false);
@@ -22,4 +22,11 @@ test("cache only fetches missing or changed parts, ignores stale and deleted cac
  assert.deepEqual(planSync([a,b,c],[a,{...b,revision:1},{part:"2026-10",revision:1}]),{keep:[a],missing:["2026-11","2026-12"]});
  assert.deepEqual(planSync([a,b,c],[a,b,c]),{keep:[a,b,c],missing:[]});
  assert.throws(()=>planSync([a,a],[]));
+});
+
+test("optional export for new local keys; legacy keys remain nonextractable",async()=>{
+ const a=await newKey(true),recovery=await exportRecoveryKey(a.key);
+ const record={part:"wallets",revision:1,...await sealPart(a.key,"owner","wallets",1,ledgerPart(emptyLedger(),"wallets"))};
+ assert.deepEqual(await openPart(await importKey(recovery),"owner",record),ledgerPart(emptyLedger(),"wallets"));
+ await assert.rejects(()=>exportRecoveryKey(({})));
 });

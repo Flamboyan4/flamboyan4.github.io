@@ -153,7 +153,22 @@ def verify_private_pilot(bindings):
     assert b"Keuangan Pribadi" in body and b"noindex" in body, "Private source missing"
     print("PRIVATE_SINGLE_ACCOUNT_PILOT_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
 
-def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False):
+def auto_access_changes(call,old):
+    # Only transition the verified private rollout; no other binding may change.
+    assert old.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true", "Private feature must be enabled"
+    assert old.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(old["PERSONAL_DB"])!=d1_id(old["DB"]), "Private D1 not isolated"
+    assert old.get("CF_ANALYTICS_TOKEN",{}).get("type")=="secret_text", "Analytics secret missing"
+    allowed=old.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{})
+    assert allowed.get("type")=="plain_text" and allowed.get("text") in (PILOT_OWNER,"@warga"), "Unexpected existing rollout"
+    return [] if allowed["text"]=="@warga" else [{"name":"PERSONAL_FINANCE_ALLOWED_OWNERS","type":"plain_text","text":"@warga"}]
+
+def verify_private_auto(bindings):
+    assert bindings.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true" and bindings.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{}).get("text")=="@warga", "Automatic access not configured"
+    assert bindings.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(bindings["PERSONAL_DB"])!=d1_id(bindings["DB"]), "Private D1 not isolated"
+    for path in ("/api/v2/personal/vault","/api/v2/admin/infrastructure"):read(API+path,401)
+    print("PRIVATE_AUTO_RESIDENT_ACCESS_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
+
+def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False,private_auto=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -174,9 +189,11 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     # Confirm rollback version exists before changing production.
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
-    assert not (private_pilot and private_setup), "Conflicting release modes"
+    assert sum((bool(private_pilot),bool(private_setup),bool(private_auto)))<=1, "Conflicting release modes"
     replacements=[]
-    if private_pilot:
+    if private_auto:
+        additions=[];replacements=auto_access_changes(call,old)
+    elif private_pilot:
         additions,replacements=pilot_changes(call,old)
         if not additions and not replacements:
             verify_private_pilot(old)
@@ -213,6 +230,7 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
                 smoke()
                 if private_setup:verify_private_disabled(new)
                 if private_pilot:verify_private_pilot(new)
+                if private_auto:verify_private_auto(new)
                 break
             except Exception:
                 if attempt==2:raise
