@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-f4-donor-theme="donatur">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Kelola Donatur | Superadmin Flamboyan 4</title>
-<link rel="stylesheet" href="/donatur/donatur.css?v=20261126-card-standard-admin-cash-v1">
-<link rel="stylesheet" href="/donatur/admin.css?v=20261126-card-standard-admin-cash-v1">
+<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-studio-v4">
+<link rel="stylesheet" href="/donatur/admin.css?v=20261205-studio-v4">
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 </head>
 <body>
@@ -18,7 +18,7 @@
  <a href="/superadmin/" class="back-link">Kembali ke Superadmin</a>
 </header>
 <main class="admin-main">
- <div class="intro"><div><div class="eyebrow">SUPERADMIN</div><h1>Donatur & Pendanaan Program</h1><p>Kelola akun donatur, alokasi dana, dan perkembangan kegiatan.</p></div></div>
+ <div class="intro"><div><div class="eyebrow">SUPERADMIN</div><h1>Donasi & Kemitraan</h1><p>Kelola donatur, alokasi dana, perkembangan program, dan realisasi manfaat kemitraan.</p></div></div>
  <div id="admin-state" class="state-card" role="status">Memeriksa hak akses…</div>
  <div id="admin-app" hidden>
    <div class="admin-stats">
@@ -30,6 +30,7 @@
       <h2>Akun Donatur</h2>
       <p>Satu akun untuk setiap donatur, baik perusahaan maupun perorangan.</p>
       <form id="form-account" class="field-stack">
+       <label>Jenis donatur<select name="donorType" required><option value="">Pilih jenis</option><option value="perorangan">Perorangan</option><option value="perusahaan">Perusahaan / CSR</option></select></label>
        <label>Nama donatur / perusahaan<input name="name" required maxlength="120" placeholder="Nama yang tampil pada laporan"></label>
        <label>Penanggung jawab (opsional)<input name="contactName" maxlength="100"></label>
        <label>Email (opsional)<input type="email" name="contactEmail" maxlength="150"></label>
@@ -38,6 +39,12 @@
        <button class="primary" type="submit">Buat Akun Donatur</button>
       </form>
       <div id="accounts" class="admin-records"></div>
+      <form id="form-donor-type" class="field-stack">
+       <h3>Jenis Akun yang Sudah Ada</h3>
+       <label>Donatur<select name="accountId" id="type-account" required></select></label>
+       <label>Jenis<select name="donorType" required><option value="">Pilih jenis</option><option value="perorangan">Perorangan</option><option value="perusahaan">Perusahaan / CSR</option></select></label>
+       <button type="submit" class="primary">Simpan Jenis</button>
+      </form>
     </section>
     <section class="admin-card">
       <h2>Hubungkan Projek & Pos Dana</h2>
@@ -48,6 +55,13 @@
        <button type="submit" class="primary">Hubungkan Program</button>
       </form>
       <div id="programs" class="admin-records"></div>
+      <form id="form-public-program" class="field-stack">
+       <h3>Publikasi Program Donasi</h3>
+       <label>Program<select name="programId" class="choose-program" required></select></label>
+       <label>Status<select name="published" required><option value="true">Tampilkan di halaman donasi</option><option value="false">Sembunyikan</option></select></label>
+       <button type="submit" class="primary">Simpan Publikasi</button>
+      </form>
+      <p><a href="/donasi/">Buka halaman donasi publik</a></p>
     </section>
     <section class="admin-card">
       <h2>Tautkan Jurnal Dana</h2>
@@ -77,6 +91,77 @@
       </form>
     </section>
     <section class="admin-card">
+      <h2>Kemitraan CSR</h2>
+      <p>Catat program dan periode kerja sama berdasarkan kesepakatan nyata.</p>
+      <form id="form-partnership" class="field-stack">
+       <label>Donatur<select name="donorAccountId" class="choose-donor" required></select></label>
+       <label>Program<select name="programId" class="choose-program" required></select></label>
+       <label>Judul kemitraan<input name="title" maxlength="160" required placeholder="Nama kerja sama"></label>
+       <label>Mulai<input name="startsOn" type="date" required></label>
+       <label>Berakhir<input name="endsOn" type="date" required></label>
+       <button type="submit" class="primary">Simpan Kemitraan</button>
+      </form>
+      <div id="partnerships" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
+      <h2>Manfaat Kemitraan</h2>
+      <p>Catat target dan realisasi sesuai perjanjian, bukan estimasi eksposur yang belum terukur.</p>
+      <form id="form-benefit" class="field-stack">
+       <input name="id" type="hidden">
+       <label>Kemitraan<select name="partnershipId" id="choose-partnership" required></select></label>
+       <label>Manfaat<input name="title" maxlength="160" required placeholder="Misalnya dokumentasi kegiatan"></label>
+       <label>Target<input name="targetCount" type="number" min="1" max="1000000" step="1" required></label>
+       <label>Realisasi<input name="actualCount" type="number" min="0" max="1000000" step="1" value="0" required></label>
+       <label>Satuan<input name="unit" maxlength="50" required placeholder="Kegiatan / publikasi / laporan"></label>
+       <label>Tenggat<input name="dueOn" type="date" required></label>
+       <label>Keterangan<textarea name="note" rows="3" maxlength="1500"></textarea></label>
+       <label>Bukti (tautan HTTPS)<input name="proofUrl" type="url" maxlength="1200"></label>
+       <button type="submit" class="primary">Simpan Manfaat</button>
+       <button id="reset-benefit" type="button" hidden>Batalkan Edit</button>
+      </form>
+      <div id="benefits" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
+      <h2>Pengajuan Donasi Publik</h2>
+      <p>Pengajuan belum merupakan pembayaran atau penerimaan barang. Tinjau, hubungi donatur, lalu gunakan prosedur keuangan resmi jika dana benar-benar diterima.</p>
+      <div id="intakes" class="admin-records"></div>
+      <p id="intake-partial" hidden>Daftar dibatasi 500 pengajuan; pengajuan menunggu diprioritaskan.</p>
+      <form id="form-intake" class="field-stack" hidden>
+       <input name="id" type="hidden">
+       <p id="review-title"></p>
+       <label>Hasil tinjauan<select name="status" required><option value="ditinjau">Ditinjau / tindak lanjut</option><option value="ditolak">Ditolak</option></select></label>
+       <label>Catatan<textarea name="reviewNote" maxlength="1000" rows="3" required></textarea></label>
+       <button class="primary" type="submit">Simpan Tinjauan</button>
+       <button id="cancel-intake" type="button">Batal</button>
+      </form>
+    </section>
+    <section class="admin-card">
+      <h2>Penerimaan &amp; Resi Donasi</h2>
+      <p>Resi diterbitkan setelah pengajuan ditinjau dan uang atau barang benar-benar diterima. Dana uang memakai jurnal yang sudah sah, bukan membuat jurnal baru.</p>
+      <form id="form-receipt" class="field-stack" hidden>
+       <input name="intakeId" type="hidden">
+       <p id="receipt-title"></p>
+       <label>Akun donatur (opsional)<select name="accountId" id="receipt-account"></select></label>
+       <div id="receipt-money" class="field-stack" hidden>
+        <p id="receipt-money-hint"></p>
+        <label id="receipt-link-field">Alokasi dana masuk<select name="financeLinkId" id="receipt-link"></select></label>
+        <label id="receipt-event-field">Jurnal khusus donatur tamu<select name="treasuryEventId" id="receipt-event"></select></label>
+       </div>
+       <div id="receipt-goods" class="field-stack" hidden>
+        <label>Tanggal diterima<input name="receivedOn" type="date"></label>
+        <div id="receipt-items" class="field-stack"></div>
+        <button type="button" id="add-receipt-item">Tambah jenis barang</button>
+        <p>Barang yang diterima akan masuk Inventaris Portal Utama (privat). Jangan catat ulang barang yang sama secara manual.</p>
+       </div>
+       <label>Keterangan resi<textarea name="note" maxlength="1000" rows="3"></textarea></label>
+       <label class="receipt-consent"><input name="confirmed" type="checkbox" required><span>Saya telah mencocokkan identitas donatur, program, serta penerimaan aktual. Barang belum dicatat di inventaris. Saya memahami resi tidak dapat diedit langsung.</span></label>
+       <button type="submit" class="primary">Terbitkan Resi</button>
+       <button type="button" id="cancel-receipt">Batal</button>
+      </form>
+      <p id="receipts-partial" hidden>Daftar resi dibatasi 500 penerimaan terbaru.</p>
+      <div id="receipts" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
       <h2>Riwayat Alokasi</h2>
       <p>Riwayat alokasi dari akun donatur ke jurnal Pusat Keuangan.</p>
       <div id="allocations" class="admin-records"></div>
@@ -86,6 +171,8 @@
  </div>
  <p id="feedback" class="admin-feedback" role="status" aria-live="polite" hidden></p>
 </main>
-<script src="/donatur/admin.js?v=20261113-v1" defer></script>
+<script src="/donatur/website-theme.js?v=20261205-v1" defer></script>
+<script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
+<script src="/donatur/admin.js?v=20261205-receipt-v3" defer></script>
 </body>
 </html>

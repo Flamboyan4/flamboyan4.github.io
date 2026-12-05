@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id" data-f4-donor-theme="donasi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dukung program lingkungan Flamboyan 4 melalui donasi uang atau barang.">
+<title>Donasi | Flamboyan 4</title>
+<link rel="icon" href="/assets/logo-flamboyan.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/donasi/donasi.css?v=20261205-studio-v4">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/"><img src="/assets/logo-flamboyan.svg" width="40" height="40" alt=""><span>Flamboyan 4<small>Ruang kebaikan</small></span></a><a class="account" href="/donatur/">Masuk Donatur</a></div></header>
+<main>
+<section class="hero">
+<div><p class="eyebrow">BERSAMA MEMBANGUN LINGKUNGAN</p><h1>Kebaikan kecil.<br>Dampak nyata.</h1><p>Pilih program yang ingin Anda dukung. Setiap penerimaan akan diperiksa pengelola sebelum dicatat sebagai donasi.</p><a class="primary" href="#program">Lihat program <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a></div>
+<svg class="hero-art" viewBox="0 0 240 210" fill="none" aria-hidden="true"><circle cx="120" cy="105" r="87" fill="#EDE9FF"/><path d="M120 141 68 92a31 31 0 0 1 44-44l8 8 8-8a31 31 0 0 1 44 44z" fill="#6355E7"/><path d="m30 147 30-18c11-7 24-7 35-1l22 12h33a11 11 0 0 1 0 22h-39m39-22 39-24a12 12 0 0 1 15 18l-57 43c-9 7-20 10-32 7l-47-10-17 9" stroke="#4034BA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 41v21m-10-10h20M49 62v16m-8-8h16" stroke="#43A047" stroke-width="5" stroke-linecap="round"/></svg>
+</section>
+<section id="program" aria-labelledby="program-title"><div class="heading"><h2 id="program-title">Program donasi</h2><p>Program yang dibuka oleh pengelola Flamboyan 4.</p></div><div id="programs" class="program-grid" aria-live="polite"><p>Memuat program...</p></div></section>
+<section id="request" hidden aria-labelledby="request-title">
+<div class="heading"><h2 id="request-title">Ajukan donasi</h2><p id="selected-program"></p></div>
+<form id="donation-form">
+<input name="programId" type="hidden">
+<label>Jenis donatur<select name="donorType" required><option value="">Pilih jenis donatur</option><option value="perorangan">Perorangan</option><option value="perusahaan">Perusahaan / CSR</option></select></label>
+<label>Nama donatur<input name="name" placeholder="Nama lengkap / perusahaan" maxlength="120" required autocomplete="name"></label>
+<label>Email kontak<input name="contactEmail" type="email" placeholder="Email yang dapat dihubungi" maxlength="150" required autocomplete="email"></label>
+<label>Jenis bantuan<select name="kind"><option value="money">Uang</option><option value="goods">Barang</option></select></label>
+<label id="money-field">Nominal (Rp)<input name="amountRp" type="number" inputmode="numeric" min="1" max="100000000000" step="1" placeholder="Masukkan nominal" required></label>
+<label id="goods-field" hidden>Rincian barang<textarea name="goods" maxlength="1000" rows="3" placeholder="Jenis, jumlah, dan kondisi barang"></textarea></label>
+<label class="full">Catatan tambahan<textarea name="note" maxlength="1000" rows="3" placeholder="Opsional"></textarea></label>
+<label class="consent full"><input name="consent" type="checkbox" required><span>Saya setuju nama, email dan rincian pengajuan digunakan pengelola untuk menindaklanjuti donasi. Data kontak tidak ditampilkan kepada publik.</span></label>
+<div id="challenge" class="full"></div>
+<p class="notice full">Formulir ini bukan pembayaran. Jangan mengirim uang sebelum mendapatkan petunjuk resmi dari pengelola.</p>
+<div class="actions full"><button class="secondary" id="cancel" type="button">Batal</button><button class="primary" id="submit" type="submit" disabled>Kirim pengajuan</button></div>
+<p id="form-status" role="status" class="full" aria-live="polite"></p>
+</form>
+</section>
+<section class="trust"><h2>Transparansi kontribusi</h2><p>Donatur yang memiliki akun dapat mengakses laporan keuangan dan perkembangan program sesuai data yang sudah disahkan.</p><a href="/donatur/">Buka ruang donatur</a></section>
+</main><footer>Flamboyan 4 · Kebaikan yang bisa dipertanggungjawabkan</footer>
+<script src="/donatur/website-theme.js?v=20261205-v1" defer></script>
+<script src="/donasi/donasi.js?v=20261205-v1" defer></script>
+</body></html>

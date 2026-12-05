@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-f4-donor-theme="donatur">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Donatur & Pendanaan Program | Flamboyan 4</title><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/donatur/donatur.css?v=20261126-card-standard-admin-cash-v1">
+<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-studio-v4">
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 </head>
 <body>
@@ -16,7 +16,7 @@
       <span><strong>Donatur</strong><small>Flamboyan 4</small></span>
     </a>
     <nav class="header-actions" aria-label="Navigasi">
-      <a href="/" class="text-link">Portal Utama</a>
+      <a href="/donasi/" class="text-link">Program Donasi</a>
       <button type="button" id="logout" class="logout" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 16l4-4-4-4M8 12h10"/></svg>
         <span>Keluar</span>
@@ -27,12 +27,12 @@
     <section id="startup" class="state-card" role="status">Memeriksa akses donatur…</section>
     <section id="signin" class="sign-in" hidden>
       <div class="sign-in-intro">
-        <div class="eyebrow">AKSES PERUSAHAAN</div>
+        <div class="eyebrow">RUANG DONATUR</div>
         <h1>Transparansi bantuan, dari donasi hingga hasil nyata.</h1>
         <p>Pantau dana yang disalurkan, penggunaan yang disahkan pengurus, bukti transaksi, dan perkembangan program yang dibantu.</p>
         <div class="feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4M12 22c5.5-2 8-5.1 8-10V5l-8-3-8 3v7c0 4.9 2.5 8 8 10Z"/></svg>
-          Data khusus perusahaan Anda
+          Data kontribusi pribadi Anda
         </div>
       </div>
       <form id="login-form" class="login-card">
@@ -52,7 +52,7 @@
     </section>
     <div id="dashboard" hidden>
       <div class="intro">
-        <div><div class="eyebrow">DASHBOARD DONATUR</div><h1 id="company-name">—</h1><p>Seluruh angka bersumber dari transaksi keuangan yang sudah disahkan.</p></div>
+        <div><div class="eyebrow" id="donor-type">DASHBOARD DONATUR</div><h1 id="company-name">—</h1><p>Seluruh angka bersumber dari transaksi keuangan yang sudah disahkan.</p></div>
         <button type="button" id="print-header" class="print-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Cetak LPJ</button>
       </div>
       <div class="summary-grid" aria-label="Ringkasan dana donatur">
@@ -62,23 +62,29 @@
         <article class="summary-card"><span>Program Didukung</span><strong id="program-count">—</strong><small>Kegiatan yang didukung</small></article>
       </div>
       <nav class="tabs" aria-label="Menu Donatur">
-        <button data-page="program" aria-current="page">Program</button>
-        <button data-page="transaction">Keuangan</button>
-        <button data-page="update">Perkembangan</button>
-        <button data-page="report">Laporan</button>
+        <button type="button" data-page="program" aria-current="page"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/project.svg')"></span><span class="donor-tab-label">Program</span></button>
+        <button type="button" data-page="transaction"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/cash.svg')"></span><span class="donor-tab-label">Keuangan</span></button>
+        <button type="button" data-page="update"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/clock.svg')"></span><span class="donor-tab-label">Perkembangan</span></button>
+        <button type="button" data-page="partnership"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/donor.svg')"></span><span class="donor-tab-label">Kemitraan</span></button>
+        <button type="button" data-page="report"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/book.svg')"></span><span class="donor-tab-label">Laporan</span></button>
       </nav>
       <section class="tab-panel" id="page-program">
         <div class="section-heading"><h2>Program yang Didukung</h2><p>Penggunaan dana diperinci per program.</p></div>
         <div id="program-grid" class="program-grid"></div>
       </section>
       <section class="tab-panel" id="page-transaction" hidden>
-        <div class="section-heading"><h2>Riwayat Keuangan</h2><p>Hanya alokasi yang berkaitan dengan bantuan perusahaan Anda.</p></div>
+        <div class="section-heading"><h2>Riwayat Keuangan</h2><p>Hanya alokasi yang berkaitan dengan kontribusi Anda.</p></div>
         <div id="transactions"></div>
+        <section class="receipt-section"><div class="section-heading"><h2>Resi Donasi</h2><p>Bukti penerimaan resmi uang atau barang yang ditautkan ke akun Anda.</p></div><div id="donor-receipts" class="receipt-list"></div><p id="donor-receipts-partial" hidden>Menampilkan 500 resi terbaru. Hubungi pengelola untuk arsip lengkap.</p></section>
         <p id="partial-warning" class="muted" hidden>Riwayat pada layar dibatasi 500 transaksi. Hubungi pengurus untuk arsip lengkap.</p>
       </section>
       <section class="tab-panel" id="page-update" hidden>
         <div class="section-heading"><h2>Perkembangan Program</h2><p>Dokumentasi dan kabar terbaru yang telah diterbitkan pengurus.</p></div>
         <div id="updates" class="updates"></div>
+      </section>
+      <section class="tab-panel" id="page-partnership" hidden>
+        <div class="section-heading"><h2>Manfaat Kemitraan</h2><p>Pantau periode kerja sama serta realisasi manfaat yang dicatat oleh pengelola.</p></div>
+        <div id="partner-grid" class="partnership-grid"></div>
       </section>
       <section class="tab-panel" id="page-report" hidden>
         <div class="section-heading"><h2>Laporan Pertanggungjawaban</h2><p>Ringkasan resmi donasi, rincian realisasi, dan bukti yang sudah tersedia.</p></div>
@@ -105,6 +111,8 @@
     </div>
   </main>
 </div>
-<script src="/donatur/donatur.js?v=20261113-v1" defer></script>
+<script src="/donatur/website-theme.js?v=20261205-v1" defer></script>
+<script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
+<script src="/donatur/donatur.js?v=20261205-receipt-v3" defer></script>
 </body>
 </html>

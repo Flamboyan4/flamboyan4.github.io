@@ -11,10 +11,15 @@ const pages={portal:[['','Beranda'],['?halaman=kas-warga','Kas warga'],['?halama
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b}
 function select(label,choices,value,onchange){const s=el('select');s.setAttribute('aria-label',label);for(const [key,name] of choices){const o=el('option',name);o.value=key;s.append(o)}s.value=value;s.onchange=()=>onchange(s.value);return s}
-const roleMenus={public:{label:'Publik',scopes:['bankPublic','dockPublic']},warga:{label:'Warga / anggota',scopes:['bankMember','dockWarga']},admin:{label:'Pengelola',scopes:['bankAdmin','dockAdmin']},superadmin:{label:'Superadmin',scopes:['superadmin','book','bankAdmin','dockSuperadmin']}};
+const roleMenus={public:{label:'Publik',scopes:['bankPublic','dockPublic']},warga:{label:'Warga / anggota',scopes:['bankMember','dockWarga']},admin:{label:'Pengelola',scopes:['bankAdmin','dockAdmin']},superadmin:{label:'Superadmin',scopes:['superadmin','book','bankAdmin','dockSuperadmin']},donatur:{label:'Donatur',scopes:['donorDashboard']}};
 const memberComponents=['bank-member-balance','bank-saving-balance'];
 const homeOrder=['banner','cash','agenda','arisan','projects','stories','chat'];
-const portalMenu={label:'Portal Utama',groups:[{label:'Menu',items:[['beranda','Beranda'],['keuangan','Kas Warga'],['kalender','Kalender'],['projek','Projek'],['komentar','Obrolan']]},{label:'Lainnya',items:[['dokumentasi','Dokumentasi'],['inventaris','Inventaris']]}]};
+const portalMenu={label:'Portal Utama',groups:[{label:'Menu',items:[['beranda','Beranda'],['keuangan','Kas Warga'],['kalender','Kalender'],['projek','Projek'],['komentar','Obrolan'],['donasi','Donasi']]},{label:'Lainnya',items:[['dokumentasi','Dokumentasi'],['inventaris','Inventaris']]}]};
+function normalizeDonationNav(site){
+ const copy=structuredClone(site),keys=portalMenu.groups.flatMap(g=>g.items.map(x=>x[0]));
+ if(Array.isArray(copy.nav)&&!copy.nav.some(x=>x.key==='donasi')&&copy.nav.length===keys.length-1){const at=copy.nav.findIndex(x=>x.key==='dokumentasi');copy.nav.splice(at<0?copy.nav.length:at,0,{key:'donasi',label:'',visible:true})}
+ return copy;
+}
 const iconChoices=[['','Bawaan'],['home','Rumah'],['bank','Daur ulang'],['book','Buku kas'],['cash','Dompet'],['cash-out','Tarik tunai'],['calendar','Kalender'],['clock','Riwayat'],['image','Foto'],['inventory','Inventaris'],['project','Projek'],['message','Obrolan'],['meeting','Rapat'],['pay','Pembayaran'],['user','Akun'],['superadmin','Perisai'],['donor','Pendanaan']];
 const navScopePortal=key=>key.startsWith('bank')?'bank':key==='book'?'book':key==='superadmin'?'superadmin':'portal';
 const portalMenuScope=key=>key==='bank'?'bankAdmin':key==='book'?'book':key==='superadmin'?'superadmin':'portal';
@@ -23,7 +28,7 @@ const deviceNames={all:'Semua perangkat',phone:'HP',tablet:'Tablet',desktop:'PC'
 const deviceMedia=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768px)')];
 const actualDevice=()=>deviceMedia[0].matches?'desktop':deviceMedia[1].matches?'tablet':'phone';
 export function mountLiveEditor({site,revision,bridge,initialDirty=false,initialMode='theme'}){
- let draft=structuredClone(site),saved=initialDirty?null:JSON.stringify(site),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
+ let draft=normalizeDonationNav(site),saved=initialDirty?null:JSON.stringify(normalizeDonationNav(site)),rev=revision,portal='portal',page='',global=false,selected='',section=initialMode,dirty=initialDirty,busy=false,closed=false,preview=false;
  const past=[],future=[];let gesture=null,menuScope='portal',rolePreview='public',roleComponent=memberComponents[0],deviceScope='all',releaseRows=[],releaseDigest='',releaseMessage='',releaseError=false,archiveStatus='',archiveMessage='';const menus={portal:portalMenu,...(bridge.menus?.()||{})};
  function checkpoint(){past.push(structuredClone(draft));if(past.length>100)past.shift();future.length=0;syncHistory()}
  function syncHistory(){undo.disabled=busy||!past.length;redo.disabled=busy||!future.length}
@@ -40,7 +45,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  const deviceChanged=()=>{resize();if(!closed&&section==='component'){gesture=null;render()}};
  for(const media of deviceMedia)media.addEventListener('change',deviceChanged);
  const globalLabel=el('label',undefined,'f4-live-check'),globalCheck=el('input');globalCheck.type='checkbox';globalCheck.onchange=()=>{global=globalCheck.checked;render()};globalLabel.append(globalCheck,document.createTextNode(' Terapkan ke semua portal'));
- const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['roles','Pratinjau peran'],['role-components','Komponen anggota'],['settings','Identitas website'],['release','Riwayat publikasi']],'theme',v=>{section=v;inspector.scrollTop=0;if(v==='role-components'){selected=roleComponent;clearOutline()}else if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
+ const mode=select('Bagian yang diedit',[['theme','Desain portal'],['component','Komponen'],['layout','Susunan beranda'],['menu','Navigasi'],['roles','Pratinjau peran'],['role-components','Komponen anggota'],['donor-theme','Desain Donasi & Donatur'],['settings','Identitas website'],['release','Riwayat publikasi']],'theme',v=>{section=v;inspector.scrollTop=0;if(v==='role-components'){selected=roleComponent;clearOutline()}else if(v!=='component'){selected='';clearOutline()}else if(!selected)selected=editableComponents()[0]?.dataset.f4StudioComponent||'';if(v==='menu'&&navScopePortal(menuScope)!==portal)menuScope=portalMenuScope(portal);render()});
  const layers=el('nav',undefined,'f4-live-layers');layers.setAttribute('aria-label','Struktur komponen');
  const picker=el('select');picker.setAttribute('aria-label','Komponen halaman');picker.className='f4-live-picker';picker.onchange=()=>{selected=picker.value;render();mark(true)};
  const save=button('Simpan draf',()=>void persist('save')),publish=button('Publikasikan',()=>void persist('publish'));publish.className='f4-live-primary';
@@ -67,6 +72,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(section==='menu'){renderMenu();return}
   if(section==='roles'){renderRolePreview();return}
   if(section==='settings'){renderSettings();return}
+  if(section==='donor-theme'){renderDonorTheme();return}
   if(section==='role-components'){selected=roleComponent;fields.append(select('Komponen anggota',memberComponents.map(key=>[key,labels[key]]),roleComponent,v=>{roleComponent=v;selected=v;gesture=null;render()}),el('p','Pengaturan komponen asli Bank Sampah. Halaman akun anggota belum dapat dipratinjau langsung dari sesi Superadmin. Nilai hanya disimpan ke draf sampai dipublikasikan.','f4-live-note'))}
   if(section==='component'&&!selected){fields.append(el('p','Pilih bagian pada halaman atau struktur komponen.','f4-live-note'));return}
   const scope=global?'global':portal,component=selected?(draft.components?.[selected]||{}):null,device=selected?deviceScope:'all';
@@ -138,6 +144,25 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   }
   return box;
  }
+ let donorThemeScope='donasi';
+ function renderDonorTheme(){
+  fields.append(el('h3','Desain Donasi & Donatur'),select('Modul yang diatur',[['donasi','Donasi publik'],['donatur','Dashboard dan pengelolaan donatur']],donorThemeScope,v=>{donorThemeScope=v;render()}));
+  fields.append(el('p','Pengaturan ini diterapkan pada halaman asli saat dipublikasikan. Pratinjau di sini hanya contoh token desain, bukan data akun donatur atau seluruh laman asli.','f4-live-note'));
+  const defaults={primary:'#5145CD',tint:'#F2F0FF',line:'#E2E5EE',contentWidth:1160,gutter:24,controlRadius:10,controlHeight:44,inputFont:14,panelRadius:14,gridGap:16};
+  const scope=donorThemeScope,config=draft.design?.[scope]||{},read=k=>config[k]??draft.design?.global?.[k]??defaults[k];
+  const preview=el('section',undefined,'f4-live-menu-preview'),heading=el('strong',scope==='donasi'?'Program donasi':'Program didukung'),caption=el('p','Contoh tampilan warna, sudut dan tombol.'),sample=el('button','Tombol utama');
+  sample.type='button';sample.disabled=true;
+  const paint=()=>{preview.style.background=read('tint');preview.style.border='1px solid '+read('line');preview.style.borderRadius=read('panelRadius')+'px';preview.style.padding='16px';heading.style.color=read('primary');sample.style.background=read('primary');sample.style.color='white';sample.style.border='0';sample.style.borderRadius=read('controlRadius')+'px';sample.style.minHeight=read('controlHeight')+'px';sample.style.fontSize=read('inputFont')+'px';sample.style.padding='8px 14px'};
+  preview.append(heading,caption,sample);paint();fields.append(preview);
+  for(const [key,label,type,min,max] of designFields.filter(f=>Object.hasOwn(defaults,f[0]))){
+   const wrap=el('label',undefined,'f4-live-field'),input=el('input');input.type=type;input.value=read(key);
+   if(type==='number'){input.min=min;input.max=max;input.step='1'}
+   wrap.append(el('span',label),input);
+   input.onchange=()=>{const val=type==='number'?Number(input.value):input.value;if(type==='number'&&(!Number.isInteger(val)||val<min||val>max)){input.value=read(key);return}checkpoint();draft.design||={};draft.design[scope]||={};draft.design[scope][key]=val;changed();render()};
+   fields.append(wrap);
+  }
+  fields.append(button('Reset desain modul',()=>{checkpoint();if(draft.design)delete draft.design[scope];changed();render()}),button('Edit menu dashboard donatur',()=>{menuScope='donorDashboard';section='menu';render()}));
+ }
  function renderRolePreview(){
   fields.append(el('h3','Pratinjau navigasi per peran'),select('Peran pratinjau',Object.entries(roleMenus).map(([key,value])=>[key,value.label]),rolePreview,v=>{rolePreview=v;render()}));
   fields.append(el('p','Skema menu dari draf, bukan halaman akun asli. Ikon bawaan tidak disimulasikan; ikon pilihan ditampilkan. Tidak membuka data pribadi, mengubah login, atau memberikan hak akses.','f4-live-note'));
@@ -146,7 +171,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
  }
  function renderMenu(){
   const spec=menus[menuScope]||portalMenu;
-  const scope=select('Area navigasi',Object.entries(menus).map(([key,item])=>[key,item.label]),menuScope,v=>{menuScope=v;render();const target=navScopePortal(v);if(target!==portal)void navigate(target,defaultRoute(target))});
+  const scope=select('Area navigasi',Object.entries(menus).map(([key,item])=>[key,item.label]),menuScope,v=>{menuScope=v;render();const target=navScopePortal(v);if(v!=='donorDashboard'&&target!==portal)void navigate(target,defaultRoute(target))});
   fields.append(scope,el('p',spec.fixed?'Posisi dan jumlah menu bawah tetap.':'Urutkan menu dalam kelompoknya. Akses dan tujuan asli tetap dilindungi.','f4-live-note'));
   const expected=navScopePortal(menuScope);if(expected!==portal||['bankPublic','bankMember','dockPublic','dockWarga','dockAdmin'].includes(menuScope))fields.append(el('p','Sebagian menu hanya terlihat pada hak akses yang sesuai. Editor tidak mengganti identitas akun.','f4-live-note'));
   const previewBox=el('div');const refreshPreview=()=>previewBox.replaceChildren(menuPreview(menuScope));refreshPreview();fields.append(el('p','Pratinjau susunan menu dari draf; ikon bawaan tidak disimulasikan.','f4-live-note'),previewBox);
@@ -278,7 +303,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    if(actual!==hash)throw Error('SHA-256 arsip tidak cocok.');
    if(!window.confirm('Impor arsip sebagai draf tersimpan? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
    const entry=await bridge.persist('import',value,rev,{archiveDigest:hash});
-   rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;past.length=0;future.length=0;
+   rev=entry.revision;draft=normalizeDonationNav(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;past.length=0;future.length=0;
    bridge.apply(draft);releaseRows=[];render();status('Arsip dipulihkan sebagai draf.');
   }catch(e){status('Impor gagal: '+e.message,true)}finally{setBusy(false)}
  }
@@ -288,7 +313,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(action==='restore'&&!window.confirm('Pulihkan v'+restoreRevision+' sebagai draf? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
   setBusy(true);
   try{
-   const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
+   const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=normalizeDonationNav(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
    if(action==='restore'){past.length=0;future.length=0}
    bridge.apply(draft);releaseRows=[];render();
    if(action==='publish'){status('Publikasi tersimpan. Memeriksa konfigurasi publik…');if(bridge.verify){await checkPublic();if(withArchive&&releaseDigest){section='release';selected='';clearOutline();await dispatchArchive();status('Publikasi berhasil. '+archiveMessage,archiveStatus==='error')}else if(withArchive){section='release';selected='';render();status('Publikasi tersimpan, tetapi verifikasi publik gagal. Arsip tidak diminta.',true)}}else status('Publikasi tersimpan; verifikasi publik belum tersedia.',true)}

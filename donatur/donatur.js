@@ -36,7 +36,7 @@ function show(section){
 function tab(page){
  for(const button of document.querySelectorAll('[data-page]'))
   button.setAttribute('aria-current',button.dataset.page===page?'page':'false');
- for(const key of ['program','transaction','update','report'])
+ for(const key of ['program','transaction','update','partnership','report'])
   $('page-'+key).hidden=page!==key;
 }
 function fact(parent,label,value){
@@ -48,7 +48,7 @@ function renderPrograms(data){
  const target=$('program-grid');target.replaceChildren();
  const last=new Map();
  for(const item of [...data.updates].reverse())last.set(item.programId,item);
- if(!data.programs.length){target.append(empty('Belum ada donasi yang ditautkan ke program perusahaan ini.'));return}
+ if(!data.programs.length){target.append(empty('Belum ada donasi yang ditautkan ke program Anda.'));return}
  for(const p of data.programs){
   const card=node('article',undefined,'program-card');
   card.append(node('h3',p.title),node('p',p.description||'Pendanaan kegiatan lingkungan Flamboyan 4.','description'));
@@ -80,7 +80,7 @@ function proofLink(value){
 }
 function renderTable(parent,transactions,report=false){
  parent.replaceChildren();
- if(!transactions.length){parent.append(empty('Belum ada transaksi yang disahkan untuk perusahaan ini.'));return}
+ if(!transactions.length){parent.append(empty('Belum ada transaksi yang disahkan untuk akun ini.'));return}
  const wrap=node('div',undefined,report?'':'transaction-table');
  const table=node('table');
  const thead=node('thead'),head=node('tr');
@@ -120,6 +120,45 @@ function renderUpdates(data){
   target.append(article);
  }
 }
+function renderPartnerships(data){
+ const root=$('partner-grid');root.replaceChildren();
+ const partnerships=data.partnerships||[],benefits=data.benefits||[];
+ if(!partnerships.length){root.append(empty('Belum ada kemitraan yang dicatat untuk akun Anda.'));return}
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'});
+ for(const p of partnerships){
+   const card=node('article',undefined,'partnership-card');
+   card.append(node('h3',p.title),node('p',p.programTitle+' · '+tanggal(p.startsOn)+' – '+tanggal(p.endsOn),'partner-period'));
+   const items=benefits.filter(b=>b.partnershipId===p.id);
+   if(!items.length)card.append(node('p','Belum ada target manfaat yang dicatat.','description'));
+   else{
+     const completed=items.filter(b=>b.actualCount>=b.targetCount).length;
+     card.append(node('p',completed+' dari '+items.length+' target tercapai','partner-summary'));
+     for(const b of items){
+       const entry=node('div',undefined,'partner-benefit'),head=node('div',undefined,'partner-benefit-head');
+       const done=b.actualCount>=b.targetCount;
+       head.append(node('strong',b.title),node('span',done?'Tercapai':b.dueOn<today?'Lewat tenggat':b.actualCount>0?'Dalam proses':'Belum tercapai',done?'incoming':'partner-status'));
+       const detail=node('div',undefined,'progress-label');detail.append(node('span',b.actualCount+' / '+b.targetCount+' '+b.unit),node('span','Tenggat '+tanggal(b.dueOn)));
+       const track=node('div',undefined,'progress-track'),bar=node('div',undefined,'progress-bar');
+       bar.style.width=Math.max(0,Math.min(100,100*b.actualCount/b.targetCount))+'%';track.append(bar);
+       entry.append(head,detail,track);
+       if(b.note)entry.append(node('p',b.note,'partner-note'));
+       if(https(b.proofUrl))entry.append(proofLink(b.proofUrl));
+       card.append(entry);
+     }
+   }
+   root.append(card);
+ }
+}
+function renderReceipts(data){
+ const root=$('donor-receipts');root.replaceChildren();
+ $('donor-receipts-partial').hidden=!data.receiptsPartial;
+ if(!(data.receipts||[]).length){root.append(empty('Belum ada resi penerimaan yang ditautkan ke akun Anda.'));return}
+ for(const r of data.receipts){
+   const row=node('article',undefined,'receipt-row'),details=node('div');
+   details.append(node('strong',r.programTitle),node('span',tanggal(r.receivedOn)+' · '+(r.kind==='money'?rupiah(r.amountRp):r.items.length+' jenis barang')),node('small',r.id));
+   const button=node('button','Cetak resi','primary');button.type='button';button.addEventListener('click',()=>window.F4DonorReceipt(r));row.append(details,button);root.append(row);
+ }
+}
 function renderReport(data){
  $('report-title').textContent='Laporan Donatur — '+data.donor.name;
  const times=data.transactions.map(t=>t.occurredOn).filter(Boolean).sort();
@@ -135,6 +174,8 @@ function renderReport(data){
 }
 function render(data){
  $('company-name').textContent=data.donor.name;
+ $('donor-type').textContent=data.donor.donorType==='perusahaan'?'MITRA PERUSAHAAN':data.donor.donorType==='perorangan'?'DONATUR PERORANGAN':'DASHBOARD DONATUR';
+ document.querySelector('[data-page="partnership"]').hidden=data.donor.donorType==='perorangan'&&!(data.partnerships||[]).length;
  $('amount-received').textContent=rupiah(data.summary.receivedRp);
  $('amount-spent').textContent=rupiah(data.summary.spentRp);
  $('amount-remaining').textContent=rupiah(data.summary.remainingRp);
@@ -142,6 +183,8 @@ function render(data){
  renderPrograms(data);
  renderTable($('transactions'),data.transactions);
  renderUpdates(data);
+ renderPartnerships(data);
+ renderReceipts(data);
  renderReport(data);
  $('partial-warning').hidden=!data.historyPartial;
  for(const id of ['print-header','print-report']){

@@ -3952,7 +3952,7 @@ async function changePassword(request, env, who) {
   }
   const old = String(p.currentPassword || ""), next = String(p.newPassword || "");
   // One minimum for member, admin and superadmin; rate limiting remains enforced at login.
-  const min = 4;
+  const min = who.role==="donatur"?8:4;
   if (next.length < min || next.length > 128) return safeError(`Password minimal ${min} karakter.`, 400);
   if(who.role==="donatur"){
     const current=await env.DB.prepare("SELECT password_hash FROM donor_accounts WHERE id=? AND status='aktif'").bind(who.id).first();
@@ -8338,6 +8338,230 @@ async function donorReady(db) {
   return !!await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_accounts'");
 }
 __name(donorReady,"donorReady");
+
+/* CSR agreements are descriptive commitments, never a second financial ledger.
+   Only the authenticated donor and superadmin can read their records. */
+async function donorPartnershipSchema(db){
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS donor_partnerships(id TEXT PRIMARY KEY,donor_account_id TEXT NOT NULL REFERENCES donor_accounts(id),program_id TEXT NOT NULL REFERENCES donor_programs(id),title TEXT NOT NULL,starts_on TEXT NOT NULL,ends_on TEXT NOT NULL CHECK(ends_on>=starts_on),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,created_by TEXT NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_partnership_owner ON donor_partnerships(donor_account_id,starts_on)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS donor_partnership_benefits(id TEXT PRIMARY KEY,partnership_id TEXT NOT NULL REFERENCES donor_partnerships(id),title TEXT NOT NULL,target_count INTEGER NOT NULL CHECK(target_count BETWEEN 1 AND 1000000),actual_count INTEGER NOT NULL DEFAULT 0 CHECK(actual_count BETWEEN 0 AND 1000000),unit TEXT NOT NULL,due_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',proof_url TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_partnership_benefits ON donor_partnership_benefits(partnership_id,due_on)")
+  ]);
+}
+async function donorPartnershipData(db,owner=null){
+  const ready=await one(db,"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('donor_partnerships','donor_partnership_benefits')");
+  if(Number(ready?.n)!==2)return {partnerships:[],benefits:[]};
+  const where=owner===null?"":" WHERE p.donor_account_id=?";
+  const params=owner===null?[]:[owner];
+  const [partnerships,benefits]=await Promise.all([
+    list(db,"SELECT p.id,p.donor_account_id AS donorAccountId,p.program_id AS programId,p.title,p.starts_on AS startsOn,p.ends_on AS endsOn,c.title AS programTitle FROM donor_partnerships p JOIN donor_programs d ON d.id=p.program_id JOIN portal_project_cards c ON c.id=d.project_id"+where+" ORDER BY p.starts_on DESC,p.id LIMIT 501",params),
+    list(db,"SELECT b.id,b.partnership_id AS partnershipId,b.title,b.target_count AS targetCount,b.actual_count AS actualCount,b.unit,b.due_on AS dueOn,b.note,b.proof_url AS proofUrl FROM donor_partnership_benefits b JOIN donor_partnerships p ON p.id=b.partnership_id"+where+" ORDER BY b.due_on,b.id LIMIT 2001",params)
+  ]);
+  if(partnerships.length>500||benefits.length>2000)throw Error("Daftar kemitraan melebihi batas laporan.");
+  return {partnerships,benefits};
+}
+async function donorPartnershipWrite(db,p,who,audit){
+  const clean=(v,max)=>{const x=String(v??"").trim();if(x.length>max||/[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x))throw Error("Isian tidak valid.");return x};
+  const action=p.action;
+  try{
+    if(action==="save-partnership"){
+      const donorId=clean(p.donorAccountId,150),programId=clean(p.programId,150),title=clean(p.title,160),start=clean(p.startsOn,10),end=clean(p.endsOn,10);
+      if(!donorId||!programId||!title||!validDate(start)||!validDate(end)||end<start)return safeError("Donatur, program, judul dan periode wajib valid.",400);
+      const [donor,program]=await Promise.all([one(db,"SELECT id FROM donor_accounts WHERE id=? AND status='aktif'",[donorId]),one(db,"SELECT id FROM donor_programs WHERE id=? AND status='aktif'",[programId])]);
+      if(!donor||!program)return safeError("Donatur atau program tidak aktif.",404);
+      const id="donor:partnership:"+crypto.randomUUID();
+      await db.batch([db.prepare("INSERT INTO donor_partnerships(id,donor_account_id,program_id,title,starts_on,ends_on,created_by) VALUES(?,?,?,?,?,?,?)").bind(id,donorId,programId,title,start,end,who.id),audit(action,id,{donorId,programId,title,start,end})]);
+      return json({ok:true,id},201);
+    }
+    if(action==="save-benefit"){
+      const partnershipId=clean(p.partnershipId,150),idInput=clean(p.id,150),title=clean(p.title,160),unit=clean(p.unit,50),due=clean(p.dueOn,10),note=clean(p.note,1500),proof=clean(p.proofUrl,1200);
+      const target=Number(p.targetCount),actual=Number(p.actualCount);
+      if(!partnershipId||!title||!unit||!validDate(due)||!Number.isSafeInteger(target)||target<1||target>1000000||!Number.isSafeInteger(actual)||actual<0||actual>1000000||(proof&&!urlSafe(proof)))return safeError("Judul, target, realisasi, satuan, tanggal atau bukti tidak valid.",400);
+      const partnership=await one(db,"SELECT id,starts_on,ends_on FROM donor_partnerships WHERE id=?",[partnershipId]);
+      if(!partnership)return safeError("Kemitraan tidak ditemukan.",404);
+      if(due<partnership.starts_on||due>partnership.ends_on)return safeError("Tenggat harus berada dalam periode kemitraan.",400);
+      const old=idInput?await one(db,"SELECT * FROM donor_partnership_benefits WHERE id=? AND partnership_id=?",[idInput,partnershipId]):null;
+      if(idInput&&!old)return safeError("Manfaat tidak ditemukan pada kemitraan ini.",404);
+      const id=old?idInput:"donor:benefit:"+crypto.randomUUID();
+      const values=[title,target,actual,unit,due,note,proof];
+      const change=old?db.prepare("UPDATE donor_partnership_benefits SET title=?,target_count=?,actual_count=?,unit=?,due_on=?,note=?,proof_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND partnership_id=?").bind(...values,id,partnershipId):db.prepare("INSERT INTO donor_partnership_benefits(title,target_count,actual_count,unit,due_on,note,proof_url,id,partnership_id) VALUES(?,?,?,?,?,?,?,?,?)").bind(...values,id,partnershipId);
+      await db.batch([change,audit(action,id,{before:old,partnershipId,title,target,actual,unit,due,note,proof})]);
+      return json({ok:true,id},old?200:201);
+    }
+    return safeError("Aksi kemitraan tidak tersedia.",400);
+  }catch(e){return safeError("Kemitraan belum dapat disimpan. Periksa kembali isian.",400)}
+}
+
+
+/* Public donation intake is a request only. No cash or project balance is posted. */
+async function donorIntakeSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_account_types(account_id TEXT PRIMARY KEY REFERENCES donor_accounts(id),donor_type TEXT NOT NULL CHECK(donor_type IN ('perorangan','perusahaan')),updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_public_programs(program_id TEXT PRIMARY KEY REFERENCES donor_programs(id),published INTEGER NOT NULL DEFAULT 0 CHECK(published IN (0,1)),updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_intake(id TEXT PRIMARY KEY,program_id TEXT NOT NULL REFERENCES donor_programs(id),donor_type TEXT NOT NULL CHECK(donor_type IN ('perorangan','perusahaan')),donor_name TEXT NOT NULL,contact_email TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('money','goods')),amount_rp INTEGER NOT NULL CHECK(amount_rp BETWEEN 0 AND 100000000000),goods TEXT NOT NULL DEFAULT '',note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'menunggu' CHECK(status IN ('menunggu','ditinjau','ditolak')),review_note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,CHECK((kind='money' AND amount_rp>0 AND goods='') OR (kind='goods' AND amount_rp=0 AND length(goods)>0)))"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_intake_status ON donor_intake(status,created_at)")
+ ]);
+}
+async function donorIntakeReady(db){
+ const row=await one(db,"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('donor_account_types','donor_public_programs','donor_intake')");
+ return Number(row?.n)===3;
+}
+async function donorIntakeAdminData(db){
+ if(!await donorIntakeReady(db))return {accountTypes:[],publicPrograms:[],intakes:[],intakePartial:false};
+ const [accountTypes,publicPrograms,rows]=await Promise.all([
+  list(db,"SELECT account_id AS accountId,donor_type AS donorType FROM donor_account_types"),
+  list(db,"SELECT program_id AS programId,published FROM donor_public_programs"),
+  list(db,"SELECT i.id,i.program_id AS programId,i.donor_type AS donorType,i.donor_name AS name,i.contact_email AS contactEmail,i.kind,i.amount_rp AS amountRp,i.goods,i.note,i.status,i.review_note AS reviewNote,i.created_at AS createdAt,c.title AS programTitle FROM donor_intake i JOIN donor_programs p ON p.id=i.program_id JOIN portal_project_cards c ON c.id=p.project_id ORDER BY CASE i.status WHEN 'menunggu' THEN 0 ELSE 1 END,i.created_at DESC,i.id LIMIT 501")
+ ]);
+ return {accountTypes,publicPrograms,intakes:rows.slice(0,500),intakePartial:rows.length>500};
+}
+const donorIntakeText=(v,max)=>{const x=String(v??"").trim();if(x.length>max||/[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x))throw Error("Isian tidak valid.");return x};
+const donorTypeValid=x=>["perorangan","perusahaan"].includes(x);
+async function donorPublicCatalog(db){
+ if(!await donorIntakeReady(db))return [];
+ return list(db,"SELECT p.id AS programId,c.title,c.description,c.image_ref AS imageRef,c.fund_target_rp AS targetRp FROM donor_public_programs a JOIN donor_programs p ON p.id=a.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE a.published=1 AND p.status='aktif' AND c.active=1 ORDER BY c.sort_order,c.id LIMIT 100");
+}
+function normalizeDonorIntake(p){
+ const programId=donorIntakeText(p.programId,150),donorType=String(p.donorType||""),name=donorIntakeText(p.name,120),email=donorIntakeText(p.contactEmail,150).toLowerCase(),kind=String(p.kind||""),goods=donorIntakeText(p.goods,1000),note=donorIntakeText(p.note,1000),amount=Number(p.amountRp||0);
+ if(!programId||!donorTypeValid(donorType)||name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["money","goods"].includes(kind)||!Number.isSafeInteger(amount)||amount<0||amount>100000000000||(kind==="money"&&(!amount||goods))||(kind==="goods"&&(amount!==0||!goods)))throw Error("Program, identitas, kontak atau rincian bantuan belum valid.");
+ if(p.consent!==true)throw Error("Persetujuan penggunaan kontak diperlukan.");
+ return {programId,donorType,name,email,kind,goods,note,amount};
+}
+async function donorPublicIntake(request,env){
+ const db=env.DB,enabled=env.DONOR_PUBLIC_INTAKE_ENABLED==="true"&&!!env.DONOR_TURNSTILE_SECRET&&!!env.DONOR_TURNSTILE_SITE_KEY;
+ if(request.method==="GET")return ok({programs:await donorPublicCatalog(db),intakeEnabled:enabled,siteKey:enabled?env.DONOR_TURNSTILE_SITE_KEY:null});
+ if(request.method!=="POST")return err("Metode tidak didukung.",405);
+ if(!enabled)return err("Pengajuan donasi publik belum dibuka.",503);
+ if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Asal permintaan tidak diizinkan.",403);
+ if(!await donorIntakeReady(db))return err("Pengajuan belum tersedia.",503);
+ let p,clean;try{p=await body(request);clean=normalizeDonorIntake(p)}catch(e){return err(e.message,400)}
+ const token=String(p.challengeToken||"");
+ if(!token||token.length>2048)return err("Selesaikan verifikasi keamanan.",400);
+ try{
+  const params=new URLSearchParams({secret:env.DONOR_TURNSTILE_SECRET,response:token});
+  const remote=request.headers.get("CF-Connecting-IP");if(remote)params.set("remoteip",remote);
+  const result=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:params});
+  const challenge=await result.json();
+  if(!challenge.success||!["flamboyan4.web.id","www.flamboyan4.web.id"].includes(challenge.hostname)||challenge.action!=="donor_intake")return err("Verifikasi keamanan tidak valid. Coba kembali.",400);
+ }catch{return err("Verifikasi keamanan belum tersedia.",503)}
+ const id="donor:intake:"+crypto.randomUUID();
+ // Conditional INSERT rechecks publication and activation inside the write.
+ const r=await db.prepare("INSERT INTO donor_intake(id,program_id,donor_type,donor_name,contact_email,kind,amount_rp,goods,note) SELECT ?,p.id,?,?,?,?,?,?,? FROM donor_public_programs a JOIN donor_programs p ON p.id=a.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE a.published=1 AND p.status='aktif' AND c.active=1 AND p.id=?").bind(id,clean.donorType,clean.name,clean.email,clean.kind,clean.amount,clean.goods,clean.note,clean.programId).run();
+ if(Number(r.meta?.changes||0)!==1)return err("Program tidak lagi menerima pengajuan.",409);
+ return ok({id,status:"menunggu",message:"Pengajuan diterima, bukan bukti pembayaran."},201);
+}
+async function donorIntakeAdminWrite(db,p,who,audit){
+ const action=p.action;
+ try{
+  if(action==="set-donor-type"){
+   const id=donorIntakeText(p.accountId,150),type=String(p.donorType||"");
+   if(!donorTypeValid(type))return err("Jenis donatur tidak valid.",400);
+   const row=await one(db,"SELECT id FROM donor_accounts WHERE id=?",[id]);if(!row)return err("Donatur tidak ditemukan.",404);
+   const old=await one(db,"SELECT donor_type FROM donor_account_types WHERE account_id=?",[id]);
+   await db.batch([db.prepare("INSERT INTO donor_account_types(account_id,donor_type) VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET donor_type=excluded.donor_type,updated_at=CURRENT_TIMESTAMP").bind(id,type),audit(action,id,{before:old?.donor_type||null,donorType:type})]);
+   return ok({id});
+  }
+  if(action==="set-public-program"){
+   const id=donorIntakeText(p.programId,150);
+   if(typeof p.published!=="boolean")return err("Status publikasi tidak valid.",400);
+   const row=await one(db,"SELECT p.id,p.status,c.active FROM donor_programs p JOIN portal_project_cards c ON c.id=p.project_id WHERE p.id=?",[id]);
+   if(!row||(p.published&&(row.status!=="aktif"||!row.active)))return err("Program tidak aktif.",409);
+   await db.batch([db.prepare("INSERT INTO donor_public_programs(program_id,published) VALUES(?,?) ON CONFLICT(program_id) DO UPDATE SET published=excluded.published,updated_at=CURRENT_TIMESTAMP").bind(id,p.published?1:0),audit(action,id,{published:p.published})]);
+   return ok({id});
+  }
+  if(action==="review-intake"){
+   const id=donorIntakeText(p.id,150),status=String(p.status||""),note=donorIntakeText(p.reviewNote,1000);
+   if(!["ditinjau","ditolak"].includes(status)||!note)return err("Pilih hasil tinjauan dan isi catatan.",400);
+   const old=await one(db,"SELECT id,status,review_note FROM donor_intake WHERE id=?",[id]);
+   if(!old)return err("Pengajuan tidak ditemukan.",404);
+   if(old.status!=="menunggu")return err("Pengajuan sudah ditinjau.",409);
+   // Audit insert is conditional on the same pending state, then UPDATE in the same transaction.
+   await db.batch([db.prepare("INSERT INTO donor_audit(id,actor_account_id,action,target_id,summary_json) SELECT ?,?,?,?,? FROM donor_intake WHERE id=? AND status='menunggu'").bind("donor:audit:"+crypto.randomUUID(),who.id,action,id,JSON.stringify({before:old.status,status,note}),id),db.prepare("UPDATE donor_intake SET status=?,review_note=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='menunggu'").bind(status,note,id)]);
+   const row=await one(db,"SELECT status,review_note FROM donor_intake WHERE id=?",[id]);
+   if(row?.status!==status||row?.review_note!==note)return err("Pengajuan telah ditinjau oleh pengelola lain.",409);
+   return ok({id,status});
+  }
+  return err("Aksi tidak dikenal.",400);
+ }catch{return err("Perubahan belum dapat disimpan.",400)}
+}
+
+
+/* Receipt is an immutable acknowledgement of actual receipt, not a new cash journal.
+   A guest receipt reserves an entire dedicated incoming event. Registered receipts
+   reference an existing donor allocation, retaining the original Treasury safeguards. */
+async function donorReceiptSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_receipts(id TEXT PRIMARY KEY,intake_id TEXT NOT NULL UNIQUE REFERENCES donor_intake(id),account_id TEXT REFERENCES donor_accounts(id),program_id TEXT NOT NULL REFERENCES donor_programs(id),donor_name TEXT NOT NULL,program_title TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('money','goods')),amount_rp INTEGER NOT NULL CHECK(amount_rp BETWEEN 0 AND 100000000000),treasury_event_id TEXT REFERENCES treasury_events(id),finance_link_id TEXT UNIQUE REFERENCES donor_finance_links(id),items_json TEXT NOT NULL DEFAULT '[]',received_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',issued_by TEXT NOT NULL,issued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,CHECK((kind='money' AND amount_rp>0 AND treasury_event_id IS NOT NULL AND items_json='[]' AND ((account_id IS NULL AND finance_link_id IS NULL) OR (account_id IS NOT NULL AND finance_link_id IS NOT NULL))) OR (kind='goods' AND amount_rp=0 AND treasury_event_id IS NULL AND finance_link_id IS NULL)))"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_receipts_owner ON donor_receipts(account_id,received_on)"),
+  db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_donor_guest_event ON donor_receipts(treasury_event_id) WHERE kind='money' AND account_id IS NULL"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_guard BEFORE INSERT ON donor_receipts BEGIN SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM donor_intake i WHERE i.id=NEW.intake_id AND i.program_id=NEW.program_id AND i.kind=NEW.kind AND i.status='ditinjau') THEN RAISE(ABORT,'Pengajuan belum ditinjau') END; SELECT CASE WHEN NEW.kind='money' AND NOT EXISTS(SELECT 1 FROM treasury_events e WHERE e.id=NEW.treasury_event_id AND e.kind='incoming' AND e.occurred_on=NEW.received_on) THEN RAISE(ABORT,'Jurnal penerimaan tidak sesuai') END; SELECT CASE WHEN NEW.finance_link_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.id=NEW.finance_link_id AND l.kind='incoming' AND l.donor_account_id=NEW.account_id AND l.program_id=NEW.program_id AND l.treasury_event_id=NEW.treasury_event_id AND l.amount_rp=NEW.amount_rp) THEN RAISE(ABORT,'Alokasi tidak sesuai') END; SELECT CASE WHEN NEW.kind='money' AND NEW.account_id IS NULL AND (EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.treasury_event_id=NEW.treasury_event_id) OR EXISTS(SELECT 1 FROM treasury_entries t JOIN donor_programs p ON p.id=NEW.program_id WHERE t.event_id=NEW.treasury_event_id AND (t.fund_id<>p.fund_id OR t.amount_rp<=0)) OR (SELECT COALESCE(SUM(t.amount_rp),0) FROM treasury_entries t JOIN donor_programs p ON p.fund_id=t.fund_id WHERE t.event_id=NEW.treasury_event_id AND p.id=NEW.program_id)<>NEW.amount_rp) THEN RAISE(ABORT,'Jurnal tamu harus khusus dan belum dialokasikan') END; SELECT CASE WHEN NEW.finance_link_id IS NOT NULL AND EXISTS(SELECT 1 FROM donor_receipts r WHERE r.treasury_event_id=NEW.treasury_event_id AND r.account_id IS NULL) THEN RAISE(ABORT,'Jurnal sudah digunakan untuk donatur tamu') END; END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_exclude_guest_allocation BEFORE INSERT ON donor_finance_links WHEN EXISTS(SELECT 1 FROM donor_receipts r WHERE r.treasury_event_id=NEW.treasury_event_id AND r.account_id IS NULL) BEGIN SELECT RAISE(ABORT,'Jurnal telah menjadi penerimaan donatur tamu'); END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_no_update BEFORE UPDATE ON donor_receipts BEGIN SELECT RAISE(ABORT,'Resi penerimaan tidak dapat diubah langsung'); END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_no_delete BEFORE DELETE ON donor_receipts BEGIN SELECT RAISE(ABORT,'Resi penerimaan tidak dapat dihapus langsung'); END")
+ ]);
+}
+async function donorReceiptData(db,owner=null){
+ const ready=await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_receipts'");
+ if(!ready)return {receipts:[],receiptsPartial:false};
+ const where=owner===null?"":" WHERE account_id=?";
+ const rows=await list(db,"SELECT id,intake_id AS intakeId,account_id AS accountId,program_id AS programId,donor_name AS donorName,program_title AS programTitle,kind,amount_rp AS amountRp,treasury_event_id AS treasuryEventId,finance_link_id AS financeLinkId,items_json AS itemsJson,received_on AS receivedOn,note,issued_at AS issuedAt FROM donor_receipts"+where+" ORDER BY received_on DESC,issued_at DESC,id LIMIT 501",owner===null?[]:[owner]);
+ return {receipts:rows.slice(0,500).map(({itemsJson,...r})=>({...r,items:JSON.parse(itemsJson)})),receiptsPartial:rows.length>500};
+}
+function normalizeDonorReceiptItems(items){
+ if(!Array.isArray(items)||items.length<1||items.length>20)throw Error("Isi 1 sampai 20 jenis barang yang diterima.");
+ return items.map(item=>{
+  if(!item||typeof item!=="object"||Array.isArray(item))throw Error("Rincian barang tidak valid.");
+  const name=donorIntakeText(item.name,160),unit=donorIntakeText(item.unit,40),condition=donorIntakeText(item.condition,300),quantity=Number(item.quantity);
+  if(!name||!unit||!Number.isSafeInteger(quantity)||quantity<1||quantity>1000000)throw Error("Nama, jumlah dan satuan barang wajib valid.");
+  return {name,unit,condition,quantity};
+ });
+}
+async function donorIssueReceipt(env,p,who,audit){
+ const db=env.DB;
+ if(p.confirmed!==true)return err("Konfirmasi penerimaan fisik atau dana yang sah diperlukan.",400);
+ let intakeId,accountId,eventId,linkId,note;try{intakeId=donorIntakeText(p.intakeId,150);accountId=donorIntakeText(p.accountId,150)||null;eventId=donorIntakeText(p.treasuryEventId,150)||null;linkId=donorIntakeText(p.financeLinkId,150)||null;note=donorIntakeText(p.note,1000)}catch(e){return err(e.message,400)}
+ const intake=await one(db,"SELECT i.id,i.program_id,i.donor_name,i.kind,i.status,p.fund_id,c.title FROM donor_intake i JOIN donor_programs p ON p.id=i.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE i.id=?",[intakeId]);
+ if(!intake)return err("Pengajuan tidak ditemukan.",404);
+ if(intake.status!=="ditinjau")return err("Tinjau pengajuan sebelum menerima donasi.",409);
+ await donorReceiptSchema(db);
+ if(await one(db,"SELECT id FROM donor_receipts WHERE intake_id=?",[intakeId]))return err("Resi pengajuan ini sudah diterbitkan.",409);
+ if(accountId&&!await one(db,"SELECT id FROM donor_accounts WHERE id=? AND status='aktif'",[accountId]))return err("Akun donatur tidak aktif.",404);
+ let amount=0,receivedOn,items=[],inventory=[];
+ const id="F4-DON-"+crypto.randomUUID().toUpperCase();
+ if(intake.kind==="money"){
+  if(env.FINANCE_WRITE_ENABLED!=="true")return err("Penerimaan keuangan belum diaktifkan.",503);
+  if(accountId){
+   if(!linkId)return err("Pilih alokasi penerimaan donatur yang sudah sah.",400);
+   const link=await one(db,"SELECT l.treasury_event_id,l.amount_rp,e.occurred_on FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id WHERE l.id=? AND l.kind='incoming' AND e.kind='incoming' AND l.donor_account_id=? AND l.program_id=?",[linkId,accountId,intake.program_id]);
+   if(!link)return err("Alokasi tidak cocok dengan akun dan program.",409);
+   eventId=link.treasury_event_id;amount=Number(link.amount_rp);receivedOn=link.occurred_on;
+  }else{
+   if(!eventId||linkId)return err("Pilih jurnal penerimaan khusus donatur tamu.",400);
+   const event=await one(db,"SELECT e.occurred_on,SUM(t.amount_rp) AS amountRp FROM treasury_events e JOIN treasury_entries t ON t.event_id=e.id WHERE e.id=? AND e.kind='incoming' GROUP BY e.id,e.occurred_on",[eventId]);
+   if(!event)return err("Jurnal penerimaan tidak tersedia.",404);
+   amount=Number(event.amountRp);receivedOn=event.occurred_on;
+  }
+  if(!Number.isSafeInteger(amount)||amount<=0||amount>100000000000||!validDate(receivedOn))return err("Data jurnal tidak valid.",409);
+ }else{
+  if(eventId||linkId)return err("Donasi barang tidak boleh dikaitkan dengan jurnal uang.",400);
+  receivedOn=String(p.receivedOn||"");
+  const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+  if(!validDate(receivedOn)||receivedOn>today)return err("Tanggal penerimaan barang tidak valid.",400);
+  try{items=normalizeDonorReceiptItems(p.items)}catch(e){return err(e.message,400)}
+  items=items.map(item=>({...item,inventoryId:"donor:inventory:"+crypto.randomUUID()}));
+  inventory=items.map(item=>db.prepare("INSERT INTO portal_inventory(id,name,description,quantity,unit,photo_ref,category,visibility) VALUES(?,?,?,?,?,NULL,?,'privat')").bind(item.inventoryId,item.name,"Penerimaan "+id+(item.condition?" · "+item.condition:""),item.quantity,item.unit,"Donasi"));
+ }
+ try{
+  await db.batch([
+   db.prepare("INSERT INTO donor_receipts(id,intake_id,account_id,program_id,donor_name,program_title,kind,amount_rp,treasury_event_id,finance_link_id,items_json,received_on,note,issued_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,intakeId,accountId,intake.program_id,intake.donor_name,intake.title,intake.kind,amount,eventId,linkId,JSON.stringify(items),receivedOn,note,who.id),
+   ...inventory,
+   audit("issue-receipt",id,{intakeId,accountId,programId:intake.program_id,kind:intake.kind,amountRp:amount,eventId,linkId,receivedOn,inventoryIds:items.map(x=>x.inventoryId)})
+  ]);
+ }catch{return err("Resi tidak diterbitkan. Periksa duplikasi jurnal, kesesuaian pos dana, atau data inventaris.",409)}
+ return ok({id,receivedOn,amountRp:amount},201);
+}
+
 async function donorDashboardApi(env,who) {
   const denied=requireRole(who,["donatur"]);if(denied)return denied;
   const db=env.DB;
@@ -8347,13 +8571,17 @@ async function donorDashboardApi(env,who) {
     [who.id]);
   if(!donor)return safeError("Profil akun donatur tidak ditemukan.",403);
   const [programs,history,updates]=await Promise.all([
-    list(db,"SELECT p.id AS programId,c.title AS title,c.description AS description, p.fund_id AS fundId,COALESCE(SUM(CASE WHEN l.kind='incoming' THEN l.amount_rp ELSE 0 END),0) AS receivedRp,COALESCE(SUM(CASE WHEN l.kind='outgoing' THEN l.amount_rp ELSE 0 END),0) AS spentRp FROM donor_finance_links l JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? GROUP BY p.id,c.title,c.description,p.fund_id ORDER BY c.title LIMIT 100",[donor.id]),
-    list(db,"SELECT l.id,l.program_id AS programId,l.kind,l.amount_rp AS amountRp,l.note,l.proof_url AS proofUrl,e.occurred_on AS occurredOn,e.note AS treasuryNote,c.title AS programTitle FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? ORDER BY e.occurred_on DESC,l.created_at DESC LIMIT 501",[donor.id]),
+    list(db,"SELECT p.id AS programId,c.title AS title,c.description AS description, p.fund_id AS fundId,COALESCE(SUM(CASE WHEN l.kind='incoming' THEN l.amount_rp ELSE 0 END),0) AS receivedRp,COALESCE(SUM(CASE WHEN l.kind='outgoing' THEN l.amount_rp ELSE 0 END),0) AS spentRp FROM donor_finance_links l JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? GROUP BY p.id,c.title,c.description,p.fund_id ORDER BY c.title LIMIT 101",[donor.id]),
+    list(db,"SELECT l.id,l.program_id AS programId,l.kind,l.amount_rp AS amountRp,l.note,l.proof_url AS proofUrl,e.occurred_on AS occurredOn,c.title AS programTitle FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id JOIN donor_programs p ON p.id=l.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE l.donor_account_id=? ORDER BY e.occurred_on DESC,l.created_at DESC LIMIT 501",[donor.id]),
     list(db,"SELECT u.id,u.program_id AS programId,u.title,u.summary,u.occurred_on AS occurredOn,u.progress_percent AS progressPercent,u.photo_url AS photoUrl FROM donor_program_updates u WHERE u.status='terbit' AND EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.donor_account_id=? AND l.program_id=u.program_id AND l.kind='incoming') ORDER BY u.occurred_on DESC,u.created_at DESC LIMIT 100",[donor.id])
   ]);
+  if(programs.length>100)return safeError("Daftar program melebihi batas. Hubungi pengelola untuk laporan lengkap.",503);
   const receivedRp=programs.reduce((sum,p)=>sum+Number(p.receivedRp||0),0);
   const spentRp=programs.reduce((sum,p)=>sum+Number(p.spentRp||0),0);
-  return json({ok:true,donor,summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
+  const partnershipData=await donorPartnershipData(db,donor.id);
+  const type=await donorIntakeReady(db)?await one(db,"SELECT donor_type AS donorType FROM donor_account_types WHERE account_id=?",[donor.id]):null;
+  donor.donorType=type?.donorType||null;
+  return json({ok:true,donor,...partnershipData,...await donorReceiptData(db,donor.id),summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
     programs,transactions:history.slice(0,500),historyPartial:history.length>500,updates,source:"cloudflare-d1"});
 }
 __name(donorDashboardApi,"donorDashboardApi");
@@ -8371,7 +8599,7 @@ async function donorAdminApi(request,env,who) {
       list(db,"SELECT e.id,e.kind,e.occurred_on AS occurredOn,e.note,t.fund_id AS fundId, SUM(CASE WHEN e.kind='incoming' AND t.amount_rp>0 THEN t.amount_rp WHEN e.kind='outgoing' AND t.amount_rp<0 THEN -t.amount_rp ELSE 0 END) AS amountRp FROM treasury_events e JOIN treasury_entries t ON t.event_id=e.id WHERE e.kind IN ('incoming','outgoing') GROUP BY e.id,e.kind,e.occurred_on,e.note,t.fund_id HAVING amountRp>0 ORDER BY e.occurred_on DESC LIMIT 300"),
       treasuryCatalog(db)
     ]);
-    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,source:"cloudflare-d1"});
+    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,...await donorPartnershipData(db),...await donorIntakeAdminData(db),...await donorReceiptData(db),source:"cloudflare-d1"});
   }
   if(request.method!=="POST")return safeError("Metode tidak tersedia.",405);
   const origin=request.headers.get("origin");
@@ -8380,7 +8608,21 @@ async function donorAdminApi(request,env,who) {
   const action=String(p.action||"");
   const audit=(actionName,target,payload)=>db.prepare("INSERT INTO donor_audit(id,actor_account_id,action,target_id,summary_json) VALUES(?,?,?,?,?)")
     .bind("donor:audit:"+crypto.randomUUID(),who.id,actionName,target,JSON.stringify(payload));
+  if(["save-partnership","save-benefit"].includes(action)){
+    await donorPartnershipSchema(db);
+    return donorPartnershipWrite(db,p,who,audit);
+  }
+  if(action==="issue-receipt"){
+    if(!await donorIntakeReady(db))return err("Modul pengajuan belum tersedia.",503);
+    return donorIssueReceipt(env,p,who,audit);
+  }
+  if(["set-donor-type","set-public-program","review-intake"].includes(action)){
+    await donorIntakeSchema(db);return donorIntakeAdminWrite(db,p,who,audit);
+  }
   if(action==="create-account"){
+    const donorType=String(p.donorType||"");
+    if(donorType&&!donorTypeValid(donorType))return err("Jenis donatur tidak valid.",400);
+    if(donorType)await donorIntakeSchema(db);
     const name=String(p.name||"").trim().replace(/\s+/g," ");
     const contactName=String(p.contactName||"").trim();
     const contactEmail=String(p.contactEmail||"").trim().toLowerCase();
@@ -8397,7 +8639,8 @@ async function donorAdminApi(request,env,who) {
     const hash=await passwordHash(password),accountId="donor:account:"+crypto.randomUUID();
     try{await db.batch([
       db.prepare("INSERT INTO donor_accounts(id,username,donor_name,contact_name,contact_email,password_hash) VALUES(?,?,?,?,?,?)").bind(accountId,username,name,contactName,contactEmail,hash),
-      audit("create-account",accountId,{name,username,contactName,contactEmail})
+      ...(donorType?[db.prepare("INSERT INTO donor_account_types(account_id,donor_type) VALUES(?,?)").bind(accountId,donorType)]:[]),
+      audit("create-account",accountId,{name,username,contactName,contactEmail,donorType})
     ])}catch{return safeError("Akun donatur tidak dapat dibuat. Periksa username dan struktur tabel donatur D1.",409)}
     return json({ok:true,accountId,username},201);
   }
@@ -8462,7 +8705,13 @@ __name(donorAdminApi,"donorAdminApi");
 
 // Website Studio: presentation-only storage. Never edit operational records here.
 const F4_CMS_SITE='site';
-const F4_CMS_NAV=['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'];
+const F4_CMS_NAV=['beranda','keuangan','kalender','projek','komentar','donasi','dokumentasi','inventaris'];
+function f4CmsDonorNav(rows){
+ if(!Array.isArray(rows))return rows;
+ const legacy=F4_CMS_NAV.filter(key=>key!=='donasi');
+ if(rows.length===legacy.length&&new Set(rows.map(x=>x?.key)).size===legacy.length&&rows.every(x=>legacy.includes(x?.key))){const out=rows.slice(),at=out.findIndex(x=>x.key==='dokumentasi');out.splice(at,0,{key:'donasi',label:'',visible:true});return out}
+ return rows;
+}
 let f4CmsReady;
 async function f4CmsSchema(db){
  if(!f4CmsReady)f4CmsReady=db.batch([
@@ -8491,7 +8740,7 @@ function f4CmsDesign(value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Desain tidak valid.');
  const output={};
  for(const [scope,tokens] of Object.entries(value)){
-  if(!['global','portal','bank','book','superadmin'].includes(scope)||!tokens||typeof tokens!=='object'||Array.isArray(tokens))throw Error('Lingkup desain tidak valid.');
+  if(!['global','portal','bank','book','superadmin','donasi','donatur'].includes(scope)||!tokens||typeof tokens!=='object'||Array.isArray(tokens))throw Error('Lingkup desain tidak valid.');
   const clean={};
   for(const [key,val] of Object.entries(tokens)){
    if(!Object.hasOwn(F4_STUDIO_FIELDS,key))throw Error('Token desain tidak didukung.');
@@ -8503,7 +8752,7 @@ function f4CmsDesign(value){
  }
  return output;
 }
-const F4_STUDIO_MENUS={"bankPublic":[["dashboard","setoran","kegiatan","informasi"]],"bankMember":[["home","saving","withdrawal","statement","memberreport"],["memberinfo","memberdocs"]],"bankAdmin":[["home","rekonsiliasi","bank-admin-history","bank-admin-cash","bank-payout-admin"],["master","admin","tabungan","laporan","bank-admin-docs","deposit","sale"]],"book":[["home","monitor","inputdata","bookcash","laporan"],["riwayat","dataacuan"]],"superadmin":[["overview","website","treasury","accounts","content","bank","masters","audit"]],"navbar":[["portal","bank","book","superadmin","donor"]],"dockPublic":[["home","bank"]],"dockWarga":[["home","bank","finance","agenda","profile"]],"dockAdmin":[["home","bank","deposit","sale","report"]],"dockSuperadmin":[["home","bank","input","book","superadmin"]]};
+const F4_STUDIO_MENUS={"bankPublic":[["dashboard","setoran","kegiatan","informasi"]],"bankMember":[["home","saving","withdrawal","statement","memberreport"],["memberinfo","memberdocs"]],"bankAdmin":[["home","rekonsiliasi","bank-admin-history","bank-admin-cash","bank-payout-admin"],["master","admin","tabungan","laporan","bank-admin-docs","deposit","sale"]],"book":[["home","monitor","inputdata","bookcash","laporan"],["riwayat","dataacuan"]],"superadmin":[["overview","website","treasury","accounts","content","bank","masters","audit"]],"navbar":[["portal","bank","book","superadmin","donor"]],"dockPublic":[["home","bank"]],"dockWarga":[["home","bank","finance","agenda","profile"]],"dockAdmin":[["home","bank","deposit","sale","report"]],"dockSuperadmin":[["home","bank","input","book","superadmin"]],"donorDashboard":[["program","transaction","update","partnership","report"]]};
 const F4_STUDIO_HOME=["banner","cash","agenda","arisan","projects","stories","chat"];
 
 const F4_STUDIO_ICONS=["home","bank","book","cash","cash-out","calendar","clock","image","inventory","project","message","meeting","pay","user","superadmin","donor"];
@@ -8626,8 +8875,9 @@ function f4CmsBinding(value,module){
 function f4CmsNormalize(kind,value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
  if(kind==='site'){
-  if(!Array.isArray(value.nav)||value.nav.length!==F4_CMS_NAV.length||new Set(value.nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
-  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),components:f4CmsComponents(value.components),report:f4CmsReport(value.report),options:f4CmsSiteOptions(value.options),nav:value.nav.map(x=>{
+  const nav=f4CmsDonorNav(value.nav);
+  if(!Array.isArray(nav)||nav.length!==F4_CMS_NAV.length||new Set(nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
+  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),components:f4CmsComponents(value.components),report:f4CmsReport(value.report),options:f4CmsSiteOptions(value.options),nav:nav.map(x=>{
    if(!F4_CMS_NAV.includes(x.key)||typeof x.visible!=='boolean')throw Error('Menu tidak valid.');
    return {key:x.key,label:f4CmsText(x.label||'',40),visible:x.key==='beranda'||x.visible,...(x.icon?{icon:f4CmsIcon(x.icon)}:{})};
   })};
@@ -8778,6 +9028,7 @@ async function handle(request, env) {
   if (path === "/api/auth/bootstrap-superadmin" && request.method === "POST") return bootstrapSuperadmin(request, env);
   if (path === "/api/auth/login" && request.method === "POST") return login(request, env);
   if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
+  if(path==="/api/public/donations")return donorPublicIntake(request,env);
   const who = await identity(request, env.DB);
   if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
   if(path==="/api/v2/admin/website/archive")return f4CmsArchiveDispatch(request,env,who);
