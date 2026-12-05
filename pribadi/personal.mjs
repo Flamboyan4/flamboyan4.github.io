@@ -2,6 +2,7 @@ import {emptyLedger,newKey,importKey,sealPart,openPart,ledgerPart,combineParts,d
 import {detectRecurring,routineForecast,frequencyLabel} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,statementCSV,kindLabel} from "./statement.mjs";
+import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
 let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement";
@@ -15,7 +16,7 @@ function message(s){$("message").textContent=s}
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error"])$(id).textContent="";clearPrint();$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
+function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status"])$(id).textContent="";clearPrint();$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
 function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -160,7 +161,7 @@ $("open-analysis").addEventListener("click",()=>{navigate("reports");setReportVi
 
 const stmtSize=30;
 function setReportView(view){
- reportView=view;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";
+ reportView=view;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";$("planning-panel").hidden=view!=="plan";
  document.querySelectorAll("[data-report-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.reportView===view)));
 }
 function statementRange(){
@@ -201,7 +202,8 @@ function renderStatement(){
  if(old==="all"||ledger.wallets.some(w=>w.id===old))sel.value=old;
  try{
   const s=statementModel();$("statement-error").textContent="";
-  $("statement-summary").replaceChildren(metric("Saldo awal",amount(s.opening)),metric("Pemasukan",amount(s.income)),metric("Pengeluaran",amount(s.expense)),metric("Transfer masuk",amount(s.transferIn)),metric("Transfer keluar",amount(s.transferOut)),metric("Saldo akhir",amount(s.closing)));
+  $("statement-summary").replaceChildren(compactMetric("Saldo akhir",amount(s.closing)),compactMetric("Saldo awal",amount(s.opening)),compactMetric("Pemasukan",amount(s.income)),compactMetric("Pengeluaran",amount(s.expense)));
+  $("statement-transfers").hidden=s.wallet==="all";$("statement-transfer-summary").replaceChildren(compactMetric("Transfer masuk",amount(s.transferIn)),compactMetric("Transfer keluar",amount(s.transferOut)));
   list("statement-categories",s.categories.map(c=>row(c.label,"Total pengeluaran",amount(c.total))),"Tidak ada pengeluaran pada periode ini.");
   statementPage=Math.min(statementPage,Math.max(0,Math.ceil(s.rows.length/stmtSize)-1));
   const offset=statementPage*stmtSize,rows=s.rows.slice(offset,offset+stmtSize);
@@ -211,7 +213,7 @@ function renderStatement(){
   $("statement-print").disabled=false;$("statement-csv").disabled=false;
  }catch(e){
   $("statement-error").textContent=e.message;
-  for(const id of ["statement-summary","statement-categories","statement-table"])$(id).replaceChildren();
+  for(const id of ["statement-summary","statement-categories","statement-table","statement-transfer-summary"])$(id).replaceChildren();
   $("statement-count").textContent="";for(const id of ["statement-print","statement-csv","statement-prev","statement-next"])$(id).disabled=true;
  }
 }
@@ -254,15 +256,71 @@ $("statement-print").addEventListener("click",()=>statementExport("print"));
 $("statement-csv").addEventListener("click",()=>statementExport("csv"));
 window.addEventListener("afterprint",clearPrint);
 
+function compactMetric(label,value){
+ const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("strong");
+ s.textContent=label;b.textContent=value;d.append(s,b);return d;
+}
+function planningStatus(s){$("planning-status").textContent=s}
+function planningItem(title,sub,value,ratio,over,detail,actions){
+ const wrapper=document.createElement("div");wrapper.className="planning-item";const el=row(title,sub,value);
+ const progress=document.createElement("progress");progress.max=1;progress.value=Math.max(0,Math.min(1,ratio));progress.setAttribute("aria-label","Progres "+title);if(over)progress.className="over";
+ const p=document.createElement("p");p.className="planning-note";p.textContent=detail;
+ wrapper.append(el,progress,p);if(actions)wrapper.append(actions);return wrapper;
+}
+function removePlan(kind,id){
+ if(!ledger||busy||!confirm("Hapus rencana ini? Saldo dan riwayat transaksi tidak berubah."))return;
+ save({...ledger,[kind]:(ledger[kind]||[]).filter(x=>x.id!==id)},"wallets").then(()=>planningStatus("Rencana dihapus.")).catch(e=>planningStatus(e.message));
+}
+function renderPlanning(){
+ if(!ledger)return;
+ const today=localDate(),month=$("budget-month").value||today.slice(0,7),a=budgetOverview(ledger,month,today),goals=goalOverview(ledger,today);
+ $("budget-summary").replaceChildren(compactMetric("Total anggaran",amount(a.allocated)),compactMetric("Terpakai (dianggarkan)",amount(a.budgetedSpent)),compactMetric("Sisa anggaran",amount(a.allocated-a.budgetedSpent)),compactMetric("Di luar anggaran",amount(a.unbudgetedSpent)));
+ const categories=new Map();for(const t of ledger.transactions)if(t.type==="expense")categories.set(categoryKey(t.category),t.category);
+ $("budget-category-options").replaceChildren(...[...categories.values()].sort((a,b)=>a.localeCompare(b,"id")).map(c=>new Option(c,c)));
+ list("budget-list",a.rows.map(b=>{
+  const actions=document.createElement("div");actions.className="routine-actions";
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Ubah";edit.addEventListener("click",()=>{const f=$("budget-form");f.elements.category.value=b.category;f.elements.limit.value=b.limit;$("budget-editor").open=true;f.elements.limit.focus()});
+  actions.append(edit,iconButton("Hapus anggaran "+b.category,"trash",()=>removePlan("budgets",b.id)));
+  return planningItem(b.category,amount(b.used)+" dari "+amount(b.limit),b.status==="over"?"Melebihi batas":b.status==="full"?"Batas tercapai":b.status==="near"?"Mendekati batas":"Dalam batas",b.ratio,b.status==="over",b.remaining<0?"Melebihi "+amount(-b.remaining):"Sisa "+amount(b.remaining),actions);
+ }),"Belum ada anggaran untuk bulan ini.");
+ const select=$("goal-form").elements.wallet,previous=select.value,used=new Set(goals.map(g=>g.wallet));
+ select.replaceChildren(new Option("Pilih dompet khusus",""),...ledger.wallets.filter(w=>!used.has(w.id)).map(w=>new Option(w.name,w.id)));
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+ list("goal-list",goals.map(g=>{
+  const actions=document.createElement("div");actions.className="routine-actions";
+  const transfer=document.createElement("button");transfer.type="button";transfer.textContent="Isi tabungan";transfer.disabled=ledger.wallets.length<2||g.status==="done";
+  transfer.addEventListener("click",()=>{navigate("transactions");clearTemplate();const v=form.elements;v.type.value="transfer";toggleTarget();v.wallet.value=ledger.wallets.find(w=>w.id!==g.wallet)?.id||"";v.target.value=g.wallet;v.amount.value="";v.note.value="Tabungan "+g.name;v.date.value=today;form.scrollIntoView({block:"start"})});
+  actions.append(transfer,iconButton("Hapus target "+g.name,"trash",()=>removePlan("goals",g.id)));
+  const detail=(g.status==="done"?"Target tercapai":g.status==="late"?"Lewat batas waktu · ":"Sisa target ")+ (g.status==="done"?"":amount(g.remaining))+(g.monthlyNeeded!==null&&g.remaining>0?" · Perkiraan "+amount(g.monthlyNeeded)+"/bulan":"")+(g.deadline?" · "+g.deadline:"");
+  return planningItem(g.name,g.walletName+" · "+amount(g.saved)+" dari "+amount(g.target),g.status==="done"?"Tercapai":g.status==="late"?"Terlambat":"Berjalan",g.ratio,false,detail,actions);
+ }),"Belum ada target tabungan. Buat dompet khusus lalu tambahkan target.");
+ const now=month===today.slice(0,7)?a:budgetOverview(ledger,today.slice(0,7),today),over=now.rows.filter(b=>b.status==="over").length;
+ $("planning-home").textContent=now.rows.length?over+" anggaran melebihi batas · "+goals.length+" target tabungan":goals.length+" target tabungan · Belum ada anggaran bulan ini.";
+}
+$("open-planning").addEventListener("click",()=>{navigate("reports");setReportView("plan")});
+$("budget-month").addEventListener("change",()=>{if(ledger){try{renderPlanning()}catch(e){planningStatus(e.message)}}});
+$("budget-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ledger||busy)return;
+ const f=e.currentTarget,month=$("budget-month").value,category=f.elements.category.value.trim(),limit=Number(f.elements.limit.value);
+ const old=(ledger.budgets||[]).find(b=>b.month===month&&categoryKey(b.category)===categoryKey(category));
+ const next={id:old?.id||crypto.randomUUID(),month,category,limit};
+ try{await save({...ledger,budgets:[...(ledger.budgets||[]).filter(b=>b.id!==next.id),next]},"wallets");f.reset();$("budget-editor").open=false;planningStatus("Anggaran tersimpan.")}catch(e){planningStatus(e.message)}
+});
+$("goal-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ledger||busy)return;
+ const f=e.currentTarget,v=f.elements,g={id:crypto.randomUUID(),name:v.name.value.trim(),wallet:v.wallet.value,target:Number(v.target.value),deadline:v.deadline.value||null};
+ try{if(g.deadline&&g.deadline<localDate())throw Error("Pilih batas waktu hari ini atau setelahnya.");await save({...ledger,goals:[...(ledger.goals||[]),g]},"wallets");f.reset();$("goal-editor").open=false;planningStatus("Target tersimpan.")}catch(e){planningStatus(e.message)}
+});
+
 function render(){
  const m=localDate().slice(0,7),s=summarize(ledger,m),report=summarize(ledger,$("month").value||m);
  $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
  for(const id of ["home-wallets","wallets"])list(id,ledger.wallets.map(w=>row(w.name,"Saldo tersedia",amount(s.balances.get(w.id)))),"Belum ada dompet. Tambahkan dompet untuk mulai mencatat.");
  const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.slice(0,5)),"Belum ada transaksi.");list("transactions",transactionRows(sorted.slice(0,100)),"Belum ada transaksi.");
- $("report-income").textContent=amount(report.income);$("report-expense").textContent=amount(report.expense);$("report-net").textContent=amount(report.income-report.expense);list("report-list",transactionRows(sorted.filter(t=>t.date.startsWith($("month").value+"-")).slice(0,100)),"Belum ada transaksi periode ini.");selectWallets();renderRoutines();renderExpenseAnalysis();renderStatement();
+ $("report-income").textContent=amount(report.income);$("report-expense").textContent=amount(report.expense);$("report-net").textContent=amount(report.income-report.expense);list("report-list",transactionRows(sorted.filter(t=>t.date.startsWith($("month").value+"-")).slice(0,100)),"Belum ada transaksi periode ini.");selectWallets();renderRoutines();renderExpenseAnalysis();renderStatement();renderPlanning();
 }
 function navigate(next){page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-title").textContent={home:"Beranda",wallets:"Dompet",transactions:"Transaksi",reports:"Laporan",settings:"Pengaturan"}[next];message("");window.scrollTo(0,0)}
-function show(){visible=false;$("privacy").textContent="Tampilkan nominal";$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;$("month").value=localDate().slice(0,7);form.elements.date.value=localDate();$("statement-preset").value="month";statementPage=0;setReportView("statement");render();navigate("home")}
+function show(){visible=false;$("privacy").textContent="Tampilkan nominal";$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;$("month").value=localDate().slice(0,7);form.elements.date.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home")}
 function assertSession(data,expected,stamp){
  if(stamp!==epoch||data.owner!==expected){if(stamp===epoch)lock("Sesi akun berubah.");throw Error("Sesi akun berubah.")}
 }
