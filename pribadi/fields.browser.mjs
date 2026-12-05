@@ -3,6 +3,7 @@ import {existsSync,readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {resolve,extname} from "node:path";
+import {newKey,sealPart,ledgerPart,emptyLedger,openPart} from "./vault.mjs";
 const root=resolve("pribadi");
 const server=createServer((req,res)=>{
  const path=resolve(root,"."+new URL(req.url,"http://localhost").pathname.replace(/^\/pribadi/,""));
@@ -15,10 +16,25 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const origin="http://127.0.0.1:"+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:["/usr/bin/google-chrome","/usr/bin/chromium","/usr/bin/chromium-browser"].find(existsSync),args:["--no-sandbox"]});
 try{
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),month=today.slice(0,7);
+ const owner="account:browser-fixture",generated=await newKey(),fixture={...emptyLedger(),wallets:[{id:"bank",name:"Rekening bank utama dengan nama panjang",opening:5000000,kind:"bank",primary:true,icon:"bank",color:"blue"},{id:"cash",name:"Tunai",opening:200000,kind:"cash"},{id:"goal",name:"Dana darurat",opening:500000,kind:"savings"}],transactions:[{id:"t1",date:today,type:"expense",wallet:"bank",amount:350000,category:"Belanja",note:"Contoh pengeluaran",priority:"need"},{id:"t2",date:today,type:"income",wallet:"bank",amount:1000000,category:"Gaji",note:""}],budgets:[{id:"b",month,category:"Belanja",limit:900000}],goals:[{id:"g",name:"Dana darurat",wallet:"goal",target:2000000,deadline:null}],wealth:[{id:"d",kind:"debt",name:"Utang contoh",value:300000,asOf:today,due:today,note:""}]};
+ const initial=new Map();for(const part of ["wallets",month])initial.set(part,{part,revision:1,...await sealPart(generated.key,owner,part,1,ledgerPart(fixture,part))});
  for(const width of [390,768,1366]){
   const page=await browser.newPage({viewport:{width,height:800}}),errors=[];
   page.on("pageerror",e=>errors.push(e.message));
-  await page.route("https://api.flamboyan4.web.id/**",r=>r.fulfill({status:401,contentType:"application/json",headers:{"access-control-allow-origin":origin,"access-control-allow-credentials":"true"},body:JSON.stringify({error:"Fixture only"})}));
+  let ready=false,version=2;const records=new Map(initial),posts=[];
+  await page.route("https://api.flamboyan4.web.id/**",async route=>{
+   const req=route.request(),url=new URL(req.url()),headers={"access-control-allow-origin":origin,"access-control-allow-credentials":"true","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type"};
+   const send=(status,data)=>route.fulfill({status,contentType:"application/json",headers,body:JSON.stringify(data)});
+   if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+   if(!ready)return send(401,{error:"Fixture only"});
+   if(url.pathname!=="/api/v2/personal/vault")return send(404,{error:"Fixture only"});
+   const state=()=>({ok:true,owner,generation:0,version});
+   if(req.method()==="POST"){const p=req.postDataJSON();assert.equal(p.expectedOwner,owner);assert.equal(p.expectedGeneration,0);assert.equal(p.expectedVersion,version);assert.equal(p.expectedRevision,records.get(p.part)?.revision||0);const record={part:p.part,revision:p.expectedRevision+1,iv:p.iv,ciphertext:p.ciphertext};await openPart(generated.key,owner,record);records.set(p.part,record);posts.push(record);version++;return send(200,{...state(),part:p.part,revision:record.revision})}
+   if(url.searchParams.get("check")==="1")return send(200,state());
+   if(url.searchParams.has("parts"))return send(200,{...state(),records:url.searchParams.get("parts").split(",").map(p=>records.get(p))});
+   return send(200,{...state(),parts:[...records.values()].map(({part,revision})=>({part,revision}))});
+  });
   await page.goto(origin+"/pribadi/");
   await page.waitForFunction(()=>document.querySelector("#statement-preset")?.classList.contains("field-native"));
   // Display the actual markup with mock values only; never log in or write production.
@@ -38,8 +54,29 @@ try{
   assert.ok(dims.body<=dims.viewport+1,JSON.stringify(dims));
   assert.ok(dims.fields.length>=2);
   assert.ok(dims.fields.every(x=>x.font==="16px"&&x.nowrap==="nowrap"&&x.height>=44),JSON.stringify(dims));
-  assert.deepEqual(errors,[]);
-  console.log("COMPACT_FIELDS_OK",width,dims.fields.length);
+  await page.evaluate(async({owner,recovery})=>{const m=await import("/pribadi/vault.mjs");await m.deviceKey(owner+"|0",await m.importKey(recovery))},{owner,recovery:generated.recovery});
+  ready=true;await page.reload();
+  await page.locator("#dock").waitFor({state:"visible",timeout:15000});
+  assert.match(await page.locator("#total").innerText(),/••/);
+  await page.locator("#privacy").click();assert.match(await page.locator("#total").innerText(),/6\.350\.000/);
+  const fit=async label=>{const d=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));assert.ok(d.body<=d.viewport+1,label+JSON.stringify(d));assert.ok(d.fields.every(x=>x.font==="16px"&&x.nowrap==="nowrap"&&x.height>=44),label+JSON.stringify(d))};
+  await fit("home");await page.locator('[data-action="expense"]').click();
+  assert.equal(await page.locator("#transaction-entry").isVisible(),true);
+  assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"bank");
+  await page.locator('#transaction-form input[name="amount"]').fill("10000");
+  await page.locator('#transaction-form input[name="category"]').fill("Uji lokal");
+  await page.locator('#transaction-form button:not([type])').click();
+  await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"),{},{timeout:15000});
+  assert.equal(posts.length,1);const saved=await openPart(generated.key,owner,posts[0]);assert.equal(saved.transactions.some(t=>t.category==="Uji lokal"&&t.amount===10000),true);
+  await fit("entry");await page.locator('[data-transaction-view="history"]').click();
+  await page.locator("#transactions .transaction-item summary").first().click();assert.equal(await page.locator("#transactions .transaction-item[open] .transaction-tools").isVisible(),true);await fit("history");
+  await page.locator('[data-transaction-view="routine"]').click();await fit("routines");
+  await page.locator('[data-nav="wallets"]').click();await fit("wallets");
+  await page.locator("#wallet-add").click();await fit("wallet form");await page.locator("#wallet-cancel").click();
+  await page.locator('[data-nav="reports"]').click();
+  for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view)}
+  await page.locator('[data-nav="settings"]').click();await fit("settings");await page.locator("#delete-tools summary").click();await fit("delete form");
+  assert.deepEqual(errors,[]);console.log("ENCRYPTED_APP_FLOW_OK",width,"fixture writes",posts.length);
   await page.close();
  }
 }finally{await browser.close();server.close()}

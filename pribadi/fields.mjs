@@ -32,11 +32,11 @@ function draw(s){
   const bar=document.createElement("div");bar.className="field-calendar-head";
   const prev=btn("",()=>move(-1),"field-arrow"),next=btn("",()=>move(1),"field-arrow");
   prev.setAttribute("aria-label","Sebelumnya");next.setAttribute("aria-label","Berikutnya");prev.append(icon("m15 18-6-6 6-6"));next.append(icon("m9 18 6-6-6-6"));
-  function move(dir){if(n.type==="month")s.year+=dir;else{const d=new Date(Date.UTC(s.year,s.month-1+dir,1));s.year=d.getUTCFullYear();s.month=d.getUTCMonth()+1}draw(s);place(s);(dir<0?s.pop.querySelector(".field-arrow"):s.pop.querySelectorAll(".field-arrow")[1])?.focus()}
+  function move(dir){if(n.type==="month"){if(s.year+dir<2000||s.year+dir>2099)return;s.year+=dir}else{const d=new Date(Date.UTC(s.year,s.month-1+dir,1));if(d.getUTCFullYear()<2000||d.getUTCFullYear()>2099)return;s.year=d.getUTCFullYear();s.month=d.getUTCMonth()+1}draw(s);place(s);(dir<0?s.pop.querySelector(".field-arrow"):s.pop.querySelectorAll(".field-arrow")[1])?.focus()}
   const heading=document.createElement("strong");heading.textContent=n.type==="month"?String(s.year):months[s.month-1]+" "+s.year;
   bar.append(prev,heading,next);s.pop.append(bar);
   const grid=document.createElement("div");grid.className=n.type==="month"?"field-month-grid":"field-day-grid";
-  const valid=v=>(!n.min||v>=n.min)&&(!n.max||v<=n.max);
+  const valid=v=>/^20\d{2}-/.test(v)&&(!n.min||v>=n.min)&&(!n.max||v<=n.max);
   const add=(label,value)=>{const b=btn(label,()=>pick(s,value),"field-option");b.disabled=!valid(value);b.setAttribute("aria-selected",String(value===n.value));b.title=shortDate(value);grid.append(b)};
   if(n.type==="month")months.forEach((m,i)=>add(m,s.year+"-"+String(i+1).padStart(2,"0")));
   else{for(const d of ["Min","Sen","Sel","Rab","Kam","Jum","Sab"]){const t=document.createElement("span");t.className="field-weekday";t.textContent=d;grid.append(t)}for(const d of calendarDays(s.year,s.month)){if(d)add(String(Number(d.slice(-2))),d);else grid.append(document.createElement("span"))}}
@@ -76,6 +76,6 @@ export function installFields(){
  observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".field-wrap")||r.target.tagName==="SELECT"))schedule()});
  observer.observe(document.getElementById("app"),{childList:true,subtree:true});
  document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
- document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();close(true)}});
+ document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();close(true)}});
  window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
 }
