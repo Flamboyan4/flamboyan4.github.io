@@ -1,0 +1,34 @@
+name: F4 Private Infrastructure Preparation
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/f4-private-infrastructure.yml
+      - .github/scripts/f4_private_infra.py
+      - .github/scripts/test_f4_private_infra.py
+  workflow_dispatch:
+    inputs:
+      prepare:
+        description: Prepare isolated D1 only (never activate)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: f4-worker-release
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test isolation and provisioning guards locally
+        run: python3 .github/scripts/test_f4_private_infra.py
+      - name: Prepare private database with guarded existing deployment credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_READ_TOKEN }}
+          PREPARE_PRIVATE_D1: ${{ github.event_name == 'push' || inputs.prepare == true }}
+        run: python3 .github/scripts/f4_private_infra.py
