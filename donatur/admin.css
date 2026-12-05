@@ -10,8 +10,8 @@
 .admin-card>p{font-size:12px;margin:0 0 16px}
 .field-stack{display:grid;gap:12px}
 .field-stack label{display:grid;gap:5px;font-weight:700;font-size:12px;color:#4c5972;min-width:0}
-.field-stack :is(input,select,textarea){width:100%;min-width:0;padding:10px 11px;background:#fff;border:1px solid #d3dbe9;color:#25324a;border-radius:10px;font:inherit;font-weight:500}
-.field-stack :is(input,select){min-height:42px}
+.field-stack :is(input,select,textarea){width:100%;min-width:0;padding:10px 11px;background:#fff;border:1px solid #d3dbe9;color:#25324a;border-radius:var(--f4-donor-control-radius,10px);font:inherit;font-size:var(--f4-donor-input-font,14px);font-weight:500}
+.field-stack :is(input,select){min-height:var(--f4-donor-control-height,42px)}
 .field-stack textarea{resize:vertical;min-height:66px;line-height:1.45}
 .field-stack .primary{min-height:42px;justify-self:start}
 .field-stack .receipt-consent{display:flex;align-items:flex-start;font-size:13px;font-weight:500;gap:8px}
