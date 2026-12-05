@@ -4,10 +4,10 @@ let alive=true;
 const studio=()=>!!window.F4LiveStudio?.isActive();
 const editorForm=studio()&&new URLSearchParams(location.search).get("halaman")==="form";
 const API="https://api.flamboyan4.web.id/api/public/donations",$=id=>document.getElementById(id),form=$("donation-form");
-let catalog=[],enabled=false,siteKey="",widget=null,token="",challengeLoaded=null,busy=false;
+let catalog=[],enabled=false,siteKey="",widget=null,token="",challengeLoaded=null,busy=false,formSequence=0;
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e};
 function safeImage(value){try{const u=new URL(String(value||""),location.origin);return u.protocol==="https:"&&u.username===""&&u.password===""&&value?u.href:null}catch{return null}}
-function sync(){if(!alive)return;const money=form.elements.kind.value==="money";$("money-field").hidden=!money;$("goods-field").hidden=money;form.elements.amountRp.required=money;form.elements.amountRp.disabled=!money;form.elements.goods.required=!money;form.elements.goods.disabled=money;$("submit").disabled=!enabled||!token||busy}
+function sync(){if(!alive||!form.isConnected)return;const money=form.elements.kind.value==="money";$("money-field").hidden=!money;$("goods-field").hidden=money;form.elements.amountRp.required=money;form.elements.amountRp.disabled=!money;form.elements.goods.required=!money;form.elements.goods.disabled=money;$("submit").disabled=!enabled||!token||busy}
 form.elements.kind.addEventListener("change",sync);
 function challenge(){
  if(challengeLoaded)return challengeLoaded;
@@ -16,12 +16,13 @@ function challenge(){
 }
 async function open(p){
  if(!alive||busy||studio())return;
+ const sequence=++formSequence;
  form.reset();form.elements.programId.value=p.programId;$("selected-program").textContent=p.title;$("request").hidden=false;$("form-status").textContent="";token="";sync();$("request").scrollIntoView({block:"start"});
- try{await challenge();if(!alive||$("request").hidden)return;if(widget!==null)window.turnstile.remove(widget);
+ try{await challenge();if(!alive||sequence!==formSequence||$("request").hidden)return;if(widget!==null)window.turnstile.remove(widget);
  widget=window.turnstile.render("#challenge",{sitekey:siteKey,action:"donor_intake",callback:t=>{if(!alive)return;token=t;sync()},"expired-callback":()=>{if(!alive)return;token="";sync()},"error-callback":()=>{if(!alive)return;token="";sync();$("form-status").textContent="Verifikasi keamanan gagal. Coba lagi."}});
- }catch{if(!alive)return;$("form-status").textContent="Verifikasi keamanan belum tersedia. Muat ulang halaman."}
+ }catch{if(!alive||sequence!==formSequence)return;$("form-status").textContent="Verifikasi keamanan belum tersedia. Muat ulang halaman."}
 }
-$("cancel").addEventListener("click",()=>{if(busy)return;$("request").hidden=true;token="";if(widget!==null){window.turnstile.remove(widget);widget=null}sync()});
+$("cancel").addEventListener("click",()=>{if(busy)return;formSequence++;$("request").hidden=true;token="";if(widget!==null){window.turnstile.remove(widget);widget=null}sync()});
 async function load(){
  const target=$("programs");
  try{const r=await fetch(API,{cache:"no-store",credentials:"omit"}),d=await r.json();if(!r.ok||!d.ok)throw Error("Program belum dapat dimuat.");
@@ -39,7 +40,7 @@ form.addEventListener("submit",async e=>{
  const f=Object.fromEntries(new FormData(form)),payload={programId:f.programId,donorType:f.donorType,name:f.name,contactEmail:f.contactEmail,kind:f.kind,amountRp:f.kind==="money"?Number(f.amountRp):0,goods:f.kind==="goods"?f.goods:"",note:f.note||"",consent:form.elements.consent.checked,challengeToken:token};
  busy=true;sync();$("cancel").disabled=true;$("form-status").textContent="Mengirim pengajuan...";
  try{const r=await fetch(API,{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Pengajuan belum terkirim.");
- if(!alive)return;form.reset();$("selected-program").textContent="Pengajuan terkirim. Simpan nomor referensi Anda.";const confirmation=node("p","Referensi: "+d.id+". Pengelola akan meninjau pengajuan. Ini bukan bukti pembayaran.","notice");form.replaceWith(confirmation);enabled=false;document.querySelectorAll(".program-body button").forEach(b=>b.disabled=true);
+ if(!alive)return;formSequence++;token="";if(widget!==null){try{window.turnstile.remove(widget)}catch{}widget=null}form.reset();$("selected-program").textContent="Pengajuan terkirim. Simpan nomor referensi Anda.";const confirmation=node("p","Referensi: "+d.id+". Pengelola akan meninjau pengajuan. Ini bukan bukti pembayaran.","notice");form.replaceWith(confirmation);enabled=false;document.querySelectorAll(".program-body button").forEach(b=>b.disabled=true);
  }catch(e){if(!alive)return;$("form-status").textContent=e.message||"Pengajuan belum terkirim. Silakan coba lagi.";token="";if(widget!==null)window.turnstile.reset(widget)}
  finally{busy=false;if(alive&&form.isConnected){$("cancel").disabled=false;sync()}}
 });
