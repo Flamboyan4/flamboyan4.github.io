@@ -3692,6 +3692,7 @@ async function handleUnifiedApi(request, env, who) {
     if (!who) return err("Sesi tidak valid.", 401);
     const accountProfile = await myProfile(db, who);
     return ok({ account: { id: who.id, username: who.username, role: who.role, displayName: accountProfile.profile.nama },
+      capabilities:{personalFinance:f4PersonalAccess(env,who)},
       member: who.member_id ? { id: who.member_id, nama: who.display_name, rumah: who.house_code } : null });
   }
   if (method === "GET" && path === "/api/v2/portal/jersey-finance") return residentJerseyTreasury(db,who);
@@ -8782,6 +8783,8 @@ async function handle(request, env) {
   if (path === "/api/auth/login" && request.method === "POST") return login(request, env);
   if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
   const who = await identity(request, env.DB);
+  if(path==="/api/v2/personal/vault")return f4PersonalVault(request,env,who);
+  if(path==="/api/v2/admin/infrastructure")return f4Infrastructure(request,env,who);
   if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
   if(path==="/api/v2/admin/website/archive")return f4CmsArchiveDispatch(request,env,who);
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
@@ -9234,3 +9237,83 @@ export {
   worker_default as default
 };
 //# sourceMappingURL=worker.js.map
+
+
+/* Personal finance: separate D1, encrypted monthly parts, no admin override.
+   Metadata only: owner, part, revision. No plaintext or user-supplied owner selector. */
+function f4PersonalOwner(who){return (who.role==="donatur"?"donor:":"account:")+who.id}
+function f4PersonalAccess(env,who){
+ if(!who||env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return false;
+ return String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean).includes(f4PersonalOwner(who));
+}
+// Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
+async function f4Infrastructure(request,env,who){
+ if(!who)return err("Silakan login.",401);
+ if(who.role!=="superadmin")return err("Akses Superadmin diperlukan.",403);
+ if(request.method!=="GET")return err("Metode tidak diizinkan.",405);
+ const probe=async(db,sql)=>{
+  if(!db)return "unbound";
+  try{const row=await db.prepare(sql).first();return row?.ready===1?"ready":"schema_missing"}catch{return "unavailable"}
+ };
+ const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='private_vault_parts'")]);
+ return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:!!String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").some(x=>x.trim())},usage:{status:"not_connected",source:"Cloudflare Dashboard"}},200,{"cache-control":"no-store"});
+}
+async function f4PersonalVault(request,env,who){
+  if(!who)return err("Silakan login.",401);
+  if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)
+    return err("Keuangan pribadi belum diaktifkan.",503);
+  const owner=f4PersonalOwner(who);
+  // Empty allowlist deliberately denies rollout until explicitly configured.
+  if(!f4PersonalAccess(env,who))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
+  const db=env.PERSONAL_DB, url=new URL(request.url);
+  const headers={"cache-control":"no-store","x-robots-tag":"noindex"};
+  const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
+  if(request.method==="GET"){
+    if(url.searchParams.get("check")==="1")return json({ok:true,owner},200,headers);
+    const parts=url.searchParams.get("parts");
+    if(parts===null){
+      const rows=await db.prepare("SELECT part,revision FROM private_vault_parts WHERE owner=? ORDER BY part").bind(owner).all();
+      return json({ok:true,owner,parts:rows.results||[]},200,headers);
+    }
+    const ids=parts.split(",");
+    if(!ids.length||ids.length>12||new Set(ids).size!==ids.length||ids.some(p=>!validPart(p)))return err("Bagian data tidak valid.",400);
+    const sql="SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part IN ("+ids.map(()=>"?").join(",")+") ORDER BY part";
+    const rows=await db.prepare(sql).bind(owner,...ids).all();
+    return json({ok:true,owner,records:rows.results||[]},200,headers);
+  }
+  if(request.method!=="POST")return err("Metode tidak diizinkan.",405);
+  if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
+  if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
+  const max=270000;
+  if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
+  let data;try{
+    const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
+    let n=0,chunks=[];for(;;){const p=await reader.read();if(p.done)break;n+=p.value.byteLength;if(n>max){await reader.cancel();return err("Data terlalu besar.",413)}chunks.push(p.value)}
+    const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
+    data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  }catch{return err("Format tidak valid.",400)}
+  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedOwner,expectedRevision,iv,part")return err("Format tidak valid.",400);
+  if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
+  const {part,expectedRevision,iv,ciphertext}=data;
+  const b64=/^[A-Za-z0-9+/]+={0,2}$/;
+  if(!validPart(part)||!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
+      typeof iv!=="string"||iv.length!==16||!b64.test(iv)||
+      typeof ciphertext!=="string"||ciphertext.length<24||ciphertext.length>256000||ciphertext.length%4||!b64.test(ciphertext))
+    return err("Amplop enkripsi tidak valid atau kapasitas bagian penuh.",400);
+  try{if(atob(iv).length!==12||atob(ciphertext).length<16)return err("Amplop enkripsi tidak valid.",400)}
+  catch{return err("Amplop enkripsi tidak valid.",400)}
+  // Root wallets must exist before any monthly part. No implicit activation by writes.
+  const revision=expectedRevision+1;
+  let result;
+  if(expectedRevision===0){
+    const sql=part==="wallets"
+      ?"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) VALUES(?,?,?,?,?) ON CONFLICT(owner,part) DO NOTHING"
+      :"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets') ON CONFLICT(owner,part) DO NOTHING";
+    const params=[owner,part,revision,iv,ciphertext];if(part!=="wallets")params.push(owner);
+    result=await db.prepare(sql).bind(...params).run();
+  }else{
+    result=await db.prepare("UPDATE private_vault_parts SET revision=?,iv=?,ciphertext=?,updated_at=CURRENT_TIMESTAMP WHERE owner=? AND part=? AND revision=?").bind(revision,iv,ciphertext,owner,part,expectedRevision).run();
+  }
+  if(Number(result.meta?.changes)!==1)return err("Data berubah di perangkat lain. Muat ulang sebelum menyimpan.",409);
+  return json({ok:true,owner,part,revision},200,headers);
+}

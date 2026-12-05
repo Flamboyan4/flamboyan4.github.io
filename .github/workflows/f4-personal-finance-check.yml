@@ -1,0 +1,53 @@
+name: Personal finance foundation checks
+on:
+  pull_request:
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+  push:
+    branches: ['feature/keuangan-pribadi-private-vault']
+    paths: ['pribadi/**','cloudflare/personal-finance/**','cloudflare/worker-terpadu-operasional-teruji.js','.github/workflows/f4-personal-finance-check.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check portal-live/direct-shell.js
+          node --check portal-live/superadmin-content.js
+          node --check pribadi/personal.mjs
+          node --check pribadi/vault.mjs
+          node --check pribadi/routine.mjs
+          node --check pribadi/expense-analysis.mjs
+          node --check pribadi/statement.mjs
+          node --check pribadi/planning.mjs
+          node --check pribadi/fields.mjs
+          node --check pribadi/wealth.mjs
+          node --check pribadi/forecast.mjs
+          node --check pribadi/bills.mjs
+          node --check pribadi/xlsx.mjs
+          node --check pribadi/correction.mjs
+          node --check pribadi/wallets.mjs
+          node --input-type=module --check < cloudflare/worker-terpadu-operasional-teruji.js
+          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs pribadi/expense-analysis.test.mjs pribadi/statement.test.mjs pribadi/planning.test.mjs pribadi/wealth.test.mjs pribadi/forecast.test.mjs pribadi/bills.test.mjs pribadi/settlement.test.mjs pribadi/correction.test.mjs pribadi/wallets.test.mjs cloudflare/personal-finance/api.test.mjs
+      - name: Verify actual XLSX independently
+        run: |
+          node pribadi/xlsx.fixture.mjs
+          python3 -m pip install --quiet openpyxl==3.1.5
+          python3 - <<'PY'
+          from openpyxl import load_workbook
+          from zipfile import ZipFile
+          p='/tmp/f4-statement.xlsx'
+          with ZipFile(p) as z: assert z.testzip() is None
+          w=load_workbook(p)
+          assert w.sheetnames==['Ringkasan','Mutasi','Kategori']
+          assert w['Ringkasan']['B10'].value==950
+          assert w['Mutasi']['E2'].value=='=1+1' and w['Mutasi']['E2'].data_type=='s'
+          assert w['Mutasi']['E3'].value=='<uji> &'
+          assert w['Mutasi']['K3'].value==950
+          assert w['Mutasi'].freeze_panes=='A2'
+          print('XLSX_READ_OK')
+          PY
