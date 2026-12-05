@@ -5,7 +5,7 @@ import {buildStatement,statementCSV,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement";
+let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null;
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
@@ -16,7 +16,7 @@ function message(s){$("message").textContent=s}
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status"])$(id).textContent="";clearPrint();$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
+function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status"])$(id).textContent="";clearPrint();editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
 function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -283,14 +283,18 @@ function renderPlanning(){
   actions.append(edit,iconButton("Hapus anggaran "+b.category,"trash",()=>removePlan("budgets",b.id)));
   return planningItem(b.category,amount(b.used)+" dari "+amount(b.limit),b.status==="over"?"Melebihi batas":b.status==="full"?"Batas tercapai":b.status==="near"?"Mendekati batas":"Dalam batas",b.ratio,b.status==="over",b.remaining<0?"Melebihi "+amount(-b.remaining):"Sisa "+amount(b.remaining),actions);
  }),"Belum ada anggaran untuk bulan ini.");
- const select=$("goal-form").elements.wallet,previous=select.value,used=new Set(goals.map(g=>g.wallet));
+ const select=$("goal-form").elements.wallet,previous=select.value,used=new Set(goals.filter(g=>g.id!==editingGoal).map(g=>g.wallet));
  select.replaceChildren(new Option("Pilih dompet khusus",""),...ledger.wallets.filter(w=>!used.has(w.id)).map(w=>new Option(w.name,w.id)));
  if([...select.options].some(o=>o.value===previous))select.value=previous;
  list("goal-list",goals.map(g=>{
   const actions=document.createElement("div");actions.className="routine-actions";
   const transfer=document.createElement("button");transfer.type="button";transfer.textContent="Isi tabungan";transfer.disabled=ledger.wallets.length<2||g.status==="done";
   transfer.addEventListener("click",()=>{navigate("transactions");clearTemplate();const v=form.elements;v.type.value="transfer";toggleTarget();v.wallet.value=ledger.wallets.find(w=>w.id!==g.wallet)?.id||"";v.target.value=g.wallet;v.amount.value="";v.note.value="Tabungan "+g.name;v.date.value=today;form.scrollIntoView({block:"start"})});
-  actions.append(transfer,iconButton("Hapus target "+g.name,"trash",()=>removePlan("goals",g.id)));
+  const edit=document.createElement("button");edit.type="button";edit.textContent="Ubah";edit.addEventListener("click",()=>{
+   if(!ledger||busy)return;editingGoal=g.id;renderPlanning();const v=$("goal-form").elements;
+   v.name.value=g.name;v.target.value=g.target;v.wallet.value=g.wallet;v.deadline.value=g.deadline||"";
+   $("goal-editor").querySelector("summary").textContent="Ubah target";$("goal-cancel").hidden=false;$("goal-editor").open=true;v.name.focus();
+  });actions.append(transfer,edit,iconButton("Hapus target "+g.name,"trash",()=>{if(editingGoal===g.id)resetGoalEditor();removePlan("goals",g.id)}));
   const detail=(g.status==="done"?"Target tercapai":g.status==="late"?"Lewat batas waktu · ":"Sisa target ")+ (g.status==="done"?"":amount(g.remaining))+(g.monthlyNeeded!==null&&g.remaining>0?" · Perkiraan "+amount(g.monthlyNeeded)+"/bulan":"")+(g.deadline?" · "+g.deadline:"");
   return planningItem(g.name,g.walletName+" · "+amount(g.saved)+" dari "+amount(g.target),g.status==="done"?"Tercapai":g.status==="late"?"Terlambat":"Berjalan",g.ratio,false,detail,actions);
  }),"Belum ada target tabungan. Buat dompet khusus lalu tambahkan target.");
@@ -306,10 +310,12 @@ $("budget-form").addEventListener("submit",async e=>{
  const next={id:old?.id||crypto.randomUUID(),month,category,limit};
  try{await save({...ledger,budgets:[...(ledger.budgets||[]).filter(b=>b.id!==next.id),next]},"wallets");f.reset();$("budget-editor").open=false;planningStatus("Anggaran tersimpan.")}catch(e){planningStatus(e.message)}
 });
+function resetGoalEditor(){editingGoal=null;$("goal-form").reset();$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").textContent="Tambah target";$("goal-editor").open=false;if(ledger)renderPlanning()}
+$("goal-cancel").addEventListener("click",resetGoalEditor);
 $("goal-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!ledger||busy)return;
- const f=e.currentTarget,v=f.elements,g={id:crypto.randomUUID(),name:v.name.value.trim(),wallet:v.wallet.value,target:Number(v.target.value),deadline:v.deadline.value||null};
- try{if(g.deadline&&g.deadline<localDate())throw Error("Pilih batas waktu hari ini atau setelahnya.");await save({...ledger,goals:[...(ledger.goals||[]),g]},"wallets");f.reset();$("goal-editor").open=false;planningStatus("Target tersimpan.")}catch(e){planningStatus(e.message)}
+ const f=e.currentTarget,v=f.elements,g={id:editingGoal||crypto.randomUUID(),name:v.name.value.trim(),wallet:v.wallet.value,target:Number(v.target.value),deadline:v.deadline.value||null};
+ try{if(g.deadline&&g.deadline<localDate()&&g.deadline!==(ledger.goals||[]).find(x=>x.id===editingGoal)?.deadline)throw Error("Pilih batas waktu hari ini atau setelahnya.");await save({...ledger,goals:[...(ledger.goals||[]).filter(x=>x.id!==g.id),g]},"wallets");resetGoalEditor();planningStatus("Target tersimpan.")}catch(e){planningStatus(e.message)}
 });
 
 function render(){
