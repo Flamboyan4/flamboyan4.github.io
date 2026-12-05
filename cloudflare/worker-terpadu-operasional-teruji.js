@@ -8705,7 +8705,13 @@ __name(donorAdminApi,"donorAdminApi");
 
 // Website Studio: presentation-only storage. Never edit operational records here.
 const F4_CMS_SITE='site';
-const F4_CMS_NAV=['beranda','keuangan','kalender','projek','komentar','dokumentasi','inventaris'];
+const F4_CMS_NAV=['beranda','keuangan','kalender','projek','komentar','donasi','dokumentasi','inventaris'];
+function f4CmsDonorNav(rows){
+ if(!Array.isArray(rows))return rows;
+ const legacy=F4_CMS_NAV.filter(key=>key!=='donasi');
+ if(rows.length===legacy.length&&new Set(rows.map(x=>x?.key)).size===legacy.length&&rows.every(x=>legacy.includes(x?.key))){const out=rows.slice(),at=out.findIndex(x=>x.key==='dokumentasi');out.splice(at,0,{key:'donasi',label:'',visible:true});return out}
+ return rows;
+}
 let f4CmsReady;
 async function f4CmsSchema(db){
  if(!f4CmsReady)f4CmsReady=db.batch([
@@ -8734,7 +8740,7 @@ function f4CmsDesign(value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Desain tidak valid.');
  const output={};
  for(const [scope,tokens] of Object.entries(value)){
-  if(!['global','portal','bank','book','superadmin'].includes(scope)||!tokens||typeof tokens!=='object'||Array.isArray(tokens))throw Error('Lingkup desain tidak valid.');
+  if(!['global','portal','bank','book','superadmin','donasi','donatur'].includes(scope)||!tokens||typeof tokens!=='object'||Array.isArray(tokens))throw Error('Lingkup desain tidak valid.');
   const clean={};
   for(const [key,val] of Object.entries(tokens)){
    if(!Object.hasOwn(F4_STUDIO_FIELDS,key))throw Error('Token desain tidak didukung.');
@@ -8746,7 +8752,7 @@ function f4CmsDesign(value){
  }
  return output;
 }
-const F4_STUDIO_MENUS={"bankPublic":[["dashboard","setoran","kegiatan","informasi"]],"bankMember":[["home","saving","withdrawal","statement","memberreport"],["memberinfo","memberdocs"]],"bankAdmin":[["home","rekonsiliasi","bank-admin-history","bank-admin-cash","bank-payout-admin"],["master","admin","tabungan","laporan","bank-admin-docs","deposit","sale"]],"book":[["home","monitor","inputdata","bookcash","laporan"],["riwayat","dataacuan"]],"superadmin":[["overview","website","treasury","accounts","content","bank","masters","audit"]],"navbar":[["portal","bank","book","superadmin","donor"]],"dockPublic":[["home","bank"]],"dockWarga":[["home","bank","finance","agenda","profile"]],"dockAdmin":[["home","bank","deposit","sale","report"]],"dockSuperadmin":[["home","bank","input","book","superadmin"]]};
+const F4_STUDIO_MENUS={"bankPublic":[["dashboard","setoran","kegiatan","informasi"]],"bankMember":[["home","saving","withdrawal","statement","memberreport"],["memberinfo","memberdocs"]],"bankAdmin":[["home","rekonsiliasi","bank-admin-history","bank-admin-cash","bank-payout-admin"],["master","admin","tabungan","laporan","bank-admin-docs","deposit","sale"]],"book":[["home","monitor","inputdata","bookcash","laporan"],["riwayat","dataacuan"]],"superadmin":[["overview","website","treasury","accounts","content","bank","masters","audit"]],"navbar":[["portal","bank","book","superadmin","donor"]],"dockPublic":[["home","bank"]],"dockWarga":[["home","bank","finance","agenda","profile"]],"dockAdmin":[["home","bank","deposit","sale","report"]],"dockSuperadmin":[["home","bank","input","book","superadmin"]],"donorDashboard":[["program","transaction","update","partnership","report"]]};
 const F4_STUDIO_HOME=["banner","cash","agenda","arisan","projects","stories","chat"];
 
 const F4_STUDIO_ICONS=["home","bank","book","cash","cash-out","calendar","clock","image","inventory","project","message","meeting","pay","user","superadmin","donor"];
@@ -8869,8 +8875,9 @@ function f4CmsBinding(value,module){
 function f4CmsNormalize(kind,value){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Isi tidak valid.');
  if(kind==='site'){
-  if(!Array.isArray(value.nav)||value.nav.length!==F4_CMS_NAV.length||new Set(value.nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
-  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),components:f4CmsComponents(value.components),report:f4CmsReport(value.report),options:f4CmsSiteOptions(value.options),nav:value.nav.map(x=>{
+  const nav=f4CmsDonorNav(value.nav);
+  if(!Array.isArray(nav)||nav.length!==F4_CMS_NAV.length||new Set(nav.map(x=>x?.key)).size!==F4_CMS_NAV.length)throw Error('Menu bawaan tidak lengkap.');
+  return {title:f4CmsText(value.title,100,true),description:f4CmsText(value.description,300),design:f4CmsDesign(value.design),menus:f4CmsMenus(value.menus),homeOrder:f4CmsHomeOrder(value.homeOrder),components:f4CmsComponents(value.components),report:f4CmsReport(value.report),options:f4CmsSiteOptions(value.options),nav:nav.map(x=>{
    if(!F4_CMS_NAV.includes(x.key)||typeof x.visible!=='boolean')throw Error('Menu tidak valid.');
    return {key:x.key,label:f4CmsText(x.label||'',40),visible:x.key==='beranda'||x.visible,...(x.icon?{icon:f4CmsIcon(x.icon)}:{})};
   })};
