@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id" data-f4-shell="simple" data-f4-release="20261205-donor-studio-v4" data-f4-spa="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pratinjau Donatur | Website Builder</title>
+<link rel="icon" href="/assets/logo-flamboyan.svg" type="image/svg+xml">
+<style id="f4-startup-critical" data-f4-persistent="shell">
+/* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
+#f4-swap-fallback{display:none}
+html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
+html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
+html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}
+
+#f4-startup-screen{display:none}
+html[data-f4-starting]{background:#fff}
+html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
+html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
+html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#7035c9}
+html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#6650cc}
+#f4-startup-screen .f4-startup-group{display:grid;justify-items:center;gap:14px;max-width:300px}
+#f4-startup-screen .f4-startup-spinner{display:block;width:72px;height:72px;object-fit:contain}
+#f4-startup-screen .f4-startup-message:not(.f4-startup-error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Native pull refresh keeps the original circular spinner; page loading uses the flower. */
+#f4-startup-screen .f4-startup-refresh{display:none}
+html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-spinner{display:none}
+html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:block;position:fixed;top:68px;left:calc(50% - 15px);width:30px;height:30px;border:3px solid #e5e7eb;border-top-color:currentColor;border-radius:50%;box-sizing:border-box;animation:f4-startup-spin .7s linear infinite}
+@keyframes f4-startup-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#f4-startup-screen .f4-startup-refresh{animation:none}}
+#f4-startup-screen [hidden]{display:none}
+#f4-startup-screen button{font:inherit;color:inherit;background:#fff;border:1px solid currentColor;border-radius:10px;padding:9px 16px;cursor:pointer}
+
+</style>
+<script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script>
+<link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261204-studio-role-v26">
+<link rel="stylesheet" href="/portal-live/loading-state.css?v=20261127-resident-pages-v18">
+<link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261127-resident-pages-v18">
+<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-preview-v6">
+</head>
+<body class="f4-direct-simple f4-donor-preview-page theme-home">
+<div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div>
+<script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
+<main class="f4-donor-ui f4-donor-preview" id="f4-donor-preview"><p class="preview-notice" role="status">Pratinjau desain · seluruh data contoh, bukan transaksi asli.</p><div id="dashboard" hidden>
+      <div class="intro" data-f4-studio-component="donor-intro">
+        <div><div class="eyebrow" id="donor-type">DASHBOARD DONATUR</div><h1 id="company-name">—</h1><p>Seluruh angka bersumber dari transaksi keuangan yang sudah disahkan.</p></div>
+        <button type="button" id="print-header" class="print-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Cetak LPJ</button>
+      </div>
+      <div class="summary-grid" data-f4-studio-component="donor-summary" aria-label="Ringkasan dana donatur">
+        <article class="summary-card"><span>Total Donasi</span><strong id="amount-received">—</strong><small>Dana diterima</small></article>
+        <article class="summary-card"><span>Sudah Digunakan</span><strong id="amount-spent">—</strong><small>Pengeluaran terverifikasi</small></article>
+        <article class="summary-card featured"><span>Sisa Dana</span><strong id="amount-remaining">—</strong><small>Belum dialokasikan</small></article>
+        <article class="summary-card"><span>Program Didukung</span><strong id="program-count">—</strong><small>Kegiatan yang didukung</small></article>
+      </div>
+      <nav class="tabs" aria-label="Menu Donatur">
+        <button type="button" data-page="program" aria-current="page"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/project.svg')"></span><span class="donor-tab-label">Program</span></button>
+        <button type="button" data-page="transaction"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/cash.svg')"></span><span class="donor-tab-label">Keuangan</span></button>
+        <button type="button" data-page="update"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/clock.svg')"></span><span class="donor-tab-label">Perkembangan</span></button>
+        <button type="button" data-page="partnership"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/donor.svg')"></span><span class="donor-tab-label">Kemitraan</span></button>
+        <button type="button" data-page="report"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/book.svg')"></span><span class="donor-tab-label">Laporan</span></button>
+      </nav>
+      <section class="tab-panel" id="page-program" data-f4-studio-component="donor-program">
+        <div class="section-heading"><h2>Program yang Didukung</h2><p>Penggunaan dana diperinci per program.</p></div>
+        <div id="program-grid" class="program-grid"></div>
+      </section>
+      <section class="tab-panel" id="page-transaction" data-f4-studio-component="donor-transaction" hidden>
+        <div class="section-heading"><h2>Riwayat Keuangan</h2><p>Hanya alokasi yang berkaitan dengan kontribusi Anda.</p></div>
+        <div id="transactions"></div>
+        <section class="receipt-section" data-f4-studio-component="donor-receipts"><div class="section-heading"><h2>Resi Donasi</h2><p>Bukti penerimaan resmi uang atau barang yang ditautkan ke akun Anda.</p></div><div id="donor-receipts" class="receipt-list"></div><p id="donor-receipts-partial" hidden>Menampilkan 500 resi terbaru. Hubungi pengelola untuk arsip lengkap.</p></section>
+        <p id="partial-warning" class="muted" hidden>Riwayat pada layar dibatasi 500 transaksi. Hubungi pengurus untuk arsip lengkap.</p>
+      </section>
+      <section class="tab-panel" id="page-update" data-f4-studio-component="donor-updates" hidden>
+        <div class="section-heading"><h2>Perkembangan Program</h2><p>Dokumentasi dan kabar terbaru yang telah diterbitkan pengurus.</p></div>
+        <div id="updates" class="updates"></div>
+      </section>
+      <section class="tab-panel" id="page-partnership" data-f4-studio-component="donor-partnership" hidden>
+        <div class="section-heading"><h2>Manfaat Kemitraan</h2><p>Pantau periode kerja sama serta realisasi manfaat yang dicatat oleh pengelola.</p></div>
+        <div id="partner-grid" class="partnership-grid"></div>
+      </section>
+      <section class="tab-panel" id="page-report" data-f4-studio-component="donor-report" hidden>
+        <div class="section-heading"><h2>Laporan Pertanggungjawaban</h2><p>Ringkasan resmi donasi, rincian realisasi, dan bukti yang sudah tersedia.</p></div>
+        <div class="report-box">
+          <h3 id="report-title">Laporan Pendanaan Program</h3>
+          <p id="report-period">Seluruh periode</p>
+          <div id="report-summary"></div>
+          <div id="report-table"></div>
+          <button type="button" id="print-report" class="primary print-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Cetak atau Simpan PDF</button>
+          <p class="fine-print">Laporan menampilkan transaksi yang telah ditautkan dan disahkan pengurus. Dokumen bukti tetap dapat dilihat melalui tautan masing-masing transaksi.</p>
+        </div>
+      </section>
+      <details class="account-panel">
+        <summary>Keamanan Akun Donatur</summary>
+        <form id="change-password-form">
+          <label>Password sekarang<input type="password" name="currentPassword" autocomplete="current-password" required></label>
+          <label>Password baru<input type="password" name="newPassword" autocomplete="new-password" minlength="8" required></label>
+          <label>Ulangi password baru<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+          <button class="primary" type="submit">Perbarui Password</button>
+          <p id="password-status" class="form-error" role="status" aria-live="polite"></p>
+        </form>
+      </details>
+      <footer class="footer">Flamboyan 4 · Keterbukaan Dana & Perkembangan Program</footer>
+    </div></main>
+<script type="application/f4-source" data-f4-id="/donatur/donor-view.js" data-f4-src="/donatur/donor-view.js?v=20261205-preview-v6"></script>
+<script type="application/f4-source" data-f4-id="/donatur/donor-preview.js" data-f4-src="/donatur/donor-preview.js?v=20261205-preview-v6"></script>
+<script src="/portal-live/loading-state.js?v=20261127-resident-pages-v18"></script>
+<script src="/portal-live/direct-shell.js?v=20261205-donor-live-v5"></script>
+<script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script>
+<script src="/portal-live/portal-runtime.js?v=20261205-donor-live-v5"></script>
+</body></html>
