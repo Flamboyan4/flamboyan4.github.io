@@ -2,7 +2,7 @@ import {emptyLedger,newKey,importKey,sealPart,openPart,ledgerPart,combineParts,d
 import {detectRecurring,routineForecast,frequencyLabel} from "./routine.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null;
+let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false;
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
@@ -13,7 +13,7 @@ function message(s){$("message").textContent=s}
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net"])$(id).textContent="";form.reset();form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
+function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net"])$(id).textContent="";form.reset();form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();$("wallet-form").reset();gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
 function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -27,18 +27,17 @@ function iconButton(label,icon,fn){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
  const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",icons[icon]);svg.append(path);b.append(svg);b.addEventListener("click",fn);return b;
 }
-function clearTemplate(){activeTemplate=null;$("template-context").hidden=true;$("template-context").textContent=""}
+function clearTemplate(){activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").hidden=true;$("template-context").textContent=""}
 function fillTransaction(t,templateId=null,detected=false){
  if(!ledger||busy)return;
  navigate("transactions");clearTemplate();
  const v=form.elements;v.type.value=t.type;toggleTarget();v.wallet.value=t.wallet;v.target.value=t.target||"";v.amount.value=t.amount;v.category.value=t.category;v.note.value=t.note||"";v.date.value=detected?t.anchor:localDate();
  if(templateId){activeTemplate=templateId;$("template-context").textContent="Menggunakan pintasan: "+t.category;$("template-context").hidden=false}
- if(detected){$("template-kind").value="bill";$("template-period").value=t.interval;toggleTemplatePeriod();message("Pola terdeteksi. Pilih jenis rutin dan simpan pintasan; ubah tanggal jika perlu. Jangan simpan sebagai transaksi baru kecuali benar-benar terjadi.")}
+ if(detected){reviewingSuggestion=true;form.querySelector('button[type="submit"],button:not([type])').disabled=true;$("template-context").textContent="Tinjau pola terdeteksi. Simpan sebagai pintasan terlebih dahulu.";$("template-context").hidden=false;$("template-kind").value="bill";$("template-period").value=t.interval;toggleTemplatePeriod();message("Pola terdeteksi. Pilih jenis rutin dan simpan pintasan; ubah tanggal jika perlu. Jangan simpan sebagai transaksi baru kecuali benar-benar terjadi.")}
  else message("Periksa tanggal dan nominal sebelum menyimpan transaksi atau pintasan.");
  form.scrollIntoView({block:"start",behavior:"auto"});
 }
-function templateRow(t,mode){
- const prediction=t.kind==="favorite"?null:routineForecast(t,ledger.transactions,localDate());
+function templateRow(t,mode,prediction=null){
  const subtitle=mode==="suggestion"?frequencyLabel(t.interval)+" · 3 transaksi terdeteksi · Perkiraan "+t.next
  :prediction?(t.kind==="bill"?"Tagihan rutin":"Kebutuhan rutin")+" · "+frequencyLabel(t.interval)+" · "+(prediction.late?"Lewat perkiraan ":prediction.due?"Perkiraan hari ini ":"Perkiraan ")+prediction.next:"Favorit";
  const el=row(t.category+(t.note?" · "+t.note:""),subtitle,amount(t.amount));el.classList.add("routine-item");
@@ -52,12 +51,14 @@ function templateRow(t,mode){
 }
 function renderRoutines(){
  const templates=ledger.templates||[],routines=templates.filter(t=>t.kind!=="favorite"),today=localDate();
- const ordered=[...routines].sort((a,b)=>routineForecast(a,ledger.transactions,today).next.localeCompare(routineForecast(b,ledger.transactions,today).next));
- const period=routines.map(t=>({t,p:routineForecast(t,ledger.transactions,today)})).filter(x=>x.p.next.slice(0,7)<=today.slice(0,7));
+ const linked=new Map();for(const tx of ledger.transactions)if(tx.templateId){if(!linked.has(tx.templateId))linked.set(tx.templateId,[]);linked.get(tx.templateId).push(tx)}
+ const forecasts=new Map(routines.map(t=>[t.id,routineForecast(t,linked.get(t.id)||[],today)]));
+ const ordered=[...routines].sort((a,b)=>forecasts.get(a.id).next.localeCompare(forecasts.get(b.id).next));
+ const period=routines.map(t=>({t,p:forecasts.get(t.id)})).filter(x=>x.p.next.slice(0,7)<=today.slice(0,7));
  const estimated=period.reduce((sum,x)=>sum+x.t.amount,0);
  $("routine-summary").textContent=period.length?period.length+" perkiraan pengeluaran sampai bulan ini · "+(Number.isSafeInteger(estimated)?amount(estimated):"Nominal melebihi batas"):"Belum ada perkiraan pengeluaran jatuh pada bulan ini.";
- list("home-routines",ordered.slice(0,5).map(t=>templateRow(t,"home")),"Belum ada pengeluaran rutin yang dikonfirmasi.");
- list("favorites",templates.map(t=>templateRow(t,"manage")),"Belum ada favorit. Gunakan ulang transaksi atau simpan isian sebagai pintasan.");
+ list("home-routines",ordered.slice(0,5).map(t=>templateRow(t,"home",forecasts.get(t.id))),"Belum ada pengeluaran rutin yang dikonfirmasi.");
+ list("favorites",templates.map(t=>templateRow(t,"manage",forecasts.get(t.id)||null)),"Belum ada favorit. Gunakan ulang transaksi atau simpan isian sebagai pintasan.");
  list("suggestions",detectRecurring(ledger.transactions,today,templates).slice(0,20).map(t=>templateRow(t,"suggestion")),"Belum ada pola berulang yang cukup kuat.");
 }
 function toggleTemplatePeriod(){const isRoutine=$("template-kind").value!=="favorite";$("template-period-label").hidden=!isRoutine;$("template-period").required=isRoutine}
@@ -68,7 +69,7 @@ $("template-form").addEventListener("submit",async e=>{
  const v=form.elements,kind=$("template-kind").value;
  const t={id:crypto.randomUUID(),kind,type:v.type.value,wallet:v.wallet.value,target:v.type.value==="transfer"?v.target.value:null,amount:Number(v.amount.value),category:v.category.value.trim(),note:v.note.value.trim(),anchor:v.date.value,interval:kind==="favorite"?0:Number($("template-period").value)};
  if(kind!=="favorite"&&t.anchor>localDate()){message("Tanggal acuan rutin harus tanggal pembayaran atau pembelian terakhir.");return}
- try{await save({...ledger,templates:[...(ledger.templates||[]),t]},"wallets");clearTemplate();message("Pintasan tersimpan. Tidak ada transaksi baru yang dicatat.")}catch(error){message(error.message)}
+ try{await save({...ledger,templates:[...(ledger.templates||[]),t]},"wallets");clearTemplate();v.date.value=localDate();message("Pintasan tersimpan. Tidak ada transaksi baru yang dicatat.")}catch(error){message(error.message)}
 });
 
 function render(){
@@ -154,8 +155,9 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(!ledger.wallets.length){navigate("wallets");message("Tambahkan dompet terlebih dahulu.");return}navigate("transactions");clearTemplate();form.elements.type.value=b.dataset.action;toggleTarget()}));
 function toggleTarget(){const yes=form.elements.type.value==="transfer";$("target-label").hidden=!yes;form.elements.target.required=yes;form.elements.category.value=yes?"Transfer":form.elements.category.value==="Transfer"?"":form.elements.category.value}
 form.elements.type.addEventListener("change",()=>{clearTemplate();toggleTarget()});
+for(const field of ["category","note"]){form.elements[field].addEventListener("input",()=>{if(activeTemplate)clearTemplate()})}
 $("wallet-form").addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const f=e.currentTarget;try{await save({...ledger,wallets:[...ledger.wallets,{id:crypto.randomUUID(),name:f.elements.name.value.trim(),opening:Number(f.elements.opening.value)}]},"wallets");f.reset()}catch(error){message(error.message)}});
-form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const v=form.elements;try{const t={id:crypto.randomUUID(),type:v.type.value,wallet:v.wallet.value,target:v.type.value==="transfer"?v.target.value:null,amount:Number(v.amount.value),date:v.date.value,category:v.category.value.trim(),note:v.note.value.trim(),...(activeTemplate?{templateId:activeTemplate}:{})};await save({...ledger,transactions:[...ledger.transactions,t]},t.date.slice(0,7));v.amount.value="";v.note.value="";clearTemplate()}catch(error){message(error.message)}});
+form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger||reviewingSuggestion)return;const v=form.elements;try{const t={id:crypto.randomUUID(),type:v.type.value,wallet:v.wallet.value,target:v.type.value==="transfer"?v.target.value:null,amount:Number(v.amount.value),date:v.date.value,category:v.category.value.trim(),note:v.note.value.trim(),...(activeTemplate?{templateId:activeTemplate}:{})};await save({...ledger,transactions:[...ledger.transactions,t]},t.date.slice(0,7));v.amount.value="";v.note.value="";clearTemplate()}catch(error){message(error.message)}});
 $("privacy").addEventListener("click",()=>{visible=!visible;$("privacy").textContent=visible?"Sembunyikan nominal":"Tampilkan nominal";render()});
 $("month").addEventListener("change",()=>{if(ledger)render()});
 $("logout").addEventListener("click",async()=>{try{await request("/api/auth/logout",{method:"POST"});lock("Anda telah keluar.");location.replace("/")}catch(e){message(e.message)}});
