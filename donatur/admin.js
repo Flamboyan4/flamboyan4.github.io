@@ -59,8 +59,30 @@ function render(){
  showList('allocations',data.links,(parent,l)=>record(parent,
   (l.kind==='incoming'?'Donasi · ':'Pengeluaran · ')+money(l.amountRp),
   donorName(l.donorAccountId)+' / '+programName(l.programId)+' / '+String(l.occurredOn||'').slice(0,10)));
+ renderPartnerships(donorName,programName);
  refreshEvents();
 }
+function renderPartnerships(donorName,programName){
+ const partnerships=data.partnerships||[],benefits=data.benefits||[];
+ fill($('choose-partnership'),partnerships.map(p=>({id:p.id,name:p.title+' · '+donorName(p.donorAccountId)})),'Pilih kemitraan');
+ showList('partnerships',partnerships,(parent,p)=>record(parent,p.title,donorName(p.donorAccountId)+' · '+programName(p.programId)+' · '+p.startsOn+' — '+p.endsOn));
+ showList('benefits',benefits,(parent,b)=>{
+   const p=partnerships.find(x=>x.id===b.partnershipId),row=node('div',undefined,'admin-record'),detail=node('div');
+   detail.append(node('strong',b.title),node('small',(p?.title||'Kemitraan')+' · '+b.actualCount+'/'+b.targetCount+' '+b.unit+' · '+b.dueOn));
+   const edit=node('button','Edit','primary');edit.type='button';
+   edit.addEventListener('click',()=>{
+     const form=$('form-benefit');
+     for(const key of ['id','partnershipId','title','targetCount','actualCount','unit','dueOn','note','proofUrl'])form.elements[key].value=b[key]??'';
+     form.elements.partnershipId.disabled=true;$('reset-benefit').hidden=false;
+     form.scrollIntoView({block:'center'});form.elements.title.focus({preventScroll:true});
+   });
+   row.append(detail,edit);parent.append(row);
+ });
+}
+function resetBenefit(){
+ const form=$('form-benefit');form.reset();form.elements.id.value='';form.elements.partnershipId.disabled=false;$('reset-benefit').hidden=true;
+}
+$('reset-benefit').addEventListener('click',resetBenefit);
 function refreshEvents(){
  const chosenProgram=$('form-transaction').elements.programId.value;
  const selected=data?.programs.find(p=>p.id===chosenProgram);
@@ -84,7 +106,8 @@ $('choose-event').addEventListener('change',()=>{
 });
 function formValues(form){
  const p=Object.fromEntries(new FormData(form).entries());
- for(const key of ['amountRp','progressPercent'])if(key in p&&p[key]!=='')p[key]=Number(p[key]);
+ if(form.id==='form-benefit')p.partnershipId=form.elements.partnershipId.value;
+ for(const key of ['amountRp','progressPercent','targetCount','actualCount'])if(key in p&&p[key]!=='')p[key]=Number(p[key]);
  return p;
 }
 async function send(action,form){
@@ -94,7 +117,7 @@ async function send(action,form){
   const result=await request('/api/admin/donors',{method:'POST',headers:{'content-type':'application/json'},
    body:JSON.stringify({action,...formValues(form)})});
   if(!result.ok)throw Error('Penyimpanan gagal.');
-  form.reset();
+  if(form.id==='form-benefit')resetBenefit();else form.reset();
   await load();
   message('Data berhasil disimpan.');
  }catch(e){message(e.message||'Penyimpanan gagal.',true)}
@@ -104,7 +127,9 @@ const actions=[
  ['form-account','create-account'],
  ['form-program','create-program'],
  ['form-transaction','link-transaction'],
- ['form-update','publish-update']
+ ['form-update','publish-update'],
+ ['form-partnership','save-partnership'],
+ ['form-benefit','save-benefit']
 ];
 for(const [id,action] of actions){
  $(id).addEventListener('submit',event=>{event.preventDefault();void send(action,event.currentTarget)});
