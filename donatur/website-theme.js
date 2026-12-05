@@ -27,7 +27,26 @@ function applyMenu(site){
  for(const row of rows){const b=originals.get(row.key);if(!b)continue;const label=typeof row.label==='string'&&row.label.trim()?row.label:defaults[row.key][0];b.querySelector('.donor-tab-label').textContent=label;b.setAttribute('aria-label',label);icon(b,row.icon);nav.append(b)}
 }
 const brandDefaults=new WeakMap();
+const componentKeys=new Set(['donor-intro','donor-summary','donor-program','donor-transaction','donor-receipts','donor-updates','donor-partnership','donor-report']);
+const devices=[matchMedia('(min-width: 1024px)'),matchMedia('(min-width: 768px)')];
+let publishedSite=null;
+function applyComponents(site){
+ const device=devices[0].matches?'desktop':devices[1].matches?'tablet':'phone';
+ for(const node of document.querySelectorAll('.f4-donor-ui [data-f4-studio-component]')){
+  const key=node.dataset.f4StudioComponent;if(!componentKeys.has(key))continue;
+  const config=site?.components?.[key]||{},values={...config,...(config.responsive?.[device]||{})};
+  for(const field of ['background','padding','radius']){
+   const val=values[field],valid=field==='background'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=0&&val<=32;
+   node.toggleAttribute('data-f4-studio-'+field,valid);
+   const property='--f4-component-'+field;
+   if(valid)node.style.setProperty(property,field==='background'?val:val+'px');else node.style.removeProperty(property);
+  }
+ }
+}
+for(const device of devices)device.addEventListener('change',()=>applyComponents(publishedSite));
 function apply(site){
+ publishedSite=site;
+ applyComponents(site);
  const values={...(site?.design?.global||{}),...(site?.design?.[scope]||{})},root=document.documentElement;
  for(const [key,[name,min,max]] of Object.entries(fields)){
    const value=values[key],valid=min==='color'?typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value):Number.isInteger(value)&&value>=min&&value<=max;
