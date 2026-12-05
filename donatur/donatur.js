@@ -149,6 +149,16 @@ function renderPartnerships(data){
    root.append(card);
  }
 }
+function renderReceipts(data){
+ const root=$('donor-receipts');root.replaceChildren();
+ $('donor-receipts-partial').hidden=!data.receiptsPartial;
+ if(!(data.receipts||[]).length){root.append(empty('Belum ada resi penerimaan yang ditautkan ke akun Anda.'));return}
+ for(const r of data.receipts){
+   const row=node('article',undefined,'receipt-row'),details=node('div');
+   details.append(node('strong',r.programTitle),node('span',tanggal(r.receivedOn)+' · '+(r.kind==='money'?rupiah(r.amountRp):r.items.length+' jenis barang')),node('small',r.id));
+   const button=node('button','Cetak resi','primary');button.type='button';button.addEventListener('click',()=>window.F4DonorReceipt(r));row.append(details,button);root.append(row);
+ }
+}
 function renderReport(data){
  $('report-title').textContent='Laporan Donatur — '+data.donor.name;
  const times=data.transactions.map(t=>t.occurredOn).filter(Boolean).sort();
@@ -174,6 +184,7 @@ function render(data){
  renderTable($('transactions'),data.transactions);
  renderUpdates(data);
  renderPartnerships(data);
+ renderReceipts(data);
  renderReport(data);
  $('partial-warning').hidden=!data.historyPartial;
  for(const id of ['print-header','print-report']){
