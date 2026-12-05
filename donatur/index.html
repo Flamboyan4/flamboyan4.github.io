@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-f4-donor-theme="donatur">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Donatur & Pendanaan Program | Flamboyan 4</title><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-receipt-v3">
+<link rel="stylesheet" href="/donatur/donatur.css?v=20261205-studio-v4">
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
 </head>
 <body>
@@ -62,11 +62,11 @@
         <article class="summary-card"><span>Program Didukung</span><strong id="program-count">—</strong><small>Kegiatan yang didukung</small></article>
       </div>
       <nav class="tabs" aria-label="Menu Donatur">
-        <button data-page="program" aria-current="page">Program</button>
-        <button data-page="transaction">Keuangan</button>
-        <button data-page="update">Perkembangan</button>
-        <button data-page="partnership">Kemitraan</button>
-        <button data-page="report">Laporan</button>
+        <button type="button" data-page="program" aria-current="page"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/project.svg')"></span><span class="donor-tab-label">Program</span></button>
+        <button type="button" data-page="transaction"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/cash.svg')"></span><span class="donor-tab-label">Keuangan</span></button>
+        <button type="button" data-page="update"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/clock.svg')"></span><span class="donor-tab-label">Perkembangan</span></button>
+        <button type="button" data-page="partnership"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/donor.svg')"></span><span class="donor-tab-label">Kemitraan</span></button>
+        <button type="button" data-page="report"><span class="donor-tab-icon" aria-hidden="true" style="--donor-tab-icon:url('/assets/icons/book.svg')"></span><span class="donor-tab-label">Laporan</span></button>
       </nav>
       <section class="tab-panel" id="page-program">
         <div class="section-heading"><h2>Program yang Didukung</h2><p>Penggunaan dana diperinci per program.</p></div>
@@ -111,6 +111,7 @@
     </div>
   </main>
 </div>
+<script src="/donatur/website-theme.js?v=20261205-v1" defer></script>
 <script src="/donatur/receipt-print.js?v=20261205-v1" defer></script>
 <script src="/donatur/donatur.js?v=20261205-receipt-v3" defer></script>
 </body>
