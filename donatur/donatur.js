@@ -164,6 +164,8 @@ function renderReport(data){
 }
 function render(data){
  $('company-name').textContent=data.donor.name;
+ $('donor-type').textContent=data.donor.donorType==='perusahaan'?'MITRA PERUSAHAAN':data.donor.donorType==='perorangan'?'DONATUR PERORANGAN':'DASHBOARD DONATUR';
+ document.querySelector('[data-page="partnership"]').hidden=data.donor.donorType==='perorangan'&&!(data.partnerships||[]).length;
  $('amount-received').textContent=rupiah(data.summary.receivedRp);
  $('amount-spent').textContent=rupiah(data.summary.spentRp);
  $('amount-remaining').textContent=rupiah(data.summary.remainingRp);
