@@ -84,6 +84,12 @@ try{
   ready=true;await page.reload();
   await page.locator("#dock").waitFor({state:"visible",timeout:15000});
   assert.match(await page.locator("#total").innerText(),/••/);
+  // Responsive shell and browser visibility lifecycle: no DOM replacement or hidden shell.
+  const shell=await page.evaluate(()=>{const dock=document.querySelector("#dock"),privacy=document.querySelector("#privacy"),balance=document.querySelector(".balance");return {direction:getComputedStyle(dock).flexDirection,privacyInBalance:balance.contains(privacy),headingHidden:document.querySelector("#page-heading").hidden}});
+  assert.equal(shell.direction,width>=1024?"column":"row");assert.equal(shell.privacyInBalance,true);assert.equal(shell.headingHidden,true);
+  const switched=await page.evaluate(()=>{const app=document.querySelector("#app"),dock=document.querySelector("#dock"),recent=document.querySelector("#recent").firstChild;const own=Object.getOwnPropertyDescriptor(document,"hidden");try{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));const hidden=app.hidden||dock.hidden;Object.defineProperty(document,"hidden",{configurable:true,value:false});document.dispatchEvent(new Event("visibilitychange"));return {hidden,unchanged:recent===document.querySelector("#recent").firstChild,restored:!app.hidden&&!dock.hidden};}finally{if(own)Object.defineProperty(document,"hidden",own);else delete document.hidden;}});
+  assert.deepEqual(switched,{hidden:false,unchanged:true,restored:true});
+  await page.emulateMedia({media:"print"});assert.equal(await page.locator("#dock").isVisible(),false);await page.emulateMedia({media:"screen"});
   await page.locator("#privacy").click();assert.match(await page.locator("#total").innerText(),/6\.350\.000/);
   const fit=async label=>{const d=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));assert.ok(d.body<=d.viewport+1,label+JSON.stringify(d));assert.ok(d.fields.every(x=>x.font==="16px"&&x.nowrap==="nowrap"&&x.height>=44),label+JSON.stringify(d))};
   const snap=async name=>{if(screenshots)await page.screenshot({path:screenshots+"/"+width+"-"+name+".png",fullPage:true,animations:"disabled"})};
