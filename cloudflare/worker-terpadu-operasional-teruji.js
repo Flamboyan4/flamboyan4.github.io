@@ -8486,6 +8486,82 @@ async function donorIntakeAdminWrite(db,p,who,audit){
  }catch{return err("Perubahan belum dapat disimpan.",400)}
 }
 
+
+/* Receipt is an immutable acknowledgement of actual receipt, not a new cash journal.
+   A guest receipt reserves an entire dedicated incoming event. Registered receipts
+   reference an existing donor allocation, retaining the original Treasury safeguards. */
+async function donorReceiptSchema(db){
+ await db.batch([
+  db.prepare("CREATE TABLE IF NOT EXISTS donor_receipts(id TEXT PRIMARY KEY,intake_id TEXT NOT NULL UNIQUE REFERENCES donor_intake(id),account_id TEXT REFERENCES donor_accounts(id),program_id TEXT NOT NULL REFERENCES donor_programs(id),donor_name TEXT NOT NULL,program_title TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('money','goods')),amount_rp INTEGER NOT NULL CHECK(amount_rp BETWEEN 0 AND 100000000000),treasury_event_id TEXT REFERENCES treasury_events(id),finance_link_id TEXT UNIQUE REFERENCES donor_finance_links(id),items_json TEXT NOT NULL DEFAULT '[]',received_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',issued_by TEXT NOT NULL,issued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,CHECK((kind='money' AND amount_rp>0 AND treasury_event_id IS NOT NULL AND items_json='[]' AND ((account_id IS NULL AND finance_link_id IS NULL) OR (account_id IS NOT NULL AND finance_link_id IS NOT NULL))) OR (kind='goods' AND amount_rp=0 AND treasury_event_id IS NULL AND finance_link_id IS NULL)))"),
+  db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_receipts_owner ON donor_receipts(account_id,received_on)"),
+  db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_donor_guest_event ON donor_receipts(treasury_event_id) WHERE kind='money' AND account_id IS NULL"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_guard BEFORE INSERT ON donor_receipts BEGIN SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM donor_intake i WHERE i.id=NEW.intake_id AND i.program_id=NEW.program_id AND i.kind=NEW.kind AND i.status='ditinjau') THEN RAISE(ABORT,'Pengajuan belum ditinjau') END; SELECT CASE WHEN NEW.kind='money' AND NOT EXISTS(SELECT 1 FROM treasury_events e WHERE e.id=NEW.treasury_event_id AND e.kind='incoming' AND e.occurred_on=NEW.received_on) THEN RAISE(ABORT,'Jurnal penerimaan tidak sesuai') END; SELECT CASE WHEN NEW.finance_link_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.id=NEW.finance_link_id AND l.kind='incoming' AND l.donor_account_id=NEW.account_id AND l.program_id=NEW.program_id AND l.treasury_event_id=NEW.treasury_event_id AND l.amount_rp=NEW.amount_rp) THEN RAISE(ABORT,'Alokasi tidak sesuai') END; SELECT CASE WHEN NEW.kind='money' AND NEW.account_id IS NULL AND (EXISTS(SELECT 1 FROM donor_finance_links l WHERE l.treasury_event_id=NEW.treasury_event_id) OR EXISTS(SELECT 1 FROM treasury_entries t JOIN donor_programs p ON p.id=NEW.program_id WHERE t.event_id=NEW.treasury_event_id AND (t.fund_id<>p.fund_id OR t.amount_rp<=0)) OR (SELECT COALESCE(SUM(t.amount_rp),0) FROM treasury_entries t JOIN donor_programs p ON p.fund_id=t.fund_id WHERE t.event_id=NEW.treasury_event_id AND p.id=NEW.program_id)<>NEW.amount_rp) THEN RAISE(ABORT,'Jurnal tamu harus khusus dan belum dialokasikan') END; SELECT CASE WHEN NEW.finance_link_id IS NOT NULL AND EXISTS(SELECT 1 FROM donor_receipts r WHERE r.treasury_event_id=NEW.treasury_event_id AND r.account_id IS NULL) THEN RAISE(ABORT,'Jurnal sudah digunakan untuk donatur tamu') END; END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_exclude_guest_allocation BEFORE INSERT ON donor_finance_links WHEN EXISTS(SELECT 1 FROM donor_receipts r WHERE r.treasury_event_id=NEW.treasury_event_id AND r.account_id IS NULL) BEGIN SELECT RAISE(ABORT,'Jurnal telah menjadi penerimaan donatur tamu'); END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_no_update BEFORE UPDATE ON donor_receipts BEGIN SELECT RAISE(ABORT,'Resi penerimaan tidak dapat diubah langsung'); END"),
+  db.prepare("CREATE TRIGGER IF NOT EXISTS donor_receipt_no_delete BEFORE DELETE ON donor_receipts BEGIN SELECT RAISE(ABORT,'Resi penerimaan tidak dapat dihapus langsung'); END")
+ ]);
+}
+async function donorReceiptData(db,owner=null){
+ const ready=await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_receipts'");
+ if(!ready)return {receipts:[],receiptsPartial:false};
+ const where=owner===null?"":" WHERE account_id=?";
+ const rows=await list(db,"SELECT id,intake_id AS intakeId,account_id AS accountId,program_id AS programId,donor_name AS donorName,program_title AS programTitle,kind,amount_rp AS amountRp,treasury_event_id AS treasuryEventId,finance_link_id AS financeLinkId,items_json AS itemsJson,received_on AS receivedOn,note,issued_at AS issuedAt FROM donor_receipts"+where+" ORDER BY received_on DESC,issued_at DESC,id LIMIT 501",owner===null?[]:[owner]);
+ return {receipts:rows.slice(0,500).map(({itemsJson,...r})=>({...r,items:JSON.parse(itemsJson)})),receiptsPartial:rows.length>500};
+}
+function normalizeDonorReceiptItems(items){
+ if(!Array.isArray(items)||items.length<1||items.length>20)throw Error("Isi 1 sampai 20 jenis barang yang diterima.");
+ return items.map(item=>{
+  if(!item||typeof item!=="object"||Array.isArray(item))throw Error("Rincian barang tidak valid.");
+  const name=donorIntakeText(item.name,160),unit=donorIntakeText(item.unit,40),condition=donorIntakeText(item.condition,300),quantity=Number(item.quantity);
+  if(!name||!unit||!Number.isSafeInteger(quantity)||quantity<1||quantity>1000000)throw Error("Nama, jumlah dan satuan barang wajib valid.");
+  return {name,unit,condition,quantity};
+ });
+}
+async function donorIssueReceipt(env,p,who,audit){
+ const db=env.DB;
+ if(p.confirmed!==true)return err("Konfirmasi penerimaan fisik atau dana yang sah diperlukan.",400);
+ let intakeId,accountId,eventId,linkId,note;try{intakeId=donorIntakeText(p.intakeId,150);accountId=donorIntakeText(p.accountId,150)||null;eventId=donorIntakeText(p.treasuryEventId,150)||null;linkId=donorIntakeText(p.financeLinkId,150)||null;note=donorIntakeText(p.note,1000)}catch(e){return err(e.message,400)}
+ const intake=await one(db,"SELECT i.id,i.program_id,i.donor_name,i.kind,i.status,p.fund_id,c.title FROM donor_intake i JOIN donor_programs p ON p.id=i.program_id JOIN portal_project_cards c ON c.id=p.project_id WHERE i.id=?",[intakeId]);
+ if(!intake)return err("Pengajuan tidak ditemukan.",404);
+ if(intake.status!=="ditinjau")return err("Tinjau pengajuan sebelum menerima donasi.",409);
+ await donorReceiptSchema(db);
+ if(await one(db,"SELECT id FROM donor_receipts WHERE intake_id=?",[intakeId]))return err("Resi pengajuan ini sudah diterbitkan.",409);
+ if(accountId&&!await one(db,"SELECT id FROM donor_accounts WHERE id=? AND status='aktif'",[accountId]))return err("Akun donatur tidak aktif.",404);
+ let amount=0,receivedOn,items=[],inventory=[];
+ const id="F4-DON-"+crypto.randomUUID().toUpperCase();
+ if(intake.kind==="money"){
+  if(env.FINANCE_WRITE_ENABLED!=="true")return err("Penerimaan keuangan belum diaktifkan.",503);
+  if(accountId){
+   if(!linkId)return err("Pilih alokasi penerimaan donatur yang sudah sah.",400);
+   const link=await one(db,"SELECT l.treasury_event_id,l.amount_rp,e.occurred_on FROM donor_finance_links l JOIN treasury_events e ON e.id=l.treasury_event_id WHERE l.id=? AND l.kind='incoming' AND e.kind='incoming' AND l.donor_account_id=? AND l.program_id=?",[linkId,accountId,intake.program_id]);
+   if(!link)return err("Alokasi tidak cocok dengan akun dan program.",409);
+   eventId=link.treasury_event_id;amount=Number(link.amount_rp);receivedOn=link.occurred_on;
+  }else{
+   if(!eventId||linkId)return err("Pilih jurnal penerimaan khusus donatur tamu.",400);
+   const event=await one(db,"SELECT e.occurred_on,SUM(t.amount_rp) AS amountRp FROM treasury_events e JOIN treasury_entries t ON t.event_id=e.id WHERE e.id=? AND e.kind='incoming' GROUP BY e.id,e.occurred_on",[eventId]);
+   if(!event)return err("Jurnal penerimaan tidak tersedia.",404);
+   amount=Number(event.amountRp);receivedOn=event.occurred_on;
+  }
+  if(!Number.isSafeInteger(amount)||amount<=0||amount>100000000000||!validDate(receivedOn))return err("Data jurnal tidak valid.",409);
+ }else{
+  if(eventId||linkId)return err("Donasi barang tidak boleh dikaitkan dengan jurnal uang.",400);
+  receivedOn=String(p.receivedOn||"");
+  const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+  if(!validDate(receivedOn)||receivedOn>today)return err("Tanggal penerimaan barang tidak valid.",400);
+  try{items=normalizeDonorReceiptItems(p.items)}catch(e){return err(e.message,400)}
+  items=items.map(item=>({...item,inventoryId:"donor:inventory:"+crypto.randomUUID()}));
+  inventory=items.map(item=>db.prepare("INSERT INTO portal_inventory(id,name,description,quantity,unit,photo_ref,category,visibility) VALUES(?,?,?,?,?,NULL,?,'privat')").bind(item.inventoryId,item.name,"Penerimaan "+id+(item.condition?" · "+item.condition:""),item.quantity,item.unit,"Donasi"));
+ }
+ try{
+  await db.batch([
+   db.prepare("INSERT INTO donor_receipts(id,intake_id,account_id,program_id,donor_name,program_title,kind,amount_rp,treasury_event_id,finance_link_id,items_json,received_on,note,issued_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,intakeId,accountId,intake.program_id,intake.donor_name,intake.title,intake.kind,amount,eventId,linkId,JSON.stringify(items),receivedOn,note,who.id),
+   ...inventory,
+   audit("issue-receipt",id,{intakeId,accountId,programId:intake.program_id,kind:intake.kind,amountRp:amount,eventId,linkId,receivedOn,inventoryIds:items.map(x=>x.inventoryId)})
+  ]);
+ }catch{return err("Resi tidak diterbitkan. Periksa duplikasi jurnal, kesesuaian pos dana, atau data inventaris.",409)}
+ return ok({id,receivedOn,amountRp:amount},201);
+}
+
 async function donorDashboardApi(env,who) {
   const denied=requireRole(who,["donatur"]);if(denied)return denied;
   const db=env.DB;
@@ -8505,7 +8581,7 @@ async function donorDashboardApi(env,who) {
   const partnershipData=await donorPartnershipData(db,donor.id);
   const type=await donorIntakeReady(db)?await one(db,"SELECT donor_type AS donorType FROM donor_account_types WHERE account_id=?",[donor.id]):null;
   donor.donorType=type?.donorType||null;
-  return json({ok:true,donor,...partnershipData,summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
+  return json({ok:true,donor,...partnershipData,...await donorReceiptData(db,donor.id),summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
     programs,transactions:history.slice(0,500),historyPartial:history.length>500,updates,source:"cloudflare-d1"});
 }
 __name(donorDashboardApi,"donorDashboardApi");
@@ -8523,7 +8599,7 @@ async function donorAdminApi(request,env,who) {
       list(db,"SELECT e.id,e.kind,e.occurred_on AS occurredOn,e.note,t.fund_id AS fundId, SUM(CASE WHEN e.kind='incoming' AND t.amount_rp>0 THEN t.amount_rp WHEN e.kind='outgoing' AND t.amount_rp<0 THEN -t.amount_rp ELSE 0 END) AS amountRp FROM treasury_events e JOIN treasury_entries t ON t.event_id=e.id WHERE e.kind IN ('incoming','outgoing') GROUP BY e.id,e.kind,e.occurred_on,e.note,t.fund_id HAVING amountRp>0 ORDER BY e.occurred_on DESC LIMIT 300"),
       treasuryCatalog(db)
     ]);
-    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,...await donorPartnershipData(db),...await donorIntakeAdminData(db),source:"cloudflare-d1"});
+    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,...await donorPartnershipData(db),...await donorIntakeAdminData(db),...await donorReceiptData(db),source:"cloudflare-d1"});
   }
   if(request.method!=="POST")return safeError("Metode tidak tersedia.",405);
   const origin=request.headers.get("origin");
@@ -8535,6 +8611,10 @@ async function donorAdminApi(request,env,who) {
   if(["save-partnership","save-benefit"].includes(action)){
     await donorPartnershipSchema(db);
     return donorPartnershipWrite(db,p,who,audit);
+  }
+  if(action==="issue-receipt"){
+    if(!await donorIntakeReady(db))return err("Modul pengajuan belum tersedia.",503);
+    return donorIssueReceipt(env,p,who,audit);
   }
   if(["set-donor-type","set-public-program","review-intake"].includes(action)){
     await donorIntakeSchema(db);return donorIntakeAdminWrite(db,p,who,audit);
