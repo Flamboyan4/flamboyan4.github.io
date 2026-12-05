@@ -36,3 +36,18 @@ test("actual Worker and SQLite schema: isolation, allowlist, metadata only, incr
  assert.equal((await call(tokens.a,null,{query:"?parts=wallets,wallets"})).status,400);
  assert.equal(db.prepare("SELECT revision FROM private_vault_parts WHERE owner=? AND part='wallets'").get("account:user:a").revision,1);
 });
+
+test("infrastructure only superadmin, no owner or vault rows exposed",async()=>{
+ const callInfra=(token,method="GET",options=env)=>worker.fetch(new Request("https://api.flamboyan4.web.id/api/v2/admin/infrastructure",{method,headers:{...(token?{cookie:"f4_session="+token}:{}),origin:"https://flamboyan4.web.id"}}),options);
+ assert.equal((await callInfra(null)).status,401);
+ assert.equal((await callInfra(tokens.a)).status,403);
+ assert.equal((await callInfra(tokens.b,"POST")).status,405);
+ const main={prepare(sql){if(sql==="SELECT 1 AS ready")return {first:async()=>({ready:1})};return auth.prepare(sql)}};
+ const personal={prepare(sql){assert.equal(sql,"SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='private_vault_parts'");return {first:async()=>db.prepare(sql).get()}}};
+ const resp=await callInfra(tokens.b,"GET",{...env,DB:main,PERSONAL_DB:personal});
+ assert.equal(resp.status,200);const result=await resp.json();
+ assert.deepEqual(result.services,{worker:"ready",mainDatabase:"ready",personalDatabase:"ready"});assert.equal(result.usage.status,"not_connected");
+ assert.equal(JSON.stringify(result).includes("user:"),false);assert.equal(JSON.stringify(result).includes("ciphertext"),false);
+ const off=await(await callInfra(tokens.b,"GET",{...env,DB:main,PERSONAL_DB:undefined,PERSONAL_FINANCE_ENABLED:"false"})).json();
+ assert.equal(off.services.personalDatabase,"unbound");assert.equal(off.personalFinance.enabled,false);
+});

@@ -3692,6 +3692,7 @@ async function handleUnifiedApi(request, env, who) {
     if (!who) return err("Sesi tidak valid.", 401);
     const accountProfile = await myProfile(db, who);
     return ok({ account: { id: who.id, username: who.username, role: who.role, displayName: accountProfile.profile.nama },
+      capabilities:{personalFinance:f4PersonalAccess(env,who)},
       member: who.member_id ? { id: who.member_id, nama: who.display_name, rumah: who.house_code } : null });
   }
   if (method === "GET" && path === "/api/v2/portal/jersey-finance") return residentJerseyTreasury(db,who);
@@ -8783,6 +8784,7 @@ async function handle(request, env) {
   if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
   const who = await identity(request, env.DB);
   if(path==="/api/v2/personal/vault")return f4PersonalVault(request,env,who);
+  if(path==="/api/v2/admin/infrastructure")return f4Infrastructure(request,env,who);
   if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
   if(path==="/api/v2/admin/website/archive")return f4CmsArchiveDispatch(request,env,who);
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
@@ -9239,14 +9241,30 @@ export {
 
 /* Personal finance: separate D1, encrypted monthly parts, no admin override.
    Metadata only: owner, part, revision. No plaintext or user-supplied owner selector. */
+function f4PersonalOwner(who){return (who.role==="donatur"?"donor:":"account:")+who.id}
+function f4PersonalAccess(env,who){
+ if(!who||env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return false;
+ return String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean).includes(f4PersonalOwner(who));
+}
+// Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
+async function f4Infrastructure(request,env,who){
+ if(!who)return err("Silakan login.",401);
+ if(who.role!=="superadmin")return err("Akses Superadmin diperlukan.",403);
+ if(request.method!=="GET")return err("Metode tidak diizinkan.",405);
+ const probe=async(db,sql)=>{
+  if(!db)return "unbound";
+  try{const row=await db.prepare(sql).first();return row?.ready===1?"ready":"schema_missing"}catch{return "unavailable"}
+ };
+ const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='private_vault_parts'")]);
+ return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:!!String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").some(x=>x.trim())},usage:{status:"not_connected",source:"Cloudflare Dashboard"}},200,{"cache-control":"no-store"});
+}
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
   if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)
     return err("Keuangan pribadi belum diaktifkan.",503);
-  const owner=(who.role==="donatur"?"donor:":"account:")+who.id;
+  const owner=f4PersonalOwner(who);
   // Empty allowlist deliberately denies rollout until explicitly configured.
-  const allowed=String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean);
-  if(!allowed.includes(owner))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
+  if(!f4PersonalAccess(env,who))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
   const db=env.PERSONAL_DB, url=new URL(request.url);
   const headers={"cache-control":"no-store","x-robots-tag":"noindex"};
   const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));

@@ -95,7 +95,8 @@ const menuName=el('div','f4-nav-account-name');
 const socialProfile=el('button');socialProfile.type='button';socialProfile.textContent='Profil Saya';socialProfile.dataset.accountAction='profile';socialProfile.hidden=true;
 const settings=el('button');settings.type='button';settings.textContent='Pengaturan Akun';settings.dataset.accountAction='settings';
 const logout=el('button');logout.type='button';logout.textContent='Keluar';logout.dataset.accountAction='logout';
-menu.append(menuName,socialProfile,settings,logout);
+const personal=el('button');personal.type='button';personal.textContent='Keuangan Pribadi';personal.dataset.accountAction='personal';personal.hidden=true;
+menu.append(menuName,socialProfile,personal,settings,logout);
 const identity=el('div','f4-direct-identity');identity.id='f4-direct-identity';identity.hidden=true;
 const identityName=el('strong');identity.append(identityName);
 const meeting=el('a');meeting.id='f4-direct-meeting';meeting.href=shellUrl(paths.rapat);meeting.title='Rapat & hasil rapat';meeting.setAttribute('aria-label','Rapat dan hasil rapat');
@@ -1012,6 +1013,7 @@ dialog.querySelector('form').addEventListener('submit',async e=>{
 });
 avatar.onclick=()=>{if(mobileFrame.matches)return;if(menu.hidden){accountMenuAnchor=avatar;avatar.setAttribute('aria-expanded','true');menu.hidden=false}else closeAccountMenu()};
 function syncAccountMenu(){
+ personal.hidden=!(sessionCheckCompleted&&session?.account&&session.capabilities?.personalFinance===true);
  socialProfile.hidden=mobileFrame.matches||!(sessionCheckCompleted&&session?.account&&role==='warga');
  settings.textContent=role==='donatur'?'Dashboard Donatur':mobileFrame.matches||role==='warga'?'Pengaturan Akun':['admin','superadmin'].includes(role)?'Profil Pengurus':'Kartu & Profil';
 }
@@ -1025,6 +1027,14 @@ function openAccountProfile(){
 }
 window.f4OpenAccountProfile=openAccountProfile;
 settings.onclick=openAccountProfile;
+personal.onclick=async()=>{
+ if(personal.hidden||logoutPending||returningAfterLogout||navigationPending)return;
+ closeAccountMenu();
+ const current=contentAdapters.get(activePortalKey),accountId=session?.account?.id;
+ // Preserve pending operations; private vault has its own document lifecycle and CSP.
+ if(current?.canLeave&&!(await current.canLeave())){showSessionNotice('Konten atau transaksi masih diproses.','Tutup',()=>{sessionNotice.hidden=true});return}
+ if(session?.account?.id===accountId&&session.capabilities?.personalFinance===true&&!logoutPending&&!returningAfterLogout)location.assign('/pribadi/');
+};
 // A verified logout returns straight to the public home. Do not refresh the
 // old private route: its access guard is intentionally retained for direct links.
 function returnToPublicHome({share=true}={}){
