@@ -188,17 +188,20 @@ body.f4-direct-bank:has(.v21-modal:not(.hidden)) #f4-direct-bar,
 html.f4p-overlay-active #f4-direct-bar{visibility:hidden;pointer-events:none}
 @media(max-width:1023px){
  #f4-direct-bar #f4-mobile-menu[data-f4-menu-mode="menu"]{display:grid}
-  :is(#f4-direct-sidebar,#f4-sa-sidebar){--f4-side-top:var(--f4-shell-header,56px);--f4-side-width:var(--f4-side-mobile-width);height:calc(var(--f4-shell-viewport,100dvh) - var(--f4-shell-header,56px));max-height:none;transform:translateX(-103%);visibility:hidden;pointer-events:none;transition:transform .2s,visibility .2s;box-shadow:10px 0 25px #1c304016}
+  :is(#f4-direct-sidebar,#f4-sa-sidebar){--f4-side-top:var(--f4-shell-header,56px);--f4-side-width:var(--f4-side-mobile-width);--f4-side-left:auto;--f4-side-right:0;height:calc(var(--f4-shell-viewport,100dvh) - var(--f4-shell-header,56px));max-height:none;transform:translateX(103%);visibility:hidden;pointer-events:none;transition:transform .2s,visibility .2s;box-shadow:-10px 0 25px #1c304016}
  :is(#f4-direct-sidebar,#f4-sa-sidebar).f4-open{transform:translateX(0);visibility:visible;pointer-events:auto}
  body.f4-direct-portal,body.f4-direct-simple{padding-left:0}
  #f4-direct-bar{padding:0 10px}
  #f4-direct-bar .f4-nav-links{gap:3px}
  #f4-direct-bar .f4-direct-identity strong{font-size:15px}
+ #f4-direct-account-menu{left:8px;right:auto}
+ #f4-direct-bar #f4-direct-avatar:not([hidden]){margin-right:3px}
+ #f4-direct-bar #f4-mobile-menu:focus-visible{outline:2px solid var(--f4-nav);outline-offset:-2px}
 }
 @media(max-width:480px){
  #f4-direct-bar:has(.f4-direct-identity:not([hidden])){gap:4px;padding-inline:8px}
  #f4-direct-bar:has(.f4-direct-identity:not([hidden])) .f4-nav-links{gap:1px}
- #f4-direct-bar:has(.f4-direct-identity:not([hidden])) :is(.f4-nav-links a,#f4-mobile-menu,#f4-tag-bell,#f4-direct-meeting){width:30px;min-width:30px;height:34px}
+ #f4-direct-bar:has(.f4-direct-identity:not([hidden])) :is(.f4-nav-links a,#f4-mobile-menu,#f4-tag-bell,#f4-direct-meeting){width:36px;min-width:36px;height:40px}
  #f4-direct-bar:has(.f4-direct-identity:not([hidden])) #f4-direct-avatar{width:34px;height:34px}
  #f4-direct-bar .f4-direct-identity strong{font-size:14px}
 }
@@ -399,7 +402,7 @@ body.f4-direct-portal:has(
 ) #f4-direct-sideback{display:none}
 /* Keep sidebar internally scrollable on short displays, without the
    intrusive independent scrollbar next to the page. */
- :is(#f4-direct-sidebar,#f4-sa-sidebar){box-sizing:border-box;position:fixed;left:0;top:var(--f4-side-top,0px);bottom:0;width:var(--f4-side-width,var(--f4-portal-rail,226px));overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:0;border:0;z-index:110;padding:14px 10px;font:600 13px system-ui;
+ :is(#f4-direct-sidebar,#f4-sa-sidebar){box-sizing:border-box;position:fixed;left:var(--f4-side-left,0);right:var(--f4-side-right,auto);top:var(--f4-side-top,0px);bottom:0;width:var(--f4-side-width,var(--f4-portal-rail,226px));overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:0;border:0;z-index:110;padding:14px 10px;font:600 13px system-ui;
 scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 :is(#f4-direct-sidebar,#f4-sa-sidebar)::-webkit-scrollbar{display:none;width:0;height:0}
 

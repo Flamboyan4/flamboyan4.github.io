@@ -273,7 +273,7 @@ padding:0
 }
       
       #dashboardView .mobile-nav{margin:0;padding:11px 14px;background:#fff;border-bottom:1px solid var(--line)}
-      #sideNav.side{display:block;position:fixed;left:0;top:0;bottom:0;width:min(306px,84vw);height:100dvh;max-height:100dvh;min-height:0;transform:translateX(-105%);transition:transform .2s;z-index:45;box-shadow:15px 0 35px #17382026;border-radius:0;visibility:hidden}
+      #sideNav.side{display:block;position:fixed;left:auto;right:0;top:0;bottom:0;width:min(306px,84vw);height:100dvh;max-height:100dvh;min-height:0;transform:translateX(105%);transition:transform .2s;z-index:45;box-shadow:-15px 0 35px #17382026;border-radius:0;visibility:hidden}
       #sideNav.side.open{transform:translateX(0);visibility:visible}
       .v16-backdrop.open{display:block;position:fixed;inset:0;background:#14291c80;z-index:44}
       #sideNav .side-footer{bottom:-16px}
@@ -450,7 +450,7 @@ padding:12px 10px 30px;min-width:0;width:100%
       #dashboardView .stats,#dashboardView .metric-grid{gap:8px}
       #dashboardView .stats .stat strong{font-size:17px}
       
-      #v18PublicSide{position:fixed;top:0;left:0;bottom:0;width:min(288px,84vw);height:100dvh;z-index:48;transform:translateX(-105%);visibility:hidden;transition:transform .2s;box-shadow:12px 0 28px #183b2622}
+      #v18PublicSide{position:fixed;top:0;left:auto;right:0;bottom:0;width:min(288px,84vw);height:100dvh;z-index:48;transform:translateX(105%);visibility:hidden;transition:transform .2s;box-shadow:-12px 0 28px #183b2622}
       
       
       #v18PublicMenuButton{display:grid}
@@ -1240,9 +1240,9 @@ body.f4-embedded-bank #v17PublicAccount{display:none}
  html.f4-bank-embedded #dashboardView .mobile-nav>button,
  html.f4-bank-embedded #dashboardView .mobile-nav button[onclick*="toggleMenu"]{display:none}
  html.f4-bank-embedded #v18PublicSide{
-  position:fixed;top:0;left:0;bottom:0;
+  position:fixed;top:0;left:auto;right:0;bottom:0;
   width:min(288px,84vw);height:100dvh;z-index:100;
-  transform:translateX(-110%);visibility:hidden;
+  transform:translateX(110%);visibility:hidden;
   transition:transform .22s ease;overflow-y:auto
  }
  
@@ -1259,7 +1259,7 @@ body.f4-embedded-bank #v17PublicAccount{display:none}
    Navigasi tetap menutup setelah handler tombolnya selesai berjalan. */
 @media(max-width:1023px){
  html.f4-bank-embedded body.v17-dashboard:not(.f4-bank-app-admin) #sideNav.side{
-   position:fixed;top:0;left:0;
+   position:fixed;top:0;left:auto;right:0;
    height:100dvh;max-height:100dvh;overflow-y:auto;
    z-index:241;pointer-events:auto
  }
@@ -1287,7 +1287,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
  body.v17-dashboard:not(.f4-bank-app-private) #dashboardView>.grid>.section{grid-column:2;min-width:0}
 }
 </style>
-<link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261204-studio-role-v26"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+<link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261205-navbar-right-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261204-studio-type-v14">
 
 <style id="f4-bank-admin-report-compact-20261027">
@@ -2464,14 +2464,14 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261202-content-only-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261202-content-only-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261204-studio-member-v27">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261205-navbar-right-v1">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261128-public-info-v146">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261204-info-center-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
 <script type="application/f4-source" data-f4-id="/portal-live/transaction-receipts.js" data-f4-src="/portal-live/transaction-receipts.js?v=20261127-shared-sheet-lifecycle-v119" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-sale-sheet.js" data-f4-src="/portal-live/bank-sale-sheet.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-sale-report.js" data-f4-src="/portal-live/bank-sale-report.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-member-prices.js" data-f4-src="/portal-live/bank-member-prices.js?v=20261127-first-paint-v5"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261204-studio-publish-archive-v32"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261205-navbar-right-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261202-share-repair-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261203-atm-icon-v2" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261129-compact-share-v125">
 <script type="application/f4-source" data-f4-id="/portal-live/bank-impact-summary.js" data-f4-src="/portal-live/bank-impact-summary.js?v=20261127-first-paint-v5" data-f4-defer></script>

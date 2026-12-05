@@ -235,15 +235,15 @@ body.f4-bank-embedded:not(.f4-bank-app-member) #dashboardView .section,
  html body.v17-dashboard:not(.f4-bank-app-admin) #sideNav.side,
  html.f4-bank-embedded body.v17-dashboard:not(.f4-bank-app-admin) #sideNav.side{
    box-sizing:border-box;position:fixed;
-   left:0;top:0;bottom:0;
+   left:auto;right:0;top:0;bottom:0;
    width:min(226px,75vw);max-width:min(226px,75vw);
    min-width:0;height:100dvh;max-height:100dvh;
    padding:13px 9px 20px;overflow-x:hidden;
    overflow-y:auto;overscroll-behavior:contain;
    background:#fbfcfd;
    border-radius:0;z-index:241;
-   box-shadow:9px 0 22px #183f3217;
-   transform:translateX(-105%);visibility:hidden;
+   box-shadow:-9px 0 22px #183f3217;
+   transform:translateX(105%);visibility:hidden;
    transition:transform .2s ease,visibility .2s ease
  }
  html body #v18PublicSide.open,

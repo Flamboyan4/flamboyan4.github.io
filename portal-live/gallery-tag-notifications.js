@@ -9,7 +9,7 @@ const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className
 const bell=el('button');bell.id='f4-tag-bell';bell.type='button';bell.hidden=true;
 bell.setAttribute('aria-label','Notifikasi');bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-expanded','false');
 bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4"/></svg>';
-const count=el('span','f4-tag-bell-count');count.hidden=true;bell.append(count);bar.insertBefore(bell,avatar);
+const count=el('span','f4-tag-bell-count');count.hidden=true;bell.append(count);bar.insertBefore(bell,matchMedia('(max-width:1023px)').matches?document.getElementById('f4-mobile-menu'):avatar);
 const dialog=el('dialog','f4-tag-inbox');dialog.setAttribute('aria-label','Notifikasi');
 const head=el('header','f4-tag-inbox-head'),title=el('h2','','Notifikasi'),close=el('button','f4-tag-inbox-close');close.type='button';close.setAttribute('aria-label','Kembali');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';head.append(close,title);
 const list=el('div','f4-tag-inbox-list');dialog.append(head,list);document.body.append(dialog);
