@@ -59,7 +59,10 @@ function validatePurchase(t){
 export function validateLedger(l){
   if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
   const ids=new Set(),txIds=new Set(),templateIds=new Set();
-  for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");ids.add(w.id)}
+  let primaryCount=0;
+  for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");
+   if(w.kind!=null&&!["cash","bank","ewallet","savings","other"].includes(w.kind)||w.color!=null&&!["teal","blue","green","orange","purple","slate"].includes(w.color)||w.icon!=null&&!["wallet","bank","phone","shield","card","coins"].includes(w.icon)||w.primary!=null&&typeof w.primary!=="boolean"||w.archived!=null&&typeof w.archived!=="boolean"||w.primary&&w.archived)throw Error("Pengaturan dompet tidak valid.");
+   if(w.primary&&++primaryCount>1)throw Error("Hanya satu dompet utama.");ids.add(w.id)}
   const budgets=l.budgets??[],goals=l.goals??[],budgetKeys=new Set(),budgetIds=new Set(),goalIds=new Set(),goalWallets=new Set();
   if(!Array.isArray(budgets)||budgets.length>500||!Array.isArray(goals)||goals.length>100)throw Error("Rencana keuangan tidak valid.");
   for(const b of budgets){

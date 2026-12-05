@@ -28,8 +28,9 @@ jobs:
           node --check pribadi/bills.mjs
           node --check pribadi/xlsx.mjs
           node --check pribadi/correction.mjs
+          node --check pribadi/wallets.mjs
           node --input-type=module --check < cloudflare/worker-terpadu-operasional-teruji.js
-          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs pribadi/expense-analysis.test.mjs pribadi/statement.test.mjs pribadi/planning.test.mjs pribadi/wealth.test.mjs pribadi/forecast.test.mjs pribadi/bills.test.mjs pribadi/settlement.test.mjs pribadi/correction.test.mjs cloudflare/personal-finance/api.test.mjs
+          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs pribadi/expense-analysis.test.mjs pribadi/statement.test.mjs pribadi/planning.test.mjs pribadi/wealth.test.mjs pribadi/forecast.test.mjs pribadi/bills.test.mjs pribadi/settlement.test.mjs pribadi/correction.test.mjs pribadi/wallets.test.mjs cloudflare/personal-finance/api.test.mjs
       - name: Verify actual XLSX independently
         run: |
           node pribadi/xlsx.fixture.mjs
