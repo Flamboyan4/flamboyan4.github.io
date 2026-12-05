@@ -1,0 +1,81 @@
+// Native controls remain the source of form values and constraints; custom UI is local.
+export const months=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+export function shortDate(value){const [y,m,d]=String(value||"").split("-");return y&&months[Number(m)-1]?(d?Number(d)+" ":"")+months[Number(m)-1]+" "+y:""}
+export function calendarDays(year,month){
+ const first=new Date(Date.UTC(year,month-1,1)).getUTCDay(),count=new Date(Date.UTC(year,month,0)).getUTCDate();
+ return [...Array(first).fill(null),...Array.from({length:count},(_,i)=>year+"-"+String(month).padStart(2,"0")+"-"+String(i+1).padStart(2,"0"))];
+}
+const states=new WeakMap();let opened=null,observer=null,scheduled=false;
+const svgNS="http://www.w3.org/2000/svg";
+function icon(path){const s=document.createElementNS(svgNS,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");const p=document.createElementNS(svgNS,"path");p.setAttribute("d",path);s.append(p);return s}
+function btn(text,fn,cls=""){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.addEventListener("click",fn);return b}
+function close(restore=false){if(!opened)return;const s=opened;opened=null;s.pop.hidden=true;s.trigger.setAttribute("aria-expanded","false");if(restore&&s.trigger.isConnected)s.trigger.focus()}
+export function closeFields(){close()}
+function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOptions[0]:null;
+ const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
+ s.caption.textContent=value||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
+ s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",s.label+(value?": "+value:""));s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
+}
+function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
+function focusFirst(s){(s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)"))?.focus()}
+function place(s){const rect=s.trigger.getBoundingClientRect(),h=s.pop.getBoundingClientRect().height;const below=window.innerHeight-rect.bottom,above=rect.top;
+ s.wrap.classList.toggle("field-up",below<h+8&&above>below);
+ s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>window.innerWidth-12);
+}
+function draw(s){
+ s.pop.replaceChildren();const n=s.native;
+ if(n.tagName==="SELECT"){
+  const list=document.createElement("div");list.className="field-options";list.setAttribute("role","listbox");list.setAttribute("aria-label",s.label);
+  for(const o of n.options){if(o.hidden)continue;const b=btn(o.textContent,()=>pick(s,o.value),"field-option");b.disabled=o.disabled||o.parentElement?.disabled;b.setAttribute("role","option");b.setAttribute("aria-selected",String(o.selected));b.title=o.textContent;list.append(b)}
+  s.pop.append(list);
+ }else{
+  const bar=document.createElement("div");bar.className="field-calendar-head";
+  const prev=btn("",()=>move(-1),"field-arrow"),next=btn("",()=>move(1),"field-arrow");
+  prev.setAttribute("aria-label","Sebelumnya");next.setAttribute("aria-label","Berikutnya");prev.append(icon("m15 18-6-6 6-6"));next.append(icon("m9 18 6-6-6-6"));
+  function move(dir){if(n.type==="month")s.year+=dir;else{const d=new Date(Date.UTC(s.year,s.month-1+dir,1));s.year=d.getUTCFullYear();s.month=d.getUTCMonth()+1}draw(s);place(s);(dir<0?s.pop.querySelector(".field-arrow"):s.pop.querySelectorAll(".field-arrow")[1])?.focus()}
+  const heading=document.createElement("strong");heading.textContent=n.type==="month"?String(s.year):months[s.month-1]+" "+s.year;
+  bar.append(prev,heading,next);s.pop.append(bar);
+  const grid=document.createElement("div");grid.className=n.type==="month"?"field-month-grid":"field-day-grid";
+  const valid=v=>(!n.min||v>=n.min)&&(!n.max||v<=n.max);
+  const add=(label,value)=>{const b=btn(label,()=>pick(s,value),"field-option");b.disabled=!valid(value);b.setAttribute("aria-selected",String(value===n.value));b.title=shortDate(value);grid.append(b)};
+  if(n.type==="month")months.forEach((m,i)=>add(m,s.year+"-"+String(i+1).padStart(2,"0")));
+  else{for(const d of ["Min","Sen","Sel","Rab","Kam","Jum","Sab"]){const t=document.createElement("span");t.className="field-weekday";t.textContent=d;grid.append(t)}for(const d of calendarDays(s.year,s.month)){if(d)add(String(Number(d.slice(-2))),d);else grid.append(document.createElement("span"))}}
+  s.pop.append(grid);
+  if(!n.required)s.pop.append(btn("Kosongkan",()=>pick(s,""),"field-clear"));
+ }
+}
+function open(s){if(opened===s){close(true);return}close();opened=s;const n=s.native;const base=n.value||new Date().toLocaleDateString("en-CA");const m=/^(\d{4})-(\d{2})/.exec(base);s.year=m?Number(m[1]):new Date().getFullYear();s.month=m?Number(m[2]):new Date().getMonth()+1;
+ draw(s);s.pop.hidden=false;s.trigger.setAttribute("aria-expanded","true");place(s);focusFirst(s)}
+function enhance(n){
+ if(states.has(n)){sync(states.get(n));return}
+ const label=n.closest("label"),name=n.getAttribute("aria-label")||label?.textContent.split(n.tagName==="SELECT"?n.options[0]?.textContent||"\u0000":"\u0000")[0].trim()||n.name||"Pilih";
+ let container=label;
+ if(label&&label.querySelectorAll("input,select").length===1){
+  container=document.createElement("div");for(const a of [...label.attributes])container.setAttribute(a.name,a.value);container.classList.add("field-container");
+  label.replaceWith(container);container.append(n);
+ }
+ n.setAttribute("aria-label",name);n.tabIndex=-1;n.classList.add("field-native");n.setAttribute("aria-hidden","true");
+ const wrap=document.createElement("div");wrap.className="field-wrap";n.before(wrap);wrap.append(n);
+ const trigger=btn("",()=>open(s),"field-trigger");const caption=document.createElement("span");trigger.append(caption,icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":"M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1z"));
+ trigger.setAttribute("aria-haspopup",n.tagName==="SELECT"?"listbox":"dialog");trigger.setAttribute("aria-expanded","false");
+ const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}
+ wrap.append(trigger,pop);const s={native:n,wrap,trigger,caption,pop,label:name};states.set(n,s);
+ n.addEventListener("invalid",()=>{n.dataset.fieldInvalid="1";sync(s);trigger.focus()});
+ n.addEventListener("input",()=>sync(s));n.addEventListener("change",()=>sync(s));
+ trigger.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();open(s)}});
+ pop.addEventListener("keydown",e=>{if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;const buttons=[...pop.querySelectorAll(".field-option:not(:disabled)")];if(!buttons.length)return;e.preventDefault();let i=buttons.indexOf(document.activeElement),step=["ArrowDown","ArrowUp"].includes(e.key)&&n.type==="date"?7:1;let next=e.key==="Home"?0:e.key==="End"?buttons.length-1:i+(["ArrowDown","ArrowRight"].includes(e.key)?step:-step);buttons[Math.max(0,Math.min(buttons.length-1,next))].focus()});
+ sync(s);
+}
+export function refreshFields(){
+ if(opened&&!opened.wrap.isConnected)close();
+ document.querySelectorAll("#app select,#app input[type=date],#app input[type=month]").forEach(enhance);
+}
+function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;refreshFields()})}
+export function installFields(){
+ refreshFields();
+ observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".field-wrap")||r.target.tagName==="SELECT"))schedule()});
+ observer.observe(document.getElementById("app"),{childList:true,subtree:true});
+ document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
+ document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();close(true)}});
+ window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
+}

@@ -1,6 +1,6 @@
 // All values in this module are local to the browser; no plaintext API.
 const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
-export const emptyLedger=()=>({version:1,wallets:[],transactions:[],templates:[],budgets:[],goals:[]});
+export const emptyLedger=()=>({version:1,wallets:[],transactions:[],templates:[],budgets:[],goals:[],wealth:[]});
 export const toBase64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
 export const fromBase64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 export async function newKey(){
@@ -19,18 +19,18 @@ export const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1
 function partAad(owner,part,revision){return encoder.encode(JSON.stringify(["f4-personal-v2",owner,part,revision]))}
 function validatePart(part,payload){
   if(!validPart(part)||!payload||payload.version!==2)throw Error("Bagian buku tidak valid.");
-  if(part==="wallets"){if(!Array.isArray(payload.wallets)||payload.wallets.length>100||!Array.isArray(payload.templates??[])||(payload.templates??[]).length>200||!Array.isArray(payload.budgets??[])||(payload.budgets??[]).length>500||!Array.isArray(payload.goals??[])||(payload.goals??[]).length>100)throw Error("Dompet atau favorit tidak valid.")}
+  if(part==="wallets"){if(!Array.isArray(payload.wallets)||payload.wallets.length>100||!Array.isArray(payload.templates??[])||(payload.templates??[]).length>200||!Array.isArray(payload.budgets??[])||(payload.budgets??[]).length>500||!Array.isArray(payload.goals??[])||(payload.goals??[]).length>100||!Array.isArray(payload.wealth??[])||(payload.wealth??[]).length>300)throw Error("Dompet atau favorit tidak valid.")}
   else if(!Array.isArray(payload.transactions)||payload.transactions.length>3000||payload.transactions.some(t=>typeof t.date!=="string"||!t.date.startsWith(part+"-")))throw Error("Periode transaksi tidak valid.");
   return payload;
 }
 export function ledgerPart(ledger,part){
   if(!validPart(part))throw Error("Periode tidak valid.");
-  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
 }
 export function combineParts(parts){
   if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
   const root=validatePart("wallets",parts.get("wallets"));
-  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[]};
+  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[]};
   for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
   return validateLedger(ledger);
 }
@@ -70,6 +70,12 @@ export function validateLedger(l){
   for(const g of goals){
    if(!g||!text(g.id,80)||goalIds.has(g.id)||!text(g.name,80)||!ids.has(g.wallet)||goalWallets.has(g.wallet)||!money(g.target)||g.target===0||(g.deadline!==null&&!date(g.deadline)))throw Error("Target atau dompet tabungan tidak valid.");
    goalIds.add(g.id);goalWallets.add(g.wallet);
+  }
+  const wealth=l.wealth??[],wealthIds=new Set();
+  if(!Array.isArray(wealth)||wealth.length>300)throw Error("Daftar kekayaan tidak valid.");
+  for(const e of wealth){
+   if(!e||!text(e.id,80)||wealthIds.has(e.id)||!["asset","debt","receivable"].includes(e.kind)||!text(e.name,80)||!money(e.value)||!date(e.asOf)||(e.due!==null&&!date(e.due))||typeof e.note!=="string"||e.note.length>200)throw Error("Aset, utang atau piutang tidak valid.");
+   wealthIds.add(e.id);
   }
   const templates=l.templates??[];
   if(!Array.isArray(templates)||templates.length>200)throw Error("Daftar favorit tidak valid.");
