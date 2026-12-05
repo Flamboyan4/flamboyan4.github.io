@@ -1,0 +1,56 @@
+import {emptyLedger,newKey,importKey,seal,open,deviceKey,summarize,validateLedger} from "./vault.mjs";
+const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
+const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
+let owner,key,revision=0,ledger,visible=false,busy=false,page="home",epoch=0;
+const localDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const amount=n=>visible?fmt.format(n):"Rp ••••••";
+async function request(path,options={}){
+ const res=await fetch(API+path,{credentials:"include",cache:"no-store",...options});let data;try{data=await res.json()}catch{throw Error("Layanan tidak tersedia.")}
+ if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;throw e}return data;
+}
+function message(s){$("message").textContent=s}
+function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
+function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
+function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
+function lock(s){++epoch;key=null;ledger=null;owner=null;revision=0;visible=false;for(const id of ["home-wallets","wallets","recent","transactions","report-list"])$(id).replaceChildren();for(const id of ["total","income","expense","report-income","report-expense","report-net"])$(id).textContent="";form.reset();$("wallet-form").reset();gate(s);link()}
+function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
+function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
+function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t.category,t.date+" · "+(ledger.wallets.find(w=>w.id===t.wallet)?.name||"")+(t.note?" · "+t.note:""),(t.type==="expense"?"−":t.type==="income"?"+":"")+amount(t.amount)))}
+function selectWallets(){for(const field of ["wallet","target"]){const sel=form.elements[field],old=sel.value;sel.replaceChildren();for(const w of ledger.wallets){const o=document.createElement("option");o.value=w.id;o.textContent=w.name;sel.append(o)}if(ledger.wallets.some(w=>w.id===old))sel.value=old}}
+function render(){
+ const m=localDate().slice(0,7),s=summarize(ledger,m),report=summarize(ledger,$("month").value||m);
+ $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
+ for(const id of ["home-wallets","wallets"])list(id,ledger.wallets.map(w=>row(w.name,"Saldo tersedia",amount(s.balances.get(w.id)))),"Belum ada dompet. Tambahkan dompet untuk mulai mencatat.");
+ const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.slice(0,5)),"Belum ada transaksi.");list("transactions",transactionRows(sorted),"Belum ada transaksi.");
+ $("report-income").textContent=amount(report.income);$("report-expense").textContent=amount(report.expense);$("report-net").textContent=amount(report.income-report.expense);list("report-list",transactionRows(sorted.filter(t=>t.date.startsWith($("month").value+"-"))),"Belum ada transaksi periode ini.");selectWallets();
+}
+function navigate(next){page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-title").textContent={home:"Beranda",wallets:"Dompet",transactions:"Transaksi",reports:"Laporan",settings:"Pengaturan"}[next];message("");window.scrollTo(0,0)}
+function show(){visible=false;$("privacy").textContent="Tampilkan nominal";$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;$("month").value=localDate().slice(0,7);form.elements.date.value=localDate();render();navigate("home")}
+async function save(next){
+ if(busy||!owner||!key)throw Error("Sesi tidak tersedia.");busy=true;const stamp=epoch,currentOwner=owner;
+ try{validateLedger(next);summarize(next,localDate().slice(0,7));const check=await request(endpoint);if(check.owner!==currentOwner){lock("Sesi akun berubah.");throw Error("Sesi akun berubah.")}
+ const encrypted=await seal(key,owner,revision+1,next);const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedRevision:revision,...encrypted})});if(stamp!==epoch)return;revision=result.revision;ledger=next;render();message("Tersimpan.")
+ }catch(e){if(e.status===401)lock("Sesi berakhir. Login kembali.");throw e}finally{busy=false}
+}
+async function initialize(){
+ try{const data=await request(endpoint);owner=data.owner;revision=data.vault?.revision||0;key=await deviceKey(owner);
+ if(!data.vault){gate("Aktifkan secara opsional. Tidak ada PIN tambahan. Simpan kunci pemulihan untuk perangkat baru.");button("Aktifkan Keuangan Pribadi",async e=>{e.currentTarget.disabled=true;try{
+ const generated=await newKey();key=generated.key;const backup=new Blob([JSON.stringify({format:"f4-personal-recovery-v1",owner,recovery:generated.recovery})],{type:"application/json"});const url=URL.createObjectURL(backup),a=document.createElement("a");a.href=url;a.download="kunci-pemulihan-flamboyan4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);await deviceKey(owner,key);ledger=emptyLedger();const encrypted=await seal(key,owner,1,ledger);const result=await request(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedRevision:0,...encrypted})});revision=result.revision;show()
+ }catch(error){gate(error.message);button("Coba lagi",()=>location.reload())}});return}
+ if(key){try{ledger=await open(key,owner,data.vault);show();return}catch{key=null}}
+ gate("Perangkat ini memerlukan file kunci pemulihan yang Anda simpan saat aktivasi. Tidak ada PIN harian.");
+ const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label","Pilih file kunci pemulihan");$("gate-actions").append(input);input.addEventListener("change",async()=>{try{const file=input.files[0];if(!file||file.size>4096)throw Error("File tidak valid.");const restored=JSON.parse(await file.text());if(restored.format!=="f4-personal-recovery-v1"||restored.owner!==owner)throw Error("File bukan milik akun ini.");const k=await importKey(restored.recovery);ledger=await open(k,owner,data.vault);await deviceKey(owner,k);key=k;show()}catch{$("status").textContent="Kunci pemulihan tidak sesuai. Coba file yang benar."}});link()
+ }catch(e){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.message);link()}
+}
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.nav)));
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(!ledger.wallets.length){navigate("wallets");message("Tambahkan dompet terlebih dahulu.");return}navigate("transactions");form.elements.type.value=b.dataset.action;toggleTarget()}));
+function toggleTarget(){const yes=form.elements.type.value==="transfer";$("target-label").hidden=!yes;form.elements.target.required=yes;form.elements.category.value=yes?"Transfer":form.elements.category.value==="Transfer"?"":form.elements.category.value}
+form.elements.type.addEventListener("change",toggleTarget);
+$("wallet-form").addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const f=e.currentTarget;try{await save({...ledger,wallets:[...ledger.wallets,{id:crypto.randomUUID(),name:f.elements.name.value.trim(),opening:Number(f.elements.opening.value)}]});f.reset()}catch(error){message(error.message)}});
+form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const v=form.elements;try{const t={id:crypto.randomUUID(),type:v.type.value,wallet:v.wallet.value,target:v.type.value==="transfer"?v.target.value:null,amount:Number(v.amount.value),date:v.date.value,category:v.category.value.trim(),note:v.note.value.trim()};await save({...ledger,transactions:[...ledger.transactions,t]});v.amount.value="";v.note.value=""}catch(error){message(error.message)}});
+$("privacy").addEventListener("click",()=>{visible=!visible;$("privacy").textContent=visible?"Sembunyikan nominal":"Tampilkan nominal";render()});
+$("month").addEventListener("change",()=>{if(ledger)render()});
+$("logout").addEventListener("click",async()=>{try{await request("/api/auth/logout",{method:"POST"});lock("Anda telah keluar.");location.replace("/")}catch(e){message(e.message)}});
+let checking=false;async function checkSession(){if(!ledger||checking)return;checking=true;try{const s=await request(endpoint);if(s.owner!==owner)lock("Sesi akun berubah.")}catch(e){lock(e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.")}finally{checking=false}}
+window.addEventListener("focus",checkSession);document.addEventListener("visibilitychange",()=>{if(document.hidden){visible=false;if(ledger)render()}else checkSession()});setInterval(()=>{if(!document.hidden)checkSession()},30000);window.addEventListener("pagehide",()=>{if(ledger)lock("Verifikasi sesi diperlukan.")});window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+initialize();

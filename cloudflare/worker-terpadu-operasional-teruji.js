@@ -8782,6 +8782,7 @@ async function handle(request, env) {
   if (path === "/api/auth/login" && request.method === "POST") return login(request, env);
   if(path==="/api/v2/public/website"&&request.method==="GET")return f4CmsPublic(env.DB,url);
   const who = await identity(request, env.DB);
+  if(path==="/api/v2/personal/vault")return f4PersonalVault(request,env,who);
   if(path==="/api/v2/admin/website")return f4CmsAdmin(request,env,who,url);
   if(path==="/api/v2/admin/website/archive")return f4CmsArchiveDispatch(request,env,who);
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
@@ -9234,3 +9235,45 @@ export {
   worker_default as default
 };
 //# sourceMappingURL=worker.js.map
+
+
+/* Personal finance: ciphertext-only storage in a separate D1 binding.
+   No environment/admin override and no owner parameter from the client. */
+async function f4PersonalVault(request,env,who){
+  if(!who)return err("Silakan login.",401);
+  if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)
+    return err("Keuangan pribadi belum diaktifkan.",503);
+  const owner=(who.role==="donatur"?"donor:":"account:")+who.id;
+  const db=env.PERSONAL_DB;
+  const headers={"cache-control":"no-store","x-robots-tag":"noindex"};
+  if(request.method==="GET"){
+    const row=await db.prepare("SELECT revision,iv,ciphertext FROM private_vaults WHERE owner=?").bind(owner).first();
+    return json({ok:true,owner,vault:row||null},200,headers);
+  }
+  if(request.method!=="POST")return err("Metode tidak diizinkan.",405);
+  if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
+  if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
+  const max=720000;
+  if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
+  let data;try{
+    const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
+    let n=0, chunks=[];for(;;){const part=await reader.read();if(part.done)break;n+=part.value.byteLength;if(n>max){await reader.cancel();return err("Data terlalu besar.",413)}chunks.push(part.value)}
+    const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
+    data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  }catch{return err("Format tidak valid.",400)}
+  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedRevision,iv")return err("Format tidak valid.",400);
+  const {expectedRevision,iv,ciphertext}=data;
+  const b64=/^[A-Za-z0-9+/]+={0,2}$/;
+  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
+      typeof iv!=="string"||iv.length!==16||!b64.test(iv)||
+      typeof ciphertext!=="string"||ciphertext.length<24||ciphertext.length>700000||ciphertext.length%4||!b64.test(ciphertext))
+    return err("Amplop enkripsi tidak valid.",400);
+  try{if(atob(iv).length!==12||atob(ciphertext).length<16)return err("Amplop enkripsi tidak valid.",400)}
+  catch{return err("Amplop enkripsi tidak valid.",400)}
+  const revision=expectedRevision+1;
+  const result=expectedRevision===0
+    ?await db.prepare("INSERT INTO private_vaults(owner,revision,iv,ciphertext) VALUES(?,?,?,?) ON CONFLICT(owner) DO NOTHING").bind(owner,revision,iv,ciphertext).run()
+    :await db.prepare("UPDATE private_vaults SET revision=?,iv=?,ciphertext=?,updated_at=CURRENT_TIMESTAMP WHERE owner=? AND revision=?").bind(revision,iv,ciphertext,owner,expectedRevision).run();
+  if(Number(result.meta?.changes)!==1)return err("Data berubah di perangkat lain. Muat ulang sebelum menyimpan.",409);
+  return json({ok:true,revision},200,headers);
+}
