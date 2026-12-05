@@ -1,12 +1,13 @@
 import {emptyLedger,newKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
-import {buildStatement,statementCSV,kindLabel} from "./statement.mjs";
+import {buildStatement,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
 import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs";
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel} from "./bills.mjs";
+import {statementXLSX} from "./xlsx.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
 let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null;
@@ -253,8 +254,8 @@ async function statementExport(kind){
   const s=statementModel();
   if(kind==="print")printStatement(s);
   else{
-   const url=URL.createObjectURL(new Blob([statementCSV(s)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
-   a.href=url;a.download="statement-"+s.from+"-"+s.to+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   const url=URL.createObjectURL(new Blob([statementXLSX(s)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),a=document.createElement("a");
+   a.href=url;a.download="statement-"+s.from+"-"+s.to+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
  }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else message(e.message)}finally{busy=false}
 }
@@ -263,7 +264,7 @@ for(const id of ["statement-preset","statement-wallet","statement-from","stateme
 $("statement-prev").addEventListener("click",()=>{statementPage--;renderStatement()});
 $("statement-next").addEventListener("click",()=>{statementPage++;renderStatement()});
 $("statement-print").addEventListener("click",()=>statementExport("print"));
-$("statement-csv").addEventListener("click",()=>statementExport("csv"));
+$("statement-csv").addEventListener("click",()=>statementExport("xlsx"));
 window.addEventListener("afterprint",clearPrint);
 
 function compactMetric(label,value){
