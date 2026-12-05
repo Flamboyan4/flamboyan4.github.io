@@ -110,13 +110,13 @@ export function summarize(l,month,through=null){
 }
 export async function deviceKey(owner,write){
   const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-keys",1);req.onupgradeneeded=()=>req.result.createObjectStore("keys");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-  try{return await new Promise((resolve,reject)=>{const tx=db.transaction("keys",write?"readwrite":"readonly"),store=tx.objectStore("keys"),req=write?store.put(write,owner):store.get(owner);tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+  try{return await new Promise((resolve,reject)=>{const tx=db.transaction("keys",write===undefined?"readonly":"readwrite"),store=tx.objectStore("keys"),req=write===null?store.delete(owner):write===undefined?store.get(owner):store.put(write,owner);tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
 }
 
  // Only encrypted records are persisted; cache is an optimization, not the source of truth.
 export async function cachedParts(owner,records){
  const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-cipher-cache",1);req.onupgradeneeded=()=>req.result.createObjectStore("parts");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
- try{return await new Promise((resolve,reject)=>{const tx=db.transaction("parts",records===undefined?"readonly":"readwrite"),store=tx.objectStore("parts"),req=records===undefined?store.get(owner):store.put(records,owner);tx.oncomplete=()=>resolve(req.result||[]);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction("parts",records===undefined?"readonly":"readwrite"),store=tx.objectStore("parts"),req=records===null?store.delete(owner):records===undefined?store.get(owner):store.put(records,owner);tx.oncomplete=()=>resolve(req.result||[]);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
 }
 export function planSync(manifest,cached){
  const lookup=new Map(cached.map(r=>[r.part,r])),keep=[],missing=[],seen=new Set();
