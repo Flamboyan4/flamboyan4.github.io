@@ -822,6 +822,7 @@ function dockAction(key){
  if(route)openBankRoute(route);
 }
 let sessionCheckCompleted=false,sessionRetryTimer=null,sessionRetryCount=0;
+let logoutPending=false,returningAfterLogout=false;
 // Only paint non-sensitive navigation labels before re-verifying the session.
 if(dock?.getRole()&&dock.getRole()!=='public')login.hidden=true;
 dock?.bind(dockAction);
@@ -910,10 +911,12 @@ function avatarLoad(){
  img.onerror=()=>{avatar.innerHTML=svg('user')};avatar.replaceChildren(img);
 }
 async function refreshSession(){
+ if(logoutPending||returningAfterLogout)return;
  const previousAccountId=session?.account?.id||null;
  let verified;
  try{
   verified=await api('/api/v2/auth/session');
+  if(logoutPending||returningAfterLogout)return;
   session=verified;
   sessionCheckCompleted=true;
   clearSessionRetry();
@@ -924,6 +927,7 @@ async function refreshSession(){
    location.reload();return;
   }
  }catch(error){
+  if(logoutPending||returningAfterLogout)return;
   if(error.status!==401){
    showSessionNotice('Koneksi ke server terganggu. Sesi tidak dihapus; pemeriksaan akan dicoba lagi.','Coba Lagi',()=>{void refreshSession()});
    scheduleSessionRetry();
@@ -1021,51 +1025,56 @@ function openAccountProfile(){
 }
 window.f4OpenAccountProfile=openAccountProfile;
 settings.onclick=openAccountProfile;
+// A verified logout returns straight to the public home. Do not refresh the
+// old private route: its access guard is intentionally retained for direct links.
+function returnToPublicHome({share=true}={}){
+ if(returningAfterLogout)return;
+ returningAfterLogout=true;logoutPending=false;
+ clearSessionRetry();closeAccountMenu();closeLogin();
+ cancelBankNavigation();session=null;role='public';queuedDockAction=null;
+ rememberDockHint('');
+ if(share)sessionChannel?.postMessage({type:'logout'});
+ // Replace the current private history entry and start a fresh public document.
+ location.replace(shellUrl(paths.portal));
+}
 logout.onclick=async()=>{
- closeAccountMenu();
- if(mobileFrame.matches&&hamburger.getAttribute('aria-expanded')==='true')hamburger.click();
+ if(logoutPending||returningAfterLogout)return;
+ logoutPending=true;closeAccountMenu();
  try{await api('/api/auth/logout',{method:'POST'})}
  catch(e){
-  if(e.status!==401){if(window.f4UiDialog)await window.f4UiDialog.alert('Gagal keluar: '+e.message);else alert('Gagal keluar: '+e.message);return}
+  if(e.status!==401){
+   logoutPending=false;
+   if(window.f4UiDialog)await window.f4UiDialog.alert('Gagal keluar: '+e.message);else alert('Gagal keluar: '+e.message);
+   return;
+  }
  }
- sessionChannel?.postMessage({type:'logout'});
- cancelBankNavigation();session=null;role='public';avatar.dataset.f4TagAccount='';queuedDockAction=null;rememberDockHint('');updateAccountIdentity();updateSharedDock();
- if(portal==='book'||portal==='superadmin'){location.assign(shellUrl('/'));return}
- window.f4CloseUnifiedAccount?.();await refreshSession();
- if(residentKeys.includes(activePortalKey))void navigatePortal(paths.portal,{replace:true});
+ returnToPublicHome();
 };
-// Change-password already revokes sessions and clears the cookie on the Worker.
- // Sync the browser to the now-public session; a second /auth/logout returns 401.
-async function syncAfterSessionRevoked(share=true){
- if(share)sessionChannel?.postMessage({type:'logout'});
- closeAccountMenu();
- closeLogin();
- cancelBankNavigation();session=null;role='public';avatar.dataset.f4TagAccount='';queuedDockAction=null;rememberDockHint('');updateAccountIdentity();updateSharedDock();
- await refreshSession();
- if(portal==='book'||portal==='superadmin')location.replace(shellUrl('/'));
- else if(residentKeys.includes(activePortalKey))void navigatePortal(paths.portal,{replace:true});
+// Password changes revoke the current session on the server, too.
+function syncAfterSessionRevoked(share=true){
+ // Ignore another tab's logout in an already-public direct-link visitor.
+ if(!share&&!session?.account&&!logoutPending)return;
+ returnToPublicHome({share});
 }
-window.addEventListener('f4-account-password-updated',()=>{void syncAfterSessionRevoked()});
+window.addEventListener('f4-account-password-updated',()=>{syncAfterSessionRevoked()});
 if(sessionChannel)sessionChannel.onmessage=event=>{
  const type=event.data?.type;
- if(type==='logout'){
-  // Cookie is shared across tabs on one browser, but not across devices.
-  void syncAfterSessionRevoked(false);
- }else if(type==='login'){
-  void refreshSession();
- }
+ if(type==='logout')syncAfterSessionRevoked(false);
+ else if(type==='login'&&!returningAfterLogout)void refreshSession();
 };
 async function renewActiveSession(){
- if(!session?.account||renewalPending||document.visibilityState==='hidden')return;
+ if(logoutPending||returningAfterLogout||!session?.account||renewalPending||document.visibilityState==='hidden')return;
  const now=Date.now();
  if(now-lastSessionRenewed<SESSION_RENEW_INTERVAL||now-lastRenewAttempt<60000)return;
  lastRenewAttempt=now;
  renewalPending=true;
  try{
   await api('/api/v2/auth/renew',{method:'POST'});
+  if(logoutPending||returningAfterLogout)return;
   lastSessionRenewed=Date.now();
   sessionNotice.hidden=true;
  }catch(error){
+  if(logoutPending||returningAfterLogout)return;
   if(error.status===401){
    await refreshSession();
   }else{

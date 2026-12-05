@@ -186,10 +186,25 @@ $('change-password-form').addEventListener('submit',async event=>{
  }catch(e){status.textContent=e.message||'Password belum berhasil diubah.'}
  finally{button.disabled=false}
 });
+const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('f4-session'):null;
+let donorLeaving=false;
+function returnToPublicHome(share=true){
+ if(donorLeaving)return;
+ donorLeaving=true;
+ if(share)sessionChannel?.postMessage({type:'logout'});
+ location.replace('/');
+}
+if(sessionChannel)sessionChannel.onmessage=event=>{
+ if(event.data?.type==='logout'&&!$('dashboard').hidden)returnToPublicHome(false);
+};
 $('logout').addEventListener('click',async()=>{
- try{await api('/api/auth/logout',{method:'POST'})}catch{}
- $('username').value='';$('password').value='';
- show('signin');
+ const button=$('logout');if(button.disabled||donorLeaving)return;
+ button.disabled=true;
+ try{await api('/api/auth/logout',{method:'POST'})}
+ catch(e){
+  if(e.status!==401){button.disabled=false;alert('Gagal keluar: '+e.message);return}
+ }
+ returnToPublicHome();
 });
 for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',()=>tab(button.dataset.page));
 const print=()=>{
