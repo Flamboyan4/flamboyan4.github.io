@@ -487,6 +487,7 @@ let activePortalKey=initialKey,lastActiveUrl=location.pathname+location.search+l
 function rememberActiveUrl(){if(portalKey(location.pathname)===activePortalKey)lastActiveUrl=location.pathname+location.search+location.hash;}
 function restoreActiveUrl(){if(portalKey(location.pathname)!==activePortalKey)history.replaceState({f4PortalKey:activePortalKey},'',lastActiveUrl);}
 const contentAdapters=new Map();
+let cmsLiveSession=null;
 let mountedContent=null,navigationPending=false,viewSequence=0;
 function beginView(){
  if(navigationPending)return null;
@@ -1309,7 +1310,7 @@ if(window.MutationObserver){
 const cmsDesignFields={primary:['--f4-studio-primary','color'],tint:['--f4-studio-tint','color'],line:['--f4-studio-line','color'],contentWidth:['--f4-studio-content-width',760,1440],gutter:['--f4-studio-gutter',8,40],controlRadius:['--f4-studio-control-radius',4,24],controlHeight:['--f4-studio-control-height',36,56],inputFont:['--f4-studio-input-font',13,18],panelRadius:['--f4-studio-panel-radius',4,28],sideIcon:['--f4-studio-side-icon',16,26],sideRow:['--f4-studio-side-row',36,56],gridGap:['--f4-studio-grid-gap',8,32]};
 const cmsPreviewMode=window.parent!==window&&new URLSearchParams(location.search).get('f4studio')==='preview';
 let cmsPreviewDesign=null,cmsPreviewMounted=false;
-let cmsLiveSession=null;
+
 const cmsLiveAllowed=()=>sessionCheckCompleted&&!!session?.account&&role==='superadmin';
 function applyCmsDesign(design){
  const scope=['bank','book','superadmin','donasi','donatur'].includes(activePortalKey)?activePortalKey:'portal';
