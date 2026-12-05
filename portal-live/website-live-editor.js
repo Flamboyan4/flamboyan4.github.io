@@ -303,7 +303,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
    if(actual!==hash)throw Error('SHA-256 arsip tidak cocok.');
    if(!window.confirm('Impor arsip sebagai draf tersimpan? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
    const entry=await bridge.persist('import',value,rev,{archiveDigest:hash});
-   rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;past.length=0;future.length=0;
+   rev=entry.revision;draft=normalizeDonationNav(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;past.length=0;future.length=0;
    bridge.apply(draft);releaseRows=[];render();status('Arsip dipulihkan sebagai draf.');
   }catch(e){status('Impor gagal: '+e.message,true)}finally{setBusy(false)}
  }
@@ -313,7 +313,7 @@ export function mountLiveEditor({site,revision,bridge,initialDirty=false,initial
   if(action==='restore'&&!window.confirm('Pulihkan v'+restoreRevision+' sebagai draf? '+(dirty?'Perubahan belum tersimpan akan diganti. ':'')+'Desain publik tidak berubah.'))return;
   setBusy(true);
   try{
-   const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=structuredClone(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
+   const entry=await bridge.persist(action,draft,rev,{restoreRevision});rev=entry.revision;draft=normalizeDonationNav(entry.draft);saved=JSON.stringify(draft);dirty=false;gesture=null;
    if(action==='restore'){past.length=0;future.length=0}
    bridge.apply(draft);releaseRows=[];render();
    if(action==='publish'){status('Publikasi tersimpan. Memeriksa konfigurasi publik…');if(bridge.verify){await checkPublic();if(withArchive&&releaseDigest){section='release';selected='';clearOutline();await dispatchArchive();status('Publikasi berhasil. '+archiveMessage,archiveStatus==='error')}else if(withArchive){section='release';selected='';render();status('Publikasi tersimpan, tetapi verifikasi publik gagal. Arsip tidak diminta.',true)}}else status('Publikasi tersimpan; verifikasi publik belum tersedia.',true)}
