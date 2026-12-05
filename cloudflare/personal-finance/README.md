@@ -88,3 +88,6 @@ GET /api/v2/admin/infrastructure tetap khusus superadmin. Opsional env Worker CF
 
 ## Verifikasi kesiapan tanpa deployment
 Workflow persiapan kini default read-only, termasuk push; provisioning hanya melalui workflow_dispatch dengan prepare=true. Pemeriksaan tambahan membaca tipe secret runtime dan kecocokan account ID dengan akun deploy, tidak membaca isi secret atau mencetak ID/usage. Memeriksa storage aktual via metadata dan ambang konservatif <4 GB total, <400 MB pribadi, maksimal 10 DB. Status headroom bukan bukti paket atau kuota harian. Binding hadir bukan bukti izin GraphQL; verifikasi metrik melalui sesi Superadmin yang sah. Tidak ada perubahan konfigurasi Worker, DNS, data atau aktivasi dari workflow ini.
+
+## Pemeriksaan izin pembuatan token
+Read-only probe pada account-owned dan user-owned token permission groups dan verify/detail token sendiri (jika diizinkan). Hanya mencatat status tetap, tidak mencatat token, ID, nama token, policy, atau metadata mentah. List permission groups tidak membuktikan izin write; jika akses ditolak atau policy tidak terverifikasi, jangan menganggap token dapat membuat token lain. Tidak mengubah token lama, membuat token baru, binding, atau deployment dari probe ini.

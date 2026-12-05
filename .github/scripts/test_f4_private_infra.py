@@ -1,7 +1,7 @@
 import pathlib
 import sqlite3
 import unittest
-from f4_private_infra import prepare, schema_commands, Blocked, REQUIRED, PRIVATE_DB, MAIN_DB, WORKER, inspect_runtime
+from f4_private_infra import prepare, schema_commands, Blocked, REQUIRED, PRIVATE_DB, MAIN_DB, WORKER, inspect_runtime, inspect_token_permissions
 
 class Fake:
     def __init__(self, *, extra=0, bad_size=False, shared=False, enabled=False):
@@ -38,6 +38,19 @@ class TestPrepare(unittest.TestCase):
         for f in [Fake(extra=9),Fake(bad_size=True),Fake(shared=True),Fake(enabled=True)]:
             with self.assertRaises(Blocked):prepare(f,lambda _:None)
             self.assertEqual((f.created,f.ddl),(0,0))
+    def test_permission_probe_never_writes_or_prints_details(self):
+        out=[]
+        def fake(path,payload=None):
+            self.assertIsNone(payload)
+            if path.startswith("/user/"):raise Blocked("DENIED")
+            if path.endswith("/permission_groups"):return [{"name":"Account Analytics Read","id":"hidden-group","scopes":["com.cloudflare.api.account"],"is_selectable":True}]
+            if path.endswith("/verify"):return {"id":"hidden-token"}
+            return {"policies":[{"effect":"allow","permission_groups":[{"name":"Account API Tokens Write"}]}]}
+        inspect_token_permissions(fake,"hidden-account",out.append)
+        self.assertIn("ACCOUNT_TOKEN_WRITE_POLICY_PRESENT",out)
+        self.assertIn("USER_TOKEN_PERMISSION_GROUPS_DENIED",out)
+        self.assertNotIn("hidden"," ".join(out))
+
     def test_runtime_check_only_reports_status(self):
         f=Fake();prepare(f,lambda _:None);out=[]
         account="fixture-account"

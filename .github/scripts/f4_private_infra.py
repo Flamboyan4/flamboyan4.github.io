@@ -158,18 +158,50 @@ def inspect_runtime(call, account, emit):
     emit("DAILY_ACCOUNT_USAGE_REQUIRES_ANALYTICS")
     emit("NO_ACTIVATION_OR_DEPLOYMENT_PERFORMED")
 
+def inspect_token_permissions(call, account, emit):
+    """Discover token creation permissions without exposing policy, token IDs or names."""
+    for scope, base in (("ACCOUNT","/accounts/"+account+"/tokens"),("USER","/user/tokens")):
+        try:
+            groups = call(base+"/permission_groups")
+            if not isinstance(groups,list):
+                emit(scope+"_TOKEN_PERMISSION_GROUPS_UNVERIFIED")
+                continue
+            emit(scope+"_TOKEN_PERMISSION_GROUPS_READABLE")
+            analytics = [g for g in groups if g.get("name") in ("Account Analytics Read","Account Analytics") and "com.cloudflare.api.account" in g.get("scopes",[])]
+            emit(scope+"_ANALYTICS_GROUP_SELECTABLE" if any(g.get("is_selectable") is not False for g in analytics) else scope+"_ANALYTICS_GROUP_UNAVAILABLE")
+        except Blocked:
+            emit(scope+"_TOKEN_PERMISSION_GROUPS_DENIED")
+            continue
+        except Exception:
+            emit(scope+"_TOKEN_PERMISSION_GROUPS_UNVERIFIED")
+            continue
+        try:
+            own=call(base+"/verify")
+            token_id=own.get("id") if isinstance(own,dict) else None
+            if not token_id:
+                emit(scope+"_TOKEN_POLICY_UNVERIFIED")
+                continue
+            detail=call(base+"/"+token_id)
+            expected="Account API Tokens Write" if scope=="ACCOUNT" else "API Tokens Write"
+            write=any(p.get("effect")=="allow" and any(g.get("name")==expected for g in p.get("permission_groups",[])) for p in detail.get("policies",[]))
+            emit(scope+"_TOKEN_WRITE_POLICY_PRESENT" if write else scope+"_TOKEN_WRITE_POLICY_NOT_FOUND")
+        except Exception:
+            emit(scope+"_TOKEN_POLICY_UNVERIFIED")
+
 def main():
     token = os.environ.get("CF_TOKEN", "")
     account = os.environ.get("CF_ACCOUNT", "")
     require(bool(token and account), "CLOUDFLARE_CREDENTIALS_UNAVAILABLE")
-    base = "https://api.cloudflare.com/client/v4/accounts/"+account
+    root = "https://api.cloudflare.com/client/v4"
+    base = root+"/accounts/"+account
     def call(path, payload=None):
         headers = {"Authorization":"Bearer "+token, "Accept":"application/json"}
         body = None
         if payload is not None:
             body = json.dumps(payload).encode()
             headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(base+path, data=body, headers=headers, method="POST" if body else "GET")
+        url = root+path if path.startswith(("/user/tokens","/accounts/"+account+"/tokens")) else base+path
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST" if body else "GET")
         try:
             with urllib.request.urlopen(req, timeout=60) as response:
                 result = json.load(response)
@@ -181,6 +213,7 @@ def main():
         return result.get("result")
     prepare(call, lambda s: print(s,flush=True), provision=os.environ.get("PREPARE_PRIVATE_D1")=="true")
     inspect_runtime(call, account, lambda s: print(s,flush=True))
+    inspect_token_permissions(call, account, lambda s: print(s,flush=True))
     # Analytics access check, read-only, only dedicated token; never publish account figures.
     analytics = os.environ.get("CF_ANALYTICS_TOKEN","")
     if not analytics:
