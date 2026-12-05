@@ -56,6 +56,20 @@ p{color:var(--muted)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;border-radius:10px;padding:10px 17px;background:transparent;color:#647089;font-weight:750;white-space:nowrap}
 .tabs button[aria-current="page"]{background:var(--purple);color:#fff}
+.partnership-grid{display:grid;gap:16px}
+.partnership-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+.partnership-card h3{font-size:18px;margin:0 0 5px}
+.partner-period{font-size:13px;margin:0 0 15px}
+.partner-summary{font-size:14px;color:var(--purple);font-weight:750;margin:0 0 12px}
+.partner-benefit{border-top:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere}
+.partner-benefit:last-child{padding-bottom:0}
+.partner-benefit-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:10px}
+.partner-benefit-head strong{font-size:14px}
+.partner-benefit-head span{font-size:12px;font-weight:650}
+.partner-status{color:var(--muted)}
+.partner-benefit .progress-label{flex-wrap:wrap;gap:5px 12px;font-size:12px}
+.partner-note{font-size:13px;margin:10px 0 4px;white-space:pre-wrap}
+.partner-benefit .proof{display:inline-block;margin-top:8px;font-size:13px}
 .section-heading{margin:0 0 13px}
 .section-heading h2{margin-bottom:3px}
 .section-heading p{font-size:12px;margin:0}
@@ -120,8 +134,9 @@ p{color:var(--muted)}
  .intro .print-btn{font-size:0}.intro .print-btn svg{font-size:14px}
  .summary-grid{gap:9px}.summary-card{padding:12px 13px;min-height:95px;border-radius:13px}
  .summary-card>span{font-size:11px}.summary-card>strong{font-size:19px;margin-top:6px}.summary-card>small{font-size:9px}
- .tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:18px 0 16px}
- .tabs button{padding:10px 4px;font-size:11px}
+ .tabs{width:100%;display:flex;gap:3px;margin:18px 0 16px}
+ .tabs button{flex:1 0 auto;padding:10px 9px;font-size:12px}
+ .partnership-card{padding:16px}
  .program-grid{grid-template-columns:1fr}.program-card{padding:16px}.report-box{padding:15px}
  .transaction-table{background:transparent;border:0;border-radius:0;overflow:visible}
  .transaction-table table,.transaction-table tbody{display:block}
