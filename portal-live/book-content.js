@@ -2251,7 +2251,7 @@ function bookView(n,scope){
 function bookSyncContext(n,type='iuran',scope='all'){
  const group=bookView(n,scope),isInput=['input','transaksi','pinjaman','talangan','denda'].includes(n);
  bhNode('tab-riwayat')?.setAttribute('data-book-history-scope',scope);
- for(const [id,on] of [['book-context-nav',isInput||group==='monitor'||group==='bookcash'],['book-iuran-nav',group==='monitor'],['book-cash-nav',group==='bookcash'],['book-input-nav',isInput],['book-history-picker',n==='riwayat'&&scope==='all'],['group-nav-dataacuan',group==='dataacuan']])bhNode(id)?.classList.toggle('hidden',!on);
+ for(const [id,on] of [['book-context-nav',group==='monitor'||group==='bookcash'],['book-iuran-nav',group==='monitor'],['book-cash-nav',group==='bookcash'],['book-history-picker',n==='riwayat'&&scope==='all'],['group-nav-dataacuan',group==='dataacuan']])bhNode(id)?.classList.toggle('hidden',!on);
  __f4.globals.document.querySelectorAll('.drawer-item[data-menu-group]').forEach(b=>b.classList.toggle('active',b.dataset.menuGroup===group));
  const key=n==='riwayat'?'riwayat:'+type:n;
  const headGroup=isInput?'input':group==='monitor'?'iuran':group==='bookcash'?'cash':group==='riwayat'?'history':n==='laporan'?'report':group==='dataacuan'?'reference':'';
@@ -2259,8 +2259,14 @@ function bookSyncContext(n,type='iuran',scope='all'){
  for(const id of ['input','history','report','cash','iuran','reference'])bhNode('book-head-'+id)?.classList.toggle('hidden',id!==headGroup);
  __f4.globals.document.querySelectorAll('[data-head-key]').forEach(b=>{const active=b.dataset.headKey===(headGroup==='report'?'report:'+REPORT_MODE:key);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  __f4.globals.document.querySelectorAll('[data-book-view]').forEach(b=>{const active=b.dataset.bookView===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(isInput){bookInputRoute=n;const kind=bhNode('book-input-kind');if(kind){kind.value=n;__f4.window.f4ModernControls?.refresh?.(kind);}}
- bhNode('book-all-history-shortcut')?.classList.toggle('hidden',group==='riwayat');
+ const more=bhNode('book-input-more');if(more)more.open=false;
+ const extra=isInput&&['denda','talangan','pinjaman'].includes(n);
+ const moreLabel=bhNode('book-input-more-label');
+ if(moreLabel)moreLabel.textContent=extra?n[0].toUpperCase()+n.slice(1):'Lainnya';
+ more?.classList.toggle('active',extra);
+ __f4.globals.document.querySelectorAll('[data-input-extra]').forEach(b=>{const active=isInput&&b.dataset.inputExtra===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(isInput)bookInputRoute=n;
+ bhNode('book-all-history-shortcut')?.classList.toggle('hidden',group==='riwayat'||isInput);
 }
 function f4BookInputHistory(){
  const n=bookInputRoute,type=n==='input'?'iuran':n==='transaksi'?'kasumum':n;
@@ -2399,7 +2405,9 @@ __f4.globals.document.addEventListener('DOMContentLoaded',()=>{
   initKasUi();initTransaksiKasUi();initHistoryBatchFilters();initRiwayatPeriodFilter();
   const routeParams=new __f4.globals.URLSearchParams(__f4.globals.location.search);
   bhInit();
-  bhNode('book-input-kind')?.addEventListener('change',e=>pilihMenu(e.target.value));
+  const inputMore=bhNode('book-input-more');
+  __f4.globals.document.addEventListener('pointerdown',e=>{if(inputMore?.open&&!inputMore.contains(e.target))inputMore.open=false});
+  __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputMore?.open){inputMore.open=false;inputMore.querySelector('summary')?.focus()}});
   __f4.globals.document.querySelectorAll('[data-cash-filter]').forEach(b=>b.addEventListener('click',()=>{bookSetCashFilter(b.dataset.cashFilter);renderRiwayatKas()}));
   pilihMenu(routeParams.get('halaman')||'home',bhRouteOptions(routeParams));
   muatUlang();

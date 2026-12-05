@@ -99,16 +99,16 @@ try{
   function initTransaksiKasUi(){setJenisKas('Pemasukan')} function setJenisKas(v){bhNode('trx-jenis').value=v}
   function renderPembukuanKas(){} function initPinjamanUi(){} function initTalanganUi(){} function initDendaUi(){}
   function bookSetCashFilter(){} function loadPinjaman(){} function loadTalangan(){} function loadDenda(){} function loadRiwayat(){} function loadRiwayatKas(){} function muatRiwayatBatch(){} function initLaporanUi(){} function loadLaporan(){}
-  eval(routeCode+'\nwindow.route=(...args)=>pilihMenu(...args);window.inputHistory=()=>f4BookInputHistory();window.pilihMenu=pilihMenu;');
+  eval(routeCode+'\nwindow.route=(...args)=>pilihMenu(...args);window.inputHistory=()=>f4BookInputHistory();window.pilihMenu=pilihMenu;window.f4BookInputHistory=f4BookInputHistory;');
  },{routeCode:code.slice(routeStart,routeEnd)});
  const visible=async id=>routePage.locator('#'+id).isVisible();
  await routePage.evaluate(()=>window.route('inputdata'));
- assert.ok(await visible('tab-input'),'legacy input resolves to iuran form');assert.ok(await visible('book-input-nav'),'input picker visible');assert.ok(!(await visible('book-cash-nav')),'cash tabs hidden in input');
+ assert.ok(await visible('tab-input'),'legacy input resolves to iuran form');assert.ok(await visible('book-head-input'),'input tabs visible');assert.ok(await visible('book-input-history'));assert.ok(!(await visible('book-all-history-shortcut')));assert.ok(!(await visible('book-context-nav')));assert.ok(!(await visible('book-cash-nav')),'cash tabs hidden in input');
  await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
- assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),'transaksi');
- for(const kind of ['denda','pinjaman','talangan']){await routePage.evaluate(kind=>window.route(kind),kind);assert.ok(await visible('book-input-nav'));assert.equal(await routePage.locator('#book-input-kind').inputValue(),kind);}
+ assert.ok(await visible('tab-transaksi'));assert.equal(await routePage.locator('#book-head-input [data-head-key="transaksi"]').getAttribute('aria-current'),'page');
+ for(const kind of ['denda','pinjaman','talangan']){await routePage.evaluate(kind=>window.route(kind),kind);assert.ok(await visible('book-head-input'));assert.equal(await routePage.locator('#book-input-more-label').textContent(),kind[0].toUpperCase()+kind.slice(1));assert.equal(await routePage.locator('[data-input-extra="'+kind+'"]').getAttribute('aria-current'),'page');}
  await routePage.evaluate(()=>window.route('transaksi',{cashKind:'Pengeluaran'}));
- await routePage.evaluate(()=>window.inputHistory());
+ await routePage.locator('#book-input-history').click();
  assert.ok(!(await visible('book-cash-nav')));assert.ok(await visible('book-history-picker'));
  await routePage.evaluate(()=>window.route('kas'));assert.ok(await visible('tab-kas'));assert.ok(await visible('book-cash-nav'));
  await routePage.locator('[data-book-view="riwayat:batch"]').click();assert.ok(await visible('tab-riwayat'));assert.ok(!(await visible('book-history-picker')));

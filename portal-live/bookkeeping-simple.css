@@ -47,10 +47,7 @@ main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-pan
 .book-context-cta svg,.book-all-history-shortcut svg{width:17px;height:17px;flex:none}
 .book-context-tabs>.book-context-cta{margin-left:auto}
 .book-all-history-shortcut{margin-left:auto}
-.book-input-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.book-input-nav>.custom-select-wrap{flex:0 1 220px;min-width:0;margin:0}
-.book-input-nav>.custom-select-wrap>.f4-control-trigger{width:100%;min-width:0}
-#book-input-kind:not(.f4-modern-native-hidden){flex:0 1 220px;min-width:0;max-width:100%}
+
 #book-history-picker{min-width:0}
 @media(min-width:1024px){#side-drawer .book-mobile-portal-group{display:none}.book-all-history-shortcut{display:none}}
 @media(max-width:1023px){#book-context-nav{padding:10px}.book-context-tabs{gap:4px}.book-context-tabs>button[data-book-view]{flex:1;padding:9px 5px;font-size:12px}.book-context-tabs>.book-context-cta{margin-left:0}.book-all-history-shortcut{padding:7px 8px}.book-all-history-shortcut span{font-size:11px}}
@@ -69,6 +66,30 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
 
 /* PC: tabs are attached to the workspace's top edge, not a second toolbar. */
 .book-head-nav{display:none}
+.book-input-more,.book-input-history,.book-mobile-iuran-label{display:none}
+@media screen and (max-width:1023px){
+ body.f4-direct-book #page-heading:has(#book-head-input:not(.hidden)) .f4-book-heading-line{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ body.f4-direct-book #page-heading:has(#book-head-input:not(.hidden)) .book-head-nav:not(.hidden){display:block;width:100%;min-width:0}
+ body.f4-direct-book #page-heading:has(#book-head-input:not(.hidden)) #page-subtitle:empty{display:none}
+ #book-head-input:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.9fr) 40px;gap:4px;align-items:center}
+ #book-head-input>button[data-head-key]:is([data-head-key="denda"],[data-head-key="talangan"],[data-head-key="pinjaman"]){display:none}
+ #book-head-input>button[data-head-key],.book-input-more>summary{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:40px;padding:8px 3px;border:0;border-radius:8px;background:transparent;color:var(--f4-ui-muted,#586477);font:600 clamp(11px,3.2vw,14px)/1.2 system-ui;white-space:nowrap;cursor:pointer}
+ #book-head-input>button.active,.book-input-more.active>summary{background:var(--f4-nav,#7035c9);color:#fff}
+ .book-mobile-iuran-label{display:inline}
+ #book-head-input>button[data-head-key="input"]{gap:0}
+ .book-input-more{display:block;position:relative;min-width:0}
+ .book-input-more>summary{list-style:none}
+ .book-input-more>summary::-webkit-details-marker{display:none}
+ .book-input-more>summary svg{width:14px;height:14px;flex:none}
+ .book-input-more[open]>summary svg{transform:rotate(180deg)}
+ .book-input-more-options{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:132px;padding:5px;background:#fff;border:1px solid var(--f4-ui-border,#dde3ea);border-radius:9px;box-shadow:0 8px 22px #27314c20}
+ .book-input-more-options button{display:block;width:100%;text-align:left;padding:10px;border-radius:6px;color:var(--f4-ui-ink,#23293c);font:600 13px/1.2 system-ui}
+ .book-input-more-options button.active{background:var(--f4-nav-tint,#f0e8fb);color:var(--f4-nav,#7035c9)}
+ #book-head-input>.book-input-history{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--f4-ui-border,#dde3ea);border-radius:9px;background:#fff;color:var(--f4-nav,#7035c9)}
+ .book-input-history svg{width:21px;height:21px}
+ #book-head-input :is(button,summary):focus-visible{outline:2px solid var(--f4-nav,#7035c9);outline-offset:-2px}
+}
+@media screen and (max-width:360px){.book-mobile-iuran-label{display:none}}
 @media screen and (min-width:1024px){
  body.f4-direct-book main>#page-heading:has(.book-head-nav:not(.hidden)){margin-bottom:0;padding-bottom:0}
  body.f4-direct-book main>#page-heading:has(.book-head-nav:not(.hidden)) .f4-book-heading-line{align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -78,6 +99,7 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
  .book-head-tabs:not(.hidden){display:flex;align-items:flex-end;justify-content:flex-end;gap:3px;min-width:0;flex-wrap:wrap}
  .book-head-tabs.hidden{display:none}
  .book-head-tabs>button{position:relative;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:9px 11px;border:1px solid var(--f4-nav,#7035c9);border-radius:9px 9px 0 0;background:var(--f4-nav,#7035c9);color:#fff;font:600 12px/1.2 system-ui;box-shadow:none}
+ #book-head-input>.book-input-history{display:none}
  .book-head-tabs>button.active{z-index:2;background:#fff;color:var(--f4-nav,#7035c9);border-color:var(--f4-ui-border,#e7e0f1);border-bottom-color:#fff;margin-bottom:-1px;min-height:39px}
  .book-head-tabs>button:focus-visible{outline:2px solid var(--f4-nav,#7035c9);outline-offset:-3px}
  body.f4-direct-book main:has(.book-head-nav:not(.hidden))>.f4-book-workspace{border-top-right-radius:0}
