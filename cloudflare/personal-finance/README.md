@@ -27,3 +27,5 @@ Revisi: target dapat diubah tanpa memindahkan saldo; tombol batal mengosongkan e
 
 ## Kontrol input ringkas dan kekayaan
 Kontrol select, date, month di #app ditingkatkan dengan tombol satu baris, chevron/kalender SVG, teks 16px, bulan 3 huruf, popup menempel dan flip ke atas. Nilai asli tetap pada kontrol form, opsi panjang memakai ellipsis tanpa mengecilkan font. Kalender mulai Minggu; native picker tidak dipanggil oleh tombol. Pengujian keyboard, viewport, label, scroll dan validasi browser masih diperlukan. Aset selain dompet, utang dan piutang adalah snapshot nilai/sisa manual, bukan transaksi atau pembayaran; perubahan tidak mengubah saldo. Kekayaan bersih = saldo positif + aset lain + piutang - utang - saldo negatif. Jangan catat aset/dompet ganda. Maks 300 catatan di root terenkripsi. Belum ada jadwal cicilan, pelunasan otomatis, riwayat valuasi historis atau proyeksi saldo bebas. Tidak ada API/tabel tambahan.
+
+Browser smoke tambahan: Chrome headless dengan fixture HTTP lokal, API produksi ditolak/mock, cek kalender dan dropdown aktual, teks 16px, satu baris dan overflow pada lebar 390/768/1366. Bukan pengujian login/penyimpanan end-to-end.

@@ -1,0 +1,20 @@
+name: Personal finance browser smoke
+on:
+  push:
+    branches: ['feature/keuangan-pribadi-private-vault']
+    paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
+  pull_request:
+    paths: ['pribadi/**','.github/workflows/f4-personal-browser-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - run: node pribadi/fields.browser.mjs
