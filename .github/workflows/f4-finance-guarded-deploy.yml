@@ -45,6 +45,7 @@ jobs:
           node --check donatur/admin.js
           python3 -m py_compile .github/scripts/f4_api_release.py
           python3 .github/scripts/test_f4_private_binding.py
+          node --test cloudflare/personal-finance/api.test.mjs
           python3 - <<'PY'
           import sys
           sys.path.insert(0,".github/scripts")
@@ -87,7 +88,8 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          F4_SETUP_PRIVATE_BINDING: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[private-bind]')) || (github.event_name == 'workflow_dispatch' && inputs.prepare_private_binding == true) }}
+          F4_PRIVATE_SOURCE_UPDATE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[private-quota]') }}
+          F4_SETUP_PRIVATE_BINDING: ${{ (github.event_name == 'push' && (contains(github.event.head_commit.message, '[private-bind]') || contains(github.event.head_commit.message, '[private-quota]'))) || (github.event_name == 'workflow_dispatch' && inputs.prepare_private_binding == true) }}
         run: |
           python3 - <<'PY'
           import json,os,urllib.request,urllib.error,hashlib,pathlib
@@ -119,7 +121,7 @@ jobs:
               import sys
               sys.path.insert(0,".github/scripts")
               from f4_api_release import deploy_asset_free
-              deploy_asset_free(call,worker,script,private_setup=True)
+              deploy_asset_free(call,worker,script,private_setup=True,private_update=os.environ.get('F4_PRIVATE_SOURCE_UPDATE')=='true')
               raise SystemExit(0)
           # Only additive schema migration: create one photo reference table.
           # No financial tables are modified; verification precedes Worker publish.

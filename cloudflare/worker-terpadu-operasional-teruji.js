@@ -9241,10 +9241,36 @@ export {
 
 /* Personal finance: separate D1, encrypted monthly parts, no admin override.
    Metadata only: owner, part, revision. No plaintext or user-supplied owner selector. */
+// Shared internal budget, not Cloudflare usage. Reserved key cannot be an account owner.
+const F4_PRIVATE_BUDGET=6000,F4_PRIVATE_PILOT_MAX=3,F4_PRIVATE_QUOTA_ROW="system:private-quota:v1";
+const f4PrivateDay=()=>Math.floor(Date.now()/86400000);
+function f4PrivateOwners(env){return [...new Set(String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean))]}
+function f4PrivateWeight(request,url){
+ if(request.method==="GET")return url.searchParams.get("check")==="1"?1:url.searchParams.has("parts")?4:16;
+ const action=url.searchParams.get("action")||"save";return action==="delete"?1250:action==="restore"?40:6;
+}
+async function f4PrivateSpend(db,units){
+ const day=f4PrivateDay();
+ const result=await db.prepare("INSERT INTO private_vault_state(owner,generation,version) VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET generation=excluded.generation,version=CASE WHEN generation=excluded.generation THEN version+excluded.version ELSE excluded.version END WHERE generation<excluded.generation OR (generation=excluded.generation AND version+excluded.version<=?)").bind(F4_PRIVATE_QUOTA_ROW,day,units,F4_PRIVATE_BUDGET).run();
+ return Number(result.meta?.changes)===1;
+}
+function f4PrivateExhausted(headers){
+ return json({ok:false,error:"Batas penggunaan harian Keuangan Pribadi tercapai. Coba lagi setelah pukul 07.00 WIB.",code:"private_budget_exhausted"},429,{...headers,"retry-after":String(Math.max(1,Math.ceil(((f4PrivateDay()+1)*86400000-Date.now())/1000)))});
+}
+async function f4PrivateBudgetStatus(db){
+ const day=f4PrivateDay(),resetAt=new Date((day+1)*86400000).toISOString();
+ if(!db)return {status:"unbound",limit:F4_PRIVATE_BUDGET,resetAt};
+ try{
+  const rows=(await db.prepare("SELECT generation,version FROM private_vault_state WHERE owner=?").bind(F4_PRIVATE_QUOTA_ROW).all()).results||[];
+  const used=rows[0]?.generation===day?rows[0].version:0;
+  if(!Number.isSafeInteger(used)||used<0||used>F4_PRIVATE_BUDGET||rows[0]?.generation>day)throw Error("Invalid quota state");
+  return {status:used>=F4_PRIVATE_BUDGET?"exhausted":"ready",used,limit:F4_PRIVATE_BUDGET,resetAt};
+ }catch{return {status:"unavailable",limit:F4_PRIVATE_BUDGET,resetAt}}
+}
 function f4PersonalOwner(who){return (who.role==="donatur"?"donor:":"account:")+who.id}
 function f4PersonalAccess(env,who){
  if(!who||env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return false;
- return String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean).includes(f4PersonalOwner(who));
+ const owners=f4PrivateOwners(env);return owners.length<=F4_PRIVATE_PILOT_MAX&&owners.includes(f4PersonalOwner(who));
 }
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
 async function f4Infrastructure(request,env,who){
@@ -9255,8 +9281,9 @@ async function f4Infrastructure(request,env,who){
   if(!db)return "unbound";
   try{const row=await db.prepare(sql).first();return row?.ready===1?"ready":"schema_missing"}catch{return "unavailable"}
  };
- const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='private_vault_parts'")]);
- return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:!!String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").some(x=>x.trim())},usage:{status:"not_connected",source:"Cloudflare Dashboard"}},200,{"cache-control":"no-store"});
+ const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready WHERE (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('private_vault_parts','private_vault_state'))=2")]);
+ const budget=await f4PrivateBudgetStatus(env.PERSONAL_DB),ownerCount=f4PrivateOwners(env).length;
+ return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage:{status:"not_connected",source:"Cloudflare Dashboard"}},200,{"cache-control":"no-store"});
 }
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
@@ -9275,6 +9302,7 @@ async function f4PersonalVault(request,env,who){
     try{return atob(p.iv).length===12&&atob(p.ciphertext).length>=16}catch{return false}
   };
   if(request.method==="GET"){
+    if(!await f4PrivateSpend(db,f4PrivateWeight(request,url)))return f4PrivateExhausted(headers);
     if(url.searchParams.get("check")==="1"){
       const state=stateOf((await db.prepare(stateSQL).bind(owner).all()).results);return out(state);
     }
@@ -9308,6 +9336,7 @@ async function f4PersonalVault(request,env,who){
   if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
   const {expectedGeneration:g,expectedVersion:v}=data;
   if(!validNumber(g)||!validNumber(v))return err("Versi data tidak valid.",400);
+  if(!await f4PrivateSpend(db,f4PrivateWeight(request,url)))return f4PrivateExhausted(headers);
   const init=db.prepare("INSERT OR IGNORE INTO private_vault_state(owner) VALUES(?)").bind(owner);
   const op=crypto.randomUUID();
   const guard="owner=? AND generation=? AND version=?";

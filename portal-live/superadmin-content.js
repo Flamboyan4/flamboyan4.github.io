@@ -868,10 +868,11 @@ function auditPage(){
  const intro=el('p','Pemeriksaan hanya saat halaman dibuka atau tombol ditekan. Tidak membaca transaksi pribadi.','f4-admin-note');
  const health=el('div',__f4.globals.undefined,'sa-list'),updated=el('p','Belum diperiksa.','f4-admin-note');
  updated.setAttribute('role','status');
+ const budget=el('p','Kuota internal Keuangan Pribadi belum diperiksa.','f4-admin-note');
  const usage=el('p','Pemakaian kuota aktual belum terhubung. Tidak ada estimasi yang dianggap sebagai pemakaian nyata.','f4-admin-note');
  const cloud=el('a','Buka Cloudflare Dashboard','sa-action');cloud.href='https://dash.cloudflare.com/';cloud.target='_blank';cloud.rel='noopener noreferrer';
  const refresh=button('Cek infrastruktur',()=>void checkInfrastructure(),'sa-action');
- infra.append(intro,health,updated,usage,refresh,cloud);
+ infra.append(intro,health,budget,updated,usage,refresh,cloud);
  const names={worker:'Worker API',mainDatabase:'Database lingkungan',personalDatabase:'Database pribadi',enabled:'Aktivasi fitur pribadi',rolloutConfigured:'Konfigurasi akses terbatas'};
  const labels={ready:'Terhubung',unbound:'Belum dipasang',schema_missing:'Skema belum tersedia',unavailable:'Perlu diperiksa',enabled:'Aktif',disabled:'Nonaktif',configured:'Dikonfigurasi',not_configured:'Belum dikonfigurasi'};
  function showInfrastructure(data){
@@ -880,10 +881,15 @@ function auditPage(){
   for(const key of __f4.globals.Object.keys(names)){
    const item=el('div',__f4.globals.undefined,'sa-item');item.append(el('strong',names[key]),el('span',labels[states[key]]||'Tidak diketahui','sa-chip'));health.append(item)
   }
+  const q=data.personalFinance?.budget;
+  if(q&&(q.status==='ready'||q.status==='exhausted')){
+   budget.textContent='Kuota internal pribadi: '+q.used.toLocaleString('id-ID')+' / '+q.limit.toLocaleString('id-ID')+' unit · reset 07.00 WIB. Ini bukan pemakaian Cloudflare.';
+   if(q.status==='exhausted')budget.textContent+=' Batas tercapai.';
+  }else budget.textContent='Kuota internal pribadi belum dapat dibaca.';
   updated.textContent='Diperiksa '+new __f4.globals.Date(data.checkedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';
  }
  async function checkInfrastructure(){
-  if(refresh.disabled)return;refresh.disabled=true;updated.textContent='Memeriksa…';health.replaceChildren();
+  if(refresh.disabled)return;refresh.disabled=true;updated.textContent='Memeriksa…';budget.textContent='Memeriksa kuota internal…';health.replaceChildren();
   try{const data=await get('/api/v2/admin/infrastructure');if(infra.isConnected)showInfrastructure(data)}
   catch{if(infra.isConnected)updated.textContent='Status infrastruktur belum dapat dibaca. Periksa koneksi atau versi Worker.'}
   finally{refresh.disabled=false}

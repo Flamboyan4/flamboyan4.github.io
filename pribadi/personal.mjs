@@ -18,7 +18,7 @@ const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
  const res=await fetch(API+path,{credentials:"include",cache:"no-store",...options});let data;try{data=await res.json()}catch{throw Error("Layanan tidak tersedia.")}
- if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;throw e}return data;
+ if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;e.code=data.code||"";throw e}return data;
 }
 function message(s){const local=page==="transactions"&&transactionView==="entry";$("message").textContent=local?"":s;$("transaction-status").textContent=local?s:""}
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
@@ -641,7 +641,7 @@ async function checkSession(force=false){
  if(!ledger)return;if(busy){if(force)checkAgain=true;return}if(checking){if(force)checkAgain=true;return}if(!force&&Date.now()-lastCheck<120000)return;
  checking=true;const stamp=epoch,expected=owner,g=generation,v=version;
  try{const data=await request(endpoint+"?check=1");assertSession(data,expected,stamp);if(busy||g!==generation||v!==version){checkAgain=true;return}if(data.generation!==g||data.version!==v){lock("Data berubah di perangkat lain. Sinkronkan kembali.");button("Muat ulang",()=>location.reload());return}lastCheck=Date.now();if(!document.hidden&&ledger){$("app").hidden=false;$("dock").hidden=false}}
- catch(e){if(stamp===epoch)lock(e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.")}
+ catch(e){if(stamp===epoch){lock(e.code==="private_budget_exhausted"?e.message:e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.");if(e.code==="private_budget_exhausted")link()}}
  finally{checking=false;if(checkAgain&&!busy&&ledger&&!document.hidden){checkAgain=false;queueMicrotask(()=>void checkSession(true))}}
 }
 window.addEventListener("focus",()=>checkSession(false));

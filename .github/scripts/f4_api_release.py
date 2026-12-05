@@ -112,7 +112,7 @@ def verify_private_disabled(bindings):
     assert b"Keuangan Pribadi" in body and b"noindex" in body, "Private source missing"
     print("PRIVATE_BINDING_VERIFIED; FEATURE_DISABLED; UNAUTHENTICATED_ACCESS_DENIED",flush=True)
 
-def deploy_asset_free(call,worker,script,private_setup=False):
+def deploy_asset_free(call,worker,script,private_setup=False,private_update=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -134,7 +134,8 @@ def deploy_asset_free(call,worker,script,private_setup=False):
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
     additions=private_additions(call,old) if private_setup else []
-    if private_setup and not additions:
+    if private_update:assert private_setup and not additions, "Private binding must already be prepared"
+    if private_setup and not additions and not private_update:
         verify_private_disabled(old)
         print("PRIVATE_BINDING_ALREADY_READY; NO_DEPLOYMENT",flush=True)
         return

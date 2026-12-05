@@ -26,7 +26,7 @@ test("actual Worker and SQLite schema: isolation, allowlist, metadata only, incr
  assert.equal((await call(tokens.a,{...cipher,part:"2026-12"})).status,409);
  assert.equal((await call(tokens.a,cipher)).status,200);
  assert.equal((await call(tokens.a,cipher)).status,409);
- const before=queries;assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);assert.equal(queries,before+1);
+ const before=queries;assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);assert.equal(queries,before+2);
  const b=await(await call(tokens.b,null,{query:"?owner=account:user:a&parts=wallets"})).json();assert.equal(b.owner,"account:user:b");assert.deepEqual(b.records,[]);
  const a=await(await call(tokens.a)).json();assert.deepEqual(a.parts,[{part:"wallets",revision:1}]);assert.equal(JSON.stringify(a).includes(cipher.ciphertext),false);
  const month={...cipher,part:"2026-12",expectedVersion:1};assert.equal((await call(tokens.a,month)).status,200);
@@ -44,10 +44,14 @@ test("infrastructure only superadmin, no owner or vault rows exposed",async()=>{
  assert.equal((await callInfra(tokens.a)).status,403);
  assert.equal((await callInfra(tokens.b,"POST")).status,405);
  const main={prepare(sql){if(sql==="SELECT 1 AS ready")return {first:async()=>({ready:1})};return auth.prepare(sql)}};
- const personal={prepare(sql){assert.equal(sql,"SELECT 1 AS ready FROM sqlite_master WHERE type='table' AND name='private_vault_parts'");return {first:async()=>db.prepare(sql).get()}}};
+ const personal={prepare(sql){
+ if(sql.startsWith("SELECT 1 AS ready WHERE"))return {first:async()=>db.prepare(sql).get()};
+ assert.equal(sql,"SELECT generation,version FROM private_vault_state WHERE owner=?");
+ return {bind(owner){assert.equal(owner,"system:private-quota:v1");return {all:async()=>({results:db.prepare(sql).all(owner)})}}};
+ }};
  const resp=await callInfra(tokens.b,"GET",{...env,DB:main,PERSONAL_DB:personal});
  assert.equal(resp.status,200);const result=await resp.json();
- assert.deepEqual(result.services,{worker:"ready",mainDatabase:"ready",personalDatabase:"ready"});assert.equal(result.usage.status,"not_connected");
+ assert.deepEqual(result.services,{worker:"ready",mainDatabase:"ready",personalDatabase:"ready"});assert.equal(result.usage.status,"not_connected");assert.equal(result.personalFinance.budget.limit,6000);assert.equal(result.personalFinance.budget.status,"ready");assert.equal(result.personalFinance.pilotLimit,3);
  assert.equal(JSON.stringify(result).includes("user:"),false);assert.equal(JSON.stringify(result).includes("ciphertext"),false);
  const off=await(await callInfra(tokens.b,"GET",{...env,DB:main,PERSONAL_DB:undefined,PERSONAL_FINANCE_ENABLED:"false"})).json();
  assert.equal(off.services.personalDatabase,"unbound");assert.equal(off.personalFinance.enabled,false);
@@ -76,4 +80,22 @@ test("global CAS prevents cross-month stale writes; delete invalidates old gener
  db.prepare("UPDATE private_vault_state SET reauth_after=0 WHERE owner=?").run("account:user:a");
  assert.equal((await call(tokens.a,{...restore,expectedVersion:5},{query:"?action=restore"})).status,409);
  assert.equal((await(await call(tokens.b)).json()).parts.length,0);
+});
+
+test("shared daily budget: rejects excess across owners, resets UTC, caps pilot",async()=>{
+ const key="system:private-quota:v1",day=Math.floor(Date.now()/86400000);
+ const before=db.prepare("SELECT generation,version FROM private_vault_state WHERE owner=?").get("account:user:a");
+ db.prepare("UPDATE private_vault_state SET generation=?,version=5999 WHERE owner=?").run(day,key);
+ assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);
+ const denied=await call(tokens.b,null,{query:"?check=1"});assert.equal(denied.status,429);assert.equal((await denied.json()).code,"private_budget_exhausted");
+ assert.ok(Number(denied.headers.get("retry-after"))>0);
+ assert.equal(db.prepare("SELECT version FROM private_vault_state WHERE owner=?").get(key).version,6000);
+ const body={part:"wallets",iv:Buffer.alloc(12,1).toString("base64"),ciphertext:Buffer.alloc(32,2).toString("base64"),expectedOwner:"account:user:a",expectedRevision:1,expectedGeneration:before.generation,expectedVersion:before.version};
+ assert.equal((await call(tokens.a,body)).status,429);
+ assert.deepEqual(db.prepare("SELECT generation,version FROM private_vault_state WHERE owner=?").get("account:user:a"),before);
+ assert.equal((await call(tokens.a,null,{env:{...env,PERSONAL_FINANCE_ALLOWED_OWNERS:"account:user:a,account:user:b,account:c,account:d"}})).status,403);
+ db.prepare("UPDATE private_vault_state SET generation=?,version=6000 WHERE owner=?").run(day-1,key);
+ assert.equal((await call(tokens.a,null,{query:"?check=1"})).status,200);
+ const after=db.prepare("SELECT generation,version FROM private_vault_state WHERE owner=?").get(key);
+ assert.equal(after.generation,day);assert.equal(after.version,1);
 });
