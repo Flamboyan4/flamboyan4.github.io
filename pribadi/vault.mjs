@@ -1,6 +1,6 @@
 // All values in this module are local to the browser; no plaintext API.
 const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
-export const emptyLedger=()=>({version:1,wallets:[],transactions:[]});
+export const emptyLedger=()=>({version:1,wallets:[],transactions:[],templates:[]});
 export const toBase64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
 export const fromBase64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
 export async function newKey(){
@@ -19,17 +19,18 @@ export const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1
 function partAad(owner,part,revision){return encoder.encode(JSON.stringify(["f4-personal-v2",owner,part,revision]))}
 function validatePart(part,payload){
   if(!validPart(part)||!payload||payload.version!==2)throw Error("Bagian buku tidak valid.");
-  if(part==="wallets"){if(!Array.isArray(payload.wallets)||payload.wallets.length>100)throw Error("Dompet tidak valid.")}
+  if(part==="wallets"){if(!Array.isArray(payload.wallets)||payload.wallets.length>100||!Array.isArray(payload.templates??[])||(payload.templates??[]).length>200)throw Error("Dompet atau favorit tidak valid.")}
   else if(!Array.isArray(payload.transactions)||payload.transactions.length>3000||payload.transactions.some(t=>typeof t.date!=="string"||!t.date.startsWith(part+"-")))throw Error("Periode transaksi tidak valid.");
   return payload;
 }
 export function ledgerPart(ledger,part){
   if(!validPart(part))throw Error("Periode tidak valid.");
-  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
 }
 export function combineParts(parts){
   if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
-  const ledger={version:1,wallets:validatePart("wallets",parts.get("wallets")).wallets,transactions:[]};
+  const root=validatePart("wallets",parts.get("wallets"));
+  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[]};
   for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
   return validateLedger(ledger);
 }
@@ -50,11 +51,19 @@ const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const date=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
 export function validateLedger(l){
   if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
-  const ids=new Set(),txIds=new Set();
+  const ids=new Set(),txIds=new Set(),templateIds=new Set();
   for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");ids.add(w.id)}
+  const templates=l.templates??[];
+  if(!Array.isArray(templates)||templates.length>200)throw Error("Daftar favorit tidak valid.");
+  for(const t of templates){
+    if(!text(t.id,80)||templateIds.has(t.id)||!["favorite","bill","consumable"].includes(t.kind)||!["income","expense","transfer"].includes(t.type)||!ids.has(t.wallet)||!money(t.amount)||t.amount===0||!text(t.category,80)||typeof t.note!=="string"||t.note.length>200||!date(t.anchor))throw Error("Favorit atau pengeluaran rutin tidak valid.");
+    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");
+    if(t.kind==="favorite"?t.interval!==0:(t.type!=="expense"||!Number.isInteger(t.interval)||t.interval<1||t.interval>12))throw Error("Jadwal rutin tidak valid.");
+    templateIds.add(t.id);
+  }
   for(const t of l.transactions){
     if(!text(t.id,80)||txIds.has(t.id)||!ids.has(t.wallet)||!date(t.date)||!money(t.amount)||t.amount===0||!["income","expense","transfer"].includes(t.type)||typeof t.note!=="string"||t.note.length>200||!text(t.category,80))throw Error("Transaksi tidak valid.");
-    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");txIds.add(t.id)
+    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");if(t.templateId!=null&&!text(t.templateId,80))throw Error("Referensi favorit tidak valid.");txIds.add(t.id)
   }
   return l;
 }

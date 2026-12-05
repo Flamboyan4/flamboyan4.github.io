@@ -18,5 +18,6 @@ jobs:
       - run: |
           node --check pribadi/personal.mjs
           node --check pribadi/vault.mjs
+          node --check pribadi/routine.mjs
           node --input-type=module --check < cloudflare/worker-terpadu-operasional-teruji.js
-          node --test pribadi/vault.test.mjs cloudflare/personal-finance/api.test.mjs
+          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs cloudflare/personal-finance/api.test.mjs
