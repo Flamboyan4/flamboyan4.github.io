@@ -7,13 +7,14 @@ const total=xs=>xs.reduce(add,0);
 const monthEnd=s=>new Date(Date.UTC(Number(s.slice(0,4)),Number(s.slice(5,7)),0)).toISOString().slice(0,10);
 export function forecastMonth(ledger,today){
  validateLedger(ledger);
- const end=monthEnd(today),month=today.slice(0,7),balances=new Map(ledger.wallets.map(w=>[w.id,w.opening])),events=[],futureLinked=new Map(),expenseCategories=new Map();
+ const end=monthEnd(today),month=today.slice(0,7),balances=new Map(ledger.wallets.map(w=>[w.id,w.opening])),events=[],futureLinked=new Map(),pastLinked=new Map(),expenseCategories=new Map();
  const goals=goalOverview(ledger,today),goalIds=new Set(goals.map(g=>g.wallet));
  let scheduledGoalIn=0;
  const goalIncoming=new Map();
  const push=(e)=>{events.push(e);if(e.out>0&&e.category){const k=categoryKey(e.category);expenseCategories.set(k,add(expenseCategories.get(k)||0,e.out))}};
  for(const t of ledger.transactions){
   if(t.date<=today){
+   if(t.type==="expense"&&t.templateId){if(!pastLinked.has(t.templateId))pastLinked.set(t.templateId,[]);pastLinked.get(t.templateId).push(t)}
    balances.set(t.wallet,add(balances.get(t.wallet),t.type==="income"?t.amount:-t.amount));
    if(t.type==="transfer")balances.set(t.target,add(balances.get(t.target),t.amount));
    continue;
@@ -28,7 +29,7 @@ export function forecastMonth(ledger,today){
  }
  for(const t of ledger.templates||[]){
   if(t.kind==="favorite")continue;
-  const p=routineForecast(t,ledger.transactions,today);if(!p||p.next>end)continue;
+  const p=routineForecast(t,pastLinked.get(t.id)||[],today);if(!p||p.next>end)continue;
   // Reserve just the next unconfirmed occurrence; a future linked transaction covers it.
   // Don't infer multiple overdue bills from a rolling purchase interval.
   const linked=futureLinked.get(t.id)||[];

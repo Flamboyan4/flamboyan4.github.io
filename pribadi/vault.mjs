@@ -93,11 +93,12 @@ export function validateLedger(l){
   return l;
 }
 function sum(a,b){const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nominal melebihi batas.");return n}
-export function summarize(l,month){
+export function summarize(l,month,through=null){
   validateLedger(l);
   const balances=new Map(l.wallets.map(w=>[w.id,w.opening]));
   let income=0,expense=0;
   for(const t of l.transactions){
+    if(through&&t.date>through)continue;
     balances.set(t.wallet,sum(balances.get(t.wallet),t.type==="income"?t.amount:-t.amount));
     if(t.type==="transfer")balances.set(t.target,sum(balances.get(t.target),t.amount));
     else if(t.date.startsWith(month+"-")){if(t.type==="income")income=sum(income,t.amount);else expense=sum(expense,t.amount)}

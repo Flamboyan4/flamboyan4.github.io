@@ -3,7 +3,7 @@ import {detectRecurring,routineForecast,frequencyLabel} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,statementCSV,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
-import {installFields,refreshFields,closeFields} from "./fields.mjs";
+import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs";
 import {wealthOverview} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
@@ -23,7 +23,7 @@ function lock(s){++epoch;key=null;ledger=null;owner=null;records.clear();visible
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent=empty;el.append(p)}}
 function transactionRows(txs){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
- const el=row(t.category,t.date+" · "+(ledger.wallets.find(w=>w.id===t.wallet)?.name||"")+(t.note?" · "+t.note:""),(t.type==="expense"?"−":t.type==="income"?"+":"")+amount(t.amount));
+ const el=row(t.category,(t.date>localDate()?"Terjadwal · ":"")+shortDate(t.date)+" · "+(ledger.wallets.find(w=>w.id===t.wallet)?.name||"")+(t.note?" · "+t.note:""),(t.type==="expense"?"−":t.type==="income"?"+":"")+amount(t.amount));
  const actions=document.createElement("div");actions.className="routine-actions";actions.append(iconButton("Gunakan ulang transaksi","repeat",()=>fillTransaction(t)));el.append(actions);if(t.type==="expense"){el.classList.add("analysis-tx");el.append(priorityControl(t),planControl(t))}return el
 })}
 function selectWallets(){for(const field of ["wallet","target"]){const sel=form.elements[field],old=sel.value;sel.replaceChildren();for(const w of ledger.wallets){const o=document.createElement("option");o.value=w.id;o.textContent=w.name;sel.append(o)}if(ledger.wallets.some(w=>w.id===old))sel.value=old}}
@@ -351,7 +351,7 @@ function renderForecast(){
  if(!ledger)return;
  const a=forecastMonth(ledger,localDate());
  $("free-home").textContent=amount(a.free);
- $("forecast-period").textContent="Hingga "+a.end+" · berdasarkan data tercatat";
+ $("forecast-period").textContent="Hingga "+shortDate(a.end)+" · berdasarkan data tercatat";
  $("forecast-summary").replaceChildren(compactMetric("Saldo bebas (estimasi)",amount(a.free)),compactMetric("Saldo sekarang",amount(a.cash)),compactMetric("Arus keluar mendatang",amount(a.expectedOut)),compactMetric("Proyeksi saldo akhir",amount(a.projected)));
  list("forecast-breakdown",[row("Saldo sekarang","Seluruh dompet (sampai hari ini)",amount(a.cash)),row("Dana target tersedia","Saldo dompet khusus",amount(a.reservedGoals)),row("Transfer target mendatang","Dari dompet non-target",amount(a.scheduledGoalIn)),row("Tambahan target bulan ini","Estimasi yang belum tercakup transfer",amount(a.goalExtra)),row("Kewajiban & pengeluaran","Perkiraan sampai akhir bulan",amount(a.expectedOut)),row("Sisa anggaran lain","Di luar pengeluaran yang telah diproyeksikan",amount(a.budgetReserve)),row("Pemasukan mendatang","Hanya masuk proyeksi saldo akhir, bukan saldo bebas",amount(a.expectedIn))],"");
  const warning=[];
@@ -362,7 +362,7 @@ function renderForecast(){
  const shown=forecastExpanded?a.timeline:a.timeline.slice(0,6);
  const rows=shown.map(e=>{
   const el=document.createElement("div");el.className="forecast-event";
-  const detail=(e.late?"Lewat perkiraan · ":"")+e.date+" · "+forecastLabels[e.kind];
+  const detail=(e.late?"Lewat perkiraan · ":"")+shortDate(e.date)+" · "+forecastLabels[e.kind];
   el.append(row(e.label,detail,e.out?"−"+amount(e.out):e.in?"+"+amount(e.in):amount(e.nominal||0)));
   const p=document.createElement("p");p.className="planning-note";p.textContent="Proyeksi saldo setelah kejadian: "+amount(e.projectedBalance);el.append(p);return el;
  });
@@ -373,11 +373,11 @@ $("open-forecast").addEventListener("click",()=>{navigate("reports");setReportVi
 $("forecast-toggle").addEventListener("click",()=>{if(ledger){forecastExpanded=!forecastExpanded;renderForecast()}});
 
 function render(){
- const m=localDate().slice(0,7),s=summarize(ledger,m),report=summarize(ledger,$("month").value||m);
+ const today=localDate(),m=today.slice(0,7),s=summarize(ledger,m,today),report=summarize(ledger,$("month").value||m,today);
  $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
  for(const id of ["home-wallets","wallets"])list(id,ledger.wallets.map(w=>row(w.name,"Saldo tersedia",amount(s.balances.get(w.id)))),"Belum ada dompet. Tambahkan dompet untuk mulai mencatat.");
- const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.slice(0,5)),"Belum ada transaksi.");list("transactions",transactionRows(sorted.slice(0,100)),"Belum ada transaksi.");
- $("report-income").textContent=amount(report.income);$("report-expense").textContent=amount(report.expense);$("report-net").textContent=amount(report.income-report.expense);list("report-list",transactionRows(sorted.filter(t=>t.date.startsWith($("month").value+"-")).slice(0,100)),"Belum ada transaksi periode ini.");selectWallets();renderRoutines();renderExpenseAnalysis();renderStatement();renderPlanning();renderWealth();renderForecast();refreshFields();
+ const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.filter(t=>t.date<=today).slice(0,5)),"Belum ada transaksi.");list("transactions",transactionRows(sorted.slice(0,100)),"Belum ada transaksi.");
+ $("report-income").textContent=amount(report.income);$("report-expense").textContent=amount(report.expense);$("report-net").textContent=amount(report.income-report.expense);list("report-list",transactionRows(sorted.filter(t=>t.date<=today&&t.date.startsWith($("month").value+"-")).slice(0,100)),"Belum ada transaksi periode ini.");selectWallets();renderRoutines();renderExpenseAnalysis();renderStatement();renderPlanning();renderWealth();renderForecast();refreshFields();
 }
 function navigate(next){closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-title").textContent={home:"Beranda",wallets:"Dompet",transactions:"Transaksi",reports:"Laporan",settings:"Pengaturan"}[next];message("");window.scrollTo(0,0)}
 function show(){visible=false;$("privacy").textContent="Tampilkan nominal";$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;$("month").value=localDate().slice(0,7);form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home")}
