@@ -887,15 +887,20 @@ function auditPage(){
    if(q.status==='exhausted')budget.textContent+=' Batas tercapai.';
   }else budget.textContent='Kuota internal pribadi belum dapat dibaca.';
   const u=data.usage;
+  const reasons={authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
+  const metricState=m=>m?.status==='no_data'?'Belum ada data':reasons[m?.reason]||'Belum tersedia';
   if(u?.status==='not_connected')usage.textContent='Pemakaian Cloudflare belum terhubung. Token analitik baca diperlukan.';
   else if(u&&(u.status==='ready'||u.status==='partial')){
    const lines=['Analitik Cloudflare · seluruh akun · '+u.day+' UTC'];
    if(u.workers?.status==='ready')lines.push('Worker: '+u.workers.requests.toLocaleString('id-ID')+' request · '+u.workers.errors.toLocaleString('id-ID')+' error');
-   else lines.push('Metrik Worker belum tersedia');
+   else lines.push('Worker: '+metricState(u.workers));
    if(u.d1?.status==='ready')lines.push('D1: '+u.d1.rowsRead.toLocaleString('id-ID')+' baris dibaca · '+u.d1.rowsWritten.toLocaleString('id-ID')+' baris ditulis');
-   else lines.push('Metrik D1 belum tersedia');
+   else lines.push('D1: '+metricState(u.d1));
    lines.push('Estimasi analitik; dapat tertunda atau disampling. Bukan tagihan resmi.');usage.textContent=lines.join(' | ');
-  }else usage.textContent='Analitik Cloudflare belum dapat dibaca. Periksa izin token dan ketersediaan dataset.';
+  }else if(u?.status==='unavailable'){
+   const tokenLabels={active:'Token aktif',rejected:'Token ditolak saat verifikasi',expired:'Token kedaluwarsa',disabled:'Token dinonaktifkan',unverified:'Status token belum terverifikasi'};
+   usage.textContent='Analitik Cloudflare belum tersedia · '+(tokenLabels[u.tokenStatus]||'Status token belum diketahui')+' | Worker: '+metricState(u.workers)+' | D1: '+metricState(u.d1)+'.';
+  }else usage.textContent='Analitik Cloudflare belum dapat dibaca.';
   updated.textContent='Diperiksa '+new __f4.globals.Date(data.checkedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';
  }
  async function checkInfrastructure(){

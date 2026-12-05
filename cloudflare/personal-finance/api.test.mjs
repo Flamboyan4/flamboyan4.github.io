@@ -115,13 +115,16 @@ test("account analytics read-only, role guard, no secret leakage, partial and mi
   };
   assert.equal((await infra(tokens.a)).status,403);assert.equal(calls,0);
   const res=await infra(tokens.b),data=await res.json();
-  assert.equal(data.usage.status,"ready");assert.equal(data.usage.scope,"account");assert.equal(data.usage.workers.requests,100);assert.equal(data.usage.d1.rowsWritten,50);
+  assert.equal(data.usage.status,"ready");assert.equal(data.usage.scope,"account");assert.equal(data.usage.tokenStatus,"active");assert.equal(data.usage.workers.requests,100);assert.equal(data.usage.d1.rowsWritten,50);
   assert.equal(calls,2);assert.equal(JSON.stringify(data).includes(token),false);assert.equal(JSON.stringify(data).includes(account),false);
   await infra(tokens.b);assert.equal(calls,2);
   globalThis.fetch=async(url,options)=>{const query=JSON.parse(options.body).query;if(query.includes("workersInvocationsAdaptive"))return Response.json({errors:[{message:"secret upstream error"}]});return Response.json({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:10,rowsWritten:0}}]}]}}})};
-  const partial=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"b".repeat(32)})).json();assert.equal(partial.usage.status,"partial");assert.equal(partial.usage.workers.status,"unavailable");assert.equal(partial.usage.d1.rowsWritten,0);assert.equal(JSON.stringify(partial).includes("secret upstream error"),false);
+  const partial=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"b".repeat(32)})).json();assert.equal(partial.usage.status,"partial");assert.equal(partial.usage.workers.status,"unavailable");assert.equal(partial.usage.workers.reason,"upstream");assert.equal(partial.usage.d1.rowsWritten,0);assert.equal(JSON.stringify(partial).includes("secret upstream error"),false);
   const missing=await(await infra(tokens.b,{CF_ANALYTICS_TOKEN:""})).json();assert.equal(missing.usage.status,"not_connected");
   globalThis.fetch=async()=>Response.json({data:{viewer:{accounts:[{workersInvocationsAdaptive:[],d1AnalyticsAdaptiveGroups:[]}]}}});
   const empty=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"c".repeat(32)})).json();assert.equal(empty.usage.status,"unavailable");assert.equal(empty.usage.d1.status,"no_data");assert.equal("rowsRead" in empty.usage.d1,false);
+  globalThis.fetch=async(url,options)=>{if(url.endsWith("/tokens/verify")){assert.equal(options.method,"GET");assert.equal(url,"https://api.cloudflare.com/client/v4/accounts/"+"d".repeat(32)+"/tokens/verify");return Response.json({success:true,result:{id:"never-expose-token-id",status:"active"}})}return Response.json({errors:[{message:"does not have access to the path private upstream detail"}]})};
+  const denied=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"d".repeat(32)})).json();assert.equal(denied.usage.tokenStatus,"active");assert.equal(denied.usage.workers.reason,"dataset_access");assert.equal(denied.usage.d1.reason,"dataset_access");assert.equal(JSON.stringify(denied).includes("private upstream detail"),false);assert.equal(JSON.stringify(denied).includes("never-expose-token-id"),false);
+  globalThis.fetch=async()=>new Response("",{status:401});const rejected=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"e".repeat(32)})).json();assert.equal(rejected.usage.tokenStatus,"rejected");assert.equal(rejected.usage.workers.reason,"authentication");
  }finally{globalThis.fetch=original}
 });

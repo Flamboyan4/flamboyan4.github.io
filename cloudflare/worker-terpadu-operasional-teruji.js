@@ -9275,9 +9275,32 @@ function f4PersonalAccess(env,who){
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
 // Read-only account analytics; never use the deploy token or return raw upstream data.
 const F4_ANALYTICS_ENDPOINT="https://api.cloudflare.com/client/v4/graphql";
+function f4AnalyticsFailure(status,errors=[]){
+ if(status===401)return "authentication";
+ if(status===403)return "permission";
+ if(status===429)return "rate_limit";
+ if(status>=500)return "service";
+ const messages=Array.isArray(errors)?errors.map(e=>String(e?.message||"").toLowerCase()).join(" "):"";
+ if(/does not have access to the path|dataset.*(not available|not enabled)|not available.*plan/.test(messages))return "dataset_access";
+ if(/unauthorized|invalid.*token|authentication|not authenticated/.test(messages))return "authentication";
+ if(/not authorized|forbidden|permission|access denied/.test(messages))return "permission";
+ if(/rate limit|budget depleted|too many queries/.test(messages))return "rate_limit";
+ if(/query time range|cannot request data older|limit must|number of fields/.test(messages))return "dataset_limit";
+ if(/unknown field|parsing|query contains error|variable|syntax|validation/.test(messages)||status===400)return "query";
+ return "upstream";
+}
+async function f4VerifyAnalyticsToken(token,account){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3500);
+ try{
+  const res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+account+"/tokens/verify",{method:"GET",redirect:"error",headers:{"Authorization":"Bearer "+token,"Accept":"application/json"},signal:abort.signal});
+  if(!res.ok)return res.status===401||res.status===403?"rejected":"unverified";
+  const data=await res.json(),status=data?.result?.status;
+  return data?.success===true&&["active","disabled","expired"].includes(status)?status:"unverified";
+ }catch{return "unverified"}finally{clearTimeout(timer)}
+}
 let f4AnalyticsCache=null,f4AnalyticsPending=null;
 async function f4CloudflareUsage(env){
- const token=env.CF_ANALYTICS_TOKEN,account=env.CF_ANALYTICS_ACCOUNT_ID;
+ const token=typeof env.CF_ANALYTICS_TOKEN==='string'?env.CF_ANALYTICS_TOKEN.trim():env.CF_ANALYTICS_TOKEN,account=typeof env.CF_ANALYTICS_ACCOUNT_ID==='string'?env.CF_ANALYTICS_ACCOUNT_ID.trim():env.CF_ANALYTICS_ACCOUNT_ID;
  if(typeof token!=="string"||!token.trim()||typeof account!=="string"||! /^[a-f0-9]{32}$/i.test(account))return {status:"not_connected",source:"Cloudflare Dashboard"};
  const now=new Date(),day=now.toISOString().slice(0,10),start=day+"T00:00:00Z",end=now.toISOString();
  if(f4AnalyticsCache?.account===account&&f4AnalyticsCache.day===day&&f4AnalyticsCache.token===token&&Date.now()-f4AnalyticsCache.time<120000)return f4AnalyticsCache.value;
@@ -9286,15 +9309,17 @@ async function f4CloudflareUsage(env){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6500);
   try{
    const res=await fetch(F4_ANALYTICS_ENDPOINT,{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables}),signal:abort.signal});
-   if(!res.ok)return {status:"unavailable"};
+   if(!res.ok)return {status:"unavailable",reason:f4AnalyticsFailure(res.status)};
    const data=await res.json(),accounts=data?.data?.viewer?.accounts;
-   if(data.errors?.length||!Array.isArray(accounts)||accounts.length!==1)return {status:"unavailable"};
+   if(data.errors?.length)return {status:"unavailable",reason:f4AnalyticsFailure(res.status,data.errors)};
+   if(!Array.isArray(accounts)||accounts.length!==1)return {status:"unavailable",reason:"account_response"};
    const rows=accounts[0][key];
-   if(!Array.isArray(rows)||rows.length!==1)return {status:"no_data"};
+   if(!Array.isArray(rows)||rows.length>1)return {status:"unavailable",reason:"response_shape"};
+   if(!rows.length)return {status:"no_data"};
    const sum=rows[0]?.sum,values={};
-   for(const field of fields){const v=sum?.[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>Number.MAX_SAFE_INTEGER)return {status:"unavailable"};values[field]=Math.round(v)}
+   for(const field of fields){const v=sum?.[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>Number.MAX_SAFE_INTEGER)return {status:"unavailable",reason:"response_shape"};values[field]=Math.round(v)}
    return {status:"ready",...values};
-  }catch{return {status:"unavailable"}}finally{clearTimeout(timer)}
+  }catch(e){return {status:"unavailable",reason:abort.signal.aborted?"timeout":"connection"}}finally{clearTimeout(timer)}
  }
  const promise=(async()=>{
   const [workers,d1]=await Promise.all([
@@ -9302,7 +9327,8 @@ async function f4CloudflareUsage(env){
    query("query F4D1($accountTag: string!, $start: Date, $end: Date) { viewer { accounts(filter:{accountTag:$accountTag}) { d1AnalyticsAdaptiveGroups(limit:1,filter:{date_geq:$start,date_leq:$end}) { sum { rowsRead rowsWritten } } } } }",{accountTag:account,start:day,end:day},"d1AnalyticsAdaptiveGroups",["rowsRead","rowsWritten"])
   ]);
   const status=workers.status==="ready"&&d1.status==="ready"?"ready":workers.status==="ready"||d1.status==="ready"?"partial":"unavailable";
-  const value={status,source:"Cloudflare GraphQL Analytics",scope:"account",day,checkedAt:end,workers,d1,estimated:true};
+  const tokenStatus=status==="unavailable"&&[workers,d1].some(x=>x.status==="unavailable")?await f4VerifyAnalyticsToken(token,account):status==="unavailable"?"unverified":"active";
+  const value={status,source:"Cloudflare GraphQL Analytics",scope:"account",day,checkedAt:end,workers,d1,tokenStatus,estimated:true};
   f4AnalyticsCache={account,token,day,time:Date.now(),value};return value;
  })();
  f4AnalyticsPending={account,token,promise};
