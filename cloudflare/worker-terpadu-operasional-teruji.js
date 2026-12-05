@@ -8424,7 +8424,7 @@ async function donorPublicCatalog(db){
 }
 function normalizeDonorIntake(p){
  const programId=donorIntakeText(p.programId,150),donorType=String(p.donorType||""),name=donorIntakeText(p.name,120),email=donorIntakeText(p.contactEmail,150).toLowerCase(),kind=String(p.kind||""),goods=donorIntakeText(p.goods,1000),note=donorIntakeText(p.note,1000),amount=Number(p.amountRp||0);
- if(!programId||!donorTypeValid(donorType)||name.length<2||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||!["money","goods"].includes(kind)||!Number.isSafeInteger(amount)||amount<0||amount>100000000000||(kind==="money"&&(!amount||goods))||(kind==="goods"&&(amount!==0||!goods)))throw Error("Program, identitas, kontak atau rincian bantuan belum valid.");
+ if(!programId||!donorTypeValid(donorType)||name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["money","goods"].includes(kind)||!Number.isSafeInteger(amount)||amount<0||amount>100000000000||(kind==="money"&&(!amount||goods))||(kind==="goods"&&(amount!==0||!goods)))throw Error("Program, identitas, kontak atau rincian bantuan belum valid.");
  if(p.consent!==true)throw Error("Persetujuan penggunaan kontak diperlukan.");
  return {programId,donorType,name,email,kind,goods,note,amount};
 }
