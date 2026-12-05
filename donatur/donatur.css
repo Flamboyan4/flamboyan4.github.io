@@ -56,6 +56,12 @@ p{color:var(--muted)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;border-radius:10px;padding:10px 17px;background:transparent;color:#647089;font-weight:750;white-space:nowrap}
 .tabs button[aria-current="page"]{background:var(--purple);color:#fff}
+.receipt-section{margin-top:28px}
+.receipt-list{display:grid;gap:10px}
+.receipt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:white}
+.receipt-row>div{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.receipt-row span,.receipt-row small{color:var(--muted);font-size:12px}
+.receipt-row button{flex:none}
 .partnership-grid{display:grid;gap:16px}
 .partnership-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
 .partnership-card h3{font-size:18px;margin:0 0 5px}
