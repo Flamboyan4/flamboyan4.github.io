@@ -112,6 +112,52 @@ def prepare(call, emit, provision=True):
     emit("PRIVATE_BINDING_PRESENT" if bound else "PRIVATE_BINDING_REQUIRED")
     emit("ACTIVATION_REMAINS_DISABLED")
 
+def inspect_runtime(call, account, emit):
+    """Read-only inspection of settings; never return or retrieve secret contents."""
+    settings = call("/workers/scripts/"+WORKER+"/settings")
+    bindings = {b["name"]: b for b in settings.get("bindings", [])}
+    token = bindings.get("CF_ANALYTICS_TOKEN", {})
+    ident = bindings.get("CF_ANALYTICS_ACCOUNT_ID", {})
+    if token.get("type") != "secret_text":
+        emit("RUNTIME_ANALYTICS_SECRET_MISSING_OR_WRONG_TYPE")
+    else:
+        emit("RUNTIME_ANALYTICS_SECRET_PRESENT")
+    # Account ID is non-secret in configuration, but must never be printed.
+    if ident.get("type") == "plain_text" and ident.get("text") == account:
+        emit("RUNTIME_ANALYTICS_ACCOUNT_MATCH")
+    elif ident.get("type") == "secret_text":
+        emit("RUNTIME_ANALYTICS_ACCOUNT_SECRET_UNVERIFIABLE")
+    else:
+        emit("RUNTIME_ANALYTICS_ACCOUNT_MISSING_OR_MISMATCH")
+    ready = (token.get("type") == "secret_text" and
+             ident.get("type") == "plain_text" and ident.get("text") == account)
+    emit("RUNTIME_ANALYTICS_BINDINGS_READY" if ready else "RUNTIME_ANALYTICS_SETUP_REQUIRED")
+    if ready:
+        emit("RUNTIME_ANALYTICS_PERMISSIONS_NOT_VERIFIED")
+    # Compare actual storage against the conservative preparation thresholds, not billing plan.
+    databases = call("/d1/database?per_page=100&page=1")
+    if not isinstance(databases, list) or len(databases) >= 100:
+        emit("STORAGE_HEADROOM_UNVERIFIED")
+        return
+    sizes = []
+    try:
+        for entry in databases:
+            size = call("/d1/database/"+entry["uuid"]).get("file_size")
+            if not isinstance(size,(int,float)) or isinstance(size,bool) or size<0:
+                raise ValueError()
+            sizes.append((entry.get("name"),size))
+        personal = [size for name,size in sizes if name==PRIVATE_DB]
+        if len(personal)!=1:
+            emit("STORAGE_HEADROOM_UNVERIFIED")
+        elif len(databases)<=10 and sum(size for _,size in sizes)<4_000_000_000 and personal[0]<400_000_000:
+            emit("CONSERVATIVE_STORAGE_HEADROOM_OK")
+        else:
+            emit("CONSERVATIVE_STORAGE_HEADROOM_REVIEW")
+    except Exception:
+        emit("STORAGE_HEADROOM_UNVERIFIED")
+    emit("DAILY_ACCOUNT_USAGE_REQUIRES_ANALYTICS")
+    emit("NO_ACTIVATION_OR_DEPLOYMENT_PERFORMED")
+
 def main():
     token = os.environ.get("CF_TOKEN", "")
     account = os.environ.get("CF_ACCOUNT", "")
@@ -134,6 +180,7 @@ def main():
         require(result.get("success") is True, "CLOUDFLARE_REQUEST_REJECTED")
         return result.get("result")
     prepare(call, lambda s: print(s,flush=True), provision=os.environ.get("PREPARE_PRIVATE_D1")=="true")
+    inspect_runtime(call, account, lambda s: print(s,flush=True))
     # Analytics access check, read-only, only dedicated token; never publish account figures.
     analytics = os.environ.get("CF_ANALYTICS_TOKEN","")
     if not analytics:

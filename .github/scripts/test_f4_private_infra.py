@@ -1,7 +1,7 @@
 import pathlib
 import sqlite3
 import unittest
-from f4_private_infra import prepare, schema_commands, Blocked, REQUIRED, PRIVATE_DB, MAIN_DB, WORKER
+from f4_private_infra import prepare, schema_commands, Blocked, REQUIRED, PRIVATE_DB, MAIN_DB, WORKER, inspect_runtime
 
 class Fake:
     def __init__(self, *, extra=0, bad_size=False, shared=False, enabled=False):
@@ -38,6 +38,21 @@ class TestPrepare(unittest.TestCase):
         for f in [Fake(extra=9),Fake(bad_size=True),Fake(shared=True),Fake(enabled=True)]:
             with self.assertRaises(Blocked):prepare(f,lambda _:None)
             self.assertEqual((f.created,f.ddl),(0,0))
+    def test_runtime_check_only_reports_status(self):
+        f=Fake();prepare(f,lambda _:None);out=[]
+        account="fixture-account"
+        inspect_runtime(f,account,out.append)
+        self.assertIn("RUNTIME_ANALYTICS_SETUP_REQUIRED",out)
+        self.assertIn("CONSERVATIVE_STORAGE_HEADROOM_OK",out)
+        self.assertNotIn(account," ".join(out))
+        f.bindings.extend([{"name":"CF_ANALYTICS_TOKEN","type":"secret_text"},
+                           {"name":"CF_ANALYTICS_ACCOUNT_ID","type":"plain_text","text":account}])
+        out.clear();inspect_runtime(f,account,out.append)
+        self.assertIn("RUNTIME_ANALYTICS_BINDINGS_READY",out)
+        self.assertIn("RUNTIME_ANALYTICS_PERMISSIONS_NOT_VERIFIED",out)
+        self.assertNotIn(account," ".join(out))
+        self.assertEqual((f.created,f.ddl),(1,2))
+
     def test_read_only_and_unexpected_tables(self):
         f=Fake();prepare(f,lambda _:None,provision=False)
         self.assertEqual(f.created,0)

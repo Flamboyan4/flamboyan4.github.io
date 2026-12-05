@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test isolation and provisioning guards locally
         run: python3 .github/scripts/test_f4_private_infra.py
-      - name: Prepare private database with guarded existing deployment credentials
+      - name: Verify private infrastructure; provision only if explicitly requested
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_READ_TOKEN }}
-          PREPARE_PRIVATE_D1: ${{ github.event_name == 'push' || inputs.prepare == true }}
+          PREPARE_PRIVATE_D1: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare == true }}
         run: python3 .github/scripts/f4_private_infra.py
