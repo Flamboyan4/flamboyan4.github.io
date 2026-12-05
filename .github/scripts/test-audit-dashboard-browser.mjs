@@ -4,7 +4,8 @@ import {chromium} from 'playwright-core';
 const src=readFileSync('portal-live/superadmin-content.js','utf8'),html=readFileSync('superadmin/index.html','utf8');
 const start=src.indexOf('function auditPage(){'),end=src.indexOf('__f4.window.openWarga=',start);
 assert.ok(start>=0&&end>start);
-const css=[...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n');
+const activeHtml=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi,'');
+const css=[...activeHtml.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n');
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 const fixture={services:{worker:'ready',mainDatabase:'ready',personalDatabase:'ready'},personalFinance:{enabled:false,rolloutConfigured:false,budget:{status:'ready',used:120,limit:6000}},usage:{status:'ready',day:'2026-12-05',workers:{status:'ready',requests:6830,errors:0},d1:{status:'ready',rowsRead:825065,rowsWritten:154}},checkedAt:'2026-12-05T23:15:18Z'};
 try{
