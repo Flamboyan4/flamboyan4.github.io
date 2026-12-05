@@ -90,6 +90,7 @@ function syncRestrictedPortalLinks(){
 const login=el('button','f4-direct-login');login.type='button';login.textContent='LOGIN';
 const avatar=el('button');avatar.id='f4-direct-avatar';avatar.type='button';avatar.innerHTML=svg('user');avatar.hidden=true;avatar.setAttribute('aria-label','Buka menu akun');
 const menu=el('div');menu.id='f4-direct-account-menu';menu.hidden=true;
+let accountMenuAnchor=null;
 const menuName=el('div','f4-nav-account-name');
 const socialProfile=el('button');socialProfile.type='button';socialProfile.textContent='Profil Saya';socialProfile.dataset.accountAction='profile';socialProfile.hidden=true;
 const settings=el('button');settings.type='button';settings.textContent='Pengaturan Akun';settings.dataset.accountAction='settings';
@@ -106,9 +107,24 @@ const meeting=el('a');meeting.id='f4-direct-meeting';meeting.href=shellUrl(paths
  barHost.append(bar);document.body.prepend(barHost);
 // One scroll API for original page scripts and the persistent shell.
 const mobileFrame=matchMedia('(max-width:1023px)');
+function closeAccountMenu(){
+ menu.hidden=true;
+ accountMenuAnchor?.setAttribute('aria-expanded','false');accountMenuAnchor=null;
+ if(menu.parentElement!==bar){menu.classList.remove('f4-mobile-account-menu');bar.append(menu);}
+}
+function openSidebarAccount(profile){
+ if(!session?.account||!mobileFrame.matches)return;
+ if(accountMenuAnchor===profile&&!menu.hidden){closeAccountMenu();return}
+ closeAccountMenu();
+ const footer=profile.parentElement;
+ if(!footer?.classList.contains('f4-mobile-account-footer'))return;
+ accountMenuAnchor=profile;profile.setAttribute('aria-expanded','true');
+ menu.classList.add('f4-mobile-account-menu');footer.append(menu);menu.hidden=false;
+}
 // Reorder the existing controls only when crossing the desktop breakpoint.
 // DOM and keyboard order follow the visual order; no duplicated navbar.
 function layoutNavbar(){
+ closeAccountMenu();avatar.disabled=mobileFrame.matches;
  const bell=document.getElementById('f4-tag-bell');
  const focused=bar.contains(document.activeElement)?document.activeElement:null;
  const controls=mobileFrame.matches?[avatar,identity,links,meeting,bell,hamburger,login,menu]:[hamburger,identity,links,meeting,login,bell,avatar,menu];
@@ -116,7 +132,7 @@ function layoutNavbar(){
  if(focused?.isConnected)focused.focus({preventScroll:true});
 }
 layoutNavbar();
-mobileFrame.addEventListener('change',layoutNavbar);
+mobileFrame.addEventListener('change',()=>{layoutNavbar();syncAccountMenu();updateAccountIdentity()});
 function pageScrollElement(){
  if(mobileFrame.matches&&!document.body.classList.contains('f4-denied')){
   const root=document.querySelector('body.f4-direct-bank>.shell,body.f4-direct-superadmin>#f4-account-page:not([hidden]),body:is(.f4-direct-portal,.f4-direct-simple,.f4-direct-book)>main');
@@ -192,7 +208,7 @@ showPassword.addEventListener('click',()=>{
  password.focus({preventScroll:true});
 });
 const gate=el('div');gate.id='f4-direct-gate';gate.hidden=true;document.body.append(gate);
-function openLogin(){dialog.hidden=false;menu.hidden=true;updateLoginViewport();dialog.querySelector('#f4-direct-username').focus({preventScroll:true});}
+function openLogin(){dialog.hidden=false;closeAccountMenu();updateLoginViewport();dialog.querySelector('#f4-direct-username').focus({preventScroll:true});}
 function closeLogin(){dialog.hidden=true;dialog.style.removeProperty('--f4-login-visible-height');dialog.style.removeProperty('--f4-login-visible-top');}
 function updateLoginViewport(){if(dialog.hidden)return;const v=window.visualViewport;if(!v||v.scale!==1)return;dialog.style.setProperty('--f4-login-visible-height',Math.round(v.height)+'px');dialog.style.setProperty('--f4-login-visible-top',Math.round(v.offsetTop)+'px');}
 window.visualViewport?.addEventListener('resize',updateLoginViewport,{passive:true});window.visualViewport?.addEventListener('scroll',updateLoginViewport,{passive:true});
@@ -606,7 +622,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(!prepared||typeof prepared.mount!=='function'||typeof prepared.dispose!=='function')throw Error('Lifecycle konten tidak lengkap.');
   if(!stillAllowed()){await prepared.dispose();if(pop)restoreActiveUrl();return false}
   if(current.canLeave&&!(await current.canLeave())){await prepared.dispose();if(pop)restoreActiveUrl();showSessionNotice('Transaksi masih diproses.','Tutup',()=>{sessionNotice.hidden=true});return false;}
-  closeSide();closeDockMenu();menu.hidden=true;cancelBankNavigation();
+  closeSide();closeDockMenu();closeAccountMenu();cancelBankNavigation();
   // Ensure the persistent loading surface has painted before disposing content.
   await afterPaint();
   if(!stillAllowed()){await prepared.dispose();if(pop)restoreActiveUrl();return false}
@@ -879,7 +895,8 @@ function updateAccountIdentity(){
  const greeting=show?'Halo, '+(role==='warga'?residentGreetingName(name):name):'';
  identityName.textContent=greeting;identityName.title=greeting;
  menuName.textContent=name+' · '+(role==='warga'?'Anggota':role==='superadmin'?'Superadmin':role==='admin'?'Admin':role==='donatur'?'Donatur':'Publik');
- avatar.title=name;avatar.setAttribute('aria-label','Buka menu akun: '+name);
+ avatar.title=name;avatar.setAttribute('aria-label',mobileFrame.matches?'Foto profil '+name:'Buka menu akun: '+name);
+ if(!session?.account)closeAccountMenu();
  document.dispatchEvent(new Event('f4:sidebar-identity'));
 }
 window.addEventListener('f4-account-profile-updated',event=>{
@@ -989,14 +1006,14 @@ dialog.querySelector('form').addEventListener('submit',async e=>{
  }catch(err){status.textContent='Login gagal: '+err.message}
  finally{b.disabled=false;dialog.querySelector('#f4-direct-password').value=''}
 });
-avatar.onclick=()=>{menu.hidden=!menu.hidden};
+avatar.onclick=()=>{if(mobileFrame.matches)return;if(menu.hidden){accountMenuAnchor=avatar;avatar.setAttribute('aria-expanded','true');menu.hidden=false}else closeAccountMenu()};
 function syncAccountMenu(){
- socialProfile.hidden=!(sessionCheckCompleted&&session?.account&&role==='warga');
- settings.textContent=role==='donatur'?'Dashboard Donatur':role==='warga'?'Pengaturan Akun':['admin','superadmin'].includes(role)?'Profil Pengurus':'Kartu & Profil';
+ socialProfile.hidden=mobileFrame.matches||!(sessionCheckCompleted&&session?.account&&role==='warga');
+ settings.textContent=role==='donatur'?'Dashboard Donatur':mobileFrame.matches||role==='warga'?'Pengaturan Akun':['admin','superadmin'].includes(role)?'Profil Pengurus':'Kartu & Profil';
 }
-socialProfile.onclick=()=>{menu.hidden=true;if(canAccessPortal('profile')&&role==='warga')void navigatePortal(paths.profile);};
+socialProfile.onclick=()=>{closeAccountMenu();if(canAccessPortal('profile')&&role==='warga')void navigatePortal(paths.profile);};
 function openAccountProfile(){
- menu.hidden=true;
+ closeAccountMenu();
  if(role==='donatur'){location.assign(paths.donor);return}
  if(!session?.account){openLogin();return}
  if(!['warga','admin','superadmin'].includes(role))return;
@@ -1005,7 +1022,8 @@ function openAccountProfile(){
 window.f4OpenAccountProfile=openAccountProfile;
 settings.onclick=openAccountProfile;
 logout.onclick=async()=>{
- menu.hidden=true;
+ closeAccountMenu();
+ if(mobileFrame.matches&&hamburger.getAttribute('aria-expanded')==='true')hamburger.click();
  try{await api('/api/auth/logout',{method:'POST'})}
  catch(e){
   if(e.status!==401){if(window.f4UiDialog)await window.f4UiDialog.alert('Gagal keluar: '+e.message);else alert('Gagal keluar: '+e.message);return}
@@ -1020,7 +1038,7 @@ logout.onclick=async()=>{
  // Sync the browser to the now-public session; a second /auth/logout returns 401.
 async function syncAfterSessionRevoked(share=true){
  if(share)sessionChannel?.postMessage({type:'logout'});
- menu.hidden=true;
+ closeAccountMenu();
  closeLogin();
  cancelBankNavigation();session=null;role='public';avatar.dataset.f4TagAccount='';queuedDockAction=null;rememberDockHint('');updateAccountIdentity();updateSharedDock();
  await refreshSession();
@@ -1063,8 +1081,9 @@ document.addEventListener('scroll',noteUserActivity,{capture:true,passive:true})
 document.addEventListener('touchstart',noteUserActivity,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')noteUserActivity()});
 window.addEventListener('online',()=>{void refreshSession()});
-document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))menu.hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;closeLogin()}});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!accountMenuAnchor?.contains(e.target)&&!bar.contains(e.target))closeAccountMenu()});
+window.addEventListener('popstate',closeAccountMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAccountMenu();closeLogin()}});
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==window||!e.data)return;
  const data=e.data;
@@ -1505,8 +1524,9 @@ function syncResidentSide(){
 }
 function highlight(key){document.querySelectorAll('#f4-direct-sidebar [data-f4-panel]').forEach(x=>x.setAttribute('aria-current',x.dataset.f4Panel===key?'page':'false'))}
  document.addEventListener('f4:documentation-tab',event=>{if(activePortalKey==='dokumentasi')highlight(event.detail==='inventaris'?'inventaris':'dokumentasi')});
-function closeSide(){document.querySelector('#f4-direct-sidebar')?.classList.remove('f4-open');const b=document.getElementById('f4-direct-sideback');if(b)b.hidden=true;hamburger.setAttribute('aria-expanded','false')}
+function closeSide(){closeAccountMenu();document.querySelector('#f4-direct-sidebar')?.classList.remove('f4-open');const b=document.getElementById('f4-direct-sideback');if(b)b.hidden=true;hamburger.setAttribute('aria-expanded','false')}
 hamburger.addEventListener('click',()=>{
+ closeAccountMenu();
  if(portal==='portal'||portal==='simple'){
   const side=document.getElementById('f4-direct-sidebar');if(!side){location.assign(shellUrl('/'));return}
   const opened=side.classList.toggle('f4-open');document.getElementById('f4-direct-sideback').hidden=!opened;hamburger.setAttribute('aria-expanded',String(opened));
@@ -1544,9 +1564,41 @@ makePortalSide();
  function labelOf(node){
   return (node.getAttribute('aria-label')||node.querySelector('.f4-direct-menu-label,.f4-bank-nav-label,.f4-premium-profile-copy strong')?.textContent||node.textContent||node.title||'').trim().replace(/\s+/g,' ');
  }
+ function syncProfile(host,mobile){
+  let footer=host.querySelector(':scope > .f4-mobile-account-footer');
+  if(mobile&&!footer){
+   footer=document.createElement('div');footer.className='f4-mobile-account-footer';footer.hidden=true;host.append(footer);
+  }
+  if(!mobile&&footer){if(footer.contains(menu))closeAccountMenu();footer.remove();}
+  const owner=mobile?footer:host;
+  let profile=owner.querySelector(':scope > .f4-premium-sidebar-profile');
+  if(!profile){
+   profile=document.createElement('button');profile.type='button';profile.className='f4-premium-sidebar-profile';profile.hidden=true;
+   profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span><svg class="f4-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+   profile.addEventListener('click',()=>{if(!session?.account)return;if(mobileFrame.matches)openSidebarAccount(profile);else if(!avatar.hidden)avatar.click()});owner.append(profile);
+  }
+  if(mobile){profile.setAttribute('aria-controls',menu.id);if(!profile.hasAttribute('aria-expanded'))profile.setAttribute('aria-expanded','false');}
+  profile.classList.remove('hidden');profile.hidden=!session?.account;
+  if(mobile)footer.hidden=profile.hidden;
+  const name=session?.account?displayAccountName():'';
+  const roleName=({warga:'Anggota',admin:'Admin',superadmin:'Superadmin',donatur:'Donatur'})[role]||'';
+  const title=profile.querySelector('strong'),subtitle=profile.querySelector('small');
+  if(title.textContent!==name)title.textContent=name;
+  if(subtitle.textContent!==roleName)subtitle.textContent=roleName;
+  profile.setAttribute('aria-label','Menu akun'+(name?': '+name:''));
+ }
  function sync(){
   queued=false;html.dataset.f4SidebarMode=mode;
-  if(!media.matches){hideTip();document.querySelectorAll('.f4-premium-sidebar-toggle,.f4-premium-sidebar-profile').forEach(n=>n.remove());return}
+  if(accountMenuAnchor&&mobileFrame.matches&&!accountMenuAnchor.isConnected)closeAccountMenu();
+  if(!media.matches){
+   hideTip();document.querySelectorAll('.f4-premium-sidebar-toggle').forEach(n=>n.remove());
+   document.querySelectorAll('.f4-premium-sidebar-profile').forEach(n=>{if(!n.closest('.f4-mobile-account-footer'))n.remove()});
+   for(const side of document.querySelectorAll('#f4-direct-sidebar,#f4-sa-sidebar,#side-drawer')){
+    const host=side.id==='side-drawer'?side.querySelector('.drawer-panel'):side;
+    if(host)syncProfile(host,true);
+   }
+   return;
+  }
   for(const side of document.querySelectorAll(sideSelector)){
    const host=side.id==='side-drawer'?side.querySelector('.drawer-panel'):side;
    if(!host)continue;
@@ -1564,21 +1616,7 @@ makePortalSide();
    }
    if(menu&&toggle.parentElement!==menu){menu.prepend(toggle);toggle.classList.remove('hidden')}
    host.querySelectorAll('button.drawer-item,button[data-sa-group],button[data-group],button[data-public-menu],button[data-f4-panel],.sa-donor-link').forEach(node=>{if(!node.hasAttribute('aria-label')){const name=labelOf(node);if(name)node.setAttribute('aria-label',name)}});
-   if(!side.matches('#v18PublicSide')){
-    let profile=host.querySelector('.f4-premium-sidebar-profile');
-    if(!profile){
-     profile=document.createElement('button');profile.type='button';profile.className='f4-premium-sidebar-profile';profile.hidden=true;
-     profile.innerHTML='<span class="f4-premium-profile-icon">'+svg('user')+'</span><span class="f4-premium-profile-copy"><strong></strong><small></small></span>';
-     profile.addEventListener('click',()=>{if(session?.account&&!avatar.hidden)avatar.click()});host.append(profile);
-    }
-    profile.classList.remove('hidden');profile.hidden=!session?.account;
-    const name=session?.account?displayAccountName():'';
-    const roleName=({warga:'Anggota',admin:'Admin',superadmin:'Superadmin',donatur:'Donatur'})[role]||'';
-    const title=profile.querySelector('strong'),subtitle=profile.querySelector('small');
-    if(title.textContent!==name)title.textContent=name;
-    if(subtitle.textContent!==roleName)subtitle.textContent=roleName;
-    profile.setAttribute('aria-label','Menu akun'+(name?': '+name:''));
-   }
+   if(!side.matches('#v18PublicSide'))syncProfile(host,false);
   }
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
