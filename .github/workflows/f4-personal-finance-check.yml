@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node --check portal-live/direct-shell.js
+          node --check portal-live/superadmin-content.js
           node --check pribadi/personal.mjs
           node --check pribadi/vault.mjs
           node --check pribadi/routine.mjs

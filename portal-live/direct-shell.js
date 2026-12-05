@@ -1030,10 +1030,10 @@ settings.onclick=openAccountProfile;
 personal.onclick=async()=>{
  if(personal.hidden||logoutPending||returningAfterLogout||navigationPending)return;
  closeAccountMenu();
- const current=contentAdapters.get(activePortalKey),accountId=session?.account?.id;
+ const current=mountedContent,accountId=session?.account?.id;
  // Preserve pending operations; private vault has its own document lifecycle and CSP.
  if(current?.canLeave&&!(await current.canLeave())){showSessionNotice('Konten atau transaksi masih diproses.','Tutup',()=>{sessionNotice.hidden=true});return}
- if(session?.account?.id===accountId&&session.capabilities?.personalFinance===true&&!logoutPending&&!returningAfterLogout)location.assign('/pribadi/');
+ if(session?.account?.id===accountId&&session.capabilities?.personalFinance===true&&!logoutPending&&!returningAfterLogout&&!navigationPending&&mountedContent===current)location.assign('/pribadi/');
 };
 // A verified logout returns straight to the public home. Do not refresh the
 // old private route: its access guard is intentionally retained for direct links.
