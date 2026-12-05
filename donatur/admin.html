@@ -18,7 +18,7 @@
  <a href="/superadmin/" class="back-link">Kembali ke Superadmin</a>
 </header>
 <main class="admin-main">
- <div class="intro"><div><div class="eyebrow">SUPERADMIN</div><h1>Donatur & Pendanaan Program</h1><p>Kelola akun donatur, alokasi dana, dan perkembangan kegiatan.</p></div></div>
+ <div class="intro"><div><div class="eyebrow">SUPERADMIN</div><h1>Donasi & Kemitraan</h1><p>Kelola donatur, alokasi dana, perkembangan program, dan realisasi manfaat kemitraan.</p></div></div>
  <div id="admin-state" class="state-card" role="status">Memeriksa hak akses…</div>
  <div id="admin-app" hidden>
    <div class="admin-stats">
@@ -77,6 +77,37 @@
       </form>
     </section>
     <section class="admin-card">
+      <h2>Kemitraan CSR</h2>
+      <p>Catat program dan periode kerja sama berdasarkan kesepakatan nyata.</p>
+      <form id="form-partnership" class="field-stack">
+       <label>Donatur<select name="donorAccountId" class="choose-donor" required></select></label>
+       <label>Program<select name="programId" class="choose-program" required></select></label>
+       <label>Judul kemitraan<input name="title" maxlength="160" required placeholder="Nama kerja sama"></label>
+       <label>Mulai<input name="startsOn" type="date" required></label>
+       <label>Berakhir<input name="endsOn" type="date" required></label>
+       <button type="submit" class="primary">Simpan Kemitraan</button>
+      </form>
+      <div id="partnerships" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
+      <h2>Manfaat Kemitraan</h2>
+      <p>Catat target dan realisasi sesuai perjanjian, bukan estimasi eksposur yang belum terukur.</p>
+      <form id="form-benefit" class="field-stack">
+       <input name="id" type="hidden">
+       <label>Kemitraan<select name="partnershipId" id="choose-partnership" required></select></label>
+       <label>Manfaat<input name="title" maxlength="160" required placeholder="Misalnya dokumentasi kegiatan"></label>
+       <label>Target<input name="targetCount" type="number" min="1" max="1000000" step="1" required></label>
+       <label>Realisasi<input name="actualCount" type="number" min="0" max="1000000" step="1" value="0" required></label>
+       <label>Satuan<input name="unit" maxlength="50" required placeholder="Kegiatan / publikasi / laporan"></label>
+       <label>Tenggat<input name="dueOn" type="date" required></label>
+       <label>Keterangan<textarea name="note" rows="3" maxlength="1500"></textarea></label>
+       <label>Bukti (tautan HTTPS)<input name="proofUrl" type="url" maxlength="1200"></label>
+       <button type="submit" class="primary">Simpan Manfaat</button>
+       <button id="reset-benefit" type="button" hidden>Batalkan Edit</button>
+      </form>
+      <div id="benefits" class="admin-records"></div>
+    </section>
+    <section class="admin-card">
       <h2>Riwayat Alokasi</h2>
       <p>Riwayat alokasi dari akun donatur ke jurnal Pusat Keuangan.</p>
       <div id="allocations" class="admin-records"></div>
@@ -86,6 +117,6 @@
  </div>
  <p id="feedback" class="admin-feedback" role="status" aria-live="polite" hidden></p>
 </main>
-<script src="/donatur/admin.js?v=20261113-v1" defer></script>
+<script src="/donatur/admin.js?v=20261205-partnership-v1" defer></script>
 </body>
 </html>
