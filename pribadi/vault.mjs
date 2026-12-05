@@ -3,7 +3,6 @@ const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
 export const emptyLedger=()=>({version:1,wallets:[],transactions:[]});
 export const toBase64=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
 export const fromBase64=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
-const aad=(owner,revision)=>encoder.encode(JSON.stringify(["f4-personal-v1",owner,revision]));
 export async function newKey(){
   const raw=crypto.getRandomValues(new Uint8Array(32));
   const key=await importKey(toBase64(raw));
@@ -16,21 +15,41 @@ export async function importKey(recovery){
   try{return await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"])}
   finally{raw.fill(0)}
 }
-export async function seal(key,owner,revision,ledger){
-  validateLedger(ledger);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(owner,revision)},key,encoder.encode(JSON.stringify(ledger)));
-  return {iv:toBase64(iv),ciphertext:toBase64(new Uint8Array(cipher))};
+export const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
+function partAad(owner,part,revision){return encoder.encode(JSON.stringify(["f4-personal-v2",owner,part,revision]))}
+function validatePart(part,payload){
+  if(!validPart(part)||!payload||payload.version!==2)throw Error("Bagian buku tidak valid.");
+  if(part==="wallets"){if(!Array.isArray(payload.wallets)||payload.wallets.length>100)throw Error("Dompet tidak valid.")}
+  else if(!Array.isArray(payload.transactions)||payload.transactions.length>3000||payload.transactions.some(t=>typeof t.date!=="string"||!t.date.startsWith(part+"-")))throw Error("Periode transaksi tidak valid.");
+  return payload;
 }
-export async function open(key,owner,record){
-  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromBase64(record.iv),additionalData:aad(owner,record.revision)},key,fromBase64(record.ciphertext));
-  const ledger=JSON.parse(decoder.decode(plain));validateLedger(ledger);return ledger;
+export function ledgerPart(ledger,part){
+  if(!validPart(part))throw Error("Periode tidak valid.");
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+}
+export function combineParts(parts){
+  if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
+  const ledger={version:1,wallets:validatePart("wallets",parts.get("wallets")).wallets,transactions:[]};
+  for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
+  return validateLedger(ledger);
+}
+export async function sealPart(key,owner,part,revision,payload){
+  validatePart(part,payload);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:partAad(owner,part,revision)},key,encoder.encode(JSON.stringify(payload)));
+  const ciphertext=toBase64(new Uint8Array(cipher));
+  if(ciphertext.length>256000)throw Error("Kapasitas transaksi periode ini penuh; transaksi belum disimpan.");
+  return {iv:toBase64(iv),ciphertext};
+}
+export async function openPart(key,owner,record){
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromBase64(record.iv),additionalData:partAad(owner,record.part,record.revision)},key,fromBase64(record.ciphertext));
+  return validatePart(record.part,JSON.parse(decoder.decode(plain)));
 }
 const money=n=>Number.isSafeInteger(n)&&n>=0;
 const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const date=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
 export function validateLedger(l){
-  if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>10000)throw Error("Buku keuangan tidak valid.");
+  if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
   const ids=new Set(),txIds=new Set();
   for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");ids.add(w.id)}
   for(const t of l.transactions){
@@ -54,4 +73,21 @@ export function summarize(l,month){
 export async function deviceKey(owner,write){
   const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-keys",1);req.onupgradeneeded=()=>req.result.createObjectStore("keys");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
   try{return await new Promise((resolve,reject)=>{const tx=db.transaction("keys",write?"readwrite":"readonly"),store=tx.objectStore("keys"),req=write?store.put(write,owner):store.get(owner);tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+}
+
+ // Only encrypted records are persisted; cache is an optimization, not the source of truth.
+export async function cachedParts(owner,records){
+ const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("f4-personal-cipher-cache",1);req.onupgradeneeded=()=>req.result.createObjectStore("parts");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction("parts",records===undefined?"readonly":"readwrite"),store=tx.objectStore("parts"),req=records===undefined?store.get(owner):store.put(records,owner);tx.oncomplete=()=>resolve(req.result||[]);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+}
+export function planSync(manifest,cached){
+ const lookup=new Map(cached.map(r=>[r.part,r])),keep=[],missing=[],seen=new Set();
+ if(!Array.isArray(manifest)||manifest.length>1201)throw Error("Indeks sinkronisasi tidak valid.");
+ for(const p of manifest){
+  if(!validPart(p.part)||seen.has(p.part)||!Number.isSafeInteger(p.revision)||p.revision<1)throw Error("Indeks sinkronisasi tidak valid.");
+  seen.add(p.part);
+  const old=lookup.get(p.part);
+  if(old&&old.revision===p.revision)keep.push(old);else missing.push(p.part);
+ }
+ return {keep,missing};
 }

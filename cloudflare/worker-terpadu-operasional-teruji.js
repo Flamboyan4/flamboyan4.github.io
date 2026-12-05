@@ -9237,44 +9237,65 @@ export {
 //# sourceMappingURL=worker.js.map
 
 
-/* Personal finance: ciphertext-only storage in a separate D1 binding.
-   No environment/admin override and no owner parameter from the client. */
+/* Personal finance: separate D1, encrypted monthly parts, no admin override.
+   Metadata only: owner, part, revision. No plaintext or user-supplied owner selector. */
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
   if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)
     return err("Keuangan pribadi belum diaktifkan.",503);
   const owner=(who.role==="donatur"?"donor:":"account:")+who.id;
-  const db=env.PERSONAL_DB;
+  // Empty allowlist deliberately denies rollout until explicitly configured.
+  const allowed=String(env.PERSONAL_FINANCE_ALLOWED_OWNERS||"").split(",").map(x=>x.trim()).filter(Boolean);
+  if(!allowed.includes(owner))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
+  const db=env.PERSONAL_DB, url=new URL(request.url);
   const headers={"cache-control":"no-store","x-robots-tag":"noindex"};
+  const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
   if(request.method==="GET"){
-    const row=await db.prepare("SELECT revision,iv,ciphertext FROM private_vaults WHERE owner=?").bind(owner).first();
-    return json({ok:true,owner,vault:row||null},200,headers);
+    if(url.searchParams.get("check")==="1")return json({ok:true,owner},200,headers);
+    const parts=url.searchParams.get("parts");
+    if(parts===null){
+      const rows=await db.prepare("SELECT part,revision FROM private_vault_parts WHERE owner=? ORDER BY part").bind(owner).all();
+      return json({ok:true,owner,parts:rows.results||[]},200,headers);
+    }
+    const ids=parts.split(",");
+    if(!ids.length||ids.length>12||new Set(ids).size!==ids.length||ids.some(p=>!validPart(p)))return err("Bagian data tidak valid.",400);
+    const sql="SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part IN ("+ids.map(()=>"?").join(",")+") ORDER BY part";
+    const rows=await db.prepare(sql).bind(owner,...ids).all();
+    return json({ok:true,owner,records:rows.results||[]},200,headers);
   }
   if(request.method!=="POST")return err("Metode tidak diizinkan.",405);
   if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
   if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
-  const max=720000;
+  const max=270000;
   if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
   let data;try{
     const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
-    let n=0, chunks=[];for(;;){const part=await reader.read();if(part.done)break;n+=part.value.byteLength;if(n>max){await reader.cancel();return err("Data terlalu besar.",413)}chunks.push(part.value)}
+    let n=0,chunks=[];for(;;){const p=await reader.read();if(p.done)break;n+=p.value.byteLength;if(n>max){await reader.cancel();return err("Data terlalu besar.",413)}chunks.push(p.value)}
     const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
     data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   }catch{return err("Format tidak valid.",400)}
-  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedOwner,expectedRevision,iv")return err("Format tidak valid.",400);
-  const {expectedRevision,iv,ciphertext}=data;
+  if(!data||Object.keys(data).sort().join(",")!=="ciphertext,expectedOwner,expectedRevision,iv,part")return err("Format tidak valid.",400);
   if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
+  const {part,expectedRevision,iv,ciphertext}=data;
   const b64=/^[A-Za-z0-9+/]+={0,2}$/;
-  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
+  if(!validPart(part)||!Number.isSafeInteger(expectedRevision)||expectedRevision<0||expectedRevision>=Number.MAX_SAFE_INTEGER-1||
       typeof iv!=="string"||iv.length!==16||!b64.test(iv)||
-      typeof ciphertext!=="string"||ciphertext.length<24||ciphertext.length>700000||ciphertext.length%4||!b64.test(ciphertext))
-    return err("Amplop enkripsi tidak valid.",400);
+      typeof ciphertext!=="string"||ciphertext.length<24||ciphertext.length>256000||ciphertext.length%4||!b64.test(ciphertext))
+    return err("Amplop enkripsi tidak valid atau kapasitas bagian penuh.",400);
   try{if(atob(iv).length!==12||atob(ciphertext).length<16)return err("Amplop enkripsi tidak valid.",400)}
   catch{return err("Amplop enkripsi tidak valid.",400)}
+  // Root wallets must exist before any monthly part. No implicit activation by writes.
   const revision=expectedRevision+1;
-  const result=expectedRevision===0
-    ?await db.prepare("INSERT INTO private_vaults(owner,revision,iv,ciphertext) VALUES(?,?,?,?) ON CONFLICT(owner) DO NOTHING").bind(owner,revision,iv,ciphertext).run()
-    :await db.prepare("UPDATE private_vaults SET revision=?,iv=?,ciphertext=?,updated_at=CURRENT_TIMESTAMP WHERE owner=? AND revision=?").bind(revision,iv,ciphertext,owner,expectedRevision).run();
+  let result;
+  if(expectedRevision===0){
+    const sql=part==="wallets"
+      ?"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) VALUES(?,?,?,?,?) ON CONFLICT(owner,part) DO NOTHING"
+      :"INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets') ON CONFLICT(owner,part) DO NOTHING";
+    const params=[owner,part,revision,iv,ciphertext];if(part!=="wallets")params.push(owner);
+    result=await db.prepare(sql).bind(...params).run();
+  }else{
+    result=await db.prepare("UPDATE private_vault_parts SET revision=?,iv=?,ciphertext=?,updated_at=CURRENT_TIMESTAMP WHERE owner=? AND part=? AND revision=?").bind(revision,iv,ciphertext,owner,part,expectedRevision).run();
+  }
   if(Number(result.meta?.changes)!==1)return err("Data berubah di perangkat lain. Muat ulang sebelum menyimpan.",409);
-  return json({ok:true,revision},200,headers);
+  return json({ok:true,owner,part,revision},200,headers);
 }
