@@ -60,8 +60,42 @@ function render(){
   (l.kind==='incoming'?'Donasi · ':'Pengeluaran · ')+money(l.amountRp),
   donorName(l.donorAccountId)+' / '+programName(l.programId)+' / '+String(l.occurredOn||'').slice(0,10)));
  renderPartnerships(donorName,programName);
+ renderIntake();
  refreshEvents();
 }
+function renderIntake(){
+ const types=new Map((data.accountTypes||[]).map(x=>[x.accountId,x.donorType]));
+ const published=new Map((data.publicPrograms||[]).map(x=>[x.programId,Number(x.published)===1]));
+ const form=$('form-donor-type');
+ fill($('type-account'),data.accounts.map(a=>({id:a.accountId,name:a.name+' · '+(types.get(a.accountId)||'Belum ditentukan')})),'Pilih donatur');
+ form.elements.donorType.value=types.get(form.elements.accountId.value)||'';
+ const publication=$('form-public-program');
+ publication.elements.published.value=published.get(publication.elements.programId.value)?'true':'false';
+ $('intake-partial').hidden=!data.intakePartial;
+ showList('intakes',data.intakes||[],(parent,i)=>{
+   const row=node('div',undefined,'admin-record'),detail=node('div');
+   const amount=i.kind==='money'?money(i.amountRp):i.goods;
+   detail.append(node('strong',i.name+' · '+i.programTitle),node('small',i.donorType+' · '+amount+' · '+i.contactEmail),node('small',i.status+' · '+String(i.createdAt||'').slice(0,10)));
+   if(i.note)detail.append(node('small',i.note));
+   if(i.reviewNote)detail.append(node('small','Catatan: '+i.reviewNote));
+   row.append(detail);
+   if(i.status==='menunggu'){
+     const btn=node('button','Tinjau','primary');btn.type='button';
+     btn.addEventListener('click',()=>{
+       const review=$('form-intake');review.reset();review.elements.id.value=i.id;
+       $('review-title').textContent=i.name+' — '+i.programTitle;review.hidden=false;review.scrollIntoView({block:'center'});review.elements.status.focus({preventScroll:true});
+     });row.append(btn);
+   }
+   parent.append(row);
+ });
+}
+$('type-account').addEventListener('change',()=>{
+ $('form-donor-type').elements.donorType.value=(data?.accountTypes||[]).find(x=>x.accountId===$('type-account').value)?.donorType||'';
+});
+$('form-public-program').elements.programId.addEventListener('change',()=>{
+ const form=$('form-public-program');form.elements.published.value=(data?.publicPrograms||[]).some(x=>x.programId===form.elements.programId.value&&Number(x.published)===1)?'true':'false';
+});
+$('cancel-intake').addEventListener('click',()=>{$('form-intake').hidden=true;$('form-intake').reset()});
 function renderPartnerships(donorName,programName){
  const partnerships=data.partnerships||[],benefits=data.benefits||[];
  fill($('choose-partnership'),partnerships.map(p=>({id:p.id,name:p.title+' · '+donorName(p.donorAccountId)})),'Pilih kemitraan');
@@ -107,6 +141,7 @@ $('choose-event').addEventListener('change',()=>{
 function formValues(form){
  const p=Object.fromEntries(new FormData(form).entries());
  if(form.id==='form-benefit')p.partnershipId=form.elements.partnershipId.value;
+ if(form.id==='form-public-program')p.published=p.published==='true';
  for(const key of ['amountRp','progressPercent','targetCount','actualCount'])if(key in p&&p[key]!=='')p[key]=Number(p[key]);
  return p;
 }
@@ -118,6 +153,7 @@ async function send(action,form){
    body:JSON.stringify({action,...formValues(form)})});
   if(!result.ok)throw Error('Penyimpanan gagal.');
   if(form.id==='form-benefit')resetBenefit();else form.reset();
+  if(form.id==='form-intake')form.hidden=true;
   await load();
   message('Data berhasil disimpan.');
  }catch(e){message(e.message||'Penyimpanan gagal.',true)}
@@ -129,7 +165,10 @@ const actions=[
  ['form-transaction','link-transaction'],
  ['form-update','publish-update'],
  ['form-partnership','save-partnership'],
- ['form-benefit','save-benefit']
+ ['form-benefit','save-benefit'],
+ ['form-donor-type','set-donor-type'],
+ ['form-public-program','set-public-program'],
+ ['form-intake','review-intake']
 ];
 for(const [id,action] of actions){
  $(id).addEventListener('submit',event=>{event.preventDefault();void send(action,event.currentTarget)});
