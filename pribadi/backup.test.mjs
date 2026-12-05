@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {newKey,sealPart,emptyLedger,ledgerPart} from "./vault.mjs";
-import {parseRecovery,makeBackup,verifyBackup,manifestEqual} from "./backup.mjs";
+import {newKey,sealPart,emptyLedger,ledgerPart,openPart,combineParts} from "./vault.mjs";
+import {parseRecovery,makeBackup,verifyBackup,manifestEqual,prepareRestore} from "./backup.mjs";
 const owner="account:test",l={...emptyLedger(),wallets:[{id:"a",name:"Bank",opening:1000}],transactions:[{id:"t",date:"2026-12-05",type:"expense",wallet:"a",amount:10,category:"Belanja",note:"private"}]};
 test("encrypted backup has no plaintext, decrypts with recovery key, refuses foreign owner and altered ciphertext",async()=>{
  const {key,recovery}=await newKey(),records=[];
@@ -18,4 +18,13 @@ test("encrypted backup has no plaintext, decrypts with recovery key, refuses for
 });
 test("manifest verification refuses changed revision and duplicate part",()=>{
  const a=[{part:"wallets",revision:1},{part:"2026-12",revision:2}];assert.equal(manifestEqual(a,[...a].reverse()),true);assert.equal(manifestEqual(a,[a[0],a[0]]),false);assert.equal(manifestEqual(a,[a[0],{...a[1],revision:3}]),false);
+});
+
+test("restore validates and reencrypts complete backup at revision one",async()=>{
+ const {key}=await newKey(),records=[];
+ for(const part of ["wallets","2026-12"])records.push({part,revision:7,...await sealPart(key,owner,part,7,ledgerPart(l,part))});
+ const restored=await prepareRestore(makeBackup(owner,records),owner,key),parts=new Map();
+ for(const record of restored.records)parts.set(record.part,await openPart(key,owner,{...record,revision:1}));
+ assert.equal(combineParts(parts).transactions[0].note,"private");assert.equal(restored.transactions,1);
+ const tooMany={records:Array.from({length:13},()=>records[0])};await assert.rejects(()=>prepareRestore(tooMany,owner,key));
 });

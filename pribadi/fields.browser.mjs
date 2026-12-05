@@ -1,10 +1,11 @@
 import {chromium} from "playwright-core";
-import {existsSync,readFileSync} from "node:fs";
+import {existsSync,readFileSync,mkdirSync} from "node:fs";
+import {verifyBackup} from "./backup.mjs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {resolve,extname} from "node:path";
 import {newKey,sealPart,ledgerPart,emptyLedger,openPart} from "./vault.mjs";
-const root=resolve("pribadi");
+const root=resolve("pribadi");const screenshots=process.env.F4_SCREENSHOTS;if(screenshots)mkdirSync(screenshots,{recursive:true});
 const server=createServer((req,res)=>{
  const path=resolve(root,"."+new URL(req.url,"http://localhost").pathname.replace(/^\/pribadi/,""));
  const file=path===root?root+"/index.html":path;
@@ -21,7 +22,7 @@ try{
  const initial=new Map();for(const part of ["wallets",month])initial.set(part,{part,revision:1,...await sealPart(generated.key,owner,part,1,ledgerPart(fixture,part))});
  for(const width of [390,768,1366]){
   const page=await browser.newPage({viewport:{width,height:800}}),errors=[];
-  page.on("pageerror",e=>errors.push(e.message));
+  page.on("pageerror",e=>errors.push(e.message));page.on("dialog",dialog=>dialog.accept());
   let ready=false,version=2;const records=new Map(initial),posts=[];
   await page.route("https://api.flamboyan4.web.id/**",async route=>{
    const req=route.request(),url=new URL(req.url()),headers={"access-control-allow-origin":origin,"access-control-allow-credentials":"true","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type"};
@@ -60,7 +61,8 @@ try{
   assert.match(await page.locator("#total").innerText(),/••/);
   await page.locator("#privacy").click();assert.match(await page.locator("#total").innerText(),/6\.350\.000/);
   const fit=async label=>{const d=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));assert.ok(d.body<=d.viewport+1,label+JSON.stringify(d));assert.ok(d.fields.every(x=>x.font==="16px"&&x.nowrap==="nowrap"&&x.height>=44),label+JSON.stringify(d))};
-  await fit("home");await page.locator('[data-action="expense"]').click();
+  const snap=async name=>{if(screenshots)await page.screenshot({path:screenshots+"/"+width+"-"+name+".png",fullPage:true,animations:"disabled"})};
+  await fit("home");await snap("home");await page.locator('[data-action="expense"]').click();
   assert.equal(await page.locator("#transaction-entry").isVisible(),true);
   assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"bank");
   await page.locator('#transaction-form input[name="amount"]').fill("10000");
@@ -68,14 +70,41 @@ try{
   await page.locator('#transaction-form button:not([type])').click();
   await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"),{},{timeout:15000});
   assert.equal(posts.length,1);const saved=await openPart(generated.key,owner,posts[0]);assert.equal(saved.transactions.some(t=>t.category==="Uji lokal"&&t.amount===10000),true);
-  await fit("entry");await page.locator('[data-transaction-view="history"]').click();
+  await fit("entry");await snap("entry");await page.locator('[data-transaction-view="history"]').click();
   await page.locator("#transactions .transaction-item summary").first().click();assert.equal(await page.locator("#transactions .transaction-item[open] .transaction-tools").isVisible(),true);await fit("history");
+  const corrected=page.locator("#transactions .transaction-item").filter({hasText:"Uji lokal"});
+  if(!(await corrected.locator("summary").evaluate(el=>el.parentElement.open)))await corrected.locator("summary").click();
+  await corrected.getByRole("button",{name:"Koreksi transaksi",exact:true}).click();
+  await page.locator('#correction-form input[name="amount"]').fill("20000");
+  await page.locator('#correction-form button[type="submit"]').click();
+  await page.locator("#correction-editor").waitFor({state:"hidden"});
+  assert.equal(posts.length,2);let current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.find(t=>t.category==="Uji lokal").amount,20000);
+  await snap("history");
   await page.locator('[data-transaction-view="routine"]').click();await fit("routines");
   await page.locator('[data-nav="wallets"]').click();await fit("wallets");
   await page.locator("#wallet-add").click();await fit("wallet form");await page.locator("#wallet-cancel").click();
   await page.locator('[data-nav="reports"]').click();
-  for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view)}
-  await page.locator('[data-nav="settings"]').click();await fit("settings");await page.locator("#delete-tools summary").click();await fit("delete form");
+  for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view);await snap(view)}
+  await page.locator("#wealth-debts").getByRole("button",{name:"Bayar",exact:true}).click();
+  assert.equal(await page.locator('#settlement-form select[name="wallet"]').inputValue(),"bank");
+  await page.locator('#settlement-form input[name="amount"]').fill("100000");
+  await page.locator('#settlement-form button[type="submit"]').click();await page.locator("#settlement-editor").waitFor({state:"hidden"});
+  assert.equal(posts.length,3);current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.filter(t=>t.wealthId==="d").reduce((n,t)=>n+t.amount,0),100000);
+  assert.match(await page.locator("#wealth-debts").innerText(),/200\.000/);
+  await page.locator('[data-report-view="statement"]').click();
+  const excelEvent=page.waitForEvent("download");await page.locator("#statement-csv").click();const excel=await excelEvent;
+  assert.ok(excel.suggestedFilename().endsWith(".xlsx"));assert.equal(readFileSync(await excel.path()).readUInt32LE(0),0x04034b50);
+  await page.locator('[data-nav="settings"]').click();await fit("settings");await snap("settings");
+  const backupEvent=page.waitForEvent("download");await page.locator("#backup-export").click();const download=await backupEvent;
+  const contents=JSON.parse(readFileSync(await download.path(),"utf8"));assert.equal((await verifyBackup(contents,owner,generated.key)).transactions,4);
+  await page.locator("#recovery-tools summary").click();
+  await page.locator("#recovery-check").setInputFiles({name:"recovery.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({format:"f4-personal-recovery-v1",owner,recovery:generated.recovery}))});
+  await page.waitForFunction(()=>document.querySelector("#backup-status").textContent.includes("Kunci pemulihan cocok"));
+  await page.locator("#delete-tools summary").click();await fit("delete form");
+  // Change the version outside this browser. Plaintext export must fail closed.
+  version++;await page.locator('[data-nav="reports"]').click();await page.locator('[data-report-view="statement"]').click();
+  await page.locator("#statement-csv").click();await page.locator("#gate").waitFor({state:"visible"});
+  assert.match(await page.locator("#status").innerText(),/Data berubah/);assert.equal(await page.locator("#dock").isVisible(),false);assert.equal(await page.locator("#total").textContent(),"");
   assert.deepEqual(errors,[]);console.log("ENCRYPTED_APP_FLOW_OK",width,"fixture writes",posts.length);
   await page.close();
  }
