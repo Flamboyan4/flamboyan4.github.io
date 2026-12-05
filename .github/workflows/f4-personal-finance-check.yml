@@ -24,5 +24,6 @@ jobs:
           node --check pribadi/planning.mjs
           node --check pribadi/fields.mjs
           node --check pribadi/wealth.mjs
+          node --check pribadi/forecast.mjs
           node --input-type=module --check < cloudflare/worker-terpadu-operasional-teruji.js
-          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs pribadi/expense-analysis.test.mjs pribadi/statement.test.mjs pribadi/planning.test.mjs pribadi/wealth.test.mjs cloudflare/personal-finance/api.test.mjs
+          node --test pribadi/vault.test.mjs pribadi/routine.test.mjs pribadi/expense-analysis.test.mjs pribadi/statement.test.mjs pribadi/planning.test.mjs pribadi/wealth.test.mjs pribadi/forecast.test.mjs cloudflare/personal-finance/api.test.mjs
