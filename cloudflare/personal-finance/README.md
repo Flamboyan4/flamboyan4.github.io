@@ -49,3 +49,5 @@ Riwayat 30 per halaman; koreksi nominal, dompet, tanggal dalam bulan sama, catat
 
 ## Pengaturan dompet
 Nama bebas, jenis, ikon SVG, palet warna, urutan berdasarkan array, satu primary, arsip/restorasi. Default transaksi baru dari dompet utama (atau aktif pertama). Saldo awal terkunci saat edit agar tidak mengubah riwayat; koreksi melalui transaksi. Arsip hanya jika saldo saat ini nol, tidak ada transaksi mendatang dan tidak dipakai pintasan/target. Arsip tetap ada di statement, koreksi historis dan saldo agregat; pilihan transaksi baru hanya aktif. Metadata disimpan root terenkripsi. Tidak terhubung ke bank. Batas 100 dompet termasuk arsip; konflik root dan bagian bulanan lintas perangkat masih perlu penguatan. Pengujian browser alur penuh belum tersedia.
+
+Jika koreksi historis atau sinkronisasi lintas perangkat membuat saldo arsip tidak nol, dompet arsip tetap ditampilkan pada beranda dengan penanda periksa saldo, agar saldo tidak tersembunyi. Aktifkan kembali untuk transaksi baru. Koreksi historis tetap diperbolehkan.
