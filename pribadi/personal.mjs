@@ -34,15 +34,15 @@ function iconButton(label,icon,fn){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
  const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",icons[icon]);svg.append(path);b.append(svg);b.addEventListener("click",fn);return b;
 }
-function clearTemplate(){activeTemplate=null;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").hidden=true;$("template-context").textContent=""}
+function clearTemplate(){activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").hidden=true;$("template-context").textContent=""}
 function fillTransaction(t,templateId=null,detected=false,due=null){
  if(!ledger||busy)return;
  navigate("transactions");clearTemplate();
  const v=form.elements;v.type.value=t.type;toggleTarget();v.wallet.value=t.wallet;v.target.value=t.target||"";v.amount.value=t.amount;v.category.value=t.category;v.note.value=t.note||"";v.date.value=detected?t.anchor:localDate();v.priority.value=t.priority||"unknown";v.purchasePlan.value="unknown";v.productName.value=t.product?.name||"";v.quantity.value=t.product?.quantity??"";v.unit.value=t.product?.unit||"kg";$("purchase-details").open=!!t.product;
  if(templateId){activeTemplate=templateId;activeBillDue=due;$("template-context").textContent=due?"Bayar tagihan periode "+shortDate(due)+" · "+t.category:"Menggunakan pintasan: "+t.category;$("template-context").hidden=false;$("template-unlink").hidden=false}
- if(detected){reviewingSuggestion=true;form.querySelector('button[type="submit"],button:not([type])').disabled=true;$("template-context").textContent="Tinjau pola terdeteksi. Simpan sebagai pintasan terlebih dahulu.";$("template-context").hidden=false;$("template-kind").value="bill";$("template-period").value=t.interval;toggleTemplatePeriod();message("Pola terdeteksi. Pilih jenis rutin dan simpan pintasan; ubah tanggal jika perlu. Jangan simpan sebagai transaksi baru kecuali benar-benar terjadi.")}
+ if(detected){reviewingSuggestion=true;form.querySelector('button[type="submit"],button:not([type])').disabled=true;$("template-context").textContent="Tinjau pola terdeteksi. Simpan sebagai pintasan terlebih dahulu.";$("template-context").hidden=false;$("template-kind").value="bill";$("template-period").value=t.interval;$("template-first-due").value="";toggleTemplatePeriod();message("Pola terdeteksi. Pilih jenis rutin dan simpan pintasan; ubah tanggal jika perlu. Jangan simpan sebagai transaksi baru kecuali benar-benar terjadi.")}
  else message("Periksa tanggal dan nominal sebelum menyimpan transaksi atau pintasan.");
- form.scrollIntoView({block:"start",behavior:"auto"});
+ refreshFields();form.scrollIntoView({block:"start",behavior:"auto"});
 }
 function templateRow(t,mode,prediction=null){
  const subtitle=mode==="suggestion"?frequencyLabel(t.interval)+" · 3 transaksi terdeteksi · Perkiraan "+t.next
@@ -384,6 +384,7 @@ function renderForecast(){
  list("forecast-breakdown",[row("Saldo sekarang","Seluruh dompet (sampai hari ini)",amount(a.cash)),row("Dana target tersedia","Saldo dompet khusus",amount(a.reservedGoals)),row("Transfer target mendatang","Dari dompet non-target",amount(a.scheduledGoalIn)),row("Tambahan target bulan ini","Estimasi yang belum tercakup transfer",amount(a.goalExtra)),row("Kewajiban & pengeluaran","Perkiraan sampai akhir bulan",amount(a.expectedOut)),row("Sisa anggaran lain","Di luar pengeluaran yang telah diproyeksikan",amount(a.budgetReserve)),row("Pemasukan mendatang","Hanya masuk proyeksi saldo akhir, bukan saldo bebas",amount(a.expectedIn))],"");
  const warning=[];
  if(a.free<0)warning.push("Rencana tercatat melebihi saldo yang tersedia"+(visible?" sebesar "+amount(-a.free):"")+".");
+ if(a.bills.some(b=>b.duplicate))warning.push("Ada periode dengan beberapa catatan pembayaran. Periksa riwayat transaksi.");
  if(a.hasUndatedDebt)warning.push("Ada utang tanpa jatuh tempo yang belum masuk proyeksi bulan ini.");
  warning.push("Perkiraan belum mencakup transaksi yang tidak dicatat. Tagihan rutin dan utang yang sama dapat tumpang tindih.");
  $("forecast-warning").textContent=warning.join(" ");

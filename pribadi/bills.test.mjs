@@ -7,7 +7,8 @@ const bill={id:"r",kind:"bill",type:"expense",wallet:"w",target:null,amount:200,
 const pay=(id,date,due)=>({id,date,type:"expense",wallet:"w",amount:200,category:"Internet",note:"",templateId:"r",routineDue:due});
 test("fixed dates survive early payment and short February",()=>{
  const tx=[pay("x","2026-12-05","2026-12-31"),pay("y","2027-02-27","2027-01-31")];
- assert.equal(nextBillOccurrence(bill,tx,"2026-12-05").due,"2027-01-31");
+ assert.equal(nextBillOccurrence(bill,tx.slice(0,1),"2026-12-05").due,"2027-01-31");
+ assert.equal(nextBillOccurrence(bill,tx,"2026-12-05").due,"2027-02-28");
  const rows=billOccurrences(bill,tx,"2027-03-01","2027-03-31");
  assert.deepEqual(rows.map(x=>[x.due,x.status]),[["2026-12-31","paid"],["2027-01-31","paid"],["2027-02-28","overdue"],["2027-03-31","open"]]);
  assert.throws(()=>assertBillPayment(bill,tx,"2026-12-31"));assert.equal(isBillOccurrence(bill,"2027-03-30"),false);
