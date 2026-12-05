@@ -71,11 +71,11 @@ export function validateLedger(l){
    if(!g||!text(g.id,80)||goalIds.has(g.id)||!text(g.name,80)||!ids.has(g.wallet)||goalWallets.has(g.wallet)||!money(g.target)||g.target===0||(g.deadline!==null&&!date(g.deadline)))throw Error("Target atau dompet tabungan tidak valid.");
    goalIds.add(g.id);goalWallets.add(g.wallet);
   }
-  const wealth=l.wealth??[],wealthIds=new Set();
+  const wealth=l.wealth??[],wealthIds=new Set(),wealthById=new Map();
   if(!Array.isArray(wealth)||wealth.length>300)throw Error("Daftar kekayaan tidak valid.");
   for(const e of wealth){
    if(!e||!text(e.id,80)||wealthIds.has(e.id)||!["asset","debt","receivable"].includes(e.kind)||!text(e.name,80)||!money(e.value)||!date(e.asOf)||(e.due!==null&&!date(e.due))||typeof e.note!=="string"||e.note.length>200)throw Error("Aset, utang atau piutang tidak valid.");
-   wealthIds.add(e.id);
+   wealthIds.add(e.id);wealthById.set(e.id,e);
   }
   const templates=l.templates??[];
   if(!Array.isArray(templates)||templates.length>200)throw Error("Daftar favorit tidak valid.");
@@ -88,7 +88,7 @@ export function validateLedger(l){
   }
   for(const t of l.transactions){
     if(!text(t.id,80)||txIds.has(t.id)||!ids.has(t.wallet)||!date(t.date)||!money(t.amount)||t.amount===0||!["income","expense","transfer"].includes(t.type)||typeof t.note!=="string"||t.note.length>200||!text(t.category,80))throw Error("Transaksi tidak valid.");
-    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");if(t.templateId!=null&&!text(t.templateId,80))throw Error("Referensi favorit tidak valid.");if(t.routineDue!=null&&(t.type!=="expense"||!text(t.templateId,80)||!date(t.routineDue)||!/^20/.test(t.routineDue)))throw Error("Periode pembayaran tidak valid.");if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");validatePurchase(t);txIds.add(t.id)
+    if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");if(t.templateId!=null&&!text(t.templateId,80))throw Error("Referensi favorit tidak valid.");if(t.routineDue!=null&&(t.type!=="expense"||!text(t.templateId,80)||!date(t.routineDue)||!/^20/.test(t.routineDue)))throw Error("Periode pembayaran tidak valid.");if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");if(t.wealthId!=null){const e=wealthById.get(t.wealthId);if(!e||e.kind==="asset"||t.type!==(e.kind==="debt"?"expense":"income")||t.date<e.asOf||t.templateId!=null||t.routineDue!=null||t.product!=null)throw Error("Kaitan pelunasan tidak valid.");}validatePurchase(t);txIds.add(t.id)
   }
   return l;
 }

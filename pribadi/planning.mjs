@@ -6,7 +6,7 @@ export function budgetOverview(ledger,month,today){
  validateLedger(ledger);
  if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month))throw Error("Bulan anggaran tidak valid.");
  const totals=new Map();let spent=0;
- for(const t of ledger.transactions)if(t.type==="expense"&&t.date.startsWith(month+"-")&&t.date<=today){
+ for(const t of ledger.transactions)if(t.type==="expense"&&!t.wealthId&&t.date.startsWith(month+"-")&&t.date<=today){
   const k=categoryKey(t.category);totals.set(k,sum(totals.get(k)||0,t.amount));spent=sum(spent,t.amount);
  }
  const rows=(ledger.budgets||[]).filter(b=>b.month===month).map(b=>{

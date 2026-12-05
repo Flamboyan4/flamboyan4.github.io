@@ -1,4 +1,5 @@
 // Local estimate, not automatic posting or proof of payment.
+import {settlementEntries} from "./wealth.mjs";
 import {validateLedger} from "./vault.mjs";
 import {routineForecast} from "./routine.mjs";
 import {billOccurrences} from "./bills.mjs";
@@ -45,9 +46,9 @@ export function forecastMonth(ledger,today){
   if(linked.some(x=>x.date.slice(0,7)===p.next.slice(0,7)||p.next<today))continue;
   push({id:"routine:"+t.id,date:p.next,label:t.note?t.category+" · "+t.note:t.category,category:t.category,kind:t.kind==="bill"?"bill":"consumable",templateId:t.id,out:t.amount,in:0});
  }
- for(const e of ledger.wealth||[]){
-  if(e.kind==="debt"&&e.value>0&&e.due&&e.due<=end)push({id:"debt:"+e.id,date:e.due,label:e.name,category:null,kind:"debt",out:e.value,in:0});
-  if(e.kind==="receivable"&&e.value>0&&e.due&&e.due>=today&&e.due<=end)push({id:"receivable:"+e.id,date:e.due,label:e.name,category:null,kind:"receivable",out:0,in:e.value});
+ for(const e of settlementEntries(ledger,today)){
+  if(e.kind==="debt"&&e.value>0&&e.due&&e.due<=end)push({id:"debt:"+e.id,date:e.due,label:e.name,category:null,kind:"debt",wealthId:e.id,out:e.value,in:0});
+  if(e.kind==="receivable"&&e.value>0&&e.due&&e.due>=today&&e.due<=end)push({id:"receivable:"+e.id,date:e.due,label:e.name,category:null,kind:"receivable",wealthId:e.id,out:0,in:e.value});
  }
  const cash=total([...balances.values()]),reservedGoals=total(goals.map(g=>g.saved));
  const budget=budgetOverview(ledger,month,today);
@@ -61,5 +62,5 @@ export function forecastMonth(ledger,today){
  events.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  let running=cash;
  const timeline=events.map(e=>{running=add(add(running,e.in),-e.out);return {...e,projectedBalance:running,late:e.date<today}});
- return {today,end,cash,reservedGoals,scheduledGoalIn,goalExtra,budgetReserve,expectedOut,expectedIn,free,projected,timeline,bills:billRows,hasUndatedDebt:(ledger.wealth||[]).some(e=>e.kind==="debt"&&e.value>0&&!e.due)};
+ return {today,end,cash,reservedGoals,scheduledGoalIn,goalExtra,budgetReserve,expectedOut,expectedIn,free,projected,timeline,bills:billRows,hasUndatedDebt:settlementEntries(ledger,today).some(e=>e.kind==="debt"&&e.value>0&&!e.due)};
 }

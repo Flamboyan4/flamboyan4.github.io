@@ -26,12 +26,12 @@ export function buildStatement(ledger,{from,to,wallet="all"}){
   if(kind==="income")bucket.income=add(bucket.income,credit);
   if(kind==="expense")bucket.expense=add(bucket.expense,debit);
   monthly.set(m,bucket);
-  rows.push({id:t.id,date:t.date,kind,category:t.category,note:t.note,source:names.get(t.wallet),target:t.target?names.get(t.target):null,amount:t.amount,credit,debit,balance:running});
+  rows.push({id:t.id,date:t.date,kind:t.wealthId?(t.type==="expense"?"debt-payment":"receivable-payment"):kind,category:t.category,note:t.note,source:names.get(t.wallet),target:t.target?names.get(t.target):null,amount:t.amount,credit,debit,balance:running});
  }
  const closing=rows.length?running:opening;
  return {from,to,wallet,walletName:all?"Semua dompet":names.get(wallet),opening,closing,income,expense,transferIn,transferOut,rows,categories:[...categories].map(([label,total])=>({label,total})).sort((a,b)=>b.total-a.total||a.label.localeCompare(b.label,"id")),monthly:[...monthly.values()]};
 }
-export const kindLabel=k=>({income:"Pemasukan",expense:"Pengeluaran","transfer-in":"Transfer masuk","transfer-out":"Transfer keluar",internal:"Transfer internal"}[k]||k);
+export const kindLabel=k=>({income:"Pemasukan",expense:"Pengeluaran","transfer-in":"Transfer masuk","transfer-out":"Transfer keluar",internal:"Transfer internal","debt-payment":"Pelunasan utang","receivable-payment":"Penerimaan piutang"}[k]||k);
 // Spreadsheet-safe CSV for applications that evaluate formula-like cells.
 export function csvCell(value){
  let s=String(value??"");if(/^[\s\u0000-\u001f]*[=+@-]/.test(s)&&typeof value!=="number")s="'"+s;

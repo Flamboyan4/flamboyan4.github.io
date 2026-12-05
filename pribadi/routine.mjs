@@ -13,7 +13,7 @@ export const frequencyLabel=n=>n===1?"Setiap bulan":n===12?"Setiap tahun":"Setia
 export function detectRecurring(transactions,today,templates=[]){
  const groups=new Map(),existing=new Set(templates.filter(t=>t.kind!=="favorite").map(signature));
  for(const tx of transactions){
-  if(tx.type!=="expense"||tx.date>today||!Number.isSafeInteger(tx.amount)||tx.amount<=0)continue;
+  if(tx.type!=="expense"||tx.wealthId||tx.date>today||!Number.isSafeInteger(tx.amount)||tx.amount<=0)continue;
   const sig=signature(tx);if(existing.has(sig))continue;
   if(!groups.has(sig))groups.set(sig,[]);groups.get(sig).push(tx);
  }

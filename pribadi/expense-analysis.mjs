@@ -48,7 +48,7 @@ export function analyzeExpenses(transactions,today,period="week"){
   const side=within(t.date,windows.currentStart,windows.currentEnd)?"current":within(t.date,windows.previousStart,windows.previousEnd)?"previous":null;
   if(!side)continue;
   if(side==="previous")previousRecords++;else currentRecords++;
-  if(t.type!=="expense"||!Number.isSafeInteger(t.amount)||t.amount<=0)continue;
+  if(t.type!=="expense"||t.wealthId||!Number.isSafeInteger(t.amount)||t.amount<=0)continue;
   const key=norm(t.category),label=t.category.trim();
   if(!categories.has(key))categories.set(key,bucket(label));
   const c=categories.get(key);add(totals,t,side);add(c,t,side);
