@@ -886,6 +886,16 @@ function auditPage(){
    budget.textContent='Kuota internal pribadi: '+q.used.toLocaleString('id-ID')+' / '+q.limit.toLocaleString('id-ID')+' unit · reset 07.00 WIB. Ini bukan pemakaian Cloudflare.';
    if(q.status==='exhausted')budget.textContent+=' Batas tercapai.';
   }else budget.textContent='Kuota internal pribadi belum dapat dibaca.';
+  const u=data.usage;
+  if(u?.status==='not_connected')usage.textContent='Pemakaian Cloudflare belum terhubung. Token analitik baca diperlukan.';
+  else if(u&&(u.status==='ready'||u.status==='partial')){
+   const lines=['Analitik Cloudflare · seluruh akun · '+u.day+' UTC'];
+   if(u.workers?.status==='ready')lines.push('Worker: '+u.workers.requests.toLocaleString('id-ID')+' request · '+u.workers.errors.toLocaleString('id-ID')+' error');
+   else lines.push('Metrik Worker belum tersedia');
+   if(u.d1?.status==='ready')lines.push('D1: '+u.d1.rowsRead.toLocaleString('id-ID')+' baris dibaca · '+u.d1.rowsWritten.toLocaleString('id-ID')+' baris ditulis');
+   else lines.push('Metrik D1 belum tersedia');
+   lines.push('Estimasi analitik; dapat tertunda atau disampling. Bukan tagihan resmi.');usage.textContent=lines.join(' | ');
+  }else usage.textContent='Analitik Cloudflare belum dapat dibaca. Periksa izin token dan ketersediaan dataset.';
   updated.textContent='Diperiksa '+new __f4.globals.Date(data.checkedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB.';
  }
  async function checkInfrastructure(){

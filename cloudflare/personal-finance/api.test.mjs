@@ -99,3 +99,29 @@ test("shared daily budget: rejects excess across owners, resets UTC, caps pilot"
  const after=db.prepare("SELECT generation,version FROM private_vault_state WHERE owner=?").get(key);
  assert.equal(after.generation,day);assert.equal(after.version,1);
 });
+
+test("account analytics read-only, role guard, no secret leakage, partial and missing data",async()=>{
+ const original=globalThis.fetch;let calls=0;
+ const token="fixture-read-only-token",account="a".repeat(32);
+ const main={prepare(sql){if(sql==="SELECT 1 AS ready")return {first:async()=>({ready:1})};return auth.prepare(sql)}};
+ const personal={prepare(sql){if(sql.startsWith("SELECT 1 AS ready WHERE"))return {first:async()=>({ready:1})};return storage.prepare(sql)}};
+ const infra=(session,extra={})=>worker.fetch(new Request("https://api.flamboyan4.web.id/api/v2/admin/infrastructure",{headers:{cookie:"f4_session="+session,origin:"https://flamboyan4.web.id"}}),{...env,DB:main,PERSONAL_DB:personal,CF_ANALYTICS_TOKEN:token,CF_ANALYTICS_ACCOUNT_ID:account,...extra});
+ try{
+  globalThis.fetch=async(url,options)=>{
+   calls++;assert.equal(url,"https://api.cloudflare.com/client/v4/graphql");assert.equal(options.headers.Authorization,"Bearer "+token);assert.equal(options.redirect,"error");
+   const body=JSON.parse(options.body);assert.equal(body.variables.accountTag,account);
+   const key=body.query.includes("workersInvocationsAdaptive")?"workersInvocationsAdaptive":"d1AnalyticsAdaptiveGroups";
+   return Response.json({data:{viewer:{accounts:[{[key]:[{sum:key==="workersInvocationsAdaptive"?{requests:100,errors:2}:{rowsRead:250,rowsWritten:50}}]}]}}});
+  };
+  assert.equal((await infra(tokens.a)).status,403);assert.equal(calls,0);
+  const res=await infra(tokens.b),data=await res.json();
+  assert.equal(data.usage.status,"ready");assert.equal(data.usage.scope,"account");assert.equal(data.usage.workers.requests,100);assert.equal(data.usage.d1.rowsWritten,50);
+  assert.equal(calls,2);assert.equal(JSON.stringify(data).includes(token),false);assert.equal(JSON.stringify(data).includes(account),false);
+  await infra(tokens.b);assert.equal(calls,2);
+  globalThis.fetch=async(url,options)=>{const query=JSON.parse(options.body).query;if(query.includes("workersInvocationsAdaptive"))return Response.json({errors:[{message:"secret upstream error"}]});return Response.json({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:10,rowsWritten:0}}]}]}}})};
+  const partial=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"b".repeat(32)})).json();assert.equal(partial.usage.status,"partial");assert.equal(partial.usage.workers.status,"unavailable");assert.equal(partial.usage.d1.rowsWritten,0);assert.equal(JSON.stringify(partial).includes("secret upstream error"),false);
+  const missing=await(await infra(tokens.b,{CF_ANALYTICS_TOKEN:""})).json();assert.equal(missing.usage.status,"not_connected");
+  globalThis.fetch=async()=>Response.json({data:{viewer:{accounts:[{workersInvocationsAdaptive:[],d1AnalyticsAdaptiveGroups:[]}]}}});
+  const empty=await(await infra(tokens.b,{CF_ANALYTICS_ACCOUNT_ID:"c".repeat(32)})).json();assert.equal(empty.usage.status,"unavailable");assert.equal(empty.usage.d1.status,"no_data");assert.equal("rowsRead" in empty.usage.d1,false);
+ }finally{globalThis.fetch=original}
+});

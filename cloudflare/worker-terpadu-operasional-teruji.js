@@ -9273,6 +9273,41 @@ function f4PersonalAccess(env,who){
  const owners=f4PrivateOwners(env);return owners.length<=F4_PRIVATE_PILOT_MAX&&owners.includes(f4PersonalOwner(who));
 }
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
+// Read-only account analytics; never use the deploy token or return raw upstream data.
+const F4_ANALYTICS_ENDPOINT="https://api.cloudflare.com/client/v4/graphql";
+let f4AnalyticsCache=null,f4AnalyticsPending=null;
+async function f4CloudflareUsage(env){
+ const token=env.CF_ANALYTICS_TOKEN,account=env.CF_ANALYTICS_ACCOUNT_ID;
+ if(typeof token!=="string"||!token.trim()||typeof account!=="string"||! /^[a-f0-9]{32}$/i.test(account))return {status:"not_connected",source:"Cloudflare Dashboard"};
+ const now=new Date(),day=now.toISOString().slice(0,10),start=day+"T00:00:00Z",end=now.toISOString();
+ if(f4AnalyticsCache?.account===account&&f4AnalyticsCache.day===day&&f4AnalyticsCache.token===token&&Date.now()-f4AnalyticsCache.time<120000)return f4AnalyticsCache.value;
+ if(f4AnalyticsPending?.account===account&&f4AnalyticsPending.token===token)return f4AnalyticsPending.promise;
+ async function query(query,variables,key,fields){
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6500);
+  try{
+   const res=await fetch(F4_ANALYTICS_ENDPOINT,{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables}),signal:abort.signal});
+   if(!res.ok)return {status:"unavailable"};
+   const data=await res.json(),accounts=data?.data?.viewer?.accounts;
+   if(data.errors?.length||!Array.isArray(accounts)||accounts.length!==1)return {status:"unavailable"};
+   const rows=accounts[0][key];
+   if(!Array.isArray(rows)||rows.length!==1)return {status:"no_data"};
+   const sum=rows[0]?.sum,values={};
+   for(const field of fields){const v=sum?.[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>Number.MAX_SAFE_INTEGER)return {status:"unavailable"};values[field]=Math.round(v)}
+   return {status:"ready",...values};
+  }catch{return {status:"unavailable"}}finally{clearTimeout(timer)}
+ }
+ const promise=(async()=>{
+  const [workers,d1]=await Promise.all([
+   query("query F4Workers($accountTag: string!, $start: Time!, $end: Time!) { viewer { accounts(filter:{accountTag:$accountTag}) { workersInvocationsAdaptive(limit:1,filter:{datetime_geq:$start,datetime_leq:$end}) { sum { requests errors } } } } }",{accountTag:account,start,end},"workersInvocationsAdaptive",["requests","errors"]),
+   query("query F4D1($accountTag: string!, $start: Date, $end: Date) { viewer { accounts(filter:{accountTag:$accountTag}) { d1AnalyticsAdaptiveGroups(limit:1,filter:{date_geq:$start,date_leq:$end}) { sum { rowsRead rowsWritten } } } } }",{accountTag:account,start:day,end:day},"d1AnalyticsAdaptiveGroups",["rowsRead","rowsWritten"])
+  ]);
+  const status=workers.status==="ready"&&d1.status==="ready"?"ready":workers.status==="ready"||d1.status==="ready"?"partial":"unavailable";
+  const value={status,source:"Cloudflare GraphQL Analytics",scope:"account",day,checkedAt:end,workers,d1,estimated:true};
+  f4AnalyticsCache={account,token,day,time:Date.now(),value};return value;
+ })();
+ f4AnalyticsPending={account,token,promise};
+ try{return await promise}finally{if(f4AnalyticsPending?.promise===promise)f4AnalyticsPending=null}
+}
 async function f4Infrastructure(request,env,who){
  if(!who)return err("Silakan login.",401);
  if(who.role!=="superadmin")return err("Akses Superadmin diperlukan.",403);
@@ -9282,8 +9317,8 @@ async function f4Infrastructure(request,env,who){
   try{const row=await db.prepare(sql).first();return row?.ready===1?"ready":"schema_missing"}catch{return "unavailable"}
  };
  const [main,personal]=await Promise.all([probe(env.DB,"SELECT 1 AS ready"),probe(env.PERSONAL_DB,"SELECT 1 AS ready WHERE (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('private_vault_parts','private_vault_state'))=2")]);
- const budget=await f4PrivateBudgetStatus(env.PERSONAL_DB),ownerCount=f4PrivateOwners(env).length;
- return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage:{status:"not_connected",source:"Cloudflare Dashboard"}},200,{"cache-control":"no-store"});
+ const [budget,usage]=await Promise.all([f4PrivateBudgetStatus(env.PERSONAL_DB),f4CloudflareUsage(env)]),ownerCount=f4PrivateOwners(env).length;
+ return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage},200,{"cache-control":"no-store"});
 }
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
