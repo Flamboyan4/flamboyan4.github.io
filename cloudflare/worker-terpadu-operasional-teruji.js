@@ -3952,7 +3952,7 @@ async function changePassword(request, env, who) {
   }
   const old = String(p.currentPassword || ""), next = String(p.newPassword || "");
   // One minimum for member, admin and superadmin; rate limiting remains enforced at login.
-  const min = 4;
+  const min = who.role==="donatur"?8:4;
   if (next.length < min || next.length > 128) return safeError(`Password minimal ${min} karakter.`, 400);
   if(who.role==="donatur"){
     const current=await env.DB.prepare("SELECT password_hash FROM donor_accounts WHERE id=? AND status='aktif'").bind(who.id).first();
@@ -8338,6 +8338,61 @@ async function donorReady(db) {
   return !!await one(db,"SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='donor_accounts'");
 }
 __name(donorReady,"donorReady");
+
+/* CSR agreements are descriptive commitments, never a second financial ledger.
+   Only the authenticated donor and superadmin can read their records. */
+async function donorPartnershipSchema(db){
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS donor_partnerships(id TEXT PRIMARY KEY,donor_account_id TEXT NOT NULL REFERENCES donor_accounts(id),program_id TEXT NOT NULL REFERENCES donor_programs(id),title TEXT NOT NULL,starts_on TEXT NOT NULL,ends_on TEXT NOT NULL CHECK(ends_on>=starts_on),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,created_by TEXT NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_partnership_owner ON donor_partnerships(donor_account_id,starts_on)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS donor_partnership_benefits(id TEXT PRIMARY KEY,partnership_id TEXT NOT NULL REFERENCES donor_partnerships(id),title TEXT NOT NULL,target_count INTEGER NOT NULL CHECK(target_count BETWEEN 1 AND 1000000),actual_count INTEGER NOT NULL DEFAULT 0 CHECK(actual_count BETWEEN 0 AND 1000000),unit TEXT NOT NULL,due_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',proof_url TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_donor_partnership_benefits ON donor_partnership_benefits(partnership_id,due_on)")
+  ]);
+}
+async function donorPartnershipData(db,owner=null){
+  const ready=await one(db,"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('donor_partnerships','donor_partnership_benefits')");
+  if(Number(ready?.n)!==2)return {partnerships:[],benefits:[]};
+  const where=owner===null?"":" WHERE p.donor_account_id=?";
+  const params=owner===null?[]:[owner];
+  const [partnerships,benefits]=await Promise.all([
+    list(db,"SELECT p.id,p.donor_account_id AS donorAccountId,p.program_id AS programId,p.title,p.starts_on AS startsOn,p.ends_on AS endsOn,c.title AS programTitle FROM donor_partnerships p JOIN donor_programs d ON d.id=p.program_id JOIN portal_project_cards c ON c.id=d.project_id"+where+" ORDER BY p.starts_on DESC,p.id LIMIT 501",params),
+    list(db,"SELECT b.id,b.partnership_id AS partnershipId,b.title,b.target_count AS targetCount,b.actual_count AS actualCount,b.unit,b.due_on AS dueOn,b.note,b.proof_url AS proofUrl FROM donor_partnership_benefits b JOIN donor_partnerships p ON p.id=b.partnership_id"+where+" ORDER BY b.due_on,b.id LIMIT 2001",params)
+  ]);
+  if(partnerships.length>500||benefits.length>2000)throw Error("Daftar kemitraan melebihi batas laporan.");
+  return {partnerships,benefits};
+}
+async function donorPartnershipWrite(db,p,who,audit){
+  const clean=(v,max)=>{const x=String(v??"").trim();if(x.length>max||/[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x))throw Error("Isian tidak valid.");return x};
+  const action=p.action;
+  try{
+    if(action==="save-partnership"){
+      const donorId=clean(p.donorAccountId,150),programId=clean(p.programId,150),title=clean(p.title,160),start=clean(p.startsOn,10),end=clean(p.endsOn,10);
+      if(!donorId||!programId||!title||!validDate(start)||!validDate(end)||end<start)return safeError("Donatur, program, judul dan periode wajib valid.",400);
+      const [donor,program]=await Promise.all([one(db,"SELECT id FROM donor_accounts WHERE id=? AND status='aktif'",[donorId]),one(db,"SELECT id FROM donor_programs WHERE id=? AND status='aktif'",[programId])]);
+      if(!donor||!program)return safeError("Donatur atau program tidak aktif.",404);
+      const id="donor:partnership:"+crypto.randomUUID();
+      await db.batch([db.prepare("INSERT INTO donor_partnerships(id,donor_account_id,program_id,title,starts_on,ends_on,created_by) VALUES(?,?,?,?,?,?,?)").bind(id,donorId,programId,title,start,end,who.id),audit(action,id,{donorId,programId,title,start,end})]);
+      return json({ok:true,id},201);
+    }
+    if(action==="save-benefit"){
+      const partnershipId=clean(p.partnershipId,150),idInput=clean(p.id,150),title=clean(p.title,160),unit=clean(p.unit,50),due=clean(p.dueOn,10),note=clean(p.note,1500),proof=clean(p.proofUrl,1200);
+      const target=Number(p.targetCount),actual=Number(p.actualCount);
+      if(!partnershipId||!title||!unit||!validDate(due)||!Number.isSafeInteger(target)||target<1||target>1000000||!Number.isSafeInteger(actual)||actual<0||actual>1000000||(proof&&!urlSafe(proof)))return safeError("Judul, target, realisasi, satuan, tanggal atau bukti tidak valid.",400);
+      const partnership=await one(db,"SELECT id,starts_on,ends_on FROM donor_partnerships WHERE id=?",[partnershipId]);
+      if(!partnership)return safeError("Kemitraan tidak ditemukan.",404);
+      if(due<partnership.starts_on||due>partnership.ends_on)return safeError("Tenggat harus berada dalam periode kemitraan.",400);
+      const old=idInput?await one(db,"SELECT * FROM donor_partnership_benefits WHERE id=? AND partnership_id=?",[idInput,partnershipId]):null;
+      if(idInput&&!old)return safeError("Manfaat tidak ditemukan pada kemitraan ini.",404);
+      const id=old?idInput:"donor:benefit:"+crypto.randomUUID();
+      const values=[title,target,actual,unit,due,note,proof];
+      const change=old?db.prepare("UPDATE donor_partnership_benefits SET title=?,target_count=?,actual_count=?,unit=?,due_on=?,note=?,proof_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND partnership_id=?").bind(...values,id,partnershipId):db.prepare("INSERT INTO donor_partnership_benefits(title,target_count,actual_count,unit,due_on,note,proof_url,id,partnership_id) VALUES(?,?,?,?,?,?,?,?,?)").bind(...values,id,partnershipId);
+      await db.batch([change,audit(action,id,{before:old,partnershipId,title,target,actual,unit,due,note,proof})]);
+      return json({ok:true,id},old?200:201);
+    }
+    return safeError("Aksi kemitraan tidak tersedia.",400);
+  }catch(e){return safeError("Kemitraan belum dapat disimpan. Periksa kembali isian.",400)}
+}
+
 async function donorDashboardApi(env,who) {
   const denied=requireRole(who,["donatur"]);if(denied)return denied;
   const db=env.DB;
@@ -8353,7 +8408,8 @@ async function donorDashboardApi(env,who) {
   ]);
   const receivedRp=programs.reduce((sum,p)=>sum+Number(p.receivedRp||0),0);
   const spentRp=programs.reduce((sum,p)=>sum+Number(p.spentRp||0),0);
-  return json({ok:true,donor,summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
+  const partnershipData=await donorPartnershipData(db,donor.id);
+  return json({ok:true,donor,...partnershipData,summary:{receivedRp,spentRp,remainingRp:receivedRp-spentRp,programCount:programs.length},
     programs,transactions:history.slice(0,500),historyPartial:history.length>500,updates,source:"cloudflare-d1"});
 }
 __name(donorDashboardApi,"donorDashboardApi");
@@ -8362,6 +8418,7 @@ async function donorAdminApi(request,env,who) {
   const db=env.DB;
   if(!await donorReady(db))return safeError("Terapkan migrasi donatur pada D1 terlebih dahulu.",503);
   if(request.method==="GET"){
+    await donorPartnershipSchema(db);
     const [accounts,programs,projects,links,updates,events,catalog]=await Promise.all([
       list(db,"SELECT id AS accountId,donor_name AS name,contact_name AS contactName,contact_email AS contactEmail,username,'donatur' AS role,status FROM donor_accounts ORDER BY donor_name LIMIT 200"),
       list(db,"SELECT p.id,p.project_id AS projectId,p.fund_id AS fundId,p.status,c.title FROM donor_programs p JOIN portal_project_cards c ON c.id=p.project_id ORDER BY c.title LIMIT 200"),
@@ -8371,7 +8428,7 @@ async function donorAdminApi(request,env,who) {
       list(db,"SELECT e.id,e.kind,e.occurred_on AS occurredOn,e.note,t.fund_id AS fundId, SUM(CASE WHEN e.kind='incoming' AND t.amount_rp>0 THEN t.amount_rp WHEN e.kind='outgoing' AND t.amount_rp<0 THEN -t.amount_rp ELSE 0 END) AS amountRp FROM treasury_events e JOIN treasury_entries t ON t.event_id=e.id WHERE e.kind IN ('incoming','outgoing') GROUP BY e.id,e.kind,e.occurred_on,e.note,t.fund_id HAVING amountRp>0 ORDER BY e.occurred_on DESC LIMIT 300"),
       treasuryCatalog(db)
     ]);
-    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,source:"cloudflare-d1"});
+    return json({ok:true,accounts,programs,projects,links,updates,events,catalog,...await donorPartnershipData(db),source:"cloudflare-d1"});
   }
   if(request.method!=="POST")return safeError("Metode tidak tersedia.",405);
   const origin=request.headers.get("origin");
@@ -8380,6 +8437,10 @@ async function donorAdminApi(request,env,who) {
   const action=String(p.action||"");
   const audit=(actionName,target,payload)=>db.prepare("INSERT INTO donor_audit(id,actor_account_id,action,target_id,summary_json) VALUES(?,?,?,?,?)")
     .bind("donor:audit:"+crypto.randomUUID(),who.id,actionName,target,JSON.stringify(payload));
+  if(["save-partnership","save-benefit"].includes(action)){
+    await donorPartnershipSchema(db);
+    return donorPartnershipWrite(db,p,who,audit);
+  }
   if(action==="create-account"){
     const name=String(p.name||"").trim().replace(/\s+/g," ");
     const contactName=String(p.contactName||"").trim();
