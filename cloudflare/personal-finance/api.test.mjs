@@ -179,3 +179,36 @@ test("legacy encrypted records enroll only with their original key, without modi
  assert.equal((await(await call(tokens.a,null,opt)).json()).managedKey,legacy.recovery);
  const del=await(await call(tokens.a,{expectedOwner:owner,expectedGeneration:0,expectedVersion:1,password,confirmation:"HAPUS DATA"},{...opt,query:"?action=delete"})).json();assert.equal(del.deleted,true);assert.equal(db.prepare("SELECT COUNT(*) AS n FROM private_vault_keys WHERE owner=?").get(owner).n,0);
 });
+
+test("explicit household delegation shares only the selected owner and blocks destructive actions",async()=>{
+ const resident="account:user:a",actor="account:superadmin",member="fixture-member";
+ const token="c".repeat(64),unlinked="d".repeat(64);
+ const {newKey,sealPart}=await import("../../pribadi/vault.mjs"),key=await newKey(true);
+ const access={...env,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga",PERSONAL_KEY_MASTER:"test-master-secret-"+"x".repeat(48)};
+ db.prepare("DELETE FROM private_vault_parts WHERE owner=?").run(resident);db.prepare("DELETE FROM private_vault_keys WHERE owner=?").run(resident);db.prepare("DELETE FROM private_vault_state WHERE owner=?").run(resident);
+ db.prepare("UPDATE private_vault_state SET version=0 WHERE owner='system:private-quota:v1'").run();
+ const root={part:"wallets",revision:1,...await sealPart(key.key,resident,"wallets",1,{version:2,wallets:[]})};
+ db.prepare("INSERT INTO private_vault_state(owner,version) VALUES(?,1)").run(resident);
+ db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) VALUES(?,?,?,?,?)").run(resident,root.part,root.revision,root.iv,root.ciphertext);
+ assert.equal((await call(tokens.a,{expectedOwner:resident,expectedGeneration:0,expectedVersion:1,legacyKey:key.recovery},{env:access,query:"?action=key"})).status,200);
+ let active=true;
+ const linkAuth={prepare(sql){return {bind(...args){return {first:async()=>{
+  if(sql.startsWith("SELECT a.id,a.member_id,a.role,a.status,m.display_name FROM accounts"))return active&&args[0]==="user:a"&&args[1]===member?{id:"user:a",member_id:member,role:"anggota",status:"aktif",display_name:"Fixture"}:null;
+  if(args[0]===digest(token))return {id:actor,role:"superadmin",status:"aktif"};
+  if(args[0]===digest(unlinked))return {id:"other-admin",role:"superadmin",status:"aktif"};
+  return accounts.get(args[0])||null
+ }}}}}};
+ const linked={...access,DB:linkAuth,PERSONAL_FINANCE_SHARED_OWNER:JSON.stringify({actor,target:"user:a",member})};
+ const opts={env:linked};
+ const manifest=await(await call(token,null,opts)).json();assert.equal(manifest.owner,resident);assert.equal(manifest.delegated,true);assert.equal(manifest.managedKey,key.recovery);
+ const original=await(await call(tokens.a,null,opts)).json();assert.equal(original.owner,resident);assert.equal(original.managedKey,manifest.managedKey);
+ assert.equal((await(await call(unlinked,null,{...opts,query:"?check=1&owner="+resident})).json()).owner,"account:other-admin");
+ assert.equal((await call(token,{expectedOwner:resident,expectedVersion:1,expectedGeneration:0,password,confirmation:"HAPUS DATA"},{...opts,query:"?action=delete"})).status,403);
+ assert.equal((await call(token,{expectedOwner:resident,expectedVersion:1,expectedGeneration:0,legacyKey:null},{...opts,query:"?action=key"})).status,403);
+ assert.equal((await call(token,{expectedOwner:resident,expectedVersion:1,expectedGeneration:0,password,records:[]},{...opts,query:"?action=restore"})).status,403);
+ const saved=await sealPart(key.key,resident,"wallets",2,{version:2,wallets:[]});
+ assert.equal((await call(token,{expectedOwner:resident,expectedVersion:1,expectedGeneration:0,expectedRevision:1,part:"wallets",...saved},opts)).status,200);
+ assert.equal((await(await call(tokens.a,null,{...opts,query:"?check=1"})).json()).version,2);
+ active=false;assert.equal((await call(token,null,opts)).status,403);
+ assert.equal((await call(tokens.a,null,opts)).status,200);
+});
