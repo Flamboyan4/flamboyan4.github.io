@@ -274,7 +274,7 @@ for(const width of [390,768,1366]){
    await page.waitForFunction(()=>{const b=document.querySelector(".f4-pdf-download");return !!b&&!b.disabled||!!document.querySelector(".f4-pdf-error")},{},{timeout:90000});
    assert.equal(await viewer.locator(".f4-pdf-error").count(),0,await viewer.innerText());assert.ok(await viewer.locator(".f4-pdf-page").count()>0);
    const pdfEvent=page.waitForEvent("download");await viewer.locator(".f4-pdf-download").click();const pdf=await pdfEvent;
-   assert.equal(readFileSync(await pdf.path()).subarray(0,5).toString(),"%PDF-");await viewer.locator(".f4-pdf-close").click();
+   const bytes=readFileSync(await pdf.path()),pdfText=bytes.toString("latin1");assert.equal(bytes.subarray(0,5).toString(),"%PDF-");assert.match(pdfText,/%F4PersonalVector/);assert.match(pdfText,/\/BaseFont \/Helvetica/);assert.match(pdfText,/BT \/F[12]/);assert.match(pdfText,/\(Laporan keuangan pribadi\) Tj/);assert.doesNotMatch(pdfText,/\/Subtype\s*\/Image/);assert.ok(await viewer.locator(".f4-pdf-page").first().evaluate(el=>el.naturalWidth>0));await viewer.locator(".f4-pdf-close").click();
    await viewer.waitFor({state:"hidden"});console.log("SHARED_PERSONAL_PDF_PREVIEW_OK");
   }
   await page.locator('[data-nav="settings"]').click();await fit("settings");assert.equal(await page.locator("#recovery-download").isVisible(),false);assert.equal(await page.locator("#delete-tools").isVisible(),false);assert.equal(await page.locator("#refresh-data").isVisible(),true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollbarWidth),"none");await snap("settings");await page.locator("#backup-options > summary").click();
