@@ -1,7 +1,7 @@
 import {confirmDialog,notify} from "/portal-live/site-dialog.js?v=20261206-shared-dialog-pdf-v35";
 import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-settings-manager-v60";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
-import {analyzeExpenses,expenseTips,priorityLabel as defaultPriorityLabel,priorities} from "./expense-analysis.mjs?v=20261206-priority-v55";
+import {analyzeExpenses,expenseTips,priorityLabel as defaultPriorityLabel,priorities} from "./expense-analysis.mjs?v=20261207-analysis-period-v62";
 import {buildStatement,kindLabel} from "./statement.mjs?v=20261206-statement-order-v61";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs?v=20261206-priority-v55";
 import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-report-polish-v51";
@@ -14,7 +14,7 @@ import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,u
 import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs?v=20261206-settings-manager-v60";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let managedAccess=false,linkedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
+let managedAccess=false,linkedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="month",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 let renderingHome=false;
 const showAmounts=()=>!renderingHome||visible;
@@ -278,7 +278,7 @@ function renderExpenseAnalysis(){
  const [sy,sm,sd]=start.split("-").map(Number),[ey,em,ed]=end.split("-").map(Number);
  const startLabel=sy===ey&&sm===em?String(sd):sd+" "+monthNames[sm-1]+(sy===ey?"":" "+String(sy).slice(-2));
  const endLabel=ed+" "+monthNames[em-1]+" "+(sy===ey?ey:String(ey).slice(-2));
- $("analysis-dates").textContent=startLabel+"–"+endLabel;
+ $("analysis-dates").textContent=start===end?shortDate(end):startLabel+"–"+endLabel;
  $("analysis-dates").title=shortDate(start)+" – "+shortDate(end);
  $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",a.comparable?amount(a.previous):"—"),metric("Perubahan",a.comparable?deltaText(a):"—"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else if(a.comparable){const p=document.createElement("p");p.className="planning-note";p.textContent="Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
@@ -293,7 +293,7 @@ function renderExpenseAnalysis(){
  if(t){const title=document.createElement("strong"),value=document.createElement("span");title.textContent=({driver:"Kenaikan terbesar",price:"Harga satuan naik",volume:"Jumlah pembelian naik",impulse:"Belanja impulsif",optional:"Pengeluaran opsional",discretionary:"Pengeluaran fleksibel"})[t.kind];value.textContent=[t.label,t.delta!=null?signed(t.delta):t.amount!=null?amount(t.amount):""].filter(Boolean).join(" · ");root.append(title,value)}
  document.querySelectorAll("[data-analysis-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.analysisPeriod===analysisPeriod)));
 }
-document.querySelectorAll("[data-analysis-period]").forEach(b=>b.addEventListener("click",()=>{if(!ledger)return;analysisPeriod=b.dataset.analysisPeriod;renderExpenseAnalysis()}));
+document.querySelectorAll("[data-analysis-period]").forEach(b=>b.addEventListener("click",()=>{if(!ledger)return;analysisPeriod=b.dataset.analysisPeriod;settingsPrefs.analysisPeriod=analysisPeriod;try{localStorage.setItem(settingsKey(),JSON.stringify(settingsPrefs))}catch{}renderExpenseAnalysis()}));
 $("open-analysis").addEventListener("click",()=>{navigate("reports");setReportView("analysis");$("expense-analysis").scrollIntoView({block:"start"})});
 
 const stmtSize=30;
@@ -847,12 +847,12 @@ const transactionWide=matchMedia("(min-width:1024px)");transactionWide.addEventL
 function setTransactionView(view){transactionView=view;closeFields();document.querySelector('[data-panel="transactions"]').dataset.view=view;document.querySelectorAll("[data-transaction-panel]").forEach(x=>x.hidden=!transactionWide.matches&&x.dataset.transactionPanel!==view);document.querySelectorAll("[data-transaction-view]").forEach(x=>{x.setAttribute("aria-pressed",String(x.dataset.transactionView===view));x.hidden=false});refreshFields()}
 document.querySelectorAll("[data-transaction-view]").forEach(b=>b.addEventListener("click",()=>{if(ledger){setTransactionView(b.dataset.transactionView);message("");scrollPageTop()}}));
 function navigate(next){$("statement-export-menu").open=false;closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");scrollPageTop()}
-let settingsPrefs={hideBalance:true,period:"month",badge:true,days:7};
+let settingsPrefs={hideBalance:true,period:"month",badge:true,days:7,analysisPeriod:"month"};
 const periodNames={month:"Bulan ini",previous:"Bulan lalu",year:"Tahun ini"};
 function settingsKey(){return "f4-personal-preferences:"+owner}
 function loadSettingsPreferences(){
- settingsPrefs={hideBalance:true,period:"month",badge:true,days:7};
- try{const raw=JSON.parse(localStorage.getItem(settingsKey())||"null");if(raw&&typeof raw==="object"){if(typeof raw.hideBalance==="boolean")settingsPrefs.hideBalance=raw.hideBalance;if(Object.hasOwn(periodNames,raw.period))settingsPrefs.period=raw.period;if(typeof raw.badge==="boolean")settingsPrefs.badge=raw.badge;if([1,3,7,14].includes(raw.days))settingsPrefs.days=raw.days}}catch{}
+ settingsPrefs={hideBalance:true,period:"month",badge:true,days:7,analysisPeriod:"month"};
+ try{const raw=JSON.parse(localStorage.getItem(settingsKey())||"null");if(raw&&typeof raw==="object"){if(typeof raw.hideBalance==="boolean")settingsPrefs.hideBalance=raw.hideBalance;if(Object.hasOwn(periodNames,raw.period))settingsPrefs.period=raw.period;if(typeof raw.badge==="boolean")settingsPrefs.badge=raw.badge;if([1,3,7,14].includes(raw.days))settingsPrefs.days=raw.days;if(["week","month"].includes(raw.analysisPeriod))settingsPrefs.analysisPeriod=raw.analysisPeriod}}catch{}
 }
 function persistSettingsPreferences(){
  try{localStorage.setItem(settingsKey(),JSON.stringify(settingsPrefs));message("Preferensi perangkat tersimpan.",true)}catch{message("Preferensi berlaku pada sesi ini; penyimpanan perangkat tidak tersedia.")}
@@ -919,7 +919,7 @@ async function loadPersonalIdentity(){
 }
 $("personal-avatar-photo").addEventListener("load",()=>{const photo=$("personal-avatar-photo");if(!owner||!photo.hasAttribute("src"))return;photo.hidden=false;$("personal-avatar-initials").hidden=true});
 $("personal-avatar-photo").addEventListener("error",()=>{$("personal-avatar-photo").hidden=true;$("personal-avatar-initials").hidden=false});
-function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;loadSettingsPreferences();visible=!settingsPrefs.hideBalance;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value=settingsPrefs.period;$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");finishPull();restoreReleaseNavigation()}
+function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;loadSettingsPreferences();analysisPeriod=settingsPrefs.analysisPeriod;visible=!settingsPrefs.hideBalance;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value=settingsPrefs.period;$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");finishPull();restoreReleaseNavigation()}
 function validState(data){if(!Number.isSafeInteger(data.generation)||data.generation<0||!Number.isSafeInteger(data.version)||data.version<0)throw Error("Versi data tidak valid.");return data}
 const keyScope=(account,g)=>account+"|"+g;
 function assertSession(data,expected,stamp){
