@@ -201,9 +201,7 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 [data-panel=reports] .planning-column .statement-compact:not(.report-hero){background:#f3f8f8;border:0;margin:10px 0;padding:14px;gap:10px;border-radius:14px}
 .report-section-heading{display:flex;align-items:center;justify-content:space-between}
 .report-add-action{display:flex;align-items:center;gap:5px;flex:none;background:none;color:var(--accent);padding:4px 0;min-height:40px;font-size:13px;font-weight:650}
-[data-panel=reports] .report-editor>summary{display:none}
-[data-panel=reports] .report-editor:not([open]){display:none}
-[data-panel=reports] .report-editor[open]{padding:12px;background:var(--surface);border-radius:12px;margin:8px 0}
+
 .report-warning{color:#8a5300;background:#fff5e5;padding:10px 12px;border-radius:10px;font-size:13px;margin:10px 0}
 [data-panel=reports] .forecast-event,[data-panel=reports] .planning-item{border-bottom:0}
 [data-panel=reports] .forecast-event+.forecast-event,[data-panel=reports] .planning-item+.planning-item{border-top:1px solid var(--line)}
