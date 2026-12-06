@@ -22,7 +22,7 @@ function show(kind,message,initial,options){
  return new Promise(resolve=>{
   style();const d=document.createElement('dialog');d.className='f4-site-dialog';
   d.setAttribute('aria-labelledby','f4-site-dialog-title');d.setAttribute('aria-describedby','f4-site-dialog-message');
-  d.style.setProperty('--f4-dialog-accent',location.pathname.startsWith('/bank-sampah')?'#087c6c':'#5145cd');
+  d.style.setProperty('--f4-dialog-accent',/^#[0-9a-f]{6}$/i.test(options.accent||'')?options.accent:location.pathname.startsWith('/bank-sampah')?'#087c6c':'#5145cd');
   const title=document.createElement('h2');title.id='f4-site-dialog-title';
   title.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></svg>';
   title.append(document.createTextNode(options.title||(kind==='confirm'?'Konfirmasi':kind==='prompt'?'Isi keterangan':kind==='copy'?'Salin tautan':'Pemberitahuan')));
@@ -41,6 +41,7 @@ function show(kind,message,initial,options){
   });
   footer.append(accept);d.append(footer);
   d.addEventListener('cancel',e=>{e.preventDefault();cancel()});d.addEventListener('close',cancel);
+  if(options.dismissOutside){let down=false;const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.addEventListener('pointerdown',e=>{down=outside(e)});d.addEventListener('pointercancel',()=>{down=false});d.addEventListener('click',e=>{if(down&&outside(e)){e.preventDefault();e.stopPropagation();cancel()}down=false})}
   input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accept.click()}});
   document.body.append(d);window.addEventListener('popstate',cancel);d.showModal();
   if(input){input.focus({preventScroll:true});if(kind==='copy')input.select()}else (kind==='confirm'?footer.firstElementChild:accept).focus({preventScroll:true});
