@@ -169,7 +169,39 @@ def verify_private_auto(bindings):
     for path in ("/api/v2/personal/vault","/api/v2/admin/infrastructure"):read(API+path,401)
     print("PRIVATE_AUTO_RESIDENT_ACCESS_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
 
-def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False,private_auto=False,private_managed=False):
+def private_shared_changes(call,old):
+    # Resolve immutable IDs in the live directory; never print identity or financial data.
+    assert old.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true"
+    assert old.get("PERSONAL_FINANCE_ALLOWED_OWNERS",{}).get("text")=="@warga"
+    assert old.get("PERSONAL_KEY_MASTER",{}).get("type")=="secret_text"
+    assert old.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(old["PERSONAL_DB"])!=d1_id(old["DB"])
+    def rows(binding,sql,params=()):
+        result=call("/d1/database/"+d1_id(old[binding])+"/query","POST",json.dumps({"sql":sql,"params":list(params)}).encode(),"application/json")
+        assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True,"Cannot verify account linkage"
+        return result[0].get("results") or []
+    assert rows("DB","SELECT id FROM accounts WHERE id=? AND role='superadmin' AND status='aktif'",(PILOT_ACCOUNT_ID,))==[{"id":PILOT_ACCOUNT_ID}],"Built-in manager account unavailable"
+    selector="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
+    def matches(row):
+        words=str(row.get("display_name") or "").strip().casefold().split()
+        if words and words[0].rstrip(".") in ("pak","bapak","bu","ibu","mas","mbak"):words=words[1:]
+        house="".join(str(row.get("house_code") or "").casefold().split())
+        return bool(words) and hashlib.sha256((words[0]+"|"+house).encode()).hexdigest()==selector
+    candidates=rows("DB","SELECT a.id,a.member_id,m.display_name,h.house_code FROM accounts a JOIN members m ON m.id=a.member_id JOIN households h ON h.id=m.household_id WHERE a.status='aktif' AND m.status='aktif' AND a.role IN ('anggota','admin')")
+    hits=[r for r in candidates if matches(r)]
+    assert len(hits)==1 and hits[0].get("id") and hits[0].get("member_id"),"Resident account missing or ambiguous; no link activated"
+    target=hits[0]
+    owner="account:"+target["id"]
+    assert owner!=PILOT_OWNER
+    assert rows("PERSONAL_DB","SELECT COUNT(*) AS n FROM private_vault_parts WHERE owner=?",(PILOT_OWNER,))==[{"n":0}],"Manager has separate records; no link activated"
+    assert rows("PERSONAL_DB","SELECT COUNT(*) AS n FROM private_vault_parts p JOIN private_vault_state s ON s.owner=p.owner JOIN private_vault_keys k ON k.owner=s.owner AND k.generation=s.generation WHERE p.owner=? AND p.part='wallets'",(owner,))==[{"n":1}],"Existing resident vault not verified; no link activated"
+    value=json.dumps({"actor":PILOT_ACCOUNT_ID,"target":target["id"],"member":target["member_id"]},separators=(",",":"))
+    existing=old.get("PERSONAL_FINANCE_SHARED_OWNER")
+    if existing:
+        assert existing.get("type")=="plain_text" and existing.get("text")==value,"Existing household link differs"
+        return []
+    return [{"name":"PERSONAL_FINANCE_SHARED_OWNER","type":"plain_text","text":value}]
+
+def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False,private_auto=False,private_managed=False,private_shared=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -190,7 +222,7 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     # Confirm rollback version exists before changing production.
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
-    assert sum((bool(private_pilot),bool(private_setup),bool(private_auto),bool(private_managed)))<=1, "Conflicting release modes"
+    assert sum((bool(private_pilot),bool(private_setup),bool(private_auto),bool(private_managed),bool(private_shared)))<=1, "Conflicting release modes"
     replacements=[]
     if private_managed:
         assert old.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true", "Private finance not active"
@@ -203,6 +235,8 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
         master=old.get("PERSONAL_KEY_MASTER")
         assert not master or master.get("type")=="secret_text", "Invalid key binding"
         additions=[] if master else [{"name":"PERSONAL_KEY_MASTER","type":"secret_text","text":secrets.token_urlsafe(48)}]
+    elif private_shared:
+        additions=private_shared_changes(call,old)
     elif private_auto:
         additions=[];replacements=auto_access_changes(call,old)
     elif private_pilot:
@@ -243,6 +277,10 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
                 if private_setup:verify_private_disabled(new)
                 if private_pilot:verify_private_pilot(new)
                 if private_auto:verify_private_auto(new)
+                if private_shared:
+                    assert new.get("PERSONAL_FINANCE_SHARED_OWNER",{}).get("type")=="plain_text","Shared access binding missing"
+                    read(API+"/api/v2/personal/vault",401)
+                    print("PRIVATE_HOUSEHOLD_LINK_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
                 if private_managed:
                     assert new.get("PERSONAL_KEY_MASTER",{}).get("type")=="secret_text", "Managed key binding missing"
                     read(API+"/api/v2/personal/vault",401)
