@@ -3691,8 +3691,9 @@ async function handleUnifiedApi(request, env, who) {
   if (method === "GET" && path === "/api/v2/auth/session") {
     if (!who) return err("Sesi tidak valid.", 401);
     const accountProfile = await myProfile(db, who);
+    const personalAccess=await f4PersonalContext(env,who);
     return ok({ account: { id: who.id, username: who.username, role: who.role, displayName: accountProfile.profile.nama },
-      capabilities:{personalFinance:f4PersonalAccess(env,who)},
+      capabilities:{personalFinance:!!personalAccess,...(personalAccess?.delegated?{personalFinanceOwner:personalAccess.owner,personalFinanceName:personalAccess.name}: {})},
       member: who.member_id ? { id: who.member_id, nama: who.display_name, rumah: who.house_code } : null });
   }
   if (method === "GET" && path === "/api/v2/portal/jersey-finance") return residentJerseyTreasury(db,who);
@@ -9274,6 +9275,20 @@ function f4PersonalAccess(env,who){
  if(owners.length===1&&owners[0]==="@warga")return who.status==="aktif"&&["anggota","admin","superadmin"].includes(who.role);
  return owners.length<=F4_PRIVATE_PILOT_MAX&&owners.includes(f4PersonalOwner(who));
 }
+// Explicit server-side household delegation; never use a request-controlled owner.
+async function f4PersonalContext(env,who){
+ if(!f4PersonalAccess(env,who))return null;
+ const own=f4PersonalOwner(who);
+ if(who.id!=="account:superadmin"||!env.PERSONAL_FINANCE_SHARED_OWNER)return {owner:own,delegated:false};
+ if(who.role!=="superadmin"||who.status!=="aktif")return null;
+ try{
+  const link=JSON.parse(env.PERSONAL_FINANCE_SHARED_OWNER);
+  if(!link||link.actor!==who.id||typeof link.target!=="string"||!link.target||link.target===who.id||typeof link.member!=="string"||!link.member)return null;
+  const target=await env.DB.prepare("SELECT a.id,a.member_id,a.role,a.status,m.display_name FROM accounts a JOIN members m ON m.id=a.member_id WHERE a.id=? AND a.member_id=? AND a.status='aktif' AND m.status='aktif' AND a.role IN ('anggota','admin')").bind(link.target,link.member).first();
+  if(!target||target.id!==link.target||target.member_id!==link.member||!f4PersonalAccess(env,target))return null;
+  return {owner:f4PersonalOwner(target),delegated:true,name:target.display_name};
+ }catch{return null}
+}
 // Operator diagnostics: no vault row, owner, token or financial contents are queried or returned.
 // Read-only account analytics; never use the deploy token or return raw upstream data.
 // Compatibility dates before 2026-12-22 can reject redirect:"error" before network I/O.
@@ -9395,12 +9410,13 @@ async function f4KeyEnroll(env,db,owner,g,v,data,out,stateSQL){
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
   if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return err("Keuangan pribadi belum diaktifkan.",503);
-  const owner=f4PersonalOwner(who);
-  if(!f4PersonalAccess(env,who))return err("Fitur pribadi belum tersedia untuk akun ini.",403);
+  const access=await f4PersonalContext(env,who);
+  if(!access)return err("Fitur pribadi belum tersedia untuk akun ini.",403);
+  const {owner,delegated}=access;
   const db=env.PERSONAL_DB,url=new URL(request.url),headers={"cache-control":"no-store","x-robots-tag":"noindex"};
   const stateSQL="SELECT generation,version FROM private_vault_state WHERE owner=?";
   const stateOf=rows=>rows?.[0]||{generation:0,version:0};
-  const out=(state,extra={})=>json({ok:true,owner,generation:state.generation,version:state.version,...extra},200,headers);
+  const out=(state,extra={})=>json({ok:true,owner,generation:state.generation,version:state.version,...(delegated?{delegated:true}:{}),...extra},200,headers);
   const validPart=p=>typeof p==="string"&&(p==="wallets"||/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(p));
   const validNumber=n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER-2;
   const b64=/^[A-Za-z0-9+/]+={0,2}$/;
@@ -9423,9 +9439,11 @@ async function f4PersonalVault(request,env,who){
     }
     const [s,rows]=await db.batch([db.prepare(stateSQL).bind(owner),q]);
     const state=stateOf(s.results);
+    if(delegated&&parts===null&&!env.PERSONAL_KEY_MASTER)return err("Akses pemilik belum siap.",403);
     if(parts===null&&env.PERSONAL_KEY_MASTER){
       const managed=await f4KeyRow(db,owner,state.generation);
       if(managed){const raw=await f4KeyUnwrap(env,owner,state.generation,managed);try{return out(state,{parts:rows.results||[],keyMode:"managed",managedKey:f4KeyB64(raw)})}finally{raw.fill(0)}}
+      if(delegated)return err("Buka Keuanganku melalui akun pemilik terlebih dahulu.",403);
       return out(state,{parts:rows.results||[],keyMode:(rows.results||[]).length?"legacy":"empty"});
     }
     return out(state,parts===null?{parts:rows.results||[]}:{records:rows.results||[]});
@@ -9435,6 +9453,7 @@ async function f4PersonalVault(request,env,who){
   if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
   const action=url.searchParams.get("action")||"save",max=action==="restore"?3300000:["delete","key"].includes(action)?4096:270000;
   if(!["save","delete","restore","key"].includes(action))return err("Aksi tidak valid.",400);
+  if(delegated&&action!=="save")return err("Tindakan ini hanya tersedia melalui akun pemilik Keuanganku.",403);
   if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
   let data;try{
     const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
@@ -9452,6 +9471,7 @@ async function f4PersonalVault(request,env,who){
   if(!await f4PrivateSpend(db,f4PrivateWeight(request,url)))return f4PrivateExhausted(headers);
   if(action==="key")return f4KeyEnroll(env,db,owner,g,v,data,out,stateSQL);
   const managed=env.PERSONAL_KEY_MASTER?await f4KeyRow(db,owner,g):null;
+  if(delegated&&!managed)return err("Akses pemilik belum siap.",403);
   const keyGuard=env.PERSONAL_KEY_MASTER&&!managed?" AND NOT EXISTS(SELECT 1 FROM private_vault_keys WHERE owner=? AND generation=?)":"";
   const keyGuardArgs=keyGuard?[owner,g]:[];
   if(managed&&(action==="save"||action==="restore")){
