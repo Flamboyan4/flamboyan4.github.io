@@ -40,7 +40,7 @@ try{
   await page.locator('#transaction-form button:not([type])').click();await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"));
   assert.deepEqual(posts.map(x=>x.part),["wallets",month]);assert.equal(downloads,0);
   await page.reload();await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.equal(posts.length,2);assert.match(await page.locator("#recent").innerText(),/Uji awal/);
-  await page.locator('[data-nav="settings"]').click();const event=page.waitForEvent("download");await page.locator("#recovery-download").click();const dl=await event;
+  await page.locator('[data-nav="settings"]').click();await page.locator("#backup-options summary").click();const event=page.waitForEvent("download");await page.locator("#recovery-download").click();const dl=await event;
   const raw=JSON.parse(readFileSync(await dl.path(),"utf8")),m=await import("./vault.mjs"),k=await m.importKey(raw.recovery);
   assert.equal(raw.owner,owner);assert.equal((await openPart(k,owner,posts[1])).transactions[0].amount,25000);assert.deepEqual(errors,[]);await page.close();
   console.log("FIRST_OPEN_NO_ACTIVATION_NO_DOWNLOAD_OK");
@@ -94,7 +94,7 @@ try{
   const fit=async label=>{const d=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));assert.ok(d.body<=d.viewport+1,label+JSON.stringify(d));assert.ok(d.fields.every(x=>x.font==="16px"&&x.nowrap==="nowrap"&&x.height>=44),label+JSON.stringify(d))};
   const snap=async name=>{if(screenshots)await page.screenshot({path:screenshots+"/"+width+"-"+name+".png",fullPage:true,animations:"disabled"})};
   await fit("home");await snap("home");await page.locator('[data-action="expense"]').click();
-  assert.equal(await page.locator("#transaction-entry").isVisible(),true);
+  assert.equal(await page.locator("#transaction-entry").isVisible(),true);assert.equal(await page.locator("[data-entry-type=expense]").getAttribute("aria-pressed"),"true");await page.locator("[data-entry-type=income]").click();assert.equal(await page.locator('#transaction-form select[name="type"]').inputValue(),"income");await page.locator("[data-entry-type=expense]").click();
   assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"bank");
   await page.locator('#transaction-form input[name="amount"]').fill("10000");
   await page.locator('#transaction-form input[name="category"]').fill("Uji lokal");
@@ -125,10 +125,10 @@ try{
   await page.locator('[data-report-view="statement"]').click();
   const excelEvent=page.waitForEvent("download");await page.locator("#statement-csv").click();const excel=await excelEvent;
   assert.ok(excel.suggestedFilename().endsWith(".xlsx"));assert.equal(readFileSync(await excel.path()).readUInt32LE(0),0x04034b50);
-  await page.locator('[data-nav="settings"]').click();await fit("settings");await snap("settings");
+  await page.locator('[data-nav="settings"]').click();await fit("settings");assert.equal(await page.locator("#recovery-download").isVisible(),false);assert.equal(await page.locator("#delete-tools").isVisible(),false);assert.equal(await page.locator("#refresh-data").isVisible(),true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollbarWidth),"none");await snap("settings");await page.locator("#backup-options summary").click();
   const backupEvent=page.waitForEvent("download");await page.locator("#backup-export").click();const download=await backupEvent;
   const contents=JSON.parse(readFileSync(await download.path(),"utf8"));assert.equal((await verifyBackup(contents,owner,generated.key)).transactions,4);
-  await page.locator("#recovery-tools summary").click();
+  await page.locator("#advanced-options summary").click();await page.locator("#recovery-tools summary").click();
   await page.locator("#recovery-check").setInputFiles({name:"recovery.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({format:"f4-personal-recovery-v1",owner,recovery:generated.recovery}))});
   await page.waitForFunction(()=>document.querySelector("#backup-status").textContent.includes("Kunci pemulihan cocok"));
   await page.locator("#delete-tools summary").click();await fit("delete form");
