@@ -302,6 +302,39 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
 #budget-summary>div:first-child,#budget-summary>progress,#budget-summary>div:nth-child(5){grid-column:1/-1}
 #budget-summary>div:first-child strong{font-size:26px;letter-spacing:-.035em}
 #budget-summary>progress{height:9px}
+/* Planning: independent stacks on desktop; retain the original reading order on smaller screens. */
+.plan-stack{display:contents}
+.plan-forecast{order:0}.plan-calendar{order:1}.plan-budget{order:2}.plan-goals{order:3}
+.forecast-flat-note{display:none}
+@media screen and (min-width:1024px){
+ #planning-panel .plan-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px}
+ .plan-stack{display:grid;align-content:start;gap:20px;min-width:0}
+ .plan-finance{grid-column:1;grid-row:1}
+ .plan-schedule{grid-column:2;grid-row:1;border-left:1px solid var(--line);padding-left:24px}
+ #planning-panel .plan-stack>.planning-column{order:0;min-width:0}
+ #planning-panel .plan-stack>.planning-column+.planning-column{border-top:1px solid var(--line);padding-top:18px}
+ #planning-panel .plan-forecast .routine-heading,#planning-panel .plan-calendar>.routine-heading{min-height:24px;align-items:center;margin-bottom:12px}
+ #planning-panel .forecast-visual-card{gap:12px;padding:0;border:0}
+ #planning-panel .forecast-visual-card #forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+ #planning-panel #forecast-summary>div:first-child strong{font-size:clamp(28px,3vw,36px)}
+ #planning-panel #forecast-summary>div:not(:first-child) strong{font-size:clamp(14px,1.3vw,17px)}
+ #planning-panel .report-warning{margin:0;padding:9px 10px}
+ #planning-panel #forecast-chart svg{max-height:150px}
+ #planning-panel #forecast-chart[data-flat=true] svg{display:none}
+ #planning-panel .forecast-flat-note{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin:0;padding:8px 0}
+ #planning-panel .obligation-calendar{background:none;border:1px solid var(--line);border-radius:12px;padding:10px;margin:0}
+ #planning-panel .obligation-calendar>.routine-heading{margin:0 0 4px}
+ #planning-panel .obligation-calendar .obligation-day{min-height:36px;font-size:14px;border-radius:6px}
+ #planning-panel .calendar-legend{gap:6px 9px;font-size:11px}
+ #planning-panel .schedule-heading{margin-top:10px}
+ #planning-panel .plan-budget .planning-month{margin:0 0 10px;max-width:180px}
+ #planning-panel .plan-budget #budget-summary{margin:0 0 8px;padding:4px 0 12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #planning-panel #budget-summary>div:nth-child(5){grid-column:auto}
+ #planning-panel #budget-summary[data-empty=true]>progress{display:none}
+ #planning-panel #budget-summary>div:not(:first-child) strong{font-size:clamp(14px,1.3vw,17px)}
+ #planning-panel .plan-goals .empty,#planning-panel .plan-budget .empty{padding:8px 0}
+}
+
 
 @media screen and (min-width:1024px){.analysis-visual-grid{grid-template-columns:1fr 1fr;gap:28px}.analysis-overview{grid-template-columns:1fr 1fr;align-items:start}.analysis-overview .report-analysis-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-overview .report-analysis-summary>div:first-child{grid-column:1/-1}.analysis-overview .analysis-caption{grid-column:1/-1}.category-visual-list,.product-visual-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.report-detail-dialog{display:none}}
