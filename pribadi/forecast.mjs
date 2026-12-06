@@ -1,9 +1,9 @@
 // Local estimate, not automatic posting or proof of payment.
-import {settlementEntries} from "./wealth.mjs";
-import {validateLedger} from "./vault.mjs";
+import {settlementEntries} from "./wealth.mjs?v=20261206-priority-v55";
+import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 import {routineForecast} from "./routine.mjs";
 import {billOccurrences} from "./bills.mjs";
-import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
+import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs?v=20261206-priority-v55";
 const add=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nominal proyeksi melebihi batas.");return n};
 const total=xs=>xs.reduce(add,0);
 const monthEnd=s=>new Date(Date.UTC(Number(s.slice(0,4)),Number(s.slice(5,7)),0)).toISOString().slice(0,10);
