@@ -126,8 +126,8 @@ body[data-personal-loading] #status{position:absolute;width:1px;height:1px;overf
 /* Desktop workspace: one shared surface for wallets, transactions, reports and settings. */
 body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden])){background:#fff}
 @media screen and (min-width:1024px){
- body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden])){background:#f1f5f6}
- body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden]))>main{max-width:calc(var(--personal-content-max) + 2 * var(--personal-gutter) + 48px);padding:20px calc(var(--personal-gutter) + 24px) 36px;position:relative}
+ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden])){background:#f1f6f7}
+ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden]))>main{padding:20px calc(var(--personal-gutter) + 20px) 36px;position:relative}
  body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden]))>main::before{content:"";position:absolute;inset:10px var(--personal-gutter) 18px;background:#fff;border:1px solid #e3eaed;border-radius:16px;z-index:-1;pointer-events:none}
 }
 [data-panel=reports]{--report-gap:20px;min-width:0}
