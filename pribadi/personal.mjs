@@ -13,7 +13,7 @@ import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,u
 import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
+let managedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,reviewingSuggestion=false,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
@@ -24,7 +24,7 @@ function message(s){const local=page==="transactions"&&transactionView==="entry"
 function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){++epoch;checkAgain=false;$("backup-options").open=false;$("advanced-options").open=false;$("template-editor").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").querySelector(".summary-label").textContent="Tambah dompet";$("wallet-editor").hidden=true;$("wallet-editor").open=false;$("wallet-archive").open=false;gate(s);link()}
+function lock(s){++epoch;checkAgain=false;managedAccess=false;$("backup-options").open=false;$("advanced-options").open=false;$("template-editor").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;reviewingSuggestion=false;form.querySelector('button[type="submit"],button:not([type])').disabled=false;$("template-context").textContent="";$("template-context").hidden=true;$("template-form").reset();$("routine-summary").textContent="";for(const id of ["home-wallets","wallets","recent","transactions","report-list","home-routines","favorites","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","report-income","report-expense","report-net","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();$("purchase-details").open=false;form.elements.wallet.replaceChildren();form.elements.target.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").querySelector(".summary-label").textContent="Tambah dompet";$("wallet-editor").hidden=true;$("wallet-editor").open=false;$("wallet-archive").open=false;gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length&&empty){const p=document.createElement("p");p.className="empty";const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.5");path.setAttribute("d","M4 5h16v14H4zM4 13h5l1 3h4l1-3h5M8 9h8");s.append(path);p.append(s,document.createTextNode(empty));el.append(p)}}
 function transactionRows(txs,manage=true){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -526,7 +526,10 @@ $("wallet-cancel").addEventListener("click",closeWalletEditor);
 $("wallet-form").elements.kind.addEventListener("change",()=>{const v=$("wallet-form").elements;v.icon.value=({cash:"wallet",bank:"bank",ewallet:"phone",savings:"shield",other:"coins"})[v.kind.value];refreshFields()});
 
 function render(){
- $("restore-empty").hidden=records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
+ $("restore-empty").hidden=managedAccess||records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
+ $("backup-options").hidden=managedAccess;$("legacy-security").hidden=managedAccess;$("export-personal").hidden=!managedAccess;
+ $("security-description").textContent=managedAccess?"Catatan tersimpan otomatis. Login dengan akun Flamboyan 4 untuk mengaksesnya di HP atau komputer.":"Catatan lama dilindungi pada perangkat ini. Pemulihan lama hanya diperlukan jika berganti perangkat.";
+ $("advanced-description").textContent=managedAccess?"Kelola atau hapus catatan pribadi":"Pemulihan, perangkat dan hapus data";
  const today=localDate(),m=today.slice(0,7),s=summarize(ledger,m,today),report=summarize(ledger,$("month").value||m,today);
  $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
  $("dashboard-period").textContent=new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date(today+"T12:00:00+07:00"));
@@ -588,34 +591,51 @@ async function save(next,part){
   render();message("Tersimpan.");
  }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
 }
+async function enrollAccount(data,legacyKey,stamp){
+ const response=await request(endpoint+"?action=key",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:data.owner,expectedGeneration:data.generation,expectedVersion:data.version,legacyKey})});
+ assertSession(response,data.owner,stamp);if(response.generation!==data.generation||response.version!==data.version||typeof response.managedKey!=="string")throw Error("Data berubah. Buka kembali halaman.");
+ return importKey(response.managedKey);
+}
+async function adoptLegacy(data,k,stamp){
+ if(data.keyMode!=="legacy"||!k?.extractable)return;
+ // The whole ledger was already authenticated and decoded on this device.
+ const enrolled=await enrollAccount(data,await exportRecoveryKey(k),stamp);
+ if(stamp!==epoch)return;key=enrolled;managedAccess=true;
+ await deviceKey(keyScope(data.owner,data.generation),null).catch(()=>{});
+}
 async function initialize(){
  const stamp=epoch;
  try{
   const data=await request(endpoint);if(stamp!==epoch)return;
   validState(data);owner=data.owner;const expected=owner;generation=data.generation;version=data.version;const g=generation,v=version,scope=keyScope(expected,g);
-  key=await deviceKey(scope);
-  if(stamp!==epoch)return;
+  managedAccess=false;
   if(!Array.isArray(data.parts))throw Error("Indeks sinkronisasi tidak valid.");
+  if(data.keyMode==="managed"){key=await importKey(data.managedKey);managedAccess=true}
+  else if(data.keyMode==="empty"){key=await enrollAccount(data,null,stamp);managedAccess=true}
+  else key=await deviceKey(scope);
+  if(stamp!==epoch)return;
   if(!data.parts.length){
-   key=await ensureDeviceKey(scope);if(stamp!==epoch)return;
-   // No automatic financial write or mandatory setup. The initial cash wallet is local until the first save.
+   if(!managedAccess)key=await ensureDeviceKey(scope);if(stamp!==epoch)return;
    records=new Map();ledger={...emptyLedger(),wallets:[{id:"cash",name:"Tunai",opening:0,kind:"cash",icon:"wallet",color:"teal",primary:true,archived:false}]};
    show();return;
   }
   if(key){try{
     try{await loadParts(data,key,stamp,{verifyManifest:true})}catch(e){if(e.name!=="OperationError")throw e;await loadParts(data,key,stamp,{skipCache:true,verifyManifest:true})}
+    if(!managedAccess)await adoptLegacy(data,key,stamp);
     if(stamp===epoch)show();return;
-   }catch(e){if(stamp!==epoch)return;if(e.name!=="OperationError"){gate(e.message);button("Muat ulang",()=>location.reload());link();return}key=null}}
-  gate("Data sudah ada pada perangkat lain. Buka dengan file pemulihan jika tersedia. Jika belum punya, unduh dari Pengaturan pada perangkat lama.");
-  const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label","Pilih file kunci pemulihan");$("gate-actions").append(input);
+   }catch(e){if(stamp!==epoch)return;if(e.name!=="OperationError"||managedAccess){gate(e.message);button("Coba lagi",()=>location.reload());link();return}key=null}}
+  gate("Catatan lama perlu dibuka sekali dari HP atau browser yang sebelumnya digunakan. Jika perangkat lama tidak tersedia, gunakan cadangan pemulihan lama bila ada.");
+  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Pemulihan catatan lama";details.append(summary);
+  const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label","Pilih file kunci pemulihan");details.append(input);$("gate-actions").append(details);
   input.addEventListener("change",async()=>{input.disabled=true;try{
-   const file=input.files[0];if(!file||file.size>4096)throw Error("File tidak valid.");const k=await parseRecovery(JSON.parse(await file.text()),expected);
-   const fresh=await request(endpoint);assertSession(fresh,expected,stamp);await loadParts(fresh,k,stamp,{skipCache:true,verifyManifest:true});await deviceKey(scope,k);if(stamp===epoch){recoveryVerified=true;show();}
-  }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"Kunci pemulihan tidak sesuai.":e.message}finally{input.disabled=false}});deleteGate(expected,g,v,stamp);link();
- }catch(e){if(stamp===epoch){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.status===403?"Akun yang sedang digunakan belum memiliki akses Keuangan Pribadi. Pastikan masuk dengan akun warga atau pengelola.":e.message);link()}}
+   const file=input.files[0];if(!file||file.size>4096)throw Error("File tidak valid.");const k=await parseRecovery(JSON.parse(await file.text()),expected,true);
+   const fresh=await request(endpoint);assertSession(fresh,expected,stamp);await loadParts(fresh,k,stamp,{skipCache:true,verifyManifest:true});await adoptLegacy(fresh,k,stamp);if(!managedAccess)await deviceKey(scope,k);if(stamp===epoch){recoveryVerified=true;show();}
+  }catch(e){if(stamp===epoch)$("status").textContent=e.name==="OperationError"?"File pemulihan tidak sesuai.":e.message}finally{input.disabled=false}});link();
+ }catch(e){if(stamp===epoch){gate(e.status===401?"Silakan login ke akun Flamboyan 4.":e.status===403?"Akun yang sedang digunakan belum memiliki akses Keuangan Pribadi.":e.message);button("Coba lagi",()=>location.reload());link()}}
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{if(ledger&&page!==b.dataset.nav)navigate(b.dataset.nav)}));
 $("open-wallets").addEventListener("click",()=>{if(ledger)navigate("wallets")});
+$("export-personal").addEventListener("click",()=>{if(ledger){navigate("reports");setReportView("statement")}});
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||!activeWallets(ledger).length){navigate("wallets");message("Tambahkan dompet aktif terlebih dahulu.");return}navigate("transactions");setTransactionView("entry");clearTemplate();form.elements.type.value=b.dataset.action;form.elements.wallet.value=defaultWallet(ledger)?.id||"";toggleTarget();if(b.dataset.action==="transfer")form.elements.target.value=activeWallets(ledger).find(w=>w.id!==form.elements.wallet.value)?.id||"";refreshFields()}));
 function toggleTarget(){const yes=form.elements.type.value==="transfer";document.querySelectorAll("[data-entry-type]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.entryType===form.elements.type.value)));$("priority-label").hidden=form.elements.type.value!=="expense";$("purchase-details").hidden=form.elements.type.value!=="expense";if(form.elements.type.value!=="expense"){form.elements.priority.value="unknown";form.elements.purchasePlan.value="unknown";form.elements.productName.value="";form.elements.quantity.value="";}$("target-label").hidden=!yes;form.elements.target.required=yes;form.elements.category.value=yes?"Transfer":form.elements.category.value==="Transfer"?"":form.elements.category.value}
 form.elements.type.addEventListener("change",()=>{clearTemplate();toggleTarget();refreshFields()});
@@ -668,12 +688,12 @@ async function checkBackupSession(stamp,expected){
  if(document.hidden)throw Error("Buka kembali halaman sebelum melanjutkan.");
 }
 $("restore-empty").addEventListener("click",()=>{
- if(!ledger||busy||records.size!==0)return;
+ if(!ledger||busy||managedAccess||records.size!==0)return;
  const expected=owner,g=generation,v=version,stamp=epoch;
  gate("Pulihkan cadangan (opsional).");restoreGate(expected,g,v,stamp);button("Kembali ke Beranda",()=>show());
 });
 $("recovery-download").addEventListener("click",async()=>{
- if(!ledger||busy||!key)return;const stamp=epoch,expected=owner,k=key;busy=true;
+ if(!ledger||busy||managedAccess||!key)return;const stamp=epoch,expected=owner,k=key;busy=true;
  try{await checkBackupSession(stamp,expected);const recovery=await exportRecoveryKey(k);if(stamp!==epoch||document.hidden)return;
  const url=URL.createObjectURL(new Blob([JSON.stringify({format:"f4-personal-recovery-v1",owner:expected,recovery})],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="kunci-pemulihan-flamboyan4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  backupStatus("File pemulihan dibuat. Simpan secara pribadi dan terpisah dari cadangan.");

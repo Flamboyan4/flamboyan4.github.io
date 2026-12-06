@@ -1,8 +1,8 @@
 import {openPart,combineParts,validPart,importKey,sealPart} from "./vault.mjs";
 export const BACKUP_LIMIT=320*1024*1024;
-export function parseRecovery(data,owner){
+export function parseRecovery(data,owner,extractable=false){
  if(!data||data.format!=="f4-personal-recovery-v1"||data.owner!==owner||typeof data.recovery!=="string"||! /^[A-Za-z0-9+/]{43}=$/.test(data.recovery))throw Error("File kunci bukan milik akun ini atau format tidak valid.");
- return importKey(data.recovery);
+ return importKey(data.recovery,extractable);
 }
 export function manifestEqual(a,b){
  if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;
