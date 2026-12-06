@@ -701,10 +701,9 @@ function openWalletActions(id){
 }
 function fitWalletDialogs(){
  const vv=window.visualViewport,h=vv?.height||innerHeight,top=vv?.offsetTop||0;
- const mobile=matchMedia("(max-width:1023px)").matches,dock=$("dock"),keyboard=innerHeight-h>140;
- const gap=mobile&&!keyboard&&!dock.hidden?Math.max(0,dock.getBoundingClientRect().height):0;
+ // Modal sheets overlay the dock; only the visual viewport (including keyboard) sets the bottom inset.
  for(const el of document.querySelectorAll("dialog.personal-dialog[open],dialog.f4-site-dialog[open]")){
-  el.style.setProperty("--dialog-vh",h+"px");el.style.setProperty("--dialog-top",top+"px");el.style.setProperty("--sheet-gap",gap+"px");el.style.setProperty("--sheet-bottom",Math.max(0,innerHeight-top-h+gap)+"px")
+  el.style.setProperty("--dialog-vh",h+"px");el.style.setProperty("--dialog-top",top+"px");el.style.removeProperty("--sheet-gap");el.style.setProperty("--sheet-bottom",Math.max(0,innerHeight-top-h)+"px")
  }
 }
 new MutationObserver(()=>fitWalletDialogs()).observe(document.body,{childList:true});
