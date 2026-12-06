@@ -7,6 +7,7 @@ export function correctTransaction(ledger,id,patch,today){
  if(patch===null)return {part,next:validateLedger({...ledger,transactions:rest})};
  if(typeof patch.date!=="string"||patch.date.slice(0,7)!==part)throw Error("Koreksi tanggal hanya dalam bulan yang sama.");
  const nextTx={...old,date:patch.date,wallet:patch.wallet,amount:patch.amount,note:patch.note};
+ if(old.type==="expense"&&!old.wealthId&&Object.hasOwn(patch,"priority"))nextTx.priority=patch.priority;
  if(old.type==="transfer")nextTx.target=patch.target;
  if(old.type==="expense"&&!old.wealthId&&Object.hasOwn(patch,"product")){if(patch.product==null)delete nextTx.product;else nextTx.product=patch.product}
  if(!old.templateId&&!old.wealthId&&old.type!=="transfer")nextTx.category=patch.category;
