@@ -43,3 +43,8 @@ Sumber repository: AGENTS.md (instruksi tetap 27 Nov 2026), skill flamboyan-webs
 
 ## Log versi
 v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; menambah pedoman audit dan acceptance yang eksplisit sebagai rekomendasi teknis. Tidak ada perubahan runtime, database, UI atau workflow. Skill builder tetap terpisah, menggunakan aturan umum ini.
+
+## Keputusan Keuangan Pribadi — 6 Desember 2026
+- Navigasi aktif sudah menandai halaman; tidak ada judul halaman generik berulang di atas konten. Pertahankan judul kelompok informasi dan subtab yang diperlukan.
+- Kontrol sembunyikan saldo hanya berada dekat saldo Beranda; halaman detail yang sengaja dibuka menampilkan nominal agar bisa langsung dibaca. Beranda tetap default tersembunyi dan kembali menggunakan pilihan privasi Beranda. Ini bukan pengamanan akses; autentikasi akun tetap berlaku.
+- Saldo dompet adalah akumulasi hingga saat ini, bukan saldo yang direset bulanan. Periode bulan hanya melekat pada arus kas, anggaran, proyeksi dan laporan terkait. Label periode tidak boleh memberi kesan bahwa total saldo dibatasi bulan.
