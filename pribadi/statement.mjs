@@ -1,4 +1,4 @@
-import {validateLedger} from "./vault.mjs";
+import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 const date=s=>typeof s==="string"&&/^20\d{2}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
 const add=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nominal laporan melebihi batas.");return n};
 export function buildStatement(ledger,{from,to,wallet="all"}){
