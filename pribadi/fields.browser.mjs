@@ -1,6 +1,8 @@
 import {chromium} from "playwright-core";
 import {existsSync,readFileSync,mkdirSync} from "node:fs";
 import {verifyBackup} from "./backup.mjs";
+import {upcomingBills} from "./bills.mjs";
+import {addMonths} from "./routine.mjs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {resolve,extname} from "node:path";
@@ -66,7 +68,13 @@ try{
   offline=false;await second.evaluate(()=>window.dispatchEvent(new Event("online")));await second.locator("#sync-notice").waitFor({state:"hidden"});
   await second.locator('[data-nav="home"]').click();assert.match(await second.locator("#recent").innerText(),/Draf HP/);
   await second.locator("#privacy").click();assert.match(await second.locator("#total").innerText(),/52\.000/);
-  assert.deepEqual(errors,[]);await second.close();await page.close();console.log("TWO_BROWSER_CONTEXTS_ONE_ACCOUNT_SYNC_OK; CONFLICT_DRAFT_AND_RECONNECT_OK");
+  await page.locator("#reminder-bell").click();assert.equal(await page.locator("#reminder-form").isVisible(),false);await page.locator("#reminder-add").click();
+  await page.locator('#reminder-form input[name="category"]').fill("Internet bulanan");await page.locator('#reminder-form input[name="amount"]').fill("150000");const due=await page.locator('#reminder-form input[name="due"]').inputValue();assert.equal(due,addMonths(today,1));
+  await page.locator('#reminder-form button[type="submit"]').click();await page.waitForFunction(()=>document.querySelector("#reminder-status").textContent.includes("tersimpan"));assert.match(await page.locator("#reminder-list").innerText(),/Internet bulanan/);assert.match(await page.locator("#reminder-list").innerText(),/Bulan depan/);assert.equal(posts.length,6);
+  const savedRoot=await openPart(accountKey.key,owner,posts.at(-1));const bill=savedRoot.templates.find(t=>t.category==="Internet bulanan");assert.equal(bill.firstDue,due);assert.equal(bill.interval,1);
+  assert.equal(upcomingBills([bill],[],today).length,1);assert.equal(upcomingBills([bill],[{type:"expense",templateId:bill.id,routineDue:due,date:today}],today).length,0);
+  await page.locator("#reminder-close").click();await second.evaluate(()=>window.dispatchEvent(new Event("online")));await second.waitForFunction(()=>document.querySelector("#reminder-home-text").textContent.includes("bulan depan"));await second.locator("#reminder-bell").click();assert.match(await second.locator("#reminder-list").innerText(),/Internet bulanan/);await second.locator(".reminder-item").filter({hasText:"Internet bulanan"}).click();assert.equal(await second.locator('#transaction-form input[name="amount"]').inputValue(),"150000");assert.equal(posts.length,6);assert.match(await second.locator("#template-context").innerText(),/Bayar tagihan periode/);
+  assert.deepEqual(errors,[]);await second.close();await page.close();console.log("TWO_BROWSER_CONTEXTS_ONE_ACCOUNT_SYNC_OK; CONFLICT_DRAFT_AND_RECONNECT_OK; MONTHLY_REMINDER_SYNC_OK");
   console.log("FIRST_OPEN_NO_ACTIVATION_NO_DOWNLOAD_OK");
  }
  for(const width of [390,768,1366]){
