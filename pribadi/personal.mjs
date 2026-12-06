@@ -559,7 +559,7 @@ function closeWalletEditor(){if($("wallet-editor").open)$("wallet-editor").close
 function openWalletEditor(id=null){
  if(!ledger||busy)return;
  const w=ledger.wallets.find(x=>x.id===id),f=$("wallet-form"),v=f.elements;editingWallet=w?.id||null;f.reset();
- v.name.value=w?.name||"";v.opening.value=w?fmt.format(w.opening):"";v.opening.setCustomValidity("");v.opening.readOnly=!!w&&records.has("wallets");
+ v.name.value=w?.name||"";v.opening.value=w?String(w.opening).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"";v.opening.setCustomValidity("");v.opening.readOnly=!!w&&records.has("wallets");
  v.kind.value=w?.kind||"cash";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||"teal";v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
  $("wallet-editor-title").textContent=w?"Ubah dompet":"Tambah dompet";$("wallet-editor").querySelector(".wallet-appearance").open=false;$("wallet-error").textContent="";closeFields();$("wallet-editor").showModal();refreshFields();fitWalletDialogs();$("wallet-editor-title").focus();
 }
@@ -586,7 +586,7 @@ function fitWalletDialogs(){
 }
 window.visualViewport?.addEventListener("resize",fitWalletDialogs);window.visualViewport?.addEventListener("scroll",fitWalletDialogs);window.addEventListener("resize",fitWalletDialogs);
 $("wallet-editor").addEventListener("close",()=>{if(!$("wallet-editor").open)resetWalletEditor()});$("wallet-actions-dialog").addEventListener("close",()=>{if(!$("wallet-actions-dialog").open)$("wallet-action-list").replaceChildren()});
-$("wallet-form").elements.opening.addEventListener("input",e=>{const el=e.target,raw=el.value.replace(/\./g,"");if(!/^\d*$/.test(raw)){el.setCustomValidity("Masukkan saldo dalam rupiah bulat.");return}el.setCustomValidity(Number.isSafeInteger(Number(raw))?"":"Saldo terlalu besar.");if(raw)el.value=fmt.format(Number(raw));});
+$("wallet-form").elements.opening.addEventListener("input",e=>{const el=e.target,raw=el.value.replace(/\./g,"");if(!/^\d*$/.test(raw)){el.setCustomValidity("Masukkan saldo dalam rupiah bulat.");return}el.setCustomValidity(Number.isSafeInteger(Number(raw))?"":"Saldo terlalu besar.");if(raw&&Number.isSafeInteger(Number(raw)))el.value=String(Number(raw)).replace(/\B(?=(\d{3})+(?!\d))/g,".");});
 function renderWallets(s){
  const active=activeWallets(ledger),archived=ledger.wallets.filter(w=>w.archived);
  $("wallet-total").textContent=amount(s.total);$("wallet-count").textContent=active.length+" dompet aktif"+(archived.length?" · "+archived.length+" arsip":"");
