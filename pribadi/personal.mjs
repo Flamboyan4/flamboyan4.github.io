@@ -13,7 +13,7 @@ import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,u
 import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
-let managedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
+let managedAccess=false,linkedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 let renderingHome=false;
 const showAmounts=()=>!renderingHome||visible;
@@ -661,8 +661,8 @@ $("wallet-form").elements.kind.addEventListener("change",()=>{const v=$("wallet-
 
 function render(){
  $("restore-empty").hidden=managedAccess||records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
- $("backup-options").hidden=managedAccess;$("legacy-security").hidden=managedAccess;$("export-personal").hidden=!managedAccess;
- $("security-description").textContent=managedAccess?"Catatan tersimpan otomatis. Login dengan akun Flamboyan 4 untuk mengaksesnya di HP atau komputer.":"Catatan lama dilindungi pada perangkat ini. Pemulihan lama hanya diperlukan jika berganti perangkat.";
+ $("backup-options").hidden=managedAccess;$("legacy-security").hidden=managedAccess;$("export-personal").hidden=!managedAccess;$("advanced-options").hidden=linkedAccess;
+ $("security-description").textContent=linkedAccess?"Terhubung ke ruang Keuanganku yang sama dengan akun pemilik.":managedAccess?"Catatan tersimpan otomatis. Login dengan akun Flamboyan 4 untuk mengaksesnya di HP atau komputer.":"Catatan lama dilindungi pada perangkat ini. Pemulihan lama hanya diperlukan jika berganti perangkat.";
  $("advanced-description").textContent=managedAccess?"Hapus catatan":"Opsi pemulihan lama dan hapus catatan";
  const today=localDate(),m=today.slice(0,7),s=summarize(ledger,m,today);
  renderWallets(s);
@@ -772,13 +772,14 @@ function resetPersonalIdentity(){
 async function loadPersonalIdentity(){
  const stamp=epoch,expected=owner;resetPersonalIdentity();
  try{const data=await request("/api/v2/auth/session"),account=data.account;
-  if(stamp!==epoch||owner!==expected||!account||expected!==(account.role==="donatur"?"donor:":"account:")+account.id)return;
-  const name=String(account.displayName||data.member?.nama||account.username||"").trim().replace(/\s+/g," ");if(!name)return;
+  if(stamp!==epoch||owner!==expected||!account)return;
+  if(linkedAccess?data.capabilities?.personalFinanceOwner!==expected:expected!==(account.role==="donatur"?"donor:":"account:")+account.id)return;
+  const name=String(linkedAccess?data.capabilities?.personalFinanceName||"":account.displayName||data.member?.nama||account.username||"").trim().replace(/\s+/g," ");if(!name)return;
   const parts=name.split(" "),title=/^(pak|bapak|bu|ibu|mas|mbak)$/i.test(parts[0]),first=title&&parts[1]?parts[0]+" "+parts[1]:parts[0];
   const greeting=/^heri(?: juwandi)?$/i.test(name)?"Pak Heri":first.replace(/^./,v=>v.toUpperCase());
   $("personal-greeting").textContent="Halo, "+greeting;$("personal-greeting").title=name;
   const words=title?parts.slice(1):parts;$("personal-avatar-initials").textContent=words.slice(0,2).map(v=>Array.from(v)[0]?.toLocaleUpperCase("id-ID")||"").join("");
-  if(["anggota","admin","superadmin"].includes(account.role)){$("personal-avatar-photo").src=API+"/api/member/avatar"}
+  if(!linkedAccess&&["anggota","admin","superadmin"].includes(account.role)){$("personal-avatar-photo").src=API+"/api/member/avatar"}
  }catch{/* Profile failure does not block finance. Keep the generic header. */}
 }
 $("personal-avatar-photo").addEventListener("load",()=>{const photo=$("personal-avatar-photo");if(!owner||!photo.hasAttribute("src"))return;photo.hidden=false;$("personal-avatar-initials").hidden=true});
@@ -848,7 +849,7 @@ async function initialize(attempt=0){
  try{
   const data=await request(endpoint);if(stamp!==epoch)return;
   validState(data);owner=data.owner;const expected=owner;generation=data.generation;version=data.version;const g=generation,v=version,scope=keyScope(expected,g);
-  managedAccess=false;
+  managedAccess=false;linkedAccess=data.delegated===true;
   if(!Array.isArray(data.parts))throw Error("Indeks sinkronisasi tidak valid.");
   if(data.keyMode==="managed"){key=await importKey(data.managedKey);managedAccess=true}
   else if(data.keyMode==="empty"){key=await enrollAccount(data,null,stamp);managedAccess=true}
@@ -1049,6 +1050,7 @@ $("forget-device").addEventListener("click",async()=>{
 });
 
 async function eraseVault(expected,g,v,stamp,password,confirmation){
+ if(linkedAccess)throw Error("Hanya akun pemilik dapat menghapus seluruh catatan.");
  if(stamp!==epoch||!confirm("Hapus seluruh data keuangan pribadi dari penyimpanan aktif? Tindakan ini tidak dapat dibatalkan tanpa cadangan."))return false;
  const result=await request(endpoint+"?action=delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,password,confirmation})});
  assertSession(result,expected,stamp);
