@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {comparisonWindows,analyzeExpenses,expenseTips,priceVolume} from "./expense-analysis.mjs";
 import {emptyLedger,validateLedger,ledgerPart,combineParts,sealPart,openPart,newKey,summarize} from "./vault.mjs";
 const t=(id,date,amount,category="Sayuran",note="",priority="unknown",type="expense")=>({id,date,amount,category,note,priority,type,wallet:"w",target:null});
-test("compares matching elapsed weekdays and month days including short month",()=>{
- assert.deepEqual(comparisonWindows("2026-12-05","week"),{currentStart:"2026-11-30",currentEnd:"2026-12-05",previousStart:"2026-11-23",previousEnd:"2026-11-28",days:6});
- assert.deepEqual(comparisonWindows("2026-03-31","month"),{currentStart:"2026-03-01",currentEnd:"2026-03-28",previousStart:"2026-02-01",previousEnd:"2026-02-28",days:28});
+test("rolling seven days and full elapsed current month including short previous month",()=>{
+ assert.deepEqual(comparisonWindows("2026-12-05","week"),{currentStart:"2026-11-29",currentEnd:"2026-12-05",previousStart:"2026-11-22",previousEnd:"2026-11-28",days:7});
+ assert.deepEqual(comparisonWindows("2026-03-31","month"),{currentStart:"2026-03-01",currentEnd:"2026-03-31",previousStart:"2026-02-01",previousEnd:"2026-02-28",days:31});
 });
 test("category and item drivers, priorities, frequency, no transfer/income/future",()=>{
  const a=analyzeExpenses([t("0","2026-10-01",1),t("1","2026-11-01",100," Sayuran ","Bayam","need"),t("2","2026-12-01",120,"sayuran","bayam","need"),t("3","2026-12-02",80,"Sayuran","Wortel","need"),t("4","2026-12-02",150,"Jajan","","discretionary"),t("5","2026-11-02",50,"Jajan","","discretionary"),t("6","2026-11-05",100,"Bensin"),t("7","2026-12-05",50,"Bensin"),t("8","2026-12-06",900,"Jajan"),t("9","2026-12-01",900,"Transfer","","unknown","transfer"),t("10","2026-12-01",999,"Gaji","","unknown","income")],"2026-12-05","month");
@@ -44,3 +44,5 @@ test("optional purchase details are validated and encrypted in the existing part
  assert.deepEqual(restored.transactions,l.transactions);assert.equal(summarize(restored,"2026-12").total,60000);
  assert.throws(()=>validateLedger({...l,transactions:[{...l.transactions[0],product:{name:"Beras A",quantity:-1,unit:"kg"}}]}));
 });
+
+test("Monday includes all seven days shown and monthly analysis does not drop month-end expenses",()=>{const tx=[t("a","2026-12-01",300000),t("b","2026-12-05",350000),t("c","2026-12-06",600000),t("d","2026-12-08",999)];const a=analyzeExpenses(tx,"2026-12-07","week");assert.equal(a.windows.currentStart,"2026-12-01");assert.equal(a.windows.currentEnd,"2026-12-07");assert.equal(a.current,1250000);assert.equal(analyzeExpenses(tx,"2026-12-07","month").current,1250000);assert.equal(analyzeExpenses([t("end","2026-03-31",123)],"2026-03-31","month").current,123)});
