@@ -1,4 +1,4 @@
-import {validateLedger,summarize} from "./vault.mjs";
+import {validateLedger,summarize} from "./vault.mjs?v=20261206-priority-v55";
 export const walletTypes={cash:"Tunai",bank:"Bank",ewallet:"E-wallet",savings:"Tabungan",other:"Lainnya"};
 export const walletColors={teal:"#087E8B",blue:"#2563EB",green:"#15803D",orange:"#C45B13",purple:"#7C3AED",slate:"#526671"};
 export const walletIcons=["wallet","bank","phone","shield","card","coins"];
