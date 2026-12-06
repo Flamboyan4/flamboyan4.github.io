@@ -1,6 +1,6 @@
-import {validateLedger} from "./vault.mjs";
+import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 import {assertBillPayment} from "./bills.mjs";
-import {makeSettlement} from "./wealth.mjs";
+import {makeSettlement} from "./wealth.mjs?v=20261206-priority-v55";
 export function correctTransaction(ledger,id,patch,today){
  const old=ledger.transactions.find(t=>t.id===id);if(!old)throw Error("Transaksi tidak ditemukan.");
  const rest=ledger.transactions.filter(t=>t.id!==id),part=old.date.slice(0,7);
