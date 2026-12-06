@@ -11,7 +11,7 @@ import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcom
 import {statementXLSX} from "./xlsx.mjs?v=20261206-priority-v55";
 import {correctTransaction} from "./correction.mjs?v=20261206-priority-v55";
 import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,updateWallet,archiveWallet,moveWallet} from "./wallets.mjs?v=20261206-priority-v55";
-import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs?v=20261206-priority-v55";
+import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs?v=20261206-settings-manager-v60";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
 let managedAccess=false,linkedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
@@ -201,8 +201,8 @@ function priorityControl(t){
  for(const value of priorities){const o=document.createElement("option");o.value=value;o.textContent=priorityLabel(value);select.append(o)}
  select.value=t.priority||"unknown";
  select.addEventListener("change",async()=>{if(!ledger||busy){select.value=t.priority||"unknown";return}const chosen=select.value;select.disabled=true;
- try{await save({...ledger,transactions:ledger.transactions.map(x=>x.id===t.id?{...x,priority:chosen}:x)},t.date.slice(0,7));message("Prioritas diperbarui. Nominal transaksi tidak berubah.",true)}
- catch(e){select.value=t.priority||"unknown";message(e.message)}finally{select.disabled=false}
+ try{await save({...ledger,transactions:ledger.transactions.map(x=>x.id===t.id?{...x,priority:chosen}:x)},t.date.slice(0,7));message("Prioritas diperbarui. Nominal transaksi tidak berubah.",true);if($("settings-priority-dialog").open)setStatus("priority-settings-status","Prioritas transaksi diperbarui.",true)}
+ catch(e){select.value=t.priority||"unknown";message(e.message);if($("settings-priority-dialog").open)setStatus("priority-settings-status",e.message)}finally{select.disabled=false}
  });return select;
 }
 function analysisRow(t){
@@ -863,6 +863,7 @@ function renderSettings(){
  $("settings-privacy").setAttribute("aria-checked",String(settingsPrefs.hideBalance));
  $("settings-period-label").textContent=periodNames[settingsPrefs.period];
  document.querySelectorAll("[data-default-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.defaultPeriod===settingsPrefs.period)));
+ $("settings-priorities").querySelector(".settings-copy small").textContent=priorities.filter(p=>p!=="unknown").map(priorityLabel).join(", ");
  $("settings-access-label").textContent=linkedAccess?"Akun tertaut":"Akun pemilik";
  $("settings-access-note").textContent=linkedAccess?"Anda dapat mencatat dan mengelola keuangan bersama. Pengaturan hak akses dan penghapusan seluruh data tetap menjadi wewenang pemilik.":"Akun ini merupakan pemilik catatan. Pengaturan akses bersama dikelola melalui pengelola akun Flamboyan 4.";
 }
@@ -895,6 +896,7 @@ $("settings-favorites").addEventListener("click",()=>openSettingsManager("settin
 $("settings-priorities").addEventListener("click",()=>{priorityFilter="required";priorityLimit=30;$("priority-name-fields").replaceChildren();setStatus("priority-settings-status","");openSettingsManager("settings-priority-dialog")});
 $("priority-more").addEventListener("click",()=>{priorityLimit+=30;renderPriorityExpenses()});
 $("priority-settings-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;try{const names=Object.fromEntries(priorities.filter(p=>p!=="unknown").map(p=>[p,e.currentTarget.elements[p].value.trim()]));await save({...ledger,priorityNames:names},"wallets");e.currentTarget.reset();$("priority-name-fields").replaceChildren();renderSettingsManagers();setStatus("priority-settings-status","Nama prioritas tersimpan.",true)}catch(error){setStatus("priority-settings-status",error.message)}});
+$("settings-wallet-dialog").addEventListener("close",()=>$("settings-wallet-list").replaceChildren());$("settings-favorite-dialog").addEventListener("close",()=>$("settings-favorite-list").replaceChildren());
 $("settings-priority-dialog").addEventListener("close",()=>{$("priority-name-fields").replaceChildren();$("priority-expense-list").replaceChildren();$("priority-filter").replaceChildren();$("priority-expense-summary").textContent="";});
 $("settings-categories").addEventListener("click",()=>{if(ledger&&!busy)openCategory("manage","expense")});
 function updatePrivacy(){const b=$("privacy"),label=visible?"Sembunyikan nominal":"Tampilkan nominal";b.setAttribute("aria-label",label);b.title=label;b.setAttribute("aria-pressed",String(visible));b.querySelector("path").setAttribute("d",visible?"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z":"M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.2 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.1 3.8M6.5 6.5C3.7 8.6 2 12 2 12s4 7 10 7a10 10 0 0 0 4.4-1")}
