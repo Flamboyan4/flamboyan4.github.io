@@ -60,8 +60,9 @@ export function analyzeExpenses(transactions,today,period="month"){
  }
  const rows=[...categories.values()].map(finish).sort((a,b)=>b.delta-a.delta||b.current-a.current);
  // Earliest record is a conservative coverage proxy, not proof of complete bookkeeping.
- const comparable=first!==null&&first<=windows.previousStart;
- return {windows,...change(totals.current,totals.previous),current:totals.current,previous:totals.previous,currentRecords,previousRecords,comparable,rows,drivers:comparable?rows.filter(x=>x.delta>0):[],discretionaryCurrent:totals.discretionaryCurrent,discretionaryPrevious:totals.discretionaryPrevious,optionalCurrent:totals.optionalCurrent,optionalPrevious:totals.optionalPrevious,impulseCurrent:totals.impulseCurrent,impulsePrevious:totals.impulsePrevious,plannedCurrent:totals.plannedCurrent,unplannedCurrent:totals.unplannedCurrent,unknownPlanCurrent:totals.unknownPlanCurrent,products:[...totals.products.values()].map(priceVolume).filter(Boolean),required,needs,unclassified};
+ const equalDuration=(date(windows.previousEnd)-date(windows.previousStart))/dayMs+1===windows.days;
+ const comparable=equalDuration&&first!==null&&first<=windows.previousStart;
+ return {windows,...change(totals.current,totals.previous),current:totals.current,previous:totals.previous,currentRecords,previousRecords,comparable,equalDuration,rows,drivers:comparable?rows.filter(x=>x.delta>0):[],discretionaryCurrent:totals.discretionaryCurrent,discretionaryPrevious:totals.discretionaryPrevious,optionalCurrent:totals.optionalCurrent,optionalPrevious:totals.optionalPrevious,impulseCurrent:totals.impulseCurrent,impulsePrevious:totals.impulsePrevious,plannedCurrent:totals.plannedCurrent,unplannedCurrent:totals.unplannedCurrent,unknownPlanCurrent:totals.unknownPlanCurrent,products:[...totals.products.values()].map(priceVolume).filter(Boolean),required,needs,unclassified};
 }
 export function expenseTips(a){
  const tips=[];
