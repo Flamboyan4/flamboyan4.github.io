@@ -1,3 +1,4 @@
+import {confirmDialog,notify} from "/portal-live/site-dialog.js?v=20261206-shared-dialog-pdf-v35";
 import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-wallet-popup-v33";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
@@ -23,10 +24,16 @@ async function request(path,options={}){
  if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;e.code=data.code||"";throw e}return data;
 }
 function message(s){const local=page==="transactions"&&transactionView==="entry";$("message").textContent=local?"":s;$("transaction-status").textContent=local?s:""}
+let personalConfirmPending=false;
+async function confirmPersonal(message,options={}){
+ if(personalConfirmPending)return false;
+ const stamp=epoch,expected=owner,revision=version;personalConfirmPending=true;closeFields();
+ try{const accepted=await confirmDialog(message,{accent:"#087e8b",dismissOutside:true,...options});if(!accepted||stamp!==epoch||expected!==owner)return false;if(revision!==version){await notify("Data berubah. Periksa kembali sebelum melanjutkan.",{accent:"#087e8b",dismissOutside:true});return false}return true}finally{personalConfirmPending=false}
+}
 function gate(s){hidePersonalSidebarTip();finishPull();document.body.removeAttribute("data-personal-balance-header");document.body.removeAttribute("data-personal-loading");$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){$("analysis-category-dialog").close();$("analysis-category-body").replaceChildren();$("analysis-category-title").textContent="Kategori";analysisSelection=null;scheduleView="upcoming";walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
+function lock(s){window.F4PdfEngine?.close();for(const d of document.querySelectorAll("dialog.f4-site-dialog[open]"))d.close();$("analysis-category-dialog").close();$("analysis-category-body").replaceChildren();$("analysis-category-title").textContent="Kategori";analysisSelection=null;scheduleView="upcoming";walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";$("statement-paper").replaceChildren();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length&&empty){const p=document.createElement("p");p.className="empty";const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.5");path.setAttribute("d","M4 5h16v14H4zM4 13h5l1 3h4l1-3h5M8 9h8");s.append(path);p.append(s,document.createTextNode(empty));el.append(p)}}
 function transactionRows(txs,manage=true){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -92,7 +99,7 @@ function templateRow(t,mode,prediction=null){
    if($("reminder-dialog").open)$("reminder-dialog").close();if(t.kind==="bill"&&t.firstDue){const b=nextBillOccurrence(t,ledger.transactions,localDate());if(!b){message("Tidak ada periode terbuka.");return}fillTransaction(t,t.id,false,b.due)}
    else fillTransaction(t,t.id);
   }));
-  if(mode==="manage")actions.append(iconButton(t.kind==="favorite"?"Hapus favorit":"Hapus pengingat","trash",async()=>{if(!ledger||busy||!confirm(t.kind==="favorite"?"Hapus favorit ini?":"Hapus pengingat ini? Riwayat pembayaran tetap tersimpan."))return;try{await save({...ledger,templates:(ledger.templates||[]).filter(x=>x.id!==t.id)},"wallets");if(activeTemplate===t.id)clearTemplate()}catch(e){message(e.message)}}));
+  if(mode==="manage")actions.append(iconButton(t.kind==="favorite"?"Hapus favorit":"Hapus pengingat","trash",async()=>{if(!ledger||busy||!await confirmPersonal(t.kind==="favorite"?"Hapus favorit ini?":"Hapus pengingat ini? Riwayat pembayaran tetap tersimpan."))return;try{await save({...ledger,templates:(ledger.templates||[]).filter(x=>x.id!==t.id)},"wallets");if(activeTemplate===t.id)clearTemplate()}catch(e){message(e.message)}}));
  }
  el.append(actions);return el;
 }
@@ -348,30 +355,29 @@ function renderStatement(){
   $("statement-count").textContent="";for(const id of ["statement-print","statement-csv","statement-prev","statement-next"])$(id).disabled=true;
  }
 }
-function clearPrint(){
- document.body.classList.remove("statement-printing");$("statement-paper").hidden=true;$("statement-paper").replaceChildren();
-}
-function printStatement(s){
- clearPrint();
- const paper=$("statement-paper"),h=document.createElement("h1"),meta=document.createElement("p"),notice=document.createElement("p"),summary=document.createElement("div"),heading=document.createElement("h2"),end=document.createElement("p");
- h.textContent="Statement Keuangan Pribadi";meta.textContent=s.walletName+" · "+s.from+" s.d. "+s.to;
+let pdfEngineLoad=null;
+async function openStatementPDF(s,stamp,expected){
+ if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261204-studio-components-v4").then(()=>{if(!window.F4PdfEngine)throw Error("Pratinjau PDF tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
+ const engine=await pdfEngineLoad;if(stamp!==epoch||expected!==owner)return;
+ const paper=document.createElement("article"),h=document.createElement("h1"),meta=document.createElement("p"),notice=document.createElement("p"),summary=document.createElement("div"),heading=document.createElement("h2"),end=document.createElement("p");
+ h.textContent="Laporan Keuangan Pribadi";meta.textContent=s.walletName+" · "+s.from+" s.d. "+s.to;
  notice.textContent="Dokumen pribadi dari catatan pengguna. Bukan rekening koran bank atau laporan keuangan lingkungan.";
  summary.className="print-summary";
  for(const [label,value] of [["Saldo awal",s.opening],["Pemasukan",s.income],["Pengeluaran",s.expense],["Transfer masuk",s.transferIn],["Transfer keluar",s.transferOut],["Saldo akhir",s.closing]]){const p=document.createElement("p"),b=document.createElement("strong");b.textContent=fmt.format(value);p.append(label+": ",b);summary.append(p)}
- heading.textContent="Mutasi transaksi ("+s.rows.length+")";end.textContent="Dicetak pada "+localDate()+". Saldo berjalan diurutkan berdasarkan tanggal dan ID transaksi; urutan intrahari bukan waktu transaksi.";
+ heading.textContent="Mutasi transaksi ("+s.rows.length+")";end.textContent="Dibuat pada "+localDate()+". Saldo berjalan diurutkan berdasarkan tanggal dan ID transaksi; urutan intrahari bukan waktu transaksi.";
  paper.append(h,meta,notice,summary,heading,statementTable(s,s.rows,0,true),end);
  if(s.categories.length){const ch=document.createElement("h2");ch.textContent="Ringkasan pengeluaran per kategori";paper.append(ch);for(const c of s.categories){const p=document.createElement("p");p.textContent=c.label+": "+fmt.format(c.total);paper.append(p)}}
- paper.hidden=false;document.body.classList.add("statement-printing");
- try{window.print()}finally{clearPrint()}
+ const css=`@page{size:A4 portrait;margin:16mm 14mm}*{box-sizing:border-box}body{font:10pt/1.4 Arial,sans-serif;color:#182d36}h1{font-size:17pt;margin:0 0 8pt}h2{font-size:12pt;margin:14pt 0 6pt}p{font-size:9pt;margin:4pt 0;overflow-wrap:anywhere}.statement-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt}.statement-table th,.statement-table td{border:.5pt solid #222;padding:4pt;vertical-align:top;overflow-wrap:anywhere}.statement-table th{background:#eee}.statement-table small{display:block;color:#222;margin-top:3pt}.statement-table .number{text-align:right}.print-summary{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;margin:10pt 0}.print-summary p{margin:0}`;
+ await engine.openHTML('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan Pribadi</title><style>'+css+'</style></head><body>'+paper.outerHTML+'</body></html>',{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,standardReport:false,size:"A4",orientation:"portrait",margins:"16mm 14mm"});
 }
 async function statementExport(kind){
  if(!ledger||busy)return;
- if(!confirm("Dokumen ini memuat nominal dan catatan keuangan asli tanpa enkripsi. Lanjutkan?"))return;
+ if(!await confirmPersonal("Dokumen ini memuat nominal dan catatan keuangan asli tanpa enkripsi. Lanjutkan?"))return;
  const stamp=epoch,expected=owner;busy=true;
  try{
   await checkBackupSession(stamp,expected);
   const s=statementModel();
-  if(kind==="print")printStatement(s);
+  if(kind==="print")await openStatementPDF(s,stamp,expected);
   else{
    const url=URL.createObjectURL(new Blob([statementXLSX(s)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),a=document.createElement("a");
    a.href=url;a.download="statement-"+s.from+"-"+s.to+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -393,7 +399,7 @@ document.querySelectorAll("[data-report-editor]").forEach(b=>{
  b.addEventListener("click",()=>{editor.open=!editor.open;if(editor.open){refreshFields();editor.querySelector("form input:not([type=hidden]),form .field-trigger")?.focus()}});
  editor.addEventListener("toggle",()=>b.setAttribute("aria-expanded",String(editor.open)));
 });
-window.addEventListener("afterprint",clearPrint);
+
 
 function compactMetric(label,value){
  const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("strong");
@@ -406,8 +412,8 @@ function planningItem(title,sub,value,ratio,over,detail,actions){
  const p=document.createElement("small");p.className="plan-item-caption";p.textContent=detail;
  const foot=document.createElement("div");foot.className="plan-item-footer";foot.append(p);if(actions)foot.append(actions);wrapper.append(el,progress,foot);return wrapper;
 }
-function removePlan(kind,id){
- if(!ledger||busy||!confirm("Hapus rencana ini? Saldo dan riwayat transaksi tidak berubah."))return;
+async function removePlan(kind,id){
+ if(!ledger||busy||!await confirmPersonal("Hapus rencana ini? Saldo dan riwayat transaksi tidak berubah."))return;
  save({...ledger,[kind]:(ledger[kind]||[]).filter(x=>x.id!==id)},"wallets").then(()=>planningStatus("Rencana dihapus.")).catch(e=>planningStatus(e.message));
 }
 function renderPlanning(){
@@ -479,7 +485,7 @@ $("settlement-cancel").addEventListener("click",closeSettlement);
 $("settlement-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!ledger||busy||!settlingWealth)return;const v=e.currentTarget.elements;
  try{assertActiveWallet(ledger,v.wallet.value);const tx=makeSettlement(ledger,{id:crypto.randomUUID(),wealthId:settlingWealth,wallet:v.wallet.value,date:v.date.value,amount:Number(v.amount.value),note:v.note.value.trim()},localDate());
- if(!confirm("Simpan pelunasan dan mutasi dompet ini?"))return;
+ if(!await confirmPersonal("Simpan pelunasan dan mutasi dompet ini?"))return;
  await save({...ledger,transactions:[...ledger.transactions,tx]},tx.date.slice(0,7));closeSettlement();$("wealth-status").textContent="Pelunasan tercatat; saldo dan sisa kewajiban diperbarui."
  }catch(error){$("wealth-status").textContent=error.message}
 });
@@ -494,7 +500,7 @@ function renderWealth(){
   const actions=document.createElement("div");actions.className="routine-actions";
   const edit=document.createElement("button");edit.type="button";edit.textContent="Ubah";edit.addEventListener("click",()=>{if(!ledger||busy)return;editingWealth=e.id;const v=$("wealth-form").elements;for(const key of ["kind","name","asOf","note"])v[key].value=e[key];v.value.value=e.initialValue;v.due.value=e.due||"";$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Ubah "+wealthLabels[e.kind].toLowerCase();$("wealth-cancel").hidden=false;$("wealth-editor").open=true;toggleWealthKind();v.name.focus()});
   if(kind!=="asset"&&e.value>0){const pay=document.createElement("button");pay.type="button";pay.textContent=kind==="debt"?"Bayar":"Terima";pay.addEventListener("click",()=>openSettlement(e.id));actions.append(pay)}
-  actions.append(edit,iconButton("Hapus "+e.name,"trash",async()=>{if(ledger?.transactions.some(t=>t.wealthId===e.id)){message("Catatan memiliki pelunasan tertaut dan tidak dapat dihapus.");return}if(!ledger||busy||!confirm("Hapus catatan ini? Saldo dompet tidak berubah."))return;try{await save({...ledger,wealth:(ledger.wealth||[]).filter(x=>x.id!==e.id)},"wallets");if(editingWealth===e.id)resetWealthEditor();$("wealth-status").textContent="Catatan dihapus."}catch(error){$("wealth-status").textContent=error.message}}));el.append(actions);return el;
+  actions.append(edit,iconButton("Hapus "+e.name,"trash",async()=>{if(ledger?.transactions.some(t=>t.wealthId===e.id)){message("Catatan memiliki pelunasan tertaut dan tidak dapat dihapus.");return}if(!ledger||busy||!await confirmPersonal("Hapus catatan ini? Saldo dompet tidak berubah."))return;try{await save({...ledger,wealth:(ledger.wealth||[]).filter(x=>x.id!==e.id)},"wallets");if(editingWealth===e.id)resetWealthEditor();$("wealth-status").textContent="Catatan dihapus."}catch(error){$("wealth-status").textContent=error.message}}));el.append(actions);return el;
  }),"Belum ada catatan "+wealthLabels[kind].toLowerCase()+".");
  if(model.overdraft>0){const p=document.createElement("p");p.className="planning-note";p.textContent="Saldo dompet negatif masuk kewajiban: "+amount(model.overdraft);$("wealth-debts").prepend(p)}
 }
@@ -598,7 +604,7 @@ function openCorrection(id){
 }
 async function deleteTransaction(id){
  if(!ledger||busy||!ledger.transactions.some(x=>x.id===id))return;
- if(!confirm("Hapus transaksi ini? Saldo, laporan dan kewajiban tertaut akan dihitung ulang. Penghapusan tidak dapat dibatalkan."))return;
+ if(!await confirmPersonal("Hapus transaksi ini? Saldo, laporan dan kewajiban tertaut akan dihitung ulang. Penghapusan tidak dapat dibatalkan."))return;
  try{const {next,part}=correctTransaction(ledger,id,null,localDate());await save(next,part);if(editingTransaction===id)closeCorrection();message("Transaksi dihapus.")}catch(e){message(e.message)}
 }
 function updateCorrectionTargets(preferred){const v=$("correction-form").elements,eligible=ledger.wallets.filter(w=>w.id!==v.wallet.value),old=preferred??v.target.value;v.target.replaceChildren(new Option("Pilih tujuan",""),...eligible.map(w=>new Option(w.name,w.id)));v.target.value=eligible.some(w=>w.id===old)?old:eligible.length===1?eligible[0].id:"";refreshFields()}
@@ -607,7 +613,7 @@ $("correction-cancel").addEventListener("click",closeCorrection);
 $("correction-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!ledger||busy||!editingTransaction)return;const v=e.currentTarget.elements;
  try{const {next,part}=correctTransaction(ledger,editingTransaction,{date:v.date.value,wallet:v.wallet.value,target:v.target.value,amount:Number(v.amount.value),category:v.category.value.trim(),note:v.note.value.trim()},localDate());
- if(!confirm("Simpan koreksi dan hitung ulang saldo serta laporan?"))return;await save(next,part);closeCorrection();message("Koreksi tersimpan.")}catch(error){$("correction-error").textContent=error.message}
+ if(!await confirmPersonal("Simpan koreksi dan hitung ulang saldo serta laporan?"))return;await save(next,part);closeCorrection();message("Koreksi tersimpan.")}catch(error){$("correction-error").textContent=error.message}
 });
 $("history-calendar").addEventListener("click",()=>{if(!ledger)return;closeFields();$("history-period-form").elements.month.value=historyMonth||localDate().slice(0,7);$("history-period-dialog").showModal();refreshFields()});$("history-period-form").addEventListener("submit",e=>{e.preventDefault();historyMonth=e.currentTarget.elements.month.value;historyPage=0;$("history-period-dialog").close();renderHistory()});$("history-period-clear").addEventListener("click",()=>{historyMonth="";historyPage=0;$("history-period-dialog").close();renderHistory()});$("history-period-dialog").addEventListener("close",closeFields);
 $("history-search").addEventListener("input",()=>{if(ledger){historyPage=0;renderHistory()}});$("history-favorites").addEventListener("click",()=>{if(ledger){historyStarOnly=!historyStarOnly;$("history-favorites").setAttribute("aria-pressed",String(historyStarOnly));historyPage=0;renderHistory()}});
@@ -685,7 +691,7 @@ function openWalletActions(id){
  const add=(label,icon,fn,disabled=false,danger=false)=>{const b=iconButton(label,icon,()=>{dialog.close();fn()});b.className="wallet-menu-action"+(danger?" danger":"");b.disabled=disabled;const span=document.createElement("span");span.textContent=label;b.append(span);root.append(b)};
  add("Ubah dompet","edit",()=>openWalletEditor(id));if(!w.archived&&!w.primary)add("Jadikan utama","star",()=>walletAction(l=>updateWallet(l,id,{primary:true})));
  add("Pindah ke atas","up",()=>walletAction(l=>moveWallet(l,id,-1)),index<=0);add("Pindah ke bawah","down",()=>walletAction(l=>moveWallet(l,id,1)),index>=group.length-1);
- add(w.archived?"Aktifkan kembali":"Arsipkan dompet",w.archived?"restore":"archive",()=>{if(confirm(w.archived?"Aktifkan kembali dompet ini?":"Arsipkan dompet? Riwayat tetap tersedia."))walletAction(l=>archiveWallet(l,id,localDate()))},false,!w.archived);
+ add(w.archived?"Aktifkan kembali":"Arsipkan dompet",w.archived?"restore":"archive",async()=>{if(await confirmPersonal(w.archived?"Aktifkan kembali dompet ini?":"Arsipkan dompet? Riwayat tetap tersedia."))walletAction(l=>archiveWallet(l,id,localDate()))},false,!w.archived);
  closeFields();dialog.showModal();fitWalletDialogs();$("wallet-actions-title").focus();
 }
 function fitWalletDialogs(){
@@ -960,7 +966,7 @@ $("wallet-transfer").addEventListener("click",()=>openTransfer());
 $("transfer-form").elements.wallet.addEventListener("change",()=>refreshTransferWallets());
 $("transfer-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;const v=e.currentTarget.elements;try{assertActiveWallet(ledger,v.wallet.value);assertActiveWallet(ledger,v.target.value);if(v.wallet.value===v.target.value)throw Error("Dompet tujuan harus berbeda.");const tx={id:crypto.randomUUID(),type:"transfer",wallet:v.wallet.value,target:v.target.value,amount:Number(amountDigits(v.amount.value)),date:v.date.value,category:"Transfer",note:v.note.value.trim()};await save({...ledger,transactions:[...ledger.transactions,tx]},tx.date.slice(0,7));$("transfer-dialog").close();message("Pindah saldo tercatat.")}catch(error){$("transfer-status").textContent=error.message}});
 const dialogDirty=new WeakSet();
-function requestDialogClose(dialog){if(busy||!dialog.open)return;if(dialogDirty.has(dialog)&&!confirm("Tutup tanpa menyimpan isian?"))return;closeFields();dialog.close()}
+async function requestDialogClose(dialog){if(busy||!dialog.open)return;if(dialogDirty.has(dialog)&&!await confirmPersonal("Isian yang belum disimpan akan hilang.",{title:"Tutup formulir?",okText:"Tutup"}))return;if(busy||!dialog.open)return;closeFields();dialog.close()}
 for(const dialog of document.querySelectorAll("dialog.personal-dialog")){
  let down=null,backdropTap=false;
  const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
@@ -973,7 +979,7 @@ for(const dialog of document.querySelectorAll("dialog.personal-dialog")){
   const start=down;down=null;backdropTap=!!start&&start.id===e.pointerId&&outside(e)&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12;
  });
  dialog.addEventListener("click",e=>{const dismiss=backdropTap&&outside(e);backdropTap=false;if(dismiss){e.preventDefault();e.stopPropagation();requestDialogClose(dialog)}});
- dialog.addEventListener("cancel",e=>{if(busy||dialogDirty.has(dialog)&&!confirm("Tutup tanpa menyimpan isian?"))e.preventDefault()});
+ dialog.addEventListener("cancel",e=>{e.preventDefault();void requestDialogClose(dialog)});
  dialog.addEventListener("close",()=>{dialogDirty.delete(dialog);down=null;backdropTap=false;closeFields();for(const form of dialog.querySelectorAll("form"))draftForms.delete(form)});
  new MutationObserver(()=>{if(dialog.open)fitWalletDialogs()}).observe(dialog,{attributes:true,attributeFilter:["open"]})
 }
@@ -996,7 +1002,7 @@ $("wallet-form").addEventListener("submit",async e=>{
   await save(next,"wallets");if(patch.primary)form.elements.wallet.value=defaultWallet(ledger)?.id||"";closeWalletEditor();message("Dompet tersimpan.")
  }catch(error){$("wallet-error").textContent=error.message}
 });
-form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const v=form.elements;try{assertActiveWallet(ledger,v.wallet.value);if(!["income","expense"].includes(v.type.value))throw Error("Jenis pencatatan tidak valid.");const t={id:crypto.randomUUID(),type:v.type.value,wallet:v.wallet.value,target:null,amount:Number(amountDigits(v.amount.value)),date:v.date.value,category:v.category.value.trim(),note:v.note.value.trim(),...(v.type.value==="expense"?{priority:"unknown",...(entryProduct?{product:entryProduct}:{})}:{}),...(activeTemplate?{templateId:activeTemplate}:{})};if(activeBillDue){const bill=(ledger.templates||[]).find(x=>x.id===activeTemplate);assertBillPayment(bill,ledger.transactions,activeBillDue);if(t.type!=="expense"||t.date>localDate())throw Error("Catat pembayaran aktual sampai hari ini. Untuk jadwal mendatang gunakan tagihan.");if(!confirm("Konfirmasi pembayaran penuh untuk periode "+shortDate(activeBillDue)+"? Nominal transaksi dicatat sesuai isian."))return;t.routineDue=activeBillDue;}await save({...ledger,transactions:[...ledger.transactions,t]},t.date.slice(0,7));formatEntryAmount("");v.note.value="";v.category.value="";entryProduct=null;clearTemplate();renderCategories("");renderDetailIndicator();toggleTarget();refreshFields()}catch(error){message(error.message)}});
+form.addEventListener("submit",async e=>{e.preventDefault();if(busy||!ledger)return;const v=form.elements;try{assertActiveWallet(ledger,v.wallet.value);if(!["income","expense"].includes(v.type.value))throw Error("Jenis pencatatan tidak valid.");const t={id:crypto.randomUUID(),type:v.type.value,wallet:v.wallet.value,target:null,amount:Number(amountDigits(v.amount.value)),date:v.date.value,category:v.category.value.trim(),note:v.note.value.trim(),...(v.type.value==="expense"?{priority:"unknown",...(entryProduct?{product:entryProduct}:{})}:{}),...(activeTemplate?{templateId:activeTemplate}:{})};if(activeBillDue){const bill=(ledger.templates||[]).find(x=>x.id===activeTemplate);assertBillPayment(bill,ledger.transactions,activeBillDue);if(t.type!=="expense"||t.date>localDate())throw Error("Catat pembayaran aktual sampai hari ini. Untuk jadwal mendatang gunakan tagihan.");if(!await confirmPersonal("Konfirmasi pembayaran penuh untuk periode "+shortDate(activeBillDue)+"? Nominal transaksi dicatat sesuai isian."))return;t.routineDue=activeBillDue;}await save({...ledger,transactions:[...ledger.transactions,t]},t.date.slice(0,7));formatEntryAmount("");v.note.value="";v.category.value="";entryProduct=null;clearTemplate();renderCategories("");renderDetailIndicator();toggleTarget();refreshFields()}catch(error){message(error.message)}});
 $("privacy").addEventListener("click",()=>{visible=!visible;updatePrivacy();renderHome()});
 
 const sessionChannel=typeof BroadcastChannel==="function"?new BroadcastChannel("f4-session"):null;
@@ -1106,7 +1112,7 @@ $("backup-check").addEventListener("change",async e=>{
 $("forget-device").addEventListener("click",async()=>{
  if(!ledger||busy||!key)return;
  if(!recoveryVerified){backupStatus("Periksa file kunci pemulihan terlebih dahulu.");$("advanced-options").open=true;$("recovery-tools").open=true;return}
- if(!confirm("Lepas kunci perangkat ini? Untuk membuka keuangan kembali diperlukan file kunci pemulihan. Data server tetap tersimpan."))return;
+ if(!await confirmPersonal("Lepas kunci perangkat ini? Untuk membuka keuangan kembali diperlukan file kunci pemulihan. Data server tetap tersimpan."))return;
  const stamp=epoch,expected=owner;busy=true;
  try{
   await checkBackupSession(stamp,expected);
@@ -1117,7 +1123,7 @@ $("forget-device").addEventListener("click",async()=>{
 
 async function eraseVault(expected,g,v,stamp,password,confirmation){
  if(linkedAccess)throw Error("Hanya akun pemilik dapat menghapus seluruh catatan.");
- if(stamp!==epoch||!confirm("Hapus seluruh data keuangan pribadi dari penyimpanan aktif? Tindakan ini tidak dapat dibatalkan tanpa cadangan."))return false;
+ if(stamp!==epoch||!await confirmPersonal("Hapus seluruh data keuangan pribadi dari penyimpanan aktif? Tindakan ini tidak dapat dibatalkan tanpa cadangan."))return false;
  const result=await request(endpoint+"?action=delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,password,confirmation})});
  assertSession(result,expected,stamp);
  if(!result.deleted||result.generation!==g+1||result.version!==v+1)throw Error("Konfirmasi penghapusan tidak valid.");
@@ -1147,7 +1153,7 @@ function restoreGate(expected,g,v,stamp){
   try{
    if(!b.files[0]||b.files[0].size>3300000||!k.files[0]||k.files[0].size>4096||!password)throw Error("Pilih kedua file dan isi password. Batas cadangan pemulihan 3,3 MB.");
    const recovery=await parseRecovery(JSON.parse(await k.files[0].text()),expected),data=await prepareRestore(JSON.parse(await b.files[0].text()),expected,recovery);
-   if(stamp!==epoch||!confirm("Pulihkan "+data.wallets+" dompet dan "+data.transactions+" transaksi ke ruang kosong?"))return;
+   if(stamp!==epoch||!await confirmPersonal("Pulihkan "+data.wallets+" dompet dan "+data.transactions+" transaksi ke ruang kosong?"))return;
    const result=await request(endpoint+"?action=restore",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:expected,expectedGeneration:g,expectedVersion:v,password,records:data.records})});
    assertSession(result,expected,stamp);if(!result.restored||result.generation!==g||result.version!==v+1)throw Error("Konfirmasi pemulihan tidak valid.");
    await deviceKey(keyScope(expected,g),recovery);if(stamp===epoch)location.reload();
@@ -1197,7 +1203,7 @@ function nestedPullScroller(node,root){
 }
 async function reloadFromPull(root){
  if(pullUnavailable()){resetPull();return}
- if(draftForms.size&&!confirm("Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.")){resetPull();return}
+ if(draftForms.size&&!await confirmPersonal("Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.")){resetPull();return}
  const url=location.href;refreshing=true;pullGesture=null;pullIndicator.hidden=false;pullArc.removeAttribute("transform");pullIndicator.setAttribute("data-loading","");
  await Promise.all([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),new Promise(resolve=>setTimeout(resolve,260))]);
  if(!refreshing||pullUnavailable()||root!==pageScrollElement()||url!==location.href){finishPull();return}
@@ -1236,4 +1242,16 @@ window.addEventListener("focus",()=>void checkRelease());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkRelease()});
 setInterval(()=>{if(!document.hidden)void checkRelease()},45000);
 setInterval(()=>{if(releasePending)applyRelease()},5000);
+const validationPending=new WeakSet();
+document.addEventListener("invalid",e=>{
+ const field=e.target,form=field.form;if(!form||!form.closest("#app,#gate,dialog.personal-dialog"))return;
+ e.preventDefault();if(validationPending.has(form))return;validationPending.add(form);
+ const label=field.getAttribute("aria-label")||field.placeholder||field.name||"Kolom ini";
+ let error=form.querySelector(".personal-validation");if(!error){error=document.createElement("p");error.className="personal-validation";error.setAttribute("role","alert");form.append(error)}
+ const reason=field.validity.valueMissing?label+" wajib diisi.":field.validity.customError?field.validationMessage:field.validity.rangeUnderflow?"Nilai "+label+" terlalu kecil.":field.validity.rangeOverflow?"Nilai "+label+" terlalu besar.":"Periksa kembali "+label+".";
+ error.textContent=reason;field.setAttribute("aria-invalid","true");queueMicrotask(()=>{validationPending.delete(form);const trigger=field.closest(".field-wrap")?.querySelector(".field-trigger:not([hidden])");(trigger||field).focus({preventScroll:false})});
+},true);
+for(const type of ["input","change","reset","submit"])document.addEventListener(type,e=>{
+ const f=e.target.closest?.("form");if(!f)return;f.querySelector(".personal-validation")?.remove();if(e.target!==f&&e.target.matches?.("input,select,textarea"))e.target.removeAttribute("aria-invalid");else for(const el of f.querySelectorAll("input[aria-invalid],select[aria-invalid]"))el.removeAttribute("aria-invalid");
+},true);
 installFields();initialize();
