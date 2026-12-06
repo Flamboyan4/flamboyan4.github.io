@@ -288,12 +288,22 @@ async function openHTML(html,options={}){
   ready(s,pdfBlob(s.pages,spec.w,spec.h),spec.label);
  }catch(e){fail(s,e)}
 }
+// Preview native vector reports without converting their download into page images.
+async function openVector(build,options={}){
+ const s=session(options.title||'Laporan Flamboyan 4');
+ try{
+  const result=await build();check(s);
+  if(!(result.blob instanceof Blob)||result.blob.type!=='application/pdf'||!result.pages?.length)throw Error('Dokumen PDF vektor tidak tersedia.');
+  for(const p of result.pages)imagePage(s,p.blob,p.w,p.h);
+  ready(s,result.blob,options.label||'A4 portrait');
+ }catch(e){fail(s,e)}
+}
 async function openImage(blob,filename){
  const s=session(String(filename||'Resi Flamboyan 4').replace(/\.[a-z]+$/i,''));
  try{const u=URL.createObjectURL(blob);s.urls.push(u);const img=new Image();img.src=u;await img.decode();check(s);imagePage(s,blob,img.naturalWidth,img.naturalHeight);const w=105,h=w*img.naturalHeight/img.naturalWidth;ready(s,pdfBlob(s.pages,w,h),'Resi')}catch(e){fail(s,e)}
 }
 const style=el(document,'style');style.dataset.f4Persistent='shell';style.textContent=
 '.f4-pdf-dialog{box-sizing:border-box;width:min(94vw,900px);height:min(94dvh,1100px);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:#26344f;font:14px/1.4 system-ui,sans-serif;overflow:hidden;box-shadow:0 12px 48px #17223842}.f4-pdf-dialog[open]{display:flex;flex-direction:column}.f4-pdf-dialog::backdrop{background:#16203780}.f4-pdf-head,.f4-pdf-foot{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff}.f4-pdf-head{border-bottom:1px solid #e5e7eb}.f4-pdf-foot{border-top:1px solid #e5e7eb}.f4-pdf-head strong,.f4-pdf-title{display:block}.f4-pdf-title{font-size:12px;color:#64748b;overflow-wrap:anywhere}.f4-pdf-close,.f4-pdf-download{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:10px;padding:0 14px;font:650 14px system-ui;cursor:pointer}.f4-pdf-close{color:#334155;background:#f1f5f9;width:44px;padding:0}.f4-pdf-download{background:var(--f4-nav,#5145cd);color:white}.f4-pdf-download:disabled{opacity:.5;cursor:default}.f4-pdf-dialog svg{width:20px;height:20px}.f4-pdf-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;background:#e7eaf0;text-align:center}.f4-pdf-page{display:block;width:min(100%,720px);height:auto;margin:0 auto 16px;background:#fff;box-shadow:0 2px 8px #17223826}.f4-pdf-info{color:#64748b;font-size:12px}.f4-pdf-error{color:#a61f31}.f4-pdf-render-frame{position:fixed;left:-20000px;top:0;border:0;pointer-events:none}@media(max-width:767px){.f4-pdf-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.f4-pdf-pages{padding:10px}.f4-pdf-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}';
-document.head.append(style);window.F4PdfEngine={openHTML,openImage,close};
+document.head.append(style);window.F4PdfEngine={openHTML,openImage,openVector,close};
 document.addEventListener('f4:portal-changed',close);window.addEventListener('pagehide',close);
 })();
