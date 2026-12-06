@@ -180,11 +180,12 @@ def private_shared_changes(call,old):
         assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True,"Cannot verify account linkage"
         return result[0].get("results") or []
     assert rows("DB","SELECT id FROM accounts WHERE id=? AND role='superadmin' AND status='aktif'",(PILOT_ACCOUNT_ID,))==[{"id":PILOT_ACCOUNT_ID}],"Built-in manager account unavailable"
-    selector="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
+    # Hash of the authorized first name and alphanumeric house code; accepts slash/hyphen variants.
+    selector="c02249290d23dd43f44a5f36fa79d45569c201119ea270c655a2b5fe8dd366bb"
     def matches(row):
         words=str(row.get("display_name") or "").strip().casefold().split()
         if words and words[0].rstrip(".") in ("pak","bapak","bu","ibu","mas","mbak"):words=words[1:]
-        house="".join(str(row.get("house_code") or "").casefold().split())
+        house="".join(c for c in str(row.get("house_code") or "").casefold() if c.isascii() and c.isalnum())
         return bool(words) and hashlib.sha256((words[0]+"|"+house).encode()).hexdigest()==selector
     candidates=rows("DB","SELECT a.id,a.member_id,m.display_name,h.house_code FROM accounts a JOIN members m ON m.id=a.member_id JOIN households h ON h.id=m.household_id WHERE a.status='aktif' AND m.status='aktif' AND a.role IN ('anggota','admin')")
     hits=[r for r in candidates if matches(r)]
@@ -192,7 +193,11 @@ def private_shared_changes(call,old):
     target=hits[0]
     owner="account:"+target["id"]
     assert owner!=PILOT_OWNER
-    assert rows("PERSONAL_DB","SELECT COUNT(*) AS n FROM private_vault_parts WHERE owner=?",(PILOT_OWNER,))==[{"n":0}],"Manager has separate records; no link activated"
+    # The user selected the resident vault as the shared source. The prior manager vault
+    # remains encrypted under its original owner, unchanged; never merge or delete it.
+    previous=rows("PERSONAL_DB","SELECT COUNT(*) AS n FROM private_vault_parts WHERE owner=?",(PILOT_OWNER,))
+    assert len(previous)==1 and isinstance(previous[0].get("n"),int),"Cannot verify prior manager vault"
+    print("PRIOR_MANAGER_VAULT_PRESERVED" if previous[0]["n"] else "NO_PRIOR_MANAGER_VAULT",flush=True)
     assert rows("PERSONAL_DB","SELECT COUNT(*) AS n FROM private_vault_parts p JOIN private_vault_state s ON s.owner=p.owner JOIN private_vault_keys k ON k.owner=s.owner AND k.generation=s.generation WHERE p.owner=? AND p.part='wallets'",(owner,))==[{"n":1}],"Existing resident vault not verified; no link activated"
     value=json.dumps({"actor":PILOT_ACCOUNT_ID,"target":target["id"],"member":target["member_id"]},separators=(",",":"))
     existing=old.get("PERSONAL_FINANCE_SHARED_OWNER")
