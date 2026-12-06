@@ -3,7 +3,7 @@ import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routin
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
-import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-entry-workspace-v6";
+import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-entry-approved-v9";
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcomingBills} from "./bills.mjs?v=20261206-reminders-v1";

@@ -13,7 +13,7 @@ function close(restore=false){if(!opened)return;const s=opened;opened=null;s.pop
 export function closeFields(){close()}
 function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOptions[0]:null;
  const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
- const compact=n.dataset.compactDate==="true"&&n.value?.length===10?shortDate(n.value).replace(/ \d{4}$/,""):value;
+ const compact=n.dataset.compactDate==="true"&&n.dataset.fullDate!=="true"&&n.value?.length===10?shortDate(n.value).replace(/ \d{4}$/,""):value;
  s.caption.textContent=compact||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
  const label=n.getAttribute("aria-label")||s.label;s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",label+(value?": "+value:""));if(s.fixed){const single=[...n.options].filter(o=>o.value&&!o.disabled&&!o.hidden).length===1&&!!n.value;s.trigger.hidden=single;s.fixed.hidden=!single;s.fixed.querySelector("span").textContent=value;s.fixed.setAttribute("aria-label",label+": "+value)}s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
 }

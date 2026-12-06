@@ -98,7 +98,7 @@ for(const width of [390,768,1366]){
   await page.waitForFunction(()=>document.querySelector("#statement-preset")?.classList.contains("field-native"));
   // Display the actual markup with mock values only; never log in or write production.
   await page.evaluate(()=>{document.querySelector("#app").hidden=false;document.querySelector("#gate").hidden=true;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!=="reports");document.querySelector("#statement-from-label").hidden=false;document.querySelector("#statement-to-label").hidden=false;document.querySelector("#statement-from").value="2026-12-01";document.querySelector("#statement-to").value="2026-12-05";});
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-workspace-v6");m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-approved-v9");m.refreshFields()});
   const date=page.locator("#statement-from-label .field-trigger");
   assert.equal(await date.count(),1);assert.equal(await date.innerText(),"1 Des 2026");
   await date.click();
@@ -108,7 +108,7 @@ for(const width of [390,768,1366]){
   await preset.click();
   await page.locator(".field-options:visible .field-option").filter({hasText:"Bulan lalu"}).click();
   assert.equal(await page.locator("#statement-preset").inputValue(),"previous");
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-workspace-v6");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-approved-v9");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
   const dims=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));
   assert.ok(dims.body<=dims.viewport+1,JSON.stringify(dims));
   assert.ok(dims.fields.length>=2);
@@ -132,7 +132,7 @@ for(const width of [390,768,1366]){
   assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"bank");
   await page.locator('#transaction-form input[name="amount"]').focus();assert.deepEqual(await page.locator("#entry-amount").evaluate(el=>({outline:getComputedStyle(el).outlineStyle,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow})),{outline:"none",border:"0px",shadow:"none"});await page.locator('#transaction-form input[name="amount"]').fill("10000");
   if(width>360){const positions=await page.evaluate(()=>[...document.querySelectorAll("#transaction-form .entry-wallet,#transaction-form .entry-date")].map(el=>el.getBoundingClientRect().top));assert.ok(Math.abs(positions[0]-positions[1])<2)}
-  await chooseCategory(page,"Uji lokal");await page.locator("#entry-details").click();await page.locator('#details-form input[name="note"]').fill("Keterangan berbeda");await page.locator("#details-form button[type=submit]").click();assert.equal(await page.locator("#entry-amount").inputValue(),"10.000");await snap("entry-filled");await page.locator("#entry-category .field-trigger").click();await page.locator("#entry-category .field-option").filter({hasText:"Kelola kategori"}).click();assert.equal(await page.locator("#category-dialog").isVisible(),true);await page.locator("[data-close-dialog=category-dialog]").click();assert.equal(await page.locator('#transaction-form select[name="category"]').inputValue(),"Uji lokal");
+  await chooseCategory(page,"Uji lokal");await page.locator("#entry-details").click();await page.locator('#details-form input[name="note"]').fill("Keterangan berbeda");await page.locator("#details-form button[type=submit]").click();assert.equal(await page.locator("#entry-amount").inputValue(),"10.000");await snap("entry-filled");assert.equal(await page.locator("#entry-category").evaluate(el=>Math.round(el.getBoundingClientRect().width)),await page.locator("#entry-save").evaluate(el=>Math.round(el.getBoundingClientRect().width)));assert.equal(await page.locator("[data-entry-type=expense]").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(8, 126, 139)");await page.locator("#entry-category .field-trigger").click();await page.locator("#entry-category .field-option").filter({hasText:"Kelola kategori"}).click();assert.equal(await page.locator("#category-dialog").isVisible(),true);await page.locator("[data-close-dialog=category-dialog]").click();assert.equal(await page.locator('#transaction-form select[name="category"]').inputValue(),"Uji lokal");
   await page.locator('#entry-save').click();
   await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"),{},{timeout:15000});
   assert.equal(posts.length,1);const saved=await openPart(generated.key,owner,posts[0]);assert.equal(saved.transactions.some(t=>t.category==="Uji lokal"&&t.amount===10000&&t.note==="Keterangan berbeda"),true);
