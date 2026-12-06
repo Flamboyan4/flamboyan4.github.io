@@ -276,7 +276,7 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
 .visual-breakdown-legend i,.visual-period-legend i{width:8px;height:8px;display:block;border-radius:3px}
 .visual-breakdown-legend strong{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.visual-breakdown-empty{font-size:12px;color:var(--muted)}
 .visual-fill-green{fill:#13a875;background:#13a875}.visual-fill-orange{fill:#df6947;background:#df6947}.visual-fill-blue{fill:#4088d9;background:#4088d9}.visual-fill-purple{fill:#9270d7;background:#9270d7}.visual-fill-neutral{fill:#c2cfd3;background:#c2cfd3}
-.visual-period-legend{display:flex;gap:10px;font-size:12px;color:var(--muted)}.visual-period-legend span{display:flex;align-items:center;gap:4px}.visual-period-legend span:first-child i{background:#b6c8cd}.visual-period-legend span:last-child i{background:var(--accent)}
+.visual-period-legend:not([hidden]){display:flex;gap:10px;font-size:12px;color:var(--muted)}.visual-period-legend span{display:flex;align-items:center;gap:4px}.visual-period-legend span:first-child i{background:#b6c8cd}.visual-period-legend span:last-child i{background:var(--accent)}
 .category-visual-list{display:grid;gap:8px}
 .category-visual-row{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:7px 10px;align-items:center;text-align:left;color:#182d36;background:#f5f8f9;padding:12px;border-radius:12px;min-width:0;width:100%;font-size:13px;font-weight:500}
 .category-visual-row>strong:first-child{overflow-wrap:anywhere;font-size:14px}.category-visual-row>strong:nth-child(2){font-variant-numeric:tabular-nums;grid-column:2;grid-row:1}
