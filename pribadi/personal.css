@@ -235,7 +235,7 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .visual-breakdown-legend{display:grid;gap:7px}
 .visual-breakdown-legend>div{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:13px;min-width:0}
 .visual-breakdown-legend i,.visual-period-legend i{width:8px;height:8px;display:block;border-radius:3px}
-.visual-breakdown-legend strong{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.visual-breakdown-legend strong{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.visual-breakdown-empty{font-size:12px;color:var(--muted)}
 .visual-fill-green{fill:#13a875;background:#13a875}.visual-fill-orange{fill:#df6947;background:#df6947}.visual-fill-blue{fill:#4088d9;background:#4088d9}.visual-fill-purple{fill:#9270d7;background:#9270d7}.visual-fill-neutral{fill:#c2cfd3;background:#c2cfd3}
 .visual-period-legend{display:flex;gap:10px;font-size:12px;color:var(--muted)}.visual-period-legend span{display:flex;align-items:center;gap:4px}.visual-period-legend span:first-child i{background:#b6c8cd}.visual-period-legend span:last-child i{background:var(--accent)}
 .category-visual-list{display:grid;gap:8px}
@@ -258,5 +258,11 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 #forecast-toggle{font-size:12px;white-space:nowrap}
 .plan-item-footer{display:flex;align-items:center;gap:6px;justify-content:space-between}.plan-item-caption{font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}.plan-item-footer .routine-actions{margin-left:0;gap:0}.plan-item-footer .routine-actions button{min-width:32px;min-height:34px;font-size:12px;padding:5px}
 #planning-panel .planning-item{padding:10px 0}#planning-panel .planning-item progress{margin:8px 0}
+.plan-visual-status{display:block;font-size:11px;color:var(--muted);font-weight:550;margin-top:3px}
+#planning-panel #budget-summary{grid-template-columns:1fr 1fr;gap:10px}
+#budget-summary>div:first-child,#budget-summary>progress,#budget-summary>div:nth-child(5){grid-column:1/-1}
+#budget-summary>div:first-child strong{font-size:26px;letter-spacing:-.035em}
+#budget-summary>progress{height:9px}
+
 @media screen and (min-width:1024px){.analysis-visual-grid{grid-template-columns:1fr 1fr;gap:28px}.analysis-overview{grid-template-columns:1fr 1fr;align-items:center}.analysis-overview .report-analysis-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-overview .report-analysis-summary>div:first-child{grid-column:1/-1}.analysis-overview .analysis-caption{grid-column:1/-1}.category-visual-list,.product-visual-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.report-detail-dialog{display:none}}
