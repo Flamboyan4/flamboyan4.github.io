@@ -2,16 +2,16 @@ import {confirmDialog,notify} from "/portal-live/site-dialog.js?v=20261206-share
 import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel,priorities} from "./expense-analysis.mjs?v=20261206-priority-v55";
-import {buildStatement,kindLabel} from "./statement.mjs";
-import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
+import {buildStatement,kindLabel} from "./statement.mjs?v=20261206-priority-v55";
+import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs?v=20261206-priority-v55";
 import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-report-polish-v51";
-import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
-import {forecastMonth} from "./forecast.mjs";
+import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs?v=20261206-priority-v55";
+import {forecastMonth} from "./forecast.mjs?v=20261206-priority-v55";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcomingBills} from "./bills.mjs?v=20261206-reminders-v1";
-import {statementXLSX} from "./xlsx.mjs?v=20261206-statement-v48";
+import {statementXLSX} from "./xlsx.mjs?v=20261206-priority-v55";
 import {correctTransaction} from "./correction.mjs?v=20261206-priority-v55";
-import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,updateWallet,archiveWallet,moveWallet} from "./wallets.mjs";
-import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs";
+import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,updateWallet,archiveWallet,moveWallet} from "./wallets.mjs?v=20261206-priority-v55";
+import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs?v=20261206-priority-v55";
 const API="https://api.flamboyan4.web.id", endpoint="/api/v2/personal/vault";
 const $=id=>document.getElementById(id), form=$("transaction-form"), fmt=new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
 let managedAccess=false,linkedAccess=false;let owner,key,records=new Map(),ledger,visible=false,busy=false,page="home",epoch=0,activeTemplate=null,analysisPeriod="week",statementPage=0,reportView="statement",editingGoal=null,editingWealth=null,forecastExpanded=false,calendarDate=null,activeBillDue=null,settlingWealth=null,editingTransaction=null,historyPage=0,editingWallet=null,recoveryVerified=false,generation=null,version=null,transactionView="entry";
@@ -368,7 +368,7 @@ function renderStatement(){
 let pdfEngineLoad=null;
 async function openStatementPDF(s,stamp,expected){
  if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261206-vector-statement-v50").then(()=>{if(!window.F4PdfEngine?.openVector)throw Error("Pratinjau PDF vektor tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
- const [engine,renderer]=await Promise.all([pdfEngineLoad,import("./statement-pdf.mjs?v=20261206-vector-statement-v50")]);if(stamp!==epoch||expected!==owner)return;
+ const [engine,renderer]=await Promise.all([pdfEngineLoad,import("./statement-pdf.mjs?v=20261206-priority-v55")]);if(stamp!==epoch||expected!==owner)return;
  const transactions=ledger.transactions,created=localDate();
  await engine.openVector(()=>renderer.buildStatementPDF(s,{transactions,created}),{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,label:"A4 portrait"});
 }
