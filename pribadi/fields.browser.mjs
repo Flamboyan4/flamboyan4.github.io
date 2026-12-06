@@ -148,7 +148,7 @@ for(const [width,height] of [[320,580],[360,640],[390,800],[768,800],[1366,768]]
   document.querySelector("#gate").hidden=true;document.querySelector("#app").hidden=false;
   return [...document.querySelectorAll("select,input[type=date],input[type=month]")].map((el,i)=>{el.dataset.auditIndex=String(i);return i})
  });
- assert.equal(selectors.length,31);let opened=0;
+ assert.equal(selectors.length,33);let opened=0;
  for(const i of selectors){
   await audit.evaluate(async i=>{
    const m=await import("/pribadi/fields.mjs?v=20261206-report-polish-v51");m.closeFields();
