@@ -23,7 +23,7 @@ async function request(path,options={}){
  if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;e.code=data.code||"";throw e}return data;
 }
 function message(s){const local=page==="transactions"&&transactionView==="entry";$("message").textContent=local?"":s;$("transaction-status").textContent=local?s:""}
-function gate(s){document.body.removeAttribute("data-personal-loading");$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
+function gate(s){finishPull();document.body.removeAttribute("data-personal-loading");$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
 function lock(s){walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
@@ -701,7 +701,7 @@ async function loadPersonalIdentity(){
 }
 $("personal-avatar-photo").addEventListener("load",()=>{const photo=$("personal-avatar-photo");if(!owner||!photo.hasAttribute("src"))return;photo.hidden=false;$("personal-avatar-initials").hidden=true});
 $("personal-avatar-photo").addEventListener("error",()=>{$("personal-avatar-photo").hidden=true;$("personal-avatar-initials").hidden=false});
-function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;visible=false;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");restoreReleaseNavigation()}
+function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;visible=false;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");finishPull();restoreReleaseNavigation()}
 function validState(data){if(!Number.isSafeInteger(data.generation)||data.generation<0||!Number.isSafeInteger(data.version)||data.version<0)throw Error("Versi data tidak valid.");return data}
 const keyScope=(account,g)=>account+"|"+g;
 function assertSession(data,expected,stamp){
@@ -1014,12 +1014,12 @@ const markDraft=e=>{const f=e.target.closest?.("form");if(f)draftForms.add(f)};
 document.addEventListener("input",markDraft,true);
 document.addEventListener("change",markDraft,true);
 document.addEventListener("reset",e=>draftForms.delete(e.target),true);
-function canRefreshRelease(){return !!ledger&&!busy&&!checking&&!document.hidden&&!draftForms.size&&!document.querySelector("dialog[open],.field-pop:not([hidden])")&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]")}
+function canRefreshRelease(){return !!ledger&&!refreshing&&!busy&&!checking&&!document.hidden&&!draftForms.size&&!document.querySelector("dialog[open],.field-pop:not([hidden])")&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]")}
 function releaseFeedback(message){
  const el=$("refresh-feedback");if(!el)return;clearTimeout(feedbackTimer);el.textContent=message;el.hidden=false;feedbackTimer=setTimeout(()=>{el.hidden=true},3500);
 }
 function restoreReleaseNavigation(){
- try{const raw=sessionStorage.getItem("f4-personal-release-navigation");sessionStorage.removeItem("f4-personal-release-navigation");const saved=JSON.parse(raw||"null");if(!saved||saved.release!==releaseId||Date.now()-saved.at>120000)return;if(["home","wallets","transactions","reports","settings"].includes(saved.page)){navigate(saved.page);if(saved.page==="reports"&&["statement","analysis","plan","wealth"].includes(saved.report))setReportView(saved.report);if(saved.page==="transactions"&&saved.transaction==="history")setTransactionView("history")}}catch{}
+ try{const raw=sessionStorage.getItem("f4-personal-release-navigation");sessionStorage.removeItem("f4-personal-release-navigation");const saved=JSON.parse(raw||"null");if(!saved||(!saved.pull&&saved.release!==releaseId)||Date.now()-saved.at>120000)return;if(["home","wallets","transactions","reports","settings"].includes(saved.page)){navigate(saved.page);if(saved.page==="reports"&&["statement","analysis","plan","wealth"].includes(saved.report))setReportView(saved.report);if(saved.page==="transactions"&&saved.transaction==="history")setTransactionView("history")}}catch{}
 }
 function applyRelease(){
  if(!releasePending||!canRefreshRelease())return false;
@@ -1035,20 +1035,56 @@ async function checkRelease(){
  }catch{/* A failed release check never interrupts the current session. */}finally{releaseChecking=false}
  return false;
 }
-async function manualRefresh(){
- if(refreshing||busy||checking)return;refreshing=true;const btn=$("personal-refresh");btn?.setAttribute("aria-busy","true");
- try{
-  if(!ledger){if(!document.body.hasAttribute("data-personal-loading"))location.reload();return}
-  if(await checkRelease())return;
-  if(releasePending){releaseFeedback("Pembaruan tersedia. Selesaikan isian sebelum memuat ulang.");return}
-  if(managedAccess){await checkSession(true,true);releaseFeedback($("sync-state").textContent)}else if(canRefreshRelease())location.reload();
- }finally{refreshing=false;btn?.removeAttribute("aria-busy")}
+// Same gesture, threshold and circular indicator as the Flamboyan mobile shell.
+const pullIndicator=$("f4-pull-refresh"),pullArc=pullIndicator.querySelector("g"),pullThreshold=72;
+let pullGesture=null;
+function hidePull(){pullIndicator.hidden=true;pullIndicator.removeAttribute("data-loading");pullArc.removeAttribute("transform")}
+function resetPull(){pullGesture=null;if(!refreshing)hidePull()}
+function finishPull(){refreshing=false;resetPull();document.body.removeAttribute("data-personal-pull-loading")}
+function pullUnavailable(){return !mobileShell.matches||!ledger||busy||checking||document.hidden||document.body.hasAttribute("data-personal-loading")||!!document.querySelector("dialog[open],.field-pop:not([hidden])")}
+function nestedPullScroller(node,root){
+ for(let n=node;n&&n!==root;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&/^(auto|scroll)$/.test(getComputedStyle(n).overflowY))return true;if(n.matches(".home-wallet-track"))return true}return false
 }
-$("personal-refresh")?.addEventListener("click",manualRefresh);
-const refreshScroll=document.querySelector("body>main");let pullStart=null;
-refreshScroll.addEventListener("touchstart",e=>{const t=e.touches[0];pullStart=e.touches.length===1&&refreshScroll.scrollTop<=1&&ledger&&mobileShell.matches&&!e.target.closest("button,input,select,textarea,dialog,.home-wallet-track,.field-wrap")?{x:t.clientX,y:t.clientY}:null},{passive:true});
-refreshScroll.addEventListener("touchend",e=>{const start=pullStart;pullStart=null;const t=e.changedTouches[0];if(start&&t&&refreshScroll.scrollTop<=1&&t.clientY-start.y>85&&Math.abs(t.clientX-start.x)<45)void manualRefresh()},{passive:true});
-refreshScroll.addEventListener("touchcancel",()=>{pullStart=null},{passive:true});
+async function reloadFromPull(root){
+ if(pullUnavailable()){resetPull();return}
+ if(draftForms.size&&!confirm("Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.")){resetPull();return}
+ const url=location.href;refreshing=true;pullGesture=null;pullIndicator.hidden=false;pullArc.removeAttribute("transform");pullIndicator.setAttribute("data-loading","");
+ await Promise.all([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),new Promise(resolve=>setTimeout(resolve,260))]);
+ if(!refreshing||pullUnavailable()||root!==pageScrollElement()||url!==location.href){finishPull();return}
+ try{
+  sessionStorage.setItem("f4-pull-reload",JSON.stringify({url:location.pathname+location.search+location.hash,at:Date.now()}));
+  sessionStorage.setItem("f4-personal-release-navigation",JSON.stringify({release:releasePending||releaseId,at:Date.now(),page,report:reportView,transaction:transactionView,pull:true}));
+ }catch{}
+ try{location.reload()}catch{finishPull();releaseFeedback("Halaman belum dapat dimuat ulang.")}
+}
+const pullEditing='input,textarea,select,[contenteditable]:not([contenteditable="false"])';
+document.addEventListener("touchstart",e=>{
+ resetPull();if(e.touches.length!==1||refreshing||pullUnavailable())return;
+ const root=pageScrollElement(),node=e.target?.nodeType===1?e.target:e.target?.parentElement;
+ if(root===document.scrollingElement||root.scrollTop>1||!/^(auto|scroll)$/.test(getComputedStyle(root).overflowY)||!node||!root.contains(node)||node.closest(pullEditing)||nestedPullScroller(node,root))return;
+ const t=e.touches[0];pullGesture={root,id:t.identifier,x:t.clientX,y:t.clientY,vertical:false,distance:0}
+},{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{
+ if(!pullGesture)return;const g=pullGesture;
+ if(e.touches.length!==1||refreshing||pullUnavailable()||g.root!==pageScrollElement()||g.root.scrollTop>1){resetPull();return}
+ const t=e.touches[0];if(t.identifier!==g.id){resetPull();return}
+ const dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.vertical){if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;if(dy<=0||Math.abs(dx)>dy*.75){resetPull();return}g.vertical=true}
+ if(dy<=0||!e.cancelable){resetPull();return}
+ e.preventDefault();g.distance=dy;pullIndicator.hidden=false;pullArc.setAttribute("transform","rotate("+Math.min(1,dy/pullThreshold)*360+" 16 16)")
+},{capture:true,passive:false});
+document.addEventListener("touchend",e=>{
+ const g=pullGesture;pullGesture=null;
+ if(!g?.vertical||g.distance<pullThreshold||e.touches.length||!Array.from(e.changedTouches).some(t=>t.identifier===g.id)||refreshing||pullUnavailable()||g.root!==pageScrollElement()||g.root.scrollTop>1){resetPull();return}
+ void reloadFromPull(g.root)
+},{capture:true,passive:true});
+document.addEventListener("touchcancel",resetPull,{capture:true,passive:true});
+mobileShell.addEventListener("change",finishPull);
+window.addEventListener("pageshow",e=>{if(e.persisted)finishPull()});
+try{
+ const raw=sessionStorage.getItem("f4-pull-reload");const hint=JSON.parse(raw||"null");
+ if(hint?.url===location.pathname+location.search+location.hash){sessionStorage.removeItem("f4-pull-reload");if(Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&mobileShell.matches){document.body.setAttribute("data-personal-pull-loading","");pullIndicator.hidden=false;pullIndicator.setAttribute("data-loading","")}}
+}catch{}
 window.addEventListener("focus",()=>void checkRelease());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkRelease()});
 setInterval(()=>{if(!document.hidden)void checkRelease()},45000);
