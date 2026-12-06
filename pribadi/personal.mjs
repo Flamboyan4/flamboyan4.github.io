@@ -431,6 +431,7 @@ function renderPlanning(){
  if(!ledger)return;
  const today=localDate(),month=$("budget-month").value||today.slice(0,7),a=budgetOverview(ledger,month,today),goals=goalOverview(ledger,today);
  const budgetSummary=$("budget-summary"),remaining=a.allocated-a.budgetedSpent,usedBar=visualBar(a.budgetedSpent,Math.max(1,a.allocated,a.budgetedSpent),"current");
+ budgetSummary.dataset.empty=String(a.allocated===0&&a.budgetedSpent===0);
  usedBar.setAttribute("aria-label","Anggaran terpakai "+amount(a.budgetedSpent)+" dari "+amount(a.allocated));
  budgetSummary.replaceChildren(compactMetric("Sisa anggaran",amount(remaining)),usedBar,compactMetric("Terpakai",amount(a.budgetedSpent)),compactMetric("Batas",amount(a.allocated)));
  if(a.unbudgetedSpent>0)budgetSummary.append(compactMetric("Di luar anggaran",amount(a.unbudgetedSpent)));
@@ -548,7 +549,7 @@ function renderObligationCalendar(a){
 $("calendar-all").addEventListener("click",()=>{if(ledger){calendarDate=null;renderForecast()}});
 
 function renderForecastChart(a){
- const root=$("forecast-chart");root.replaceChildren();if(!showAmounts()){const p=document.createElement("p");p.textContent="Tampilkan nominal untuk melihat grafik.";root.append(p);return}
+ const root=$("forecast-chart");root.replaceChildren();root.dataset.flat=String(!a.timeline.length&&a.cash===a.projected);if(!showAmounts()){const p=document.createElement("p");p.textContent="Tampilkan nominal untuk melihat grafik.";root.append(p);return}
  const points=new Map([[a.today,a.cash]]);
  for(const e of a.timeline)points.set(e.date<a.today?a.today:e.date,e.projectedBalance);
  points.set(a.end,a.projected);
@@ -560,6 +561,7 @@ function renderForecastChart(a){
  make("polyline",{points:[[18,y(a.cash)],...values.map((v,i)=>[x(i),y(v[1])])].map(p=>p.join(",")).join(" "),class:"forecast-line"});
  for(let i=0;i<values.length;i++)make("circle",{cx:x(i),cy:y(values[i][1]),r:3,class:"forecast-point"});
  make("text",{x:18,y:158,class:"forecast-axis-label"},shortDate(a.today));make("text",{x:342,y:158,"text-anchor":"end",class:"forecast-axis-label"},shortDate(a.end));root.append(svg);
+ if(root.dataset.flat==="true"){const note=document.createElement("p");note.className="forecast-flat-note";note.textContent="Belum ada perubahan saldo terjadwal hingga akhir bulan.";root.append(note)}
 }
 function renderForecast(){
  if(!ledger)return;
