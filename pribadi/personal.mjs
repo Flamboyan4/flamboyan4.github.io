@@ -1,7 +1,7 @@
 import {confirmDialog,notify} from "/portal-live/site-dialog.js?v=20261206-shared-dialog-pdf-v35";
 import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-settings-manager-v60";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
-import {analyzeExpenses,expenseTips,priorityLabel as defaultPriorityLabel,priorities} from "./expense-analysis.mjs?v=20261207-analysis-period-v62";
+import {analyzeExpenses,expenseTips,priorityLabel as defaultPriorityLabel,priorities} from "./expense-analysis.mjs?v=20261207-analysis-period-v62a";
 import {buildStatement,kindLabel} from "./statement.mjs?v=20261206-statement-order-v61";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs?v=20261206-priority-v55";
 import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-report-polish-v51";
@@ -282,7 +282,7 @@ function renderExpenseAnalysis(){
  $("analysis-dates").title=shortDate(start)+" – "+shortDate(end);
  $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",a.comparable?amount(a.previous):"—"),metric("Perubahan",a.comparable?deltaText(a):"—"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else if(a.comparable){const p=document.createElement("p");p.className="planning-note";p.textContent="Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
- $("analysis-coverage").textContent=a.comparable?"":"Riwayat pembanding belum cukup.";$("analysis-category-heading").textContent=a.comparable?"Perubahan kategori":"Rincian kategori";$("analysis-period-legend").hidden=!a.comparable;
+ $("analysis-coverage").textContent=a.comparable?"":a.equalDuration===false?"Durasi bulan pembanding berbeda.":"Riwayat pembanding belum cukup.";$("analysis-category-heading").textContent=a.comparable?"Perubahan kategori":"Rincian kategori";$("analysis-period-legend").hidden=!a.comparable;
  const max=Math.max(1,...a.rows.flatMap(c=>[c.previous,c.current]));list("analysis-categories",a.rows.map(c=>compareRow(c,a.comparable,max)),"Belum ada pengeluaran.");
  if(analysisSelection&&$("analysis-category-dialog").open){const c=a.rows.find(c=>c.label===analysisSelection);if(c)renderAnalysisDetail(c,a.comparable);else $("analysis-category-dialog").close()}
  visualBreakdown("analysis-priority",[[priorityLabel("required"),a.required,"orange"],[priorityLabel("need"),a.needs,"green"],[priorityLabel("discretionary"),a.discretionaryCurrent,"blue"],[priorityLabel("optional"),a.optionalCurrent,"purple"],["Belum ditandai",a.unclassified,"neutral"]],"Prioritas");
