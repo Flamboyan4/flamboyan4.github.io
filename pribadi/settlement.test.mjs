@@ -14,7 +14,7 @@ test("partial debt and receivable settlements change cash and remaining once, ne
  const next={...l,transactions:[a,b]},m=wealthOverview(next,today);
  assert.equal(m.cash,950);assert.equal(m.debt,350);assert.equal(m.receivable,100);assert.equal(m.net,wealthOverview(l,today).net);
  const f=forecastMonth(next,today);assert.equal(f.expectedOut,350);assert.equal(f.expectedIn,100);
- const s=buildStatement(next,{from:"2026-12-01",to:today});assert.equal(s.closing,950);assert.equal(s.rows[0].kind,"debt-payment");assert.equal(s.rows[1].kind,"receivable-payment");
+ const s=buildStatement(next,{from:"2026-12-01",to:today});assert.equal(s.closing,950);assert.equal(s.rows[0].kind,"receivable-payment");assert.equal(s.rows[1].kind,"debt-payment");assert.deepEqual(s.rows.map(t=>t.balance),[1100,950]);
  assert.equal(budgetOverview(next,"2026-12",today).spent,0);assert.equal(analyzeExpenses(next.transactions,today,"month").current,0);
  assert.throws(()=>makeSettlement(next,{id:"c",wealthId:"d",wallet:"w",date:today,amount:351},today));
  assert.throws(()=>validateLedger({...next,wealth:[l.wealth[1]]}));
