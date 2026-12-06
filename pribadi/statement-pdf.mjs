@@ -1,6 +1,6 @@
 // Statement PDF: native PDF text and vector shapes, no page rasterization.
 // SVG preview uses the same drawing instructions as the PDF.
-import {kindLabel} from "./statement.mjs";
+import {kindLabel} from "./statement.mjs?v=20261206-priority-v55";
 const W=595.276,H=841.89,M=42.52,TOP=25.51,BOTTOM=H-43,BW=W-2*M;
 const C={teal:"#087e8b",ink:"#182d36",muted:"#526671",line:"#dce6e8",head:"#eaf2f3",total:"#eaf5f4",positive:"#11734f",negative:"#a64136",white:"#ffffff"};
 const n=v=>Number(v.toFixed(3)).toString();
