@@ -97,9 +97,9 @@ try{
   await page.waitForFunction(()=>document.querySelector("#statement-preset")?.classList.contains("field-native"));
   // Display the actual markup with mock values only; never log in or write production.
   await page.evaluate(()=>{document.querySelector("#app").hidden=false;document.querySelector("#gate").hidden=true;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!=="reports");document.querySelector("#statement-from-label").hidden=false;document.querySelector("#statement-to-label").hidden=false;document.querySelector("#statement-from").value="2026-12-01";document.querySelector("#statement-to").value="2026-12-05";});
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs");m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-v2");m.refreshFields()});
   const date=page.locator("#statement-from-label .field-trigger");
-  assert.equal(await date.innerText(),"1 Des 2026");
+  assert.equal(await date.count(),1);assert.equal(await date.innerText(),"1 Des 2026");
   await date.click();
   await page.locator("#statement-from-label .field-calendar .field-option").filter({hasText:/^3$/}).click();
   assert.equal(await page.locator("#statement-from").inputValue(),"2026-12-03");
@@ -107,7 +107,7 @@ try{
   await preset.click();
   await page.locator(".field-options:visible .field-option").filter({hasText:"Bulan lalu"}).click();
   assert.equal(await page.locator("#statement-preset").inputValue(),"previous");
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-entry-v2");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
   const dims=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));
   assert.ok(dims.body<=dims.viewport+1,JSON.stringify(dims));
   assert.ok(dims.fields.length>=2);
@@ -129,12 +129,13 @@ try{
   await fit("home");assert.equal(await page.locator("#reminder-bell").isVisible(),true);await page.locator("#reminder-bell").click();assert.equal(await page.locator("#reminder-dialog").isVisible(),true);await page.locator("#reminder-add").click();assert.equal(await page.locator("#reminder-form").isVisible(),true);assert.ok((await page.locator('#reminder-form input[name="due"]').inputValue())>today);assert.equal(await page.locator("#reminder-form .field-trigger").count(),3);await page.locator('#reminder-form input[name="due"] + .field-trigger').click();assert.equal(await page.locator("#reminder-form .field-calendar").isVisible(),true);await page.keyboard.press("Escape");await fit("reminder form");await page.locator("#reminder-close").click();await snap("home");await page.locator('[data-action="expense"]').click();
   assert.equal(await page.locator("#transaction-entry").isVisible(),true);assert.equal(await page.locator("[data-entry-type=expense]").getAttribute("aria-pressed"),"true");await page.locator("[data-entry-type=income]").click();assert.equal(await page.locator('#transaction-form select[name="type"]').inputValue(),"income");await page.locator("[data-entry-type=expense]").click();
   assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"bank");
-  await page.locator('#transaction-form input[name="amount"]').fill("10000");
+  await page.locator('#transaction-form input[name="amount"]').focus();assert.deepEqual(await page.locator("#entry-amount").evaluate(el=>({outline:getComputedStyle(el).outlineStyle,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow})),{outline:"none",border:"0px",shadow:"none"});await page.locator('#transaction-form input[name="amount"]').fill("10000");
+  if(width>360){const positions=await page.evaluate(()=>[...document.querySelectorAll("#transaction-form .entry-wallet,#transaction-form .entry-date")].map(el=>el.getBoundingClientRect().top));assert.ok(Math.abs(positions[0]-positions[1])<2)}
   await page.locator('#transaction-form input[name="category"]').fill("Uji lokal");
   await page.locator('#transaction-form button:not([type])').click();
   await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"),{},{timeout:15000});
   assert.equal(posts.length,1);const saved=await openPart(generated.key,owner,posts[0]);assert.equal(saved.transactions.some(t=>t.category==="Uji lokal"&&t.amount===10000),true);
-  await fit("entry");assert.equal(await page.locator("#privacy").isVisible(),false);assert.equal(await page.locator("#page-title").count(),0);assert.equal(await page.locator("#entry-optional").getAttribute("open"),null);assert.equal(await page.locator("#page-tabs [data-transaction-view=entry]").count(),1);await snap("entry");await page.locator('[data-transaction-view="history"]').click();
+  await fit("entry");assert.equal(await page.locator("#privacy").isVisible(),false);assert.equal(await page.locator("#page-title").count(),0);assert.equal(await page.locator("#entry-optional").getAttribute("open"),null);assert.equal(await page.locator("#page-heading").isVisible(),false);assert.equal(await page.locator("[data-transaction-view=entry]").isVisible(),false);await snap("entry");await page.locator('[data-transaction-view="history"]').click();
   await page.locator("#transactions .transaction-item summary").first().click();assert.equal(await page.locator("#transactions .transaction-item[open] .transaction-tools").isVisible(),true);await fit("history");
   const corrected=page.locator("#transactions .transaction-item").filter({hasText:"Uji lokal"});
   if(!(await corrected.locator("summary").evaluate(el=>el.parentElement.open)))await corrected.locator("summary").click();

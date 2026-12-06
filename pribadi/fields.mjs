@@ -13,7 +13,8 @@ function close(restore=false){if(!opened)return;const s=opened;opened=null;s.pop
 export function closeFields(){close()}
 function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOptions[0]:null;
  const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
- s.caption.textContent=value||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
+ const compact=n.dataset.compactDate==="true"&&n.value?.length===10?shortDate(n.value).replace(/ \d{4}$/,""):value;
+ s.caption.textContent=compact||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
  s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",s.label+(value?": "+value:""));s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
 }
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
@@ -48,6 +49,8 @@ function open(s){if(opened===s){close(true);return}close();opened=s;const n=s.na
  draw(s);s.pop.hidden=false;s.trigger.setAttribute("aria-expanded","true");place(s);focusFirst(s)}
 function enhance(n){
  if(states.has(n)){sync(states.get(n));return}
+ // Already enhanced by another instance (e.g. cached module URL). Never wrap twice.
+ if(n.classList.contains("field-native")&&n.parentElement?.classList.contains("field-wrap"))return;
  const label=n.closest("label"),name=n.getAttribute("aria-label")||label?.textContent.split(n.tagName==="SELECT"?n.options[0]?.textContent||"\u0000":"\u0000")[0].trim()||n.name||"Pilih";
  let container=label;
  if(label&&label.querySelectorAll("input,select").length===1){
@@ -56,7 +59,10 @@ function enhance(n){
  }
  n.setAttribute("aria-label",name);n.tabIndex=-1;n.classList.add("field-native");n.setAttribute("aria-hidden","true");
  const wrap=document.createElement("div");wrap.className="field-wrap";n.before(wrap);wrap.append(n);
- const trigger=btn("",()=>open(s),"field-trigger");const caption=document.createElement("span");trigger.append(caption,icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":"M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1z"));
+ const trigger=btn("",()=>open(s),"field-trigger");const caption=document.createElement("span");
+ const calendarIcon="M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1z";
+ if(n.dataset.fieldIcon==="wallet"||n.dataset.compactDate==="true"){const leading=icon(n.dataset.fieldIcon==="wallet"?"M4 5h15a2 2 0 0 1 2 2v12H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm17 5h-5a3 3 0 0 0 0 6h5":calendarIcon);leading.setAttribute("class","field-leading");trigger.append(leading)}
+ trigger.append(caption);if(n.dataset.compactDate!=="true")trigger.append(icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":calendarIcon));
  trigger.setAttribute("aria-haspopup",n.tagName==="SELECT"?"listbox":"dialog");trigger.setAttribute("aria-expanded","false");
  const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}
  wrap.append(trigger,pop);const s={native:n,wrap,trigger,caption,pop,label:name};states.set(n,s);
@@ -76,6 +82,6 @@ export function installFields(){
  observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".field-wrap")||r.target.tagName==="SELECT"))schedule()});
  observer.observe(document.getElementById("app"),{childList:true,subtree:true});const reminder=document.getElementById("reminder-dialog");if(reminder)observer.observe(reminder,{childList:true,subtree:true});
  document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
- document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();close(true)}});
+ document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();e.stopPropagation();close(true)}},true);
  window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
 }

@@ -48,3 +48,7 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 - Navigasi aktif sudah menandai halaman; tidak ada judul halaman generik berulang di atas konten. Pertahankan judul kelompok informasi dan subtab yang diperlukan.
 - Kontrol sembunyikan saldo hanya berada dekat saldo Beranda; halaman detail yang sengaja dibuka menampilkan nominal agar bisa langsung dibaca. Beranda tetap default tersembunyi dan kembali menggunakan pilihan privasi Beranda. Ini bukan pengamanan akses; autentikasi akun tetap berlaku.
 - Saldo dompet adalah akumulasi hingga saat ini, bukan saldo yang direset bulanan. Periode bulan hanya melekat pada arus kas, anggaran, proyeksi dan laporan terkait. Label periode tidak boleh memberi kesan bahwa total saldo dibatasi bulan.
+
+## Keputusan UI Transaksi Pribadi — 6 Desember 2026
+- Nominal utama adalah angka yang dapat langsung diketik di latar putih, tanpa kotak, outline maupun shadow ketika fokus. Caret dan perubahan warna label menunjukkan fokus; input lain tetap memiliki indikator fokus yang aksesibel.
+- Jenis transaksi memakai tab garis aktif tanpa blok warna. Riwayat dan Favorit & rutin adalah akses sekunder; tidak perlu dua baris tab yang bersaing pada form pencatatan. Dompet dan tanggal sejajar bila ruang memadai, kategori/catatan lebar penuh, ikon SVG menunjukkan fungsi field. Detail pembelian dan pintasan tetap tersedia tanpa mendominasi form. Navigasi SPA tidak menggambar ulang shell/data saat pindah menu.
