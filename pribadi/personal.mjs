@@ -1,9 +1,9 @@
-import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-simple-entry-v1";
+import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-wallet-popup-v33";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
-import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-entry-approved-v9";
+import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-wallet-popup-v33";
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcomingBills} from "./bills.mjs?v=20261206-reminders-v1";
@@ -614,14 +614,61 @@ $("history-search").addEventListener("input",()=>{if(ledger){historyPage=0;rende
 $("history-prev").addEventListener("click",()=>{if(ledger){historyPage--;renderHistory()}});
 $("history-next").addEventListener("click",()=>{if(ledger){historyPage++;renderHistory()}});
 const walletPaths={wallet:"M3 6h15a2 2 0 0 1 2 2v11H5a2 2 0 0 1-2-2zM20 10h-5v5h5",bank:"M3 9h18L12 3 3 9zM5 11v7m7-7v7m7-7v7M3 21h18",phone:"M7 3h10v18H7zM10 18h4",shield:"M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6",card:"M3 5h18v14H3zM3 10h18M6 15h5",coins:"M4 7a8 4 0 1 0 16 0 8 4 0 1 0-16 0M4 7v10c0 5 16 5 16 0V7M4 12c0 5 16 5 16 0"};
+const walletBrandCatalog=[
+ ["blu-bca","blu by BCA","bank","teal",/\b(?:blu(?: by bca)?|bca digital)\b/i],
+ ["bca","BCA","bank","blue",/\b(?:bca|bank central asia|mybca)\b/i],
+ ["bri","BRI","bank","blue",/\b(?:bri|brimo|bank rakyat indonesia)\b/i],
+ ["mandiri","Mandiri","bank","blue",/\b(?:mandiri|livin)\b/i],
+ ["bni","BNI","bank","orange",/\b(?:bni|wondr|bank negara indonesia)\b/i],
+ ["bsi","BSI","bank","teal",/\b(?:bsi|byond|bank syariah indonesia)\b/i],
+ ["btn","BTN","bank","blue",/\b(?:btn|bank tabungan negara)\b/i],
+ ["gopay","GoPay","ewallet","blue",/\bgo\s*pay\b/i],
+ ["ovo","OVO","ewallet","purple",/\bovo\b/i],
+ ["shopee-pay","ShopeePay","ewallet","orange",/\bshopee\s*pay\b/i],
+ ["linkaja","LinkAja","ewallet","orange",/\blink\s*aja\b/i],
+ ["jago","Jago","bank","orange",/\bjago\b/i],
+ ["seabank","SeaBank","bank","orange",/\bsea\s*bank\b/i],
+ ["jenius","Jenius","bank","blue",/\bjenius\b/i],
+ ["cimb-niaga","CIMB Niaga","bank","orange",/\b(?:cimb|niaga|octo)\b/i],
+ ["dana","DANA","ewallet","blue",/\bdana\b/i]
+];
+function walletBrand(w){
+ if(w.appearance==="manual")return null;
+ const name=String(w.name||"").normalize("NFKC").trim();
+ const brand=walletBrandCatalog.find(([id,label,kind,color,pattern])=>pattern.test(name)&&(id!=="dana"||/^dana$/i.test(name)||w.kind==="ewallet"||/^DANA\s/.test(name)&&!/^DANA\s+(?:darurat|tabungan|tujuan|pensiun)\b/i.test(name)));
+ return brand?{id:brand[0],label:brand[1],kind:brand[2],color:brand[3]}:null
+}
+const kindIcons={cash:"wallet",bank:"bank",ewallet:"phone",savings:"shield",other:"coins"};
+const kindColors={cash:"teal",bank:"blue",ewallet:"purple",savings:"green",other:"orange"};
+function walletMark(w,brand=walletBrand(w)){
+ const svg=chartSvg("svg",{viewBox:brand?"0 0 80 30":"0 0 24 24","aria-hidden":"true"});
+ if(brand){svg.setAttribute("class","wallet-brand-logo");svg.append(chartSvg("use",{href:"./wallet-brands.svg?v=20261206-wallet-popup-v33#"+brand.id,width:80,height:30}))}
+ else svg.append(chartSvg("path",{d:walletPaths[w.icon]||walletPaths[kindIcons[w.kind]]||walletPaths.wallet}));
+ return svg
+}
+function updateWalletAppearance(infer=false){
+ const v=$("wallet-form").elements,auto=v.autoAppearance.checked;
+ const brand=walletBrand({name:v.name.value,kind:v.kind.value,appearance:auto?"auto":"manual"});
+ if(auto&&infer&&brand)v.kind.value=brand.kind;
+ if(auto){v.icon.value=kindIcons[v.kind.value]||"wallet";v.color.value=brand?.color||kindColors[v.kind.value]||"teal"}
+ $("wallet-manual-appearance").hidden=auto;
+ const mark=$("wallet-preview-mark"),preview=$("wallet-brand-preview");
+ preview.className="wallet-brand-preview wallet-color-"+v.color.value;
+ if(brand)preview.dataset.brand=brand.id;else delete preview.dataset.brand;
+ mark.replaceChildren(walletMark({name:v.name.value,kind:v.kind.value,icon:v.icon.value,appearance:auto?"auto":"manual"},brand));
+ $("wallet-preview-name").textContent=brand?brand.label:v.name.value.trim()||"Dompet";
+ $("wallet-preview-type").textContent=brand?"Identitas terdeteksi":auto?"Tampilan otomatis":"Tampilan pilihan";
+ $("wallet-brand-credit").hidden=!brand;
+ refreshFields()
+}
 function resetWalletEditor(){editingWallet=null;const f=$("wallet-form");f.reset();f.elements.opening.setCustomValidity("");f.elements.opening.readOnly=false;f.elements.primary.disabled=false;$("wallet-error").textContent="";closeFields();refreshFields()}
 function closeWalletEditor(){if($("wallet-editor").open)$("wallet-editor").close();resetWalletEditor()}
 function openWalletEditor(id=null){
  if(!ledger||busy)return;
  const w=ledger.wallets.find(x=>x.id===id),f=$("wallet-form"),v=f.elements;editingWallet=w?.id||null;f.reset();
  v.name.value=w?.name||"";v.opening.value=w?String(w.opening).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"";v.opening.setCustomValidity("");v.opening.readOnly=!!w&&records.has("wallets");
- v.kind.value=w?.kind||"cash";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||(["teal","blue","purple","green","orange","slate"].find(color=>!ledger.wallets.some(item=>(item.color||"teal")===color))||"teal");v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
- $("wallet-editor-title").textContent=w?"Ubah dompet":"Tambah dompet";$("wallet-editor").querySelector(".wallet-appearance").open=false;$("wallet-error").textContent="";closeFields();$("wallet-editor").showModal();refreshFields();fitWalletDialogs();$("wallet-editor-title").focus();
+ v.kind.value=w?.kind||"cash";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||"teal";v.autoAppearance.checked=w?.appearance!=="manual"&&(!w||w.appearance==="auto"||!!walletBrand(w));v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
+ $("wallet-editor-title").textContent=w?"Ubah dompet":"Tambah dompet";updateWalletAppearance(true);$("wallet-error").textContent="";closeFields();$("wallet-editor").showModal();refreshFields();fitWalletDialogs();$("wallet-editor-title").focus();
 }
 async function walletAction(fn){
  if(!ledger||busy)return;try{await save(fn(ledger),"wallets");message("Pengaturan dompet diperbarui.")}catch(e){message(e.message)}
@@ -629,7 +676,7 @@ async function walletAction(fn){
 function walletRow(w,s,manage,index,count){
  const el=document.createElement("div");el.className="wallet-entry";
  const main=row(w.name,(walletTypes[w.kind]||"Dompet")+(w.primary?" · Utama":"")+(w.archived?(s.balances.get(w.id)!==0?" · Arsip, periksa saldo":" · Arsip"):""),amount(s.balances.get(w.id)));main.classList.add("wallet-row");
- const glyph=document.createElement("span");glyph.className="wallet-glyph wallet-color-"+(w.color||"teal");const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");const p=document.createElementNS(svg.namespaceURI,"path");p.setAttribute("d",walletPaths[w.icon]||walletPaths.wallet);svg.append(p);glyph.append(svg);main.prepend(glyph);el.append(main);
+ const glyph=document.createElement("span"),brand=walletBrand(w);glyph.className="wallet-glyph wallet-color-"+(w.color||"teal");if(brand)glyph.dataset.brand=brand.id;glyph.append(walletMark(w,brand));main.prepend(glyph);el.append(main);
  if(manage){const action=iconButton("Aksi "+w.name,"more",()=>openWalletActions(w.id));action.className="wallet-row-action";action.setAttribute("aria-haspopup","dialog");main.append(action)}
  return el;
 }
@@ -642,7 +689,7 @@ function openWalletActions(id){
  closeFields();dialog.showModal();fitWalletDialogs();$("wallet-actions-title").focus();
 }
 function fitWalletDialogs(){
- const vv=window.visualViewport;for(const id of ["wallet-editor","wallet-actions-dialog","transfer-dialog"]){const el=$(id);if(!el.open)continue;el.style.setProperty("--dialog-vh",(vv?.height||innerHeight)+"px");el.style.setProperty("--dialog-top",(vv?.offsetTop||0)+"px")}
+ const vv=window.visualViewport;for(const el of document.querySelectorAll("dialog.personal-dialog[open]")){el.style.setProperty("--dialog-vh",(vv?.height||innerHeight)+"px");el.style.setProperty("--dialog-top",(vv?.offsetTop||0)+"px")}
 }
 window.visualViewport?.addEventListener("resize",fitWalletDialogs);window.visualViewport?.addEventListener("scroll",fitWalletDialogs);window.addEventListener("resize",fitWalletDialogs);
 $("wallet-editor").addEventListener("close",()=>{if(!$("wallet-editor").open)resetWalletEditor()});$("wallet-actions-dialog").addEventListener("close",()=>{if(!$("wallet-actions-dialog").open)$("wallet-action-list").replaceChildren()});
@@ -656,8 +703,9 @@ function renderWallets(s){
  $("wallet-archive").hidden=!archived.length;$("wallet-archive-title").querySelector(".summary-label").textContent="Dompet arsip ("+archived.length+")";
 }
 $("wallet-add").addEventListener("click",()=>openWalletEditor());
-$("wallet-cancel").addEventListener("click",closeWalletEditor);
-$("wallet-form").elements.kind.addEventListener("change",()=>{const v=$("wallet-form").elements;v.icon.value=({cash:"wallet",bank:"bank",ewallet:"phone",savings:"shield",other:"coins"})[v.kind.value];refreshFields()});
+$("wallet-cancel").addEventListener("click",()=>{if(!busy)closeWalletEditor()});
+for(const field of ["kind","icon","color","autoAppearance"])$("wallet-form").elements[field].addEventListener("change",()=>updateWalletAppearance(field==="autoAppearance"));
+$("wallet-form").elements.name.addEventListener("input",()=>updateWalletAppearance(true));
 
 function render(){
  $("restore-empty").hidden=managedAccess||records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
@@ -682,8 +730,8 @@ function moveWalletSlider(direction){const card=walletTrack.querySelector(".home
 $("home-wallet-prev").addEventListener("click",()=>moveWalletSlider(-1));$("home-wallet-next").addEventListener("click",()=>moveWalletSlider(1));
 walletTrack.addEventListener("scroll",syncWalletSlider,{passive:true});new ResizeObserver(syncWalletSlider).observe(walletTrack);
 function homeWalletCard(w,s,color){
- const el=document.createElement("div");el.className="home-wallet-card wallet-color-"+color;const top=document.createElement("div"),glyph=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}),name=document.createElement("span"),label=document.createElement("small"),value=document.createElement("strong");
- glyph.append(chartSvg("path",{d:walletPaths[w.icon]||walletPaths.wallet}));top.className="home-wallet-card-top";if(w.primary){const mark=document.createElement("small");mark.className="home-wallet-main";mark.textContent="Utama";top.append(glyph,mark)}else top.append(glyph);
+ const el=document.createElement("div"),brand=walletBrand(w);el.className="home-wallet-card wallet-color-"+color;if(brand)el.dataset.brand=brand.id;const top=document.createElement("div"),glyph=walletMark(w,brand),name=document.createElement("span"),label=document.createElement("small"),value=document.createElement("strong");
+ top.className="home-wallet-card-top";if(w.primary){const mark=document.createElement("small");mark.className="home-wallet-main";mark.textContent="Utama";top.append(glyph,mark)}else top.append(glyph);
  name.textContent=w.name;name.title=w.name;label.textContent=w.archived?"Arsip":walletTypes[w.kind]||"Dompet";value.textContent=amount(s.balances.get(w.id));el.append(top,name,label,value);return el;
 }
 function renderHome(){
@@ -697,7 +745,7 @@ function renderHome(){
  const home=[...active,...archived.filter(w=>s.balances.get(w.id)!==0)];
  const previousWalletScroll=walletTrack.scrollLeft;const used=new Set(),palette=["teal","blue","purple","green","orange","slate"],preferred={cash:"teal",bank:"blue",ewallet:"purple",savings:"green",other:"orange"};
  const reserved=new Set(home.map(w=>w.color).filter(x=>x&&x!=="teal"));
- list("home-wallets",home.map(w=>{const choice=w.color&&w.color!=="teal"?w.color:preferred[w.kind]||"teal";const color=used.has(choice)||(reserved.has(choice)&&w.color!==choice)?palette.find(x=>!used.has(x)&&!reserved.has(x))||choice:choice;used.add(color);return homeWalletCard(w,s,color)}),"Belum ada dompet aktif.");walletTrack.scrollLeft=previousWalletScroll;syncWalletSlider();
+ list("home-wallets",home.map(w=>{const brand=walletBrand(w);if(brand)return homeWalletCard(w,s,brand.color);if(w.appearance==="manual")return homeWalletCard(w,s,w.color||"teal");const choice=w.color&&w.color!=="teal"?w.color:preferred[w.kind]||"teal";const color=used.has(choice)||(reserved.has(choice)&&w.color!==choice)?palette.find(x=>!used.has(x)&&!reserved.has(x))||choice:choice;used.add(color);return homeWalletCard(w,s,color)}),"Belum ada dompet aktif.");walletTrack.scrollLeft=previousWalletScroll;syncWalletSlider();
  const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.filter(t=>t.date<=today).slice(0,5),false),"Belum ada transaksi.");
  const a=analyzeExpenses(ledger.transactions,today,"month");
  $("analysis-home").textContent=visible&&a.comparable?(a.delta>0?"Pengeluaran meningkat":a.delta<0?"Pengeluaran menurun":"Pengeluaran tidak berubah")+" · "+"Bulan ini"+" · "+deltaText(a)+(a.drivers.length?" · Kenaikan terbesar: "+a.drivers[0].label:"") :visible&&s.expense>0?"Belum cukup riwayat untuk membandingkan dengan bulan lalu.":"";
@@ -911,7 +959,24 @@ function openTransfer(t={}){if(!ledger||busy)return;if(activeWallets(ledger).len
 $("wallet-transfer").addEventListener("click",()=>openTransfer());
 $("transfer-form").elements.wallet.addEventListener("change",()=>refreshTransferWallets());
 $("transfer-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;const v=e.currentTarget.elements;try{assertActiveWallet(ledger,v.wallet.value);assertActiveWallet(ledger,v.target.value);if(v.wallet.value===v.target.value)throw Error("Dompet tujuan harus berbeda.");const tx={id:crypto.randomUUID(),type:"transfer",wallet:v.wallet.value,target:v.target.value,amount:Number(amountDigits(v.amount.value)),date:v.date.value,category:"Transfer",note:v.note.value.trim()};await save({...ledger,transactions:[...ledger.transactions,tx]},tx.date.slice(0,7));$("transfer-dialog").close();message("Pindah saldo tercatat.")}catch(error){$("transfer-status").textContent=error.message}});
-document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.closeDialog).close()));
+const dialogDirty=new WeakSet();
+for(const dialog of document.querySelectorAll("dialog.personal-dialog")){
+ let down=null;
+ const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ dialog.addEventListener("input",e=>{if(e.target.closest("form"))dialogDirty.add(dialog)});
+ dialog.addEventListener("change",e=>{if(e.target.closest("form"))dialogDirty.add(dialog)});
+ dialog.addEventListener("pointerdown",e=>{down=e.isPrimary&&e.button===0&&outside(e)?{x:e.clientX,y:e.clientY,id:e.pointerId}:null});
+ dialog.addEventListener("pointercancel",()=>{down=null});
+ dialog.addEventListener("pointerup",e=>{
+  const start=down;down=null;if(!start||start.id!==e.pointerId||!outside(e)||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12||busy)return;
+  if(dialogDirty.has(dialog)&&!confirm("Tutup tanpa menyimpan isian?"))return;
+  closeFields();dialog.close()
+ });
+ dialog.addEventListener("cancel",e=>{if(busy||dialogDirty.has(dialog)&&!confirm("Tutup tanpa menyimpan isian?"))e.preventDefault()});
+ dialog.addEventListener("close",()=>{dialogDirty.delete(dialog);down=null;closeFields();for(const form of dialog.querySelectorAll("form"))draftForms.delete(form)});
+ new MutationObserver(()=>{if(dialog.open)fitWalletDialogs()}).observe(dialog,{attributes:true,attributeFilter:["open"]})
+}
+document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>{if(!busy)$(b.dataset.closeDialog).close()}));
 for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).addEventListener("close",closeFields);
 
 function toggleTarget(){
@@ -922,7 +987,7 @@ function toggleTarget(){
 document.querySelectorAll("[data-entry-type]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||busy||form.elements.type.value===b.dataset.entryType)return;clearTemplate();form.elements.type.value=b.dataset.entryType;form.elements.category.value="";form.elements.note.value="";entryProduct=null;renderCategories("");renderDetailIndicator();toggleTarget();refreshFields();message("")}));
 $("wallet-form").addEventListener("submit",async e=>{
  e.preventDefault();if(busy||!ledger)return;const v=e.currentTarget.elements;
- const patch={name:v.name.value.trim(),kind:v.kind.value,icon:v.icon.value,color:v.color.value,primary:v.primary.checked};
+ const patch={name:v.name.value.trim(),kind:v.kind.value,icon:v.icon.value,color:v.color.value,appearance:v.autoAppearance.checked?"auto":"manual",primary:v.primary.checked};
  try{
   let next;
   if(editingWallet){next=updateWallet(ledger,editingWallet,patch);if(!records.has("wallets"))next=validateLedger({...next,wallets:next.wallets.map(w=>w.id===editingWallet?{...w,opening:Number(amountDigits(v.opening.value))}:w)})}
