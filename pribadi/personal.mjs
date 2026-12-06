@@ -26,7 +26,7 @@ function message(s){const local=page==="transactions"&&transactionView==="entry"
 function gate(s){finishPull();document.body.removeAttribute("data-personal-balance-header");document.body.removeAttribute("data-personal-loading");$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
-function lock(s){walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
+function lock(s){$("analysis-category-dialog").close();$("analysis-category-body").replaceChildren();$("analysis-category-title").textContent="Kategori";analysisSelection=null;scheduleView="upcoming";walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
 function row(title,sub,value){const el=document.createElement("div");el.className="item";const left=document.createElement("div"),label=document.createElement("strong"),detail=document.createElement("small"),right=document.createElement("b");label.textContent=title;detail.textContent=sub;right.textContent=value;left.append(label,detail);el.append(left,right);return el}
 function list(id,rows,empty){const el=$(id);el.replaceChildren(...rows);if(!rows.length&&empty){const p=document.createElement("p");p.className="empty";const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.5");path.setAttribute("d","M4 5h16v14H4zM4 13h5l1 3h4l1-3h5M8 9h8");s.append(path);p.append(s,document.createTextNode(empty));el.append(p)}}
 function transactionRows(txs,manage=true){return [...txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
@@ -164,15 +164,14 @@ function planControl(t){
  });return sel;
 }
 function productComparison(p){
- const el=document.createElement("section");el.className="product-comparison";const h=document.createElement("h3"),q=document.createElement("p"),prices=document.createElement("p");
- h.textContent=p.label+" / "+p.unit;
- const formatQty=n=>new Intl.NumberFormat("id-ID",{maximumFractionDigits:3}).format(n);
- q.textContent="Jumlah: "+formatQty(p.previousQty)+" → "+formatQty(p.currentQty)+" "+p.unit;
- prices.textContent="Rata-rata harga per "+p.unit+": "+amount(p.previousPrice)+" → "+amount(p.currentPrice);
- el.append(h,q,prices,row("Efek harga satuan","Estimasi berdasarkan harga rata-rata",signed(p.priceEffect)),row("Efek jumlah barang","Dihitung dengan harga periode sebelumnya",signed(p.volumeEffect)));
- return el;
+ const el=document.createElement("section");el.className="product-visual";const h=document.createElement("strong");h.textContent=p.label+" / "+p.unit;
+ const q=n=>new Intl.NumberFormat("id-ID",{maximumFractionDigits:3}).format(n);
+ const grid=document.createElement("div");grid.className="product-visual-grid";
+ for(const [label,previous,current,effect] of [["Harga",amount(p.previousPrice),amount(p.currentPrice),signed(p.priceEffect)],["Jumlah",q(p.previousQty),q(p.currentQty),signed(p.volumeEffect)]]){
+  const line=document.createElement("div");line.append(compactMetric(label,previous+" → "+current),compactMetric("Dampak",effect));grid.append(line)
+ }
+ el.append(h,grid);return el
 }
-
 function priorityControl(t){
  const select=document.createElement("select");select.className="priority-control";select.setAttribute("aria-label","Prioritas "+t.category+" "+t.date);
  for(const value of ["unknown","need","discretionary"]){const o=document.createElement("option");o.value=value;o.textContent=priorityLabel(value);select.append(o)}
@@ -183,20 +182,37 @@ function priorityControl(t){
  });return select;
 }
 function analysisRow(t){const el=row(t.category+(t.note?" · "+t.note:""),t.date+" · "+priorityLabel(t.priority),amount(t.amount));el.classList.add("analysis-tx");el.append(priorityControl(t),planControl(t));return el}
-function compareRow(c,comparable){
- const details=document.createElement("details");details.className="analysis-category";
- const head=document.createElement("summary"),left=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),right=document.createElement("div");
- title.textContent=c.label;sub.textContent="Sebelumnya "+amount(c.previous)+" · Kini "+amount(c.current);left.append(title,sub);right.className="analysis-delta";right.classList.add(c.delta>0?"analysis-up":c.delta<0?"analysis-down":"analysis-flat");right.textContent=comparable?deltaText(c):"Data awal";
- const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d","m6 9 6 6 6-6");svg.append(path);head.append(left,right,svg);details.append(head);
- const body=document.createElement("div");body.className="analysis-detail";const caption=document.createElement("p");caption.textContent="Frekuensi tercatat: "+c.previousCount+" → "+c.currentCount+" transaksi. Rata-rata per transaksi: "+(c.previousAverage===null?"—":amount(c.previousAverage))+" → "+(c.currentAverage===null?"—":amount(c.currentAverage))+". Perubahan rata-rata bukan bukti perubahan harga satuan.";body.append(caption);
- for(const i of c.items.slice(0,50)){body.append(row(i.label,"Sebelumnya "+amount(i.previous)+" · Kini "+amount(i.current),comparable?deltaText(i):amount(i.current)))}
- if(c.items.length>50){const p=document.createElement("p");p.textContent="50 rincian ditampilkan; total mencakup semua rincian.";body.append(p)}
- const heading=document.createElement("strong");heading.textContent="Transaksi terbesar periode ini";body.append(heading);
- for(const t of c.transactions.slice(0,20))body.append(analysisRow(t));
- if(!c.transactions.length){const p=document.createElement("p");p.textContent="Tidak ada pengeluaran tercatat periode ini.";body.append(p)}
- if(c.transactions.length>20){const p=document.createElement("p");p.textContent="20 transaksi terbesar ditampilkan; total mencakup semuanya.";body.append(p)}
- details.append(body);return details;
+let analysisSelection=null;
+function visualBar(value,max,kind){
+ const bar=document.createElement("progress");bar.className="visual-bar "+kind;bar.max=Math.max(1,max);bar.value=Math.max(0,value);return bar
 }
+function visualBreakdown(id,groups,label){
+ const root=$(id);root.replaceChildren();const total=groups.reduce((n,g)=>n+Math.max(0,g[1]),0);
+ const heading=document.createElement("strong");heading.className="visual-breakdown-title";heading.textContent=label;root.append(heading);
+ const chart=chartSvg("svg",{viewBox:"0 0 320 10",preserveAspectRatio:"none",role:"img","aria-label":groups.map(g=>g[0]+" "+amount(g[1])).join(", ")});chart.append(chartSvg("rect",{width:320,height:10,rx:3,fill:"#e6edef"}));
+ let x=0;if(total)for(const [i,g] of groups.entries()){const w=Math.max(0,g[1])/total*320;if(w){chart.append(chartSvg("rect",{x,y:0,width:w,height:10,class:"visual-fill-"+g[2]}));x+=w}}
+ root.append(chart);const legend=document.createElement("div");legend.className="visual-breakdown-legend";
+ for(const g of groups){const line=document.createElement("div"),dot=document.createElement("i"),name=document.createElement("span"),value=document.createElement("strong");dot.className="visual-fill-"+g[2];name.textContent=g[0];value.textContent=amount(g[1]);line.append(dot,name,value);legend.append(line)}root.append(legend)
+}
+function compareRow(c,comparable,max){
+ const button=document.createElement("button");button.type="button";button.className="category-visual-row";button.setAttribute("aria-label","Rincian "+c.label);
+ const title=document.createElement("strong");title.textContent=c.label;
+ const value=document.createElement("strong");value.textContent=amount(c.current);
+ const bars=document.createElement("div");bars.className="category-pair-bars";
+ const previous=visualBar(c.previous,max,"previous"),current=visualBar(c.current,max,"current");previous.setAttribute("aria-label","Sebelumnya "+amount(c.previous));current.setAttribute("aria-label","Kini "+amount(c.current));bars.append(previous,current);
+ const delta=document.createElement("span");delta.className="category-visual-delta "+(c.delta>0?"analysis-up":c.delta<0?"analysis-down":"analysis-flat");delta.textContent=comparable?deltaText(c):"—";
+ const arrow=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});arrow.append(chartSvg("path",{d:"m9 6 6 6-6 6"}));button.append(title,value,bars,delta,arrow);
+ button.addEventListener("click",()=>{analysisSelection=c.label;renderAnalysisDetail(c,comparable);$("analysis-category-dialog").showModal();refreshFields()});return button
+}
+function renderAnalysisDetail(c,comparable){
+ $("analysis-category-title").textContent=c.label;const root=$("analysis-category-body");root.replaceChildren();
+ const stats=document.createElement("div");stats.className="category-detail-stats";
+ stats.append(compactMetric("Sebelumnya",amount(c.previous)),compactMetric("Kini",amount(c.current)),compactMetric("Transaksi",c.previousCount+" → "+c.currentCount),compactMetric("Rata-rata",(c.currentAverage===null?"—":amount(c.currentAverage))));root.append(stats);
+ if(c.items.length){const list=document.createElement("div");list.className="detail-visual-items";for(const i of c.items.slice(0,50)){const line=document.createElement("div");line.append(compactMetric(i.label,amount(i.current)),visualBar(i.current,Math.max(1,c.current),"current"));list.append(line)}root.append(list)}
+ if(c.transactions.length){const h=document.createElement("h3");h.textContent="Transaksi";root.append(h,...c.transactions.slice(0,20).map(analysisRow))}
+ if(c.items.length>50||c.transactions.length>20){const p=document.createElement("small");p.textContent="Maksimal 50 rincian dan 20 transaksi terbesar.";root.append(p)}
+}
+$("analysis-category-dialog").addEventListener("close",()=>{analysisSelection=null;$("analysis-category-body").replaceChildren()});
 function chartSvg(tag,attrs={}){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
 function comparisonChart(id,values){
  const root=$(id);root.replaceChildren();if(!showAmounts())return;
@@ -230,25 +246,15 @@ function renderExpenseAnalysis(){
  $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd);
  $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"—"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
- $("analysis-coverage").textContent=!a.comparable?"Riwayat belum mencakup awal periode pembanding. Belum dapat menyimpulkan kenaikan atau penurunan.":"Perbandingan berdasarkan transaksi tercatat, bukan jaminan seluruh pengeluaran telah dicatat.";
-
- const opened=new Set([...$("analysis-categories").querySelectorAll("details[open]")].map(x=>x.querySelector("strong")?.textContent));
- const rows=a.rows.map(c=>{const el=compareRow(c,a.comparable);el.open=opened.has(c.label);return el});list("analysis-categories",rows,"Belum ada pengeluaran tercatat pada kedua periode.");
- list("analysis-priority",[row("Kebutuhan","Ditandai oleh Anda",amount(a.needs)),row("Bisa dikurangi","Pilihan yang dapat dievaluasi",amount(a.discretionaryCurrent)),row("Belum ditandai","Tidak dinilai otomatis",amount(a.unclassified))],"");
- list("analysis-plan",[row("Terencana","Ditandai oleh Anda",amount(a.plannedCurrent)),row("Tidak terencana","Belum tentu impulsif",amount(a.unplannedCurrent)),row("Impulsif","Dikonfirmasi oleh Anda",amount(a.impulseCurrent)),row("Belum ditandai","Tidak disimpulkan otomatis",amount(a.unknownPlanCurrent))],"");
- list("analysis-products",a.comparable?a.products.slice(0,50).map(productComparison):[],"Belum ada data jumlah dan harga barang yang sebanding.");
- const tips=expenseTips(a).map(t=>{const p=document.createElement("p");p.className="analysis-tip";p.textContent={
- coverage:"Catat pengeluaran secara konsisten agar perbandingan lebih bermakna.",
- "empty-period":"Salah satu periode tidak memiliki catatan transaksi. Periksa kelengkapan catatan sebelum menarik kesimpulan.",
- driver:"Kenaikan terbesar berasal dari "+t.label+(showAmounts()&&t.delta!=null?" ("+signed(t.delta)+")":"")+". Tinjau rincian dan jumlah transaksi; kenaikan belum tentu pemborosan.",
- frequency:t.label+" lebih sering tercatat pada periode ini. Pertimbangkan merencanakan frekuensi belanja, jika memungkinkan.",
- price:t.label+" memiliki kenaikan rata-rata harga satuan pada catatan Anda. Bandingkan harga dan pastikan barang/varian yang dicatat sama.",
- volume:"Jumlah "+t.label+" yang dibeli meningkat. Periksa stok atau kebutuhan sebelum membeli lagi.",
- impulse:"Tinjau pembelian yang Anda tandai impulsif"+(showAmounts()&&t.amount!=null?" ("+amount(t.amount)+")":"")+". Pertimbangkan daftar belanja atau jeda sebelum pembelian yang tidak mendesak.",
- discretionary:"Tinjau pengeluaran yang Anda tandai bisa dikurangi"+(showAmounts()&&t.amount!=null?" ("+amount(t.amount)+")":"")+". Pilih mana yang ingin dibatasi tanpa mengorbankan kebutuhan.",
- classify:"Tandai transaksi yang ingin dievaluasi sebagai Kebutuhan atau Bisa dikurangi. Sistem tidak menganggap kategori tertentu tidak penting secara otomatis.",
- decrease:"Pengeluaran tercatat lebih rendah"+(showAmounts()&&t.amount!=null?" sebesar "+amount(t.amount):"")+". Pastikan bukan karena catatan belum lengkap atau pembayaran tertunda."
- }[t.kind];return p});list("analysis-tips",tips,"Belum ada perubahan yang memerlukan evaluasi.");
+ $("analysis-coverage").textContent=a.comparable?"":"Data pembanding belum cukup.";
+ const max=Math.max(1,...a.rows.flatMap(c=>[c.previous,c.current]));list("analysis-categories",a.rows.map(c=>compareRow(c,a.comparable,max)),"Belum ada pengeluaran.");
+ if(analysisSelection&&$("analysis-category-dialog").open){const c=a.rows.find(c=>c.label===analysisSelection);if(c)renderAnalysisDetail(c,a.comparable);else $("analysis-category-dialog").close()}
+ visualBreakdown("analysis-priority",[["Kebutuhan",a.needs,"green"],["Bisa dikurangi",a.discretionaryCurrent,"orange"],["Belum ditandai",a.unclassified,"neutral"]],"Prioritas");
+ visualBreakdown("analysis-plan",[["Terencana",a.plannedCurrent,"blue"],["Tidak terencana",a.unplannedCurrent,"purple"],["Impulsif",a.impulseCurrent,"orange"],["Belum ditandai",a.unknownPlanCurrent,"neutral"]],"Rencana pembelian");
+ const products=a.comparable?a.products.slice(0,50):[];$("analysis-product-section").hidden=!products.length;list("analysis-products",products.map(productComparison),"");
+ const t=a.comparable?expenseTips(a).find(t=>["driver","price","volume","impulse","discretionary"].includes(t.kind)):null;
+ const root=$("analysis-tips");root.replaceChildren();root.hidden=!t;
+ if(t){const title=document.createElement("strong"),value=document.createElement("span");title.textContent=({driver:"Kenaikan terbesar",price:"Harga satuan naik",volume:"Jumlah pembelian naik",impulse:"Belanja impulsif",discretionary:"Bisa dikurangi"})[t.kind];value.textContent=[t.label,t.delta!=null?signed(t.delta):t.amount!=null?amount(t.amount):""].filter(Boolean).join(" · ");root.append(title,value)}
  document.querySelectorAll("[data-analysis-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.analysisPeriod===analysisPeriod)));
 }
 document.querySelectorAll("[data-analysis-period]").forEach(b=>b.addEventListener("click",()=>{if(!ledger)return;analysisPeriod=b.dataset.analysisPeriod;renderExpenseAnalysis()}));
@@ -256,7 +262,7 @@ $("open-analysis").addEventListener("click",()=>{navigate("reports");setReportVi
 
 const stmtSize=30;
 function setReportView(view){
- reportView=view;$("statement-export-menu").open=false;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";$("planning-panel").hidden=view!=="plan";$("wealth-panel").hidden=view!=="wealth";closeFields();refreshFields();
+ reportView=view;if(view!=="analysis")$("analysis-category-dialog").close();$("statement-export-menu").open=false;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";$("planning-panel").hidden=view!=="plan";$("wealth-panel").hidden=view!=="wealth";closeFields();refreshFields();
  document.querySelectorAll("[data-report-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.reportView===view)));
 }
 function statementRange(){
@@ -390,10 +396,10 @@ function compactMetric(label,value){
 }
 function planningStatus(s){$("planning-status").textContent=s}
 function planningItem(title,sub,value,ratio,over,detail,actions){
- const wrapper=document.createElement("div");wrapper.className="planning-item";const el=row(title,sub,value);
+ const wrapper=document.createElement("div");wrapper.className="planning-item";const el=row(title,sub,Math.round(ratio*100)+"%");wrapper.title=value;
  const progress=document.createElement("progress");progress.max=1;progress.value=Math.max(0,Math.min(1,ratio));progress.setAttribute("aria-label","Progres "+title);if(over)progress.className="over";
- const p=document.createElement("p");p.className="planning-note";p.textContent=detail;
- wrapper.append(el,progress,p);if(actions)wrapper.append(actions);return wrapper;
+ const p=document.createElement("small");p.className="plan-item-caption";p.textContent=detail;
+ const foot=document.createElement("div");foot.className="plan-item-footer";foot.append(p);if(actions)foot.append(actions);wrapper.append(el,progress,foot);return wrapper;
 }
 function removePlan(kind,id){
  if(!ledger||busy||!confirm("Hapus rencana ini? Saldo dan riwayat transaksi tidak berubah."))return;
@@ -493,11 +499,14 @@ $("wealth-form").addEventListener("submit",async e=>{
 });
 
 const forecastLabels={"recorded-income":"Pemasukan terjadwal (catatan)","recorded-expense":"Pengeluaran terjadwal (catatan)","goal-transfer":"Transfer ke target","bill":"Perkiraan tagihan","consumable":"Perkiraan kebutuhan","debt":"Sisa utang jatuh tempo","receivable":"Perkiraan piutang masuk"};
+let scheduleView="upcoming";
+function renderScheduleView(){const paid=scheduleView==="paid";$("forecast-list").hidden=paid;$("bill-history").hidden=!paid;$("forecast-toggle").hidden=paid||$("forecast-toggle").dataset.available!=="true";document.querySelectorAll("[data-schedule-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scheduleView===scheduleView)))}
+document.querySelectorAll("[data-schedule-view]").forEach(b=>b.addEventListener("click",()=>{scheduleView=b.dataset.scheduleView;renderScheduleView()}));
 function renderObligationCalendar(a){
  const month=a.today.slice(0,7);if(calendarDate&&!calendarDate.startsWith(month+"-"))calendarDate=null;
  $("calendar-month").textContent=shortDate(month);
  $("calendar-all").setAttribute("aria-pressed",String(!calendarDate));
- $("calendar-filter").textContent=calendarDate?"Kewajiban dan pemasukan "+shortDate(calendarDate):"Termasuk perkiraan yang sudah lewat tanggal.";
+ $("calendar-filter").textContent=calendarDate?shortDate(calendarDate):"";
  const grid=$("calendar-grid");grid.replaceChildren();
  for(const name of ["Min","Sen","Sel","Rab","Kam","Jum","Sab"]){const el=document.createElement("span");el.className="obligation-weekday";el.textContent=name;grid.append(el)}
  const offset=new Date(month+"-01T00:00:00Z").getUTCDay();for(let i=0;i<offset;i++)grid.append(document.createElement("span"));
@@ -509,7 +518,7 @@ function renderObligationCalendar(a){
   b.append(number,dots);b.addEventListener("click",()=>{calendarDate=calendarDate===d.date?null:d.date;renderForecast();grid.querySelector('[aria-label="'+b.getAttribute("aria-label")+'"]')?.focus()});grid.append(b);
  }
  const paid=a.bills.filter(b=>(b.status==="paid"||b.status==="scheduled")&&(calendarDate?b.due===calendarDate:b.due.startsWith(month+"-")));
- $("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat ("+paid.length+")";
+ $("bill-history-title").querySelector(".summary-label").textContent=paid.length?"("+paid.length+")":"";
  list("bill-history",paid.map(b=>row(b.label,"Periode "+shortDate(b.due)+" · "+(b.status==="paid"?"Dibayar ":"Terjadwal ")+shortDate(b.paymentDate)+(b.duplicate?" · Periksa catatan ganda":""),amount(b.payments.reduce((n,t)=>n+t.amount,0)))),"Belum ada pembayaran tertaut pada periode ini.");
 }
 $("calendar-all").addEventListener("click",()=>{if(ledger){calendarDate=null;renderForecast()}});
@@ -534,7 +543,7 @@ function renderForecast(){
 
  $("forecast-period").textContent="Hingga "+shortDate(a.end);
  $("forecast-summary").replaceChildren(compactMetric("Estimasi saldo bebas",amount(a.free)),compactMetric("Saldo sekarang",amount(a.cash)),compactMetric("Kebutuhan mendatang",amount(a.expectedOut)),compactMetric("Proyeksi saldo akhir",amount(a.projected)));
- list("forecast-breakdown",[row("Saldo sekarang","Seluruh dompet (sampai hari ini)",amount(a.cash)),row("Dana target tersedia","Saldo dompet khusus",amount(a.reservedGoals)),row("Transfer target mendatang","Dari dompet non-target",amount(a.scheduledGoalIn)),row("Tambahan target bulan ini","Estimasi yang belum tercakup transfer",amount(a.goalExtra)),row("Kewajiban & pengeluaran","Perkiraan sampai akhir bulan",amount(a.expectedOut)),row("Sisa anggaran lain","Di luar pengeluaran yang telah diproyeksikan",amount(a.budgetReserve)),row("Pemasukan mendatang","Hanya masuk proyeksi saldo akhir, bukan saldo bebas",amount(a.expectedIn))],"");
+ visualBreakdown("forecast-breakdown",[["Kebutuhan",a.expectedOut,"orange"],["Target tabungan",a.reservedGoals+a.scheduledGoalIn+a.goalExtra,"purple"],["Sisa anggaran",a.budgetReserve,"blue"]],"Dana dialokasikan");
  const warning=[];
  if(a.free<0)warning.push("Rencana tercatat melebihi saldo yang tersedia"+(showAmounts()?" sebesar "+amount(-a.free):"")+".");
  if(a.bills.some(b=>b.duplicate))warning.push("Ada periode dengan beberapa catatan pembayaran. Periksa riwayat transaksi.");
@@ -548,13 +557,13 @@ function renderForecast(){
   const el=document.createElement("div");el.className="forecast-event";
   const detail=(e.late?"Lewat perkiraan · ":"")+shortDate(e.date)+" · "+forecastLabels[e.kind];
   el.append(row(e.label,detail,e.out?"−"+amount(e.out):e.in?"+"+amount(e.in):amount(e.nominal||0)));
-  const p=document.createElement("p");p.className="planning-note";p.textContent="Proyeksi saldo setelah kejadian: "+amount(e.projectedBalance);el.append(p);
+  el.title="Estimasi saldo setelah transaksi: "+amount(e.projectedBalance);
   if(e.wealthId){const actions=document.createElement("div");actions.className="routine-actions";const pay=document.createElement("button");pay.type="button";pay.textContent=e.kind==="debt"?"Bayar utang":"Terima piutang";pay.addEventListener("click",()=>openSettlement(e.wealthId));actions.append(pay);el.append(actions)}
   if(e.templateId){const t=(ledger.templates||[]).find(x=>x.id===e.templateId);if(t){const actions=document.createElement("div");actions.className="routine-actions";const pay=document.createElement("button");pay.type="button";pay.className="pay-label";pay.textContent=e.kind==="consumable"?"Catat pembelian":"Catat pembayaran";pay.addEventListener("click",()=>fillTransaction(t,t.id,false,e.routineDue||null));actions.append(pay);el.append(actions)}}
   return el;
  });
  list("forecast-list",rows,"Belum ada kewajiban atau transaksi mendatang yang tercatat.");
- $("forecast-toggle").hidden=!!calendarDate||a.timeline.length<=6;$("forecast-toggle").textContent=forecastExpanded?"Ringkas":"Lihat semua ("+a.timeline.length+")";$("forecast-toggle").setAttribute("aria-expanded",String(forecastExpanded));
+ $("forecast-toggle").dataset.available=String(!calendarDate&&a.timeline.length>6);$("forecast-toggle").textContent=forecastExpanded?"Ringkas":"Semua ("+a.timeline.length+")";$("forecast-toggle").setAttribute("aria-expanded",String(forecastExpanded));renderScheduleView();
 }
 $("open-forecast").addEventListener("click",()=>{navigate("reports");setReportView("plan")});
 $("forecast-toggle").addEventListener("click",()=>{if(ledger){forecastExpanded=!forecastExpanded;renderForecast()}});
