@@ -101,7 +101,7 @@ try{
   await page.locator('#transaction-form button:not([type])').click();
   await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"),{},{timeout:15000});
   assert.equal(posts.length,1);const saved=await openPart(generated.key,owner,posts[0]);assert.equal(saved.transactions.some(t=>t.category==="Uji lokal"&&t.amount===10000),true);
-  await fit("entry");await snap("entry");await page.locator('[data-transaction-view="history"]').click();
+  await fit("entry");assert.equal(await page.locator("#page-tabs [data-transaction-view=entry]").count(),1);await snap("entry");await page.locator('[data-transaction-view="history"]').click();
   await page.locator("#transactions .transaction-item summary").first().click();assert.equal(await page.locator("#transactions .transaction-item[open] .transaction-tools").isVisible(),true);await fit("history");
   const corrected=page.locator("#transactions .transaction-item").filter({hasText:"Uji lokal"});
   if(!(await corrected.locator("summary").evaluate(el=>el.parentElement.open)))await corrected.locator("summary").click();
@@ -112,9 +112,9 @@ try{
   assert.equal(posts.length,2);let current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.find(t=>t.category==="Uji lokal").amount,20000);
   await snap("history");
   await page.locator('[data-transaction-view="routine"]').click();await fit("routines");
-  await page.locator('[data-nav="wallets"]').click();await fit("wallets");
+  await page.locator('[data-nav="wallets"]').click();await fit("wallets");assert.match(await page.locator("#wallet-count").innerText(),/dompet aktif/);assert.equal(await page.locator("#page-tabs button").count(),0);
   await page.locator("#wallet-add").click();await fit("wallet form");await page.locator("#wallet-cancel").click();
-  await page.locator('[data-nav="reports"]').click();
+  await page.locator('[data-nav="reports"]').click();assert.equal(await page.locator("#page-tabs [data-report-view=statement]").count(),1);
   for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view);await snap(view)}
   await page.locator("#wealth-debts").getByRole("button",{name:"Bayar",exact:true}).click();
   assert.equal(await page.locator('#settlement-form select[name="wallet"]').inputValue(),"bank");
