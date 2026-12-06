@@ -742,12 +742,14 @@ function homeWalletCard(w,s,color){
  top.className="home-wallet-card-top";if(w.primary){const mark=document.createElement("small");mark.className="home-wallet-main";mark.textContent="Utama";top.append(glyph,mark)}else top.append(glyph);
  name.textContent=w.name;name.title=w.name;label.textContent=w.archived?"Arsip":walletTypes[w.kind]||"Dompet";value.textContent=amount(s.balances.get(w.id));el.append(top,name,label,value);return el;
 }
+function dailyHomeFlow(transactions,today){let income=0,expense=0;for(const t of transactions){if(t.date!==today)continue;if(t.type==="income")income+=t.amount;else if(t.type==="expense")expense+=t.amount}return {income,expense}}
 function renderHome(){
  if(!ledger)return;renderingHome=true;try{
  const today=localDate(),m=today.slice(0,7),s=summarize(ledger,m,today),active=activeWallets(ledger),archived=ledger.wallets.filter(w=>w.archived);
- $("total").textContent=amount(s.total);$("income").textContent=amount(s.income);$("expense").textContent=amount(s.expense);
- $("dashboard-period").textContent="Arus kas · "+new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date(today+"T12:00:00+07:00"));
- const maxFlow=Math.max(1,s.income,s.expense);for(const [id,value] of [["income-bar",s.income],["expense-bar",s.expense]]){const bar=$(id);bar.max=visible?maxFlow:1;bar.value=visible?value:0;bar.setAttribute("aria-hidden",String(!visible));}
+ const flow=dailyHomeFlow(ledger.transactions,today);
+ $("total").textContent=amount(s.total);$("income").textContent=amount(flow.income);$("expense").textContent=amount(flow.expense);
+ $("dashboard-period").textContent="Hari ini · "+shortDate(today);
+ const maxFlow=Math.max(1,flow.income,flow.expense);for(const [id,value] of [["income-bar",flow.income],["expense-bar",flow.expense]]){const bar=$(id);bar.max=visible?maxFlow:1;bar.value=visible?value:0;bar.setAttribute("aria-hidden",String(!visible));}
  $("dashboard").querySelector(".balance").dataset.masked=String(!visible);
 
  const home=[...active,...archived.filter(w=>s.balances.get(w.id)!==0)];
