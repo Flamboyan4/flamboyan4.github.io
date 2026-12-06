@@ -148,7 +148,7 @@ function openSuggestedReminder(t){
 }
 function sameFavorite(f,t){return f.kind==="favorite"&&(f.sourceTxId?f.sourceTxId===t.id:f.type===t.type&&f.wallet===t.wallet&&(f.target||null)===(t.target||null)&&f.amount===t.amount&&f.category===t.category&&f.note===(t.note||""))}
 async function favoriteTransaction(t){
- if(!ledger||busy)return;
+ if(!ledger||busy)return;if(page==="transactions"&&transactionWide.matches)setTransactionView("history");
  const existing=(ledger.templates||[]).filter(f=>sameFavorite(f,t));if(existing.length){try{await save({...ledger,templates:ledger.templates.filter(f=>!existing.includes(f))},"wallets");message("Favorit dilepas.")}catch(e){message(e.message)}return}
  const item={id:crypto.randomUUID(),kind:"favorite",sourceTxId:t.id,type:t.type,wallet:t.wallet,target:t.type==="transfer"?t.target:null,amount:t.amount,category:t.category,note:t.note||"",anchor:t.date,interval:0,...(t.type==="expense"?{priority:t.priority||"unknown"}:{})};
  try{await save({...ledger,templates:[...(ledger.templates||[]),item]},"wallets");message("Ditambahkan ke Favorit.")}catch(e){message(e.message)}
@@ -598,7 +598,7 @@ function closeCorrection(){editingTransaction=null;const f=$("correction-form");
 $("correction-editor").addEventListener("close",()=>{if(!$("correction-editor").open&&editingTransaction)closeCorrection()});
 function openCorrection(id){
  if(!ledger||busy)return;const t=ledger.transactions.find(x=>x.id===id);if(!t)return;
- closeFields();if(page==="transactions"&&transactionWide.matches)transactionView="history";editingTransaction=id;
+ closeFields();if(page==="transactions"&&transactionWide.matches)setTransactionView("history");editingTransaction=id;
  const f=$("correction-form"),v=f.elements;f.reset();
  v.wallet.replaceChildren(...ledger.wallets.map(w=>new Option(w.name,w.id)));v.wallet.value=t.wallet;updateCorrectionTargets(t.target);
  $("correction-target").hidden=t.type!=="transfer";v.target.required=t.type==="transfer";
