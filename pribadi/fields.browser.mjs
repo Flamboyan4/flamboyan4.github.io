@@ -125,6 +125,43 @@ try{
   await page.mouse.click(3,3);if(dirty)await acceptConfirmation(page,"Tutup");await d.waitFor({state:"hidden",timeout:5000});
  }
  async function chooseCategory(page,name){await page.locator("#entry-category .field-trigger").click();const existing=page.locator("#entry-category .field-option").filter({hasText:new RegExp("^"+name+"$")});if(await existing.count())await existing.click();else{await page.locator("#entry-category .field-option").filter({hasText:"+ Tambah kategori"}).click();await page.locator('#category-form input[name="name"]').fill(name);await page.locator('#category-form button[type="submit"]').click();}}
+// Geometry sweep: actual page markup, independent of live sessions and data.
+for(const [width,height] of [[320,580],[360,640],[390,800],[768,800],[1366,768]]){
+ const audit=await browser.newPage({viewport:{width,height},hasTouch:width<768});
+ await audit.route("**/personal.mjs?*",route=>route.abort());
+ await audit.goto(origin+"/pribadi/");
+ const selectors=await audit.evaluate(async()=>{
+  const m=await import("/pribadi/fields.mjs?v=20261206-ui-audit-v39");m.installFields();
+  document.body.removeAttribute("data-personal-loading");
+  document.querySelector("#gate").hidden=true;document.querySelector("#app").hidden=false;
+  return [...document.querySelectorAll("select,input[type=date],input[type=month]")].map((el,i)=>{el.dataset.auditIndex=String(i);return i})
+ });
+ assert.equal(selectors.length,31);let opened=0;
+ for(const i of selectors){
+  await audit.evaluate(async i=>{
+   const m=await import("/pribadi/fields.mjs?v=20261206-ui-audit-v39");m.closeFields();
+   for(const d of document.querySelectorAll("dialog[open]"))d.close();
+   const n=document.querySelector('[data-audit-index="'+i+'"]'),panel=n.closest("[data-panel]");
+   for(const p of document.querySelectorAll("[data-panel]"))p.hidden=!!panel&&p!==panel;
+   for(let p=n;p&&p!==document.body;p=p.parentElement){p.hidden=false;if(p.tagName==="DETAILS")p.open=true}
+   n.disabled=false;
+   if(n.tagName==="SELECT"){if(n.options.length<2)n.replaceChildren(...Array.from({length:12},(_,k)=>new Option("Pilihan "+k+" dengan nama cukup panjang",String(k+1))));if(!n.value)n.value=[...n.options].find(o=>!o.disabled&&o.value)?.value||""}
+   if(n.type==="date")n.value="2026-12-06";if(n.type==="month")n.value="2026-12";
+   m.refreshFields();const d=n.closest("dialog");if(d&&!d.open)d.showModal();
+  },i);
+  const trigger=audit.locator('[data-audit-index="'+i+'"] + .field-trigger');
+  assert.equal(await trigger.isVisible(),true,"picker "+i+" at "+width);
+  await trigger.scrollIntoViewIfNeeded();await trigger.click();
+  const result=await audit.evaluate(i=>{
+   const n=document.querySelector('[data-audit-index="'+i+'"]'),p=n.parentElement.querySelector(".field-pop"),r=p.getBoundingClientRect(),a=n.parentElement.querySelector(".field-trigger").getBoundingClientRect();
+   const hit=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,22));
+   return {field:n.name||n.id,open:!p.hidden,fit:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,anchored:Math.min(Math.abs(r.top-a.bottom),Math.abs(r.bottom-a.top))<=8,visible:r.height>=28,unclipped:!!hit&&p.contains(hit),options:p.querySelectorAll("button").length}
+  },i);
+  assert.ok(result.open&&result.fit&&result.anchored&&result.visible&&result.unclipped&&result.options>0,JSON.stringify({width,height,...result}));opened++;
+  await audit.keyboard.press("Escape");
+ }
+ await audit.close();console.log("ALL_PICKER_BOUNDS_OK",width,height,opened);
+}
 for(const width of [390,768,1366]){
   const page=await browser.newPage({viewport:{width,height:800}}),errors=[];
   page.on("pageerror",e=>errors.push(e.message));page.on("dialog",dialog=>{errors.push("Unexpected native dialog: "+dialog.type());void dialog.dismiss()});
@@ -146,7 +183,7 @@ for(const width of [390,768,1366]){
   await page.waitForFunction(()=>document.querySelector("#statement-preset")?.classList.contains("field-native"));
   // Display the actual markup with mock values only; never log in or write production.
   await page.evaluate(()=>{document.querySelector("#app").hidden=false;document.querySelector("#gate").hidden=true;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!=="reports");document.querySelector("#statement-from-label").hidden=false;document.querySelector("#statement-to-label").hidden=false;document.querySelector("#statement-from").value="2026-12-01";document.querySelector("#statement-to").value="2026-12-05";});
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-transaction-detail-v38");m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-ui-audit-v39");m.refreshFields()});
   const date=page.locator("#statement-from-label .field-trigger");
   assert.equal(await date.count(),1);assert.equal(await date.innerText(),"1 Des 2026");
   await date.click();
@@ -156,7 +193,7 @@ for(const width of [390,768,1366]){
   await preset.click();
   await page.locator(".field-options:visible .field-option").filter({hasText:"Bulan lalu"}).click();
   assert.equal(await page.locator("#statement-preset").inputValue(),"previous");
-  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-transaction-detail-v38");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
+  await page.evaluate(async()=>{const m=await import("/pribadi/fields.mjs?v=20261206-ui-audit-v39");document.querySelector("#statement-from-label").hidden=false;m.refreshFields()});
   const dims=await page.evaluate(()=>({viewport:innerWidth,body:document.documentElement.scrollWidth,fields:[...document.querySelectorAll(".field-trigger")].filter(x=>x.getClientRects().length).map(x=>({font:getComputedStyle(x).fontSize,nowrap:getComputedStyle(x).whiteSpace,height:x.getBoundingClientRect().height}))}));
   assert.ok(dims.body<=dims.viewport+1,JSON.stringify(dims));
   assert.ok(dims.fields.length>=2);
@@ -221,8 +258,8 @@ for(const width of [390,768,1366]){
  return {fullPair:same(p.width,r.width),sameWalletWidth:same(a.width,b.width),sameWalletRow:same(a.top,b.top),dateFull:same(d.width,r.width)&&d.top>=p.bottom,noteFull:same(n.width,r.width)&&n.top>=d.bottom,saveFull:same(s.width,r.width)&&s.top>=n.bottom};
  }),{fullPair:true,sameWalletWidth:true,sameWalletRow:true,dateFull:true,noteFull:true,saveFull:true});await snap("transfer");await closeOutside(page,"transfer-dialog");await page.locator("#wallet-add").click();assert.equal(await page.locator("#wallet-editor").evaluate(el=>el.open),true);await fit("wallet form");await page.locator("#wallet-form [name=name]").click();assert.deepEqual(await page.locator("#wallet-form [name=name]").evaluate(el=>{const s=getComputedStyle(el);return {outline:s.outlineStyle,shadow:s.boxShadow,border:s.borderTopWidth}}),{outline:"none",shadow:"none",border:"1px"});await page.locator("#wallet-form [name=name]").fill("BCA Gaji");assert.equal(await page.locator("#wallet-brand-preview").getAttribute("data-brand"),"bca");assert.equal(await page.locator("#wallet-form [name=kind]").inputValue(),"bank");assert.equal(await page.locator("#wallet-preview-mark use").getAttribute("href"),"./wallet-brands.svg?v=20261206-wallet-popup-v33#bca");await page.locator("#wallet-form [name=name]").fill("GoPay");assert.equal(await page.locator("#wallet-brand-preview").getAttribute("data-brand"),"gopay");assert.equal(await page.locator("#wallet-form [name=kind]").inputValue(),"ewallet");await page.locator("#wallet-form [name=autoAppearance]").uncheck();assert.equal(await page.locator("#wallet-manual-appearance").isVisible(),true);assert.equal(await page.locator("#wallet-preview-mark use").count(),0);await page.locator("#wallet-form [name=autoAppearance]").check();await page.locator("#wallet-form [name=name]").fill("Dana darurat");await page.locator("#wallet-form [name=kind] + .field-trigger").click();await page.locator("#wallet-form .field-option").filter({hasText:/^Tabungan$/}).click();assert.equal(await page.locator("#wallet-preview-mark use").count(),0);await page.locator("#wallet-form [name=name]").fill("Dompet uji");await page.locator("#wallet-form [name=opening]").fill("250000");assert.equal(await page.locator("#wallet-form [name=opening]").inputValue(),"250.000");await snap("wallet-form");await closeOutside(page,"wallet-editor",true);assert.equal(await page.locator("#wallet-editor").isVisible(),false);
   await page.locator('[data-nav="reports"]').click();assert.equal(await page.locator("#page-tabs [data-report-view=statement]").count(),1);
-  for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view);if(view==="statement"){assert.equal(await page.locator("#statement-flow-chart").getAttribute("data-state"),"ready");assert.match(await page.locator("#statement-flow-chart").innerText(),/Pemasukan/);assert.equal(await page.locator("#statement-flow-chart svg[role=img]").count(),1);assert.equal(await page.locator("#statement-csv").isVisible(),false);assert.equal(await page.locator("#statement-export-menu > summary").isVisible(),true);assert.equal(await page.locator("#statement-category-chart").getAttribute("data-state"),"ready");assert.equal(await page.locator("#statement-summary.report-hero").count(),1)}if(view==="analysis"){assert.equal(await page.locator("#analysis-donut").getAttribute("data-state"),"ready");assert.equal(await page.locator("#analysis-donut svg").count(),1);assert.equal(await page.locator("#expense-analysis details").count(),0);assert.ok(await page.evaluate(()=>{const d=document.querySelector("#analysis-dates"),t=document.querySelector(".analysis-topline .analysis-tabs"),r=d.getBoundingClientRect(),s=t.getBoundingClientRect();return getComputedStyle(d).whiteSpace==="nowrap"&&r.right<=s.left&&r.height<24&&r.top<s.bottom&&r.bottom>s.top}));assert.equal(await page.locator("#analysis-priority svg").count(),1);assert.equal(await page.locator("#analysis-plan svg").count(),1);const category=page.locator(".category-visual-row").first();if(await category.count()){await category.click();assert.equal(await page.locator("#analysis-category-dialog").isVisible(),true);await closeOutside(page,"analysis-category-dialog");assert.equal(await page.locator("#analysis-category-dialog").isVisible(),false)}}if(view==="plan"){assert.equal(await page.locator("#planning-panel details").count(),2);assert.equal(await page.locator("#forecast-breakdown svg").count(),1);assert.equal(await page.locator("#budget-summary progress").count(),1);await page.locator("[data-schedule-view=paid]").click();assert.equal(await page.locator("#bill-history").isVisible(),true);assert.equal(await page.locator("#forecast-list").isVisible(),false);await page.locator("[data-schedule-view=upcoming]").click();assert.equal(await page.locator("#forecast-list").isVisible(),true)}await snap(view)}
-  await page.locator("#wealth-debts").getByRole("button",{name:"Bayar",exact:true}).click();
+  for(const view of ["statement","analysis","plan","wealth"]){await page.locator('[data-report-view="'+view+'"]').click();await fit(view);if(view==="statement"){assert.equal(await page.locator("#statement-flow-chart").getAttribute("data-state"),"ready");assert.match(await page.locator("#statement-flow-chart").innerText(),/Pemasukan/);assert.equal(await page.locator("#statement-flow-chart svg[role=img]").count(),1);assert.equal(await page.locator("#statement-csv").isVisible(),false);assert.equal(await page.locator("#statement-export-menu > summary").isVisible(),true);assert.equal(await page.locator("#statement-category-chart").getAttribute("data-state"),"ready");assert.equal(await page.locator("#statement-summary.report-hero").count(),1)}if(view==="analysis"){assert.equal(await page.locator("#analysis-donut").getAttribute("data-state"),"ready");assert.equal(await page.locator("#analysis-donut svg").count(),1);assert.equal(await page.locator("#expense-analysis details").count(),0);assert.ok(await page.evaluate(()=>{const d=document.querySelector("#analysis-dates"),t=document.querySelector(".analysis-topline .analysis-tabs"),r=d.getBoundingClientRect(),s=t.getBoundingClientRect();return getComputedStyle(d).whiteSpace==="nowrap"&&r.right<=s.left&&r.height<24&&r.top<s.bottom&&r.bottom>s.top}));assert.equal(await page.locator("#analysis-priority svg").count(),1);assert.equal(await page.locator("#analysis-plan svg").count(),1);const category=page.locator(".category-visual-row").first();if(await category.count()){await category.click();assert.equal(await page.locator("#analysis-category-dialog").isVisible(),true);await closeOutside(page,"analysis-category-dialog");assert.equal(await page.locator("#analysis-category-dialog").isVisible(),false)}}if(view==="plan"){assert.equal(await page.locator("#planning-panel details").count(),0);for(const id of ["budget-editor","goal-editor"]){await page.locator(`[data-report-editor="${id}"]`).click();assert.equal(await page.locator("#"+id).evaluate(el=>el.matches(":modal")),true);await closeOutside(page,id)}assert.equal(await page.locator("#forecast-breakdown svg").count(),1);assert.equal(await page.locator("#budget-summary progress").count(),1);await page.locator("[data-schedule-view=paid]").click();assert.equal(await page.locator("#bill-history").isVisible(),true);assert.equal(await page.locator("#forecast-list").isVisible(),false);await page.locator("[data-schedule-view=upcoming]").click();assert.equal(await page.locator("#forecast-list").isVisible(),true)}await snap(view)}
+  await page.locator('[data-report-editor="wealth-editor"]').click();assert.equal(await page.locator("#wealth-editor").evaluate(el=>el.matches(":modal")),true);await closeOutside(page,"wealth-editor");await page.locator("#wealth-debts").getByRole("button",{name:"Bayar",exact:true}).click();assert.equal(await page.locator("#settlement-editor").evaluate(el=>el.matches(":modal")),true);
   assert.equal(await page.locator('#settlement-form select[name="wallet"]').inputValue(),"bank");
   await page.locator('#settlement-form input[name="amount"]').fill("100000");
   await page.locator('#settlement-form button[type="submit"]').click();await acceptConfirmation(page);await page.locator("#settlement-editor").waitFor({state:"hidden"});
