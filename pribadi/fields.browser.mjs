@@ -97,6 +97,20 @@ try{
   await page.evaluate(async()=>{const m=await import("/pribadi/vault.mjs");await m.deviceKey("account:new-fixture|0",null);await m.cachedParts("account:new-fixture|0",null)});
   await page.reload();await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.match(await page.locator("#recent").innerText(),/Uji awal/);
   await page.locator('[data-nav="settings"]').click();assert.equal(await page.locator("#backup-options").isVisible(),false);assert.equal(await page.locator("#legacy-security").isVisible(),false);assert.equal(await page.locator("#export-personal").isVisible(),true);
+  assert.equal(await page.locator("#settings-privacy").getAttribute("aria-checked"),"true");
+  await page.locator("#settings-privacy").click();assert.equal(await page.locator("#settings-privacy").getAttribute("aria-checked"),"false");
+  await page.locator("#settings-period > summary").click();await page.locator('[data-default-period="year"]').click();
+  await page.reload();await page.locator("#dock").waitFor({state:"visible",timeout:15000});
+  assert.match(await page.locator("#total").innerText(),/25\.000/);
+  await page.locator('[data-nav="settings"]').click();assert.equal(await page.locator("#settings-privacy").getAttribute("aria-checked"),"false");assert.equal(await page.locator("#settings-period-label").innerText(),"Tahun ini");
+  await page.locator("#settings-privacy").click();await page.locator("#settings-period > summary").click();await page.locator('[data-default-period="month"]').click();
+  await page.locator("#settings-categories").click();assert.equal(await page.locator("#category-dialog").isVisible(),true);await page.locator('[data-category-type="income"]').click();assert.match(await page.locator("#category-list").innerText(),/Gaji/);await page.locator('[data-category-type="expense"]').click();assert.match(await page.locator("#category-list").innerText(),/Pendidikan/);await page.locator('[data-close-dialog="category-dialog"]').click();
+  await page.locator("#settings-wallets").click();assert.equal(await page.locator('[data-nav="wallets"]').getAttribute("aria-current"),"page");
+  await page.locator('[data-nav="settings"]').click();await page.locator("#settings-favorites").click();assert.equal(await page.locator("#history-favorites").getAttribute("aria-pressed"),"true");
+  await page.locator("#history-favorites").click();await page.locator('[data-nav="settings"]').click();
+  await page.locator("#settings-routines").click();assert.equal(await page.locator("#routine-management").evaluate(el=>el.open),true);await page.locator("#reminder-close").click();
+  await page.locator("#settings-priorities").click();assert.equal(await page.locator("#expense-analysis").isVisible(),true);await page.locator('[data-nav="settings"]').click();
+
   assert.equal((await openPart(accountKey.key,owner,posts[1])).transactions[0].amount,25000);assert.equal(downloads,0);
   const second=await browser.newPage({viewport:{width:1366,height:800},reducedMotion:"reduce"});second.on("pageerror",e=>errors.push(e.message));await second.route("https://api.flamboyan4.web.id/**",accountRoute);
   await second.goto(origin+"/pribadi/");await second.locator("#dock").waitFor({state:"visible",timeout:15000});assert.match(await second.locator("#recent").innerText(),/Uji awal/);
