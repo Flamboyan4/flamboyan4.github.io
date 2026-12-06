@@ -179,7 +179,7 @@ for(const width of [390,768,1366]){
   assert.equal(posts.length,4);current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.filter(t=>t.wealthId==="d").reduce((n,t)=>n+t.amount,0),100000);
   assert.match(await page.locator("#wealth-debts").innerText(),/200\.000/);
   await page.locator('[data-report-view="statement"]').click();
-  const excelEvent=page.waitForEvent("download");await page.locator("#statement-csv").click();const excel=await excelEvent;
+  const excelEvent=page.waitForEvent("download");await page.locator("#statement-export-menu > summary").click();await page.locator("#statement-csv").click();const excel=await excelEvent;
   assert.ok(excel.suggestedFilename().endsWith(".xlsx"));assert.equal(readFileSync(await excel.path()).readUInt32LE(0),0x04034b50);
   await page.locator('[data-nav="settings"]').click();await fit("settings");assert.equal(await page.locator("#recovery-download").isVisible(),false);assert.equal(await page.locator("#delete-tools").isVisible(),false);assert.equal(await page.locator("#refresh-data").isVisible(),true);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollbarWidth),"none");await snap("settings");await page.locator("#backup-options > summary").click();
   const backupEvent=page.waitForEvent("download");await page.locator("#backup-export").click();const download=await backupEvent;
@@ -192,7 +192,7 @@ for(const width of [390,768,1366]){
   await page.locator('[data-nav="wallets"]').click();await page.locator("#wallet-add").click();await page.locator("#wallet-form [name=name]").fill("Dompet baru uji");await page.locator("#wallet-form [name=opening]").fill("250000");await page.locator("#wallet-form button[type=submit]").click();await page.locator("#wallet-editor").waitFor({state:"hidden"});const storedWallets=await openPart(generated.key,owner,posts.at(-1));assert.ok(storedWallets.wallets.some(w=>w.name==="Dompet baru uji"&&w.opening===250000));assert.match(await page.locator("#wallets").innerText(),/250\.000/);await page.locator("#wallets").getByRole("button",{name:"Aksi Dompet baru uji",exact:true}).click();assert.equal(await page.locator("#wallet-action-list").getByRole("button",{name:"Jadikan utama"}).count(),1);assert.equal(await page.locator("#wallet-action-list").getByRole("button",{name:"Arsipkan dompet"}).count(),1);await page.locator("[data-close-dialog=wallet-actions-dialog]").click();
   // Change the version outside this browser. Plaintext export must fail closed.
   version++;await page.locator('[data-nav="reports"]').click();await page.locator('[data-report-view="statement"]').click();
-  await page.locator("#statement-csv").click();await page.locator("#gate").waitFor({state:"visible"});
+  await page.locator("#statement-export-menu > summary").click();await page.locator("#statement-csv").click();await page.locator("#gate").waitFor({state:"visible"});
   assert.match(await page.locator("#status").innerText(),/Data berubah/);assert.equal(await page.locator("#dock").isVisible(),false);assert.equal(await page.locator("#total").textContent(),"");
   assert.deepEqual(errors,[]);console.log("ENCRYPTED_APP_FLOW_OK",width,"fixture writes",posts.length);
   await page.close();
