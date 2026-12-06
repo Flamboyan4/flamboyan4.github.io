@@ -10,12 +10,12 @@ export function comparisonWindows(today,period){
  const d=date(today);
  if(!Number.isFinite(+d)||iso(d)!==today)throw Error("Tanggal analisis tidak valid.");
  if(period==="week"){
-  const elapsed=(d.getUTCDay()+6)%7,start=offset(d,-elapsed),previous=offset(start,-7);
-  return {currentStart:iso(start),currentEnd:today,previousStart:iso(previous),previousEnd:iso(offset(previous,elapsed)),days:elapsed+1};
+  const start=offset(d,-6),previous=offset(start,-7);
+  return {currentStart:iso(start),currentEnd:today,previousStart:iso(previous),previousEnd:iso(offset(start,-1)),days:7};
  }
  if(period!=="month")throw Error("Periode analisis tidak valid.");
  const y=d.getUTCFullYear(),m=d.getUTCMonth(),prev=new Date(Date.UTC(y,m-1,1)),days=Math.min(d.getUTCDate(),new Date(Date.UTC(y,m,0)).getUTCDate());
- return {currentStart:iso(new Date(Date.UTC(y,m,1))),currentEnd:iso(new Date(Date.UTC(y,m,days))),previousStart:iso(prev),previousEnd:iso(offset(prev,days-1)),days};
+ return {currentStart:iso(new Date(Date.UTC(y,m,1))),currentEnd:today,previousStart:iso(prev),previousEnd:iso(offset(prev,days-1)),days:d.getUTCDate()};
 }
 function safeAdd(a,b){const n=a+b;if(!Number.isSafeInteger(n))throw Error("Total pengeluaran melebihi batas.");return n}
 const within=(d,a,b)=>d>=a&&d<=b;
@@ -41,7 +41,7 @@ export function priceVolume(p){
  return {...p,previousPrice,currentPrice,priceEffect,volumeEffect,delta:p.current-p.previous};
 }
 function finish(b){return {...b,...change(b.current,b.previous),currentAverage:b.currentCount?b.current/b.currentCount:null,previousAverage:b.previousCount?b.previous/b.previousCount:null,products:[...b.products.values()].map(priceVolume).filter(Boolean).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)),items:[...b.items.values()].map(finish).sort((a,b)=>b.delta-a.delta||b.current-a.current),transactions:b.transactions.sort((a,b)=>b.amount-a.amount||b.date.localeCompare(a.date))}}
-export function analyzeExpenses(transactions,today,period="week"){
+export function analyzeExpenses(transactions,today,period="month"){
  const windows=comparisonWindows(today,period),categories=new Map(),totals=bucket("Total");
  let first=null,previousRecords=0,currentRecords=0,unclassified=0,needs=0,required=0;
  for(const t of transactions){
