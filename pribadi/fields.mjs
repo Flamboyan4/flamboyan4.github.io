@@ -14,7 +14,7 @@ export function closeFields(){close()}
 function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOptions[0]:null;
  const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
  const compact=n.dataset.compactDate==="true"&&n.dataset.fullDate!=="true"&&n.value?.length===10?shortDate(n.value).replace(/ \d{4}$/,""):value;
- s.caption.textContent=compact||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
+ s.caption.textContent=compact||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.removeAttribute("title");
  const label=n.getAttribute("aria-label")||s.label;s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",label+(value?": "+value:""));if(s.fixed){const single=[...n.options].filter(o=>o.value&&!o.disabled&&!o.hidden).length===1&&!!n.value;s.trigger.hidden=single;s.fixed.hidden=!single;s.fixed.querySelector("span").textContent=value;s.fixed.setAttribute("aria-label",label+": "+value)}s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
 }
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
@@ -22,9 +22,10 @@ function focusFirst(s){const target=s.pop.querySelector('[aria-selected="true"]:
 function place(s){
  const rect=s.trigger.getBoundingClientRect(),dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect(),vv=window.visualViewport,layer=typeof s.pop.showPopover==="function";
  const v={top:(vv?.offsetTop||0)+8,bottom:(vv?.offsetTop||0)+(vv?.height||innerHeight)-8,left:(vv?.offsetLeft||0)+8,right:(vv?.offsetLeft||0)+(vv?.width||innerWidth)-8};
- const clip=bounds||(!layer?s.trigger.closest("body>main")?.getBoundingClientRect():null);
- let top=Math.max(v.top,clip?clip.top+8:v.top),bottom=Math.min(v.bottom,clip?clip.bottom-8:v.bottom),left=Math.max(v.left,clip?clip.left+8:v.left),right=Math.min(v.right,clip?clip.right-8:v.right);
- if(layer&&Math.max(bottom-rect.bottom,rect.top-top)<100){({top,bottom,left,right}=v)}
+ // A top-layer popover is constrained by the visible viewport, not its dialog.
+ // Only the legacy non-popover fallback must respect the clipping ancestor.
+ const clip=layer?null:bounds||s.trigger.closest("body>main")?.getBoundingClientRect();
+ const top=Math.max(v.top,clip?clip.top+8:v.top),bottom=Math.min(v.bottom,clip?clip.bottom-8:v.bottom),left=Math.max(v.left,clip?clip.left+8:v.left),right=Math.min(v.right,clip?clip.right-8:v.right);
  s.pop.style.removeProperty("--field-available");s.pop.style.setProperty("--field-width",Math.max(0,right-left)+"px");s.pop.style.setProperty("--field-trigger-width",rect.width+"px");
  const below=Math.max(0,bottom-rect.bottom-4),above=Math.max(0,rect.top-top-4),h=s.pop.getBoundingClientRect().height,up=below<h&&above>below;
  s.wrap.classList.toggle("field-up",up);s.pop.style.setProperty("--field-available",Math.max(0,up?above:below)+"px");
