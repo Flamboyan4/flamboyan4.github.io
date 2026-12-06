@@ -46,7 +46,7 @@ function chevron(){const s=document.createElementNS("http://www.w3.org/2000/svg"
 function selectWallets(){
  const v=form.elements,old=v.wallet.value,active=activeWallets(ledger),hasDraft=!!v.amount.value;
  const opts=[new Option("Pilih dompet",""),...active.map(w=>new Option(w.name,w.id))];opts[0].disabled=true;
- v.wallet.replaceChildren(...opts);v.wallet.value=active.some(w=>w.id===old)?old:old&&hasDraft?"":defaultWallet(ledger)?.id||"";
+ v.wallet.replaceChildren(...opts);v.wallet.value=active.length===1?active[0].id:active.some(w=>w.id===old)?old:old&&hasDraft?"":defaultWallet(ledger)?.id||"";if(active.length===1&&hasDraft&&old&&old!==v.wallet.value)message("Dompet tersedia berubah. Periksa dompet sebelum menyimpan.");
  $("wallet-transfer").hidden=active.length<2;toggleTarget();
  if($("transfer-dialog").open)refreshTransferWallets();
 }
@@ -752,9 +752,9 @@ document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("
 for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).addEventListener("close",closeFields);
 
 function toggleTarget(){
- const v=form.elements,active=activeWallets(ledger),single=active.length===1&&v.wallet.value===active[0].id;
+ const v=form.elements,active=activeWallets(ledger);
  document.querySelectorAll("[data-entry-type]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.entryType===v.type.value)));
- form.dataset.singleWallet=String(single);$("entry-wallet").hidden=single;$("entry-save").disabled=!active.length;form.dataset.type=v.type.value;
+ $("entry-wallet").hidden=false;$("entry-save").disabled=!active.length;form.dataset.type=v.type.value;
 }
 document.querySelectorAll("[data-entry-type]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||busy||form.elements.type.value===b.dataset.entryType)return;clearTemplate();form.elements.type.value=b.dataset.entryType;form.elements.category.value="";form.elements.note.value="";entryProduct=null;renderCategories("");renderDetailIndicator();toggleTarget();refreshFields();message("")}));
 $("wallet-form").addEventListener("submit",async e=>{
