@@ -61,7 +61,7 @@ function enhance(n){
  const wrap=document.createElement("div");wrap.className="field-wrap";n.before(wrap);wrap.append(n);
  const trigger=btn("",()=>open(s),"field-trigger");const caption=document.createElement("span");
  const calendarIcon="M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1z";
- if(n.dataset.fieldIcon==="wallet"||n.dataset.compactDate==="true"){const leading=icon(n.dataset.fieldIcon==="wallet"?"M4 5h15a2 2 0 0 1 2 2v12H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm17 5h-5a3 3 0 0 0 0 6h5":calendarIcon);leading.setAttribute("class","field-leading");trigger.append(leading)}
+ if(n.dataset.fieldIcon==="wallet"||n.dataset.fieldIcon==="category"||n.dataset.compactDate==="true"){const leading=icon(n.dataset.fieldIcon==="category"?"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z":n.dataset.fieldIcon==="wallet"?"M4 5h15a2 2 0 0 1 2 2v12H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm17 5h-5a3 3 0 0 0 0 6h5":calendarIcon);leading.setAttribute("class","field-leading");trigger.append(leading)}
  trigger.append(caption);if(n.dataset.compactDate!=="true")trigger.append(icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":calendarIcon));
  trigger.setAttribute("aria-haspopup",n.tagName==="SELECT"?"listbox":"dialog");trigger.setAttribute("aria-expanded","false");
  const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}

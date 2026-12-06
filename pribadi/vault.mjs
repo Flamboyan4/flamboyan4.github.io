@@ -25,12 +25,12 @@ function validatePart(part,payload){
 }
 export function ledgerPart(ledger,part){
   if(!validPart(part))throw Error("Periode tidak valid.");
-  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[],categorySettings:ledger.categorySettings??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
 }
 export function combineParts(parts){
   if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
   const root=validatePart("wallets",parts.get("wallets"));
-  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[]};
+  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[],categorySettings:root.categorySettings??[]};
   for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
   return validateLedger(ledger);
 }
@@ -58,7 +58,7 @@ function validatePurchase(t){
 }
 export function validateLedger(l){
   if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
-  const ids=new Set(),txIds=new Set(),templateIds=new Set();
+  const ids=new Set(),txIds=new Set(),templateIds=new Set();const settings=l.categorySettings??[],categoryIds=new Set();if(!Array.isArray(settings)||settings.length>500)throw Error("Kategori tidak valid.");for(const item of settings){if(!item||!["income","expense"].includes(item.type)||!text(item.name,80)||typeof item.archived!=="boolean")throw Error("Kategori tidak valid.");const k=item.type+"|"+item.name.normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("id-ID");if(categoryIds.has(k))throw Error("Kategori sudah ada.");categoryIds.add(k)}
   let primaryCount=0;
   for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");
    if(w.kind!=null&&!["cash","bank","ewallet","savings","other"].includes(w.kind)||w.color!=null&&!["teal","blue","green","orange","purple","slate"].includes(w.color)||w.icon!=null&&!["wallet","bank","phone","shield","card","coins"].includes(w.icon)||w.primary!=null&&typeof w.primary!=="boolean"||w.archived!=null&&typeof w.archived!=="boolean"||w.primary&&w.archived)throw Error("Pengaturan dompet tidak valid.");
@@ -85,7 +85,7 @@ export function validateLedger(l){
   for(const t of templates){
     if(!text(t.id,80)||templateIds.has(t.id)||!["favorite","bill","consumable"].includes(t.kind)||!["income","expense","transfer"].includes(t.type)||!ids.has(t.wallet)||!money(t.amount)||t.amount===0||!text(t.category,80)||typeof t.note!=="string"||t.note.length>200||!date(t.anchor))throw Error("Favorit atau pengeluaran rutin tidak valid.");
     if(t.type==="transfer"&&(!ids.has(t.target)||t.target===t.wallet))throw Error("Tujuan transfer tidak valid.");
-    if(t.kind==="favorite"?t.interval!==0:(t.type!=="expense"||!Number.isInteger(t.interval)||t.interval<1||t.interval>12))throw Error("Jadwal rutin tidak valid.");
+    if(t.sourceTxId!=null&&(t.kind!=="favorite"||!text(t.sourceTxId,80)))throw Error("Favorit tidak valid.");if(t.kind==="favorite"?t.interval!==0:(t.type!=="expense"||!Number.isInteger(t.interval)||t.interval<1||t.interval>12))throw Error("Jadwal rutin tidak valid.");
     if(t.priority!=null&&(!["need","discretionary","unknown"].includes(t.priority)||t.type!=="expense"))throw Error("Penanda prioritas tidak valid.");
     if(t.firstDue!=null&&(t.kind!=="bill"||!date(t.firstDue)||!/^20/.test(t.firstDue)||t.firstDue<=t.anchor))throw Error("Tanggal awal tagihan tidak valid.");validatePurchase(t);templateIds.add(t.id);
   }
