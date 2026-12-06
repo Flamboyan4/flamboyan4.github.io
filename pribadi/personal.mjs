@@ -227,8 +227,8 @@ function renderHomePlan(today){
 function metric(label,value){const d=document.createElement("div"),s=document.createElement("small"),h=document.createElement("h2");s.textContent=label;h.textContent=value;d.append(s,h);return d}
 function renderExpenseAnalysis(){
  const a=analyzeExpenses(ledger.transactions,localDate(),analysisPeriod),w=a.windows;
- $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd)+" dibanding "+shortDate(w.previousStart)+" – "+shortDate(w.previousEnd)+" ("+w.days+" hari)";
- $("analysis-totals").replaceChildren(metric("Periode ini",amount(a.current)),metric("Periode sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"Data belum cukup"));
+ $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd);
+ $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"—"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
  $("analysis-coverage").textContent=!a.comparable?"Riwayat belum mencakup awal periode pembanding. Belum dapat menyimpulkan kenaikan atau penurunan.":"Perbandingan berdasarkan transaksi tercatat, bukan jaminan seluruh pengeluaran telah dicatat.";
 
@@ -256,7 +256,7 @@ $("open-analysis").addEventListener("click",()=>{navigate("reports");setReportVi
 
 const stmtSize=30;
 function setReportView(view){
- reportView=view;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";$("planning-panel").hidden=view!=="plan";$("wealth-panel").hidden=view!=="wealth";closeFields();refreshFields();
+ reportView=view;$("statement-export-menu").open=false;$("statement-panel").hidden=view!=="statement";$("expense-analysis").hidden=view!=="analysis";$("planning-panel").hidden=view!=="plan";$("wealth-panel").hidden=view!=="wealth";closeFields();refreshFields();
  document.querySelectorAll("[data-report-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.reportView===view)));
 }
 function statementRange(){
@@ -283,28 +283,37 @@ function statementTable(s,rows,offset=0,plain=false){
  if(plain){const cols=document.createElement("colgroup");for(const width of ["5%","15%","32%","16%","16%","16%"]){const col=document.createElement("col");col.setAttribute("width",width);cols.append(col)}table.prepend(cols)}
  const body=document.createElement("tbody"),money=plain?n=>fmt.format(n):amount;
  rows.forEach((t,i)=>{
-  const tr=document.createElement("tr");if(!plain)tr.dataset.flow=t.credit?"in":t.debit?"out":"transfer";const description=t.kind==="internal"?"Transfer internal":kindLabel(t.kind)+" · "+t.category;
+  const tr=document.createElement("tr");if(!plain)tr.dataset.flow=t.credit?"in":t.debit?"out":"transfer";const description=t.kind==="internal"?"Transfer internal":plain?kindLabel(t.kind)+" · "+t.category:t.category||kindLabel(t.kind);
   const vals=[offset+i+1,shortDate(t.date),description,t.credit?money(t.credit):"—",t.debit?money(t.debit):"—",money(t.balance)];
   vals.forEach((v,j)=>{const td=document.createElement("td");td.textContent=String(v);td.dataset.label=labels[j];if(j===1)td.className="date";if(j>=3)td.className="number";
-   if(j===2){if(!plain){const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"statement-row-icon"});icon.append(chartSvg("path",{d:t.credit?"M17 7 7 17M7 7v10h10":t.debit?"M7 17 17 7M7 7h10v10":"M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"}));td.prepend(icon)}const detail=document.createElement("small");detail.textContent=[t.source,t.target?"ke "+t.target:"",t.kind==="internal"?"Nominal transfer "+money(t.amount):"",t.note].filter(Boolean).join(" · ");td.append(detail)}tr.append(td)});
+   if(j===2){if(!plain){const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"statement-row-icon"});icon.append(chartSvg("path",{d:t.credit?"M17 7 7 17M7 7v10h10":t.debit?"M7 17 17 7M7 7h10v10":"M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"}));td.prepend(icon)}const detail=document.createElement("small");detail.textContent=[!plain&&t.kind!=="income"&&t.kind!=="expense"&&t.kind!=="internal"?kindLabel(t.kind):"",t.source,t.target?"ke "+t.target:"",t.kind==="internal"?"Nominal transfer "+money(t.amount):"",t.note].filter(Boolean).join(" · ");td.append(detail)}tr.append(td)});
   body.append(tr);
  });table.append(body);return table;
 }
 function reportMoneyCompact(value){return new Intl.NumberFormat("id-ID",{notation:"compact",maximumFractionDigits:1}).format(value)}
 function renderReportDonut(id,entries){
  const root=$(id);root.replaceChildren();const sorted=entries.filter(x=>x.value>0).sort((a,b)=>b.value-a.value),total=sorted.reduce((n,x)=>n+x.value,0);root.dataset.state=!showAmounts()?"masked":total?"ready":"empty";
- if(!showAmounts()||!total){const p=document.createElement("p");p.className="planning-note";p.textContent=!showAmounts()?"Tampilkan nominal untuk melihat grafik.":"Belum ada pengeluaran pada periode ini.";root.append(p);return}
+ if(!showAmounts()||!total){const empty=chartSvg("svg",{viewBox:"0 0 120 120",role:"img","aria-label":"Belum ada pengeluaran"});empty.append(chartSvg("circle",{cx:60,cy:60,r:45,fill:"none",stroke:"#e6edef","stroke-width":13}));const label=chartSvg("text",{x:60,y:64,"text-anchor":"middle","font-size":14,"font-weight":700,fill:"#526671"});label.textContent=showAmounts()?"Rp 0":"•••";empty.append(label);const p=document.createElement("p");p.className="report-donut-empty";p.textContent=!showAmounts()?"Nominal disembunyikan":"Belum ada pengeluaran";root.append(empty,p);return}
  const chart=chartSvg("svg",{viewBox:"0 0 120 120",role:"img","aria-label":"Komposisi pengeluaran, total "+fmt.format(total)});chart.append(chartSvg("circle",{cx:60,cy:60,r:45,fill:"none",stroke:"#e3eaed","stroke-width":15}));
  const top=sorted.slice(0,4);if(sorted.length>4)top.push({name:"Lainnya",value:sorted.slice(4).reduce((n,x)=>n+x.value,0)});let offset=0;const circ=2*Math.PI*45,legend=document.createElement("div");legend.className="report-donut-legend";
- for(const [i,item] of top.entries()){const length=item.value/total*circ;chart.append(chartSvg("circle",{cx:60,cy:60,r:45,fill:"none","stroke-width":15,"stroke-dasharray":length+" "+circ,"stroke-dashoffset":-offset,transform:"rotate(-90 60 60)",class:"report-chart-color-"+i}));offset+=length;const row=document.createElement("div"),dot=document.createElement("span"),name=document.createElement("span"),money=document.createElement("strong"),percent=document.createElement("small");row.className="report-legend-row";dot.className="report-legend-dot report-legend-color-"+i;name.textContent=item.name;money.textContent=fmt.format(item.value);percent.textContent=Math.round(item.value/total*100)+"%";row.append(dot,name,percent,money);legend.append(row)}
+ for(const [i,item] of top.entries()){const length=item.value/total*circ;chart.append(chartSvg("circle",{cx:60,cy:60,r:45,fill:"none","stroke-width":15,"stroke-dasharray":length+" "+circ,"stroke-dashoffset":-offset,transform:"rotate(-90 60 60)",class:"report-chart-color-"+i}));offset+=length;const row=document.createElement("div"),dot=document.createElement("span"),name=document.createElement("span"),money=document.createElement("strong"),percent=document.createElement("small");row.className="report-legend-row";dot.className="report-legend-dot report-legend-color-"+i;name.textContent=item.name;money.textContent=fmt.format(item.value);percent.textContent=Math.round(item.value/total*100)+"%";row.append(dot,name,money,percent);legend.append(row)}
  const label=chartSvg("text",{x:60,y:49,"text-anchor":"middle","font-size":10,fill:"#526671"}),value=chartSvg("text",{x:60,y:66,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#182d36"});label.textContent="Total";value.textContent="Rp "+reportMoneyCompact(total);chart.append(label,value);root.append(chart,legend);
 }
 function renderReportFlow(s){
  const root=$("statement-flow-chart");root.replaceChildren();$("statement-period-caption").textContent=shortDate(s.from)+" – "+shortDate(s.to);$("statement-flow-caption").textContent=s.walletName;
  root.dataset.state=!showAmounts()?"masked":s.income||s.expense?"ready":"empty";
- if(!showAmounts()||(!s.income&&!s.expense)){const p=document.createElement("p");p.className="planning-note";p.textContent=!showAmounts()?"Tampilkan nominal untuk melihat grafik.":"Belum ada pemasukan atau pengeluaran pada periode ini.";root.append(p);return}
- const max=Math.max(s.income,s.expense,1);for(const [label,value,kind] of [["Pemasukan",s.income,"in"],["Pengeluaran",s.expense,"out"]]){const row=document.createElement("div"),title=document.createElement("span"),money=document.createElement("strong"),bar=document.createElement("progress");row.className="report-flow-row "+kind;title.textContent=label;money.textContent=fmt.format(value);bar.max=max;bar.value=value;bar.setAttribute("aria-label",label+" "+fmt.format(value));row.append(title,money,bar);root.append(row)}
- const net=document.createElement("div");net.className="report-flow-net";net.append(compactMetric("Selisih pemasukan & pengeluaran",fmt.format(s.income-s.expense)));root.append(net);
+ const header=document.createElement("div");header.className="report-flow-heading";
+ const label=document.createElement("strong");label.textContent="Arus kas";const net=document.createElement("span");net.className="flow-net";net.textContent=(s.income-s.expense>0?"+":"")+amount(s.income-s.expense);net.dataset.sign=s.income-s.expense<0?"out":"in";net.setAttribute("aria-label","Selisih arus kas "+amount(s.income-s.expense));header.append(label,net);root.append(header);
+ const legend=document.createElement("div");legend.className="flow-legend";for(const [kind,title] of [["in","Pemasukan"],["out","Pengeluaran"]]){const span=document.createElement("span"),dot=document.createElement("i");dot.className=kind;span.append(dot,document.createTextNode(title));legend.append(span)}root.append(legend);
+ if(!showAmounts()){const p=document.createElement("p");p.className="planning-note";p.textContent="Nominal disembunyikan.";root.append(p);return}
+ const from=Date.parse(s.from+"T00:00:00Z"),to=Date.parse(s.to+"T00:00:00Z"),days=Math.max(1,Math.round((to-from)/86400000)+1),size=Math.max(1,Math.ceil(days/8)),count=Math.ceil(days/size);
+ const buckets=Array.from({length:count},(_,i)=>({date:new Date(from+i*size*86400000).toISOString().slice(0,10),income:0,expense:0}));
+ for(const row of s.rows){const i=Math.min(count-1,Math.max(0,Math.floor((Date.parse(row.date+"T00:00:00Z")-from)/86400000/size)));if(["income","receivable-payment"].includes(row.kind))buckets[i].income+=row.credit;if(["expense","debt-payment"].includes(row.kind))buckets[i].expense+=row.debit}
+ const chart=chartSvg("svg",{viewBox:"0 0 340 134",role:"img","aria-label":"Grafik pemasukan dan pengeluaran tercatat; "+buckets.map(b=>shortDate(b.date)+": "+fmt.format(b.income)+" masuk, "+fmt.format(b.expense)+" keluar").join("; ")}),max=Math.max(1,...buckets.flatMap(b=>[b.income,b.expense])),step=324/count,bw=Math.min(15,step*.27);
+ for(const y of [19,54,89])chart.append(chartSvg("line",{x1:8,x2:332,y1:y,y2:y,stroke:"#e6edef","stroke-dasharray":y===89?"0":"3 4"}));
+ for(const [i,b] of buckets.entries()){const x=8+(i+.5)*step;for(const [kind,v,offset] of [["in",b.income,-bw-2],["out",b.expense,2]]){const height=v/max*69;if(height>0)chart.append(chartSvg("rect",{x:x+offset,y:89-height,width:bw,height,rx:3,class:"flow-bar-"+kind}))}if(i===0||i===count-1||count<=5){const label=chartSvg("text",{x,y:111,"text-anchor":"middle",class:"flow-axis"});label.textContent=b.date.slice(8)+" "+new Intl.DateTimeFormat("id-ID",{month:"short",timeZone:"UTC"}).format(new Date(b.date+"T00:00:00Z"));chart.append(label)}}
+ if(!s.income&&!s.expense){const empty=chartSvg("text",{x:170,y:52,"text-anchor":"middle",class:"flow-axis"});empty.textContent="Belum ada arus kas";chart.append(empty)}
+ root.append(chart)
 }
 function renderStatement(){
  if(!ledger)return;
@@ -318,8 +327,8 @@ function renderStatement(){
   list("statement-categories",s.categories.map(c=>row(c.label,"Total pengeluaran",amount(c.total))),"Tidak ada pengeluaran pada periode ini.");
   statementPage=Math.min(statementPage,Math.max(0,Math.ceil(s.rows.length/stmtSize)-1));
   const offset=statementPage*stmtSize,rows=s.rows.slice(offset,offset+stmtSize);
-  $("statement-count").textContent=s.rows.length?"Menampilkan "+(offset+1)+"–"+(offset+rows.length)+" dari "+s.rows.length+" transaksi.":"Tidak ada transaksi pada periode ini.";
-  if(rows.length)$("statement-table").replaceChildren(statementTable(s,rows,offset));else{const empty=document.createElement("div");empty.className="report-empty-transactions";const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});icon.append(chartSvg("path",{d:"M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"}));const title=document.createElement("strong"),note=document.createElement("p");title.textContent="Belum ada mutasi";note.textContent="Transaksi pada periode ini akan muncul di sini.";empty.append(icon,title,note);$("statement-table").replaceChildren(empty)}
+  $("statement-count").textContent=s.rows.length?s.rows.length+" transaksi":"";
+  if(rows.length)$("statement-table").replaceChildren(statementTable(s,rows,offset));else{const empty=document.createElement("div");empty.className="report-empty-transactions";const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});icon.append(chartSvg("path",{d:"M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"}));const title=document.createElement("strong"),note=document.createElement("p");title.textContent="Belum ada mutasi";note.textContent="Belum ada transaksi di periode ini.";empty.append(icon,title,note);$("statement-table").replaceChildren(empty)}
   $("statement-prev").disabled=statementPage===0;$("statement-next").disabled=offset+rows.length>=s.rows.length;$("statement-next").parentElement.hidden=s.rows.length<=stmtSize;
   $("statement-print").disabled=false;$("statement-csv").disabled=false;
  }catch(e){
@@ -364,6 +373,15 @@ $("statement-prev").addEventListener("click",()=>{statementPage--;renderStatemen
 $("statement-next").addEventListener("click",()=>{statementPage++;renderStatement()});
 $("statement-print").addEventListener("click",()=>statementExport("print"));
 $("statement-csv").addEventListener("click",()=>statementExport("xlsx"));
+const reportExportMenu=$("statement-export-menu");
+reportExportMenu.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{reportExportMenu.open=false}));
+document.addEventListener("pointerdown",e=>{if(reportExportMenu.open&&!reportExportMenu.contains(e.target))reportExportMenu.open=false});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&reportExportMenu.open){reportExportMenu.open=false;reportExportMenu.querySelector("summary").focus()}});
+document.querySelectorAll("[data-report-editor]").forEach(b=>{
+ const editor=$(b.dataset.reportEditor);
+ b.addEventListener("click",()=>{editor.open=!editor.open;if(editor.open){refreshFields();editor.querySelector("form input:not([type=hidden]),form .field-trigger")?.focus()}});
+ editor.addEventListener("toggle",()=>b.setAttribute("aria-expanded",String(editor.open)));
+});
 window.addEventListener("afterprint",clearPrint);
 
 function compactMetric(label,value){
@@ -384,7 +402,7 @@ function removePlan(kind,id){
 function renderPlanning(){
  if(!ledger)return;
  const today=localDate(),month=$("budget-month").value||today.slice(0,7),a=budgetOverview(ledger,month,today),goals=goalOverview(ledger,today);
- $("budget-summary").replaceChildren(compactMetric("Total anggaran",amount(a.allocated)),compactMetric("Terpakai (dianggarkan)",amount(a.budgetedSpent)),compactMetric("Sisa anggaran",amount(a.allocated-a.budgetedSpent)),compactMetric("Di luar anggaran",amount(a.unbudgetedSpent)));
+ $("budget-summary").replaceChildren(compactMetric("Total anggaran",amount(a.allocated)),compactMetric("Terpakai",amount(a.budgetedSpent)),compactMetric("Sisa anggaran",amount(a.allocated-a.budgetedSpent)),compactMetric("Di luar anggaran",amount(a.unbudgetedSpent)));
  const categories=new Map();for(const t of ledger.transactions)if(t.type==="expense")categories.set(categoryKey(t.category),t.category);
  $("budget-category-options").replaceChildren(...[...categories.values()].sort((a,b)=>a.localeCompare(b,"id")).map(c=>new Option(c,c)));
  list("budget-list",a.rows.map(b=>{
@@ -453,7 +471,7 @@ $("settlement-form").addEventListener("submit",async e=>{
 });
 function renderWealth(){
  if(!ledger)return;const model=wealthOverview(ledger,localDate());
- $("wealth-summary").replaceChildren(compactMetric("Kekayaan bersih",amount(model.net)),compactMetric("Total aset",amount(model.assets)),compactMetric("Total kewajiban",amount(model.liabilities)),compactMetric("Saldo positif dompet",amount(model.cash)));
+ $("wealth-summary").replaceChildren(compactMetric("Kekayaan bersih",amount(model.net)),compactMetric("Total aset",amount(model.assets)),compactMetric("Total kewajiban",amount(model.liabilities)),compactMetric("Saldo dompet positif",amount(model.cash)));
  $("wealth-home").textContent=amount(model.net);comparisonChart("wealth-chart",[["Total aset",model.assets],["Total kewajiban",model.liabilities]]);
  const groups=[["asset","wealth-assets"],["debt","wealth-debts"],["receivable","wealth-receivables"]];
  for(const [kind,id] of groups)list(id,model.entries.filter(x=>x.kind===kind).map(e=>{
@@ -514,15 +532,15 @@ function renderForecast(){
  if(!ledger)return;
  const a=forecastMonth(ledger,localDate());
 
- $("forecast-period").textContent="Hingga "+shortDate(a.end)+" · berdasarkan data tercatat";
- $("forecast-summary").replaceChildren(compactMetric("Saldo bebas (estimasi)",amount(a.free)),compactMetric("Saldo sekarang",amount(a.cash)),compactMetric("Arus keluar mendatang",amount(a.expectedOut)),compactMetric("Proyeksi saldo akhir",amount(a.projected)));
+ $("forecast-period").textContent="Hingga "+shortDate(a.end);
+ $("forecast-summary").replaceChildren(compactMetric("Estimasi saldo bebas",amount(a.free)),compactMetric("Saldo sekarang",amount(a.cash)),compactMetric("Kebutuhan mendatang",amount(a.expectedOut)),compactMetric("Proyeksi saldo akhir",amount(a.projected)));
  list("forecast-breakdown",[row("Saldo sekarang","Seluruh dompet (sampai hari ini)",amount(a.cash)),row("Dana target tersedia","Saldo dompet khusus",amount(a.reservedGoals)),row("Transfer target mendatang","Dari dompet non-target",amount(a.scheduledGoalIn)),row("Tambahan target bulan ini","Estimasi yang belum tercakup transfer",amount(a.goalExtra)),row("Kewajiban & pengeluaran","Perkiraan sampai akhir bulan",amount(a.expectedOut)),row("Sisa anggaran lain","Di luar pengeluaran yang telah diproyeksikan",amount(a.budgetReserve)),row("Pemasukan mendatang","Hanya masuk proyeksi saldo akhir, bukan saldo bebas",amount(a.expectedIn))],"");
  const warning=[];
  if(a.free<0)warning.push("Rencana tercatat melebihi saldo yang tersedia"+(showAmounts()?" sebesar "+amount(-a.free):"")+".");
  if(a.bills.some(b=>b.duplicate))warning.push("Ada periode dengan beberapa catatan pembayaran. Periksa riwayat transaksi.");
  if(a.hasUndatedDebt)warning.push("Ada utang tanpa jatuh tempo yang belum masuk proyeksi bulan ini.");
- warning.push("Perkiraan belum mencakup transaksi yang tidak dicatat. Tagihan rutin dan utang yang sama dapat tumpang tindih.");
- $("forecast-warning").textContent=warning.join(" ");
+ 
+ $("forecast-warning").textContent=warning.join(" ");$("forecast-warning").hidden=!warning.length;
  renderObligationCalendar(a);renderForecastChart(a);
  const filtered=calendarDate?a.timeline.filter(e=>e.date===calendarDate):a.timeline;
  const shown=forecastExpanded||calendarDate?filtered:filtered.slice(0,6);
@@ -709,7 +727,7 @@ if(/Firefox\//i.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent))
 const transactionWide=matchMedia("(min-width:1024px)");transactionWide.addEventListener("change",()=>setTransactionView(transactionView));
 function setTransactionView(view){transactionView=view;closeFields();document.querySelector('[data-panel="transactions"]').dataset.view=view;document.querySelectorAll("[data-transaction-panel]").forEach(x=>x.hidden=!transactionWide.matches&&x.dataset.transactionPanel!==view);document.querySelectorAll("[data-transaction-view]").forEach(x=>{x.setAttribute("aria-pressed",String(x.dataset.transactionView===view));x.hidden=false});refreshFields()}
 document.querySelectorAll("[data-transaction-view]").forEach(b=>b.addEventListener("click",()=>{if(ledger){setTransactionView(b.dataset.transactionView);message("");scrollPageTop()}}));
-function navigate(next){closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");scrollPageTop()}
+function navigate(next){$("statement-export-menu").open=false;closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");scrollPageTop()}
 function updatePrivacy(){const b=$("privacy"),label=visible?"Sembunyikan nominal":"Tampilkan nominal";b.setAttribute("aria-label",label);b.title=label;b.setAttribute("aria-pressed",String(visible));b.querySelector("path").setAttribute("d",visible?"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z":"M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.2 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.1 3.8M6.5 6.5C3.7 8.6 2 12 2 12s4 7 10 7a10 10 0 0 0 4.4-1")}
 function resetPersonalIdentity(){
  $("personal-greeting").textContent="Keuangan Pribadi";$("personal-greeting").removeAttribute("title");const photo=$("personal-avatar-photo");photo.hidden=true;photo.removeAttribute("src");const initials=$("personal-avatar-initials");initials.replaceChildren(chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}));initials.firstChild.append(chartSvg("path",{d:"M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round"}));initials.hidden=false;
