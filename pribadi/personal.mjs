@@ -221,8 +221,8 @@ function compareRow(c,comparable,max){
  const title=document.createElement("strong");title.textContent=c.label;
  const value=document.createElement("strong");value.textContent=amount(c.current);
  const bars=document.createElement("div");bars.className="category-pair-bars";
- const previous=visualBar(c.previous,max,"previous"),current=visualBar(c.current,max,"current");previous.setAttribute("aria-label","Sebelumnya "+amount(c.previous));current.setAttribute("aria-label","Kini "+amount(c.current));bars.append(previous,current);
- const delta=document.createElement("span");delta.className="category-visual-delta "+(c.delta>0?"analysis-up":c.delta<0?"analysis-down":"analysis-flat");delta.textContent=comparable?deltaText(c):"—";
+ const previous=visualBar(c.previous,max,"previous"),current=visualBar(c.current,max,"current");previous.setAttribute("aria-label","Sebelumnya "+amount(c.previous));current.setAttribute("aria-label","Kini "+amount(c.current));if(comparable)bars.append(previous);bars.append(current);
+ const delta=document.createElement("span");delta.className="category-visual-delta "+(c.delta>0?"analysis-up":c.delta<0?"analysis-down":"analysis-flat");delta.textContent=comparable?deltaText(c):"";
  const arrow=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});arrow.append(chartSvg("path",{d:"m9 6 6 6-6 6"}));button.append(title,value,bars,delta,arrow);
  button.addEventListener("click",()=>{analysisSelection=c.label;renderAnalysisDetail(c,comparable);$("analysis-category-dialog").showModal();refreshFields()});return button
 }
@@ -271,9 +271,9 @@ function renderExpenseAnalysis(){
  const endLabel=ed+" "+monthNames[em-1]+" "+(sy===ey?ey:String(ey).slice(-2));
  $("analysis-dates").textContent=startLabel+"–"+endLabel;
  $("analysis-dates").title=shortDate(start)+" – "+shortDate(end);
- $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"—"));
- renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
- $("analysis-coverage").textContent=a.comparable?"":"Data pembanding belum cukup.";
+ $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",a.comparable?amount(a.previous):"—"),metric("Perubahan",a.comparable?deltaText(a):"—"));
+ renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else if(a.comparable){const p=document.createElement("p");p.className="planning-note";p.textContent="Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
+ $("analysis-coverage").textContent=a.comparable?"":"Riwayat pembanding belum cukup.";$("analysis-category-heading").textContent=a.comparable?"Perubahan kategori":"Rincian kategori";$("analysis-period-legend").hidden=!a.comparable;
  const max=Math.max(1,...a.rows.flatMap(c=>[c.previous,c.current]));list("analysis-categories",a.rows.map(c=>compareRow(c,a.comparable,max)),"Belum ada pengeluaran.");
  if(analysisSelection&&$("analysis-category-dialog").open){const c=a.rows.find(c=>c.label===analysisSelection);if(c)renderAnalysisDetail(c,a.comparable);else $("analysis-category-dialog").close()}
  visualBreakdown("analysis-priority",[["Wajib",a.required,"orange"],["Penting",a.needs,"green"],["Fleksibel",a.discretionaryCurrent,"blue"],["Opsional",a.optionalCurrent,"purple"],["Belum ditandai",a.unclassified,"neutral"]],"Prioritas");
@@ -373,7 +373,7 @@ function renderStatement(){
 let pdfEngineLoad=null;
 async function openStatementPDF(s,stamp,expected){
  if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261206-vector-statement-v50").then(()=>{if(!window.F4PdfEngine?.openVector)throw Error("Pratinjau PDF vektor tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
- const [engine,renderer]=await Promise.all([pdfEngineLoad,import("./statement-pdf.mjs?v=20261206-priority-v55")]);if(stamp!==epoch||expected!==owner)return;
+ const [engine,renderer]=await Promise.all([pdfEngineLoad,import("./statement-pdf.mjs?v=20261206-analysis-polish-v58")]);if(stamp!==epoch||expected!==owner)return;
  const transactions=ledger.transactions,created=localDate();
  await engine.openVector(()=>renderer.buildStatementPDF(s,{transactions,created}),{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,label:"A4 portrait"});
 }
