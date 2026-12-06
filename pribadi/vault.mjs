@@ -25,12 +25,12 @@ function validatePart(part,payload){
 }
 export function ledgerPart(ledger,part){
   if(!validPart(part))throw Error("Periode tidak valid.");
-  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[],categorySettings:ledger.categorySettings??[],priorityNames:ledger.priorityNames??{}}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[],categorySettings:ledger.categorySettings??[],...(ledger.priorityNames?{priorityNames:ledger.priorityNames}:{})}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
 }
 export function combineParts(parts){
   if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
   const root=validatePart("wallets",parts.get("wallets"));
-  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[],categorySettings:root.categorySettings??[],priorityNames:root.priorityNames??{}};
+  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[],categorySettings:root.categorySettings??[],...(root.priorityNames?{priorityNames:root.priorityNames}:{})};
   for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
   return validateLedger(ledger);
 }
