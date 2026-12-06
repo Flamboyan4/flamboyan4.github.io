@@ -70,3 +70,5 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 ## Koreksi analisis dan penerimaan desain — 6 Desember 2026 (WAJIB)
 - Jangan menyamakan menyembunyikan interaksi dengan menyembunyikan informasi. Dompet pada Pencatatan wajib terlihat pada kondisi satu maupun banyak dompet; hanya mekanisme pemilihan yang berubah. Field tetap pada posisi dan ukuran yang sama, sejajar dengan tanggal. Rincian berada di bawah pasangan tersebut.
 - Audit berdasarkan checklist perbandingan elemen desain disetujui vs hasil aktual, bukan kesimpulan estetika generik. Validasi setiap state data yang mengubah tampilan; cek komposisi HP dan PC. Ketentuan terakhir mengalahkan keputusan lama yang menyebut satu dompet tanpa field atau tanggal sejajar rincian.
+
+- Riwayat (koreksi 6 Desember 2026): filter Favorit dan periode berada bersama di kanan heading Riwayat (HP: di baris kontrol riwayat, bukan di field pencarian). Pencarian memakai seluruh lebar kolom di baris berikutnya; ikon bintang tiap transaksi tetap untuk menandai/membatalkan favorit. Filter bulan tidak mengubah data. Jangan memindahkan kontrol filter ke samping atau dalam pencarian.
