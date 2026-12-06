@@ -1,5 +1,5 @@
 // Local-only planning. Budgets and savings goals do not create cash movements.
-import {validateLedger} from "./vault.mjs";
+import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 export const categoryKey=s=>String(s||"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("id-ID");
 const sum=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nominal rencana melebihi batas.");return n};
 export function budgetOverview(ledger,month,today){
