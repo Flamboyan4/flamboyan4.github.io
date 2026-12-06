@@ -1,4 +1,4 @@
-import {emptyLedger,ensureDeviceKey,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-simple-entry-v1";
+import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-simple-entry-v1";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,kindLabel} from "./statement.mjs";
@@ -17,7 +17,7 @@ let managedAccess=false;let owner,key,records=new Map(),ledger,visible=false,bus
 const localDate=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));return [parts.year,parts.month,parts.day].join("-")};
 const amount=n=>visible?fmt.format(n):"Rp ••••••";
 async function request(path,options={}){
- const res=await fetch(API+path,{credentials:"include",cache:"no-store",...options});let data;try{data=await res.json()}catch{throw Error("Layanan tidak tersedia.")}
+ let res;try{res=await fetch(API+path,{credentials:"include",cache:"no-store",...options})}catch{const e=Error("Koneksi tidak tersedia. Coba kembali saat tersambung.");e.code="network_unavailable";throw e}let data;try{data=await res.json()}catch{const e=Error("Layanan tidak tersedia.");e.status=res.status;e.code="service_unavailable";throw e}
  if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;e.code=data.code||"";throw e}return data;
 }
 function message(s){const local=page==="transactions"&&transactionView==="entry";$("message").textContent=local?"":s;$("transaction-status").textContent=local?s:""}
@@ -589,7 +589,7 @@ async function save(next,part){
   await cachedParts(keyScope(currentOwner,g),[...records.values()]).catch(()=>{});
   if(stamp!==epoch)return;
   render();setSyncState("ready");message("Tersimpan.");
- }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(managedAccess&&(!e.status||e.status>=500))setSyncState("offline");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else if(managedAccess){checkAgain=true;setSyncState("pending");e.message="Ada perubahan dari perangkat lain. Isian belum disimpan; periksa lalu simpan kembali."}else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
+ }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(managedAccess&&(e.code==="network_unavailable"||e.code==="service_unavailable"||e.status>=500))setSyncState("offline");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else if(managedAccess){checkAgain=true;setSyncState("pending");e.message="Ada perubahan dari perangkat lain. Isian belum disimpan; periksa lalu simpan kembali."}else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
 }
 async function enrollAccount(data,legacyKey,stamp){
  const response=await request(endpoint+"?action=key",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:data.owner,expectedGeneration:data.generation,expectedVersion:data.version,legacyKey})});
