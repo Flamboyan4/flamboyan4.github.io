@@ -266,7 +266,7 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
 .analysis-overview #analysis-chart{margin:0}
 .analysis-caption{color:var(--muted);font-size:12px;margin:0}
 .analysis-caption:empty,#calendar-filter:empty{display:none}
-.analysis-visual-grid{display:grid;gap:22px;min-width:0}
+.analysis-workspace{display:grid;gap:22px;min-width:0}.analysis-stack{display:contents}.analysis-overview{order:0}.analysis-category-surface{order:1}.analysis-pattern-surface{order:2}.analysis-change-surface{order:3}
 .visual-breakdown{display:grid;gap:8px;min-width:0;margin:0 0 16px}
 .visual-breakdown:last-child{margin-bottom:0}
 .visual-breakdown-title{font-size:13px;font-weight:600;color:var(--muted)}
@@ -336,7 +336,20 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
 }
 
 
-@media screen and (min-width:1024px){.analysis-visual-grid{grid-template-columns:1fr 1fr;gap:28px}.analysis-overview{grid-template-columns:1fr 1fr;align-items:start}.analysis-overview .report-analysis-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-overview .report-analysis-summary>div:first-child{grid-column:1/-1}.analysis-overview .analysis-caption{grid-column:1/-1}.category-visual-list,.product-visual-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-width:1024px){
+ .analysis-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px}
+ .analysis-stack{display:grid;align-content:start;gap:20px;min-width:0}
+ .analysis-finance{grid-column:1;grid-row:1}
+ .analysis-patterns{grid-column:2;grid-row:1;border-left:1px solid var(--line);padding-left:24px}
+ .analysis-stack>.report-surface+.report-surface{border-top:1px solid var(--line);padding-top:18px}
+ .analysis-overview{grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;padding:0 0 16px}
+ .analysis-overview .report-analysis-summary{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+ .analysis-overview .report-analysis-summary>div:first-child{grid-column:1/-1}
+ [data-panel=reports] .analysis-overview .report-analysis-summary>div:first-child h2{font-size:clamp(28px,3vw,36px)}
+ .analysis-overview .analysis-caption{grid-column:1/-1}
+ .analysis-patterns .category-visual-list{grid-template-columns:minmax(0,1fr)}
+ .product-visual-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media print{.report-detail-dialog{display:none}}
 
 /* Shared modal shell, form rhythm and backdrop for every personal dialog. */
