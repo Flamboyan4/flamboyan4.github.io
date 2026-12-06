@@ -569,7 +569,7 @@ function openWalletEditor(id=null){
  if(!ledger||busy)return;
  const w=ledger.wallets.find(x=>x.id===id),f=$("wallet-form"),v=f.elements;editingWallet=w?.id||null;f.reset();
  v.name.value=w?.name||"";v.opening.value=w?String(w.opening).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"";v.opening.setCustomValidity("");v.opening.readOnly=!!w&&records.has("wallets");
- v.kind.value=w?.kind||"cash";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||"teal";v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
+ v.kind.value=w?.kind||"cash";v.icon.value=w?.icon||"wallet";v.color.value=w?.color||(["teal","blue","purple","green","orange","slate"].find(color=>!ledger.wallets.some(item=>(item.color||"teal")===color))||"teal");v.primary.checked=!!w?.primary;v.primary.disabled=!!w?.archived;
  $("wallet-editor-title").textContent=w?"Ubah dompet":"Tambah dompet";$("wallet-editor").querySelector(".wallet-appearance").open=false;$("wallet-error").textContent="";closeFields();$("wallet-editor").showModal();refreshFields();fitWalletDialogs();$("wallet-editor-title").focus();
 }
 async function walletAction(fn){
@@ -618,8 +618,8 @@ function render(){
  const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));renderHistory();
  selectWallets();renderCategories();renderRoutines();renderReminders();renderExpenseAnalysis();renderStatement();renderPlanning();renderWealth();renderForecast();renderHome();refreshFields();
 }
-function homeWalletCard(w,s){
- const el=document.createElement("div");el.className="home-wallet-card wallet-color-"+(w.color||"teal");const top=document.createElement("div"),glyph=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}),name=document.createElement("span"),label=document.createElement("small"),value=document.createElement("strong");
+function homeWalletCard(w,s,color){
+ const el=document.createElement("div");el.className="home-wallet-card wallet-color-"+color;const top=document.createElement("div"),glyph=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}),name=document.createElement("span"),label=document.createElement("small"),value=document.createElement("strong");
  glyph.append(chartSvg("path",{d:walletPaths[w.icon]||walletPaths.wallet}));top.className="home-wallet-card-top";if(w.primary){const mark=document.createElement("small");mark.className="home-wallet-main";mark.textContent="Utama";top.append(glyph,mark)}else top.append(glyph);
  name.textContent=w.name;name.title=w.name;label.textContent=w.archived?"Arsip":walletTypes[w.kind]||"Dompet";value.textContent=amount(s.balances.get(w.id));el.append(top,name,label,value);return el;
 }
@@ -632,17 +632,29 @@ function renderHome(){
  $("dashboard").querySelector(".balance").dataset.masked=String(!visible);
 
  const home=[...active,...archived.filter(w=>s.balances.get(w.id)!==0)];
- list("home-wallets",home.map(w=>homeWalletCard(w,s)),"Belum ada dompet aktif.");
+ const used=new Set(),palette=["teal","blue","purple","green","orange","slate"],preferred={cash:"teal",bank:"blue",ewallet:"purple",savings:"green",other:"orange"};
+ const reserved=new Set(home.map(w=>w.color).filter(x=>x&&x!=="teal"));
+ list("home-wallets",home.map(w=>{const choice=w.color&&w.color!=="teal"?w.color:preferred[w.kind]||"teal";const color=used.has(choice)||(reserved.has(choice)&&w.color!==choice)?palette.find(x=>!used.has(x)&&!reserved.has(x))||choice:choice;used.add(color);return homeWalletCard(w,s,color)}),"Belum ada dompet aktif.");
  const sorted=[...ledger.transactions].sort((a,b)=>b.date.localeCompare(a.date));list("recent",transactionRows(sorted.filter(t=>t.date<=today).slice(0,5),false),"Belum ada transaksi.");
  const a=analyzeExpenses(ledger.transactions,today,"month");
  $("analysis-home").textContent=visible&&a.comparable?(a.delta>0?"Pengeluaran meningkat":a.delta<0?"Pengeluaran menurun":"Pengeluaran tidak berubah")+" · "+"Bulan ini"+" · "+deltaText(a)+(a.drivers.length?" · Kenaikan terbesar: "+a.drivers[0].label:"") :visible&&s.expense>0?"Belum cukup riwayat untuk membandingkan dengan bulan lalu.":"";
  $("free-home").textContent=amount(forecastMonth(ledger,today).free);renderHomeSpending(today);renderHomePlan(today);renderReminders(true);
  }finally{renderingHome=false}
 }
+// Same scroll ownership as the Flamboyan shell: mobile content, not the document.
+const mobileShell=matchMedia("(max-width:1023px)");
+const pageScrollElement=()=>mobileShell.matches?document.querySelector("body>main"):(document.scrollingElement||document.documentElement);
+function scrollPageTop(){const root=pageScrollElement();if(root===document.scrollingElement)window.scrollTo(0,0);else root.scrollTo(0,0)}
+// Firefox Android visual viewport follows the browser chrome, but keyboard resize must not move the persistent dock.
+if(/Firefox\//i.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent)){
+ let frame=0,lastHeight=0;
+ function updateShellViewport(){frame=0;const v=window.visualViewport;if(!mobileShell.matches){lastHeight=0;document.documentElement.style.removeProperty("--personal-shell-viewport");return}if(!v||Math.abs(v.scale-1)>.01)return;const editing=document.activeElement?.matches('input:not([type=button]):not([type=submit]),textarea,[contenteditable=true]');if(innerHeight-v.height>160||(editing&&lastHeight&&lastHeight-v.height>160))return;const height=Math.round(v.height);if(height<200||height===lastHeight)return;lastHeight=height;document.documentElement.style.setProperty("--personal-shell-viewport",height+"px")}
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(updateShellViewport)};window.visualViewport?.addEventListener("resize",queue,{passive:true});window.visualViewport?.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue,{passive:true});document.addEventListener("focusout",queue);queue();
+}
 const transactionWide=matchMedia("(min-width:1024px)");transactionWide.addEventListener("change",()=>setTransactionView(transactionView));
 function setTransactionView(view){transactionView=view;closeFields();document.querySelector('[data-panel="transactions"]').dataset.view=view;document.querySelectorAll("[data-transaction-panel]").forEach(x=>x.hidden=!transactionWide.matches&&x.dataset.transactionPanel!==view);document.querySelectorAll("[data-transaction-view]").forEach(x=>{x.setAttribute("aria-pressed",String(x.dataset.transactionView===view));x.hidden=false});refreshFields()}
-document.querySelectorAll("[data-transaction-view]").forEach(b=>b.addEventListener("click",()=>{if(ledger){setTransactionView(b.dataset.transactionView);message("");window.scrollTo(0,0)}}));
-function navigate(next){closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");window.scrollTo(0,0)}
+document.querySelectorAll("[data-transaction-view]").forEach(b=>b.addEventListener("click",()=>{if(ledger){setTransactionView(b.dataset.transactionView);message("");scrollPageTop()}}));
+function navigate(next){closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");scrollPageTop()}
 function updatePrivacy(){const b=$("privacy"),label=visible?"Sembunyikan nominal":"Tampilkan nominal";b.setAttribute("aria-label",label);b.title=label;b.setAttribute("aria-pressed",String(visible));b.querySelector("path").setAttribute("d",visible?"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z":"M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.2 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.1 3.8M6.5 6.5C3.7 8.6 2 12 2 12s4 7 10 7a10 10 0 0 0 4.4-1")}
 function resetPersonalIdentity(){
  $("personal-greeting").textContent="Keuangan Pribadi";$("personal-greeting").removeAttribute("title");const photo=$("personal-avatar-photo");photo.hidden=true;photo.removeAttribute("src");const initials=$("personal-avatar-initials");initials.replaceChildren(chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}));initials.firstChild.append(chartSvg("path",{d:"M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round"}));initials.hidden=false;
