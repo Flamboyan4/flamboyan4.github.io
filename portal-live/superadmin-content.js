@@ -66,7 +66,7 @@ const moduleGroups={
   {id:'pengaturan',label:'Pengaturan',items:['bankcatalog','bank_weighing']}
  ]
 };
-let role='public',group='overview',active='',accounts=[],accountSearch='',residentRows=[];
+let role='public',group='overview',active='',accounts=[],accountSearch='',residentRows=[],personalLinked=false;
 const el=(tag,text,cls)=>{const v=__f4.globals.document.createElement(tag);if(text!==__f4.globals.undefined)v.textContent=(0,__f4.globals.String)(text);if(cls)v.className=cls;return v};
 const button=(label,on,cls)=>{const short={'Siapkan semua akun':'Aktifkan semua','Simpan Perubahan':'Simpan','Periksa ulang koneksi':'Cek ulang','Periksa layanan':'Cek layanan','Kembali ke Portal Utama':'Kembali'}[label]||label;const b=el('button',short,cls);b.type='button';b.onclick=on;if(short!==label){b.title=label;b.setAttribute('aria-label',label)}return b};
 const title=(name,desc)=>{
@@ -130,6 +130,7 @@ function sidebar(g=group){
   b.setAttribute('aria-current',g===key?'page':'false');side.append(b);
  }
  side.append(el('div','LAINNYA','f4-direct-group-label f4-direct-other-pages'));
+ if(personalLinked){const link=el('a',__f4.globals.undefined,'sa-donor-link sa-personal-link');link.href='/pribadi/';link.setAttribute('aria-label','Keuanganku');link.append(saSidebarIcon('treasury'),el('span','Keuanganku','f4-direct-menu-label'));side.append(link);}
  const donorLink=el('a',__f4.globals.undefined,'sa-donor-link');donorLink.href='/donatur/admin.html';
  const donorIcon=saSidebarIcon('donor');donorLink.setAttribute('aria-label','Donatur & Pendanaan');
  donorLink.append(donorIcon,el('span','Donatur & Pendanaan','f4-direct-menu-label'));side.append(donorLink);
@@ -992,6 +993,7 @@ async function boot(){
   const s=await get('/api/v2/auth/session');
   role=(0,__f4.globals.String)(s?.account?.role||s?.role||'').toLowerCase();
   if(role!=='superadmin')throw (0,__f4.globals.Error)('Hanya role Superadmin yang memiliki izin masuk. Silakan login dengan akun berwenang.');
+  personalLinked=s.capabilities?.personalFinance===true&&typeof s.capabilities?.personalFinanceOwner==='string'&&s.capabilities.personalFinanceOwner.length>0;
   __f4.globals.document.body.classList.add('role-superadmin');guard.hidden=true;root.hidden=false;
   const own=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('halaman')||__f4.globals.location.hash.replace(/^#sa-/,'');
   let requested=own.split('/')[0],initialModule=own.split('/')[1]||'';
