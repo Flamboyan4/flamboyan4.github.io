@@ -95,7 +95,7 @@ class TestFirstPilot(TestPrivateBinding):
 class TestSharedHousehold(unittest.TestCase):
     def fixture(self, count=0, candidates=None, target_count=1):
         old={"DB":{"type":"d1","id":"community-db"},"PERSONAL_DB":{"type":"d1","id":"private-db"},"PERSONAL_FINANCE_ENABLED":{"type":"plain_text","text":"true"},"PERSONAL_FINANCE_ALLOWED_OWNERS":{"type":"plain_text","text":"@warga"},"PERSONAL_KEY_MASTER":{"type":"secret_text"},"PHOTOS":{"type":"r2_bucket","bucket_name":"fixture"}}
-        resident={"id":"fixture-owner","member_id":"fixture-member","display_name":"Fixture","house_code":"T-01"}
+        resident={"id":"fixture-owner","member_id":"fixture-member","display_name":"Pak Heri","house_code":"A5/41"}
         def call(path,method,data,ctype):
             payload=json.loads(data);sql=payload["sql"]
             assert method=="POST" and sql.startswith("SELECT ")
@@ -107,20 +107,24 @@ class TestSharedHousehold(unittest.TestCase):
             return [{"success":True,"results":results}]
         return old,call
     def test_only_verified_link_added(self):
-        old,call=self.fixture()
-        with patch("f4_api_release.hashlib.sha256") as digest:
-            digest.return_value.hexdigest.return_value="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
+        for count in (0,1,12):
+            old,call=self.fixture(count=count)
             additions=private_shared_changes(call,old)
             self.assertEqual(len(additions),1)
             self.assertEqual(json.loads(additions[0]["text"]),{"actor":"account:superadmin","target":"fixture-owner","member":"fixture-member"})
             new={**old,"PERSONAL_FINANCE_SHARED_OWNER":additions[0]}
             validate_bindings(old,new,additions)
             self.assertEqual(private_shared_changes(call,new),[])
-    def test_refuse_existing_manager_data_or_missing_target(self):
-        with patch("f4_api_release.hashlib.sha256") as digest:
-            digest.return_value.hexdigest.return_value="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
-            for kwargs in ({"count":1},{"candidates":[]},{"target_count":0}):
-                old,call=self.fixture(**kwargs)
-                with self.assertRaises(AssertionError):private_shared_changes(call,old)
+    def test_house_code_normalization(self):
+        for house in ("A5/41","A5-41","A5 41","a5 / 41"):
+            resident={"id":"fixture-owner","member_id":"fixture-member","display_name":"Heri Fixture","house_code":house}
+            old,call=self.fixture(candidates=[resident])
+            self.assertEqual(len(private_shared_changes(call,old)),1)
+    def test_refuse_missing_ambiguous_or_wrong_target(self):
+        a={"id":"fixture-owner","member_id":"fixture-member","display_name":"Pak Heri","house_code":"A5/41"}
+        b={**a,"id":"other-owner"}
+        for kwargs in ({"candidates":[]},{"candidates":[a,b]},{"target_count":0},{"candidates":[{**a,"house_code":"A5/42"}]},{"candidates":[{**a,"display_name":"Other"}]}):
+            old,call=self.fixture(**kwargs)
+            with self.assertRaises(AssertionError):private_shared_changes(call,old)
 
 if __name__=="__main__":unittest.main()
