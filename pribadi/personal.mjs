@@ -243,7 +243,12 @@ function renderHomePlan(today){
 function metric(label,value){const d=document.createElement("div"),s=document.createElement("small"),h=document.createElement("h2");s.textContent=label;h.textContent=value;d.append(s,h);return d}
 function renderExpenseAnalysis(){
  const a=analyzeExpenses(ledger.transactions,localDate(),analysisPeriod),w=a.windows;
- $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd);
+ const start=w.currentStart,end=w.currentEnd,monthNames=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+ const [sy,sm,sd]=start.split("-").map(Number),[ey,em,ed]=end.split("-").map(Number);
+ const startLabel=sy===ey&&sm===em?String(sd):sd+" "+monthNames[sm-1]+(sy===ey?"":" "+String(sy).slice(-2));
+ const endLabel=ed+" "+monthNames[em-1]+" "+(sy===ey?ey:String(ey).slice(-2));
+ $("analysis-dates").textContent=startLabel+"–"+endLabel;
+ $("analysis-dates").title=shortDate(start)+" – "+shortDate(end);
  $("analysis-totals").replaceChildren(metric("Pengeluaran periode ini",amount(a.current)),metric("Sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"—"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
  $("analysis-coverage").textContent=a.comparable?"":"Data pembanding belum cukup.";
