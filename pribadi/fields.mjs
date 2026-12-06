@@ -18,9 +18,9 @@ function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOption
 }
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
 function focusFirst(s){(s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)"))?.focus()}
-function place(s){const rect=s.trigger.getBoundingClientRect(),h=s.pop.getBoundingClientRect().height;const below=window.innerHeight-rect.bottom,above=rect.top;
+function place(s){const rect=s.trigger.getBoundingClientRect(),h=s.pop.getBoundingClientRect().height;const dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect();const below=Math.min(window.innerHeight,bounds?.bottom??window.innerHeight)-rect.bottom,above=rect.top-Math.max(0,bounds?.top??0);
  s.wrap.classList.toggle("field-up",below<h+8&&above>below);
- s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>window.innerWidth-12);
+ s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>Math.min(window.innerWidth-12,bounds?.right??window.innerWidth-12));
 }
 function draw(s){
  s.pop.replaceChildren();const n=s.native;
@@ -68,13 +68,13 @@ function enhance(n){
 }
 export function refreshFields(){
  if(opened&&!opened.wrap.isConnected)close();
- document.querySelectorAll("#app select,#app input[type=date],#app input[type=month]").forEach(enhance);
+ document.querySelectorAll("#app select,#app input[type=date],#app input[type=month],#reminder-dialog select,#reminder-dialog input[type=date],#reminder-dialog input[type=month]").forEach(enhance);
 }
 function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;refreshFields()})}
 export function installFields(){
  refreshFields();
  observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".field-wrap")||r.target.tagName==="SELECT"))schedule()});
- observer.observe(document.getElementById("app"),{childList:true,subtree:true});
+ observer.observe(document.getElementById("app"),{childList:true,subtree:true});const reminder=document.getElementById("reminder-dialog");if(reminder)observer.observe(reminder,{childList:true,subtree:true});
  document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
  document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();close(true)}});
  window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
