@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from f4_api_release import private_additions, validate_bindings, d1_id, pilot_changes, PILOT_OWNER, auto_access_changes
+from f4_api_release import private_additions, validate_bindings, d1_id, pilot_changes, PILOT_OWNER, auto_access_changes, private_shared_changes
 from f4_private_infra import PRIVATE_DB
 from test_f4_private_infra import Fake
 import json
@@ -91,5 +91,36 @@ class TestFirstPilot(TestPrivateBinding):
         old["PERSONAL_FINANCE_ENABLED"]["text"]="false"
         old.pop("CF_ANALYTICS_TOKEN")
         with self.assertRaises(AssertionError):pilot_changes(call,old)
+
+class TestSharedHousehold(unittest.TestCase):
+    def fixture(self, count=0, candidates=None, target_count=1):
+        old={"DB":{"type":"d1","id":"community-db"},"PERSONAL_DB":{"type":"d1","id":"private-db"},"PERSONAL_FINANCE_ENABLED":{"type":"plain_text","text":"true"},"PERSONAL_FINANCE_ALLOWED_OWNERS":{"type":"plain_text","text":"@warga"},"PERSONAL_KEY_MASTER":{"type":"secret_text"},"PHOTOS":{"type":"r2_bucket","bucket_name":"fixture"}}
+        resident={"id":"fixture-owner","member_id":"fixture-member","display_name":"Fixture","house_code":"T-01"}
+        def call(path,method,data,ctype):
+            payload=json.loads(data);sql=payload["sql"]
+            assert method=="POST" and sql.startswith("SELECT ")
+            if path.endswith("community-db/query"):
+                if sql.startswith("SELECT id FROM accounts"):results=[{"id":"account:superadmin"}]
+                else:results=[resident] if candidates is None else candidates
+            elif "JOIN private_vault_state" in sql:results=[{"n":target_count}]
+            else:results=[{"n":count}]
+            return [{"success":True,"results":results}]
+        return old,call
+    def test_only_verified_link_added(self):
+        old,call=self.fixture()
+        with patch("f4_api_release.hashlib.sha256") as digest:
+            digest.return_value.hexdigest.return_value="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
+            additions=private_shared_changes(call,old)
+            self.assertEqual(len(additions),1)
+            self.assertEqual(json.loads(additions[0]["text"]),{"actor":"account:superadmin","target":"fixture-owner","member":"fixture-member"})
+            new={**old,"PERSONAL_FINANCE_SHARED_OWNER":additions[0]}
+            validate_bindings(old,new,additions)
+            self.assertEqual(private_shared_changes(call,new),[])
+    def test_refuse_existing_manager_data_or_missing_target(self):
+        with patch("f4_api_release.hashlib.sha256") as digest:
+            digest.return_value.hexdigest.return_value="4c5e7200174da221279cb9c3a561136a8a79f9b55682c92289c301d35cf923de"
+            for kwargs in ({"count":1},{"candidates":[]},{"target_count":0}):
+                old,call=self.fixture(**kwargs)
+                with self.assertRaises(AssertionError):private_shared_changes(call,old)
 
 if __name__=="__main__":unittest.main()
