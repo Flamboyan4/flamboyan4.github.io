@@ -56,3 +56,7 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 ## Penyederhanaan alur Keuangan Pribadi — 6 Desember 2026
 - Favorit satu daftar di Transaksi; tambah dari ikon bintang di Riwayat. Tidak ada pengaturan pintasan di Catat. Pengingat rutin hanya dibuat dan dikelola melalui pusat lonceng, termasuk saran pola berulang. Catat tidak membuat pengingat implisit.
 - Form Catat berisi nominal tanpa outline, dompet, tanggal, kategori, catatan, satu detail opsional. Mutasi satu sumber laporan transaksi; analisis tidak mengulang tabel bulanan. Pertahankan data lama, akses akun, aturan keuangan, sinkronisasi, SPA.
+
+## Form pencatatan murni — 6 Desember 2026
+- Halaman Transaksi hanya untuk input; Riwayat diakses melalui Beranda dan Favorit melalui Riwayat. Tidak ada tombol sekunder di form. Keterangan tunggal menjadi kategori catatan; tidak ada catatan tambahan, prioritas, rincian produk atau pengaturan saat input biasa. Data lama dipertahankan. Nominal tetap tanpa outline.
+- Jika hanya satu dompet aktif, otomatis digunakan dan tampil sebagai informasi biasa tanpa dropdown. Transfer antar-dompet hanya tersedia jika minimal dua dompet aktif, dengan tujuan berbeda dari asal. Tujuan tidak boleh sama dengan asal pada UI maupun validasi. Transfer adalah pencatatan perpindahan saldo sendiri, bukan pengiriman uang.

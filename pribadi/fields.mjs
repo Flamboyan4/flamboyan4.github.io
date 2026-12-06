@@ -15,7 +15,7 @@ function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOption
  const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
  const compact=n.dataset.compactDate==="true"&&n.value?.length===10?shortDate(n.value).replace(/ \d{4}$/,""):value;
  s.caption.textContent=compact||s.label;s.caption.classList.toggle("placeholder",!value);s.trigger.title=value||s.label;
- s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",s.label+(value?": "+value:""));s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
+ const label=n.getAttribute("aria-label")||s.label;s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",label+(value?": "+value:""));if(s.fixed){const single=[...n.options].filter(o=>o.value&&!o.disabled&&!o.hidden).length===1&&!!n.value;s.trigger.hidden=single;s.fixed.hidden=!single;s.fixed.querySelector("span").textContent=value;s.fixed.setAttribute("aria-label",label+": "+value)}s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
 }
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
 function focusFirst(s){(s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)"))?.focus()}
@@ -65,7 +65,7 @@ function enhance(n){
  trigger.append(caption);if(n.dataset.compactDate!=="true")trigger.append(icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":calendarIcon));
  trigger.setAttribute("aria-haspopup",n.tagName==="SELECT"?"listbox":"dialog");trigger.setAttribute("aria-expanded","false");
  const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}
- wrap.append(trigger,pop);const s={native:n,wrap,trigger,caption,pop,label:name};states.set(n,s);
+ let fixed=null;if(n.dataset.singleStatic==="true"){fixed=document.createElement("div");fixed.className="field-fixed";fixed.hidden=true;const glyph=trigger.querySelector(".field-leading");if(glyph)fixed.append(glyph.cloneNode(true));fixed.append(document.createElement("span"));}wrap.append(trigger,pop);if(fixed)wrap.append(fixed);const s={native:n,wrap,trigger,caption,pop,label:name,fixed};states.set(n,s);
  n.addEventListener("invalid",()=>{n.dataset.fieldInvalid="1";sync(s);trigger.focus()});
  n.addEventListener("input",()=>sync(s));n.addEventListener("change",()=>sync(s));
  trigger.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();open(s)}});
