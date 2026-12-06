@@ -74,13 +74,13 @@ function enhance(n){
 }
 export function refreshFields(){
  if(opened&&!opened.wrap.isConnected)close();
- document.querySelectorAll("#app select,#app input[type=date],#app input[type=month],#reminder-dialog select,#reminder-dialog input[type=date],#reminder-dialog input[type=month]").forEach(enhance);
+ document.querySelectorAll("#app select,#app input[type=date],#app input[type=month],dialog select,dialog input[type=date],dialog input[type=month]").forEach(enhance);
 }
 function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;refreshFields()})}
 export function installFields(){
  refreshFields();
  observer=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".field-wrap")||r.target.tagName==="SELECT"))schedule()});
- observer.observe(document.getElementById("app"),{childList:true,subtree:true});const reminder=document.getElementById("reminder-dialog");if(reminder)observer.observe(reminder,{childList:true,subtree:true});
+ observer.observe(document.getElementById("app"),{childList:true,subtree:true});for(const dialog of document.querySelectorAll("dialog"))if(!document.getElementById("app").contains(dialog))observer.observe(dialog,{childList:true,subtree:true});
  document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
  document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();e.stopPropagation();close(true)}},true);
  window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
