@@ -337,3 +337,9 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .wallet-auto-switch input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .16s}
 .wallet-auto-switch input:checked::after{transform:translateX(18px)}
 .wallet-brand-credit{font-size:11px;color:var(--muted);line-height:1.4}.wallet-brand-credit a{color:inherit}
+
+/* Shared Flamboyan PDF viewer: personal accent, without the portal shell header rules. */
+.f4-pdf-dialog{--f4-nav:var(--accent)}
+.f4-pdf-dialog .f4-pdf-head{height:auto;position:static;white-space:normal;min-width:0}
+.f4-pdf-dialog .f4-pdf-head>div{min-width:0}
+.personal-validation{grid-column:1/-1;color:var(--negative);font-size:13px;margin:0;overflow-wrap:anywhere}
