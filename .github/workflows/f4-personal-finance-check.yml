@@ -46,8 +46,8 @@ jobs:
           w=load_workbook(p)
           assert w.sheetnames==['Ringkasan','Mutasi','Kategori']
           assert w['Ringkasan']['B10'].value==950
-          assert w['Mutasi']['E2'].value=='=1+1' and w['Mutasi']['E2'].data_type=='s'
-          assert w['Mutasi']['E3'].value=='<uji> &'
+          assert w['Mutasi']['E2'].value=='<uji> &' and w['Mutasi']['K2'].value==1050
+          assert w['Mutasi']['E3'].value=='=1+1' and w['Mutasi']['E3'].data_type=='s'
           assert w['Mutasi']['K3'].value==950
           assert w['Mutasi'].freeze_panes=='A2'
           print('XLSX_READ_OK')
