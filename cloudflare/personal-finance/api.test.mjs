@@ -5,7 +5,7 @@ import {createHash,pbkdf2Sync} from "node:crypto";
 import {DatabaseSync} from "node:sqlite";
 const source=await readFile(new URL("../worker-terpadu-operasional-teruji.js",import.meta.url),"utf8");
 const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
-const db=new DatabaseSync(":memory:");db.exec(await readFile(new URL("./schema.sql",import.meta.url),"utf8"));
+const db=new DatabaseSync(":memory:");db.exec(await readFile(new URL("./schema.sql",import.meta.url),"utf8"));db.exec(await readFile(new URL("./managed-keys.sql",import.meta.url),"utf8"));
 const digest=x=>createHash("sha256").update(x).digest("hex");
 const tokens={a:"a".repeat(64),b:"b".repeat(64)};
 const accounts=new Map([[digest(tokens.a),{id:"user:a",role:"anggota",status:"aktif"}],[digest(tokens.b),{id:"user:b",role:"superadmin",status:"aktif"}]]);
@@ -162,4 +162,20 @@ test("managed account keys: new device, isolation and stale ciphertext rejection
  assert.equal((await call(tokens.b,{...body,ciphertext:Buffer.alloc(32,2).toString("base64")},opt)).status,409);
  assert.equal((await call(tokens.b,body,opt)).status,200);assert.equal((await get()).managedKey,result.managedKey);
  const stored=db.prepare("SELECT wrapped FROM private_vault_keys WHERE owner=?").get(owner);assert.notEqual(stored.wrapped,result.managedKey);
+});
+
+
+test("legacy encrypted records enroll only with their original key, without modifying records",async()=>{
+ const owner="account:user:a",managedEnv={...env,PERSONAL_KEY_MASTER:"test-master-secret-"+ "x".repeat(48)},opt={env:managedEnv};
+ const {newKey,sealPart}=await import("../../pribadi/vault.mjs");const legacy=await newKey(true),wrong=await newKey(true);
+ db.prepare("DELETE FROM private_vault_parts WHERE owner=?").run(owner);db.prepare("DELETE FROM private_vault_keys WHERE owner=?").run(owner);db.prepare("DELETE FROM private_vault_state WHERE owner=?").run(owner);
+ const root={part:"wallets",revision:1,...await sealPart(legacy.key,owner,"wallets",1,{version:2,wallets:[]})};
+ db.prepare("INSERT INTO private_vault_state(owner,version) VALUES(?,1)").run(owner);db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) VALUES(?,?,?,?,?)").run(owner,root.part,root.revision,root.iv,root.ciphertext);
+ const before=await(await call(tokens.a,null,opt)).json();assert.equal(before.keyMode,"legacy");
+ const data={expectedOwner:owner,expectedGeneration:0,expectedVersion:1,legacyKey:wrong.recovery};
+ assert.equal((await call(tokens.a,data,{...opt,query:"?action=key"})).status,403);
+ const enrolled=await(await call(tokens.a,{...data,legacyKey:legacy.recovery},{...opt,query:"?action=key"})).json();assert.equal(enrolled.managedKey,legacy.recovery);
+ const after=await(await call(tokens.a,null,{...opt,query:"?parts=wallets"})).json();assert.deepEqual(after.records,[root]);
+ assert.equal((await(await call(tokens.a,null,opt)).json()).managedKey,legacy.recovery);
+ const del=await(await call(tokens.a,{expectedOwner:owner,expectedGeneration:0,expectedVersion:1,password,confirmation:"HAPUS DATA"},{...opt,query:"?action=delete"})).json();assert.equal(del.deleted,true);assert.equal(db.prepare("SELECT COUNT(*) AS n FROM private_vault_keys WHERE owner=?").get(owner).n,0);
 });

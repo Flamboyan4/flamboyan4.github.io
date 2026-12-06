@@ -195,12 +195,9 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     if private_managed:
         assert old.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true", "Private finance not active"
         assert old.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(old["PERSONAL_DB"])!=d1_id(old["DB"]), "Private D1 not isolated"
-        schema="""CREATE TABLE IF NOT EXISTS private_vault_keys (
- owner TEXT PRIMARY KEY,
- generation INTEGER NOT NULL CHECK(generation>=0),
- iv TEXT NOT NULL CHECK(length(iv)=16),
- wrapped TEXT NOT NULL CHECK(length(wrapped)=64)
-) STRICT, WITHOUT ROWID;"""
+        from pathlib import Path
+        schema=Path("cloudflare/personal-finance/managed-keys.sql").read_text()
+        assert schema.upper().count("CREATE TABLE IF NOT EXISTS PRIVATE_VAULT_KEYS")==1 and not any(x in schema.upper() for x in ("DROP TABLE","ALTER TABLE","DELETE FROM","UPDATE ")), "Unexpected managed key schema"
         result=call("/d1/database/"+d1_id(old["PERSONAL_DB"])+"/query","POST",json.dumps({"sql":schema}).encode(),"application/json")
         assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True, "Managed key schema not ready"
         master=old.get("PERSONAL_KEY_MASTER")
