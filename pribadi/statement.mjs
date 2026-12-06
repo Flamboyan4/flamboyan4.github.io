@@ -1,4 +1,4 @@
-import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
+import {validateLedger} from "./vault.mjs?v=20261206-settings-manager-v60";
 const date=s=>typeof s==="string"&&/^20\d{2}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
 const add=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nominal laporan melebihi batas.");return n};
 export function buildStatement(ledger,{from,to,wallet="all"}){
@@ -9,7 +9,10 @@ export function buildStatement(ledger,{from,to,wallet="all"}){
  const all=wallet==="all",chosen=all?ledger.wallets:ledger.wallets.filter(w=>w.id===wallet);
  let opening=chosen.reduce((a,w)=>add(a,w.opening),0),running=0,income=0,expense=0,transferIn=0,transferOut=0;
  const rows=[],categories=new Map(),monthly=new Map();
- const sorted=[...ledger.transactions].filter(t=>t.date<=to).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ // With date-only records, display credits before neutral transfers and debits on the same day.
+ // For a single wallet, transfers are ranked by their direction relative to that wallet.
+ const rank=t=>t.type==="income"?0:t.type==="expense"?2:all?1:t.target===wallet?0:2;
+ const sorted=[...ledger.transactions].filter(t=>t.date<=to).sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b)||a.id.localeCompare(b.id));
  for(const t of sorted){
   if(!all&&t.wallet!==wallet&&!(t.type==="transfer"&&t.target===wallet))continue;
   let credit=0,debit=0,kind=t.type;
