@@ -1124,7 +1124,7 @@ const pullIndicator=$("f4-pull-refresh"),pullArc=pullIndicator.querySelector("g"
 let pullGesture=null;
 function hidePull(){pullIndicator.hidden=true;pullIndicator.removeAttribute("data-loading");pullArc.removeAttribute("transform")}
 function resetPull(){pullGesture=null;if(!refreshing)hidePull()}
-function finishPull(){refreshing=false;resetPull();document.body.removeAttribute("data-personal-pull-loading")}
+function finishPull(){refreshing=false;resetPull()}
 function pullUnavailable(){return !mobileShell.matches||!ledger||busy||checking||document.hidden||document.body.hasAttribute("data-personal-loading")||!!document.querySelector("dialog[open],.field-pop:not([hidden])")}
 function nestedPullScroller(node,root){
  for(let n=node;n&&n!==root;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&/^(auto|scroll)$/.test(getComputedStyle(n).overflowY))return true;if(n.matches(".home-wallet-track"))return true}return false
@@ -1136,7 +1136,6 @@ async function reloadFromPull(root){
  await Promise.all([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),new Promise(resolve=>setTimeout(resolve,260))]);
  if(!refreshing||pullUnavailable()||root!==pageScrollElement()||url!==location.href){finishPull();return}
  try{
-  sessionStorage.setItem("f4-pull-reload",JSON.stringify({url:location.pathname+location.search+location.hash,at:Date.now()}));
   sessionStorage.setItem("f4-personal-release-navigation",JSON.stringify({release:releasePending||releaseId,at:Date.now(),page,report:reportView,transaction:transactionView,pull:true}));
  }catch{}
  try{location.reload()}catch{finishPull();releaseFeedback("Halaman belum dapat dimuat ulang.")}
@@ -1165,10 +1164,8 @@ document.addEventListener("touchend",e=>{
 document.addEventListener("touchcancel",resetPull,{capture:true,passive:true});
 mobileShell.addEventListener("change",finishPull);
 window.addEventListener("pageshow",e=>{if(e.persisted)finishPull()});
-try{
- const raw=sessionStorage.getItem("f4-pull-reload");const hint=JSON.parse(raw||"null");
- if(hint?.url===location.pathname+location.search+location.hash){sessionStorage.removeItem("f4-pull-reload");if(Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&mobileShell.matches){document.body.setAttribute("data-personal-pull-loading","");pullIndicator.hidden=false;pullIndicator.setAttribute("data-loading","")}}
-}catch{}
+// A new document always uses its normal shimmer shell; the pull spinner belongs only to the outgoing document.
+try{sessionStorage.removeItem("f4-pull-reload")}catch{}
 window.addEventListener("focus",()=>void checkRelease());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkRelease()});
 setInterval(()=>{if(!document.hidden)void checkRelease()},45000);
