@@ -18,10 +18,18 @@ function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOption
  const label=n.getAttribute("aria-label")||s.label;s.trigger.disabled=n.disabled;s.trigger.setAttribute("aria-label",label+(value?": "+value:""));if(s.fixed){const single=[...n.options].filter(o=>o.value&&!o.disabled&&!o.hidden).length===1&&!!n.value;s.trigger.hidden=single;s.fixed.hidden=!single;s.fixed.querySelector("span").textContent=value;s.fixed.setAttribute("aria-label",label+": "+value)}s.trigger.setAttribute("aria-invalid",String(!n.validity.valid&&n.dataset.fieldInvalid==="1"));
 }
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
-function focusFirst(s){(s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)"))?.focus()}
-function place(s){const rect=s.trigger.getBoundingClientRect(),h=s.pop.getBoundingClientRect().height;const dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect();const below=Math.min(window.innerHeight,bounds?.bottom??window.innerHeight)-rect.bottom,above=rect.top-Math.max(0,bounds?.top??0);
- s.wrap.classList.toggle("field-up",below<h+8&&above>below);
- s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>Math.min(window.innerWidth-12,bounds?.right??window.innerWidth-12));
+function focusFirst(s){const target=s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)");target?.focus({preventScroll:true});if(target){const box=s.pop.querySelector(".field-options")||s.pop;const r=target.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top)box.scrollTop+=r.top-b.top;else if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom}}
+function place(s){
+ const rect=s.trigger.getBoundingClientRect(),dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect(),vv=window.visualViewport;
+ s.pop.style.removeProperty("--field-available");s.pop.style.removeProperty("--field-width");
+ const top=Math.max(vv?.offsetTop||0,bounds?.top??0)+8,bottom=Math.min((vv?.offsetTop||0)+(vv?.height||innerHeight),bounds?.bottom??innerHeight)-8;
+ const below=Math.max(0,bottom-rect.bottom-3),above=Math.max(0,rect.top-top-3);
+ const h=s.pop.getBoundingClientRect().height,up=below<h&&above>below;
+ s.wrap.classList.toggle("field-up",up);
+ s.pop.style.setProperty("--field-available",Math.max(0,up?above:below)+"px");
+ const left=Math.max(12,bounds?.left+8||12),right=Math.min(innerWidth-12,bounds?.right-8||innerWidth-12);
+ s.pop.style.setProperty("--field-width",Math.max(0,right-left)+"px");
+ s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>right&&rect.right-s.pop.offsetWidth>=left);
 }
 function draw(s){
  s.pop.replaceChildren();const n=s.native;
