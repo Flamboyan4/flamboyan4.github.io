@@ -312,6 +312,7 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .personal-dialog p[role=status]:empty{display:none}
 .personal-dialog p[role=status]:not(:empty){font-size:13px;margin:10px 0 0}
 .personal-dialog form input:not([type=checkbox]):not(.field-native):not(.amount-input input){font-size:16px;min-width:0}
+.personal-dialog form input[type=number]{appearance:textfield}.personal-dialog form input[type=number]::-webkit-inner-spin-button,.personal-dialog form input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
 .personal-dialog .field-trigger:not([hidden]),.personal-dialog .field-fixed:not([hidden]){min-height:50px;font-size:16px;padding:10px 12px}
 .personal-dialog .field-trigger span,.personal-dialog .field-fixed span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dialog-field-pair,.dialog-button-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
