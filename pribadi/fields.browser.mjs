@@ -145,7 +145,7 @@ try{
   await page.locator("#correction-editor").waitFor({state:"hidden"});
   assert.equal(posts.length,2);let current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.find(t=>t.category==="Uji lokal").amount,20000);
   await snap("history");
-  await page.locator('[data-transaction-view="routine"]').click();await fit("routines");
+  if(!(await corrected.locator("summary").evaluate(el=>el.parentElement.open)))await corrected.locator("summary").click();await corrected.getByRole("button",{name:"Tambahkan ke favorit",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#message").textContent.includes("Ditambahkan ke Favorit"));assert.equal(posts.length,3);await page.locator('[data-transaction-view="routine"]').click();await fit("favorites");assert.match(await page.locator("#favorites").innerText(),/Uji lokal/);assert.equal(await page.locator("#entry-favorites,#template-editor,#monthly-report").count(),0);assert.equal(await page.locator("#favorites .routine-item").count(),1);
   await page.locator('[data-nav="wallets"]').click();await fit("wallets");assert.match(await page.locator("#wallet-count").innerText(),/dompet aktif/);assert.equal(await page.locator("#page-tabs button").count(),0);
   await page.locator("#wallet-add").click();await fit("wallet form");await page.locator("#wallet-cancel").click();
   await page.locator('[data-nav="reports"]').click();assert.equal(await page.locator("#page-tabs [data-report-view=statement]").count(),1);
@@ -154,7 +154,7 @@ try{
   assert.equal(await page.locator('#settlement-form select[name="wallet"]').inputValue(),"bank");
   await page.locator('#settlement-form input[name="amount"]').fill("100000");
   await page.locator('#settlement-form button[type="submit"]').click();await page.locator("#settlement-editor").waitFor({state:"hidden"});
-  assert.equal(posts.length,3);current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.filter(t=>t.wealthId==="d").reduce((n,t)=>n+t.amount,0),100000);
+  assert.equal(posts.length,4);current=await openPart(generated.key,owner,posts.at(-1));assert.equal(current.transactions.filter(t=>t.wealthId==="d").reduce((n,t)=>n+t.amount,0),100000);
   assert.match(await page.locator("#wealth-debts").innerText(),/200\.000/);
   await page.locator('[data-report-view="statement"]').click();
   const excelEvent=page.waitForEvent("download");await page.locator("#statement-csv").click();const excel=await excelEvent;

@@ -52,3 +52,7 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 ## Keputusan UI Transaksi Pribadi — 6 Desember 2026
 - Nominal utama adalah angka yang dapat langsung diketik di latar putih, tanpa kotak, outline maupun shadow ketika fokus. Caret dan perubahan warna label menunjukkan fokus; input lain tetap memiliki indikator fokus yang aksesibel.
 - Jenis transaksi memakai tab garis aktif tanpa blok warna. Riwayat dan Favorit & rutin adalah akses sekunder; tidak perlu dua baris tab yang bersaing pada form pencatatan. Dompet dan tanggal sejajar bila ruang memadai, kategori/catatan lebar penuh, ikon SVG menunjukkan fungsi field. Detail pembelian dan pintasan tetap tersedia tanpa mendominasi form. Navigasi SPA tidak menggambar ulang shell/data saat pindah menu.
+
+## Penyederhanaan alur Keuangan Pribadi — 6 Desember 2026
+- Favorit satu daftar di Transaksi; tambah dari ikon bintang di Riwayat. Tidak ada pengaturan pintasan di Catat. Pengingat rutin hanya dibuat dan dikelola melalui pusat lonceng, termasuk saran pola berulang. Catat tidak membuat pengingat implisit.
+- Form Catat berisi nominal tanpa outline, dompet, tanggal, kategori, catatan, satu detail opsional. Mutasi satu sumber laporan transaksi; analisis tidak mengulang tabel bulanan. Pertahankan data lama, akses akun, aturan keuangan, sinkronisasi, SPA.
