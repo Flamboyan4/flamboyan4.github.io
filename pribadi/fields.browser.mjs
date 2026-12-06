@@ -1,4 +1,5 @@
 import {chromium} from "playwright-core";
+import {buildStatement} from "./statement.mjs";
 import {existsSync,readFileSync,mkdirSync} from "node:fs";
 import {verifyBackup} from "./backup.mjs";
 import {analyzeExpenses,priorityLabel,priorities} from "./expense-analysis.mjs";
@@ -20,6 +21,22 @@ assert.equal(priorityReport.current,1500);
 const correctedPriority=correctTransaction(priorityFixture,"p2",{...priorityFixture.transactions[2],priority:"required"},"2026-12-06").next.transactions.find(t=>t.id==="p2");
 assert.equal(correctedPriority.priority,"required");assert.equal(correctedPriority.amount,300);
 const renamed={...priorityFixture,priorityNames:{need:"Pengembangan keluarga"}};validateLedger(renamed);assert.equal(ledgerPart(renamed,"wallets").priorityNames.need,"Pengembangan keluarga");assert.throws(()=>validateLedger({...renamed,priorityNames:{need:"Wajib"}}));
+// Date-only statement ordering must never depend on random IDs across credit/debit groups.
+const dayOrderFixture={...emptyLedger(),wallets:[{id:"a",name:"Tunai",opening:0},{id:"b",name:"Bank",opening:0}],transactions:[
+ {id:"a-expense",date:"2026-12-01",type:"expense",wallet:"a",amount:300000,category:"Pendidikan",note:"Sekolah"},
+ {id:"z-income",date:"2026-12-01",type:"income",wallet:"a",amount:1300000,category:"Pemasukan",note:"Dana"},
+ {id:"b-transfer-out",date:"2026-12-01",type:"transfer",wallet:"a",target:"b",amount:200000,category:"Transfer",note:""},
+ {id:"y-transfer-in",date:"2026-12-01",type:"transfer",wallet:"b",target:"a",amount:100000,category:"Transfer",note:""},
+ {id:"later-expense",date:"2026-12-02",type:"expense",wallet:"a",amount:100000,category:"Pendidikan",note:"Les"}
+]};
+const dayOrderRange={from:"2026-12-01",to:"2026-12-02"};
+const dayOrderAll=buildStatement(dayOrderFixture,dayOrderRange);
+assert.deepEqual(dayOrderAll.rows.map(t=>t.kind),["income","internal","internal","expense","expense"]);
+assert.deepEqual(dayOrderAll.rows.map(t=>t.balance),[1300000,1300000,1300000,1000000,900000]);
+const dayOrderWallet=buildStatement(dayOrderFixture,{...dayOrderRange,wallet:"a"});
+assert.deepEqual(dayOrderWallet.rows.map(t=>t.kind),["transfer-in","income","expense","transfer-out","expense"]);
+assert.equal(dayOrderWallet.closing,800000);
+assert.equal(dayOrderAll.income,1300000);assert.equal(dayOrderAll.expense,400000);
 const root=resolve("pribadi");const screenshots=process.env.F4_SCREENSHOTS;if(screenshots)mkdirSync(screenshots,{recursive:true});
 const server=createServer((req,res)=>{
  const urlPath=new URL(req.url,"http://localhost").pathname;
