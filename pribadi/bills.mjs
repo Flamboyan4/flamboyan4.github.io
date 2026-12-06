@@ -36,3 +36,9 @@ export function calendarModel(today,timeline,bills){
  for(const b of bills)add(b.due,b.status==="paid"?"paid":b.status==="scheduled"?"scheduled":"out");
  return Array.from({length:days},(_,i)=>{const date=month+"-"+String(i+1).padStart(2,"0");return {date,day:i+1,kinds:[...(groups.get(date)||[])]}});
 }
+
+// Upcoming obligations through the end of next month, without counting paid or scheduled bills.
+export function upcomingBills(templates,transactions,today){
+ const start=addMonths(today.slice(0,7)+"-01",1),endDate=new Date(addMonths(start,1)+"T00:00:00Z");endDate.setUTCDate(0);const end=endDate.toISOString().slice(0,10);
+ return templates.filter(t=>t.kind==="bill"&&t.type==="expense"&&t.firstDue).flatMap(t=>billOccurrences(t,transactions,today,end).filter(x=>x.status==="open"||x.status==="overdue")).sort((a,b)=>a.due.localeCompare(b.due));
+}
