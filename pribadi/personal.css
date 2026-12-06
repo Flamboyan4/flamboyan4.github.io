@@ -61,8 +61,10 @@ body:has(#app:not([hidden]) #dashboard:not([hidden])) .personal-avatar{backgroun
 }
 
 /* Personal shell: first paint and refresh affordance. */
-.personal-refresh{display:grid;place-items:center;width:40px;min-height:40px;padding:8px;background:transparent;color:var(--accent);border-radius:50%;flex-shrink:0}.personal-refresh svg{width:23px;height:23px}.personal-refresh[aria-busy=true] svg{animation:personal-spin .8s linear infinite}.personal-refresh[aria-busy=true]{pointer-events:none}
-body:has(#app:not([hidden]) #dashboard:not([hidden])) .personal-refresh{color:#fff}
+/* Permanent header pull indicator, matching the portal shell. */
+#f4-pull-refresh{display:none}
+@media screen and (max-width:1023px){body>header>#f4-pull-refresh:not([hidden]){box-sizing:border-box;position:absolute;top:calc(100% + 12px);left:calc(50% - 15px);width:30px;height:30px;display:grid;place-items:center;z-index:5;color:var(--accent);pointer-events:none}#f4-pull-refresh>svg{display:block;width:30px;height:30px;max-width:none}#f4-pull-refresh[data-loading]>svg{animation:personal-spin .7s linear infinite}}
+body[data-personal-pull-loading] #gate .personal-skeleton,body[data-personal-pull-loading] #gate #status{visibility:hidden}
 #refresh-feedback:not([hidden]){position:fixed;z-index:22;top:70px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:10px 16px;background:#183b44;color:#fff;border-radius:12px;font-size:13px;box-shadow:0 4px 18px #173b4420}
 .personal-skeleton{display:none}
 body[data-personal-loading] #gate{max-width:none;margin:0}
@@ -75,8 +77,8 @@ body[data-personal-loading] #status{font-size:12px;text-align:center;margin:16px
 @keyframes personal-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}@keyframes personal-spin{to{transform:rotate(360deg)}}
 @keyframes personal-enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){body:not([data-personal-loading]) #app:not([hidden]){animation:personal-enter .18s ease-out}}
-@media(prefers-reduced-motion:reduce){.personal-skeleton i,.personal-refresh[aria-busy=true] svg{animation:none}}
-@media screen and (max-width:400px){.personal-header-actions{gap:0}.personal-refresh{width:36px;min-height:40px}.personal-exit,.reminder-bell:not([hidden]){width:38px}.skeleton-actions i{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.personal-skeleton i,#f4-pull-refresh[data-loading]>svg{animation:none}}
+@media screen and (max-width:400px){.skeleton-actions i{width:44px;height:44px}}
 /* Reports: content-first layout, keeping the approved report switch untouched. */
 body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 [data-panel=reports]>section:not([hidden]){min-width:0}
@@ -88,7 +90,7 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .report-filter-surface{padding:0 0 12px;margin-bottom:12px;border:0}
 .report-filter-surface .statement-toolbar{margin:12px 0 0;gap:10px}
 .report-filter-surface .statement-filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
-.report-filter-surface .statement-filters .field-trigger,.report-filter-surface .statement-filters .field-fixed{height:44px;min-height:44px;padding:8px 10px;border-color:#dbe4e7;border-radius:10px;font-size:14px;gap:6px}
+.report-filter-surface .statement-filters .field-trigger,.report-filter-surface .statement-filters .field-fixed{height:44px;min-height:44px;padding:8px 10px;border-color:#dbe4e7;border-radius:10px;font-size:16px;gap:6px}
 .report-filter-surface .statement-filters .field-trigger span,.report-filter-surface .statement-filters .field-fixed span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .report-filter-surface .export-actions{justify-content:flex-end;gap:8px;margin:0}
 .report-filter-surface .export-actions button{min-height:36px;font-size:12px;padding:7px 10px;flex:0 1 auto;color:var(--accent);background:#eaf5f4;border:0;border-radius:9px}
