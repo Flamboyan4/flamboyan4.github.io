@@ -25,12 +25,12 @@ function validatePart(part,payload){
 }
 export function ledgerPart(ledger,part){
   if(!validPart(part))throw Error("Periode tidak valid.");
-  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[],categorySettings:ledger.categorySettings??[]}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
+  return validatePart(part,part==="wallets"?{version:2,wallets:ledger.wallets,templates:ledger.templates??[],budgets:ledger.budgets??[],goals:ledger.goals??[],wealth:ledger.wealth??[],categorySettings:ledger.categorySettings??[],priorityNames:ledger.priorityNames??{}}:{version:2,transactions:ledger.transactions.filter(t=>t.date.startsWith(part+"-"))});
 }
 export function combineParts(parts){
   if(!parts.has("wallets"))throw Error("Data dompet belum tersedia.");
   const root=validatePart("wallets",parts.get("wallets"));
-  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[],categorySettings:root.categorySettings??[]};
+  const ledger={version:1,wallets:root.wallets,transactions:[],templates:root.templates??[],budgets:root.budgets??[],goals:root.goals??[],wealth:root.wealth??[],categorySettings:root.categorySettings??[],priorityNames:root.priorityNames??{}};
   for(const [part,payload] of parts)if(part!=="wallets")for(const tx of validatePart(part,payload).transactions)ledger.transactions.push(tx);
   return validateLedger(ledger);
 }
@@ -59,6 +59,7 @@ function validatePurchase(t){
 export function validateLedger(l){
   if(!l||l.version!==1||!Array.isArray(l.wallets)||!Array.isArray(l.transactions)||l.wallets.length>100||l.transactions.length>250000)throw Error("Buku keuangan tidak valid.");
   const ids=new Set(),txIds=new Set(),templateIds=new Set();const settings=l.categorySettings??[],categoryIds=new Set();if(!Array.isArray(settings)||settings.length>500)throw Error("Kategori tidak valid.");for(const item of settings){if(!item||!["income","expense"].includes(item.type)||!text(item.name,80)||typeof item.archived!=="boolean")throw Error("Kategori tidak valid.");const k=item.type+"|"+item.name.normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase("id-ID");if(categoryIds.has(k))throw Error("Kategori sudah ada.");categoryIds.add(k)}
+  const names=l.priorityNames??{};if(!names||typeof names!=="object"||Array.isArray(names)||Object.keys(names).some(k=>!["required","need","discretionary","optional"].includes(k)||!text(names[k],32)))throw Error("Nama prioritas tidak valid.");const labels=["required","need","discretionary","optional"].map(k=>(names[k]??({required:"Wajib",need:"Penting",discretionary:"Fleksibel",optional:"Opsional"}[k])).trim().toLocaleLowerCase("id-ID"));if(new Set([...labels,"belum ditandai"]).size!==5)throw Error("Nama prioritas harus berbeda.");
   let primaryCount=0;
   for(const w of l.wallets){if(!text(w.id,80)||ids.has(w.id)||!text(w.name,80)||!money(w.opening))throw Error("Dompet tidak valid.");
    if(w.appearance!=null&&!["auto","manual"].includes(w.appearance)||w.kind!=null&&!["cash","bank","ewallet","savings","other"].includes(w.kind)||w.color!=null&&!["teal","blue","green","orange","purple","slate"].includes(w.color)||w.icon!=null&&!["wallet","bank","phone","shield","card","coins"].includes(w.icon)||w.primary!=null&&typeof w.primary!=="boolean"||w.archived!=null&&typeof w.archived!=="boolean"||w.primary&&w.archived)throw Error("Pengaturan dompet tidak valid.");
