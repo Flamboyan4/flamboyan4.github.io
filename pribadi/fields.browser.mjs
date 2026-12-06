@@ -34,7 +34,7 @@ try{
  const owner="account:browser-fixture",generated=await newKey(),fixture={...emptyLedger(),wallets:[{id:"bank",name:"Rekening bank utama dengan nama panjang",opening:5000000,kind:"bank",primary:true,icon:"bank",color:"blue"},{id:"cash",name:"Tunai",opening:200000,kind:"cash"},{id:"goal",name:"Dana darurat",opening:500000,kind:"savings"}],transactions:[{id:"t1",date:today,type:"expense",wallet:"bank",amount:350000,category:"Belanja",note:"Contoh pengeluaran",priority:"need"},{id:"t2",date:today,type:"income",wallet:"bank",amount:1000000,category:"Gaji",note:""}],budgets:[{id:"b",month,category:"Belanja",limit:900000}],goals:[{id:"g",name:"Dana darurat",wallet:"goal",target:2000000,deadline:null}],wealth:[{id:"d",kind:"debt",name:"Utang contoh",value:300000,asOf:today,due:today,note:""}]};
  const initial=new Map();for(const part of ["wallets",month])initial.set(part,{part,revision:1,...await sealPart(generated.key,owner,part,1,ledgerPart(fixture,part))});
  {
-  const page=await browser.newPage({viewport:{width:390,height:800}}),errors=[];let version=0,downloads=0;const posts=[],records=new Map(),owner="account:new-fixture";const accountKey=await newKey(true);let enrolled=false,offline=false;
+  const page=await browser.newPage({viewport:{width:390,height:800}}),errors=[];let version=0,downloads=0;const posts=[],records=new Map(),owner="account:new-fixture";const accountKey=await newKey(true);let enrolled=false,offline=false,heldManifest=null;
   page.on("pageerror",e=>errors.push(e.message));page.on("download",()=>downloads++);
   const accountRoute=async route=>{
    const req=route.request(),url=new URL(req.url()),headers={"access-control-allow-origin":origin,"access-control-allow-credentials":"true","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type"};
@@ -46,10 +46,35 @@ try{
    if(req.method()==="POST"){const p=req.postDataJSON();assert.equal(p.expectedOwner,owner);if(p.expectedVersion!==version)return send(409,{error:"Data berubah"});if(url.searchParams.get("action")==="key"){assert.equal(p.legacyKey,null);enrolled=true;return send(200,{...state(),managedKey:accountKey.recovery})}const record={part:p.part,revision:p.expectedRevision+1,iv:p.iv,ciphertext:p.ciphertext};posts.push(record);records.set(p.part,record);version++;return send(200,{...state(),part:p.part,revision:record.revision})}
    if(url.searchParams.get("check")==="1")return send(200,state());
    if(url.searchParams.has("parts"))return send(200,{...state(),records:url.searchParams.get("parts").split(",").map(p=>records.get(p))});
+   if(heldManifest)await heldManifest;
    return send(200,{...state(),keyMode:enrolled?"managed":"empty",...(enrolled?{managedKey:accountKey.recovery}:{}),parts:[...records.values()].map(({part,revision})=>({part,revision}))});
   };await page.route("https://api.flamboyan4.web.id/**",accountRoute);
   await page.goto(origin+"/pribadi/");await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.equal(posts.length,0);assert.equal(downloads,0);
   assert.match(await page.locator("#home-wallets").innerText(),/Tunai/);assert.equal(await page.locator("#home-spending-chart").getAttribute("data-state"),"empty");assert.equal(await page.locator("#home-transfer").isVisible(),false);assert.equal(await page.locator("#home-wallets .home-wallet-card").count(),1);assert.equal(await page.locator("#home-wallet-controls").isVisible(),false);assert.match(await page.locator("#home-wallets").innerText(),/••/);assert.match(await page.locator("#home-plan-preview").innerText(),/Belum ada anggaran/);assert.match(await page.locator("#home-plan-preview").innerText(),/Belum ada target/);
+  // Pull-to-refresh must show the same shimmer shell as first entry, with no stale navbar or spinner.
+  let releaseManifest;heldManifest=new Promise(resolve=>{releaseManifest=resolve});
+  try{
+   const navigated=page.waitForEvent("framenavigated",{predicate:f=>f===page.mainFrame()});
+   await page.evaluate(()=>{
+    const root=document.querySelector("body>main");root.scrollTop=0;
+    const touch=y=>new Touch({identifier:71,target:root,clientX:100,clientY:y});
+    for(const [type,y,ended] of [["touchstart",100,false],["touchmove",210,false],["touchend",210,true]]){
+     const t=touch(y);root.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:ended?[]:[t],targetTouches:ended?[]:[t],changedTouches:[t]}))
+    }
+   });
+   await navigated;
+   await page.waitForFunction(()=>document.querySelector("#statement-preset")?.classList.contains("field-native"));
+   assert.equal(await page.locator(".personal-skeleton").isVisible(),true);
+   assert.equal(await page.locator(".personal-skeleton i").first().evaluate(el=>getComputedStyle(el).animationName),"personal-shimmer");
+   assert.equal(await page.locator("header").isVisible(),false);
+   assert.equal(await page.locator("#dock").isVisible(),false);
+   assert.equal(await page.locator("#f4-pull-refresh").isVisible(),false);
+  }finally{releaseManifest();heldManifest=null}
+  await page.locator("#dock").waitFor({state:"visible",timeout:15000});
+  assert.equal(await page.locator(".personal-skeleton").isVisible(),false);
+  assert.equal(await page.locator("header").isVisible(),true);
+  assert.equal(posts.length,0);
+  console.log("MOBILE_PULL_RELOAD_SHIMMER_OK");
   await page.locator('[data-action="income"]').click();assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"cash");assert.equal(await page.locator("#entry-wallet .field-trigger").isVisible(),false);assert.equal(await page.locator("#entry-wallet").isVisible(),true);assert.equal(await page.locator("#entry-wallet .field-fixed").isVisible(),true);assert.equal(await page.locator("#entry-wallet .field-fixed span").innerText(),"Tunai");assert.equal(await page.locator("#entry-wallet .field-fixed svg").count(),1);assert.deepEqual(await page.evaluate(()=>{const w=document.querySelector("#entry-wallet .field-fixed").getBoundingClientRect(),d=document.querySelector(".entry-date .field-trigger").getBoundingClientRect(),r=document.querySelector("#entry-details").getBoundingClientRect();return {sameRow:Math.abs(w.top-d.top)<2,sameWidth:Math.abs(w.width-d.width)<2,sameHeight:Math.abs(w.height-d.height)<2,detailsBelow:r.top>=Math.max(w.bottom,d.bottom)}}),{sameRow:true,sameWidth:true,sameHeight:true,detailsBelow:true});assert.equal(await page.locator("#entry-wallet-context").count(),0);assert.equal(await page.locator("#category-manage").count(),0);assert.equal(await page.locator('[data-entry-type="transfer"]').count(),0);assert.equal(await page.locator(".transaction-switch").isVisible(),true);
   await page.locator('#transaction-form input[name="amount"]').fill("25000");await chooseCategory(page,"Uji awal");
   await page.locator('#entry-save').click();await page.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"));
