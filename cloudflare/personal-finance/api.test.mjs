@@ -143,3 +143,23 @@ test("automatic resident access uses authenticated role and preserves owner isol
  assert.equal((await call(tokens.a,null,{env:{...auto,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga,account:user:a"}})).status,200); // explicit owner only, sentinel not wildcard in mixed lists
  assert.equal((await call(tokens.b,null,{env:{...auto,PERSONAL_FINANCE_ALLOWED_OWNERS:"@warga,account:user:a"}})).status,403);
 });
+
+
+test("managed account keys: new device, isolation and stale ciphertext rejection",async()=>{
+ const owner="account:user:b",managedEnv={...env,PERSONAL_KEY_MASTER:"test-master-secret-"+ "x".repeat(48)};
+ db.prepare("UPDATE private_vault_state SET version=0 WHERE owner='system:private-quota:v1'").run();
+ const opt={env:managedEnv},get=async()=> (await(await call(tokens.b,null,opt)).json());
+ const start=await get();assert.equal(start.keyMode,"empty");
+ const setup={expectedOwner:owner,expectedGeneration:start.generation,expectedVersion:start.version,legacyKey:null};
+ assert.equal((await call(null,setup,{...opt,query:"?action=key"})).status,401);
+ assert.equal((await call(tokens.a,setup,{...opt,query:"?action=key"})).status,409);
+ const result=await(await call(tokens.b,setup,{...opt,query:"?action=key"})).json();assert.match(result.managedKey,/^[A-Za-z0-9+/]{43}=$/);
+ const again=await get();assert.equal(again.managedKey,result.managedKey);assert.equal(again.keyMode,"managed");
+ const other=await(await call(tokens.a,null,opt)).json();assert.notEqual(other.managedKey,result.managedKey);
+ const {importKey,sealPart}=await import("../../pribadi/vault.mjs");const key=await importKey(result.managedKey);
+ const envelope=await sealPart(key,owner,"wallets",1,{version:2,wallets:[]});
+ const body={expectedOwner:owner,expectedGeneration:start.generation,expectedVersion:start.version,expectedRevision:0,part:"wallets",...envelope};
+ assert.equal((await call(tokens.b,{...body,ciphertext:Buffer.alloc(32,2).toString("base64")},opt)).status,409);
+ assert.equal((await call(tokens.b,body,opt)).status,200);assert.equal((await get()).managedKey,result.managedKey);
+ const stored=db.prepare("SELECT wrapped FROM private_vault_keys WHERE owner=?").get(owner);assert.notEqual(stored.wrapped,result.managedKey);
+});

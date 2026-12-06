@@ -4,6 +4,7 @@ No database writes, DNS edits, or media deletes. Roll back the active version on
 import hashlib
 import json
 import time
+import secrets
 import urllib.request
 import urllib.error
 
@@ -70,7 +71,7 @@ def validate_bindings(old,new,additions=(),replacements=()):
             assert d1_id(before) and d1_id(after)==d1_id(before), "D1 binding changed: "+name
         for key in ("id","bucket_name","database_id","namespace_id","service","environment","class_name","queue_name","text","dataset"):
             if before.get("type")=="d1" and key in ("id","database_id"):continue
-            if key in before:
+            if key in before and not (key=="text" and before.get("type")=="secret_text"):
                 assert after.get(key)==before[key], "Binding configuration changed: "+name+" / "+key
     assert new["DB"]["type"]=="d1" and new["PHOTOS"]["type"]=="r2_bucket"
     assert not any(x.get("type")=="assets" for x in new.values())
@@ -168,7 +169,7 @@ def verify_private_auto(bindings):
     for path in ("/api/v2/personal/vault","/api/v2/admin/infrastructure"):read(API+path,401)
     print("PRIVATE_AUTO_RESIDENT_ACCESS_VERIFIED; ANONYMOUS_ACCESS_DENIED",flush=True)
 
-def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False,private_auto=False):
+def deploy_asset_free(call,worker,script,private_setup=False,private_update=False,private_pilot=False,private_auto=False,private_managed=False):
     path="/workers/scripts/"+worker
     domains=call("/workers/domains?hostname=api.flamboyan4.web.id")
     live=[x for x in domains if x.get("hostname")=="api.flamboyan4.web.id" and x.get("enabled") is True]
@@ -189,9 +190,23 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
     # Confirm rollback version exists before changing production.
     assert call(path+"/versions/"+old_version).get("id")==old_version
     smoke()
-    assert sum((bool(private_pilot),bool(private_setup),bool(private_auto)))<=1, "Conflicting release modes"
+    assert sum((bool(private_pilot),bool(private_setup),bool(private_auto),bool(private_managed)))<=1, "Conflicting release modes"
     replacements=[]
-    if private_auto:
+    if private_managed:
+        assert old.get("PERSONAL_FINANCE_ENABLED",{}).get("text")=="true", "Private finance not active"
+        assert old.get("PERSONAL_DB",{}).get("type")=="d1" and d1_id(old["PERSONAL_DB"])!=d1_id(old["DB"]), "Private D1 not isolated"
+        schema="""CREATE TABLE IF NOT EXISTS private_vault_keys (
+ owner TEXT PRIMARY KEY,
+ generation INTEGER NOT NULL CHECK(generation>=0),
+ iv TEXT NOT NULL CHECK(length(iv)=16),
+ wrapped TEXT NOT NULL CHECK(length(wrapped)=64)
+) STRICT, WITHOUT ROWID;"""
+        result=call("/d1/database/"+d1_id(old["PERSONAL_DB"])+"/query","POST",json.dumps({"sql":schema}).encode(),"application/json")
+        assert isinstance(result,list) and len(result)==1 and result[0].get("success") is True, "Managed key schema not ready"
+        master=old.get("PERSONAL_KEY_MASTER")
+        assert not master or master.get("type")=="secret_text", "Invalid key binding"
+        additions=[] if master else [{"name":"PERSONAL_KEY_MASTER","type":"secret_text","text":secrets.token_urlsafe(48)}]
+    elif private_auto:
         additions=[];replacements=auto_access_changes(call,old)
     elif private_pilot:
         additions,replacements=pilot_changes(call,old)
@@ -231,6 +246,10 @@ def deploy_asset_free(call,worker,script,private_setup=False,private_update=Fals
                 if private_setup:verify_private_disabled(new)
                 if private_pilot:verify_private_pilot(new)
                 if private_auto:verify_private_auto(new)
+                if private_managed:
+                    assert new.get("PERSONAL_KEY_MASTER",{}).get("type")=="secret_text", "Managed key binding missing"
+                    read(API+"/api/v2/personal/vault",401)
+                    print("PRIVATE_MANAGED_KEY_READY; ANONYMOUS_ACCESS_DENIED",flush=True)
                 break
             except Exception:
                 if attempt==2:raise

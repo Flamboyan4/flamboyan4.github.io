@@ -9351,6 +9351,47 @@ async function f4Infrastructure(request,env,who){
  const [budget,usage]=await Promise.all([f4PrivateBudgetStatus(env.PERSONAL_DB),f4CloudflareUsage(env)]),ownerCount=f4PrivateOwners(env).length;
  return json({ok:true,checkedAt:new Date().toISOString(),services:{worker:"ready",mainDatabase:main,personalDatabase:personal},personalFinance:{enabled:env.PERSONAL_FINANCE_ENABLED==="true",rolloutConfigured:ownerCount>0&&ownerCount<=F4_PRIVATE_PILOT_MAX,rolloutMode:f4PrivateOwners(env).join(",")==="@warga"?"residents":"pilot",pilotLimit:F4_PRIVATE_PILOT_MAX,budget},usage},200,{"cache-control":"no-store"});
 }
+// The master secret never leaves the Worker. Account identity comes from the session.
+const f4KeyB64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const f4KeyBytes=v=>Uint8Array.from(atob(v),x=>x.charCodeAt(0));
+const f4KeyAAD=(owner,g)=>new TextEncoder().encode(JSON.stringify(["f4-account-key-v1",owner,g]));
+async function f4KeyMaster(env){
+ const secret=env.PERSONAL_KEY_MASTER;
+ if(typeof secret!=="string"||secret.length<43)throw Error("Managed key service unavailable");
+ return crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret)),{name:"AES-GCM"},false,["encrypt","decrypt"]);
+}
+async function f4KeyRow(db,owner,g){
+ return (await db.prepare("SELECT iv,wrapped FROM private_vault_keys WHERE owner=? AND generation=?").bind(owner,g).all()).results?.[0]||null;
+}
+async function f4KeyUnwrap(env,owner,g,row){
+ return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:f4KeyBytes(row.iv),additionalData:f4KeyAAD(owner,g)},await f4KeyMaster(env),f4KeyBytes(row.wrapped)));
+}
+async function f4KeyVerify(raw,owner,record,revision){
+ const k=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);
+ await crypto.subtle.decrypt({name:"AES-GCM",iv:f4KeyBytes(record.iv),additionalData:new TextEncoder().encode(JSON.stringify(["f4-personal-v2",owner,record.part,revision]))},k,f4KeyBytes(record.ciphertext));
+}
+async function f4KeyEnroll(env,db,owner,g,v,data,out,stateSQL){
+ if(!env.PERSONAL_KEY_MASTER)return err("Akses akun otomatis belum tersedia.",503);
+ const state=(await db.prepare(stateSQL).bind(owner).all()).results?.[0]||{generation:0,version:0};
+ if(state.generation!==g||state.version!==v)return err("Data berubah. Buka kembali halaman.",409);
+ const existing=await f4KeyRow(db,owner,g);
+ if(existing){const raw=await f4KeyUnwrap(env,owner,g,existing);try{return out(state,{managedKey:f4KeyB64(raw)})}finally{raw.fill(0)}}
+ const root=(await db.prepare("SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part='wallets'").bind(owner).all()).results?.[0];
+ let raw;
+ if(root){
+  if(typeof data.legacyKey!=="string"||!/^[A-Za-z0-9+/]{43}=$/.test(data.legacyKey))return err("Catatan lama perlu dibuka sekali dari perangkat sebelumnya.",409);
+  raw=f4KeyBytes(data.legacyKey);
+  try{await f4KeyVerify(raw,owner,root,root.revision)}catch{raw.fill(0);return err("Catatan lama tidak cocok dengan perangkat ini.",403)}
+ }else{if(data.legacyKey!==null)return err("Ruang baru tidak memerlukan kunci lama.",400);raw=crypto.getRandomValues(new Uint8Array(32))}
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12)),wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:f4KeyAAD(owner,g)},await f4KeyMaster(env),raw);
+  const guard=root?" AND EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets' AND revision=?)":" AND NOT EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=?)";
+  const insert=db.prepare("INSERT OR IGNORE INTO private_vault_keys(owner,generation,iv,wrapped) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM private_vault_state WHERE owner=? AND generation=? AND version=?)"+guard).bind(owner,g,f4KeyB64(iv),f4KeyB64(wrapped),owner,g,v,owner,...(root?[root.revision]:[]));
+  const [,written]=await db.batch([db.prepare("INSERT OR IGNORE INTO private_vault_state(owner) VALUES(?)").bind(owner),insert]);
+  if(Number(written.meta?.changes)!==1)return err("Data berubah. Buka kembali halaman.",409);
+  return out(state,{managedKey:f4KeyB64(raw)});
+ }finally{raw.fill(0)}
+}
 async function f4PersonalVault(request,env,who){
   if(!who)return err("Silakan login.",401);
   if(env.PERSONAL_FINANCE_ENABLED!=="true"||!env.PERSONAL_DB)return err("Keuangan pribadi belum diaktifkan.",503);
@@ -9381,13 +9422,19 @@ async function f4PersonalVault(request,env,who){
       q=db.prepare("SELECT part,revision,iv,ciphertext FROM private_vault_parts WHERE owner=? AND part IN ("+ids.map(()=>"?").join(",")+") ORDER BY part").bind(owner,...ids);
     }
     const [s,rows]=await db.batch([db.prepare(stateSQL).bind(owner),q]);
-    return out(stateOf(s.results),parts===null?{parts:rows.results||[]}:{records:rows.results||[]});
+    const state=stateOf(s.results);
+    if(parts===null&&env.PERSONAL_KEY_MASTER){
+      const managed=await f4KeyRow(db,owner,state.generation);
+      if(managed){const raw=await f4KeyUnwrap(env,owner,state.generation,managed);try{return out(state,{parts:rows.results||[],keyMode:"managed",managedKey:f4KeyB64(raw)})}finally{raw.fill(0)}}
+      return out(state,{parts:rows.results||[],keyMode:(rows.results||[]).length?"legacy":"empty"});
+    }
+    return out(state,parts===null?{parts:rows.results||[]}:{records:rows.results||[]});
   }
   if(request.method!=="POST")return err("Metode tidak diizinkan.",405);
   if(!request.headers.get("origin")||!allowedOrigin(request,env))return err("Origin tidak diizinkan.",403);
   if(!/^application\/json\b/i.test(request.headers.get("content-type")||""))return err("Format tidak valid.",400);
-  const action=url.searchParams.get("action")||"save",max=action==="restore"?3300000:action==="delete"?4096:270000;
-  if(!["save","delete","restore"].includes(action))return err("Aksi tidak valid.",400);
+  const action=url.searchParams.get("action")||"save",max=action==="restore"?3300000:["delete","key"].includes(action)?4096:270000;
+  if(!["save","delete","restore","key"].includes(action))return err("Aksi tidak valid.",400);
   if(Number(request.headers.get("content-length")||0)>max)return err("Data terlalu besar.",413);
   let data;try{
     const reader=request.body?.getReader();if(!reader)return err("Data kosong.",400);
@@ -9397,12 +9444,23 @@ async function f4PersonalVault(request,env,who){
   }catch{return err("Format tidak valid.",400)}
   if(!data||typeof data!=="object"||Array.isArray(data))return err("Format tidak valid.",400);
   const fields=Object.keys(data).sort().join(",");
-  const required=action==="save"?"ciphertext,expectedGeneration,expectedOwner,expectedRevision,expectedVersion,iv,part":action==="delete"?"confirmation,expectedGeneration,expectedOwner,expectedVersion,password":"expectedGeneration,expectedOwner,expectedVersion,password,records";
+  const required=action==="key"?"expectedGeneration,expectedOwner,expectedVersion,legacyKey":action==="save"?"ciphertext,expectedGeneration,expectedOwner,expectedRevision,expectedVersion,iv,part":action==="delete"?"confirmation,expectedGeneration,expectedOwner,expectedVersion,password":"expectedGeneration,expectedOwner,expectedVersion,password,records";
   if(fields!==required)return err("Format tidak valid.",400);
   if(data.expectedOwner!==owner)return err("Sesi akun berubah.",409);
   const {expectedGeneration:g,expectedVersion:v}=data;
   if(!validNumber(g)||!validNumber(v))return err("Versi data tidak valid.",400);
   if(!await f4PrivateSpend(db,f4PrivateWeight(request,url)))return f4PrivateExhausted(headers);
+  if(action==="key")return f4KeyEnroll(env,db,owner,g,v,data,out,stateSQL);
+  const managed=env.PERSONAL_KEY_MASTER?await f4KeyRow(db,owner,g):null;
+  const keyGuard=env.PERSONAL_KEY_MASTER&&!managed?" AND NOT EXISTS(SELECT 1 FROM private_vault_keys WHERE owner=? AND generation=?)":"";
+  const keyGuardArgs=keyGuard?[owner,g]:[];
+  if(managed&&(action==="save"||action==="restore")){
+    const raw=await f4KeyUnwrap(env,owner,g,managed);
+    try{
+      if(action==="save"){if(!envelope(data)||!validNumber(data.expectedRevision))return err("Data tidak valid.",400);await f4KeyVerify(raw,owner,data,data.expectedRevision+1)}
+      else{if(!Array.isArray(data.records)||data.records.length>12||data.records.some(p=>!envelope(p)))return err("Cadangan tidak valid.",400);for(const record of data.records)await f4KeyVerify(raw,owner,record,1)}
+    }catch{return err("Sesi data lama. Buka kembali halaman.",409)}finally{raw.fill(0)}
+  }
   const init=db.prepare("INSERT OR IGNORE INTO private_vault_state(owner) VALUES(?)").bind(owner);
   const op=crypto.randomUUID();
   const guard="owner=? AND generation=? AND version=?";
@@ -9414,7 +9472,7 @@ async function f4PersonalVault(request,env,who){
     // The version claim and the encrypted write are one D1 batch transaction.
     // A failed claim leaves the mutation guard false, including after deletion.
     const root=part==="wallets"?"":" AND EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=? AND part='wallets')";
-    const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND COALESCE((SELECT revision FROM private_vault_parts WHERE owner=? AND part=?),0)=?"+root).bind(op,owner,g,v,owner,part,rev,...(root?[owner]:[]));
+    const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND COALESCE((SELECT revision FROM private_vault_parts WHERE owner=? AND part=?),0)=?"+root+keyGuard).bind(op,owner,g,v,owner,part,rev,...(root?[owner]:[]),...keyGuardArgs);
     const write=db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,?,?,? WHERE "+ownOp+" ON CONFLICT(owner,part) DO UPDATE SET revision=excluded.revision,iv=excluded.iv,ciphertext=excluded.ciphertext,updated_at=CURRENT_TIMESTAMP").bind(owner,part,rev+1,iv,ciphertext,owner,op);
     const [,claimed,written]=await db.batch([init,claim,write]);
     if(Number(claimed.meta?.changes)!==1||Number(written.meta?.changes)!==1)return conflict();
@@ -9434,12 +9492,13 @@ async function f4PersonalVault(request,env,who){
   if(action==="delete"){
     const claim=db.prepare("UPDATE private_vault_state SET generation=generation+1,version=version+1,operation=? WHERE "+guard).bind(op,owner,g,v);
     const del=db.prepare("DELETE FROM private_vault_parts WHERE owner=? AND "+ownOp).bind(owner,owner,op);
-    const [claimed]=await db.batch([claim,del]);
+    const keyDelete=env.PERSONAL_KEY_MASTER?[db.prepare("DELETE FROM private_vault_keys WHERE owner=? AND "+ownOp).bind(owner,owner,op)]:[];
+    const [claimed]=await db.batch([claim,del,...keyDelete]);
     if(Number(claimed.meta?.changes)!==1)return conflict();
     return out({generation:g+1,version:v+1},{deleted:true});
   }
   // Restore only into an empty vault; all parts are inserted together or none are.
-  const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=?)").bind(op,owner,g,v,owner);
+  const claim=db.prepare("UPDATE private_vault_state SET version=version+1,operation=? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM private_vault_parts WHERE owner=?)"+keyGuard).bind(op,owner,g,v,owner,...keyGuardArgs);
   const writes=data.records.map(p=>db.prepare("INSERT INTO private_vault_parts(owner,part,revision,iv,ciphertext) SELECT ?,?,1,?,? WHERE "+ownOp).bind(owner,p.part,p.iv,p.ciphertext,owner,op));
   const results=await db.batch([claim,...writes]);
   if(Number(results[0].meta?.changes)!==1||results.slice(1).some(x=>Number(x.meta?.changes)!==1))return conflict();
