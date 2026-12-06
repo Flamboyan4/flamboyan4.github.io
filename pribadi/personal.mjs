@@ -23,7 +23,7 @@ async function request(path,options={}){
  if(!res.ok||!data.ok){const e=Error(data.error||"Layanan tidak tersedia.");e.status=res.status;e.code=data.code||"";throw e}return data;
 }
 function message(s){const local=page==="transactions"&&transactionView==="entry";$("message").textContent=local?"":s;$("transaction-status").textContent=local?s:""}
-function gate(s){$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
+function gate(s){document.body.removeAttribute("data-personal-loading");$("app").hidden=true;$("dock").hidden=true;$("gate").hidden=false;$("status").textContent=s;$("gate-actions").replaceChildren()}
 function button(label,fn){const b=document.createElement("button");b.textContent=label;b.type="button";b.addEventListener("click",fn);$("gate-actions").append(b);return b}
 function link(){const a=document.createElement("a");a.href="/";a.textContent="Kembali ke Portal Utama / login";$("gate-actions").append(a)}
 function lock(s){walletTrack.scrollLeft=0;$("home-wallet-controls").hidden=true;$("home-wallet-position").textContent="";for(const id of ["statement-flow-chart","statement-category-chart","analysis-donut"])$(id).replaceChildren();$("statement-period-caption").textContent="";$("statement-flow-caption").textContent="";resetPersonalIdentity();for(const id of ["category-dialog","details-dialog","transfer-dialog"])$(id).close();for(const id of ["category-form","details-form","transfer-form"])$(id).reset();$("category-list").replaceChildren();$("legacy-favorites").replaceChildren();$("transfer-form").elements.wallet.replaceChildren();$("transfer-form").elements.target.replaceChildren();$("category-status").textContent="";$("details-status").textContent="";$("transfer-status").textContent="";formatEntryAmount("",null,$("transfer-amount"));$("history-search").value="";historyStarOnly=false;historyMonth="";$("history-period-dialog").close();$("history-period-form").reset();$("history-calendar").setAttribute("aria-pressed","false");$("history-filter-label").textContent="Semua transaksi";$("history-filter-label").dataset.active="false";$("history-favorites").setAttribute("aria-pressed","false");entryProduct=null;renderDetailIndicator();$("reminder-bell").hidden=true;$("reminder-count").hidden=true;$("reminder-dialog").close();$("reminder-form").reset();$("reminder-list").replaceChildren();$("reminder-home-total").textContent="";$("reminder-status").textContent="";++epoch;checkAgain=false;managedAccess=false;setSyncState("idle");$("backup-options").open=false;$("advanced-options").open=false;generation=null;version=null;$("delete-form").reset();$("delete-tools").open=false;key=null;ledger=null;owner=null;records.clear();visible=false;activeTemplate=null;activeBillDue=null;$("template-unlink").hidden=true;$("entry-save").disabled=false;$("template-context").textContent="";$("template-context").hidden=true;for(const id of ["home-spending-chart","home-plan-preview","analysis-chart","wealth-chart","home-wallets","wallets","recent","transactions","home-routines","suggestions","analysis-totals","analysis-categories","analysis-priority","analysis-tips","analysis-plan","analysis-products","statement-summary","statement-categories","statement-table","statement-paper","statement-transfer-summary","budget-summary","budget-list","goal-list","budget-category-options","wealth-summary","wealth-assets","wealth-debts","wealth-receivables","forecast-summary","forecast-breakdown","forecast-list","calendar-grid","bill-history","forecast-chart","archived-wallets"])$(id).replaceChildren();for(const id of ["total","wallet-total","wallet-count","income","expense","analysis-home","analysis-dates","analysis-coverage","statement-count","statement-error","planning-home","planning-status","wealth-home","wealth-status","free-home","forecast-period","forecast-warning","calendar-month","calendar-filter","settlement-remaining","correction-info","correction-error","history-count","wallet-error","backup-status","transaction-status"])$(id).textContent="";clearPrint();closeFields();$("recovery-check").value="";$("backup-check").value="";$("recovery-tools").open=false;$("backup-tools").open=false;recoveryVerified=false;editingTransaction=null;historyPage=0;$("correction-form").reset();$("correction-form").elements.wallet.replaceChildren();$("correction-form").elements.target.replaceChildren();$("correction-editor").hidden=true;$("correction-editor").open=false;settlingWealth=null;$("settlement-form").reset();$("settlement-form").elements.wallet.replaceChildren();$("settlement-editor").hidden=true;$("settlement-editor").open=false;forecastExpanded=false;calendarDate=null;$("bill-history-title").querySelector(".summary-label").textContent="Pembayaran tagihan tercatat";editingWealth=null;$("wealth-form").reset();$("wealth-cancel").hidden=true;$("wealth-editor").open=false;$("wealth-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah aset, utang atau piutang";editingGoal=null;$("goal-cancel").hidden=true;$("goal-editor").querySelector("summary").querySelector(".summary-label").textContent="Tambah target";$("budget-form").reset();$("goal-form").reset();$("goal-form").elements.wallet.replaceChildren();$("budget-editor").open=false;$("goal-editor").open=false;$("statement-transfers").open=false;$("statement-wallet").replaceChildren(new Option("Semua dompet","all"));form.reset();form.elements.category.replaceChildren(new Option("Pilih kategori",""));formatEntryAmount("");form.elements.wallet.replaceChildren();editingWallet=null;$("wallet-form").reset();$("wallet-form").elements.opening.readOnly=false;$("wallet-form").elements.primary.disabled=false;$("wallet-editor-title").textContent="Tambah dompet";$("wallet-editor").close();$("wallet-actions-dialog").close();$("wallet-action-list").replaceChildren();$("wallet-actions-title").textContent="Pengaturan dompet";$("wallet-archive").open=false;gate(s);link()}
@@ -228,7 +228,7 @@ function metric(label,value){const d=document.createElement("div"),s=document.cr
 function renderExpenseAnalysis(){
  const a=analyzeExpenses(ledger.transactions,localDate(),analysisPeriod),w=a.windows;
  $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd)+" dibanding "+shortDate(w.previousStart)+" – "+shortDate(w.previousEnd)+" ("+w.days+" hari)";
- $("analysis-totals").replaceChildren(metric("Periode sebelumnya",amount(a.previous)),metric("Periode ini",amount(a.current)),metric("Perubahan",a.comparable?deltaText(a):"Data belum cukup"));
+ $("analysis-totals").replaceChildren(metric("Periode ini",amount(a.current)),metric("Periode sebelumnya",amount(a.previous)),metric("Perubahan",a.comparable?deltaText(a):"Data belum cukup"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
  $("analysis-coverage").textContent=!a.comparable?"Riwayat belum mencakup awal periode pembanding. Belum dapat menyimpulkan kenaikan atau penurunan.":"Perbandingan berdasarkan transaksi tercatat, bukan jaminan seluruh pengeluaran telah dicatat.";
 
@@ -319,7 +319,7 @@ function renderStatement(){
   statementPage=Math.min(statementPage,Math.max(0,Math.ceil(s.rows.length/stmtSize)-1));
   const offset=statementPage*stmtSize,rows=s.rows.slice(offset,offset+stmtSize);
   $("statement-count").textContent=s.rows.length?"Menampilkan "+(offset+1)+"–"+(offset+rows.length)+" dari "+s.rows.length+" transaksi.":"Tidak ada transaksi pada periode ini.";
-  $("statement-table").replaceChildren(statementTable(s,rows,offset));
+  if(rows.length)$("statement-table").replaceChildren(statementTable(s,rows,offset));else{const empty=document.createElement("div");empty.className="report-empty-transactions";const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});icon.append(chartSvg("path",{d:"M5 4h14v16H5zM8 8h8M8 12h8M8 16h4"}));const title=document.createElement("strong"),note=document.createElement("p");title.textContent="Belum ada mutasi";note.textContent="Transaksi pada periode ini akan muncul di sini.";empty.append(icon,title,note);$("statement-table").replaceChildren(empty)}
   $("statement-prev").disabled=statementPage===0;$("statement-next").disabled=offset+rows.length>=s.rows.length;$("statement-next").parentElement.hidden=s.rows.length<=stmtSize;
   $("statement-print").disabled=false;$("statement-csv").disabled=false;
  }catch(e){
@@ -701,7 +701,7 @@ async function loadPersonalIdentity(){
 }
 $("personal-avatar-photo").addEventListener("load",()=>{const photo=$("personal-avatar-photo");if(!owner||!photo.hasAttribute("src"))return;photo.hidden=false;$("personal-avatar-initials").hidden=true});
 $("personal-avatar-photo").addEventListener("error",()=>{$("personal-avatar-photo").hidden=true;$("personal-avatar-initials").hidden=false});
-function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;visible=false;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home")}
+function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;visible=false;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");restoreReleaseNavigation()}
 function validState(data){if(!Number.isSafeInteger(data.generation)||data.generation<0||!Number.isSafeInteger(data.version)||data.version<0)throw Error("Versi data tidak valid.");return data}
 const keyScope=(account,g)=>account+"|"+g;
 function assertSession(data,expected,stamp){
@@ -730,7 +730,7 @@ async function loadParts(data,k,stamp,{skipCache=false,verifyManifest=false}={})
  records=found;ledger=next;key=k;version=data.version;
 }
 async function save(next,part){
- if(busy||!owner||!key)throw Error("Catatan sedang diperbarui. Coba simpan kembali.");busy=true;const stamp=epoch,currentOwner=owner,g=generation,v=version;
+ if(busy||!owner||!key)throw Error("Catatan sedang diperbarui. Coba simpan kembali.");const savedDraft=submittedDraft;busy=true;const stamp=epoch,currentOwner=owner,g=generation,v=version;
  try{
   validateLedger(next);summarize(next,localDate().slice(0,7));
   const persist=async (value,name)=>{
@@ -746,7 +746,7 @@ async function save(next,part){
   await persist(next,part);ledger=next;
   await cachedParts(keyScope(currentOwner,g),[...records.values()]).catch(()=>{});
   if(stamp!==epoch)return;
-  render();setSyncState("ready");message("Tersimpan.");
+  render();if(savedDraft)draftForms.delete(savedDraft);setSyncState("ready");message("Tersimpan.");
  }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(managedAccess&&(e.code==="network_unavailable"||e.code==="service_unavailable"||e.status>=500))setSyncState("offline");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else if(managedAccess){checkAgain=true;setSyncState("pending");e.message="Ada perubahan dari perangkat lain. Isian belum disimpan; periksa lalu simpan kembali."}else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
 }
 async function enrollAccount(data,legacyKey,stamp){
@@ -1005,4 +1005,52 @@ function restoreGate(expected,g,v,stamp){
  };
 }
 
+// Version checks are separate from encrypted ledger synchronization. Never reload a draft.
+const releaseId=document.querySelector('meta[name="personal-release"]')?.content||"";
+let releaseChecking=false,releasePending="",refreshing=false,feedbackTimer=0;
+const draftForms=new Set();let submittedDraft=null;
+document.addEventListener("submit",e=>{submittedDraft=e.target;queueMicrotask(()=>{submittedDraft=null})},true);
+const markDraft=e=>{const f=e.target.closest?.("form");if(f)draftForms.add(f)};
+document.addEventListener("input",markDraft,true);
+document.addEventListener("change",markDraft,true);
+document.addEventListener("reset",e=>draftForms.delete(e.target),true);
+function canRefreshRelease(){return !!ledger&&!busy&&!checking&&!document.hidden&&!draftForms.size&&!document.querySelector("dialog[open],.field-pop:not([hidden])")&&!document.activeElement?.matches("input,textarea,select,[contenteditable=true]")}
+function releaseFeedback(message){
+ const el=$("refresh-feedback");if(!el)return;clearTimeout(feedbackTimer);el.textContent=message;el.hidden=false;feedbackTimer=setTimeout(()=>{el.hidden=true},3500);
+}
+function restoreReleaseNavigation(){
+ try{const raw=sessionStorage.getItem("f4-personal-release-navigation");sessionStorage.removeItem("f4-personal-release-navigation");const saved=JSON.parse(raw||"null");if(!saved||saved.release!==releaseId||Date.now()-saved.at>120000)return;if(["home","wallets","transactions","reports","settings"].includes(saved.page)){navigate(saved.page);if(saved.page==="reports"&&["statement","analysis","plan","wealth"].includes(saved.report))setReportView(saved.report);if(saved.page==="transactions"&&saved.transaction==="history")setTransactionView("history")}}catch{}
+}
+function applyRelease(){
+ if(!releasePending||!canRefreshRelease())return false;
+ try{const last=JSON.parse(sessionStorage.getItem("f4-personal-release-attempt")||"null");if(last?.release===releasePending&&Date.now()-last.at<90000)return false;sessionStorage.setItem("f4-personal-release-attempt",JSON.stringify({release:releasePending,at:Date.now()}));sessionStorage.setItem("f4-personal-release-navigation",JSON.stringify({release:releasePending,at:Date.now(),page,report:reportView,transaction:transactionView}))}catch{return false}
+ location.reload();return true;
+}
+async function checkRelease(){
+ if(!releaseId||releaseChecking||document.hidden)return false;releaseChecking=true;
+ try{
+  const res=await fetch("/pribadi/index.html?release-check="+Date.now(),{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+  if(!res.ok)return false;const source=await res.text(),match=source.match(/<meta\s+name="personal-release"\s+content="([a-zA-Z0-9-]+)"\s*>/);
+  if(match&&match[1]!==releaseId){releasePending=match[1];if(applyRelease())return true}else if(match)releasePending="";
+ }catch{/* A failed release check never interrupts the current session. */}finally{releaseChecking=false}
+ return false;
+}
+async function manualRefresh(){
+ if(refreshing||busy||checking)return;refreshing=true;const btn=$("personal-refresh");btn?.setAttribute("aria-busy","true");
+ try{
+  if(!ledger){if(!document.body.hasAttribute("data-personal-loading"))location.reload();return}
+  if(await checkRelease())return;
+  if(releasePending){releaseFeedback("Pembaruan tersedia. Selesaikan isian sebelum memuat ulang.");return}
+  if(managedAccess){await checkSession(true,true);releaseFeedback($("sync-state").textContent)}else if(canRefreshRelease())location.reload();
+ }finally{refreshing=false;btn?.removeAttribute("aria-busy")}
+}
+$("personal-refresh")?.addEventListener("click",manualRefresh);
+const refreshScroll=document.querySelector("body>main");let pullStart=null;
+refreshScroll.addEventListener("touchstart",e=>{const t=e.touches[0];pullStart=e.touches.length===1&&refreshScroll.scrollTop<=1&&ledger&&mobileShell.matches&&!e.target.closest("button,input,select,textarea,dialog,.home-wallet-track,.field-wrap")?{x:t.clientX,y:t.clientY}:null},{passive:true});
+refreshScroll.addEventListener("touchend",e=>{const start=pullStart;pullStart=null;const t=e.changedTouches[0];if(start&&t&&refreshScroll.scrollTop<=1&&t.clientY-start.y>85&&Math.abs(t.clientX-start.x)<45)void manualRefresh()},{passive:true});
+refreshScroll.addEventListener("touchcancel",()=>{pullStart=null},{passive:true});
+window.addEventListener("focus",()=>void checkRelease());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkRelease()});
+setInterval(()=>{if(!document.hidden)void checkRelease()},45000);
+setInterval(()=>{if(releasePending)applyRelease()},5000);
 installFields();initialize();
