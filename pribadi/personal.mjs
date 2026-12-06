@@ -227,7 +227,7 @@ function renderHomePlan(today){
 function metric(label,value){const d=document.createElement("div"),s=document.createElement("small"),h=document.createElement("h2");s.textContent=label;h.textContent=value;d.append(s,h);return d}
 function renderExpenseAnalysis(){
  const a=analyzeExpenses(ledger.transactions,localDate(),analysisPeriod),w=a.windows;
- $("analysis-dates").textContent=w.currentStart+" – "+w.currentEnd+" dibanding "+w.previousStart+" – "+w.previousEnd+" ("+w.days+" hari)";
+ $("analysis-dates").textContent=shortDate(w.currentStart)+" – "+shortDate(w.currentEnd)+" dibanding "+shortDate(w.previousStart)+" – "+shortDate(w.previousEnd)+" ("+w.days+" hari)";
  $("analysis-totals").replaceChildren(metric("Periode sebelumnya",amount(a.previous)),metric("Periode ini",amount(a.current)),metric("Perubahan",a.comparable?deltaText(a):"Data belum cukup"));
  renderReportDonut("analysis-donut",a.rows.map(c=>({name:c.label,value:c.current})));$("analysis-chart").replaceChildren();if(a.comparable&&showAmounts())comparisonChart("analysis-chart",[["Periode sebelumnya",a.previous],["Periode ini",a.current]]);else{const p=document.createElement("p");p.className="planning-note";p.textContent=showAmounts()?"Riwayat pembanding belum cukup.":"Tampilkan nominal untuk melihat grafik."; $("analysis-chart").append(p)}
  $("analysis-coverage").textContent=!a.comparable?"Riwayat belum mencakup awal periode pembanding. Belum dapat menyimpulkan kenaikan atau penurunan.":"Perbandingan berdasarkan transaksi tercatat, bukan jaminan seluruh pengeluaran telah dicatat.";
