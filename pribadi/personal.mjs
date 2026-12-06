@@ -2,7 +2,7 @@ import {confirmDialog,notify} from "/portal-live/site-dialog.js?v=20261206-share
 import {emptyLedger,exportRecoveryKey,importKey,sealPart,openPart,ledgerPart,combineParts,deviceKey,cachedParts,planSync,summarize,validateLedger} from "./vault.mjs?v=20261206-settings-manager-v60";
 import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routine.mjs";
 import {analyzeExpenses,expenseTips,priorityLabel as defaultPriorityLabel,priorities} from "./expense-analysis.mjs?v=20261206-priority-v55";
-import {buildStatement,kindLabel} from "./statement.mjs?v=20261206-priority-v55";
+import {buildStatement,kindLabel} from "./statement.mjs?v=20261206-statement-order-v61";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs?v=20261206-priority-v55";
 import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-report-polish-v51";
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs?v=20261206-priority-v55";
