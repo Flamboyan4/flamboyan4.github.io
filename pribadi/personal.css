@@ -295,26 +295,26 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .personal-dialog:open{position:fixed;inset:auto 0;top:calc(var(--dialog-top,0px) + var(--dialog-vh,100dvh)/2);margin:0 auto;max-height:calc(var(--dialog-vh,100dvh) - 32px);transform:translateY(-50%)}
 .personal-dialog::backdrop{background:#16293266}
 .personal-dialog::-webkit-scrollbar{display:none}
-.personal-dialog:is(#reminder-dialog,#analysis-category-dialog){width:min(540px,calc(100% - 32px))}
+.personal-dialog#analysis-category-dialog{width:min(540px,calc(100% - 32px))}
 .personal-dialog :is(.entry-dialog-head,.reminder-dialog-head,.report-dialog-heading){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
 .personal-dialog :is(.entry-dialog-head,.reminder-dialog-head,.report-dialog-heading) h2{font-size:19px;font-weight:650;line-height:1.3;margin:0;min-width:0;overflow-wrap:anywhere}
 .personal-dialog :is(.entry-dialog-head,.reminder-dialog-head,.report-dialog-heading) button{display:grid;place-items:center;width:40px;min-height:40px;flex:0 0 40px;padding:9px;border:0;background:transparent;color:var(--muted);border-radius:50%}
 .personal-dialog :is(.entry-dialog-head,.reminder-dialog-head,.report-dialog-heading) button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}
-.personal-dialog form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;align-items:start}
+:is(.personal-dialog,.personal-inbox) form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;align-items:start}
 #transfer-form .amount-field{padding:6px 0 12px}
 #transfer-form .dialog-field-pair{align-items:stretch}
 #transfer-form .dialog-field-pair .field-trigger:not([hidden]),#transfer-form .dialog-field-pair .field-fixed:not([hidden]){height:58px;padding:8px 10px;gap:5px}
 #transfer-form .dialog-field-pair .field-leading{display:none}
 #transfer-form .dialog-field-pair .field-trigger span,#transfer-form .dialog-field-pair .field-fixed span{white-space:normal;overflow-wrap:anywhere;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-.personal-dialog form>button,.dialog-button-pair button{min-height:48px;font-size:15px;border-radius:12px;padding:10px 12px}
-.personal-dialog form>button[type=submit]{margin-top:2px}
-.personal-dialog p[role=status]:empty{display:none}
-.personal-dialog p[role=status]:not(:empty){font-size:13px;margin:10px 0 0}
-.personal-dialog form input:not([type=checkbox]):not(.field-native):not(.amount-input input){font-size:16px;min-width:0}
-.personal-dialog form input[type=number]{appearance:textfield}.personal-dialog form input[type=number]::-webkit-inner-spin-button,.personal-dialog form input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
-.personal-dialog .field-trigger:not([hidden]),.personal-dialog .field-fixed:not([hidden]){min-height:50px;font-size:16px;padding:10px 12px}
-.personal-dialog .field-trigger span,.personal-dialog .field-fixed span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(.personal-dialog,.personal-inbox) form>button,.dialog-button-pair button{min-height:48px;font-size:15px;border-radius:12px;padding:10px 12px}
+:is(.personal-dialog,.personal-inbox) form>button[type=submit]{margin-top:2px}
+:is(.personal-dialog,.personal-inbox) p[role=status]:empty{display:none}
+:is(.personal-dialog,.personal-inbox) p[role=status]:not(:empty){font-size:13px;margin:10px 0 0}
+:is(.personal-dialog,.personal-inbox) form input:not([type=checkbox]):not(.field-native):not(.amount-input input){font-size:16px;min-width:0}
+:is(.personal-dialog,.personal-inbox) form input[type=number]{appearance:textfield}:is(.personal-dialog,.personal-inbox) form input[type=number]::-webkit-inner-spin-button,:is(.personal-dialog,.personal-inbox) form input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+:is(.personal-dialog,.personal-inbox) .field-trigger:not([hidden]),:is(.personal-dialog,.personal-inbox) .field-fixed:not([hidden]){min-height:50px;font-size:16px;padding:10px 12px}
+:is(.personal-dialog,.personal-inbox) .field-trigger span,:is(.personal-dialog,.personal-inbox) .field-fixed span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dialog-field-pair,.dialog-button-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 .dialog-field-pair>div{min-width:0}.dialog-field-caption{display:block;margin:0 0 5px;font-size:12px;color:var(--muted)}.dialog-field-pair .field-wrap{min-width:0}
 #category-list:not([hidden]){margin-top:14px}
@@ -324,11 +324,25 @@ body:has(#app:not([hidden]) [data-panel=reports]:not([hidden])){background:#fff}
 .wallet-action-list{gap:2px;margin-top:0}
 @media(hover:hover){.wallet-menu-action:not(:disabled):hover,.personal-dialog :is(.entry-dialog-head,.reminder-dialog-head,.report-dialog-heading) button:hover{background:var(--surface)}}
 @media(max-width:600px){.dialog-field-pair .field-trigger:not([hidden]),.dialog-field-pair .field-fixed:not([hidden]){padding:10px 8px;gap:5px}}
+/* Notification inbox follows the Portal Utama right-side navigation pattern. */
+.personal-inbox{box-sizing:border-box;position:fixed;inset:var(--dialog-top,0px) 0 auto auto;margin:0;width:min(430px,100%);height:var(--dialog-vh,100dvh);max-width:100%;max-height:none;padding:0;border:0;border-radius:0;background:#fff;color:#182d36;box-shadow:-12px 0 36px #17234020;overflow:hidden}
+.personal-inbox[open]{display:flex;flex-direction:column}
+.personal-inbox::backdrop{background:#19233c55}
+.personal-inbox-head{flex:none;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 16px;background:white;border-bottom:1px solid var(--line)}
+.personal-inbox-head h2{margin:0;font-size:21px;font-weight:700;line-height:1.2}
+.personal-inbox-head button{display:grid;place-items:center;flex:none;width:40px;height:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent);border-radius:50%}
+.personal-inbox-head svg{width:24px;height:24px}
+.personal-inbox-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 16px max(24px,env(safe-area-inset-bottom,0px))}
+.personal-inbox-content::-webkit-scrollbar{display:none}
+.personal-inbox #reminder-list h3{font-size:16px;color:#182d36;font-weight:700}
+.personal-inbox .reminder-item{min-height:70px;border-bottom:0}
+@media screen and (max-width:1023px){.personal-inbox{width:100%;box-shadow:none}.personal-inbox::backdrop{background:transparent}.personal-inbox-head{min-height:58px;padding-inline:12px}}
+@media(prefers-reduced-motion:no-preference){.personal-inbox{transition:transform .24s cubic-bezier(.2,.75,.25,1),display .24s allow-discrete,overlay .24s allow-discrete;transform:translateX(100%)}.personal-inbox[open]{transform:translateX(0)}@starting-style{.personal-inbox[open]{transform:translateX(100%)}}}
 .personal-sheet-handle{display:none}
 @media screen and (max-width:1023px){
  .balance-top{justify-content:space-between;min-height:36px}
  .balance-top .privacy-toggle{min-height:36px;width:40px;padding:7px}
- .personal-dialog,.personal-dialog:is(#reminder-dialog,#analysis-category-dialog){width:100%;max-width:100%;padding:0 18px calc(44px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;margin:0;box-shadow:0 -10px 45px #142e3629}
+ .personal-dialog,.personal-dialog#analysis-category-dialog{width:100%;max-width:100%;padding:0 18px calc(44px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;margin:0;box-shadow:0 -10px 45px #142e3629}
   .personal-dialog{position:fixed;inset:auto 0 var(--sheet-bottom,0px);top:auto;margin:0;height:auto;min-height:min(50dvh,max(0px,calc(var(--dialog-vh,100dvh) - 16px)));max-height:max(0px,calc(var(--dialog-vh,100dvh) - 16px))}.personal-dialog:open{inset:auto 0 var(--sheet-bottom,0px);top:auto;margin:0;max-height:max(0px,calc(var(--dialog-vh,100dvh) - 16px));scroll-padding-top:36px;transform:translateY(var(--sheet-drag,0px))}
  .personal-dialog[data-sheet-expanded]:open{height:calc(var(--dialog-vh,100dvh) - 16px)}
  .personal-sheet-handle{position:sticky;top:0;z-index:5;display:grid;place-items:center;width:calc(100% + 36px);height:36px;min-height:36px;flex:none;margin:0 -18px;padding:0;border:0;background:#fff;touch-action:none;border-radius:24px 24px 0 0;cursor:grab}
