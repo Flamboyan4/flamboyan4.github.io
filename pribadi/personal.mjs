@@ -8,7 +8,7 @@ import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcomingBills} from "./bills.mjs?v=20261206-reminders-v1";
-import {statementXLSX} from "./xlsx.mjs";
+import {statementXLSX} from "./xlsx.mjs?v=20261206-statement-v48";
 import {correctTransaction} from "./correction.mjs?v=20261206-mobile-sheet-v43";
 import {walletTypes,activeWallets,defaultWallet,walletLabel,assertActiveWallet,updateWallet,archiveWallet,moveWallet} from "./wallets.mjs";
 import {BACKUP_LIMIT,parseRecovery,manifestEqual,makeBackup,verifyBackup,prepareRestore} from "./backup.mjs";
@@ -362,16 +362,36 @@ let pdfEngineLoad=null;
 async function openStatementPDF(s,stamp,expected){
  if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261204-studio-components-v4").then(()=>{if(!window.F4PdfEngine)throw Error("Pratinjau PDF tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
  const engine=await pdfEngineLoad;if(stamp!==epoch||expected!==owner)return;
- const paper=document.createElement("article"),h=document.createElement("h1"),meta=document.createElement("p"),notice=document.createElement("p"),summary=document.createElement("div"),heading=document.createElement("h2"),end=document.createElement("p");
- h.textContent="Laporan Keuangan Pribadi";meta.textContent=s.walletName+" · "+s.from+" s.d. "+s.to;
- notice.textContent="Dokumen pribadi dari catatan pengguna. Bukan rekening koran bank atau laporan keuangan lingkungan.";
- summary.className="print-summary";
- for(const [label,value] of [["Saldo awal",s.opening],["Pemasukan",s.income],["Pengeluaran",s.expense],["Transfer masuk",s.transferIn],["Transfer keluar",s.transferOut],["Saldo akhir",s.closing]]){const p=document.createElement("p"),b=document.createElement("strong");b.textContent=fmt.format(value);p.append(label+": ",b);summary.append(p)}
- heading.textContent="Mutasi transaksi ("+s.rows.length+")";end.textContent="Dibuat pada "+localDate()+". Saldo berjalan diurutkan berdasarkan tanggal dan ID transaksi; urutan intrahari bukan waktu transaksi.";
- paper.append(h,meta,notice,summary,heading,statementTable(s,s.rows,0,true),end);
- if(s.categories.length){const ch=document.createElement("h2");ch.textContent="Ringkasan pengeluaran per kategori";paper.append(ch);for(const c of s.categories){const p=document.createElement("p");p.textContent=c.label+": "+fmt.format(c.total);paper.append(p)}}
- const css=`@page{size:A4 portrait;margin:16mm 14mm}*{box-sizing:border-box}body{font:10pt/1.4 Arial,sans-serif;color:#182d36}h1{font-size:17pt;margin:0 0 8pt}h2{font-size:12pt;margin:14pt 0 6pt}p{font-size:9pt;margin:4pt 0;overflow-wrap:anywhere}.statement-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt}.statement-table th,.statement-table td{border:.5pt solid #222;padding:4pt;vertical-align:top;overflow-wrap:anywhere}.statement-table th{background:#eee}.statement-table small{display:block;color:#222;margin-top:3pt}.statement-table .number{text-align:right}.print-summary{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt;margin:10pt 0}.print-summary p{margin:0}`;
- await engine.openHTML('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan Pribadi</title><style>'+css+'</style></head><body>'+paper.outerHTML+'</body></html>',{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,standardReport:false,size:"A4",orientation:"portrait",margins:"16mm 14mm"});
+ const paper=document.createElement("article");
+ paper.className="personal-statement-print";
+ const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
+ const mast=make("div","statement-mast"),brand=make("div","statement-brand","KEUANGANKU"),tag=make("div","statement-tag","CATATAN KEUANGAN PRIBADI");
+ mast.append(brand,tag);
+ const h=make("h1","","Laporan keuangan pribadi"),meta=make("div","statement-meta"),scope=make("div"),period=make("div");
+ scope.append(make("small","","DOMPET"),make("strong","",s.walletName));
+ const periodDate=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+ period.append(make("small","","PERIODE"),make("strong","",periodDate.format(new Date(s.from+"T00:00:00Z"))+" – "+periodDate.format(new Date(s.to+"T00:00:00Z"))));meta.append(scope,period);
+ const summary=make("div","statement-overview"),main=make("div","statement-ending");
+ main.append(make("small","","SALDO AKHIR"),make("strong","",fmt.format(s.closing)));
+ const metrics=make("div","statement-metrics");
+ for(const [label,value,cls] of [["Saldo awal",s.opening,""],["Pemasukan",s.income,"positive"],["Pengeluaran",s.expense,"negative"]]){const box=make("div","statement-metric");box.append(make("small","",label),make("strong",cls,fmt.format(value)));metrics.append(box)}
+ summary.append(main,metrics);
+ if(s.wallet!=="all"){const transfer=make("div","statement-transfer");transfer.append(make("span","","Transfer masuk: "+fmt.format(s.transferIn)),make("span","","Transfer keluar: "+fmt.format(s.transferOut)));summary.append(transfer)}
+ const heading=make("h2","statement-section","Mutasi transaksi"),caption=make("p","statement-caption",s.rows.length+" transaksi · Nominal dalam rupiah (IDR)");
+ const table=statementTable(s,s.rows,0,true);
+ table.classList.add("export-ledger");
+ [...table.querySelectorAll("tbody tr")].forEach((tr,i)=>{const t=s.rows[i];if(t.credit)tr.cells[3].classList.add("positive");if(t.debit)tr.cells[4].classList.add("negative");tr.cells[5].classList.add("balance-cell");for(const j of [3,4,5]){const val=j===3?t.credit:j===4?t.debit:t.balance;tr.cells[j].textContent=j!==5&&!val?"–":new Intl.NumberFormat("id-ID").format(val)}});
+ const colWidths=["5%","13%","37%","15%","15%","15%"];[...table.querySelectorAll("col")].forEach((col,i)=>col.setAttribute("width",colWidths[i]));
+ const totals=table.createTFoot().insertRow();const label=totals.insertCell();label.colSpan=3;label.textContent="Total mutasi / saldo akhir";
+ for(const value of [s.rows.reduce((n,t)=>n+t.credit,0),s.rows.reduce((n,t)=>n+t.debit,0),s.closing]){const cell=totals.insertCell();cell.className="number";cell.textContent=new Intl.NumberFormat("id-ID").format(value)}
+ paper.append(mast,h,meta,summary,heading,caption);
+ if(!s.rows.length)paper.append(make("p","statement-empty","Tidak ada transaksi pada periode ini."));
+ paper.append(table);
+ if(s.categories.length){const categoryHead=make("h2","statement-section","Pengeluaran per kategori"),ct=make("table","category-ledger"),cg=make("colgroup");for(const width of ["49%","18%","33%"]){const col=make("col");col.setAttribute("width",width);cg.append(col)}ct.append(cg);const th=ct.createTHead().insertRow();for(const title of ["Kategori","Porsi","Jumlah (Rp)"]){const cell=make("th",title==="Kategori"?"":"number",title);th.append(cell)}const body=ct.createTBody();for(const category of s.categories){const tr=body.insertRow();tr.insertCell().textContent=category.label;const pct=tr.insertCell();pct.className="number";pct.textContent=s.expense?new Intl.NumberFormat("id-ID",{style:"percent",maximumFractionDigits:1}).format(category.total/s.expense):"0%";const value=tr.insertCell();value.className="number";value.textContent=new Intl.NumberFormat("id-ID").format(category.total)}paper.append(categoryHead,ct)}
+ const end=make("div","statement-disclaimer");end.append(make("p","","Dibuat "+periodDate.format(new Date(localDate()+"T00:00:00Z"))+" · Keuanganku / Flamboyan 4"),make("p","","Catatan pribadi pengguna, bukan rekening koran bank atau laporan keuangan lingkungan. Saldo berjalan mengikuti tanggal dan ID transaksi, bukan jam transaksi. Transfer internal antardompet tidak mengubah saldo gabungan."));paper.append(end);
+ const css=`@page{size:A4 portrait;margin:17mm 15mm}*{box-sizing:border-box}body{font:10pt/1.4 Arial,Helvetica,sans-serif;color:#182d36}.statement-mast{display:flex;justify-content:space-between;align-items:center;border-top:4pt solid #087e8b;padding:8pt 0 12pt;border-bottom:.6pt solid #d8e3e5}.statement-brand{font-size:11pt;font-weight:700;letter-spacing:1.5pt;color:#087e8b}.statement-tag{font-size:7.5pt;letter-spacing:.6pt;color:#526671}h1{font-size:25pt;letter-spacing:-.5pt;line-height:1.15;margin:15pt 0 13pt}small{display:block;color:#526671;font-size:8.5pt}.statement-meta{display:grid;grid-template-columns:1fr 1fr;gap:16pt;margin:0 0 15pt}.statement-meta>div:last-child{text-align:right}.statement-meta strong{display:block;font-size:10.5pt;margin-top:3pt;overflow-wrap:anywhere}.statement-overview{background:#eaf5f4;border-radius:8pt;padding:12pt 14pt;margin-bottom:17pt;break-inside:avoid}.statement-ending strong{display:block;color:#087e8b;font-size:24pt;line-height:1.2;margin:4pt 0 11pt;overflow-wrap:anywhere}.statement-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.6pt solid #cbdedd;padding-top:10pt;gap:10pt}.statement-metric strong{display:block;font-size:11pt;margin-top:3pt;overflow-wrap:anywhere}.positive{color:#11734f}.negative{color:#a64136}.statement-transfer{display:flex;flex-wrap:wrap;gap:5pt 16pt;border-top:.5pt solid #cbdedd;margin-top:9pt;padding-top:7pt;font-size:8.5pt}.statement-section{font-size:13pt;color:#182d36;margin:15pt 0 4pt}.statement-caption{font-size:8.5pt;color:#526671;margin:0 0 7pt}.statement-table,.category-ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}.statement-table th,.category-ledger th{text-align:left;background:#eaf2f3;color:#284c53;font-size:8.5pt;font-weight:700;padding:7pt 5pt;border:0}.statement-table td,.category-ledger td{padding:6pt 5pt;border:0;border-bottom:.5pt solid #dce6e8;vertical-align:top;overflow-wrap:anywhere}.statement-table th:first-child,.statement-table td:first-child{text-align:center;padding-inline:2pt}.statement-table small{display:block;font-size:8pt;color:#526671;margin-top:2pt;line-height:1.35;overflow-wrap:anywhere}.statement-table .number,.category-ledger .number{text-align:right;font-variant-numeric:tabular-nums}.statement-table .balance-cell{font-weight:700}.statement-table tfoot td{border-top:1pt solid #087e8b;border-bottom:0;background:#eaf5f4;font-weight:700;padding:8pt 5pt}.statement-table tfoot td:first-child{text-align:left}.statement-empty{padding:8pt;color:#526671}.statement-disclaimer{border-top:.6pt solid #d8e3e5;margin-top:18pt;padding-top:8pt;color:#526671;font-size:8pt}.statement-disclaimer p{margin:3pt 0;overflow-wrap:anywhere}tr{break-inside:avoid}`;
+
+ await engine.openHTML('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Keuangan Pribadi</title><style>'+css+'</style></head><body>'+paper.outerHTML+'</body></html>',{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,standardReport:false,size:"A4",orientation:"portrait",margins:"17mm 15mm"});
 }
 async function statementExport(kind){
  if(!ledger||busy)return;
