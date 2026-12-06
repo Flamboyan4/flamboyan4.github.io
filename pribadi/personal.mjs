@@ -123,10 +123,12 @@ function renderReminders(previewOnly=false){
  if(!items.length){const p=document.createElement("p");p.className="empty";p.textContent="Belum ada kebutuhan yang perlu diingatkan.";root.append(p)}
  const form=$("reminder-form"),sel=form.elements.wallet,old=sel.value;sel.replaceChildren(...activeWallets(ledger).map(w=>new Option(w.name,w.id)));sel.value=activeWallets(ledger).some(w=>w.id===old)?old:defaultWallet(ledger)?.id||"";
 }
-function openReminders(){if(!ledger)return;renderReminders();$("reminder-status").textContent="";$("reminder-dialog").showModal();refreshFields()}
+function openReminders(record=true){const dialog=$("reminder-dialog");if(!ledger||dialog.open)return;renderReminders();$("reminder-status").textContent="";if(record!==false&&history.state?.f4PersonalInbox!==true)history.pushState({...history.state,f4PersonalInbox:true},"",location.href);dialog.showModal();fitWalletDialogs();$("reminder-bell").setAttribute("aria-expanded","true");$("reminder-inbox-content").scrollTop=0;refreshFields();$("reminder-close").focus({preventScroll:true})}
 $("reminder-bell").addEventListener("click",openReminders);$("reminder-home").addEventListener("click",openReminders);
 $("reminder-close").addEventListener("click",()=>requestDialogClose($("reminder-dialog")));
-$("reminder-dialog").addEventListener("close",()=>{closeFields();$("reminder-form").hidden=true;$("routine-management").open=false;$("routine-suggestions").open=false});
+$("reminder-dialog").addEventListener("close",()=>{closeFields();$("reminder-form").hidden=true;$("routine-management").open=false;$("routine-suggestions").open=false;$("reminder-bell").setAttribute("aria-expanded","false");if(history.state?.f4PersonalInbox===true)history.back()});
+window.addEventListener("popstate",async()=>{const d=$("reminder-dialog");if(history.state?.f4PersonalInbox===true){if(ledger)openReminders(false);else{const state={...history.state};delete state.f4PersonalInbox;history.replaceState(state,"",location.href)}return}if(d.open){await requestDialogClose(d);if(d.open&&ledger)history.pushState({...history.state,f4PersonalInbox:true},"",location.href)}});
+if(history.state?.f4PersonalInbox===true){const state={...history.state};delete state.f4PersonalInbox;history.replaceState(state,"",location.href)}
 $("reminder-add").addEventListener("click",()=>{const f=$("reminder-form");f.hidden=!f.hidden;if(!f.hidden){f.reset();const today=localDate();f.elements.due.min=new Date(Date.parse(today+"T00:00:00Z")+86400000).toISOString().slice(0,10);f.elements.due.value=addMonths(today,1);f.elements.wallet.value=defaultWallet(ledger)?.id||"";refreshFields();f.elements.category.focus()}});
 $("reminder-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;const f=e.currentTarget,v=f.elements,today=localDate(),due=v.due.value;try{assertActiveWallet(ledger,v.wallet.value);if(due<=today)throw Error("Pilih tanggal mendatang.");const item={id:crypto.randomUUID(),kind:"bill",type:"expense",wallet:v.wallet.value,target:null,amount:Number(v.amount.value),category:v.category.value.trim(),note:"",anchor:today,firstDue:due,interval:Number(v.interval.value),priority:"unknown"};if((ledger.templates||[]).some(t=>t.kind==="bill"&&t.type==="expense"&&t.wallet===item.wallet&&t.category.toLowerCase()===item.category.toLowerCase()&&t.firstDue===item.firstDue&&t.interval===item.interval))throw Error("Pengingat ini sudah ada.");await save({...ledger,templates:[...(ledger.templates||[]),item]},"wallets");f.reset();f.hidden=true;renderReminders();$("reminder-status").textContent="Pengingat tersimpan."}catch(e){$("reminder-status").textContent=e.message}});
 function renderRoutines(){
@@ -702,7 +704,7 @@ function openWalletActions(id){
 function fitWalletDialogs(){
  const vv=window.visualViewport,h=vv?.height||innerHeight,top=vv?.offsetTop||0;
  // Modal sheets overlay the dock; only the visual viewport (including keyboard) sets the bottom inset.
- for(const el of document.querySelectorAll("dialog.personal-dialog[open],dialog.f4-site-dialog[open]")){
+ for(const el of document.querySelectorAll("dialog.personal-dialog[open],dialog.personal-inbox[open],dialog.f4-site-dialog[open]")){
   el.style.setProperty("--dialog-vh",h+"px");el.style.setProperty("--dialog-top",top+"px");el.style.removeProperty("--sheet-gap");el.style.setProperty("--sheet-bottom",Math.max(0,innerHeight-top-h)+"px")
  }
 }
@@ -999,8 +1001,8 @@ function installSheetHandle(dialog){
 }
 
 async function requestDialogClose(dialog){if(busy||!dialog.open)return;if(dialogDirty.has(dialog)&&!await confirmPersonal("Isian yang belum disimpan akan hilang.",{title:"Tutup formulir?",okText:"Tutup"}))return;if(busy||!dialog.open)return;closeFields();dialog.close()}
-for(const dialog of document.querySelectorAll("dialog.personal-dialog")){
- installSheetHandle(dialog);
+for(const dialog of document.querySelectorAll("dialog.personal-dialog,dialog.personal-inbox")){
+ if(dialog.matches(".personal-dialog"))installSheetHandle(dialog);
  let down=null,backdropTap=false;
  const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
  dialog.addEventListener("input",e=>{if(e.target.closest("form"))dialogDirty.add(dialog)});
