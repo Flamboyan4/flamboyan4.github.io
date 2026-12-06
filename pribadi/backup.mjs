@@ -1,4 +1,4 @@
-import {openPart,combineParts,validPart,importKey,sealPart} from "./vault.mjs?v=20261206-priority-v55";
+import {openPart,combineParts,validPart,importKey,sealPart} from "./vault.mjs?v=20261206-settings-manager-v60";
 export const BACKUP_LIMIT=320*1024*1024;
 export function parseRecovery(data,owner,extractable=false){
  if(!data||data.format!=="f4-personal-recovery-v1"||data.owner!==owner||typeof data.recovery!=="string"||! /^[A-Za-z0-9+/]{43}=$/.test(data.recovery))throw Error("File kunci bukan milik akun ini atau format tidak valid.");
