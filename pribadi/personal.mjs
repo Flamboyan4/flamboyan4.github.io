@@ -4,7 +4,7 @@ import {detectRecurring,routineForecast,frequencyLabel,addMonths} from "./routin
 import {analyzeExpenses,expenseTips,priorityLabel} from "./expense-analysis.mjs";
 import {buildStatement,kindLabel} from "./statement.mjs";
 import {budgetOverview,goalOverview,categoryKey} from "./planning.mjs";
-import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-mobile-sheet-v43";
+import {installFields,refreshFields,closeFields,shortDate} from "./fields.mjs?v=20261206-report-polish-v51";
 import {wealthOverview,makeSettlement,settlementEntries} from "./wealth.mjs";
 import {forecastMonth} from "./forecast.mjs";
 import {billOccurrences,nextBillOccurrence,assertBillPayment,calendarModel,upcomingBills} from "./bills.mjs?v=20261206-reminders-v1";
@@ -191,7 +191,14 @@ function priorityControl(t){
  catch(e){select.value=t.priority||"unknown";message(e.message)}finally{select.disabled=false}
  });return select;
 }
-function analysisRow(t){const el=row(t.category+(t.note?" · "+t.note:""),t.date+" · "+priorityLabel(t.priority),amount(t.amount));el.classList.add("analysis-tx");el.append(priorityControl(t),planControl(t));return el}
+function analysisRow(t){
+ const title=t.note||t.product?.name||t.category,el=row(title,[title!==t.category?t.category:"",shortDate(t.date)].filter(Boolean).join(" · "),amount(t.amount));el.classList.add("analysis-tx");
+ const controls=document.createElement("div");controls.className="analysis-controls";
+ for(const [caption,control] of [["Prioritas",priorityControl(t)],["Rencana pembelian",planControl(t)]]){
+  const group=document.createElement("div"),label=document.createElement("span");group.className="analysis-control";label.textContent=caption;group.append(label,control);controls.append(group)
+ }
+ el.append(controls);return el
+}
 let analysisSelection=null;
 function visualBar(value,max,kind){
  const bar=document.createElement("progress");bar.className="visual-bar "+kind;bar.max=Math.max(1,max);bar.value=Math.max(0,value);return bar
@@ -304,10 +311,10 @@ function statementTable(s,rows,offset=0,plain=false){
  if(plain){const cols=document.createElement("colgroup");for(const width of ["5%","15%","32%","16%","16%","16%"]){const col=document.createElement("col");col.setAttribute("width",width);cols.append(col)}table.prepend(cols)}
  const body=document.createElement("tbody"),money=plain?n=>fmt.format(n):amount;
  rows.forEach((t,i)=>{
-  const tr=document.createElement("tr");if(!plain)tr.dataset.flow=t.credit?"in":t.debit?"out":"transfer";const description=t.kind==="internal"?"Transfer internal":plain?kindLabel(t.kind)+" · "+t.category:t.category||kindLabel(t.kind);
+  const tr=document.createElement("tr");if(!plain)tr.dataset.flow=t.credit?"in":t.debit?"out":"transfer";const description=t.note||t.category||kindLabel(t.kind);
   const vals=[offset+i+1,shortDate(t.date),description,t.credit?money(t.credit):"—",t.debit?money(t.debit):"—",money(t.balance)];
   vals.forEach((v,j)=>{const td=document.createElement("td");td.textContent=String(v);td.dataset.label=labels[j];if(j===1)td.className="date";if(j>=3)td.className="number";
-   if(j===2){if(!plain){const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"statement-row-icon"});icon.append(chartSvg("path",{d:t.credit?"M17 7 7 17M7 7v10h10":t.debit?"M7 17 17 7M7 7h10v10":"M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"}));td.prepend(icon)}const detail=document.createElement("small");detail.textContent=[!plain&&t.kind!=="income"&&t.kind!=="expense"&&t.kind!=="internal"?kindLabel(t.kind):"",t.source,t.target?"ke "+t.target:"",t.kind==="internal"?"Nominal transfer "+money(t.amount):"",t.note].filter(Boolean).join(" · ");td.append(detail)}tr.append(td)});
+   if(j===2){if(!plain){const icon=chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"statement-row-icon"});icon.append(chartSvg("path",{d:t.credit?"M17 7 7 17M7 7v10h10":t.debit?"M7 17 17 7M7 7h10v10":"M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"}));td.prepend(icon)}const detail=document.createElement("small");detail.textContent=[description!==t.category?t.category:"",[t.source,t.target].filter(Boolean).join(" → "),t.kind==="internal"?"Nominal transfer "+money(t.amount):""].filter(Boolean).join(" · ");td.append(detail)}tr.append(td)});
   body.append(tr);
  });table.append(body);return table;
 }
