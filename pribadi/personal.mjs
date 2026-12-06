@@ -732,7 +732,7 @@ function syncWalletSlider(){
  const last=cards.reduce((n,card,i)=>card.offsetLeft-cards[0].offsetLeft<walletTrack.scrollLeft+walletTrack.clientWidth-2?i:n,0);
  $("home-wallet-position").textContent=overflow?(Math.max(0,first)+1)+"–"+(last+1)+" / "+cards.length:"";
 }
-function moveWalletSlider(direction){const card=walletTrack.querySelector(".home-wallet-card");if(!card)return;walletTrack.scrollBy({left:direction*(card.getBoundingClientRect().width+10),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}
+function moveWalletSlider(direction){const card=walletTrack.querySelector(".home-wallet-card");if(!card)return;walletTrack.scrollBy({left:direction*(card.getBoundingClientRect().width+(parseFloat(getComputedStyle(walletTrack).columnGap)||0)),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})}
 $("home-wallet-prev").addEventListener("click",()=>moveWalletSlider(-1));$("home-wallet-next").addEventListener("click",()=>moveWalletSlider(1));
 walletTrack.addEventListener("scroll",syncWalletSlider,{passive:true});new ResizeObserver(syncWalletSlider).observe(walletTrack);
 function homeWalletCard(w,s,color){
