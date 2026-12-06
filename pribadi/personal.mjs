@@ -635,7 +635,7 @@ const walletBrandCatalog=[
 function walletBrand(w){
  if(w.appearance==="manual")return null;
  const name=String(w.name||"").normalize("NFKC").trim();
- const brand=walletBrandCatalog.find(([id,label,kind,color,pattern])=>pattern.test(name)&&(id!=="dana"||/^dana$/i.test(name)||w.kind==="ewallet"||/^DANA\s/.test(name)&&!/^DANA\s+(?:darurat|tabungan|tujuan|pensiun)\b/i.test(name)));
+ const brand=walletBrandCatalog.find(([id,label,kind,color,pattern])=>pattern.test(name)&&(id!=="dana"||!/^dana\s+(?:darurat|tabungan|tujuan|pensiun)\b/i.test(name)&&(/^dana$/i.test(name)||w.kind==="ewallet"||/^DANA\s/.test(name))));
  return brand?{id:brand[0],label:brand[1],kind:brand[2],color:brand[3]}:null
 }
 const kindIcons={cash:"wallet",bank:"bank",ewallet:"phone",savings:"shield",other:"coins"};
