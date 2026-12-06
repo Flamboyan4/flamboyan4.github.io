@@ -23,7 +23,7 @@ try{
  {
   const page=await browser.newPage({viewport:{width:390,height:800}}),errors=[];let version=0,downloads=0;const posts=[],records=new Map(),owner="account:new-fixture";const accountKey=await newKey(true);let enrolled=false;
   page.on("pageerror",e=>errors.push(e.message));page.on("download",()=>downloads++);
-  await page.route("https://api.flamboyan4.web.id/**",async route=>{
+  const accountRoute=async route=>{
    const req=route.request(),url=new URL(req.url()),headers={"access-control-allow-origin":origin,"access-control-allow-credentials":"true","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type"};
    const send=(status,data)=>route.fulfill({status,contentType:"application/json",headers,body:JSON.stringify(data)});
    if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
@@ -32,7 +32,7 @@ try{
    if(url.searchParams.get("check")==="1")return send(200,state());
    if(url.searchParams.has("parts"))return send(200,{...state(),records:url.searchParams.get("parts").split(",").map(p=>records.get(p))});
    return send(200,{...state(),keyMode:enrolled?"managed":"empty",...(enrolled?{managedKey:accountKey.recovery}:{}),parts:[...records.values()].map(({part,revision})=>({part,revision}))});
-  });
+  };await page.route("https://api.flamboyan4.web.id/**",accountRoute);
   await page.goto(origin+"/pribadi/");await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.equal(posts.length,0);assert.equal(downloads,0);
   assert.match(await page.locator("#home-wallets").innerText(),/Tunai/);
   await page.locator('[data-action="income"]').click();assert.equal(await page.locator('#transaction-form select[name="wallet"]').inputValue(),"cash");
@@ -43,7 +43,15 @@ try{
   await page.evaluate(async()=>{const m=await import("/pribadi/vault.mjs");await m.deviceKey("account:new-fixture|0",null);await m.cachedParts("account:new-fixture|0",null)});
   await page.reload();await page.locator("#dock").waitFor({state:"visible",timeout:15000});assert.match(await page.locator("#recent").innerText(),/Uji awal/);
   await page.locator('[data-nav="settings"]').click();assert.equal(await page.locator("#backup-options").isVisible(),false);assert.equal(await page.locator("#legacy-security").isVisible(),false);assert.equal(await page.locator("#export-personal").isVisible(),true);
-  assert.equal((await openPart(accountKey.key,owner,posts[1])).transactions[0].amount,25000);assert.equal(downloads,0);assert.deepEqual(errors,[]);await page.close();
+  assert.equal((await openPart(accountKey.key,owner,posts[1])).transactions[0].amount,25000);assert.equal(downloads,0);
+  const second=await browser.newPage({viewport:{width:1366,height:800}});second.on("pageerror",e=>errors.push(e.message));await second.route("https://api.flamboyan4.web.id/**",accountRoute);
+  await second.goto(origin+"/pribadi/");await second.locator("#dock").waitFor({state:"visible",timeout:15000});assert.match(await second.locator("#recent").innerText(),/Uji awal/);
+  await second.locator('[data-action="income"]').click();await second.locator('#transaction-form input[name="amount"]').fill("15000");await second.locator('#transaction-form input[name="category"]').fill("Dari PC");await second.locator('#transaction-form button:not([type])').click();await second.waitForFunction(()=>document.querySelector("#transaction-status").textContent.includes("Tersimpan"));
+  await page.locator("#refresh-data").click();await page.waitForFunction(()=>document.querySelector("#backup-status").textContent.includes("sudah diperbarui"));
+  assert.equal(await page.locator("#dock").isVisible(),true);assert.equal(await page.locator('[data-nav="settings"]').getAttribute("aria-current"),"page");
+  await page.locator('[data-nav="home"]').click();assert.match(await page.locator("#recent").innerText(),/Dari PC/);
+  await page.locator("#privacy").click();assert.match(await page.locator("#total").innerText(),/40\.000/);
+  assert.equal(posts.length,3);assert.deepEqual(errors,[]);await second.close();await page.close();console.log("TWO_BROWSER_CONTEXTS_ONE_ACCOUNT_SYNC_OK");
   console.log("FIRST_OPEN_NO_ACTIVATION_NO_DOWNLOAD_OK");
  }
  for(const width of [390,768,1366]){

@@ -589,7 +589,7 @@ async function save(next,part){
   await cachedParts(keyScope(currentOwner,g),[...records.values()]).catch(()=>{});
   if(stamp!==epoch)return;
   render();message("Tersimpan.");
- }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
+ }catch(e){if(e.status===401||e.status===403)lock("Sesi atau akses berakhir. Login kembali.");else if(e.status===409){if(e.message==="Sesi akun berubah.")lock(e.message);else if(managedAccess){checkAgain=true;e.message="Catatan diperbarui dari perangkat lain. Isian belum disimpan; periksa lalu simpan kembali."}else {lock("Konflik data. Muat ulang sebelum menyimpan kembali.");button("Muat ulang",()=>location.reload())}}throw e}finally{finishBusy()}
 }
 async function enrollAccount(data,legacyKey,stamp){
  const response=await request(endpoint+"?action=key",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({expectedOwner:data.owner,expectedGeneration:data.generation,expectedVersion:data.version,legacyKey})});
@@ -657,26 +657,44 @@ $("month").addEventListener("change",()=>{if(ledger)render()});
 const sessionChannel=typeof BroadcastChannel==="function"?new BroadcastChannel("f4-session"):null;
 if(sessionChannel)sessionChannel.onmessage=e=>{if(e.data?.type==="logout"){lock("Sesi telah berakhir.");location.replace("/")}else if(e.data?.type==="login"&&ledger){void checkSession(true)}};
 $("logout").addEventListener("click",async()=>{if(busy)return;try{await request("/api/auth/logout",{method:"POST"});sessionChannel?.postMessage({type:"logout"});lock("Anda telah keluar.");location.replace("/")}catch(e){message(e.message)}});
-// No vault download or D1 private-table query just to check an active session.
+// Lightweight version check; fetch changed encrypted parts only when needed.
 let checking=false,lastCheck=0,checkAgain=false;
 function finishBusy(){busy=false;if(checkAgain&&ledger&&!document.hidden){checkAgain=false;queueMicrotask(()=>void checkSession(true))}}
-async function checkSession(force=false){
+async function checkSession(force=false,manual=false){
  if(!ledger)return;if(busy){if(force)checkAgain=true;return}if(checking){if(force)checkAgain=true;return}if(!force&&Date.now()-lastCheck<120000)return;
  checking=true;const stamp=epoch,expected=owner,g=generation,v=version;
- try{const data=await request(endpoint+"?check=1");assertSession(data,expected,stamp);if(busy||g!==generation||v!==version){checkAgain=true;return}if(data.generation!==g||data.version!==v){lock("Data berubah di perangkat lain. Sinkronkan kembali.");button("Muat ulang",()=>location.reload());return}lastCheck=Date.now();}
- catch(e){if(stamp===epoch){lock(e.code==="private_budget_exhausted"?e.message:e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.");if(e.code==="private_budget_exhausted")link()}}
+ try{
+  const data=await request(endpoint+"?check=1");assertSession(data,expected,stamp);validState(data);
+  if(busy||g!==generation||v!==version){checkAgain=true;return}
+  if(data.generation!==g){lock("Data pribadi telah direset pada perangkat lain.");button("Buka kembali",()=>location.reload());return}
+  if(data.version!==v){
+   if(!managedAccess){lock("Data berubah di perangkat lain. Sinkronkan kembali.");button("Muat ulang",()=>location.reload());return}
+   busy=true;
+   try{
+    const fresh=await request(endpoint);assertSession(fresh,expected,stamp);validState(fresh);
+    if(fresh.generation!==g){lock("Data pribadi telah direset pada perangkat lain.");button("Buka kembali",()=>location.reload());return}
+    if(fresh.keyMode!=="managed")throw Error("Akses akun tidak dapat diverifikasi.");
+    // Keep the mounted shell, current navigation and user-entered fields. Never replay a stale write.
+    await loadParts(fresh,key,stamp,{verifyManifest:true});
+    if(stamp!==epoch)return;render();if(manual)backupStatus("Catatan sudah diperbarui.");
+   }finally{finishBusy()}
+  }else if(manual)backupStatus("Catatan sudah terbaru.");
+  lastCheck=Date.now();
+ }
+ catch(e){if(stamp===epoch){if(managedAccess&&e.status!==401&&e.status!==403&&e.message!=="Sesi akun berubah."){if(manual)backupStatus("Belum dapat menyinkronkan. Coba kembali saat koneksi tersedia.");lastCheck=Date.now()}else{lock(e.code==="private_budget_exhausted"?e.message:e.status===401?"Sesi berakhir. Login kembali.":"Sesi tidak dapat diverifikasi. Muat ulang saat koneksi tersedia.");if(e.code==="private_budget_exhausted")link()}}}
  finally{checking=false;if(checkAgain&&!busy&&ledger&&!document.hidden){checkAgain=false;queueMicrotask(()=>void checkSession(true))}}
 }
 // Switching browser tabs is not navigation. Keep the mounted shell, page, scroll and draft.
-window.addEventListener("focus",()=>{if(!document.hidden)void checkSession(false)});
+const checkOnReturn=()=>{if(!document.hidden)void checkSession(managedAccess&&Date.now()-lastCheck>=30000)};
+window.addEventListener("focus",checkOnReturn);
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){if(ledger&&visible){visible=false;updatePrivacy();render()}}
- else if(ledger)void checkSession(false);
+ else if(ledger)checkOnReturn();
 });
 setInterval(()=>{if(!document.hidden)checkSession(false)},120000);
 window.addEventListener("pagehide",()=>{if(ledger)lock("Verifikasi sesi diperlukan.")});
 window.addEventListener("pageshow",e=>{if(e.persisted){if(ledger)void checkSession(true);else location.reload()}});
-$("refresh-data").addEventListener("click",()=>{if(!busy)location.reload()});
+$("refresh-data").addEventListener("click",()=>{if(!busy){if(managedAccess){backupStatus("Memeriksa catatan terbaru…");void checkSession(true,true)}else location.reload()}});
 function backupStatus(s){$("backup-status").textContent=s}
 function downloadBackup(data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})),a=document.createElement("a");
