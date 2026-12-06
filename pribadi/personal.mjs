@@ -732,6 +732,7 @@ for(const field of ["kind","icon","color","autoAppearance"])$("wallet-form").ele
 $("wallet-form").elements.name.addEventListener("input",()=>updateWalletAppearance(true));
 
 function render(){
+ renderSettings();
  $("restore-empty").hidden=managedAccess||records.size!==0;$("backup-export").disabled=records.size===0;$("recovery-download").disabled=!key?.extractable;
  $("backup-options").hidden=managedAccess;$("legacy-security").hidden=managedAccess;$("export-personal").hidden=!managedAccess;$("advanced-options").hidden=linkedAccess;
  $("security-description").textContent=linkedAccess?"Terhubung ke ruang Keuanganku yang sama dengan akun pemilik.":managedAccess?"Catatan tersimpan otomatis. Login dengan akun Flamboyan 4 untuk mengaksesnya di HP atau komputer.":"Catatan lama dilindungi pada perangkat ini. Pemulihan lama hanya diperlukan jika berganti perangkat.";
@@ -837,8 +838,35 @@ const transactionWide=matchMedia("(min-width:1024px)");transactionWide.addEventL
 function setTransactionView(view){transactionView=view;closeFields();document.querySelector('[data-panel="transactions"]').dataset.view=view;document.querySelectorAll("[data-transaction-panel]").forEach(x=>x.hidden=!transactionWide.matches&&x.dataset.transactionPanel!==view);document.querySelectorAll("[data-transaction-view]").forEach(x=>{x.setAttribute("aria-pressed",String(x.dataset.transactionView===view));x.hidden=false});refreshFields()}
 document.querySelectorAll("[data-transaction-view]").forEach(b=>b.addEventListener("click",()=>{if(ledger){setTransactionView(b.dataset.transactionView);message("");scrollPageTop()}}));
 function navigate(next){$("statement-export-menu").open=false;closeFields();page=next;document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==next);document.querySelectorAll("[data-nav]").forEach(x=>x.dataset.nav===next?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));$("page-heading").hidden=next!=="reports";const tabs=$("page-tabs"),currentTabs=tabs.firstElementChild;if(currentTabs&&next!=="reports")$("report-tab-home").append(currentTabs);if(next==="reports"&&!tabs.firstElementChild)tabs.append($("report-tab-home").firstElementChild);message("");scrollPageTop()}
+let settingsPrefs={hideBalance:true,period:"month"};
+const periodNames={month:"Bulan ini",previous:"Bulan lalu",year:"Tahun ini"};
+function settingsKey(){return "f4-personal-preferences:"+owner}
+function loadSettingsPreferences(){
+ settingsPrefs={hideBalance:true,period:"month"};
+ try{const raw=JSON.parse(localStorage.getItem(settingsKey())||"null");if(raw&&typeof raw==="object"){if(typeof raw.hideBalance==="boolean")settingsPrefs.hideBalance=raw.hideBalance;if(Object.hasOwn(periodNames,raw.period))settingsPrefs.period=raw.period}}catch{}
+}
+function persistSettingsPreferences(){
+ try{localStorage.setItem(settingsKey(),JSON.stringify(settingsPrefs));message("Preferensi perangkat tersimpan.",true)}catch{message("Preferensi berlaku pada sesi ini; penyimpanan perangkat tidak tersedia.")}
+ renderSettings();
+}
+function renderSettings(){
+ $("settings-privacy").setAttribute("aria-checked",String(settingsPrefs.hideBalance));
+ $("settings-period-label").textContent=periodNames[settingsPrefs.period];
+ document.querySelectorAll("[data-default-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.defaultPeriod===settingsPrefs.period)));
+ $("settings-access-label").textContent=linkedAccess?"Akun tertaut":"Akun pemilik";
+ $("settings-access-note").textContent=linkedAccess?"Anda dapat mencatat dan mengelola keuangan bersama. Pengaturan hak akses dan penghapusan seluruh data tetap menjadi wewenang pemilik.":"Akun ini merupakan pemilik catatan. Pengaturan akses bersama dikelola melalui pengelola akun Flamboyan 4.";
+}
+$("settings-privacy").addEventListener("click",()=>{if(!ledger)return;settingsPrefs.hideBalance=!settingsPrefs.hideBalance;visible=!settingsPrefs.hideBalance;updatePrivacy();renderHome();persistSettingsPreferences()});
+document.querySelectorAll("[data-default-period]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||!Object.hasOwn(periodNames,b.dataset.defaultPeriod))return;settingsPrefs.period=b.dataset.defaultPeriod;$("statement-preset").value=settingsPrefs.period;statementPage=0;renderStatement();refreshFields();persistSettingsPreferences()}));
+$("settings-reminders").addEventListener("click",()=>openReminders());
+$("settings-routines").addEventListener("click",()=>{if(!ledger)return;openReminders();$("routine-management").open=true;$("routine-management").scrollIntoView({block:"start"})});
+$("settings-wallets").addEventListener("click",()=>{if(ledger)navigate("wallets")});
+$("settings-favorites").addEventListener("click",()=>{if(!ledger)return;navigate("transactions");setTransactionView("history");historyStarOnly=true;historyMonth="";historyPage=0;$("history-search").value="";$("history-favorites").setAttribute("aria-pressed","true");renderHistory();$("history-search").scrollIntoView({block:"nearest"})});
+$("settings-priorities").addEventListener("click",()=>{if(!ledger)return;navigate("reports");setReportView("analysis");$("analysis-priority").scrollIntoView({block:"center"})});
+$("settings-categories").addEventListener("click",()=>{if(ledger&&!busy)openCategory("manage","expense")});
 function updatePrivacy(){const b=$("privacy"),label=visible?"Sembunyikan nominal":"Tampilkan nominal";b.setAttribute("aria-label",label);b.title=label;b.setAttribute("aria-pressed",String(visible));b.querySelector("path").setAttribute("d",visible?"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z":"M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.2 5.3A11 11 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.1 3.8M6.5 6.5C3.7 8.6 2 12 2 12s4 7 10 7a10 10 0 0 0 4.4-1")}
 function resetPersonalIdentity(){
+ $("settings-profile-name").textContent="Ruang pribadi Anda";
  $("personal-greeting").textContent="Keuanganku";$("personal-greeting").removeAttribute("title");const photo=$("personal-avatar-photo");photo.hidden=true;photo.removeAttribute("src");const initials=$("personal-avatar-initials");initials.replaceChildren(chartSvg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"}));initials.firstChild.append(chartSvg("path",{d:"M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",fill:"none",stroke:"currentColor","stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round"}));initials.hidden=false;
 }
 async function loadPersonalIdentity(){
@@ -849,14 +877,14 @@ async function loadPersonalIdentity(){
   const name=String(linkedAccess?data.capabilities?.personalFinanceName||"":account.displayName||data.member?.nama||account.username||"").trim().replace(/\s+/g," ");if(!name)return;
   const parts=name.split(" "),title=/^(pak|bapak|bu|ibu|mas|mbak)$/i.test(parts[0]),first=title&&parts[1]?parts[0]+" "+parts[1]:parts[0];
   const greeting=/^heri(?: juwandi)?$/i.test(name)?"Pak Heri":first.replace(/^./,v=>v.toUpperCase());
-  $("personal-greeting").textContent="Halo, "+greeting;$("personal-greeting").title=name;
+  $("personal-greeting").textContent="Halo, "+greeting;$("personal-greeting").title=name;$("settings-profile-name").textContent=name;
   const words=title?parts.slice(1):parts;$("personal-avatar-initials").textContent=words.slice(0,2).map(v=>Array.from(v)[0]?.toLocaleUpperCase("id-ID")||"").join("");
   if(!linkedAccess&&["anggota","admin","superadmin"].includes(account.role)){$("personal-avatar-photo").src=API+"/api/member/avatar"}
  }catch{/* Profile failure does not block finance. Keep the generic header. */}
 }
 $("personal-avatar-photo").addEventListener("load",()=>{const photo=$("personal-avatar-photo");if(!owner||!photo.hasAttribute("src"))return;photo.hidden=false;$("personal-avatar-initials").hidden=true});
 $("personal-avatar-photo").addEventListener("error",()=>{$("personal-avatar-photo").hidden=true;$("personal-avatar-initials").hidden=false});
-function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;visible=false;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value="month";$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");finishPull();restoreReleaseNavigation()}
+function show(){void loadPersonalIdentity();page="home";lastCheck=Date.now();setSyncState("ready");$("backup-options").open=false;$("advanced-options").open=false;loadSettingsPreferences();visible=!settingsPrefs.hideBalance;updatePrivacy();setTransactionView("entry");$("gate").hidden=true;$("app").hidden=false;$("dock").hidden=false;form.elements.date.value=localDate();$("wealth-form").elements.asOf.value=localDate();$("statement-preset").value=settingsPrefs.period;$("budget-month").value=localDate().slice(0,7);statementPage=0;setReportView("statement");render();navigate("home");document.body.removeAttribute("data-personal-loading");finishPull();restoreReleaseNavigation()}
 function validState(data){if(!Number.isSafeInteger(data.generation)||data.generation<0||!Number.isSafeInteger(data.version)||data.version<0)throw Error("Versi data tidak valid.");return data}
 const keyScope=(account,g)=>account+"|"+g;
 function assertSession(data,expected,stamp){
@@ -967,14 +995,18 @@ function renderCategories(preferred){
  sel.replaceChildren(new Option("Pilih kategori",""),new Option("+ Tambah kategori",NEW_CATEGORY),new Option("Kelola kategori",MANAGE_CATEGORY),...options.map(x=>new Option(x.name,x.name)));
  sel.options[0].disabled=true;sel.value=chosen;lastEntryCategory=sel.value;refreshFields();
 }
+let managedCategoryType=null;
+function activeCategoryType(){return managedCategoryType||form.elements.type.value}
 function renderCategoryManager(){
+ document.querySelectorAll("[data-category-type]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.categoryType===activeCategoryType())));
  const root=$("category-list");root.replaceChildren();
- for(const item of categoriesFor(form.elements.type.value)){const el=document.createElement("div"),name=document.createElement("span"),button=document.createElement("button");el.className="category-manage-row";name.textContent=item.name;button.type="button";button.className="outline";button.textContent=item.archived?"Aktifkan":"Arsipkan";button.addEventListener("click",async()=>{if(busy||!ledger)return;try{await saveCategory(item.name,!item.archived);if(item.name===form.elements.category.value&&!item.archived)renderCategories("");renderCategoryManager()}catch(e){setStatus("category-status",e.message)}});el.append(name,button);root.append(el)}
+ for(const item of categoriesFor(activeCategoryType())){const el=document.createElement("div"),name=document.createElement("span"),button=document.createElement("button");el.className="category-manage-row";name.textContent=item.name;button.type="button";button.className="outline";button.textContent=item.archived?"Aktifkan":"Arsipkan";button.addEventListener("click",async()=>{if(busy||!ledger)return;try{await saveCategory(item.name,!item.archived);if(activeCategoryType()===form.elements.type.value&&item.name===form.elements.category.value&&!item.archived)renderCategories("");renderCategoryManager()}catch(e){setStatus("category-status",e.message)}});el.append(name,button);root.append(el)}
 }
-async function saveCategory(name,archived=false){const type=form.elements.type.value,k=categoryKey(name);const settings=(ledger.categorySettings||[]).filter(x=>x.type!==type||categoryKey(x.name)!==k);await save({...ledger,categorySettings:[...settings,{type,name,archived}]},"wallets")}
-function openCategory(mode){categoryMode=mode;$("category-title").textContent=mode==="pick"?"Kategori baru":"Kelola kategori";$("category-list").hidden=mode==="pick";$("category-form").reset();setStatus("category-status","");if(mode!=="pick")renderCategoryManager();closeFields();$("category-dialog").showModal();$("category-form").elements.name.focus()}
+async function saveCategory(name,archived=false){const type=activeCategoryType(),k=categoryKey(name);const settings=(ledger.categorySettings||[]).filter(x=>x.type!==type||categoryKey(x.name)!==k);await save({...ledger,categorySettings:[...settings,{type,name,archived}]},"wallets")}
+function openCategory(mode,type=null){categoryMode=mode;managedCategoryType=type;$("category-type-switch").hidden=mode!=="manage";$("category-title").textContent=mode==="pick"?"Kategori baru":"Kelola kategori";$("category-list").hidden=mode==="pick";$("category-form").reset();setStatus("category-status","");if(mode!=="pick")renderCategoryManager();closeFields();$("category-dialog").showModal();$("category-form").elements.name.focus()}
+document.querySelectorAll("[data-category-type]").forEach(b=>b.addEventListener("click",()=>{if(!ledger||busy)return;managedCategoryType=b.dataset.categoryType;renderCategoryManager();setStatus("category-status","")}));
 form.elements.category.addEventListener("change",()=>{const value=form.elements.category.value;if([NEW_CATEGORY,MANAGE_CATEGORY].includes(value)){form.elements.category.value=lastEntryCategory;refreshFields();if(ledger&&!busy)openCategory(value===NEW_CATEGORY?"pick":"manage");return}lastEntryCategory=value;if(activeTemplate&&!activeBillDue)clearTemplate()});
-$("category-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;const name=e.currentTarget.elements.name.value.trim().replace(/\s+/g," ");if(!name||[NEW_CATEGORY,MANAGE_CATEGORY].includes(name))return;const existing=categoriesFor(form.elements.type.value).find(x=>categoryKey(x.name)===categoryKey(name));try{if(categoryMode==="pick"){if(existing?.archived){await saveCategory(existing.name,false)}renderCategories(existing?.name||name);$("category-dialog").close()}else{await saveCategory(existing?.name||name);renderCategoryManager();e.currentTarget.reset();setStatus("category-status","Kategori tersimpan.",true)}}catch(error){setStatus("category-status",error.message)}});
+$("category-form").addEventListener("submit",async e=>{e.preventDefault();if(!ledger||busy)return;const name=e.currentTarget.elements.name.value.trim().replace(/\s+/g," ");if(!name||[NEW_CATEGORY,MANAGE_CATEGORY].includes(name))return;const existing=categoriesFor(activeCategoryType()).find(x=>categoryKey(x.name)===categoryKey(name));try{if(categoryMode==="pick"){if(existing?.archived){await saveCategory(existing.name,false)}renderCategories(existing?.name||name);$("category-dialog").close()}else{await saveCategory(existing?.name||name);renderCategoryManager();e.currentTarget.reset();setStatus("category-status","Kategori tersimpan.",true)}}catch(error){setStatus("category-status",error.message)}});
 function syncOptionalProduct(v){const enabled=!!v.productName.value.trim();v.quantity.disabled=!enabled;v.unit.disabled=!enabled;refreshFields()}
 function optionalProduct(v){const name=v.productName.value.trim();if(!name)return null;const quantity=v.quantity.value===""?1:Number(v.quantity.value);if(!Number.isFinite(quantity)||quantity<.001||quantity>1000000||Math.abs(quantity*1000-Math.round(quantity*1000))>.00001)throw Error("Jumlah barang tidak valid.");return {name,quantity,unit:v.unit.value}}
 for(const id of ["details-form","correction-form"]){const v=$(id).elements;v.productName.addEventListener("input",()=>syncOptionalProduct(v))}
