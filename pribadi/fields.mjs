@@ -9,7 +9,7 @@ const states=new WeakMap();let opened=null,observer=null,scheduled=false;
 const svgNS="http://www.w3.org/2000/svg";
 function icon(path){const s=document.createElementNS(svgNS,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");const p=document.createElementNS(svgNS,"path");p.setAttribute("d",path);s.append(p);return s}
 function btn(text,fn,cls=""){const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.addEventListener("click",fn);return b}
-function close(restore=false){if(!opened)return;const s=opened;opened=null;s.pop.hidden=true;s.trigger.setAttribute("aria-expanded","false");if(restore&&s.trigger.isConnected)s.trigger.focus()}
+function close(restore=false){if(!opened)return;const s=opened;opened=null;if(typeof s.pop.hidePopover==="function"&&s.pop.matches(":popover-open"))s.pop.hidePopover();s.pop.hidden=true;s.trigger.setAttribute("aria-expanded","false");if(restore&&s.trigger.isConnected)s.trigger.focus()}
 export function closeFields(){close()}
 function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOptions[0]:null;
  const value=n.tagName==="SELECT"?(selected?.value?selected.textContent:""):shortDate(n.value);
@@ -20,16 +20,17 @@ function sync(s){const n=s.native,selected=n.tagName==="SELECT"?n.selectedOption
 function pick(s,value){s.native.value=value;s.native.dataset.fieldInvalid="";sync(s);close(true);s.native.dispatchEvent(new Event("input",{bubbles:true}));s.native.dispatchEvent(new Event("change",{bubbles:true}));refreshFields()}
 function focusFirst(s){const target=s.pop.querySelector('[aria-selected="true"]:not(:disabled)')||s.pop.querySelector("button:not(:disabled)");target?.focus({preventScroll:true});if(target){const box=s.pop.querySelector(".field-options")||s.pop;const r=target.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top)box.scrollTop+=r.top-b.top;else if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom}}
 function place(s){
- const rect=s.trigger.getBoundingClientRect(),dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect(),vv=window.visualViewport;
- s.pop.style.removeProperty("--field-available");s.pop.style.removeProperty("--field-width");
- const top=Math.max(vv?.offsetTop||0,bounds?.top??0)+8,bottom=Math.min((vv?.offsetTop||0)+(vv?.height||innerHeight),bounds?.bottom??innerHeight)-8;
- const below=Math.max(0,bottom-rect.bottom-3),above=Math.max(0,rect.top-top-3);
- const h=s.pop.getBoundingClientRect().height,up=below<h&&above>below;
- s.wrap.classList.toggle("field-up",up);
- s.pop.style.setProperty("--field-available",Math.max(0,up?above:below)+"px");
- const left=Math.max(12,bounds?.left+8||12),right=Math.min(innerWidth-12,bounds?.right-8||innerWidth-12);
- s.pop.style.setProperty("--field-width",Math.max(0,right-left)+"px");
- s.wrap.classList.toggle("field-align-end",rect.left+s.pop.offsetWidth>right&&rect.right-s.pop.offsetWidth>=left);
+ const rect=s.trigger.getBoundingClientRect(),dialog=s.trigger.closest("dialog"),bounds=dialog?.getBoundingClientRect(),vv=window.visualViewport,layer=typeof s.pop.showPopover==="function";
+ const v={top:(vv?.offsetTop||0)+8,bottom:(vv?.offsetTop||0)+(vv?.height||innerHeight)-8,left:(vv?.offsetLeft||0)+8,right:(vv?.offsetLeft||0)+(vv?.width||innerWidth)-8};
+ const clip=bounds||(!layer?s.trigger.closest("body>main")?.getBoundingClientRect():null);
+ let top=Math.max(v.top,clip?clip.top+8:v.top),bottom=Math.min(v.bottom,clip?clip.bottom-8:v.bottom),left=Math.max(v.left,clip?clip.left+8:v.left),right=Math.min(v.right,clip?clip.right-8:v.right);
+ if(layer&&Math.max(bottom-rect.bottom,rect.top-top)<100){({top,bottom,left,right}=v)}
+ s.pop.style.removeProperty("--field-available");s.pop.style.setProperty("--field-width",Math.max(0,right-left)+"px");s.pop.style.setProperty("--field-trigger-width",rect.width+"px");
+ const below=Math.max(0,bottom-rect.bottom-4),above=Math.max(0,rect.top-top-4),h=s.pop.getBoundingClientRect().height,up=below<h&&above>below;
+ s.wrap.classList.toggle("field-up",up);s.pop.style.setProperty("--field-available",Math.max(0,up?above:below)+"px");
+ const width=s.pop.offsetWidth,x=Math.max(left,Math.min(rect.left,right-width));
+ s.wrap.classList.toggle("field-align-end",rect.left+width>right);
+ if(layer){s.pop.style.setProperty("--field-x",x+"px");s.pop.style.setProperty("--field-y",(up?rect.top-4-s.pop.offsetHeight:rect.bottom+4)+"px")}
 }
 function draw(s){
  s.pop.replaceChildren();const n=s.native;
@@ -54,7 +55,7 @@ function draw(s){
  }
 }
 function open(s){if(opened===s){close(true);return}close();opened=s;const n=s.native;const base=n.value||new Date().toLocaleDateString("en-CA");const m=/^(\d{4})-(\d{2})/.exec(base);s.year=m?Number(m[1]):new Date().getFullYear();s.month=m?Number(m[2]):new Date().getMonth()+1;
- draw(s);s.pop.hidden=false;s.trigger.setAttribute("aria-expanded","true");place(s);focusFirst(s)}
+ draw(s);s.pop.hidden=false;if(typeof s.pop.showPopover==="function")s.pop.showPopover();s.trigger.setAttribute("aria-expanded","true");place(s);focusFirst(s)}
 function enhance(n){
  if(states.has(n)){sync(states.get(n));return}
  // Already enhanced by another instance (e.g. cached module URL). Never wrap twice.
@@ -72,7 +73,7 @@ function enhance(n){
  if(n.dataset.fieldIcon==="wallet"||n.dataset.fieldIcon==="category"||n.dataset.compactDate==="true"){const leading=icon(n.dataset.fieldIcon==="category"?"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z":n.dataset.fieldIcon==="wallet"?"M4 5h15a2 2 0 0 1 2 2v12H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm17 5h-5a3 3 0 0 0 0 6h5":calendarIcon);leading.setAttribute("class","field-leading");trigger.append(leading)}
  trigger.append(caption);if(n.dataset.compactDate!=="true")trigger.append(icon(n.tagName==="SELECT"?"m6 9 6 6 6-6":calendarIcon));
  trigger.setAttribute("aria-haspopup",n.tagName==="SELECT"?"listbox":"dialog");trigger.setAttribute("aria-expanded","false");
- const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}
+ const pop=document.createElement("div");pop.className="field-pop"+(n.tagName==="SELECT"?"":" field-calendar");pop.hidden=true;if(typeof pop.showPopover==="function")pop.setAttribute("popover","manual");if(n.tagName!=="SELECT"){pop.setAttribute("role","dialog");pop.setAttribute("aria-label",name)}
  let fixed=null;if(n.dataset.singleStatic==="true"){fixed=document.createElement("div");fixed.className="field-fixed";fixed.hidden=true;const glyph=trigger.querySelector(".field-leading");if(glyph)fixed.append(glyph.cloneNode(true));fixed.append(document.createElement("span"));}wrap.append(trigger,pop);if(fixed)wrap.append(fixed);const s={native:n,wrap,trigger,caption,pop,label:name,fixed};states.set(n,s);
  n.addEventListener("invalid",()=>{n.dataset.fieldInvalid="1";sync(s);trigger.focus()});
  n.addEventListener("input",()=>sync(s));n.addEventListener("change",()=>sync(s));
@@ -91,5 +92,5 @@ export function installFields(){
  observer.observe(document.getElementById("app"),{childList:true,subtree:true});for(const dialog of document.querySelectorAll("dialog"))if(!document.getElementById("app").contains(dialog))observer.observe(dialog,{childList:true,subtree:true});
  document.addEventListener("click",e=>{if(opened&&!opened.wrap.contains(e.target))close();schedule()});
  document.addEventListener("focusin",e=>{if(opened&&!opened.wrap.contains(e.target))close()});document.addEventListener("change",schedule);document.addEventListener("reset",()=>setTimeout(refreshFields,0));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened){e.preventDefault();e.stopPropagation();close(true)}},true);
- window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
+ document.addEventListener("scroll",e=>{if(opened&&!opened.pop.contains(e.target))close()},{capture:true,passive:true});window.visualViewport?.addEventListener("resize",()=>{if(opened)place(opened)});window.visualViewport?.addEventListener("scroll",()=>{if(opened)place(opened)});window.addEventListener("resize",()=>close());document.addEventListener("visibilitychange",()=>{if(document.hidden)close()});
 }
