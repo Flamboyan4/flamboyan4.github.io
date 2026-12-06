@@ -1,4 +1,4 @@
-import {validateLedger} from "./vault.mjs";
+import {validateLedger} from "./vault.mjs?v=20261206-priority-v55";
 const sum=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error("Nilai kekayaan melebihi batas.");return n};
 export function settlementEntries(ledger,today){
  const paid=new Map();
