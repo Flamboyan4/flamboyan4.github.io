@@ -833,8 +833,8 @@ function setGalleryView(value,record=false){
 }
 function renderRecent(){
  const grid=__f4.globals.document.getElementById('f4g-feed-grid');if(!grid)return;
- const photos=__f4.window.f4GalleryRecentMedia?.()||[];grid.replaceChildren();
- if(!photos.length){
+ const posts=__f4.window.f4GalleryRecentPosts?.()||(__f4.window.f4GalleryRecentMedia?.()||[]).map(item=>[item]);grid.replaceChildren();
+ if(!posts.length){
   const empty=elem('div','f4g-feed-empty');
   const icon=elem('span','f4g-feed-empty-icon');icon.innerHTML=svg('images');
   empty.append(icon,elem('strong','','Sedang memuat foto kegiatan…'),
@@ -842,18 +842,21 @@ function renderRecent(){
     button('Jelajahi album','images',()=>setGalleryView('albums',true)));
   grid.append(empty);return;
  }
- for(const item of photos){
+ for(const group of posts){
+  const item=group[0];if(!item?.url)continue;
+  const multi=group.length>1;
   const card=elem('article','f4g-feed-card');
-  const media=elem('button','f4g-feed-media');media.type='button';media.setAttribute('aria-label','Buka foto dari '+item.title);
+  const media=elem('button','f4g-feed-media');media.type='button';media.setAttribute('aria-label',multi?'Buka '+group.length+' foto dari '+item.title:'Buka foto dari '+item.title);
   const image=elem('img');image.src=item.url;image.loading='lazy';image.alt=item.caption||item.title;
-  const badge=elem('span','f4g-feed-card-icon');badge.innerHTML=svg('images');media.append(image,badge);
+  media.append(image);
+  if(multi){const badge=elem('span','f4g-feed-card-icon f4g-feed-stack');badge.innerHTML=svg('images');badge.append(elem('span','',group.length));badge.setAttribute('aria-hidden','true');media.append(badge);}
   const meta=elem('div','f4g-feed-meta');meta.append(elem('strong','',item.uploader||'Dokumentasi Flamboyan 4'),elem('small','',item.date||''));
   const info=elem('div','f4g-feed-card-caption'),actions=elem('div','f4g-feed-social'),comments=elem('p','f4g-feed-comments');
   info.append(actions,elem('strong','',item.title));
   if(item.caption&&item.caption!==item.title)info.append(elem('small','',item.caption));
   info.append(comments);card.append(meta,media,info);
   image.onerror=()=>{if(card.isConnected){image.remove();media.classList.add('f4g-feed-unavailable');media.append(elem('span','','Foto belum tersedia'))}};
-  media.onclick=()=>{try{if(!__f4.window.f4MediaGallery?.openStandalonePhoto(item,media))notice('Foto belum dapat dibuka.')}catch(e){notice('Foto belum dapat dibuka: '+e.message)}};
+  media.onclick=()=>{try{const viewer=__f4.window.f4MediaGallery;const opened=multi?viewer?.openStandalonePost(group,0,media):viewer?.openStandalonePhoto(item,media);if(!opened)notice('Foto belum dapat dibuka.')}catch(e){notice('Foto belum dapat dibuka: '+e.message)}};
   grid.append(card);
   if(item.id){
    const target={type:'photo',id:item.id,albumId:item.albumId,title:item.title,caption:item.caption};

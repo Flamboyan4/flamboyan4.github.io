@@ -76,6 +76,19 @@ const portalOnly=record=>(!record.portal||['portal','utama','portal-utama','flam
  !/^Bank Sampah\s*[:/]/i.test(record.category||'');
 const folderId=link=>(0,__f4.globals.String)(link||'').match(/(?:\/folders\/|[?&]folderId=)([A-Za-z0-9_-]{12,})/)?.[1]||'';
 let recentMedia=[];
+let recentPosts=[];
+// Group only explicit upload batches, never unrelated historical photos.
+function groupRecentPosts(rows){
+ const posts=[],batches=new Map();
+ for(const item of rows){
+  if(!item.batchId){posts.push([item]);continue;}
+  const key=JSON.stringify([item.albumId,item.uploader,item.batchId]);
+  if(!batches.has(key)){const group=[];batches.set(key,group);posts.push(group);}
+  batches.get(key).push(item);
+ }
+ for(const group of posts)if(group.length>1)group.sort((a,b)=>(a.position??0)-(b.position??0));
+ return posts;
+}
 const mediaId=media=>{
  const raw=(0,__f4.globals.String)(media?.url||'');
  const driveId=raw.match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]{12,})/)?.[1]||'';
@@ -94,10 +107,12 @@ function publishRecentMedia(){
    if(seen.has(key))continue;
    seen.add(key);count++;
    rows.push({id,albumId:doc.id,title:doc.title,url:item.url,
-    caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4'});
+    caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4',batchId:item.batchId||'',position:item.position??null,type:'foto'});
   }
  }
- recentMedia=rows.sort((a,b)=>parseDate(b.date)-parseDate(a.date)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||''))).slice(0,30);
+ recentPosts=groupRecentPosts(rows.sort((a,b)=>parseDate(b.date)-parseDate(a.date)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||'')))).slice(0,30);
+ recentMedia=recentPosts.flat();
+ __f4.window.f4GalleryRecentPosts=()=>recentPosts.map(group=>group.slice());
  __f4.window.f4GalleryRecentMedia=()=>recentMedia.slice();
  __f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:gallery:recent',{detail:{photos:recentMedia}}));
 }
@@ -218,7 +233,7 @@ function applyCommunityCollection(collection){
  for(const p of collection.photos){
   const a=byId.get(p.albumId)||byFolder.get((0,__f4.globals.String)(p.albumId||'').replace(/^gfolder:/,''));
   if(!a)continue;
-  a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date});
+  a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date,batchId:p.batchId||'',position:p.position??null});
   if(!a.cover)a.cover=p.url;
  }
 }
@@ -433,6 +448,8 @@ function drawFilters(){
 __f4.window.f4GalleryOpenRecent=(albumId,photoId,origin=null)=>{
  const item=recentMedia.find(row=>row.albumId===albumId&&row.id===photoId);
  if(!item)return false;
+ const group=recentPosts.find(post=>post.some(row=>row.id===photoId&&row.albumId===albumId));
+ if(group?.length>1)return __f4.window.f4MediaGallery?.openStandalonePost(group,group.indexOf(item),origin)||false;
  return __f4.window.f4MediaGallery?.openStandalonePhoto(item,origin)||false;
 };
 function drawInventory(){

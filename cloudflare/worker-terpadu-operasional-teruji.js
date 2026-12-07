@@ -2679,7 +2679,7 @@ __name(f4GalleryCheckTarget,"f4GalleryCheckTarget");
 async function f4GalleryPublic(db,env){
  const [albums,photos,suppressed]=await Promise.all([
   list(db,"SELECT id,title,description,CASE WHEN id LIKE 'galbum:resident:%' THEN '' ELSE drive_folder_id END AS folder,created_at AS date FROM f4_gallery_albums WHERE status='aktif' ORDER BY created_at DESC LIMIT 150"),
-  list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,p.status,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_photos p LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC LIMIT 500"),
+  list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,p.status,g.batch_id AS batchId,g.position AS position,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_photos p LEFT JOIN f4_gallery_upload_groups g ON g.photo_ref=p.id AND g.uploader_id=p.uploader_id LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC LIMIT 500"),
   list(db,"SELECT drive_file_id AS id FROM f4_gallery_photos WHERE status NOT IN ('baru','ditinjau') LIMIT 3000")
  ]);
  const data=photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)}));

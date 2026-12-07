@@ -1,5 +1,5 @@
 name: F4 Gallery Production Worker Release
-# Gallery release 2026-11-27: restore Google Drive writes; retain read and management of any existing R2 photos.
+# Gallery release 2026-12-07: expose public upload batch metadata for Documentation carousel.
 run-name: "Gallery API release ${{ github.sha }}"
 on:
   push:
@@ -35,6 +35,7 @@ jobs:
         run: |
           node --check cloudflare/worker-terpadu-operasional-teruji.js
           node --check portal-live/dokumentasi/community-gallery.js
+          node --check portal-live/dokumentasi/media-preview.js
           node --check portal-live/resident-profile.js
           node --check portal-live/dokumentasi/media-viewer.js
           node --input-type=module --check < portal-live/bank-progress-source.js
