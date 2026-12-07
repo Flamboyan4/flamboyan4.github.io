@@ -26,7 +26,11 @@ export function renderProjectCard(row,{bankData=null,portalData=null,fullCash=nu
  if(instagramPreview&&!row._deferInstagramEmbed){
   const media=el('div','f4c-instagram-preview'),frame=el('iframe','f4c-instagram-embed');
   frame.title='Pratinjau profil dan postingan Instagram '+connection.meta;frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-  frame.tabIndex=-1;frame.src=connection.embedUrl;media.append(frame);
+  const placeholder=el('div','f4c-instagram-placeholder');placeholder.append(icon('instagram'),el('strong','',connection.meta),el('span','','Lihat profil dan postingan di Instagram'));
+  if(photo){const image=el('img');image.src=photo;image.alt='';image.onerror=()=>image.remove();placeholder.prepend(image);}
+  media.append(placeholder);
+  frame.tabIndex=-1;frame.addEventListener('load',()=>media.classList.add('is-ready'),{once:true});
+  frame.src=connection.embedUrl;media.append(frame);
   if(!preview){media.append(instagramLink('f4c-instagram-open',connection.url,'Buka profil Instagram '+connection.meta))}
   card.append(media)
  }

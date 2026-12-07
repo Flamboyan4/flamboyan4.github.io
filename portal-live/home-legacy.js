@@ -3309,8 +3309,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261204-instagram-link-v3')]);
-        for(let row of rows){
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261207-auto-update-v1')]);
+        const preparedCards=await Promise.all(rows.map(async row=>{
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};
           if(module==='jersey'){row._orderSummary=adapter.jerseySummary(data);if(!row.image_ref&&(!row.photo_source||row.photo_source==='auto'))row.image_ref=FOLDER_JERSEY_URL}
@@ -3327,9 +3327,13 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           // Preserve unchanged cards, including their images, focus and event handlers.
           const signature=JSON.stringify([row,bankData?.progress||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
           const old=previous.get(String(row.id||''));
-          if(old&&old._f4ProjectSignature===signature){nextCards.push(old);continue;}
-          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;nextCards.push(card);
-        }
+          if(old&&old._f4ProjectSignature===signature)return old;
+          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;
+          // A linked Instagram card does not wait for unrelated cash or gallery requests.
+          if(!previous.size&&adapter.connectedProjectData(row,data,bankData)?.kind==='instagram'&&generation===f4ProjectLoadGeneration&&slider.isConnected){slider.insertBefore(card,empty.nextElementSibling);empty.hidden=true;}
+          return card;
+        }));
+        nextCards.push(...preparedCards.filter(Boolean));
         if(generation!==f4ProjectLoadGeneration||!slider.isConnected)return;
         const retained=new Set(nextCards);
         const changed=nextCards.length!==previous.size||nextCards.some(card=>previous.get(card.dataset.projectId)!==card);
@@ -3363,6 +3367,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       }
     }
     if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',loadProjectCards,{once:true});else loadProjectCards();
+    __f4.window.setInterval(f4RefreshProjectOnReturn,f4ProjectRefreshInterval);
     __f4.window.addEventListener('focus',f4RefreshProjectOnReturn);
     __f4.globals.document.addEventListener('visibilitychange',f4RefreshProjectOnReturn);
     __f4.globals.document.addEventListener('f4:cash-access-change',()=>{

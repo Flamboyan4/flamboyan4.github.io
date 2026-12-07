@@ -16,7 +16,13 @@
 .f4c-cover{display:block;flex:none;width:100%;height:112px;overflow:hidden;padding:0;border:0;border-radius:8px;background:#f1f5f9}
  .f4c-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .f4c-instagram-preview{position:relative;display:block;flex:none;width:100%;height:192px;overflow:hidden;border-radius:8px;background:#fff}
-.f4c-instagram-embed{display:block;width:150%;max-width:none;height:288px;border:0;background:#fff;transform:scale(.6666667);transform-origin:top left;pointer-events:none}
+.f4c-instagram-embed{position:absolute;inset:0;display:block;width:150%;max-width:none;height:288px;border:0;background:#fff;transform:scale(.6666667);transform-origin:top left;pointer-events:none;opacity:0}
+.f4c-instagram-preview.is-ready .f4c-instagram-embed{opacity:1}
+.f4c-instagram-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;color:#475569;background:#f8fafc;overflow:hidden}
+.f4c-instagram-placeholder .f4c-icon{width:30px;height:30px;color:#c13584}
+.f4c-instagram-placeholder strong{font-size:14px;overflow-wrap:anywhere}
+.f4c-instagram-placeholder>span:not(.f4c-icon){font-size:12px}
+.f4c-instagram-placeholder img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
 .f4c-instagram-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
 .f4c-instagram-open:focus-visible{outline:2px solid #5145cd;outline-offset:-2px;border-radius:8px}
 .f4c-body{display:grid;gap:8px}

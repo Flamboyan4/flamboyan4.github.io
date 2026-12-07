@@ -676,7 +676,10 @@ window.F4PortalNavigation={
   return refreshing||unavailable();
  }
  function unavailable(){
-  return !mobileFrame.matches||navigationPending||!routeLoading.hidden||
+  return !mobileFrame.matches||unsafeToReload();
+ }
+ function unsafeToReload(){
+  return navigationPending||!routeLoading.hidden||
    !mountedContent||!sessionCheckCompleted||residentTools.isBusy()||
    document.documentElement.matches('[data-f4-starting],[data-f4-swapping],.f4p-overlay-active')||
    document.body.matches('.f4-denied,.f4-account-open')||
@@ -717,6 +720,46 @@ window.F4PortalNavigation={
  }
  document.addEventListener('input',markDirty,true);
  document.addEventListener('change',markDirty,true);
+ // Check the deployed HTML, not repository HEAD: publishing and CDN propagation
+ // must finish before a browser is asked to load the new release.
+ const releaseSnapshots=new Map();let checkingRelease=false,releasePending=false,lastReleaseCheck=0,lastInteraction=Date.now(),autoReloading=false;
+ const autoDirty=new WeakSet();
+ function noteEdit(e){
+  lastInteraction=Date.now();
+  const n=e.target;if(e.isTrusted&&n?.matches?.(editing)&&!n.matches('input[type="search"],input[type="button"],input[type="submit"],input[type="reset"]'))autoDirty.add(shellScroll.element());
+ }
+ document.addEventListener('input',noteEdit,true);document.addEventListener('change',noteEdit,true);
+ for(const event of ['pointerdown','keydown','touchstart','wheel'])document.addEventListener(event,()=>{lastInteraction=Date.now()},{capture:true,passive:true});
+ async function readRelease(path){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+  try{
+   const response=await fetch(path,{cache:'no-cache',credentials:'omit',signal:ctrl.signal,headers:{Accept:'text/html'}});
+   if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
+   const html=await response.text();if(!html.includes('data-f4-release='))return;
+   if(releaseSnapshots.has(path)&&releaseSnapshots.get(path)!==html)releasePending=true;
+   releaseSnapshots.set(path,html);
+  }catch{}finally{clearTimeout(timer)}
+ }
+ async function checkRelease(){
+  if(document.hidden||window.parent!==window||!navigator.onLine||checkingRelease||releasePending||Date.now()-lastReleaseCheck<60000)return;
+  checkingRelease=true;lastReleaseCheck=Date.now();
+  try{await Promise.all([...new Set(['/',paths[activePortalKey]||'/'])].map(readRelease))}
+  finally{checkingRelease=false}
+  void applyRelease();
+ }
+ async function applyRelease(){
+  if(!releasePending||autoReloading||refreshing||document.hidden||unsafeToReload()||Date.now()-lastInteraction<5000||document.activeElement?.matches?.(editing))return;
+  const root=shellScroll.element(),url=location.href;
+  if(dirty.has(root)||autoDirty.has(root)||!await canReload())return;
+  if(document.hidden||unsafeToReload()||dirty.has(root)||autoDirty.has(root)||url!==location.href||Date.now()-lastInteraction<5000)return;
+  autoReloading=true;
+  try{const next=new URL(url);next.searchParams.delete('f4ui');next.searchParams.delete('f4content');next.searchParams.set('f4recover',String(Date.now()));location.replace(next.href)}catch{autoReloading=false}
+ }
+ window.setInterval(()=>{void checkRelease();void applyRelease()},5000);
+ window.addEventListener('focus',()=>{void checkRelease();void applyRelease()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){void checkRelease();void applyRelease()}});
+ window.addEventListener('online',()=>{void checkRelease()});
+ setTimeout(()=>void checkRelease(),1000);
  document.addEventListener('touchstart',e=>{
   reset();
   if(e.touches.length!==1||blocked())return;
