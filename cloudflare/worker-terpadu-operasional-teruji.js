@@ -2676,13 +2676,33 @@ async function f4GalleryCheckTarget(db,type,id){
  return Boolean(bankPhoto);
 }
 __name(f4GalleryCheckTarget,"f4GalleryCheckTarget");
+// Public feed grouping: preserve real batch metadata; infer legacy groups only
+// for the same account, album and caption within a short upload window.
+function f4GalleryGroupPublicUploads(photos){
+ const previous=new Map(),groups=new Map(),result=[];
+ for(const row of photos){
+  const {_uploaderId,...p}=row;
+  if(p.batchId){result.push(p);continue;}
+  const date=String(p.date||'');
+  const time=/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(date)?Date.parse(date.replace(' ','T')+'Z'):Date.parse(date);
+  if(!_uploaderId||!p.albumId||!Number.isFinite(time)||!/[T ]\d{2}:\d{2}/.test(date)){result.push(p);continue;}
+  const key=JSON.stringify([_uploaderId,p.albumId,p.caption||'']);
+  let group=previous.get(key);
+  if(!group||Math.abs(group.last-time)>90000||Math.abs(group.first-time)>600000||group.rows.length>=12){group={first:time,last:time,rows:[]};previous.set(key,group);groups.set(p.id,group);}
+  group.rows.push(p);group.last=time;result.push(p);
+ }
+ for(const [id,g] of groups)if(g.rows.length>1){
+  g.rows.reverse().forEach((p,i)=>{p.legacyBatchId='legacy:'+id;p.position=i;});
+ }
+ return result;
+}
 async function f4GalleryPublic(db,env){
  const [albums,photos,suppressed]=await Promise.all([
   list(db,"SELECT id,title,description,CASE WHEN id LIKE 'galbum:resident:%' THEN '' ELSE drive_folder_id END AS folder,created_at AS date FROM f4_gallery_albums WHERE status='aktif' ORDER BY created_at DESC LIMIT 150"),
-  list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,p.status,g.batch_id AS batchId,g.position AS position,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_photos p LEFT JOIN f4_gallery_upload_groups g ON g.photo_ref=p.id AND g.uploader_id=p.uploader_id LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC LIMIT 500"),
+  list(db,"SELECT p.id,p.album_ref AS albumId,p.drive_file_id AS driveId,p.caption,p.created_at AS date,p.status,p.uploader_id AS _uploaderId,g.batch_id AS batchId,g.position AS position,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS uploader FROM f4_gallery_photos p LEFT JOIN f4_gallery_upload_groups g ON g.photo_ref=p.id AND g.uploader_id=p.uploader_id LEFT JOIN accounts a ON a.id=p.uploader_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE p.status IN ('baru','ditinjau') ORDER BY p.created_at DESC,p.id LIMIT 500"),
   list(db,"SELECT drive_file_id AS id FROM f4_gallery_photos WHERE status NOT IN ('baru','ditinjau') LIMIT 3000")
  ]);
- const data=photos.map(p=>({...p,url:f4GalleryImageUrl(p.driveId)}));
+ const data=f4GalleryGroupPublicUploads(photos).map(p=>({...p,url:f4GalleryImageUrl(p.driveId)}));
  const highlights=await Promise.all(data.slice(0,8).map(async p=>{
   const count=await one(db,"SELECT COUNT(*) AS n FROM f4_gallery_reactions WHERE target_type='photo' AND target_id=?",[p.id]);
   const comments=await list(db,"SELECT c.message,COALESCE(pro.display_name,m.display_name,a.username,'Warga') AS nama FROM f4_gallery_comments c LEFT JOIN accounts a ON a.id=c.account_id LEFT JOIN members m ON m.id=a.member_id LEFT JOIN member_account_profiles pro ON pro.account_id=a.id WHERE c.target_type='photo' AND c.target_id=? AND c.status='aktif' ORDER BY c.created_at DESC LIMIT 2",[p.id]);
@@ -3412,6 +3432,26 @@ async function f4GalleryApi(req,env,who,url){
   if(path==="/api/v2/gallery/folder"&&method==="GET")return f4GalleryPublicFolderMedia(req,env,url);
   if(path.startsWith("/api/v2/gallery/public-video/"))return f4PublicArchiveVideoStream(req,url);
   if(path.startsWith("/api/v2/gallery/video/"))return f4GalleryVideoStream(req,env,url);
+ if(path==="/api/v2/gallery/uploader-avatar"&&method==="GET"){
+  // Avatar storage is private. Only signed-in residents or managers may view
+  // the avatar of an actual visible gallery uploader, never arbitrary accounts.
+  const denied=requireRole(who,["anggota","admin","superadmin"]);
+  if(denied)return denied;
+  const id=String(url.searchParams.get("photoId")||"");
+  if(!id||id.length>190)return err("Foto tidak ditemukan.",404);
+  if(!env.PHOTOS)return err("Penyimpanan foto belum tersedia.",503);
+  const row=await one(env.DB,`SELECT pro.avatar_key FROM f4_gallery_photos p
+   JOIN accounts a ON a.id=p.uploader_id AND a.status='aktif'
+   JOIN member_account_profiles pro ON pro.account_id=a.id
+   WHERE p.id=? AND p.status IN ('baru','ditinjau')
+    AND pro.avatar_key IS NOT NULL AND pro.avatar_key<>''`,[id]);
+  if(!row?.avatar_key)return err("Foto profil belum tersedia.",404);
+  const object=await env.PHOTOS.get(row.avatar_key);
+  if(!object)return err("Foto profil belum tersedia.",404);
+  const type=object.httpMetadata?.contentType||'';
+  if(!/^image\/(jpeg|png|webp|gif)$/i.test(type))return err("Foto profil tidak tersedia.",404);
+  return new Response(object.body,{headers:{"content-type":type,"cache-control":"private, no-store","x-content-type-options":"nosniff"}});
+ }
  if(path==="/api/v2/gallery"&&method==="GET")return f4GalleryPublic(env.DB,env);
  if(path==="/api/v2/gallery/popular"&&method==="GET")return f4GalleryMostLiked(env.DB,env);
  if(path==="/api/v2/gallery/social"&&method==="GET")return f4GallerySocial(env.DB,who,url);

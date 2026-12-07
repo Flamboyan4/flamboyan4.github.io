@@ -1,5 +1,5 @@
 name: F4 Gallery Production Worker Release
-# Gallery release 2026-12-07: expose public upload batch metadata for Documentation carousel.
+# Gallery release 2026-12-08: legacy upload groups and authenticated uploader avatars.
 run-name: "Gallery API release ${{ github.sha }}"
 on:
   push:
@@ -230,8 +230,14 @@ jobs:
           portal=get("/api/v2/public/portal")
           assert all(row.get("visibility")!="pribadi" and "owner_id" not in row for row in portal.get("agenda",[]))
           print("LIVE_RESIDENT_AGENDA_PRIVATE_ROUTE_OK")
+          try:
+              get("/api/v2/gallery/uploader-avatar?photoId=test")
+              raise RuntimeError("Private avatar exposed without login")
+          except HTTPError as e:
+              assert e.code==401,"Avatar must require login"
           gallery=get("/api/v2/gallery")
           assert gallery.get("ok") is True,"Public gallery unavailable after release"
+          assert all("_uploaderId" not in p and "avatar_key" not in p for p in gallery.get("photos",[]))
           ranked=get("/api/v2/gallery/popular")
           archive=[p for p in ranked.get("popular",[]) if str(p.get("id","")).startswith("gdrive:")]
           print("LIVE_SOCIAL_RANK_ARCHIVE_COUNT="+str(len(archive)))

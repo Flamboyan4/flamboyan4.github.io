@@ -83,6 +83,7 @@ function groupRecentPosts(rows){
  const posts=[],groups=new Map();
  for(const item of rows){
   const key=item.batchId?JSON.stringify(['upload',item.albumId,item.uploader,item.batchId]):
+   item.legacyBatchId?JSON.stringify(['legacy',item.albumId,item.legacyBatchId]):
    item.archiveGroup?JSON.stringify(['archive',item.archiveGroup]):null;
   if(!key){posts.push([item]);continue;}
   if(!groups.has(key)){const group=[];groups.set(key,group);posts.push(group);}
@@ -117,7 +118,7 @@ function publishRecentMedia(){
    seen.add(key);seen.add(item.url);
    rows.push({id,albumId:doc.id,title:doc.title,url:item.url,
     caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4',
-    batchId:item.batchId||'',archiveGroup:isCommunity?'':archiveGroup,
+    batchId:item.batchId||'',legacyBatchId:item.legacyBatchId||'',isCommunity,archiveGroup:isCommunity?'':archiveGroup,
     position:isCommunity?(item.position??null):position++,type:'foto'});
   }
  }
@@ -244,7 +245,7 @@ function applyCommunityCollection(collection){
  for(const p of collection.photos){
   const a=byId.get(p.albumId)||byFolder.get((0,__f4.globals.String)(p.albumId||'').replace(/^gfolder:/,''));
   if(!a)continue;
-  a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date,batchId:p.batchId||'',position:p.position??null});
+  a.communityPhotos.push({id:p.id,albumId:p.albumId,url:p.url,type:'foto',caption:p.caption||p.uploader||'Foto warga',uploader:p.uploader,date:p.date,batchId:p.batchId||'',legacyBatchId:p.legacyBatchId||'',position:p.position??null});
   if(!a.cover)a.cover=p.url;
  }
 }
