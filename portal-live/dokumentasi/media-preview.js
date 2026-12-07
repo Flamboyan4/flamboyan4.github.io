@@ -77,14 +77,16 @@ const portalOnly=record=>(!record.portal||['portal','utama','portal-utama','flam
 const folderId=link=>(0,__f4.globals.String)(link||'').match(/(?:\/folders\/|[?&]folderId=)([A-Za-z0-9_-]{12,})/)?.[1]||'';
 let recentMedia=[];
 let recentPosts=[];
-// Group only explicit upload batches, never unrelated historical photos.
+// Archive albums are existing event collections, not individual resident uploads.
+ // Resident batches and archive albums use separate grouping namespaces.
 function groupRecentPosts(rows){
- const posts=[],batches=new Map();
+ const posts=[],groups=new Map();
  for(const item of rows){
-  if(!item.batchId){posts.push([item]);continue;}
-  const key=JSON.stringify([item.albumId,item.uploader,item.batchId]);
-  if(!batches.has(key)){const group=[];batches.set(key,group);posts.push(group);}
-  batches.get(key).push(item);
+  const key=item.batchId?JSON.stringify(['upload',item.albumId,item.uploader,item.batchId]):
+   item.archiveGroup?JSON.stringify(['archive',item.archiveGroup]):null;
+  if(!key){posts.push([item]);continue;}
+  if(!groups.has(key)){const group=[];groups.set(key,group);posts.push(group);}
+  groups.get(key).push(item);
  }
  for(const group of posts)if(group.length>1)group.sort((a,b)=>(a.position??0)-(b.position??0));
  return posts;
@@ -97,17 +99,26 @@ const mediaId=media=>{
 function publishRecentMedia(){
  const seen=new __f4.globals.Set(),rows=[];
  for(const doc of docs){
-  const media=[...(doc.communityPhotos||[]),...(doc._recentMedia||[])];
+  const community=doc.communityPhotos||[];
+  // The archive is a curated event album. Use all its photos, not the old
+  // three-image preview. Never pull resident uploads into the archive carousel.
+  const archive=doc._recentMedia||[];
+  const media=[...community,...archive];
   if(!media.length&&doc.cover)media.push({url:driveImage(doc.cover),type:'foto',caption:doc.title});
-  let count=0;
+  const communityIds=new Set(community.map(mediaId).filter(Boolean));
+  const communityUrls=new Set(community.map(item=>item.url));
+  const archiveGroup=doc.id||folderId(doc.folder)||JSON.stringify([doc.title,doc.date,doc.folder]);
+  let position=0;
   for(const item of media){
-   if(count>=3&&!(doc.communityPhotos||[]).includes(item))break;
    if(item.type==='video'||!item.url)continue;
    const id=mediaId(item),key=id||item.url;
-   if(seen.has(key))continue;
-   seen.add(key);count++;
+   const isCommunity=community.includes(item)||communityIds.has(id)||communityUrls.has(item.url)||String(id).startsWith('f4photo:');
+   if(seen.has(key)||seen.has(item.url))continue;
+   seen.add(key);seen.add(item.url);
    rows.push({id,albumId:doc.id,title:doc.title,url:item.url,
-    caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4',batchId:item.batchId||'',position:item.position??null,type:'foto'});
+    caption:item.caption||doc.title,date:item.date||doc.date,uploader:item.uploader||'Dokumentasi Flamboyan 4',
+    batchId:item.batchId||'',archiveGroup:isCommunity?'':archiveGroup,
+    position:isCommunity?(item.position??null):position++,type:'foto'});
   }
  }
  recentPosts=groupRecentPosts(rows.sort((a,b)=>parseDate(b.date)-parseDate(a.date)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||'')))).slice(0,30);
@@ -197,7 +208,7 @@ async function hydrateArchiveCovers(){
    try{
     const media=await listMedia(doc);
     const image=media.find(x=>x.type==='foto')||media[0];
-    if(image?.url){doc.cover=image.url;doc._recentMedia=media.slice(0,4);}
+    if(image?.url){doc.cover=image.url;doc._recentMedia=media.filter(x=>x.type==='foto'&&x.url);}
    }catch(error){__f4.globals.console.warn('Sampul dokumentasi belum tersedia:',doc.title,error.message||error)}
   }
  }));

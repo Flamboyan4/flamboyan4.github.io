@@ -28,7 +28,11 @@ jobs:
           const bin=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
           const browser=await chromium.launch({headless:true,executablePath:bin,args:['--no-sandbox']});
           try{
-            const source=readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
+            const archiveSource=readFileSync('portal-live/dokumentasi/media-preview.js','utf8');
+          const groupStart=archiveSource.indexOf('function groupRecentPosts('),groupEnd=archiveSource.indexOf('const mediaId=',groupStart);
+          const groupPosts=new Function(archiveSource.slice(groupStart,groupEnd)+';return groupRecentPosts')();
+          assert.deepEqual(groupPosts([{id:'2',archiveGroup:'album1',position:1},{id:'3',archiveGroup:'album2',position:0},{id:'1',archiveGroup:'album1',position:0},{id:'4',albumId:'album1',batchId:'batch1',uploader:'warga',position:0},{id:'5',albumId:'album1'}]).map(group=>group.map(row=>row.id)),[['1','2'],['3'],['4'],['5']]);
+          const source=readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
             const start=source.indexOf('function renderFeedMedia('),end=source.indexOf('let feedObserver=',start);
             assert.ok(start>=0&&end>start);
             for(const width of [390,1200]){
@@ -46,6 +50,8 @@ jobs:
                 document.querySelector('#test').append(multi.frame,multi.dots,single.frame);
               },source.slice(start,end));
               assert.equal(await page.locator('.f4g-feed-count').innerText(),'1/3');
+              const geometry=await page.locator('.f4g-feed-frame').first().evaluate(frame=>{const slide=frame.querySelector('.f4g-feed-media'),image=slide.querySelector('img'),r=frame.getBoundingClientRect(),s=slide.getBoundingClientRect(),i=image.getBoundingClientRect();return {square:Math.abs(r.width-r.height)<1,slideSquare:Math.abs(s.width-s.height)<1,full:Math.abs(i.width-s.width)<1&&Math.abs(i.height-s.height)<1,fit:getComputedStyle(image).objectFit}});
+              assert.deepEqual(geometry,{square:true,slideSquare:true,full:true,fit:'cover'});
               await page.getByRole('button',{name:'Foto 3',exact:true}).click();
               await page.waitForFunction(()=>document.querySelector('.f4g-feed-count').textContent==='3/3');
               assert.equal(await page.locator('.f4g-feed-dot[aria-current="true"]').getAttribute('aria-label'),'Foto 3');
