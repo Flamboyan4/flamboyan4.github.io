@@ -15,6 +15,8 @@
 .f4g-home-card{min-width:0;border:0;background:#fff;box-shadow:none;border-radius:0;overflow:hidden;display:flex;flex-direction:column}
 .f4g-home-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#e2e8f0;border-radius:10px;overflow:hidden}
 .f4g-home-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.f4g-home-grid[data-feed-mode="terbaru"] .f4g-home-photo{aspect-ratio:1}
+.f4g-home-card>.f4g-feed-frame{border-radius:10px}
 .f4g-home-photo-unavailable{width:100%;height:100%;display:grid;place-items:center;padding:12px;text-align:center;color:#665b83;font:600 12px/1.4 system-ui;background:var(--f4-portal-soft,#eef2ff)}
 .f4g-home-card-content{padding:12px 0;min-width:0;display:flex;flex-direction:column;gap:8px;flex:1}
 .f4g-home-title{font:650 15px/1.45 system-ui;color:#28354d;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -42,6 +44,8 @@
  .f4g-home-card{border:0;border-bottom:1px solid #e8ebf0;border-radius:0;box-shadow:none;background:#fff;overflow:visible;padding:0 0 15px;gap:0}
  .f4g-home-photo{position:relative;order:-1;width:100%;height:auto;aspect-ratio:3/4;border-radius:0;overflow:hidden}
  .f4g-home-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center}
+ .f4g-home-card>.f4g-feed-frame{order:-1;border-radius:0}
+ .f4g-home-card>.f4g-feed-dots{order:0}
  .f4g-home-photo-unavailable{position:absolute;inset:0;width:100%;height:100%}
  .f4g-home-card-content{display:contents}
  .f4g-home-info{order:-2;font-size:13px;padding:12px 14px;color:#566176}

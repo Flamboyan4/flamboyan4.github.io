@@ -70,10 +70,24 @@ __f4.window.addEventListener('message',event=>{
  applyAvatarAccess(['warga','anggota','admin','superadmin'].includes(event.data.role)&&Boolean(event.data.identity?.accountId));
 });
 __f4.globals.document.addEventListener('f4:auth-changed',()=>{void readAvatarSession()});
-function card(item){
+function groupHomePosts(rows){
+ const posts=[],groups=new Map();
+ for(const item of rows){
+  const key=item._source==='archive'?JSON.stringify(['archive',item.albumId]):
+   item.batchId?JSON.stringify(['upload',item.albumId,item.uploader,item.batchId]):
+   item.legacyBatchId?JSON.stringify(['legacy',item.albumId,item.legacyBatchId]):null;
+  if(!key){posts.push([item]);continue;}
+  if(!groups.has(key)){const group=[];groups.set(key,group);posts.push(group)}
+  groups.get(key).push(item);
+ }
+ for(const group of posts)if(group.length>1)group.sort((a,b)=>(a.position??0)-(b.position??0));
+ return posts;
+}
+function card(group){
+ const item=group[0],multi=group.length>1;
  const block=el('article','f4g-home-card');
  const href=pathFor(item),photo=el('a','f4g-home-photo');photo.href=href;photo.title='Buka foto';
- const openPhoto=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const viewer=__f4.window.f4MediaGallery;if(viewer?.openStandalonePhoto(item,e.currentTarget))e.preventDefault()};
+ const openPhoto=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const viewer=__f4.window.f4MediaGallery;if(multi?viewer?.openStandalonePost(group,0,e.currentTarget):viewer?.openStandalonePhoto(item,e.currentTarget))e.preventDefault()};
  photo.addEventListener('click',openPhoto);
  const img=el('img');img.src=item.url;img.loading='lazy';img.alt=item.caption||item.title||'Foto kegiatan warga';
  const file=fileId(item.url),sources=file?[
@@ -101,7 +115,11 @@ function card(item){
   line.append(name,__f4.globals.document.createTextNode(c.message||''));preview.append(line);
  }
  if(!preview.childNodes.length)preview.append(el('p','f4g-home-comment','Belum ada komentar'));
- body.append(title,info,stats,preview);block.append(photo,body);return block;
+ body.append(title,info,stats,preview);
+ const carousel=multi?__f4.window.f4RenderFeedMedia?.(group):null;
+ if(carousel){block.append(carousel.frame);if(carousel.dots)block.append(carousel.dots);}
+ else block.append(photo);
+ block.append(body);return block;
 }
 function empty(){
  const node=el('div','f4g-home-empty');
@@ -111,15 +129,19 @@ function empty(){
  const link=el('a','','Buka Dokumentasi');link.href='/dokumentasi/';node.append(link);
  return node;
 }
+let homeRenderSignature='';
 function render(){
  const candidates=mode==='populer'?popularRows:newest;
  const unique=[],seen=new __f4.globals.Set();
  for(const photo of candidates){
   const key=photo?.id;
   if(!photo?.url||!photo?.albumId||!key||seen.has(key)||mode==='populer'&&!hasInteraction(photo))continue;
-  seen.add(key);unique.push(photo);if(unique.length>=6)break;
+  seen.add(key);unique.push(photo);
  }
- grid.replaceChildren(...(unique.length?unique.map(card):[empty()]));
+ const posts=(mode==='populer'?unique.map(photo=>[photo]):groupHomePosts(unique)).slice(0,6);
+ const signature=JSON.stringify([mode,posts,posts.length?null:[rankingPending,rankingAvailable,galleryPending,galleryAvailable]]);
+ grid.dataset.feedMode=mode;
+ if(signature!==homeRenderSignature||!grid.childElementCount){homeRenderSignature=signature;grid.replaceChildren(...(posts.length?posts.map(card):[empty()]));}
  section.hidden=false;
  latest.setAttribute('aria-pressed',(0,__f4.globals.String)(mode==='terbaru'));
  popular.setAttribute('aria-pressed',(0,__f4.globals.String)(mode==='populer'));
@@ -198,9 +220,16 @@ async function fromLegacy(doc,index){
  const title=(0,__f4.globals.String)(doc.title||'').trim();
  const folder=folderId(doc.drive_url||doc.folder);
  const available=(index.folders?.[folder]||[]).filter(x=>x.type==='foto'&&/^[A-Za-z0-9_-]{12,110}$/.test(x.id||''));
+ // Same published folder source as Documentation for albums not in the static index.
+ let remote=[];
+ if(folder&&!available.length){
+  try{const data=await json(API+'/api/v2/gallery/folder?album='+encodeURIComponent(id),3500);
+   remote=(data.media||[]).filter(x=>x.type==='foto'&&/^gdrive:[A-Za-z0-9_-]{12,110}$/.test(x.id||'')&&driveImg(x.url));
+  }catch{}
+ }
  const direct=driveImg(doc.cover||doc.image_ref||'');
- const fid=fileId(direct)||available[0]?.id||'';
- const url=direct|| (fid?'https://lh3.googleusercontent.com/d/'+(0,__f4.globals.encodeURIComponent)(fid):'');
+ const fid=fileId(direct)||available[0]?.id||remote[0]?.id.slice(7)||'';
+ const url=direct||remote[0]?.url|| (fid?'https://lh3.googleusercontent.com/d/'+(0,__f4.globals.encodeURIComponent)(fid):'');
  if(!url)return null;
  const item={id:fid?'gdrive:'+fid:'',albumId:id,url,title,caption:title,date:textDate(doc),
   uploader:'Dokumentasi Flamboyan 4',likes:0,commentCount:0,comments:[]};
@@ -214,7 +243,10 @@ async function fromLegacy(doc,index){
    item.commenterCount=(0,__f4.globals.Number)(reactions.commenterCount||0);
   }
  }catch{}
- return item;
+ const records=[item];
+ const extras=[...available.map(x=>({id:'gdrive:'+x.id,url:'https://lh3.googleusercontent.com/d/'+encodeURIComponent(x.id)})),...remote];
+ for(const photo of extras)if(!records.some(x=>x.id===photo.id))records.push({...item,id:photo.id,url:photo.url,likes:0,commentCount:0,commenterCount:0,comments:[]});
+ return records.map((photo,position)=>({...photo,position}));
 }
 // Uploads and popularity load independently from the archive. Slow archive
 // requests cannot erase or postpone a successful resident response.
@@ -235,7 +267,7 @@ void readAvatarSession();void refreshGallery();void refreshRanking();
   }
   docs.sort((a,b)=>(0,__f4.globals.String)(b.event_on||b.date||'').localeCompare((0,__f4.globals.String)(a.event_on||a.date||'')));
   const legacy=await __f4.globals.Promise.allSettled(docs.slice(0,35).map(x=>fromLegacy(x,index)));
-  past=legacy.filter(x=>x.status==='fulfilled'&&x.value).map(x=>x.value);reconcile();
+  past=legacy.filter(x=>x.status==='fulfilled'&&x.value).flatMap(x=>x.value);reconcile();
  }catch(e){__f4.globals.console.warn('Arsip Cerita Warga:',e.message)}
 })();
 })();

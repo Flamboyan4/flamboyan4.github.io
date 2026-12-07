@@ -880,6 +880,8 @@ function renderFeedMedia(group){
  sync();
  return {frame,dots:pagination};
 }
+// Share the real carousel renderer with the Beranda feed in the same mount.
+__f4.window.f4RenderFeedMedia=renderFeedMedia;
 function feedUploaderAvatar(item){
  const avatar=elem('span','f4g-feed-avatar');
  const name=String(item.uploader||'Dokumentasi Flamboyan 4').trim();

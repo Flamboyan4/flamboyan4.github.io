@@ -81,22 +81,33 @@ jobs:
             await page.route('https://api.flamboyan4.web.id/api/v2/gallery/uploader-avatar?**',r=>r.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
             await page.goto('https://flamboyan4.web.id/');
             const source=readFileSync('portal-live/community-home.js','utf8');
-            await page.evaluate(source=>{
-              const upload={id:'f4photo:fixture',albumId:'galbum:fixture',url:'https://example.invalid/photo.jpg',date:'2026-12-02 12:00:00',uploader:'Warga uji',caption:'Foto terbaru',likes:0,commentCount:0};
+            const gallerySource=readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
+            const start=gallerySource.indexOf('function renderFeedMedia('),end=gallerySource.indexOf('// Share the real carousel renderer',start);
+            assert.ok(start>=0&&end>start);
+            await page.addStyleTag({content:readFileSync('portal-live/dokumentasi/community-gallery.css','utf8')+readFileSync('portal-live/community-home.css','utf8')});
+            await page.evaluate(({source,carousel})=>{
+              const upload={id:'f4photo:fixture',albumId:'galbum:fixture',url:'https://example.invalid/photo.jpg',date:'2026-12-02 12:00:00',uploader:'Warga uji',caption:'Foto terbaru',likes:0,commentCount:0,batchId:'one',position:0};
+              const second={...upload,id:'f4photo:second',position:1,likes:2};
               const ranked={id:'gdrive:archivefixture',albumId:'archive:fixture',url:'https://example.invalid/archive.jpg',date:'2026-10-01',title:'Arsip populer',likes:3,commentCount:1};
               let calls=0;
               const fetch=async url=>{
                 if(url.endsWith('/auth/session'))return {ok:true,json:async()=>({account:{role:'anggota'}})};
-                if(url.endsWith('/gallery')){calls++;if(calls===1)throw Error('temporary network');return {ok:true,json:async()=>({ok:true,albums:[{id:upload.albumId,title:'Album warga'}],photos:[upload],highlights:[upload],popular:[],suppressedDriveIds:[]})}}
+                if(url.endsWith('/gallery')){calls++;if(calls===1)throw Error('temporary network');return {ok:true,json:async()=>({ok:true,albums:[{id:upload.albumId,title:'Album warga'}],photos:[upload,second],highlights:[upload],popular:[],suppressedDriveIds:[]})}}
                 if(url.endsWith('/popular')){await new Promise(r=>setTimeout(r,700));return {ok:true,json:async()=>({ok:true,popular:[ranked]})}}
                 if(url.includes('/public/portal')){await new Promise(r=>setTimeout(r,1800));return {ok:true,json:async()=>({ok:true,documentation:[]})}}
                 return {ok:true,json:async()=>({folders:{},albums:[]})};
               };
               window.F4PortalRuntime={define(_,fn){fn({window,globals:new Proxy(window,{get(t,k){return k==='fetch'?fetch:Reflect.get(t,k,t)}})})}};
+              const elem=(tag,cls='',value)=>{const n=document.createElement(tag);n.className=cls;if(value!==undefined)n.textContent=value;return n};
+              window.f4RenderFeedMedia=new Function('__f4','elem','notice',carousel+';return renderFeedMedia')({window},elem,()=>{});
               eval(source);
-            },source);
+            },{source,carousel:gallerySource.slice(start,end)});
             await page.waitForFunction(()=>document.querySelector('.f4g-home-title')?.textContent==='Album warga',null,{timeout:3000});
             assert.ok((await page.locator('#f4g-home-grid').textContent()).includes('Warga uji'));
+            assert.equal(await page.locator('.f4g-home-card').count(),1);
+            assert.equal(await page.locator('.f4g-feed-count').innerText(),'1/2');
+            await page.getByRole('button',{name:'Foto 2',exact:true}).click();
+            await page.waitForFunction(()=>document.querySelector('.f4g-feed-count')?.textContent==='2/2');
             const residentAvatar=page.locator('.f4g-home-avatar[data-upload="true"]');
             await residentAvatar.locator('img').waitFor({state:'attached'});
             assert.ok((await residentAvatar.locator('img').getAttribute('src')).includes('/uploader-avatar?photoId=f4photo%3Afixture'));
@@ -105,6 +116,8 @@ jobs:
             assert.equal(await residentAvatar.textContent(),'WU');
             await page.locator('#f4g-home-popular').click();
             await page.waitForFunction(()=>document.querySelector('.f4g-home-title')?.textContent==='Arsip populer',null,{timeout:4000});
+            assert.equal(await page.locator('.f4g-feed-count').count(),0);
+            assert.equal(await page.locator('.f4g-home-card').count(),2);
             await page.locator('#f4g-home-latest').click();
             await page.waitForTimeout(2200);
             assert.equal(await page.locator('.f4g-home-title').first().textContent(),'Album warga');
