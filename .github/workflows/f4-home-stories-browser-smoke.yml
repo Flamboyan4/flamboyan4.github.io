@@ -78,6 +78,7 @@ jobs:
           try{
             const page=await browser.newPage({viewport:{width:1366,height:768}});
             await page.route('https://flamboyan4.web.id/**',r=>r.fulfill({contentType:'text/html',body:'<section id="cerita-warga" hidden><button id="f4g-home-latest">Terbaru</button><button id="f4g-home-popular">Populer</button><div id="f4g-home-grid"></div></section>'}));
+            await page.route('https://api.flamboyan4.web.id/api/v2/gallery/uploader-avatar?**',r=>r.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')}));
             await page.goto('https://flamboyan4.web.id/');
             const source=readFileSync('portal-live/community-home.js','utf8');
             await page.evaluate(source=>{
@@ -85,6 +86,7 @@ jobs:
               const ranked={id:'gdrive:archivefixture',albumId:'archive:fixture',url:'https://example.invalid/archive.jpg',date:'2026-10-01',title:'Arsip populer',likes:3,commentCount:1};
               let calls=0;
               const fetch=async url=>{
+                if(url.endsWith('/auth/session'))return {ok:true,json:async()=>({account:{role:'anggota'}})};
                 if(url.endsWith('/gallery')){calls++;if(calls===1)throw Error('temporary network');return {ok:true,json:async()=>({ok:true,albums:[{id:upload.albumId,title:'Album warga'}],photos:[upload],highlights:[upload],popular:[],suppressedDriveIds:[]})}}
                 if(url.endsWith('/popular')){await new Promise(r=>setTimeout(r,700));return {ok:true,json:async()=>({ok:true,popular:[ranked]})}}
                 if(url.includes('/public/portal')){await new Promise(r=>setTimeout(r,1800));return {ok:true,json:async()=>({ok:true,documentation:[]})}}
@@ -95,6 +97,12 @@ jobs:
             },source);
             await page.waitForFunction(()=>document.querySelector('.f4g-home-title')?.textContent==='Album warga',null,{timeout:3000});
             assert.ok((await page.locator('#f4g-home-grid').textContent()).includes('Warga uji'));
+            const residentAvatar=page.locator('.f4g-home-avatar[data-upload="true"]');
+            await residentAvatar.locator('img').waitFor({state:'attached'});
+            assert.ok((await residentAvatar.locator('img').getAttribute('src')).includes('/uploader-avatar?photoId=f4photo%3Afixture'));
+            await page.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{origin:location.origin,source:window,data:{type:'f4:demo-role',role:'public',identity:{}}})));
+            assert.equal(await residentAvatar.locator('img').count(),0);
+            assert.equal(await residentAvatar.textContent(),'WU');
             await page.locator('#f4g-home-popular').click();
             await page.waitForFunction(()=>document.querySelector('.f4g-home-title')?.textContent==='Arsip populer',null,{timeout:4000});
             await page.locator('#f4g-home-latest').click();

@@ -29,6 +29,47 @@ let newest=[],popularRows=[],mode='terbaru',rankingAvailable=false,rankingPendin
 let gallery={highlights:[],photos:[],popular:[],albums:[]},portal={documentation:[]},ranking={popular:[]},index={folders:{},albums:[]},past=[];
 const hasInteraction=photo=>(0,__f4.globals.Number)(photo.likes||0)>0||(0,__f4.globals.Number)(photo.commentCount||0)>0;
 const sortPopular=(a,b)=>(0,__f4.globals.Number)(b.likes||0)-(0,__f4.globals.Number)(a.likes||0)||(0,__f4.globals.Number)(b.commenterCount||0)-(0,__f4.globals.Number)(a.commenterCount||0)||(0,__f4.globals.Number)(b.commentCount||0)-(0,__f4.globals.Number)(a.commentCount||0)||(0,__f4.globals.String)(b.date||'').localeCompare((0,__f4.globals.String)(a.date||''));
+// Match Documentation's protected uploader avatar without exposing account IDs.
+let avatarAuthorized=false,avatarSessionGeneration=0;
+function syncHomeAvatar(avatar){
+ const upload=avatar.dataset.upload==='true',id=avatar.dataset.photoId;
+ const src=upload?(avatarAuthorized&&id?API+'/api/v2/gallery/uploader-avatar?photoId='+encodeURIComponent(id):''):'/assets/logo-flamboyan.svg';
+ const previous=avatar.querySelector('img');
+ if(previous&&previous.getAttribute('src')===src)return;
+ previous?.remove();avatar.classList.remove('has-image');
+ if(!src)return;
+ const img=el('img');img.alt='';img.loading='lazy';img.decoding='async';
+ img.onload=()=>{if(img.parentNode===avatar)avatar.classList.add('has-image')};
+ img.onerror=()=>{if(img.parentNode===avatar){img.remove();avatar.classList.remove('has-image')}};
+ avatar.append(img);img.src=src;
+}
+function homeUploaderAvatar(item){
+ const name=String(item.uploader||'Dokumentasi Flamboyan 4').trim();
+ const avatar=el('span','f4g-home-avatar');
+ avatar.setAttribute('aria-hidden','true');
+ avatar.dataset.upload=String(item._source==='upload');
+ avatar.dataset.photoId=item.id||'';
+ avatar.append(el('span','',name.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase()||'W'));
+ syncHomeAvatar(avatar);return avatar;
+}
+function applyAvatarAccess(allowed){
+ avatarAuthorized=allowed;
+ grid.querySelectorAll('.f4g-home-avatar').forEach(syncHomeAvatar);
+}
+async function readAvatarSession(){
+ const generation=++avatarSessionGeneration;
+ try{
+  const data=await json(API+'/api/v2/auth/session',10000,true);
+  if(generation!==avatarSessionGeneration)return;
+  applyAvatarAccess(Boolean(data.account&&['warga','anggota','admin','superadmin'].includes(data.account.role)));
+ }catch{if(generation===avatarSessionGeneration)applyAvatarAccess(false)}
+}
+__f4.window.addEventListener('message',event=>{
+ if(event.origin!==__f4.globals.location.origin||event.source!==__f4.window||event.data?.type!=='f4:demo-role')return;
+ ++avatarSessionGeneration;
+ applyAvatarAccess(['warga','anggota','admin','superadmin'].includes(event.data.role)&&Boolean(event.data.identity?.accountId));
+});
+__f4.globals.document.addEventListener('f4:auth-changed',()=>{void readAvatarSession()});
 function card(item){
  const block=el('article','f4g-home-card');
  const href=pathFor(item),photo=el('a','f4g-home-photo');photo.href=href;photo.title='Buka foto';
@@ -47,7 +88,8 @@ function card(item){
  photo.append(img);
  const body=el('div','f4g-home-card-content'),title=el('a','f4g-home-title',item.title||item.caption||'Dokumentasi Warga');title.href=href;title.addEventListener('click',openPhoto);
  const info=el('div','f4g-home-info');
- info.append(el('span','',item.uploader||'Dokumentasi Flamboyan 4'),el('span','',textDate(item)));
+ const identity=el('div','f4g-home-uploader');identity.append(homeUploaderAvatar(item),el('strong','',item.uploader||'Dokumentasi Flamboyan 4'));
+ info.append(identity,el('span','f4g-home-date',textDate(item)));
  const stats=el('div','f4g-home-stats'),likes=el('span','f4g-home-stat'),comments=el('a','f4g-home-stat f4g-home-comment-link');
  likes.innerHTML=icon('heart');likes.append(el('span','',(0,__f4.globals.String)(item.likes||0)));
  comments.href=href;comments.addEventListener('click',openPhoto);comments.setAttribute('aria-label','Buka komentar pada '+(item.title||'album'));
@@ -84,9 +126,9 @@ function render(){
 }
 latest.addEventListener('click',()=>{mode='terbaru';render();if(!galleryAvailable)void refreshGallery()});
 popular.addEventListener('click',()=>{mode='populer';render();void refreshRanking()});
-async function json(url,timeout=20000){
+async function json(url,timeout=20000,authenticated=false){
  const controller=new __f4.globals.AbortController(),timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),timeout);
- try{const response=await (0,__f4.globals.fetch)(url,{cache:'no-store',signal:controller.signal});
+ try{const response=await (0,__f4.globals.fetch)(url,{cache:'no-store',signal:controller.signal,...(authenticated?{credentials:'include'}:{})});
   if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
   return await response.json();
  }finally{(0,__f4.globals.clearTimeout)(timer)}
@@ -176,7 +218,7 @@ async function fromLegacy(doc,index){
 }
 // Uploads and popularity load independently from the archive. Slow archive
 // requests cannot erase or postpone a successful resident response.
-void refreshGallery();void refreshRanking();
+void readAvatarSession();void refreshGallery();void refreshRanking();
 (async()=>{
  try{
   const [p,archived]=await __f4.globals.Promise.allSettled([retryRead(API+'/api/v2/public/portal',x=>x?.ok!==false&&__f4.globals.Array.isArray(x?.documentation)),publicPhotoIndex()]);

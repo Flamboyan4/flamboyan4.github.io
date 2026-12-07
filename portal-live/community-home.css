@@ -18,7 +18,13 @@
 .f4g-home-photo-unavailable{width:100%;height:100%;display:grid;place-items:center;padding:12px;text-align:center;color:#665b83;font:600 12px/1.4 system-ui;background:var(--f4-portal-soft,#eef2ff)}
 .f4g-home-card-content{padding:12px 0;min-width:0;display:flex;flex-direction:column;gap:8px;flex:1}
 .f4g-home-title{font:650 15px/1.45 system-ui;color:#28354d;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.f4g-home-info{display:flex;justify-content:space-between;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;font:13px/1.4 system-ui;color:#586477}
+.f4g-home-info{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;font:13px/1.4 system-ui;color:#586477}
+.f4g-home-uploader{display:flex;align-items:center;gap:10px;min-width:0}
+.f4g-home-uploader strong{font-weight:650;color:#25324a;min-width:0;overflow-wrap:anywhere}
+.f4g-home-date{flex:none;font-size:11px;color:#677185}
+.f4g-home-avatar{position:relative;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;overflow:hidden;border-radius:50%;background:#eeecfa;color:var(--f4-portal-primary,#4f46e5);font:700 12px/1 system-ui}
+.f4g-home-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.f4g-home-avatar.has-image img{opacity:1;background:white}
 .f4g-home-stats{display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-width:0;font:600 13px/1.4 system-ui;color:#586477}
 .f4g-home-stat{display:inline-flex;flex:0 0 auto;gap:5px;align-items:center;white-space:nowrap;line-height:1.2;color:inherit;text-decoration:none}
 .f4g-home-stat svg{display:block;flex:none;height:16px;width:16px}
@@ -38,8 +44,7 @@
  .f4g-home-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center}
  .f4g-home-photo-unavailable{position:absolute;inset:0;width:100%;height:100%}
  .f4g-home-card-content{display:contents}
- .f4g-home-info{order:-2;font-size:13px;flex-wrap:wrap;padding:12px 14px;color:#566176}
- .f4g-home-info>span:first-child{font-weight:650;color:#25324a}
+ .f4g-home-info{order:-2;font-size:13px;padding:12px 14px;color:#566176}
  .f4g-home-stats{gap:18px;font-size:13px;padding:10px 14px 7px;color:#26334b}
  .f4g-home-stat{gap:6px}
  .f4g-home-stat svg{width:23px;height:23px}
