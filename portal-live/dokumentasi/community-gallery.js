@@ -831,9 +831,56 @@ function setGalleryView(value,record=false){
  });
  if(galleryView==='feed')renderRecent();
 }
+function renderFeedMedia(group){
+ const multi=group.length>1,item=group[0];
+ const frame=elem('div','f4g-feed-frame'),track=elem('div','f4g-feed-track');
+ const slides=[],dots=[];
+ let active=0;
+ frame.append(track);
+ if(multi){frame.setAttribute('role','region');frame.setAttribute('aria-roledescription','carousel');frame.setAttribute('aria-label',item.title+' — '+group.length+' foto');}
+ group.forEach((record,index)=>{
+  const slide=elem('button','f4g-feed-media');slide.type='button';
+  slide.setAttribute('aria-label','Buka foto '+(index+1)+' dari '+group.length+': '+record.title);
+  const image=elem('img');image.src=record.url;image.loading='lazy';image.decoding='async';image.alt=record.caption||record.title;
+  image.onerror=()=>{if(image.isConnected){image.replaceWith(elem('span','f4g-feed-unavailable','Foto belum tersedia'));}};
+  slide.append(image);track.append(slide);slides.push(slide);
+  slide.onclick=()=>{try{const viewer=__f4.window.f4MediaGallery;const opened=multi?viewer?.openStandalonePost(group,index,slide):viewer?.openStandalonePhoto(record,slide);if(!opened)notice('Foto belum dapat dibuka.')}catch(e){notice('Foto belum dapat dibuka: '+e.message)}};
+ });
+ if(!multi)return {frame,dots:null};
+ const count=elem('span','f4g-feed-count','1/'+group.length);count.setAttribute('aria-hidden','true');frame.append(count);
+ const pagination=elem('div','f4g-feed-dots');pagination.setAttribute('role','group');pagination.setAttribute('aria-label','Pilih foto');
+ function go(index){
+  const target=slides[Math.max(0,Math.min(slides.length-1,index))];if(!target)return;
+  const reduced=__f4.window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  track.scrollTo({left:target.offsetLeft,behavior:reduced?'instant':'smooth'});
+ }
+ function arrow(dir,label){
+  const b=elem('button','f4g-feed-arrow '+(dir<0?'is-prev':'is-next'));b.type='button';b.setAttribute('aria-label',label);
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6')+'"/></svg>';
+  b.onclick=()=>go(active+dir);frame.append(b);return b;
+ }
+ const prev=arrow(-1,'Foto sebelumnya'),next=arrow(1,'Foto berikutnya');
+ slides.forEach((slide,index)=>{
+  const dot=elem('button','f4g-feed-dot');dot.type='button';dot.setAttribute('aria-label','Foto '+(index+1));dot.onclick=()=>go(index);pagination.append(dot);dots.push(dot);
+ });
+ function sync(){
+  active=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/(track.clientWidth||1))));
+  count.textContent=(active+1)+'/'+group.length;prev.disabled=active===0;next.disabled=active===group.length-1;
+  dots.forEach((dot,index)=>dot.setAttribute('aria-current',String(index===active)));
+  slides.forEach((slide,index)=>slide.tabIndex=index===active?0:-1);
+ }
+ track.addEventListener('scroll',sync,{passive:true});
+ track.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();go(active+(event.key==='ArrowLeft'?-1:1));}});
+ sync();
+ return {frame,dots:pagination};
+}
+let feedObserver=null,feedSignature='';
 function renderRecent(){
  const grid=__f4.globals.document.getElementById('f4g-feed-grid');if(!grid)return;
- const posts=__f4.window.f4GalleryRecentPosts?.()||(__f4.window.f4GalleryRecentMedia?.()||[]).map(item=>[item]);grid.replaceChildren();
+ const posts=__f4.window.f4GalleryRecentPosts?.()||(__f4.window.f4GalleryRecentMedia?.()||[]).map(item=>[item]);
+ const signature=JSON.stringify(posts);
+ if(signature===feedSignature&&grid.childElementCount)return;
+ feedSignature=signature;feedObserver?.disconnect();grid.replaceChildren();
  if(!posts.length){
   const empty=elem('div','f4g-feed-empty');
   const icon=elem('span','f4g-feed-empty-icon');icon.innerHTML=svg('images');
@@ -842,26 +889,26 @@ function renderRecent(){
     button('Jelajahi album','images',()=>setGalleryView('albums',true)));
   grid.append(empty);return;
  }
+ const initialize=new WeakMap();
+ if(__f4.globals.IntersectionObserver)feedObserver=new __f4.globals.IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){feedObserver.unobserve(entry.target);if(entry.target.isConnected)initialize.get(entry.target)?.();}
+ },{rootMargin:'160px'});
  for(const group of posts){
   const item=group[0];if(!item?.url)continue;
-  const multi=group.length>1;
   const card=elem('article','f4g-feed-card');
-  const media=elem('button','f4g-feed-media');media.type='button';media.setAttribute('aria-label',multi?'Buka '+group.length+' foto dari '+item.title:'Buka foto dari '+item.title);
-  const image=elem('img');image.src=item.url;image.loading='lazy';image.alt=item.caption||item.title;
-  media.append(image);
-  if(multi){const badge=elem('span','f4g-feed-card-icon f4g-feed-stack');badge.innerHTML=svg('images');badge.append(elem('span','',group.length));badge.setAttribute('aria-hidden','true');media.append(badge);}
+  const {frame,dots}=renderFeedMedia(group);
   const meta=elem('div','f4g-feed-meta');meta.append(elem('strong','',item.uploader||'Dokumentasi Flamboyan 4'),elem('small','',item.date||''));
   const info=elem('div','f4g-feed-card-caption'),actions=elem('div','f4g-feed-social'),comments=elem('p','f4g-feed-comments');
   info.append(actions,elem('strong','',item.title));
   if(item.caption&&item.caption!==item.title)info.append(elem('small','',item.caption));
-  info.append(comments);card.append(meta,media,info);
-  image.onerror=()=>{if(card.isConnected){image.remove();media.classList.add('f4g-feed-unavailable');media.append(elem('span','','Foto belum tersedia'))}};
-  media.onclick=()=>{try{const viewer=__f4.window.f4MediaGallery;const opened=multi?viewer?.openStandalonePost(group,0,media):viewer?.openStandalonePhoto(item,media);if(!opened)notice('Foto belum dapat dibuka.')}catch(e){notice('Foto belum dapat dibuka: '+e.message)}};
+  info.append(comments);card.append(meta,frame);if(dots)card.append(dots);card.append(info);
   grid.append(card);
   if(item.id){
+   // Preserve the existing photo-based reaction records. The first photo is
+   // the stable feed target, independent of the active slide.
    const target={type:'photo',id:item.id,albumId:item.albumId,title:item.title,caption:item.caption};
    const init=()=>socialButtons(actions,target,true,data=>{if(!comments.isConnected)return;const last=data.comments?.[0];comments.textContent=last?((last.author||last.nama||'Warga')+': '+(last.message||'')):'Belum ada komentar'});
-   if(__f4.globals.IntersectionObserver){const obs=new __f4.globals.IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();if(card.isConnected)init()}},{rootMargin:'160px'});obs.observe(actions)}else init();
+   if(feedObserver){initialize.set(actions,init);feedObserver.observe(actions)}else init();
   }
  }
 }

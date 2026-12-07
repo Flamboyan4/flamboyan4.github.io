@@ -19,6 +19,46 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.57.0
           command -v google-chrome || command -v chromium || command -v chromium-browser
+      - name: Test inline Documentation carousel using actual feed renderer
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const bin=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath:bin,args:['--no-sandbox']});
+          try{
+            const source=readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
+            const start=source.indexOf('function renderFeedMedia('),end=source.indexOf('let feedObserver=',start);
+            assert.ok(start>=0&&end>start);
+            for(const width of [390,1200]){
+              const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce',hasTouch:width===390});
+              await page.setContent('<section id="media-albums-section"><div class="f4g-feed-grid"><article class="f4g-feed-card" id="test"></article></div></section>');
+              await page.addStyleTag({content:readFileSync('portal-live/dokumentasi/community-gallery.css','utf8')});
+              await page.evaluate(code=>{
+                const __f4={window};
+                const elem=(tag,cls='',content)=>{const n=document.createElement(tag);n.className=cls;if(content!==undefined)n.textContent=content;return n};
+                const notice=message=>{throw Error(message)};
+                window.f4MediaGallery={openStandalonePost:(group,index)=>{window.opened=index;return true},openStandalonePhoto:()=>true};
+                const fn=new Function('__f4','elem','notice',code+';return renderFeedMedia')(__f4,elem,notice);
+                const records=Array.from({length:3},(_,i)=>({id:String(i),title:'Foto',url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}));
+                const multi=fn(records),single=fn(records.slice(0,1));
+                document.querySelector('#test').append(multi.frame,multi.dots,single.frame);
+              },source.slice(start,end));
+              assert.equal(await page.locator('.f4g-feed-count').innerText(),'1/3');
+              await page.getByRole('button',{name:'Foto 3',exact:true}).click();
+              await page.waitForFunction(()=>document.querySelector('.f4g-feed-count').textContent==='3/3');
+              assert.equal(await page.locator('.f4g-feed-dot[aria-current="true"]').getAttribute('aria-label'),'Foto 3');
+              await page.getByRole('button',{name:'Buka foto 3 dari 3: Foto'}).click();
+              assert.equal(await page.evaluate(()=>window.opened),2);
+              assert.equal(await page.locator('.f4g-feed-frame').count(),2);
+              assert.equal(await page.locator('.f4g-feed-count').count(),1);
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await page.close();
+            }
+            console.log('INLINE_GALLERY_CAROUSEL_OK');
+          }finally{await browser.close()}
+          JS
       - name: Test public album, custom MP4, arrows, reload behavior
         run: |
           node --input-type=module <<'JS'
