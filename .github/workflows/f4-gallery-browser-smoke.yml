@@ -33,11 +33,11 @@ jobs:
           const groupPosts=new Function(archiveSource.slice(groupStart,groupEnd)+';return groupRecentPosts')();
           assert.deepEqual(groupPosts([{id:'2',archiveGroup:'album1',position:1},{id:'3',archiveGroup:'album2',position:0},{id:'1',archiveGroup:'album1',position:0},{id:'4',albumId:'album1',batchId:'batch1',uploader:'warga',position:0},{id:'5',albumId:'album1'}]).map(group=>group.map(row=>row.id)),[['1','2'],['3'],['4'],['5']]);
           const source=readFileSync('portal-live/dokumentasi/community-gallery.js','utf8');
-            const start=source.indexOf('function renderFeedMedia('),end=source.indexOf('function feedUploaderAvatar(',start);
+            const start=source.indexOf('function renderFeedMedia('),end=source.indexOf('// Share the real carousel renderer',start);
             assert.ok(start>=0&&end>start);
             for(const width of [390,1200]){
               const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce',hasTouch:width===390});
-              await page.setContent('<section id="media-albums-section"><div class="f4g-feed-grid"><article class="f4g-feed-card" id="test"></article></div></section>');
+              await page.setContent('<section id="cerita-warga"><article id="test" style="width:min(100%,560px);margin:auto"></article></section>');
               await page.addStyleTag({content:readFileSync('portal-live/dokumentasi/community-gallery.css','utf8')});
               await page.evaluate(code=>{
                 const __f4={window};
@@ -64,6 +64,90 @@ jobs:
               await page.close();
             }
             console.log('INLINE_GALLERY_CAROUSEL_OK');
+            const html=readFileSync('dokumentasi/index.html','utf8');
+            const albumSection=html.match(/<section id="media-albums-section"[\s\S]*?<\/section>/)?.[0];
+            assert.ok(albumSection&&!albumSection.includes('<h2>Album</h2>'));
+            const mountStart=source.indexOf('function mount(){',source.indexOf('// Documentation is the album index'));
+            const mountEnd=source.indexOf("__f4.globals.document.addEventListener('f4:gallery:ready'",mountStart);
+            const filterStart=archiveSource.indexOf('let categoryListenersBound=false;'),filterEnd=archiveSource.indexOf('__f4.window.f4GalleryOpenRecent=',filterStart);
+            for(const width of [320,390,1280]){
+              const page=await browser.newPage({viewport:{width,height:800}});
+              await page.setContent(albumSection);
+              await page.addStyleTag({content:readFileSync('portal-live/dokumentasi/site.css','utf8')+readFileSync('portal-live/dokumentasi/community-gallery.css','utf8')});
+              await page.evaluate(({mountCode,filterCode})=>{
+                const __f4={globals:window,window};
+                const elem=(tag,cls='',content)=>{const n=document.createElement(tag);n.className=cls;if(content!==undefined)n.textContent=content;return n};
+                const button=(label,icon,fn,cls)=>{const b=elem('button','f4g-btn '+cls);b.type='button';const i=elem('span');i.innerHTML='<svg viewBox="0 0 24 24"></svg>';b.append(i);if(label!==null)b.append(elem('span','',label));b.onclick=fn;return b};
+                const user={role:'superadmin'},ready=false,uploadDialog=()=>{window.uploadOpened=true},adminDialog=()=>{};
+                new Function('__f4','button','user','ready','uploadDialog','adminDialog',mountCode+';mount()')(__f4,button,user,ready,uploadDialog,adminDialog);
+                const $=id=>document.getElementById(id),types=['Semua','Arisan','Acara'],drawAlbums=()=>{};
+                new Function('__f4','el','
+          }finally{await browser.close()}
+          JS
+      - name: Test public album, custom MP4, arrows, reload behavior
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {existsSync} from 'node:fs';
+          const bin=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          if(!bin)throw Error('Browser binary unavailable');
+          const browser=await chromium.launch({headless:true,executablePath:bin,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+          const page=await browser.newPage({viewport:{width:1366,height:768}});
+          const errors=[];
+          page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
+          page.on('console',m=>{if(m.type()==='error')console.log('BROWSER_CONSOLE_ERROR',m.text().slice(0,270))});
+          try{
+            const album='https://flamboyan4.web.id/dokumentasi/?album=gfolder:1hzTnOA8D1NQTwyIaodyEAyNc6-BEbvah';
+            await page.goto(album,{waitUntil:'domcontentloaded',timeout:55000});
+            await page.locator('.f4p-album-overlay:not([hidden]) .f4p-album-tile').first().waitFor({timeout:60000});
+            const tiles=page.locator('.f4p-album-overlay:not([hidden]) .f4p-album-tile');
+            const count=await tiles.count();
+            console.log('BROWSER_ALBUM_MEDIA_COUNT',count);
+            if(count!==5)throw Error('Expected 5 media in Menghias album');
+            await tiles.nth(3).click();
+            const video=page.locator('.f4p-photo-overlay:not([hidden]) video.f4p-media-video');
+            await video.waitFor({timeout:20000});
+            console.log('BROWSER_VIDEO_SOURCE',await video.getAttribute('src'));
+            const src=await video.getAttribute('src');
+            if(!src.includes('/api/v2/gallery/public-video/'))throw Error('Custom proxy is not used');
+            await page.locator('.f4p-video-big-play').click();
+            await page.waitForFunction(()=>{
+             const v=document.querySelector('.f4p-photo-overlay:not([hidden]) video.f4p-media-video');
+             return v&&v.currentTime>0.08&&v.readyState>=2;
+            },null,{timeout:24000});
+            console.log('BROWSER_VIDEO_PLAYBACK_OK',await video.evaluate(v=>({time:v.currentTime,readyState:v.readyState,networkState:v.networkState})));
+            const arrows=await page.evaluate(()=>{
+             const stage=document.querySelector('.f4p-photo-overlay:not([hidden]) .f4p-photo-stage');
+             const left=stage.querySelector('.f4p-photo-arrow.is-prev'),right=stage.querySelector('.f4p-photo-arrow.is-next');
+             const sr=stage.getBoundingClientRect(),a=left.getBoundingClientRect(),b=right.getBoundingClientRect();
+             return {left:a.x-sr.x,right:sr.right-b.right,centered:Math.abs(b.x-sr.x-sr.width/2)<60};
+            });
+            console.log('BROWSER_SLIDE_ARROWS',JSON.stringify(arrows));
+            if(arrows.centered||arrows.left>50||arrows.right>50)throw Error('Next slide arrow is not at the right edge');
+            await page.reload({waitUntil:'domcontentloaded',timeout:45000});
+            await page.waitForTimeout(1800);
+            const reopened=await page.locator('.f4p-photo-overlay:not([hidden])').count();
+            const url=page.url();
+            console.log('BROWSER_REFRESH_RESULT',JSON.stringify({reopened,url}));
+            if(reopened||/[?&](album|foto)=/.test(url))throw Error('Refresh resurrected old photo deep link');
+            if(errors.length)console.log('BROWSER_RUNTIME_WARNINGS',JSON.stringify(errors));
+            console.log('BROWSER_GALLERY_SMOKE_OK');
+          }finally{await browser.close()}
+          JS
+,'types','drawAlbums','let active="Semua";'+filterCode+';drawFilters()')(__f4,elem,$,types,drawAlbums);
+              },{mountCode:source.slice(mountStart,mountEnd),filterCode:archiveSource.slice(filterStart,filterEnd)});
+              const boxes=await page.evaluate(()=>['.media-search','.f4g-category-trigger','.f4g-album-upload','.f4g-album-manage'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,height:r.height,width:r.width}}));
+              assert.ok(boxes.every(b=>Math.abs(b.y-boxes[0].y)<1&&b.height===44&&b.x>=0&&b.right<=width+1&&b.width>0));
+              assert.ok(boxes.every((b,i)=>!i||b.x>=boxes[i-1].right));
+              assert.equal(await page.locator('.f4g-view-tabs,.f4g-feed-pane').count(),0);
+              await page.getByRole('button',{name:'Filter kategori album'}).click();
+              await page.getByRole('option',{name:'Arisan'}).click();
+              assert.equal(await page.locator('.f4g-category-current').textContent(),'Arisan');
+              await page.getByRole('button',{name:'Unggah Foto'}).click();
+              assert.equal(await page.evaluate(()=>window.uploadOpened),true);
+              await page.close();
+            }
+            console.log('ALBUM_ONLY_TOOLBAR_OK');
           }finally{await browser.close()}
           JS
       - name: Test public album, custom MP4, arrows, reload behavior

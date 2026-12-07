@@ -6,6 +6,7 @@ window.F4PortalRuntime.define("/portal-live/dokumentasi/community-gallery.js",fu
 (()=>{'use strict';
 const API='https://api.flamboyan4.web.id/api/v2/gallery';
 const icons={
+ imagePlus:'<path d="M21 11v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h7"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 4-4 4 4 3-3 7 7M19 2v6m-3-3h6"/>',
  upload:'<path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
  comment:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
@@ -815,22 +816,6 @@ async function adminDialog(){
  await load();
 }
 
-let galleryView=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('tampilan')==='album'?'albums':'feed';
-function setGalleryView(value,record=false){
- galleryView=value==='albums'?'albums':'feed';
- if(record){const u=new __f4.globals.URL(__f4.globals.location.href);if(galleryView==='albums')u.searchParams.set('tampilan','album');else u.searchParams.delete('tampilan');if(u.href!==__f4.globals.location.href)__f4.globals.history.pushState({...__f4.globals.history.state},'',u.pathname+u.search)}
- const root=__f4.globals.document.getElementById('media-albums-section');
- if(!root)return;
- const feed=root.querySelector('.f4g-feed-pane'),albums=root.querySelector('.f4g-album-pane');
- if(feed)feed.hidden=galleryView!=='feed';
- if(albums)albums.hidden=galleryView!=='albums';
- root.querySelectorAll('[data-gallery-view]').forEach(b=>{
-  const selected=b.dataset.galleryView===galleryView;
-  b.setAttribute('aria-selected',(0,__f4.globals.String)(selected));
-  b.classList.toggle('selected',selected);
- });
- if(galleryView==='feed')renderRecent();
-}
 function renderFeedMedia(group){
  const multi=group.length>1,item=group[0];
  const frame=elem('div','f4g-feed-frame'),track=elem('div','f4g-feed-track');
@@ -882,111 +867,28 @@ function renderFeedMedia(group){
 }
 // Share the real carousel renderer with the Beranda feed in the same mount.
 __f4.window.f4RenderFeedMedia=renderFeedMedia;
-function feedUploaderAvatar(item){
- const avatar=elem('span','f4g-feed-avatar');
- const name=String(item.uploader||'Dokumentasi Flamboyan 4').trim();
- avatar.setAttribute('aria-hidden','true');
- const initials=name.split(/\s+/).slice(0,2).map(word=>word.charAt(0)).join('').toUpperCase()||'W';
- avatar.append(elem('span','f4g-feed-initials',initials));
- if(item.isCommunity&&item.id&&user){
-  const image=elem('img');image.alt='';image.loading='lazy';image.decoding='async';
-  image.onload=()=>{if(avatar.isConnected)avatar.classList.add('has-image')};
-  image.onerror=()=>image.remove();
-  image.src=endpoint('/uploader-avatar?photoId='+encodeURIComponent(item.id));
-  avatar.append(image);
- }else if(!item.isCommunity){
-  const image=elem('img');image.alt='';image.loading='lazy';image.src='/assets/logo-flamboyan.svg';
-  image.onload=()=>{if(avatar.isConnected)avatar.classList.add('has-image')};image.onerror=()=>image.remove();avatar.append(image);
- }
- return avatar;
-}
-let feedObserver=null,feedSignature='';
-function renderRecent(){
- const grid=__f4.globals.document.getElementById('f4g-feed-grid');if(!grid)return;
- const posts=__f4.window.f4GalleryRecentPosts?.()||(__f4.window.f4GalleryRecentMedia?.()||[]).map(item=>[item]);
- const signature=JSON.stringify([user?.id||user?.username||user?.role||'',posts]);
- if(signature===feedSignature&&grid.childElementCount)return;
- feedSignature=signature;feedObserver?.disconnect();grid.replaceChildren();
- if(!posts.length){
-  const empty=elem('div','f4g-feed-empty');
-  const icon=elem('span','f4g-feed-empty-icon');icon.innerHTML=svg('images');
-  empty.append(icon,elem('strong','','Sedang memuat foto kegiatan…'),
-    elem('p','','Foto dari album dokumentasi akan muncul di sini.'),
-    button('Jelajahi album','images',()=>setGalleryView('albums',true)));
-  grid.append(empty);return;
- }
- const initialize=new WeakMap();
- if(__f4.globals.IntersectionObserver)feedObserver=new __f4.globals.IntersectionObserver(entries=>{
-  for(const entry of entries)if(entry.isIntersecting){feedObserver.unobserve(entry.target);if(entry.target.isConnected)initialize.get(entry.target)?.();}
- },{rootMargin:'160px'});
- for(const group of posts){
-  const item=group[0];if(!item?.url)continue;
-  const card=elem('article','f4g-feed-card');
-  const {frame,dots}=renderFeedMedia(group);
-  const meta=elem('div','f4g-feed-meta'),identity=elem('div','f4g-feed-identity');
-  identity.append(feedUploaderAvatar(item),elem('strong','',item.uploader||'Dokumentasi Flamboyan 4'));
-  const date=String(item.date||'');const dateOnly=date.slice(0,10);
-  const day=/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)?new Date(dateOnly+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):date;
-  meta.append(identity,elem('small','',day));
-  const info=elem('div','f4g-feed-card-caption'),actions=elem('div','f4g-feed-social'),comments=elem('p','f4g-feed-comments');
-  info.append(actions,elem('strong','',item.title));
-  if(item.caption&&item.caption!==item.title)info.append(elem('small','',item.caption));
-  info.append(comments);card.append(meta,frame);if(dots)card.append(dots);card.append(info);
-  grid.append(card);
-  if(item.id){
-   // Preserve the existing photo-based reaction records. The first photo is
-   // the stable feed target, independent of the active slide.
-   const target={type:'photo',id:item.id,albumId:item.albumId,title:item.title,caption:item.caption};
-   const init=()=>socialButtons(actions,target,true,data=>{if(!comments.isConnected)return;const last=data.comments?.[0];comments.textContent=last?((last.author||last.nama||'Warga')+': '+(last.message||'')):'Belum ada komentar'});
-   if(feedObserver){initialize.set(actions,init);feedObserver.observe(actions)}else init();
-  }
- }
-}
-function buildGalleryLayout(albums){
- let hero=albums.querySelector(':scope > .f4g-hero');if(hero)return hero;
- const head=albums.querySelector('.panel-head');if(!head)return null;
- hero=elem('header','f4g-hero');const copy=elem('div','f4g-hero-copy');
- copy.append(elem('h2','f4g-hero-title','Cerita Warga'));
- hero.append(copy);albums.insertBefore(hero,head);
- const tabs=elem('nav','f4g-view-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Tampilan galeri');
- for(const [value,name,icon] of [['feed','Foto Terbaru','grid'],['albums','Album Kegiatan','images']]){
-  const btn=button(name,icon,()=>setGalleryView(value,true),'f4g-view-button');
-  btn.dataset.galleryView=value;btn.setAttribute('role','tab');tabs.append(btn);
- }
- tabs.append(elem('div','f4g-top-actions'));hero.after(tabs);
- const albumPane=elem('div','f4g-album-pane');head.before(albumPane);
- for(const id of ['media-category-filters','media-search','media-albums']){
-  const node=__f4.globals.document.getElementById(id);if(node)albumPane.append(node);
- }
- albumPane.prepend(head);
- const tools=elem('div','f4g-album-tools'),filter=albumPane.querySelector('#media-category-filters'),search=albumPane.querySelector('#media-search');
- albumPane.insertBefore(tools,filter);tools.append(filter,search);
- const feed=elem('section','f4g-feed-pane');feed.setAttribute('aria-label','Foto terbaru warga');
- const tiles=elem('div','f4g-feed-grid');tiles.id='f4g-feed-grid';
- feed.append(tiles);tabs.after(feed);
- setGalleryView(galleryView);return hero;
-}
+// Documentation is the album index. The shared carousel above is used by Beranda.
 function mount(){
  const albums=__f4.globals.document.getElementById('media-albums-section');if(!albums)return;
- const hero=buildGalleryLayout(albums);if(!hero)return;
- const actions=albums.querySelector('.f4g-top-actions');actions.replaceChildren();
- const upload=button('Unggah Foto','upload',uploadDialog,'primary');
- upload.title='Unggah satu atau beberapa foto sekaligus';
- upload.setAttribute('aria-label','Unggah Foto');
- actions.append(upload);
- if(user?.role==='superadmin'){
-  const manage=button('Kelola Unggahan','shield',adminDialog);
-  manage.title='Kelola Unggahan';
-  manage.setAttribute('aria-label','Kelola Unggahan');
-  actions.append(manage);
+ const actions=albums.querySelector('.f4g-top-actions');if(!actions)return;
+ // Keep existing buttons/focus while gallery data and session resolve.
+ if(!actions.querySelector('.f4g-album-upload')){
+  const upload=button('Unggah','imagePlus',uploadDialog,'primary f4g-album-upload');
+  upload.title='Unggah satu atau beberapa foto';upload.setAttribute('aria-label','Unggah Foto');
+  actions.append(upload);
  }
+ let manage=actions.querySelector('.f4g-album-manage');
+ if(user?.role==='superadmin'){
+  if(!manage){
+   manage=button(null,'shield',adminDialog,'f4g-album-manage');
+   manage.title='Kelola Unggahan';manage.setAttribute('aria-label','Kelola Unggahan');actions.append(manage);
+  }
+ }else manage?.remove();
  if(user?.role==='superadmin'&&ready&&new __f4.globals.URLSearchParams(__f4.globals.location.search).get('kelola')==='1'&&!__f4.window.f4gAdminAutoOpened){
   __f4.window.f4gAdminAutoOpened=true;adminDialog();
  }
 }
-__f4.window.addEventListener('popstate',()=>{const next=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('tampilan')==='album'?'albums':'feed';if(next!==galleryView)setGalleryView(next)});
-__f4.globals.document.addEventListener('f4:gallery:recent',renderRecent);
-__f4.globals.document.addEventListener('f4:gallery:ready',()=>{ready=true;collection=__f4.window.f4GalleryCommunity;mount();renderRecent()});
+__f4.globals.document.addEventListener('f4:gallery:ready',()=>{ready=true;collection=__f4.window.f4GalleryCommunity;mount()});
 __f4.globals.document.addEventListener('f4:gallery:album',e=>{
  const target={type:'album',id:e.detail.id,albumId:e.detail.id,title:e.detail.title};
  albumTarget=target;
@@ -1080,8 +982,8 @@ __f4.globals.document.addEventListener('f4:gallery:photo',e=>{
  }
  f4TagButton(viewer.querySelector('.f4p-photo-stage')||actions,target);
 });
-__f4.globals.document.addEventListener('f4:auth-changed',()=>activeSession().then(()=>{mount();renderRecent()}));
+__f4.globals.document.addEventListener('f4:auth-changed',()=>activeSession().then(mount));
 __f4.window.f4OpenGalleryUpload=onUploaded=>uploadDialog(onUploaded);
-if(__f4.globals.document.getElementById('media-albums-section')){mount();activeSession().then(()=>{mount();renderRecent()});}
+if(__f4.globals.document.getElementById('media-albums-section')){mount();activeSession().then(mount);}
 })();
 });

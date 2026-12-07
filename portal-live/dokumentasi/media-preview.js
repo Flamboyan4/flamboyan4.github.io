@@ -401,19 +401,15 @@ function drawAlbums(){
   btn.append(cover,content);btn.onclick=()=>openAlbum(a);list.append(btn);
  }
 }
+let categoryListenersBound=false;
 function drawFilters(){
  const box=$('media-category-filters');box.replaceChildren();
- // PC retains filter buttons; mobile uses a custom panel rather than Android's native picker.
- for(const kind of types){
-  const btn=el('button','btn'+(active===kind?'':' f4-media-btn-outline'),kind);
-  btn.type='button';btn.setAttribute('aria-pressed',(0,__f4.globals.String)(active===kind));
-  btn.onclick=()=>{active=kind;drawFilters();drawAlbums()};box.append(btn);
- }
+ // One anchored category dropdown on desktop and mobile.
  const wrap=el('div','f4g-category-dropdown');
  const trigger=el('button','f4g-category-trigger');
  trigger.type='button';trigger.setAttribute('aria-label','Filter kategori album');
  trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
- const name=el('span','f4g-category-current',active);
+ const name=el('span','f4g-category-current',active==='Semua'?'Kategori':active);
  const arrow=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
  arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('aria-hidden','true');
  arrow.innerHTML='<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -436,8 +432,8 @@ function drawFilters(){
  };
  wrap.append(trigger,panel);box.append(wrap);
  // One delegated listener for all filter renders. No stale listeners per update.
- if(!__f4.globals.document.documentElement.dataset.f4gCategoryListener){
-  __f4.globals.document.documentElement.dataset.f4gCategoryListener='1';
+ if(!categoryListenersBound){
+  categoryListenersBound=true;
   __f4.globals.document.addEventListener('pointerdown',event=>{
    const current=__f4.globals.document.querySelector('#media-category-filters .f4g-category-dropdown');
    if(current&&!current.contains(event.target)){
