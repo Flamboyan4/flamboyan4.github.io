@@ -21,8 +21,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
  __f4.globals.document.addEventListener('pointerdown',event=>{
   const picker=$(cls+'-trend-picker');
   if(picker&&!picker.contains(event.target)){
-   const menu=$(cls+'-trend-dropdown');if(menu)menu.hidden=true;
-   picker.querySelector('.f4-analisis-trend-trigger')?.setAttribute('aria-expanded','false');
+   picker._f4CloseTrend?.();
   }
  });
  __f4.globals.document.addEventListener('keydown',event=>{
@@ -204,6 +203,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    return {...m,active:new __f4.globals.Set(mine.map(x=>x.batch||x.date)).size,weight:mine.reduce((sum,x)=>sum+x.weight,0),
     value:mine.reduce((sum,x)=>sum+x.estimate,0),records:mine.length};
   }).sort((a,b)=>b[state.ranking]-a[state.ranking]||b.weight-a.weight||a.name.localeCompare(b.name,'id'));
+  $(cls+'-trend-picker')?._f4CloseTrend?.();
   const results=$(cls+'-results');results.replaceChildren();
   const metrics=node('div','f4-analisis-metrics f4-span-full');metrics.id=cls+'-section-summary';
   add(metrics,makeMetric('scale','Berat',fmtKg(totalKg)),
@@ -224,8 +224,10 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const currentLabel=node('span','',currentTrend);
   const dropdown=node('div','f4-analisis-trend-dropdown');dropdown.id=cls+'-trend-dropdown';dropdown.hidden=true;
   trigger.setAttribute('aria-controls',dropdown.id);
-  const closeMenu=()=>{dropdown.hidden=true;trigger.setAttribute('aria-expanded','false');};
-  const openMenu=()=>{dropdown.hidden=false;trigger.setAttribute('aria-expanded','true');};
+  let releaseTrendRoom=()=>{};
+  const closeMenu=()=>{dropdown.hidden=true;releaseTrendRoom();releaseTrendRoom=()=>{};trigger.setAttribute('aria-expanded','false');};
+  const openMenu=()=>{dropdown.hidden=false;trigger.setAttribute('aria-expanded','true');releaseTrendRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(trigger,dropdown.scrollHeight+12,460)||(()=>{});};
+  picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))closeMenu();});
   for(const [value,label] of __f4.globals.Object.entries(trendLabels)){
    const opt=node('button','f4-analisis-trend-option'+(state.trend===value?' is-active':''),label);
    opt.type='button';opt.dataset.range=value;opt.setAttribute('aria-pressed',(0,__f4.globals.String)(state.trend===value));
@@ -247,6 +249,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
     event.preventDefault();items[(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
    }
   });
+  picker._f4CloseTrend=closeMenu;
   picker.append(trigger,dropdown);
   const units=node('div','f4-analisis-trend-units');
   units.setAttribute('role','group');units.setAttribute('aria-label','Satuan grafik');

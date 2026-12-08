@@ -5321,13 +5321,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     optionsTrigger.append(optionsIcon);options.append(optionsTrigger);
     selections.id='v33ReportDataBubble';selections.hidden=true;
     const bubbleDoc=__f4.globals.document;
-    const closeData=()=>{selections.hidden=true;optionsTrigger.setAttribute('aria-expanded','false');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
+    let releaseDataRoom=()=>{};
+    const closeData=()=>{selections.hidden=true;releaseDataRoom();releaseDataRoom=()=>{};optionsTrigger.setAttribute('aria-expanded','false');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
     const outsideData=event=>{if(!options.contains(event.target))closeData();};
     optionsTrigger.addEventListener('click',()=>{
       if(!selections.hidden){closeData();return;}
       dismissPicker();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
       selections.style.maxHeight='none';
-      if(__f4.window.innerHeight-optionsTrigger.getBoundingClientRect().bottom<Math.min(170,selections.scrollHeight+12))optionsTrigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      releaseDataRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(optionsTrigger,selections.scrollHeight+12,460)||(()=>{});
       const anchor=optionsTrigger.getBoundingClientRect();
       const dock=bubbleDoc.getElementById('f4-direct-dock'),dr=dock?.getBoundingClientRect(),bottom=dr&&dr.height&&dr.top>anchor.bottom?Math.min(__f4.window.innerHeight,dr.top):__f4.window.innerHeight;
       selections.style.maxHeight=Math.max(1,bottom-anchor.bottom-12)+'px';
@@ -5493,12 +5494,12 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       }
       head.append(prev,yearTitle,next);popup.append(head,grid);
       __f4.globals.document.body.append(popup);trigger.setAttribute('aria-expanded','true');
-      let triedScroll=false;
+      let triedScroll=false,releaseMonthRoom=()=>{};
       const position=()=>{
         if(!popup.isConnected)return;
         let rect=trigger.getBoundingClientRect();const w=popup.offsetWidth;
         const vw=__f4.globals.document.documentElement.clientWidth,vh=__f4.window.innerHeight;
-        if(!triedScroll&&vh-rect.bottom<Math.min(popup.scrollHeight+12,170)){triedScroll=true;trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});rect=trigger.getBoundingClientRect();}
+        if(!triedScroll){triedScroll=true;releaseMonthRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(trigger,popup.scrollHeight+12,350)||(()=>{});rect=trigger.getBoundingClientRect();}
         popup.style.left=__f4.globals.Math.max(8,__f4.globals.Math.min(rect.left,vw-w-8))+'px';
         popup.style.top=(rect.bottom+5)+'px';popup.style.maxHeight=Math.max(1,vh-rect.bottom-13)+'px';
       };
@@ -5512,7 +5513,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         __f4.globals.document.removeEventListener('keydown',onKey,true);
         __f4.window.removeEventListener('scroll',onScroll,true);
         __f4.window.removeEventListener('resize',position);
-        popup.remove();trigger.setAttribute('aria-expanded','false');
+        popup.remove();releaseMonthRoom();trigger.setAttribute('aria-expanded','false');
         if(dismissPicker===close)dismissPicker=()=>{};
       };
       dismissPicker=close;

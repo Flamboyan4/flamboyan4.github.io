@@ -54,6 +54,53 @@ function bookSelectGeometry(r,v,minimum,natural,resident,calendar=false){
  const height=Math.min(desired,below);
  return {width,x,y:r.bottom+gap,height,gap};
 }
+// Scroll the owning page/sheet before reducing the list's normal height.
+function dropdownViewport(){
+ const doc=__f4.globals.document,v=__f4.window.visualViewport;
+ const top=v?.offsetTop||0,left=v?.offsetLeft||0,width=v?.width||__f4.globals.innerWidth,height=v?.height||__f4.globals.innerHeight;
+ const hr=doc.getElementById('f4-direct-bar')?.getBoundingClientRect(),dr=doc.getElementById('f4-direct-dock')?.getBoundingClientRect();
+ const usableTop=hr&&hr.height>0&&hr.top<=top+8&&hr.bottom>top?hr.bottom:top;
+ const usableBottom=dr&&dr.height>0&&dr.top>top&&dr.top<top+height&&dr.bottom>=top+height-16?dr.top:top+height;
+ return {left,top:usableTop,width,height:Math.max(1,usableBottom-usableTop)};
+}
+function reserveDropdownRoom(trigger,natural,cap=460){
+ const doc=__f4.globals.document,v=dropdownViewport(),bottom=v.top+v.height;
+ const r=trigger.getBoundingClientRect();
+ const desired=Math.min(natural,cap,Math.max(1,v.height-r.height-24));
+ const needed=()=>Math.max(0,Math.ceil(trigger.getBoundingClientRect().bottom+desired+12-bottom));
+ if(!needed())return ()=>{};
+ const dialog=trigger.closest('dialog[open]');
+ const root=doc.scrollingElement||doc.documentElement;
+ const hosts=[];
+ for(let el=trigger.parentElement;el&&el!==doc.body&&el!==doc.documentElement;el=el.parentElement){
+  const style=__f4.window.getComputedStyle(el);
+  if(/auto|scroll|overlay/.test(style.overflowY)&&el.clientHeight>0)hosts.push(el);
+  if(el===dialog)break;
+ }
+ if(!dialog&&!hosts.includes(root))hosts.push(root);
+ const restores=[];
+ for(const host of hosts){
+  const move=needed();if(!move)break;
+  const available=Math.max(0,host.scrollHeight-host.clientHeight-host.scrollTop);
+  if(available<move){
+   const target=host===root?doc.body:host;
+   const saved=target.style.paddingBottom;
+   const padding=parseFloat(__f4.window.getComputedStyle(target).paddingBottom)||0;
+   target.style.paddingBottom=(padding+move-available+12)+'px';
+   restores.push(()=>{target.style.paddingBottom=saved;});
+  }
+  host.scrollTop+=move;
+ }
+ if(dialog&&needed()){
+  const box=dialog.getBoundingClientRect(),move=Math.min(Math.max(0,box.top-v.top-8),needed());
+  if(move>0){
+   const saved=['top','bottom','marginTop','marginBottom'].map(k=>[k,dialog.style[k]]);
+   restores.push(()=>{for(const [k,value] of saved)dialog.style[k]=value;});
+   dialog.style.top=(box.top-move)+'px';dialog.style.bottom='auto';dialog.style.marginTop='0';dialog.style.marginBottom='0';
+  }
+ }
+ return ()=>{for(const restore of restores.reverse())restore();};
+}
 function bookPickerFont(trigger){return __f4.window.getComputedStyle(trigger).getPropertyValue('--f4-input-font').trim()||'14px'}
 function bookSelectContentWidth(trigger,options,resident){
  const doc=__f4.globals.document;
@@ -112,20 +159,10 @@ function start(trigger,title,dropdown=false,options={}){
    const list=panel.querySelector('.f4-control-list');
    const natural=list?list.scrollHeight+Array.from(panel.children).filter(n=>n!==list).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+2:panel.scrollHeight+2;
    const g=bookSelectGeometry(r,vp,minimum,natural,options.resident,isCalendar);
-   if(!triedScroll&&g.height<Math.min(natural,180)&&trigger.isConnected){
-    triedScroll=true;trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    // A short modal may not have a scrollable parent. Move the modal itself
-    // up only as far as needed, keeping the dropdown anchored below its field.
-    if(dialogHost&&usableBottom-trigger.getBoundingClientRect().bottom<Math.min(natural,180)){
-     const box=dialogHost.getBoundingClientRect(),need=Math.min(natural,180)-(usableBottom-trigger.getBoundingClientRect().bottom)+12;
-     const move=Math.min(Math.max(0,box.top-usableTop-8),Math.max(0,need));
-     if(move>0){
-      const saved=['top','bottom','marginTop','marginBottom'].map(k=>[k,dialogHost.style[k]]);
-      restoreRoom=()=>{for(const [k,value] of saved)dialogHost.style[k]=value;};
-      dialogHost.style.top=(box.top-move)+'px';dialogHost.style.bottom='auto';dialogHost.style.marginTop='0';dialogHost.style.marginBottom='0';
-     }
-    }
-    if(Math.abs(trigger.getBoundingClientRect().bottom-r.bottom)>1){position();return;}
+   const preferred=Math.min(natural,isCalendar?350:options.resident?620:460,Math.max(1,vp.height-r.height-24));
+   if(!triedScroll&&g.height<preferred&&trigger.isConnected){
+    triedScroll=true;restoreRoom=reserveDropdownRoom(trigger,natural,isCalendar?350:options.resident?620:460);
+    position();return;
    }
    if(!trigger.isConnected||!r.width||!r.height||r.bottom<=usableTop||r.top>=usableBottom||g.height<2){panel.style.visibility='hidden';return;}
    panel.style.left=g.x+'px';panel.style.maxHeight=g.height+'px';
@@ -134,17 +171,18 @@ function start(trigger,title,dropdown=false,options={}){
    panel.style.visibility='visible';
   };
   const onScroll=e=>{if(!mask.contains(e.target))position()};
+  const onResize=()=>{restoreRoom();restoreRoom=()=>{};triedScroll=false;position();};
   mask._reposition=position;
   mask._stopPosition=()=>{
    restoreRoom();
-   __f4.window.removeEventListener('resize',position);
+   __f4.window.removeEventListener('resize',onResize);
    __f4.window.removeEventListener('scroll',onScroll,true);
-   __f4.window.visualViewport?.removeEventListener('resize',position);
+   __f4.window.visualViewport?.removeEventListener('resize',onResize);
    __f4.window.visualViewport?.removeEventListener('scroll',position);
   };
-  __f4.window.addEventListener('resize',position,{passive:true});
+  __f4.window.addEventListener('resize',onResize,{passive:true});
   __f4.window.addEventListener('scroll',onScroll,{passive:true,capture:true});
-  __f4.window.visualViewport?.addEventListener('resize',position,{passive:true});
+  __f4.window.visualViewport?.addEventListener('resize',onResize,{passive:true});
   __f4.window.visualViewport?.addEventListener('scroll',position,{passive:true});
  }
  __f4.globals.document.body.classList.add('f4-custom-picker-open');
@@ -203,8 +241,7 @@ function selectPicker(field,trigger){
  paint();
  if(dropdown)overlay?._reposition?.();
  const current=list.querySelector('[aria-selected=true]');
- // Never scroll the document to a fixed dropdown or force the Android
- // keyboard when the user merely opens a choice list.
+ // Keep the chosen option visible without forcing the Android keyboard.
  if(current)list.scrollTop=__f4.globals.Math.max(0,current.offsetTop-list.offsetTop-8);
 
 }
@@ -396,7 +433,7 @@ __f4.globals.document.addEventListener('reset',schedule,true);
 new __f4.globals.MutationObserver(ms=>{
  if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month],input[type=time]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
-__f4.window.f4ModernControls={scan,close,openDate:calendar,refresh:field=>{if(field)enhance(field)}};
+__f4.window.f4ModernControls={scan,close,openDate:calendar,reserveDropdownRoom,dropdownViewport,refresh:field=>{if(field)enhance(field)}};
 __f4.cleanup(()=>{if(overlay){overlay._stopPosition?.();overlay._trigger?.setAttribute('aria-expanded','false');overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();close()}});
 })();
