@@ -111,7 +111,7 @@ export function drawCalendar(canvas,range,selected,logo=null){
   });
   return {...g,entries,height:Math.max(210,2*pad+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*36)};
  });
- const head=204,foot=64,cardGap=20,H=head+Math.max(104,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*cardGap)+foot;
+ const head=170,foot=64,cardGap=20,H=head+Math.max(104,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*cardGap)+foot;
  if(H>16000)throw Error('Terlalu banyak agenda. Kurangi pilihan kegiatan.');
  canvas.width=W;canvas.height=H;c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#fff';c.fillRect(0,0,W,H);
  const rounded=(xx,yy,w,h,r,fill,stroke)=>{
@@ -125,13 +125,15 @@ export function drawCalendar(canvas,range,selected,logo=null){
   else{c.moveTo(12,23);c.bezierCurveTo(9,18,3,13,3,9);c.bezierCurveTo(3,-2,21,-2,21,9);c.bezierCurveTo(21,13,15,18,12,23);c.closePath();c.moveTo(15,9);c.arc(12,9,3,0,Math.PI*2);}
   c.stroke();c.restore();
  };
- if(logo)c.drawImage(logo,M,25,72,72);
- const brandX=M+(logo?90:0);
- text('Kalender Kegiatan',brandX,58,40,750);
- text('Lingkungan Flamboyan 4',brandX,93,25,500,muted);
- const period=range.cells.length===7?fmt(range.first,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'}):fmt(range.first,{month:'long',year:'numeric'});
- rounded(M,124,C,56,10,blue);
- c.textAlign='center';text(period,W/2,161,29,700,'#fff');c.textAlign='left';
+ // Compact editorial letterhead: one left-aligned hierarchy and no full-width color banner.
+ const brandX=M+(logo?106:0);
+ if(logo)c.drawImage(logo,M,36,84,84);
+ text('Lingkungan Flamboyan 4',brandX,42,23,550,muted);
+ text('Kalender Kegiatan',brandX,86,42,750);
+ const weekly=range.cells.length===7;
+ const period=weekly?(range.first.slice(0,7)===range.last.slice(0,7)?parse(range.first).getUTCDate()+'–'+fmt(range.last,{day:'numeric',month:'long',year:'numeric'}):fmt(range.first,{day:'numeric',month:'short',...(range.first.slice(0,4)!==range.last.slice(0,4)?{year:'numeric'}:{})})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'})):fmt(range.first,{month:'long',year:'numeric'});
+ text(period,brandX,124,27,650,blue);
+ rule(M,148,W-M,148);
  let y=head;
  if(!prepared.length)text('Belum ada kegiatan yang dipilih.',M+pad,y+56,28,500,muted);
  for(const g of prepared){
