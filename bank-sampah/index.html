@@ -1449,7 +1449,6 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 }
 #pageLaporan #f4ReportResultTitle{font-size:var(--f4-report-panel-title);font-weight:650;color:#163d2f;line-height:1.3;margin:0 0 8px}
 #pageLaporan #v10ReportSummary:empty{display:none}
-#pageLaporan #f4BankReportResults #v10ReportTable{margin-top:5px}
 #pageLaporan #f4BankReportResults .f4-report-section:last-child,
 #pageLaporan #f4BankReportResults .f4-report-empty-group:last-child{border-bottom:0}
 @media(max-width:760px){
@@ -1457,16 +1456,14 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 }
 #pageLaporan #v10ReportSummary>.stat{min-width:0;padding:12px 13px;margin:0;border:1px solid #e1ebe5;border-radius:var(--f4-panel-radius,12px);background:#fff}
 #pageLaporan #v10ReportSummary strong{font-size:var(--f4-report-panel-title);line-height:1.3;color:#175b40}
-#pageLaporan .v33-report-more{width:100%;margin:0 0 16px;border:0;padding:0}
 #pageLaporan #v33ReportMoreMetrics{
- box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
- width:min(100%,560px);gap:16px 20px;margin:0 0 8px;padding:16px;
- border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);background:#fff
+ box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;
+ gap:10px 24px;margin:0;padding:0 0 12px 16px
 }
-/* Label and amount form one compact metric, not a stretched ledger row. */
+/* Unboxed secondary metrics: natural content widths, wrapping only as needed. */
 #pageLaporan #v33ReportMoreMetrics>.f4-report-money-row{
- display:flex;flex-direction:column;align-items:flex-start;gap:5px;
- min-width:0;min-height:0;box-sizing:border-box;
+ display:flex;flex:0 1 auto;flex-direction:column;align-items:flex-start;gap:3px;
+ min-width:0;max-width:100%;min-height:0;box-sizing:border-box;
  margin:0;padding:0;border:0;background:transparent;box-shadow:none
 }
 #pageLaporan #v33ReportMoreMetrics>.f4-report-money-row small{
@@ -1474,7 +1471,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
  color:#496759;font-weight:500;overflow-wrap:anywhere
 }
 #pageLaporan #v33ReportMoreMetrics>.f4-report-money-row strong{
- margin:0;font-size:var(--f4-report-metric);line-height:1.2;
+ margin:0;font-size:var(--f4-report-panel-title);line-height:1.2;
  color:#185b3f;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%
 }
 #pageLaporan .v33-report-table-title{
@@ -1500,7 +1497,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 
 @media(max-width:480px){
  #pageLaporan .v33-report-controls{padding:0;gap:8px}
- #pageLaporan #v33ReportMoreMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+ #pageLaporan #v33ReportMoreMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 }
 @media print{
  #pageLaporan .v33-report-controls,#pageLaporan .v33-report-more{display:none}
@@ -1535,7 +1532,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric small{font-size:var(--f4-report-body);color:#496759}
 #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric strong{font-size:var(--f4-report-metric);line-height:1.2;color:#185b3f}
 #pageLaporan .f4-report-empty-message{margin:0;padding:8px 0;color:#496759;font-size:var(--f4-report-body);line-height:1.5}
-#pageLaporan .f4-report-empty-group{min-width:0;margin:0;border:0;border-bottom:1px solid #e8eee9;padding:0;background:transparent}
+#pageLaporan :is(.v33-report-more,.f4-report-section,.f4-report-empty-group){min-width:0;margin:0;border:0;border-bottom:1px solid #e8eee9;padding:0;background:transparent}
 #pageLaporan .f4-report-empty-group>p{margin:0 0 12px 16px;color:#496759;font-size:var(--f4-report-body);line-height:1.5}
 @media(max-width:820px){
  #pageLaporan .f4-bank-report-overview{grid-template-columns:minmax(0,1fr);gap:14px;margin:10px 0 0}
@@ -1552,10 +1549,9 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 }
 /* Admin reports: one column grid, shared by screen and PDF (no CSS overrides). */
 #pageLaporan #v10ReportTable{
- margin:10px 0 0;padding:0;
-overflow:visible
+ margin:0;padding:0;
+ overflow:visible
 }
-#pageLaporan .f4-report-section{min-width:0;margin:0;border-bottom:1px solid #e8eee9}
 #pageLaporan .f4-report-table-scroll{
   width:100%;overflow-x:auto;overscroll-behavior-x:contain;
   border:1px solid #d7e0df;border-radius:var(--f4-report-field-radius);background:#fff
