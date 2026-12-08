@@ -317,7 +317,7 @@ async function renderBankAdminVector(s,d){
  function wrap(t,w,fs,bold){const out=[];let line='';for(const word of norm(t).split(' ')){if(!word)continue;const test=line?line+' '+word:word;if(measure(test,fs,bold)<=w-.6){line=test;continue}if(line){out.push(line);line=''}for(const ch of word){if(line&&measure(line+ch,fs,bold)>w-.6){out.push(line);line=''}line+=ch}}if(line)out.push(line);return out.length?out:['']}
 
  const pages=[];let pg,y;const bottom=H-M;
- const ink='#172033',muted='#52635a',green='#17774f',grid='#596761',headFill='#eaf4ed';
+ const ink='#111111',muted='#404040',green='#16834b',grid='#000000';
  function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
  pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
  pg.svg.push('<text x="'+fmt(left)+'" y="'+fmt(top+size)+'" font-family="Arial, Helvetica, sans-serif" font-size="'+fmt(size)+'" font-weight="'+(bold?'700':'400')+'" fill="'+ink+'">'+xml(t)+'</text>')}
@@ -331,23 +331,29 @@ async function renderBankAdminVector(s,d){
   text(reportPaper.brand,headerX+40,headerTop+1,12,true,'#2e1065');
   text(reportPaper.address,headerX+40,headerTop+16,8,false,muted);
   line(headerX,headerTop+37,W-headerX,headerTop+37,.65,reportPaper.accent);
-  y=Math.max(M,headerTop+47);text(title,W/2,y,13,true,ink,'center');y+=18;
-  for(const l of wrap(period,BW,8,false)){text(l,W/2,y,8,false,muted,'center');y+=11}y+=10;
+  y=Math.max(M,headerTop+47);text(title,W/2,y,14,true,ink,'center');y+=20;
+  for(const l of wrap(period,BW,9,false)){text(l,W/2,y,9,false,muted,'center');y+=12}y+=12;
  }
  function need(h){if(y+h>bottom)start();if(y+h>bottom)throw Error('Bagian laporan terlalu tinggi untuk satu halaman.')}
  function paragraph(value,fs=9,bold=false,color=ink){
   for(const l of wrap(value,BW,fs,bold)){need(fs+4);text(l,M,y,fs,bold,color);y+=fs+4}y+=3;
  }
- function heading(value){paragraph(value,11,true,green)}
+ function heading(value){paragraph(value,11,true,ink)}
  function metrics(){
   const items=[...root.querySelectorAll('.f4-admin-print-metric')];if(!items.length)return;
-  const cw=BW/4;
+  const cw=BW/4,groups=[];
   for(let i=0;i<items.length;i+=4){
-   const group=items.slice(i,i+4).map(e=>({label:wrap(e.querySelector('small')?.textContent,cw-12,8,false),value:wrap(e.querySelector('strong')?.textContent,cw-12,11,true)}));
-   const h=Math.max(...group.map(g=>g.label.length*10+g.value.length*14+10));need(h+4);
-   group.forEach((g,j)=>{const x=M+j*cw+3;g.label.forEach((l,k)=>text(l,x,y+3+k*10,8,false,muted));g.value.forEach((l,k)=>text(l,x,y+5+g.label.length*10+k*14,11,true,ink))});
-   y+=h;line(M,y,W-M,y,.35,grid);y+=5;
-  }y+=5;
+   const group=items.slice(i,i+4).map(e=>({label:wrap(e.querySelector('small')?.textContent,cw-10,9,false),value:wrap(e.querySelector('strong')?.textContent,cw-10,12,true)}));
+   const labels=Math.max(...group.map(g=>g.label.length)),values=Math.max(...group.map(g=>g.value.length));
+   groups.push({group,labels,h:labels*11+values*15+8});
+  }
+  need(18+groups.reduce((n,g)=>n+g.h,0)+8);
+  text('Ringkasan periode',M,y,11,true,ink);y+=18;
+  for(const {group,labels,h} of groups){
+   group.forEach((g,j)=>{const x=M+j*cw;g.label.forEach((l,k)=>text(l,x,y+k*11,9,false,muted));g.value.forEach((l,k)=>text(l,x,y+labels*11+2+k*15,12,true,ink))});
+   y+=h;
+  }
+  line(M,y,W-M,y,.4,grid);y+=12;
  }
  function analysisCharts(section){
   const groups=['composition','residents'].map(kind=>{
@@ -367,11 +373,13 @@ async function renderBankAdminVector(s,d){
    pg.svg.push('<path d="'+p.map(([x,t],i)=>(i?'L':'M')+fmt(x)+' '+fmt(t)).join(' ')+'Z" fill="'+color+'"/>');
   }
   function titleRow(title,detail){text(title,M,y,11,true,ink);if(detail)text(detail,W-M,y+1,8,false,muted,'right');y+=18;}
-  function finishBlock(){y+=5;line(M,y,W-M,y,.35,'#d6e2da');y+=9;}
+  function finishBlock(){y+=8;}
   function bars(g,title){
    // Read rankings vertically, from top to bottom. One common baseline, no zigzag.
-   const scale=scaleFor(g),rankW=20,nameW=BW*.38,valueW=BW*.23;
-   const graphX=M+rankW+nameW,graphW=BW-rankW-nameW-valueW-10;
+   const scale=scaleFor(g),rankW=18,nameW=BW*.34;
+   const amountW=Math.max(43,...g.rows.map(row=>measure(kg(row.grams)+' kg',8.5,false)+8));
+   const shareW=Math.max(43,...g.rows.map(row=>measure(pct(row.grams/g.total),8.5,true)+8));
+   const graphX=M+rankW+nameW,graphW=BW-rankW-nameW-amountW-shareW-12;
    const cells=g.rows.map((row,i)=>{
     const name=wrap(row.name,nameW-8,fs,false);
     const amount=kg(row.grams)+' kg',share=pct(row.grams/g.total);
@@ -382,8 +390,8 @@ async function renderBankAdminVector(s,d){
     text('Nama / jenis',M+rankW,y,8,true,muted);
     text('0%',graphX,y,7.5,false,muted);
     text(pct(scale),graphX+graphW,y,7.5,false,muted,'right');
-    text('Berat',W-M-49,y,8,true,muted,'right');text('Porsi',W-M,y,8,true,muted,'right');
-    y+=13;line(M,y,W-M,y,.35,'#d6e2da');y+=3;
+    text('Berat',W-M-shareW,y,8,true,muted,'right');text('Porsi',W-M,y,8,true,muted,'right');
+    y+=13;line(M,y,W-M,y,.3,grid);y+=3;
    }
    let i=0;
    while(i<cells.length){
@@ -394,9 +402,8 @@ async function renderBankAdminVector(s,d){
      text(String(row.rank),M+12,top,8,false,muted,'right');
      row.name.forEach((l,k)=>text(l,M+rankW,y+(row.height-row.name.length*lead)/2+k*lead,fs,false,ink));
      const by=y+(row.height-6)/2;
-     rect(graphX,by,graphW,6,'#edf2ee');
      rect(graphX,by,graphW*Math.min(1,row.grams/g.total/scale),6,green);
-     text(row.amount,W-M-49,top,8.5,false,ink,'right');
+     text(row.amount,W-M-shareW,top,8.5,false,ink,'right');
      text(row.share,W-M,top,8.5,true,ink,'right');
      y+=row.height;i++;
     }
@@ -412,7 +419,7 @@ async function renderBankAdminVector(s,d){
   const contentH=Math.max(90,pairs.reduce((n,r)=>n+r.h,0));
   const showDonut=useDonut&&contentH<250;
   need(18+intro.length*11+6+(showDonut?18+contentH+14:55));
-  text('Analisis setoran',M,y,13,true,green);y+=18;
+  text('Analisis setoran',M,y,11,true,ink);y+=17;
   for(const l of intro){text(l,M,y,8.5,false,muted);y+=11}y+=6;
   if(showDonut){
    titleRow('Komposisi jenis sampah',mix.rows.length+' jenis tercatat');
@@ -444,19 +451,19 @@ async function renderBankAdminVector(s,d){
    weights=[noW,nameW,...widths,totalW];
   }
   const sum=weights.reduce((a,b)=>a+b,0),xs=[M];for(const v of weights)xs.push(xs.at(-1)+BW*v/sum);
-  const fs=dense?8.5:9,pad=dense?2:4,leading=fs*1.27;
+  const fs=dense?8.5:9.5,pad=dense?2.2:4,leading=fs*1.27;
   function model(row,kind){
    let col=0;
    const cells=[...row.cells].map((c,i)=>{
     const l=xs[col],r=xs[col+c.colSpan];col+=c.colSpan;if(!Number.isFinite(r))throw Error('Struktur kolom laporan tidak sesuai.');
     const period=row.classList.contains('f4-report-period-row'),canceled=row.classList.contains('f4-report-row-canceled');
-    const bold=kind==='head'||period||kind==='foot'||deposits&&i===count-1;
+    const bold=kind==='head'||period||kind==='foot'||deposits&&col===count;
     const marker=c.classList.contains('f4-report-empty-cell');
     const raw=norm(c.textContent);
     const val=raw+(canceled&&i===1?' (Batal)':'');
     const missing=!raw&&!marker&&kind!=='head'&&!period;
     const numeric=c.classList.contains('f4-report-num')&&i!==0;
-    const align=period||kind==='foot'&&i===0?'left':marker||missing||i===0||kind==='head'?'center':numeric?'right':c.classList.contains('f4-report-center')?'center':'left';
+    const align=period||kind==='foot'&&i===0?'left':marker||missing||i===0?'center':kind==='head'?(deposits?'center':numeric?'right':c.classList.contains('f4-report-center')?'center':'left'):numeric?'right':c.classList.contains('f4-report-center')?'center':'left';
     const width=r-l-2*pad;
     let size=fs;
     if(numeric&&val)while(size>7.5&&measure(val,size,bold)>width-.6)size-=.25;
@@ -466,33 +473,31 @@ async function renderBankAdminVector(s,d){
    return {cells,kind,period:row.classList.contains('f4-report-period-row'),height:Math.max(18,Math.max(...cells.map(c=>c.lines.length))*leading+2*pad+2)};
   }
   const hm=headers.map(r=>model(r,'head')),bm=body.map(r=>model(r,'body')),fm=foot.map(r=>model(r,'foot'));
-  let stripe=0;
   function draw(row){
    const isHead=row.kind==='head',isTotal=row.kind==='foot';
-   if(isHead)rect(M,y,BW,row.height,'#e5efe8');
-   else if(row.period||isTotal)rect(M,y,BW,row.height,'#f0f5f1');
-   else if(stripe++%2===1)rect(M,y,BW,row.height,'#fafcfb');
-   // Delicate grid, distinct group headers and emphasized totals.
+   // White paper. Only the dense weighing matrix needs vertical grid rules.
+   // Finance tables use horizontal rules and white space, with black ink throughout.
    for(const c of row.cells){
     const x=c.align==='right'?c.r-pad:c.align==='center'?(c.l+c.r)/2:c.l+pad;
     let top=y+(row.height-c.lines.length*leading)/2;
     if(c.marker){
      const mw=Math.min(9,(c.r-c.l)*.48);
-     rect((c.l+c.r-mw)/2,y+(row.height-5)/2,mw,5,'#dfe5e2');
+     rect((c.l+c.r-mw)/2,y+(row.height-5)/2,mw,5,'#d5d5d5');
     }else for(const l of c.lines){text(l,x,top,c.size,c.bold,c.missing?muted:ink,c.align);top+=leading}
-    line(c.l,y,c.l,y+row.height,.25,'#9daaa2');
+    if(deposits)line(c.l,y,c.l,y+row.height,.32,grid);
    }
-   line(W-M,y,W-M,y+row.height,.25,'#9daaa2');
-   y+=row.height;line(M,y,W-M,y,isHead||isTotal?.5:.25,isHead||isTotal?'#607a69':'#9daaa2');
+   if(deposits)line(W-M,y,W-M,y+row.height,.32,grid);
+   y+=row.height;
+   line(M,y,W-M,y,isHead||isTotal||row.period?.55:.28,grid);
   }
   const headerH=hm.reduce((a,b)=>a+b.height,0);
-  function begin(continued=false){heading(label+(continued?' (lanjutan)':''));line(M,y,W-M,y,.5,'#607a69');hm.forEach(draw)}
+  function begin(continued=false){heading(label+(continued?' (lanjutan)':''));line(M,y,W-M,y,.55,grid);hm.forEach(draw)}
   const firstH=(bm[0]?.height||fm[0]?.height||0)+(bm[0]?.period?(bm[1]?.height||0):0);
   need(headerH+firstH+32);begin();
   const rows=[...bm,...fm];
   for(let i=0;i<rows.length;i++){
    const r=rows[i],pair=r.period||rows[i+1]?.kind==='foot'?(rows[i+1]?.height||0):0;
-   if(y+r.height+pair>bottom){start();begin(true)}
+   if(y+r.height+pair>bottom){start();begin(true);if(deposits&&!r.period&&r.kind!=='foot'){const prev=rows.slice(0,i).reverse().find(row=>row.period);if(prev&&y+prev.height+r.height+pair<=bottom)draw(prev)}}
    if(y+r.height+pair>bottom)throw Error('Satu baris tabel terlalu tinggi untuk satu halaman.');
    draw(r);
   }y+=13;
@@ -510,8 +515,8 @@ async function renderBankAdminVector(s,d){
   }
   if(node.matches('p'))paragraph(node.textContent,8,false,muted);
  }
- need(36);text('Mengetahui,',W-M,y+3,9,true,ink,'right');text(reportPaper.approval,W-M,y+16,9,true,ink,'right');
- for(let i=0;i<pages.length;i++){pg=pages[i];text((i+1)+' / '+pages.length,W-M,H-M+18,8,false,muted,'right')}
+ need(54);text('Mengetahui,',W-M-65,y+4,9,false,ink,'center');text(reportPaper.approval,W-M-65,y+18,9,true,ink,'center');
+ for(let i=0;i<pages.length;i++){pg=pages[i];text((i+1)+' / '+pages.length,W-M,Math.min(H-14,H-M+12),8,false,muted,'right')}
  finishReportVector(s,pages,W,H,logo);
 }
 

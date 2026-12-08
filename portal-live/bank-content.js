@@ -4833,8 +4833,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         });
       }
       root.append(heading,table);
+      if(key==='setoran'){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Penanda abu-abu = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
     });
-    if(selected.some(section=>section.key==='setoran')){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Penanda abu-abu = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
     if(!incl&&selected.some(section=>section.key==='mutasi')){const p=__f4.globals.document.createElement('p');p.textContent='Riwayat tabungan aktif: kredit penjualan batal dan pembalikannya tidak ditampilkan. Ini bukan rekonsiliasi saldo buku tabungan; gunakan mode sertakan transaksi dibatalkan untuk jejak lengkap.';root.append(p);}
     if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Mode audit: transaksi batal serta pasangan kredit dan pembalikannya ditampilkan sebagai jejak riwayat, bukan tambahan saldo sah.';root.appendChild(note);}
     const footer=__f4.globals.document.createElement('div');footer.className='f4-bank-report-signature';
