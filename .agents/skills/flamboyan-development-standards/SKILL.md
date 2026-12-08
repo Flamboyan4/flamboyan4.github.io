@@ -36,6 +36,9 @@ Instruksi pengguna paling baru dan spesifik mengalahkan acuan lama. Jangan mengh
 3. Hindari ruang yang terkesan bolong: jangan memisahkan kontrol yang berkaitan dengan kolom fleksibel kosong, memaksa panel setinggi panel lain, atau menyisakan area kosong karena data tidak ada. Whitespace yang memisahkan kelompok informasi tetap diperlukan.
 4. Keseimbangan adalah komposisi keseluruhan, bukan semua kolom dipaksa sama lebar atau tinggi. Periksa bobot visual, alignment, proporsi, posisi, dan ritme pada setiap state.
 5. Konsistensi bentuk, tinggi field/tombol, radius, tipografi, ikon, spacing, warna dan perilaku lintas laman/PC/HP wajib dijaga. Jangan mengubah fungsi untuk menebus layout.
+6. Jangan tampilkan tombol duplikat untuk pekerjaan yang sama. Satukan aksi yang sejenis dalam satu kontrol yang jelas; fungsi berbeda tetap dapat diakses sesuai konteks, tanpa tampil bersamaan secara redundan.
+7. Penempatan kontrol harus ergonomis: ikuti urutan kerja, letakkan aksi dekat informasi atau field terkait, jangan sebarkan tombol ke sudut kosong, dan pastikan nyaman dijangkau di HP maupun PC.
+
 
 ## Alur kerja wajib
 A. Baca aturan, keputusan terakhir, dan cek HEAD aktual; identifikasi portal, role, route, komponen pemilik, API, dan CSS pemilik. Jika permintaan ambigu tetapi bisa dikerjakan secara aman, ambil perubahan terkecil dengan asumsi yang dicatat; jangan menanyakan kembali info yang telah tersedia.

@@ -2485,7 +2485,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const page=$('pageLaporan');if(!page||$('v17Finance'))return;
     const header=page.querySelector('h2');if(header)header.textContent='Laporan';
     const box=__f4.globals.document.createElement('section');box.id='v17Finance';
-    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...<button id="v17FinanceRefresh" class="v17-finance-refresh" type="button" onclick="v17LoadFinance()" title="Muat ulang saldo" aria-label="Muat ulang saldo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg></button></div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3 id="v17FinancePeriodTitle">Rincian kas bulanan</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote" class="v17-subtle"></p>`;
+    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...</div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3 id="v17FinancePeriodTitle">Rincian kas bulanan</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote" class="v17-subtle"></p>`;
     page.prepend(box);
     const month=$('v10Month');if(month){month.value=month.value||new __f4.globals.Date().toISOString().slice(0,7);month.addEventListener('change',v17LoadFinance);}
   }
@@ -2533,9 +2533,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const periodTitle=$('v17FinancePeriodTitle');if(periodTitle)periodTitle.textContent='Rincian kas · '+(period?new Date(period+'-01T12:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'}):'bulanan');
     try{const [d,members]=await __f4.globals.Promise.all([call('bsV17RingkasanKasAdmin',seenToken,period),call('bsV9SaldoAdmin',seenToken)]);if(token!==seenToken||$('v10Month')?.value!==period)return;
       const warga=members.reduce((n,x)=>n+(0,__f4.globals.Number)(x.saldo||0),0);
-      const balancePanel=$('v17FinanceKpis'),reloadButton=$('v17FinanceRefresh');
+      const balancePanel=$('v17FinanceKpis');
       balancePanel.replaceChildren(v17Kpi('Kas gabungan',rupiah(d.kasTercatat),true),v17Kpi('Kas milik Bank Sampah',rupiah(d.kasMilikBankRp)),v17Kpi('Hak warga',rupiah(warga)),v17Kpi('Kas lingkungan',rupiah(d.kasLingkunganRp)));
-      if(reloadButton)balancePanel.append(reloadButton);
       const cashBars=$('v17FinanceBars'),history=Array.isArray(d.bulanan)?d.bulanan:[];
       const hasHistory=history.some(row=>Number(row.masuk)>0||Number(row.keluar)>0);
       v17Chart(cashBars,hasHistory?history:[],['masuk','keluar'],['Masuk','Keluar']);
@@ -5198,7 +5197,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const select=$('v37MemberSelect'),button=$('v37MemberPrint'),memberId=(0,__f4.globals.String)(select?.value||'');
     if(!memberId)return note('v10ReportNotice','Pilih warga terlebih dahulu.',true);
     if(button.disabled)return;
-    const activeToken=token;button.disabled=true;button.textContent='Menyiapkan…';
+    const activeToken=token;button.disabled=true;button.textContent='Menyiapkan…';if($('v37MemberNotice'))$('v37MemberNotice').textContent='';
     try{
       const report=await call('bsV37LaporanSetoranPerWarga',token,memberId);
       if(activeToken!==token||(0,__f4.globals.String)(report.wargaId)!==memberId)return;
@@ -5223,9 +5222,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       sign.textContent='Mengetahui, Humas Flamboyan 4';
       const name=__f4.globals.document.createElement('strong');name.textContent='Heri Juwandi';
       sign.append(name);root.append(sign);
+      if($('v37MemberDialog')?.open)$('v37MemberDialog').close();
       v36BankPrint(root,'admin');
     }catch(error){
-      note('v10ReportNotice','Gagal mencetak setoran warga: '+(error.message||error),true);
+      const message='Gagal mencetak setoran warga: '+(error.message||error);if($('v37MemberNotice'))$('v37MemberNotice').textContent=message;note('v10ReportNotice',message,true);
     }finally{
       button.disabled=!select?.value;button.textContent='Unduh PDF';
     }
@@ -5339,7 +5339,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
     const csvButton=actions.querySelector('button[onclick*="v10DownloadCSV"]');
-    if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.add('v33-load-report');}
+    if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.add('v33-load-report');loadButton.addEventListener('click',()=>v17LoadFinance());}
+    let openMemberReport=()=>{};
     if(printButton){
       const doc=__f4.globals.document;
       const dropdown=doc.createElement('div');dropdown.className='f4-report-download';
@@ -5349,10 +5350,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const arrow=doc.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('width','14');arrow.setAttribute('height','14');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';printButton.append(arrow);
       const outside=event=>{if(!dropdown.contains(event.target))close()};
       const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false');doc.removeEventListener('pointerdown',outside,true);};
-      for(const [label,scope] of [['PDF administrasi','selected'],['PDF keuangan','finance'],['CSV data laporan','csv']]){
+      for(const [label,scope] of [['PDF administrasi','selected'],['PDF keuangan','finance'],['CSV data laporan','csv'],['PDF per warga','member']]){
         const option=doc.createElement('button');option.type='button';option.textContent=label;
         option.addEventListener('click',()=>{close();printButton.focus({preventScroll:true});
-          if(scope!=='finance'&&!list.querySelector('input[data-report-section]:checked')){note('v10ReportNotice','Pilih minimal satu jenis data laporan.',true);return;}
+          if(scope==='member'){openMemberReport();return;}
+           if(scope!=='finance'&&!list.querySelector('input[data-report-section]:checked')){note('v10ReportNotice','Pilih minimal satu jenis data laporan.',true);return;}
           if(scope==='csv')v10DownloadCSV();else v10PrintReport(scope);
         });menu.append(option);
       }
@@ -5365,7 +5367,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
     else report.prepend(form);
-    // Compact controls beside cash position when space permits; independent natural heights.
+    // Compact report command bar above the financial overview; no competing control card.
     // Keep their original nodes, handlers, API requests and report data.
     const finance=$('v17Finance');
     if(finance){
@@ -5377,8 +5379,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     // Existing API/print handlers remain attached to their original buttons.
     // Feedback for load/print errors stays visible beside the report actions.
     // Independent print tool; it never narrows the normal admin report tables.
-    const individual=__f4.globals.document.createElement('section');individual.className='f4-single-member-control';
-    const memberHeading=__f4.globals.document.createElement('strong');memberHeading.textContent='Laporan per warga';
+    const individual=__f4.globals.document.createElement('dialog');individual.className='f4-single-member-control';individual.id='v37MemberDialog';individual.setAttribute('aria-labelledby','v37MemberHeading');
+    const memberHeading=__f4.globals.document.createElement('strong');memberHeading.textContent='Laporan per warga';memberHeading.id='v37MemberHeading';
     const memberInfo=__f4.globals.document.createElement('small');memberInfo.textContent='Riwayat setoran lengkap, tanpa filter periode';
     const memberFields=__f4.globals.document.createElement('div');memberFields.className='f4-single-member-fields';
     const memberSelect=__f4.globals.document.createElement('select');memberSelect.id='v37MemberSelect';
@@ -5393,6 +5395,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
     const memberIntro=__f4.globals.document.createElement('div');memberIntro.className='f4-report-member-intro';memberIntro.append(memberHeading,memberInfo);individual.prepend(memberIntro);
+    const memberClose=__f4.globals.document.createElement('button');memberClose.type='button';memberClose.className='f4-report-member-close';memberClose.setAttribute('aria-label','Tutup laporan per warga');memberClose.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+    const memberStatus=__f4.globals.document.createElement('p');memberStatus.id='v37MemberNotice';memberStatus.setAttribute('role','status');
+    individual.prepend(memberClose);individual.append(memberStatus);memberClose.onclick=()=>individual.close();
+    individual.addEventListener('click',event=>{if(event.target===individual){const rect=individual.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)individual.close();}});
+    individual.addEventListener('close',()=>{if(printButton?.isConnected)printButton.focus({preventScroll:true});});
+    openMemberReport=()=>{memberStatus.textContent='';if(!individual.open)individual.showModal();v37FillMemberChoices().catch(error=>{memberStatus.textContent='Gagal memuat warga: '+(error.message||error);});};
+    new __f4.globals.MutationObserver(()=>{if(individual.open&&(report.classList.contains('hidden')||report.classList.contains('f4-analisis-official-off')))individual.close();}).observe(report,{attributes:true,attributeFilter:['class']});
     commandRow.append(actions);form.append(individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);

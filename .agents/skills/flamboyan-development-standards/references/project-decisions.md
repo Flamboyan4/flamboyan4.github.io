@@ -97,3 +97,7 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 - Perluasan standar PDF Bank Sampah 8 Desember 2026: desain administrasi yang disetujui menjadi acuan untuk PDF setoran per warga dan tabungan anggota; tabel tanggal tanpa kolom rumah yang redundan, angka rata tengah, kotak penanda kosong, analisis setoran per tanggal. Tombol PDF Keuangan khusus pada halaman Laporan menggunakan periode/filter batal yang sama; bagian kosong tidak dicetak. Standar juga berlaku untuk pengembangan PDF publik berikutnya; jangan mengubah cakupan data publik atau hak akses.
 
 - Laporan Resmi Bank Sampah, koreksi 8 Des 2026: filter data wajib bubble terjangkar, tidak mengembang di alur halaman. Hindari panel tetap tinggi/scroll internal tersembunyi serta layout periode yang menghasilkan tombol Data sendirian di baris kosong. Redesain toolbar dan kas mengikuti kebutuhan ruang PC/HP tanpa mengubah filter, hak akses atau ekspor.
+
+
+## 8 Desember 2026 — koreksi UI lanjutan
+WAJIB seluruh portal: tidak ada tombol duplikat untuk aksi yang sama; penempatan kontrol mengikuti urutan kerja dan ergonomi pengguna. Pemilik menolak tampilan laporan Bank Sampah dua panel kontrol/saldo yang melebar dan tidak seimbang. Butir kedelapan adalah penolakan atas tampilan yang diperlihatkan, bukan spesifikasi teknis baru. Pertahankan akses seluruh fungsi laporan.

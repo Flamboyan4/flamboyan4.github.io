@@ -24,6 +24,9 @@ PEDOMAN: ukur computed font-size dan line-height, kontras teks/ikon, wrapping, p
 3. Hindari ruang yang terkesan bolong: jangan memisahkan kontrol yang berkaitan dengan kolom fleksibel kosong, memaksa panel setinggi panel lain, atau menyisakan area kosong karena data tidak ada. Whitespace yang memisahkan kelompok informasi tetap diperlukan.
 4. Keseimbangan adalah komposisi keseluruhan, bukan semua kolom dipaksa sama lebar atau tinggi. Periksa bobot visual, alignment, proporsi, posisi, dan ritme pada setiap state.
 5. Konsistensi bentuk, tinggi field/tombol, radius, tipografi, ikon, spacing, warna dan perilaku lintas laman/PC/HP wajib dijaga. Jangan mengubah fungsi untuk menebus layout.
+6. Jangan tampilkan tombol duplikat untuk pekerjaan yang sama. Satukan aksi yang sejenis dalam satu kontrol yang jelas; fungsi berbeda tetap dapat diakses sesuai konteks, tanpa tampil bersamaan secara redundan.
+7. Penempatan kontrol harus ergonomis: ikuti urutan kerja, letakkan aksi dekat informasi atau field terkait, jangan sebarkan tombol ke sudut kosong, dan pastikan nyaman dijangkau di HP maupun PC.
+
 
 WAJIB: lebar konten PC dan jarak dari sidebar/tepi konsisten antarportal. Sidebar kiri tidak ikut scroll konten. Hindari panel yang memanjang kosong atau kolom tidak lurus. Gunakan ruang PC, jangan sekadar membesarkan layout HP. Pada HP gunakan layout satu kolom atau grid yang tetap terbaca, bukan mengecilkan tampilan PC.
 
