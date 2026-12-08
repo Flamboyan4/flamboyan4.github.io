@@ -349,6 +349,66 @@ async function renderBankAdminVector(s,d){
    y+=h;line(M,y,W-M,y,.35,grid);y+=5;
   }y+=5;
  }
+ function analysisCharts(section){
+  const groups=['composition','residents'].map(kind=>{
+   const group=section.querySelector('[data-chart-kind="'+kind+'"]');
+   return {total:Math.max(0,Number(group?.dataset.total)||0),rows:[...group?.querySelectorAll('[data-grams]')||[]].map(e=>({name:norm(e.textContent),grams:Math.max(0,Number(e.dataset.grams)||0)})).filter(r=>r.grams>0)};
+  });
+  const [mix,residents]=groups,fmtKg=g=>(g/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
+  const pct=(g,t)=>t?(g/t).toLocaleString('id-ID',{style:'percent',maximumFractionDigits:1}):'0%';
+  const gap=17,cw=(BW-gap)/2,right=M+cw+gap,fs=8,lead=10;
+  const palette=['#23854c','#09a1a1','#e7ad18','#3979c0','#87b943','#a4ada8'];
+  function labelRow(r,total,inset){
+   const value=fmtKg(r.grams)+' kg · '+pct(r.grams,total),valueW=measure(value,fs,true);
+   const stacked=valueW>cw*.44;
+   return {...r,value,stacked,lines:wrap(r.name,cw-inset-(stacked?0:valueW+7),fs,false)};
+  }
+  const legend=mix.rows.map((r,i)=>({...labelRow(r,mix.total,10),color:palette[i%palette.length]}));
+  const bars=residents.rows.map(r=>labelRow(r,residents.total,0));
+  const labelH=r=>(r.lines.length+(r.stacked?1:0))*lead;
+  const lh=r=>Math.max(12,labelH(r)+2),bh=r=>Math.max(22,labelH(r)+10);
+  const introLines=[...section.querySelectorAll(':scope > p')].flatMap(e=>wrap(e.textContent,BW,8,false));
+  const chartH=Math.max(102+Math.max(12,legend.reduce((sum,r)=>sum+lh(r),0)),20+Math.max(12,bars.reduce((sum,r)=>sum+bh(r),0)));
+  need(introLines.length*11+8+chartH+22);
+  for(const l of introLines){text(l,M,y,8,false,muted);y+=11}y+=8;
+  const top=y;
+  text('Komposisi jenis sampah',M,top,10,true,green);
+  text('Kontribusi warga',right,top,10,true,green);
+  // Annular segments use the same vector geometry in PDF and SVG.
+  function ring(cx,cy,outer,inner,start,end,color){
+   const span=end-start;if(span<=0)return;
+   const steps=Math.max(2,Math.ceil(span/(Math.PI/60))),points=[];
+   for(let i=0;i<=steps;i++){const a=start+span*i/steps;points.push([cx+outer*Math.cos(a),cy+outer*Math.sin(a)])}
+   for(let i=steps;i>=0;i--){const a=start+span*i/steps;points.push([cx+inner*Math.cos(a),cy+inner*Math.sin(a)])}
+   pg.pdf.push(rgb(color)+' rg '+points.map(([x,t],i)=>fmt(x)+' '+fmt(H-t)+(i?' l':' m')).join(' ')+' h f');
+   pg.svg.push('<path d="'+points.map(([x,t],i)=>(i?'L':'M')+fmt(x)+' '+fmt(t)).join(' ')+'Z" fill="'+color+'"/>');
+  }
+  const cx=M+cw/2,cy=top+57;
+  ring(cx,cy,37,25,0,Math.PI*2,'#e5ebe7');
+  let angle=-Math.PI/2;
+  for(const r of legend){const end=angle+Math.PI*2*(mix.total?r.grams/mix.total:0);ring(cx,cy,37,25,angle,end,r.color);angle=end}
+  const kg=fmtKg(mix.total);let centerSize=12;while(centerSize>7&&measure(kg,centerSize,true)>44)centerSize--;
+  text(kg,cx,cy-12,centerSize,true,ink,'center');text('kg',cx,cy+3,8,false,muted,'center');
+  let ly=top+102;
+  if(!legend.length){text('Belum ada setoran aktif',M,ly,8,false,muted);ly+=12}
+  for(const r of legend){
+   rect(M,ly+3,6,6,r.color);
+   r.lines.forEach((l,i)=>text(l,M+10,ly+i*lead,fs,false,ink));
+   text(r.value,M+cw,ly+(r.stacked?r.lines.length*lead:0),fs,true,ink,'right');ly+=lh(r);
+  }
+  let ry=top+20;
+  if(!bars.length){text('Belum ada setoran aktif',right,ry,8,false,muted);ry+=12}
+  for(const r of bars){
+   r.lines.forEach((l,i)=>text(l,right,ry+i*lead,fs,false,ink));
+   text(r.value,right+cw,ry+(r.stacked?r.lines.length*lead:0),fs,true,ink,'right');
+   const by=ry+labelH(r)+2;
+   rect(right,by,cw,4,'#e1ebe4');
+   if(residents.total)rect(right,by,cw*Math.min(1,r.grams/residents.total),4,green);
+   ry+=bh(r);
+  }
+  y=Math.max(ly,ry)+10;
+  line(M,y,W-M,y,.35,'#c8d6cc');y+=12;
+ }
  function tableSection(table,label){
   const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
   if(!headers.length)return;
@@ -356,9 +416,8 @@ async function renderBankAdminVector(s,d){
    need(30);heading(label);paragraph(body[0].textContent,9,false,muted);y+=4;return;
   }
   const count=[...headers[0].cells].reduce((sum,c)=>sum+c.colSpan,0);
-  const shares=table.hasAttribute('data-f4-analysis'),dense=count>=10;
+  const dense=count>=10;
   let weights=[...table.querySelectorAll('colgroup col')].map(c=>parseFloat(c.style.width)||1);
-  if(shares)weights=[5,42,16,37];
   if(weights.length!==count)weights=Array(count).fill(1);
   // Preserve portrait, but give small codes and numeric values usable space.
   if(table.dataset.reportKind==='setoran'&&count>=4)weights=[5,26,...Array(count-3).fill(60/(count-3)),9];
@@ -369,11 +428,11 @@ async function renderBankAdminVector(s,d){
    const cells=[...row.cells].map((c,i)=>{
     const l=xs[col],r=xs[col+c.colSpan];col+=c.colSpan;if(!Number.isFinite(r))throw Error('Struktur kolom laporan tidak sesuai.');
     const period=row.classList.contains('f4-report-period-row'),canceled=row.classList.contains('f4-report-row-canceled');
-    const bold=kind==='head'||period||kind==='foot',share=c.hasAttribute('data-share')?Math.max(0,Math.min(1,Number(c.dataset.share)||0)):null;
+    const bold=kind==='head'||period||kind==='foot';
     const val=norm(c.textContent)+(canceled&&i===1?' (Batal)':'');
-    const align=period?'left':share!==null?'right':i===0||kind==='head'||c.classList.contains('f4-report-center')?'center':c.classList.contains('f4-report-num')?'right':'left';
-    const width=r-l-2*pad-(share!==null?Math.max(0,(r-l)*.52):0);
-    return {l,r,bold,share,align,lines:wrap(val,Math.max(3,width),fs,bold)};
+    const align=period?'left':i===0||kind==='head'||c.classList.contains('f4-report-center')?'center':c.classList.contains('f4-report-num')?'right':'left';
+    const width=r-l-2*pad;
+    return {l,r,bold,align,lines:wrap(val,Math.max(3,width),fs,bold)};
    });
    if(col!==count)throw Error('Jumlah kolom laporan tidak sesuai.');
    return {cells,kind,period:row.classList.contains('f4-report-period-row'),height:Math.max(18,Math.max(...cells.map(c=>c.lines.length))*leading+2*pad+2)};
@@ -383,10 +442,6 @@ async function renderBankAdminVector(s,d){
    if(row.kind==='head'||row.period)rect(M,y,BW,row.height,headFill);
    // Every horizontal and vertical edge is drawn exactly once.
    for(const c of row.cells){
-    if(c.share!==null){
-     const barW=(c.r-c.l)*.46,barY=y+(row.height-5)/2;
-     rect(c.l+pad,barY,barW,5,'#dbe9df');if(c.share>0)rect(c.l+pad,barY,barW*c.share,5,green);
-    }
     const x=c.align==='right'?c.r-pad:c.align==='center'?(c.l+c.r)/2:c.l+pad;
     let top=y+(row.height-c.lines.length*leading)/2;
     for(const l of c.lines){text(l,x,top,fs,c.bold,ink,c.align);top+=leading}
@@ -410,6 +465,7 @@ async function renderBankAdminVector(s,d){
  start();metrics();let label='';
  for(const node of [...root.children]){
   if(node.matches('h1,h1+p,.v29-kop,.f4-admin-print-summary,.f4-bank-report-signature'))continue;
+  if(node.matches('[data-f4-analysis-charts]')){analysisCharts(node);continue}
   if(node.matches('h2')){label=norm(node.textContent);continue}
   if(node.matches('table')){tableSection(node,label||'Rincian');label='';continue}
   if(node.matches('.f4-bank-code-legend')){

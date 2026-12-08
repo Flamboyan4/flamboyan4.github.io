@@ -4763,32 +4763,29 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(total>classified)composition.push({name:'Jenis belum terklasifikasi',grams:total-classified});
     return {total,classified,residents:order(residents.values()),composition:order(composition)};
   }
+  function f4BankCompactShare(list,limit,otherLabel){
+    const out=list.slice(0,limit),rest=list.slice(limit);
+    if(rest.length)out.push({name:otherLabel+' ('+rest.length+')',grams:rest.reduce((sum,row)=>sum+row.grams,0)});
+    return out;
+  }
   function f4BankAppendPrintAnalysis(root,rows,codes){
     const model=f4BankContributionModel(rows,codes),doc=__f4.globals.document;
     const kg=value=>(value/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
-    const pct=value=>value.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
+    const section=doc.createElement('section');section.dataset.f4AnalysisCharts='1';
     const note=doc.createElement('p');
-    note.textContent='Analisis setoran aktif: '+kg(model.total)+' kg dari '+model.residents.length+' warga penyetor. Persentase berdasarkan berat timbang, bukan nilai rupiah; setoran batal tidak dihitung.';
-    root.append(note);
-    function add(title,first,list,denominator){
-      const h=doc.createElement('h2');h.textContent=title;
-      const t=doc.createElement('table');t.dataset.f4Analysis='1';
-      const head=t.createTHead().insertRow();
-      for(const value of ['No',first,'Berat (kg)','Persentase']){const th=doc.createElement('th');th.textContent=value;head.append(th);}
-      const body=t.createTBody();
-      if(!list.length){const cell=body.insertRow().insertCell();cell.colSpan=4;cell.className='f4-report-empty';cell.textContent='Belum ada setoran aktif pada periode ini.';}
-      list.forEach((row,i)=>{
-        const tr=body.insertRow();
-        [i+1,row.name,kg(row.grams),denominator?pct(row.grams/denominator):'0%'].forEach((value,j)=>{
-          const td=tr.insertCell();td.textContent=String(value);if(j>=2)td.className='f4-report-num';
-          if(j===3)td.dataset.share=String(denominator?row.grams/denominator:0);
-        });
-      });
-      root.append(h,t);
+    note.textContent='Setoran aktif: '+kg(model.total)+' kg dari '+model.residents.length+' warga penyetor. Persentase berdasarkan berat timbang; setoran batal tidak dihitung.';
+    section.append(note);
+    function add(kind,list,denominator){
+      const group=doc.createElement('div');group.dataset.chartKind=kind;group.dataset.total=String(denominator);
+      for(const row of list){
+        const item=doc.createElement('span');item.dataset.grams=String(row.grams);item.textContent=row.name;group.append(item);
+      }
+      section.append(group);
     }
-    add('Komposisi jenis sampah','Jenis sampah',model.composition,Math.max(model.total,model.classified));
-    add('Kontribusi warga','Nama warga',model.residents,model.total);
-    if(model.classified>model.total){const p=doc.createElement('p');p.textContent='Catatan: total rincian jenis berbeda dari berat timbang. Komposisi menggunakan total rincian jenis.';root.append(p);}
+    add('composition',f4BankCompactShare(model.composition,5,'Jenis lainnya'),Math.max(model.total,model.classified));
+    add('residents',f4BankCompactShare(model.residents,5,'Warga lainnya'),model.total);
+    if(model.classified>model.total){const p=doc.createElement('p');p.textContent='Catatan: komposisi memakai total rincian jenis karena berbeda dari berat timbang.';section.append(p);}
+    root.append(section);
   }
 
   v10PrintReport=function(){
