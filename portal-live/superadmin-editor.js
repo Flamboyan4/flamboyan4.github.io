@@ -724,7 +724,7 @@ function mountAgendaInline(tr,record,action){
  let draft=agendaInlineDrafts.get(id);
  if(!draft){draft={values:{...original},busy:false,uncertain:false,message:''};agendaInlineDrafts.set(id,draft)}
  const fields={};
- const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',event_time:'Jam kegiatan (WIB)',location:'Lokasi',status:'Status kegiatan'};
+ const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',event_time:'Jam',location:'Lokasi',status:'Status kegiatan'};
  for(const [i,key] of keys.entries()){
   const field=node(key==='status'?'select':'input');
   if(key==='status'){
