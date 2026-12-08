@@ -273,6 +273,11 @@ async function renderRtVector(s,d){
  const approvalY=y;
  for(const [i,g] of noteGroups.entries()){if(i)y+=3;for(const t of g.lines){const mark=g.mark;if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),7.4,false);rect(xx,y,measure(mark,7.4,false),9,'#fde68a')}text(t,M,y,7.4,false,'#334155');y+=9}}
  text('Mengetahui,',W-M,approvalY,8,true,'#172033','right');text(reportPaper.approval,W-M,approvalY+10,8,true,'#172033','right');
+ finishReportVector(s,pages,W,H,logo);
+}
+
+function finishReportVector(s,pages,W,H,logo){
+ const fmt=n=>Number(n.toFixed(3)).toString(),enc=new TextEncoder();
  // PDF 1.4: Type1 fonts, content streams and the small logo XObject.
  const chunks=[],offset=[0];let pos=0;function put(v){const b=typeof v==='string'?enc.encode(v):v;chunks.push(b);pos+=b.byteLength}
  function obj(id,v){offset[id]=pos;put(id+' 0 obj\n');put(v);put('\nendobj\n')}
@@ -287,10 +292,143 @@ async function renderRtVector(s,d){
  ready(s,blob,'A4 portrait');
 }
 
+async function renderBankAdminVector(s,d){
+ const reportPaper=s.report,W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt;
+ const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
+ const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
+ const xml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const rgb=h=>h.slice(1).match(/../g).map(v=>fmt(parseInt(v,16)/255)).join(' ');
+
+ const root=d.querySelector('#v10Print');if(!root)throw Error('Sumber laporan administrasi tidak tersedia.');
+ const title=norm(root.querySelector('h1')?.textContent||'LAPORAN ADMINISTRASI'),period=norm(root.querySelector('h1+p')?.textContent||'');
+ const src=reportPaper.logoURL;
+ const response=await fetch(new URL(src,location.origin),{credentials:'same-origin'});
+ if(!response.ok)throw Error('Logo kop laporan tidak dapat dimuat.');
+ const logoURL=URL.createObjectURL(await response.blob());s.urls.push(logoURL);
+ const logoImg=new Image();logoImg.src=logoURL;await logoImg.decode();check(s);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);const f=Math.min(256/logoImg.naturalWidth,256/logoImg.naturalHeight);
+ ctx.drawImage(logoImg,(256-logoImg.naturalWidth*f)/2,(256-logoImg.naturalHeight*f)/2,logoImg.naturalWidth*f,logoImg.naturalHeight*f);
+ const logoBlob=await new Promise((ok,bad)=>cv.toBlob(b=>b?ok(b):bad(Error('Logo tidak terbentuk.')),'image/jpeg',.98));
+ const logo=new Uint8Array(await logoBlob.arrayBuffer());let bs='';for(let i=0;i<logo.length;i+=8192)bs+=String.fromCharCode(...logo.subarray(i,i+8192));const logoData='data:image/jpeg;base64,'+btoa(bs);
+
+ function measure(t,fs,bold){ctx.font=(bold?'bold ':'')+fs+'px Arial';return ctx.measureText(t).width}
+ function wrap(t,w,fs,bold){const out=[];let line='';for(const word of norm(t).split(' ')){if(!word)continue;const test=line?line+' '+word:word;if(measure(test,fs,bold)<=w-.6){line=test;continue}if(line){out.push(line);line=''}for(const ch of word){if(line&&measure(line+ch,fs,bold)>w-.6){out.push(line);line=''}line+=ch}}if(line)out.push(line);return out.length?out:['']}
+
+ const pages=[];let pg,y;const bottom=H-M;
+ const ink='#172033',muted='#52635a',green='#17774f',grid='#596761',headFill='#eaf4ed';
+ function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
+ pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
+ pg.svg.push('<text x="'+fmt(left)+'" y="'+fmt(top+size)+'" font-family="Arial, Helvetica, sans-serif" font-size="'+fmt(size)+'" font-weight="'+(bold?'700':'400')+'" fill="'+ink+'">'+xml(t)+'</text>')}
+ function rect(x,t,w,h,ink){pg.pdf.push(rgb(ink)+' rg '+fmt(x)+' '+fmt(H-t-h)+' '+fmt(w)+' '+fmt(h)+' re f');pg.svg.push('<rect x="'+fmt(x)+'" y="'+fmt(t)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" fill="'+ink+'"/>')}
+ function line(x1,t1,x2,t2,width=.3,ink='#000000'){pg.pdf.push(rgb(ink)+' RG '+fmt(width)+' w '+fmt(x1)+' '+fmt(H-t1)+' m '+fmt(x2)+' '+fmt(H-t2)+' l S');pg.svg.push('<path d="M'+fmt(x1)+' '+fmt(t1)+'L'+fmt(x2)+' '+fmt(t2)+'" stroke="'+ink+'" stroke-width="'+width+'" fill="none"/>')}
+
+ function start(){
+  pg={pdf:[],svg:[]};pages.push(pg);
+  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-headerTop-33)+' cm /Logo Do Q');
+  pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(headerTop)+'" width="33" height="33"/>');
+  text(reportPaper.brand,headerX+40,headerTop+1,12,true,'#2e1065');
+  text(reportPaper.address,headerX+40,headerTop+16,8,false,muted);
+  line(headerX,headerTop+37,W-headerX,headerTop+37,.65,reportPaper.accent);
+  y=M;text(title,W/2,y,12,true,ink,'center');y+=17;
+  for(const l of wrap(period,BW,8,false)){text(l,W/2,y,8,false,muted,'center');y+=11}y+=10;
+ }
+ function need(h){if(y+h>bottom)start();if(y+h>bottom)throw Error('Bagian laporan terlalu tinggi untuk satu halaman.')}
+ function paragraph(value,fs=9,bold=false,color=ink){
+  for(const l of wrap(value,BW,fs,bold)){need(fs+4);text(l,M,y,fs,bold,color);y+=fs+4}y+=3;
+ }
+ function heading(value){paragraph(value,11,true,green)}
+ function metrics(){
+  const items=[...root.querySelectorAll('.f4-admin-print-metric')];if(!items.length)return;
+  const cw=BW/4;
+  for(let i=0;i<items.length;i+=4){
+   const group=items.slice(i,i+4).map(e=>({label:wrap(e.querySelector('small')?.textContent,cw-12,8,false),value:wrap(e.querySelector('strong')?.textContent,cw-12,11,true)}));
+   const h=Math.max(...group.map(g=>g.label.length*10+g.value.length*14+10));need(h+4);
+   group.forEach((g,j)=>{const x=M+j*cw+3;g.label.forEach((l,k)=>text(l,x,y+3+k*10,8,false,muted));g.value.forEach((l,k)=>text(l,x,y+5+g.label.length*10+k*14,11,true,ink))});
+   y+=h;line(M,y,W-M,y,.35,grid);y+=5;
+  }y+=5;
+ }
+ function tableSection(table,label){
+  const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
+  if(!headers.length)return;
+  if(body.length===1&&body[0].querySelector('.f4-report-empty')){
+   need(30);heading(label);paragraph(body[0].textContent,9,false,muted);y+=4;return;
+  }
+  const count=[...headers[0].cells].reduce((sum,c)=>sum+c.colSpan,0);
+  const shares=table.hasAttribute('data-f4-analysis'),dense=count>=10;
+  let weights=[...table.querySelectorAll('colgroup col')].map(c=>parseFloat(c.style.width)||1);
+  if(shares)weights=[5,42,16,37];
+  if(weights.length!==count)weights=Array(count).fill(1);
+  // Preserve portrait, but give small codes and numeric values usable space.
+  if(table.dataset.reportKind==='setoran'&&count>=4)weights=[5,26,...Array(count-3).fill(60/(count-3)),9];
+  const sum=weights.reduce((a,b)=>a+b,0),xs=[M];for(const v of weights)xs.push(xs.at(-1)+BW*v/sum);
+  const fs=dense?8:9,pad=dense?2.2:4,leading=fs*1.27;
+  function model(row,kind){
+   let col=0;
+   const cells=[...row.cells].map((c,i)=>{
+    const l=xs[col],r=xs[col+c.colSpan];col+=c.colSpan;if(!Number.isFinite(r))throw Error('Struktur kolom laporan tidak sesuai.');
+    const period=row.classList.contains('f4-report-period-row'),canceled=row.classList.contains('f4-report-row-canceled');
+    const bold=kind==='head'||period||kind==='foot',share=c.hasAttribute('data-share')?Math.max(0,Math.min(1,Number(c.dataset.share)||0)):null;
+    const val=norm(c.textContent)+(canceled&&i===1?' (Batal)':'');
+    const align=period?'left':share!==null?'right':i===0||kind==='head'||c.classList.contains('f4-report-center')?'center':c.classList.contains('f4-report-num')?'right':'left';
+    const width=r-l-2*pad-(share!==null?Math.max(0,(r-l)*.52):0);
+    return {l,r,bold,share,align,lines:wrap(val,Math.max(3,width),fs,bold)};
+   });
+   if(col!==count)throw Error('Jumlah kolom laporan tidak sesuai.');
+   return {cells,kind,period:row.classList.contains('f4-report-period-row'),height:Math.max(18,Math.max(...cells.map(c=>c.lines.length))*leading+2*pad+2)};
+  }
+  const hm=headers.map(r=>model(r,'head')),bm=body.map(r=>model(r,'body')),fm=foot.map(r=>model(r,'foot'));
+  function draw(row){
+   if(row.kind==='head'||row.period)rect(M,y,BW,row.height,headFill);
+   // Every horizontal and vertical edge is drawn exactly once.
+   for(const c of row.cells){
+    if(c.share!==null){
+     const barW=(c.r-c.l)*.46,barY=y+(row.height-5)/2;
+     rect(c.l+pad,barY,barW,5,'#dbe9df');if(c.share>0)rect(c.l+pad,barY,barW*c.share,5,green);
+    }
+    const x=c.align==='right'?c.r-pad:c.align==='center'?(c.l+c.r)/2:c.l+pad;
+    let top=y+(row.height-c.lines.length*leading)/2;
+    for(const l of c.lines){text(l,x,top,fs,c.bold,ink,c.align);top+=leading}
+    line(c.l,y,c.l,y+row.height,.3,grid);
+   }
+   line(W-M,y,W-M,y+row.height,.3,grid);
+   y+=row.height;line(M,y,W-M,y,.3,grid);
+  }
+  const headerH=hm.reduce((a,b)=>a+b.height,0);
+  function begin(continued=false){heading(label+(continued?' (lanjutan)':''));line(M,y,W-M,y,.3,grid);hm.forEach(draw)}
+  const firstH=(bm[0]?.height||fm[0]?.height||0)+(bm[0]?.period?(bm[1]?.height||0):0);
+  need(headerH+firstH+32);begin();
+  const rows=[...bm,...fm];
+  for(let i=0;i<rows.length;i++){
+   const r=rows[i],pair=r.period?(rows[i+1]?.height||0):0;
+   if(y+r.height+pair>bottom){start();begin(true)}
+   if(y+r.height+pair>bottom)throw Error('Satu baris tabel terlalu tinggi untuk satu halaman.');
+   draw(r);
+  }y+=13;
+ }
+ start();metrics();let label='';
+ for(const node of [...root.children]){
+  if(node.matches('h1,h1+p,.v29-kop,.f4-admin-print-summary,.f4-bank-report-signature'))continue;
+  if(node.matches('h2')){label=norm(node.textContent);continue}
+  if(node.matches('table')){tableSection(node,label||'Rincian');label='';continue}
+  if(node.matches('.f4-bank-code-legend')){
+   need(30);heading('Keterangan kode barang');paragraph(node.querySelector('p')?.textContent||'',8,false,muted);
+   const entries=[...node.querySelectorAll('.f4-bank-code-grid>span')];
+   for(let i=0;i<entries.length;i+=3){const col=BW/3,rows=entries.slice(i,i+3).map(e=>wrap(e.textContent,col-8,8,false)),h=Math.max(...rows.map(r=>r.length))*10+3;need(h);rows.forEach((r,j)=>r.forEach((l,k)=>text(l,M+j*col,y+k*10,8,false,ink)));y+=h}y+=8;continue;
+  }
+  if(node.matches('p'))paragraph(node.textContent,8,false,muted);
+ }
+ need(36);text('Mengetahui,',W-M,y+3,9,true,ink,'right');text(reportPaper.approval,W-M,y+16,9,true,ink,'right');
+ for(let i=0;i<pages.length;i++){pg=pages[i];text((i+1)+' / '+pages.length,W-M,H-M+18,8,false,muted,'right')}
+ finishReportVector(s,pages,W,H,logo);
+}
+
 async function openHTML(html,options={}){
  const parsed=new DOMParser().parseFromString(html,'text/html');const s=session(options.title||parsed.title||'Laporan Flamboyan 4');
  s.report=normalizeReportPaper(options.reportDesign||window.F4WebsitePresentation?.report?.()||{});
  try{
+  if(parsed.querySelector('#v10Print .f4-admin-print-summary')&&parsed.querySelector('#v10Print h1')?.textContent.trim()==='LAPORAN ADMINISTRASI'){await renderBankAdminVector(s,parsed);return}
   if(options.vectorRT===true||parsed.querySelector('.rt-table,.handover .humas')&&parsed.querySelector('.rt-head,.headtext .periode')){await renderRtVector(s,parsed);return}
   const {d,source,spec,worker}=await makeFrame(s,html,options);check(s);
   const pages=paginate(d,source,spec);await assets(s,d);

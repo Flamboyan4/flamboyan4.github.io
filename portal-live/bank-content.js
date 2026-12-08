@@ -4745,6 +4745,52 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       else __f4.globals.F4Loading.success('v10ReportNotice',statusToken);
     }catch(e){v10ReportData=null;__f4.globals.F4Loading.error('v10ReportNotice','Gagal memuat laporan: '+(e.message||e),statusToken);}
   };
+
+  // Analysis is computed from the same selected-period weighing records, not sale prices.
+  function f4BankContributionModel(rows,codes){
+    const active=rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||'')));
+    const grams=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?Math.round(n*1000):0;};
+    const types=new Map(codes.map(c=>[String(c.kode),{name:String(c.nama||c.kode),grams:0}]));
+    const residents=new Map();let total=0,classified=0;
+    for(const row of active){
+      const g=grams(row.total);if(!g)continue;total+=g;
+      const key=String(row.wargaId||'').trim()||String(row.warga||'Nama belum tersedia');
+      const person=residents.get(key)||{name:String(row.warga||'Nama belum tersedia'),grams:0};person.grams+=g;residents.set(key,person);
+      for(const [code,item] of types){const n=grams(row['item_'+code]);item.grams+=n;classified+=n;}
+    }
+    const order=list=>[...list].filter(x=>x.grams>0).sort((a,b)=>b.grams-a.grams||a.name.localeCompare(b.name,'id'));
+    const composition=order(types.values());
+    if(total>classified)composition.push({name:'Jenis belum terklasifikasi',grams:total-classified});
+    return {total,classified,residents:order(residents.values()),composition:order(composition)};
+  }
+  function f4BankAppendPrintAnalysis(root,rows,codes){
+    const model=f4BankContributionModel(rows,codes),doc=__f4.globals.document;
+    const kg=value=>(value/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
+    const pct=value=>value.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
+    const note=doc.createElement('p');
+    note.textContent='Analisis setoran aktif: '+kg(model.total)+' kg dari '+model.residents.length+' warga penyetor. Persentase berdasarkan berat timbang, bukan nilai rupiah; setoran batal tidak dihitung.';
+    root.append(note);
+    function add(title,first,list,denominator){
+      const h=doc.createElement('h2');h.textContent=title;
+      const t=doc.createElement('table');t.dataset.f4Analysis='1';
+      const head=t.createTHead().insertRow();
+      for(const value of ['No',first,'Berat (kg)','Persentase']){const th=doc.createElement('th');th.textContent=value;head.append(th);}
+      const body=t.createTBody();
+      if(!list.length){const cell=body.insertRow().insertCell();cell.colSpan=4;cell.className='f4-report-empty';cell.textContent='Belum ada setoran aktif pada periode ini.';}
+      list.forEach((row,i)=>{
+        const tr=body.insertRow();
+        [i+1,row.name,kg(row.grams),denominator?pct(row.grams/denominator):'0%'].forEach((value,j)=>{
+          const td=tr.insertCell();td.textContent=String(value);if(j>=2)td.className='f4-report-num';
+          if(j===3)td.dataset.share=String(denominator?row.grams/denominator:0);
+        });
+      });
+      root.append(h,t);
+    }
+    add('Komposisi jenis sampah','Jenis sampah',model.composition,Math.max(model.total,model.classified));
+    add('Kontribusi warga','Nama warga',model.residents,model.total);
+    if(model.classified>model.total){const p=doc.createElement('p');p.textContent='Catatan: total rincian jenis berbeda dari berat timbang. Komposisi menggunakan total rincian jenis.';root.append(p);}
+  }
+
   v10PrintReport=function(){
     if(!v10ReportData){note('v10ReportNotice','Muat laporan dahulu.',true);return;}
     const root=$('v10Print');root.replaceChildren();root.appendChild(v29Kop());
@@ -4771,6 +4817,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     );
     summary.append(primary,secondary);root.appendChild(summary);
     const selected=v10SelectedSections();
+    const deposits=selected.find(section=>section.key==='setoran');
+    if(deposits)f4BankAppendPrintAnalysis(root,deposits.rows,v10ReportData.kodeBarang||[]);
     selected.forEach(({key,spec,rows})=>{
       const heading=__f4.globals.document.createElement('h2');
       const groups=key==='setoran'?f4BankPeriodGroups(rows):[];

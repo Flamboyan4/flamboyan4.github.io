@@ -487,7 +487,8 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
         const field='item_'+code;
         itemWeights[field]=(itemWeights[field]||0)+kg;
       }
-      return {id:x.id,tanggal:x.tanggal,warga:wargaLabel(x.wargaId,x.namaWarga,x.rumahWarga),
+      return {id:x.id,wargaId:x.wargaId,tanggal:x.tanggal,warga:wargaLabel(x.wargaId,x.namaWarga,x.rumahWarga),
+        status:x.status,penjualan:x.status==='Dibatalkan'?'Dibatalkan':x.status==='Terkonfirmasi'?'Terjual':'Tersedia',
         ...itemWeights,total:weight};
     })));
   }
