@@ -351,93 +351,54 @@ async function renderBankAdminVector(s,d){
  }
  function analysisCharts(section){
   const groups=['composition','residents'].map(kind=>{
-   const group=section.querySelector('[data-chart-kind="'+kind+'"]');
-   return {total:Math.max(0,Number(group?.dataset.total)||0),rows:[...group?.querySelectorAll('[data-grams]')||[]].map(e=>({name:norm(e.textContent),grams:Math.max(0,Number(e.dataset.grams)||0)})).filter(r=>r.grams>0)};
+   const g=section.querySelector('[data-chart-kind="'+kind+'"]');
+   return {total:Math.max(0,Number(g?.dataset.total)||0),rows:[...g?.querySelectorAll('[data-grams]')||[]].map(e=>({name:norm(e.textContent),grams:Math.max(0,Number(e.dataset.grams)||0)})).filter(r=>r.grams>0)};
   });
-  const [mix,residents]=groups;
-  if(!mix.rows.length||!residents.rows.length||!mix.total||!residents.total)return;
-  const fmtKg=g=>(g/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
-  const pct=(g,t)=>(g/t).toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
-  const gap=20,cw=(BW-gap)/2,right=M+cw+gap,fs=9,lead=11;
-  const palette=['#23854c','#09a1a1','#e7ad18','#3979c0','#87b943','#a4ada8'];
-  // Many categories need a comparison chart, not unreadable pie slices.
-  const donut=mix.rows.length<=6;
-  const scale=Math.min(1,Math.max(.1,Math.ceil(Math.max(...groups.flatMap(g=>g.rows.map(r=>r.grams/g.total)))*10-1e-9)/10));
-  function model(group,isDonut){
-   return group.rows.map((r,i)=>{
-    const value=fmtKg(r.grams)+' kg · '+pct(r.grams,group.total);
-    const valueW=measure(value,8.5,true),inset=isDonut?10:0;
-    const stacked=valueW>cw*.48;
-    const lines=wrap(r.name,Math.max(20,cw-inset-(stacked?0:valueW+8)),fs,false);
-    const labelH=(lines.length+(stacked?1:0))*lead;
-    return {...r,value,stacked,lines,labelH,height:labelH+(isDonut?4:8),share:r.grams/group.total,color:palette[i%palette.length]};
-   });
-  }
-  const leftRows=model(mix,donut),rightRows=model(residents,false);
+  const [mix,residents]=groups;if(!mix.rows.length||!residents.rows.length||!mix.total||!residents.total)return;
+  const kg=g=>(g/1000).toLocaleString('id-ID',{maximumFractionDigits:3}),pct=v=>v.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
+  const palette=['#18774e','#0e8e9c','#e4a515','#4477b0','#80a63e','#ae6e39','#8b70ab','#4c6c7d','#d16b62','#b1a454','#4da78b','#8d9aab'];
+  const gap=16,fs=9,lead=11,scaleFor=g=>Math.min(1,Math.max(.05,Math.ceil(Math.max(...g.rows.map(r=>r.grams/g.total))*20-1e-9)/20));
   const intro=[...section.querySelectorAll(':scope > p')].flatMap(e=>wrap(e.textContent,BW,8.5,false));
-  function ring(cx,cy,outer,inner,start,end,color){
-   const span=end-start;if(span<=0)return;
-   const steps=Math.max(2,Math.ceil(span/(Math.PI/60))),points=[];
-   for(let i=0;i<=steps;i++){const a=start+span*i/steps;points.push([cx+outer*Math.cos(a),cy+outer*Math.sin(a)])}
-   for(let i=steps;i>=0;i--){const a=start+span*i/steps;points.push([cx+inner*Math.cos(a),cy+inner*Math.sin(a)])}
-   pg.pdf.push(rgb(color)+' rg '+points.map(([x,t],i)=>fmt(x)+' '+fmt(H-t)+(i?' l':' m')).join(' ')+' h f');
-   pg.svg.push('<path d="'+points.map(([x,t],i)=>(i?'L':'M')+fmt(x)+' '+fmt(t)).join(' ')+'Z" fill="'+color+'"/>');
+  function ring(cx,cy,outer,inner,a,b,color){
+   if(b<=a)return;const steps=Math.max(2,Math.ceil((b-a)/(Math.PI/60))),p=[];
+   for(let i=0;i<=steps;i++){const t=a+(b-a)*i/steps;p.push([cx+outer*Math.cos(t),cy+outer*Math.sin(t)])}
+   for(let i=steps;i>=0;i--){const t=a+(b-a)*i/steps;p.push([cx+inner*Math.cos(t),cy+inner*Math.sin(t)])}
+   pg.pdf.push(rgb(color)+' rg '+p.map(([x,t],i)=>fmt(x)+' '+fmt(H-t)+(i?' l':' m')).join(' ')+' h f');
+   pg.svg.push('<path d="'+p.map(([x,t],i)=>(i?'L':'M')+fmt(x)+' '+fmt(t)).join(' ')+'Z" fill="'+color+'"/>');
   }
-
-
-  function drawRow(r,x,t,isDonut){
-   const inset=isDonut?10:0;
-   if(isDonut)rect(x,t+3,6,6,r.color);
-   r.lines.forEach((l,i)=>text(l,x+inset,t+i*lead,fs,false,ink));
-   text(r.value,x+cw,t+(r.stacked?r.lines.length*lead:0),8.5,true,ink,'right');
-   if(!isDonut){
-    const by=t+r.labelH+1;
-    rect(x,by,cw,4,'#e6ede8');rect(x,by,cw*Math.min(1,r.share/scale),4,green);
+  function titleRow(title,detail){text(title,M,y,11,true,ink);if(detail)text(detail,W-M,y+1,8,false,muted,'right');y+=18;}
+  function finishBlock(){y+=5;line(M,y,W-M,y,.35,'#d6e2da');y+=9;}
+  function bars(g,title){
+   const columns=g.rows.length>4?2:1,cw=(BW-gap*(columns-1))/columns,scale=scaleFor(g);
+   const cells=g.rows.map((r,i)=>{const value=kg(r.grams)+' kg · '+pct(r.grams/g.total),valueW=measure(value,8.5,true);const stacked=valueW>cw*.47;const name=(i+1)+'. '+r.name;const lines=wrap(name,cw-(stacked?0:valueW+8),fs,false);const labelH=(lines.length+(stacked?1:0))*lead;return {...r,value,stacked,lines,labelH,height:labelH+10};});
+   const rows=[];for(let i=0;i<cells.length;i+=columns){const c=cells.slice(i,i+columns);rows.push({cells:c,h:Math.max(...c.map(r=>r.height))});}
+   let i=0;while(i<rows.length){
+    need(18+rows[i].h+14);titleRow(title+(i?' (lanjutan)':''),'Skala 0–'+pct(scale));
+    const begin=i;
+    while(i<rows.length&&y+rows[i].h+14<=bottom){const row=rows[i];row.cells.forEach((r,j)=>{const x=M+j*(cw+gap);r.lines.forEach((l,k)=>text(l,x,y+k*lead,fs,false,ink));text(r.value,x+cw,y+(r.stacked?r.lines.length*lead:0),8.5,true,ink,'right');const by=y+r.labelH+1;rect(x,by,cw,5,'#e9efeb');rect(x,by,cw*Math.min(1,r.grams/g.total/scale),5,green);});y+=row.h;i++;}
+    if(i===begin)throw Error('Label analisis melebihi ruang halaman.');finishBlock();if(i<rows.length)start();
    }
   }
-  function axis(x,t){
-   text('0%',x,t,7.5,false,muted);
-   text(scale.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:0}),x+cw,t,7.5,false,muted,'right');
-  }
-  const donutH=donut?76:0;
-  function fitRows(rows,from,available){
-   let end=from,h=0;
-   while(end<rows.length&&h+rows[end].height<=available+.001){h+=rows[end].height;end++}
-   return {end,h};
-  }
-  let li=0,ri=0,first=true;
-  while(li<leftRows.length||ri<rightRows.length){
-   const introH=first?intro.length*11+6:0;
-   const leftOffset=first?donutH:0;
-   const minimum=Math.max(li<leftRows.length?leftRows[li].height+leftOffset:0,ri<rightRows.length?rightRows[ri].height:0);
-   // Keep headings with at least one row in each unfinished panel.
-   need(18+introH+22+minimum+25);
-   text(first?'Analisis setoran':'Analisis setoran (lanjutan)',M,y,12,true,green);y+=18;
-   if(first){for(const l of intro){text(l,M,y,8.5,false,muted);y+=11}y+=6}
-   const showLeft=li<leftRows.length,showRight=ri<rightRows.length;
-   const lx=showLeft&&!showRight?M+(BW-cw)/2:M,rx=showRight&&!showLeft?M+(BW-cw)/2:right;
-   if(showLeft)text('Komposisi jenis sampah'+(li?' (lanjutan)':''),lx,y,10,true,ink);
-   if(showRight)text('Kontribusi warga'+(ri?' (lanjutan)':''),rx,y,10,true,ink);
-   const bodyY=y+22,available=bottom-bodyY-25;
-   const l=fitRows(leftRows,li,available-leftOffset),r=fitRows(rightRows,ri,available);
-   if(showLeft&&l.end===li||showRight&&r.end===ri)throw Error('Label analisis terlalu panjang untuk satu halaman.');
-   if(showLeft&&first&&donut){
-    const cx=lx+cw/2,cy=bodyY+32;
-    ring(cx,cy,31,21,0,Math.PI*2,'#e5ebe7');let angle=-Math.PI/2;
-    for(const row of leftRows){const end=angle+Math.PI*2*row.share;ring(cx,cy,31,21,angle,end,row.color);angle=end}
-    const kg=fmtKg(mix.total);let size=12;while(size>7&&measure(kg,size,true)>36)size--;
-    text(kg,cx,cy-11,size,true,ink,'center');text('kg',cx,cy+2,8,false,muted,'center');
-   }
-   let ly=bodyY+leftOffset,ry=bodyY;
-   for(;li<l.end;li++){drawRow(leftRows[li],lx,ly,donut);ly+=leftRows[li].height}
-   for(;ri<r.end;ri++){drawRow(rightRows[ri],rx,ry,false);ry+=rightRows[ri].height}
-   if(showLeft&&!donut){axis(lx,ly);ly+=11}
-   if(showRight){axis(rx,ry);ry+=11}
-   y=Math.max(showLeft?ly:bodyY,showRight?ry:bodyY)+5;
-   line(M,y,W-M,y,.35,'#c8d6cc');y+=7;
-   first=false;
-   if(li<leftRows.length||ri<rightRows.length)start();
-  }
+  // A full-width composition panel keeps the donut and the complete legend together.
+  const useDonut=mix.rows.length<=12;
+  const donutW=104,lcw=(BW-donutW-gap*2)/2;
+  const legend=mix.rows.map((r,i)=>({ ...r,color:palette[i],lines:wrap(r.name,lcw-11,fs,false)}));
+  const pairs=[];for(let i=0;i<legend.length;i+=2){const pair=legend.slice(i,i+2);pairs.push({pair,h:Math.max(...pair.map(r=>r.lines.length*lead+12))});}
+  const contentH=Math.max(90,pairs.reduce((n,r)=>n+r.h,0));
+  const showDonut=useDonut&&contentH<250;
+  need(18+intro.length*11+6+(showDonut?18+contentH+14:55));
+  text('Analisis setoran',M,y,13,true,green);y+=18;
+  for(const l of intro){text(l,M,y,8.5,false,muted);y+=11}y+=6;
+  if(showDonut){
+   titleRow('Komposisi jenis sampah',mix.rows.length+' jenis tercatat');
+   const cx=M+46,cy=y+contentH/2;let angle=-Math.PI/2;
+   for(const r of legend){const end=angle+Math.PI*2*r.grams/mix.total;const sep=Math.min(.012,(end-angle)*.10);ring(cx,cy,40,28,angle+sep,end-sep,r.color);angle=end;}
+   const value=kg(mix.total);let size=14;while(size>8&&measure(value,size,true)>49)size--;text(value,cx,cy-13,size,true,ink,'center');text('kg',cx,cy+3,8,false,muted,'center');
+   let top=y+(contentH-pairs.reduce((n,r)=>n+r.h,0))/2;
+   for(const row of pairs){row.pair.forEach((r,j)=>{const x=M+donutW+gap+j*(lcw+gap);rect(x,top+3,6,6,r.color);r.lines.forEach((l,k)=>text(l,x+10,top+k*lead,fs,false,ink));const t=top+r.lines.length*lead;text(kg(r.grams)+' kg',x+10,t,8,false,muted);text(pct(r.grams/mix.total),x+lcw,t,8.5,true,ink,'right');});top+=row.h;}
+   y+=contentH;finishBlock();
+  }else bars(mix,'Komposisi jenis sampah');
+  bars(residents,'Kontribusi warga');
  }
  function tableSection(table,label){
   const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
