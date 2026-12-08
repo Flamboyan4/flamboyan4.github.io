@@ -1297,10 +1297,10 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan .v33-report-controls{display:grid;align-content:start;gap:12px;min-width:0;margin:0;padding:18px;border:1px solid #dce9e1;background:#fff;border-radius:20px;box-shadow:0 3px 14px #17482a08}
 #pageLaporan .v33-report-title{margin:0;font-size:15px;line-height:1.35;font-weight:800;color:#174c33}
 
-#pageLaporan .v33-report-options{min-width:0;margin:0;border-top:1px solid #e8efe9;padding-top:7px}
-#pageLaporan .v33-report-options>summary{cursor:pointer;font-size:12px;font-weight:750;color:#167454;padding:5px 2px;line-height:1.35}
-#pageLaporan .v33-report-options>summary:focus-visible{outline:2px solid #087b51;outline-offset:2px;border-radius:4px}
-#pageLaporan .v33-report-options[open]>.v33-report-choices{margin-top:5px}
+#pageLaporan .v33-report-options{position:relative;flex:0 0 auto;min-width:0;margin:0 0 0 auto}
+#pageLaporan .v33-report-options>.v33-data-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;min-height:42px;padding:0 12px;margin:0;border:1px solid #d8e5de;border-radius:11px;background:#fff;color:#204636;font:650 12px/1.25 system-ui,sans-serif;box-shadow:none}
+#pageLaporan .v33-data-trigger[aria-expanded=true]{border-color:#1b9574;color:#08775e}
+#pageLaporan .v33-data-trigger:focus-visible{outline:2px solid #9bd8bf;outline-offset:1px}
 /* Cash analysis is part of the position card, not a card inside another card. */
 #pageLaporan .v17-finance-analysis{
  border:0;border-top:1px solid #e3eee6;border-radius:0;
@@ -1343,9 +1343,9 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
   margin-top:7px;padding:12px 0 2px;border-left:0;border-top:1px solid #e6efe8
  }
 }
-#pageLaporan .v33-report-row{display:block;min-width:0}
-#pageLaporan .v33-report-period{display:grid;grid-template-columns:minmax(0,218px);gap:10px;min-width:0}
-#pageLaporan .v33-report-period.is-range{grid-template-columns:repeat(2,minmax(0,218px))}
+#pageLaporan .v33-report-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;min-width:0}
+#pageLaporan .v33-report-period{display:grid;flex:1 1 150px;max-width:218px;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#pageLaporan .v33-report-period.is-range{flex-basis:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
 #pageLaporan .v33-report-period-group{display:grid;align-content:start;gap:5px;min-width:0}
 #pageLaporan .v33-report-period-group[hidden]{display:none}
 #pageLaporan .v33-report-period-group>label{font-size:11px;line-height:16px;color:#64796c;font-weight:700;margin:0}
@@ -1384,13 +1384,16 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 .v33-month-popover .v33-month-grid button.is-selected{background:#118366;color:#fff;border-color:#118366}
 .v33-month-popover .v33-month-grid button:disabled{opacity:.32;cursor:default}
 .v33-month-popover button:focus-visible{outline:2px solid #17a277;outline-offset:1px}
-#pageLaporan .v33-report-choices{border:0;margin:0;padding:0;min-width:0}
+#pageLaporan .v33-report-choices{position:absolute;z-index:30;top:calc(100% + 5px);right:0;box-sizing:border-box;width:216px;max-width:calc(100vw - 40px);min-width:0;margin:0;padding:8px;border:1px solid #d1e3d6;border-radius:13px;background:#fff;box-shadow:0 8px 24px #173e2a25}
+#pageLaporan .v33-report-options.is-above>.v33-report-choices{top:auto;bottom:calc(100% + 5px)}
+#pageLaporan .v33-report-choices[hidden]{display:none}
 #pageLaporan .v33-report-choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#pageLaporan .v33-report-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:36px;gap:0 12px;align-items:stretch}
-#pageLaporan .v33-report-chip{display:inline-flex;align-items:center;box-sizing:border-box;gap:8px;height:36px;min-height:0;padding:6px 1px;cursor:pointer;border:0;border-bottom:1px solid #e8f0ea;border-radius:0;background:transparent;color:#2d5943;font-weight:650;font-size:12px;line-height:1.3;margin:0}
-#pageLaporan .v33-report-chip:has(input:checked){border-bottom-color:#e8f0ea;color:#176746;background:transparent}
+#pageLaporan .v33-report-chips{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-items:stretch}
+#pageLaporan .v33-report-chip{display:flex;align-items:center;box-sizing:border-box;gap:9px;min-height:34px;padding:7px 9px;cursor:pointer;border:0;border-radius:7px;background:transparent;color:#2d5943;font-weight:600;font-size:12px;line-height:1.3;margin:0}
+#pageLaporan .v33-report-chip:has(input:checked){color:#176746;background:#eef7f2}
 #pageLaporan .v33-report-chip input{width:15px;height:15px;min-width:15px;accent-color:#128463;margin:0;padding:0;cursor:pointer}
-#pageLaporan .v33-report-choice-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0}
+#pageLaporan .v33-report-choice-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 0 0;margin-top:4px;border-top:1px solid #e8efe9}
+#pageLaporan .v33-data-done{border:0;border-radius:7px;background:#08775e;color:#fff;font:650 12px/1.3 system-ui,sans-serif;padding:8px 12px;min-height:34px;margin:0;box-shadow:none}
 #pageLaporan .v33-report-choice-foot small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #pageLaporan #v33SelectAll{border:0;background:transparent;color:#078261;font-size:11px;font-weight:750;padding:5px 1px;min-height:0;box-shadow:none}
 #pageLaporan #v33SelectAll[hidden]{display:none}
@@ -1484,7 +1487,6 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 }
 @media(max-width:480px){
  #pageLaporan .v33-report-controls{padding:13px;gap:9px}
- #pageLaporan .v33-report-chip{font-size:11px;padding:7px 9px}
  #pageLaporan .v33-report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #pageLaporan .v33-report-actions>button,#pageLaporan .f4-report-download>button{width:100%;padding:9px 5px;font-size:11.5px}
 }
@@ -2214,31 +2216,6 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
   body.f4-direct-bank #dashboardView #pageLaporan .v33-report-controls{
     gap:9px;padding:11px;margin:0 0 10px
   }
-  body.f4-direct-bank #dashboardView #pageLaporan .v33-report-choices{
-    min-width:0;margin:0;padding:0
-  }
-  body.f4-direct-bank #dashboardView #pageLaporan .v33-report-chips{
-    display:grid;grid-template-columns:minmax(0,1fr);
-    gap:0;align-items:stretch
-  }
-  body.f4-direct-bank #dashboardView #pageLaporan .v33-report-chips>.v33-report-chip{
-    display:flex;align-items:center;justify-content:flex-start;
-    box-sizing:border-box;width:100%;min-width:0;max-width:100%;
-    min-height:39px;height:auto;max-height:none;
-    margin:0;padding:9px 2px;gap:10px;
-    border:0;border-bottom:1px solid #e8f0ea;border-radius:0;
-    background:transparent;font-size:12px;line-height:1.3
-  }
-  body.f4-direct-bank #dashboardView #pageLaporan .v33-report-chip>input[type=checkbox]{
-    flex:0 0 17px;width:17px;min-width:17px;
-    max-width:17px;height:17px;min-height:17px;
-    margin:0;padding:0
-  }
-  body.f4-direct-bank #dashboardView #pageLaporan .v33-report-chip>span{
-    display:block;flex:1 1 auto;min-width:0;
-    white-space:normal;overflow-wrap:normal;font-size:12px;
-    font-weight:600;line-height:1.3
-  }
   /* Four summary numbers: compact rows instead of tall tiles. */
   body.f4-direct-bank #dashboardView #pageLaporan #v10ReportSummary.metric-grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -2367,7 +2344,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-bank-report-flow-v14"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-bank-data-bubble-v15"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <style id="f4-bank-member-search-style">

@@ -5288,15 +5288,35 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       label.append(checkbox,text);list.append(label);
     }
     selections.append(list);
-    const options=__f4.globals.document.createElement('details');options.className='v33-report-options';
-    const optionsLabel=__f4.globals.document.createElement('summary');optionsLabel.textContent='Pilih data';
-    options.append(optionsLabel);
+    const options=__f4.globals.document.createElement('div');options.className='v33-report-options';
+    const optionsTrigger=__f4.globals.document.createElement('button');optionsTrigger.type='button';optionsTrigger.className='v33-data-trigger';
+    optionsTrigger.setAttribute('aria-expanded','false');optionsTrigger.setAttribute('aria-controls','v33ReportDataBubble');
+    const optionsLabel=__f4.globals.document.createElement('span');optionsLabel.textContent='Pilih data';
+    const optionsIcon=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+    optionsIcon.setAttribute('viewBox','0 0 24 24');optionsIcon.setAttribute('width','16');optionsIcon.setAttribute('height','16');optionsIcon.setAttribute('fill','none');optionsIcon.setAttribute('stroke','currentColor');optionsIcon.setAttribute('stroke-width','1.8');optionsIcon.setAttribute('aria-hidden','true');
+    optionsIcon.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';
+    optionsTrigger.append(optionsLabel,optionsIcon);options.append(optionsTrigger);
+    selections.id='v33ReportDataBubble';selections.hidden=true;
+    const bubbleDoc=__f4.globals.document;
+    const closeData=()=>{selections.hidden=true;optionsTrigger.setAttribute('aria-expanded','false');options.classList.remove('is-above');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
+    const outsideData=event=>{if(!options.contains(event.target))closeData();};
+    optionsTrigger.addEventListener('click',()=>{
+      if(!selections.hidden){closeData();return;}
+      dismissPicker();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
+      const anchor=optionsTrigger.getBoundingClientRect(),height=selections.getBoundingClientRect().height;
+      options.classList.toggle('is-above',__f4.window.innerHeight-anchor.bottom<height+10&&anchor.top>height+10);
+      bubbleDoc.addEventListener('pointerdown',outsideData,true);
+    });
+    options.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeData();optionsTrigger.focus({preventScroll:true});}});
+    options.addEventListener('focusout',event=>{if(event.relatedTarget&&!options.contains(event.relatedTarget))closeData();});
+    row.append(options);
     const foot=__f4.globals.document.createElement('div');foot.className='v33-report-choice-foot';
     const count=__f4.globals.document.createElement('small');count.id='v33SelectedCount';count.setAttribute('aria-live','polite');
     const all=__f4.globals.document.createElement('button');all.type='button';all.id='v33SelectAll';all.textContent='Pilih semua';
     all.className='secondary';
     all.onclick=()=>{list.querySelectorAll('input[data-report-section]').forEach(x=>x.checked=true);updateChoice();};
-    foot.append(count,all);selections.append(foot);options.append(selections);
+    const done=__f4.globals.document.createElement('button');done.type='button';done.className='v33-data-done';done.textContent='Selesai';done.addEventListener('click',()=>{closeData();optionsTrigger.focus({preventScroll:true});});
+    foot.append(count,all,done);selections.append(foot);options.append(selections);
     monthField.hidden=true;monthField.style.display='none';
     typeField.hidden=true;typeField.style.display='none';
     legacy.value='semua';
@@ -5356,7 +5376,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberPrint.addEventListener('click',v37PrintIndividual);
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
-    form.append(options,actions,individual);
+    form.append(actions,individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);
     // A single results surface groups the summary and transaction accordions.
@@ -5397,7 +5417,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     };
     let dismissPicker=()=>{};
     const openPicker=(kind,trigger)=>{
-      dismissPicker();
+      dismissPicker();closeData();
       const isEnd=kind==='end';
       const current=isEnd?endValue.value:month.value;
       const min=isEnd?month.value:'2026-01';
@@ -5479,7 +5499,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     startPicker.button.addEventListener('click',()=>openPicker('start',startPicker.button));
     endPicker.button.addEventListener('click',()=>openPicker('end',endPicker.button));
     const updateRange=()=>{
-      dismissPicker();
+      dismissPicker();closeData();
       endPicker.group.hidden=!combine.checked;
       period.classList.toggle('is-range',combine.checked);
       startPicker.label.textContent=combine.checked?'Dari bulan':'Bulan';
