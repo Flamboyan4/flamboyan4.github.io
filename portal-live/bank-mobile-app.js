@@ -2092,8 +2092,8 @@ function ensureAdminHome(){
  
  
 }
-function showAdminProgress(){
- const page=ensureScreen("bank-admin-progress","Perkembangan Bank Sampah");
+function showAdminProgress(page){
+ if(!page||roleType()!=="admin")return;
  const progress=$("v17Perkembangan");
  if(progress&&progress.parentElement!==page){
   if(!adminProgressAnchor||!adminProgressAnchor.isConnected){
@@ -2102,7 +2102,6 @@ function showAdminProgress(){
   }
   adminProgressNode=progress;page.append(progress);
  }
- page.classList.remove("hidden");
  if(typeof __f4.window.v17LoadPublic==="function")__f4.window.v17LoadPublic();
 }
 function restoreAdminProgress(){
@@ -2110,6 +2109,8 @@ function restoreAdminProgress(){
   adminProgressAnchor.replaceWith(adminProgressNode);
  adminProgressNode=null;adminProgressAnchor=null;
 }
+__f4.window.f4BankOpenProgressTab=showAdminProgress;
+__f4.window.f4BankCloseProgressTab=restoreAdminProgress;
 /* Bank Sampah sebagai penyetor milik pengelola, bukan akun warga fiktif.
    Nilai uang harus sudah diterima sebelum ditulis ke jurnal kas. */
 let ownCatalog=null,ownRequestKey="",ownFormMode="warga";
@@ -2546,18 +2547,6 @@ function showAdminHistory(selected="setoran"){
  if(selected==="penjualan")__f4.window.loadRiwayatV7?.();
  else __f4.window.loadRiwayatJual?.();
 }
-function ensureAdminReportLink(){
- if(role!=="admin")return;
- const page=$("pageLaporan");
- if(!page||$("f4BankAdminProgressLink"))return;
- const link=el("button","f4-bank-secondary-action f4-bank-report-progress-link","Perkembangan");
- link.id="f4BankAdminProgressLink";link.type="button";
- link.setAttribute("aria-label","Lihat perkembangan Bank Sampah");
- link.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>');
- link.onclick=()=>navigate("bank-admin-progress");
- const target=page.querySelector(".f4-analisis-toprow")||page.querySelector(":scope > h2");
- if(target)target.append(link);else page.prepend(link);
-}
 function combineAdminApproval(){
  const root=$("pageRekonsiliasi"),approval=$("pagePengesahan");
  if(!root||!approval)return;
@@ -2919,7 +2908,9 @@ function handleRoute(route,old,args){
   routeHistory.push(screen);
   if(routeHistory.length>24)routeHistory.shift();
  }
- if(route!=="bank-admin-progress"&&adminProgressNode)restoreAdminProgress();
+ if(route!=="laporan"&&route!=="bank-admin-progress"&&adminProgressNode){
+  restoreAdminProgress();__f4.window.f4BankReportTab?.("official");
+ }
  if(route!=="bank-admin-docs"&&adminMediaRestore.length)restoreAdminMedia();
  // Dedicated operational pages for admins; keep existing data and action handlers.
  if(roleType()==="admin"){
@@ -2946,10 +2937,9 @@ function handleRoute(route,old,args){
    __f4.window.v16Sync?.(route);markDock();__f4.window.scrollTo(0,0);return;
   }
   if(route==="bank-admin-progress"){
-   hideCustom();showHiddenDashboard(old,args);
-   $("pageDashboard")?.classList.add("hidden");
-   showAdminProgress();screen=route;
-   __f4.window.v16Sync?.(route);markDock();__f4.window.scrollTo(0,0);return;
+   hideCustom();old.call(window,"laporan",...args);screen="laporan";
+   __f4.window.f4BankReportTab?.("progress");
+   __f4.window.v16Sync?.("laporan");markDock();__f4.window.scrollTo(0,0);return;
   }
   if(route==="rekonsiliasi"){
    hideCustom();old.call(window,route,...args);
@@ -3009,7 +2999,7 @@ function handleRoute(route,old,args){
   const link=$("v14AllDeposits");if(link){link.textContent="Lihat semua";link.onclick=()=>navigate("bank-history");}
  }
  if(route==="dashboard"&&role==="admin"){ensureHome();ensureAdminHome();__f4.window.scrollTo(0,0);}
- if(route==="laporan"&&role==="admin")ensureAdminReportLink();
+ if(route==="laporan"&&role==="admin")__f4.window.f4BankReportTab?.("official");
  if(route==="setoran"&&role==="admin")ensureOwnDepositForm();
  screen=route;markDock();
  if(route==="tabungan"&&roleType()==="admin")managerRequestsPanel();

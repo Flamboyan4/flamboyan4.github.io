@@ -471,11 +471,14 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const tabs=node('div','f4-analisis-tabs');tabs.id=cls+'-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Jenis laporan pengelola');
   const official=node('button','is-active','Laporan Resmi');official.type='button';official.setAttribute('role','tab');official.setAttribute('aria-selected','true');official.id=cls+'-tab-official';
   const analysis=node('button','','Analisis Setoran');analysis.type='button';analysis.setAttribute('role','tab');analysis.setAttribute('aria-selected','false');analysis.id=cls+'-tab-analysis';
-  tabs.append(official,analysis);
+  const progress=node('button','','Perkembangan');progress.type='button';progress.setAttribute('role','tab');progress.setAttribute('aria-selected','false');progress.id=cls+'-tab-progress';
+  tabs.append(official,analysis,progress);
   // Pertahankan semua elemen laporan resmi di posisi semula agar CSS dan handler lama tidak berubah.
   const content=node('section','f4-analisis-content');content.id=cls+'-content';content.hidden=true;content.setAttribute('role','tabpanel');content.setAttribute('aria-labelledby',analysis.id);
-  const syncOfficial=()=>__f4.globals.Array.from(report.children).filter(el=>el!==heading&&el!==tabRow&&el!==content)
-   .forEach(el=>el.classList.toggle('f4-analisis-official-off',state.tab==='analysis'));
+  const progressContent=node('section','f4-bank-report-progress-content');progressContent.id=cls+'-progress-content';progressContent.hidden=true;progressContent.setAttribute('role','tabpanel');progressContent.setAttribute('aria-labelledby',progress.id);
+  analysis.setAttribute('aria-controls',content.id);progress.setAttribute('aria-controls',progressContent.id);
+  const syncOfficial=()=>__f4.globals.Array.from(report.children).filter(el=>el!==heading&&el!==tabRow&&el!==content&&el!==progressContent)
+   .forEach(el=>el.classList.toggle('f4-analisis-official-off',state.tab!=='official'));
   tabRow.append(tabs);
   const controls=node('div','f4-analisis-controls');
   function picker(id,label){const cell=node('label','f4-analisis-filter');const select=node('select');select.id=cls+'-'+id;select.setAttribute('aria-label',label);cell.append(select);return cell;}
@@ -487,21 +490,25 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   controls.append(selection);
   content.append(controls,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
-  const progress=$('f4BankAdminProgressLink');if(progress)tabRow.append(progress);
-  report.append(content);
+  $('f4BankAdminProgressLink')?.remove();
+  report.append(content,progressContent);
   syncOfficial();
   // Komponen laporan resmi lain dapat ditambahkan sesudah mount; tetap sembunyikan hanya saat tab analisis aktif.
   new __f4.globals.MutationObserver(syncOfficial).observe(report,{childList:true});
   function switchTo(which){
    if(!admin())return;
-   state.tab=which;report.classList.toggle('f4-analisis-page-active',which==='analysis');syncOfficial();content.hidden=which!=='analysis';
-   official.classList.toggle('is-active',which==='official');
-   analysis.classList.toggle('is-active',which==='analysis');
-   official.setAttribute('aria-selected',(0,__f4.globals.String)(which==='official'));analysis.setAttribute('aria-selected',(0,__f4.globals.String)(which==='analysis'));
+   if(which!=='progress')__f4.window.f4BankCloseProgressTab?.();
+   state.tab=which;report.classList.toggle('f4-analisis-page-active',which!=='official');syncOfficial();content.hidden=which!=='analysis';progressContent.hidden=which!=='progress';
+   for(const [key,button] of [['official',official],['analysis',analysis],['progress',progress]]){
+    const active=which===key;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));
+   }
    if(which==='analysis')ensureData();
+   if(which==='progress')__f4.window.f4BankOpenProgressTab?.(progressContent);
   }
   official.onclick=()=>switchTo('official');
   analysis.onclick=()=>switchTo('analysis');
+  progress.onclick=()=>switchTo('progress');
+  __f4.window.f4BankReportTab=switchTo;
   $(cls+'-from').onchange=e=>{state.from=e.target.value;render()};
   $(cls+'-to').onchange=e=>{state.to=e.target.value;render()};
   $(cls+'-member').onchange=e=>{state.member=e.target.value;render()};
@@ -514,9 +521,10 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    if(!admin()){if(state.data||state.pending)clearPrivate();switchToOfficialOnLogout();}
   });
   function switchToOfficialOnLogout(){
-   state.tab='official';report.classList.remove('f4-analisis-page-active');syncOfficial();content.hidden=true;
-   official.classList.add('is-active');analysis.classList.remove('is-active');
-   official.setAttribute('aria-selected','true');analysis.setAttribute('aria-selected','false');
+   __f4.window.f4BankCloseProgressTab?.();
+   state.tab='official';report.classList.remove('f4-analisis-page-active');syncOfficial();content.hidden=true;progressContent.hidden=true;
+   official.classList.add('is-active');analysis.classList.remove('is-active');progress.classList.remove('is-active');
+   official.setAttribute('aria-selected','true');analysis.setAttribute('aria-selected','false');progress.setAttribute('aria-selected','false');
   }
   observer.observe(__f4.globals.document.body,{attributes:true,attributeFilter:['data-f4-bank-role']});
   const dashboard=$('dashboardView');if(dashboard)observer.observe(dashboard,{attributes:true,attributeFilter:['class']});
