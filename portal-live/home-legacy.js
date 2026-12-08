@@ -744,7 +744,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 
   const body=__f4.globals.document.getElementById('modal-event-body');
   body.innerHTML=html;
-  [...body.children].forEach((card,index)=>{const ref=eventItems[index]?.foto;if(ref)import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-time-v4').then(m=>m.appendAgendaPhoto(card,ref)).catch(()=>{});});
+  [...body.children].forEach((card,index)=>{const ref=eventItems[index]?.foto;if(ref)import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-details-v5').then(m=>m.appendAgendaPhoto(card,ref)).catch(()=>{});});
   openModal('modal-event-detail');
   if (typeof __f4.globals.lucide !== 'undefined') __f4.globals.lucide.createIcons();
 }
@@ -2568,7 +2568,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         if(!f4AgendaReady)return;
         const mobile=button.closest('#f4-mobile-agenda');
         const anchor=mobile&&f4MobileDate?f4MobileDate:calendarDate.getFullYear()+'-'+String(calendarDate.getMonth()+1).padStart(2,'0')+'-'+(calendarDate.getMonth()===new Date().getMonth()&&calendarDate.getFullYear()===new Date().getFullYear()?String(new Date().getDate()).padStart(2,'0'):'01');
-        try{const m=await import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-time-v4');if(!button.isConnected)return;f4AgendaExportDialog=m.openAgendaCalendar({events:globalRencanaData,anchor,host:button.closest('#rencana'),mode:'month'});}
+        try{const m=await import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-details-v5');if(!button.isConnected)return;f4AgendaExportDialog=m.openAgendaCalendar({events:globalRencanaData,anchor,host:button.closest('#rencana'),mode:'month'});}
         catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Kalender kegiatan belum dapat dibuat.');}
       };
     }
@@ -2606,10 +2606,30 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       }
       return rows;
     }
+function agendaKnown(value){
+ const t=String(value||'').trim();
+ return /^(?:[-–—]+|(?:(?:lokasi|jam|waktu)\s*:?\s*)?(?:menyusul|belum diisi|belum ditentukan|tbd))$/i.test(t)?'':t;
+}
+function agendaHostLocation(host,description){
+ const name=agendaKnown(host)||agendaKnown(String(description||'').match(/(?:^|[•·\r\n])\s*Tuan rumah\s*:\s*([^•·\r\n]+)/i)?.[1]);
+ return name?'Kediaman '+name:'';
+}
+function agendaDescriptionTime(description){
+ const raw=String(description||'');
+ const matches=[...raw.matchAll(/\b(?:pukul|jam)\s*(\d{1,2})[:.](\d{2})(?![\d.])(?:\s*WIB)?/gi)];
+ if(!matches.length)matches.push(...raw.matchAll(/\b(\d{1,2})[:.](\d{2})\s*WIB\b/gi));
+ const times=[...new Set(matches.filter(m=>+m[1]<24&&+m[2]<60).map(m=>m[1].padStart(2,'0')+':'+m[2]))];
+ return times.length===1?times[0]:'';
+}
     function f4UpdateUnifiedAgenda(){
       const today=f4AgendaTodayKey();
       const isBank=item=>item.isBank||/penimbangan.*(?:bank\s*sampah|sampah)|bank\s*sampah.*penimbangan/i.test(item.judul||'');
-      const base=f4BaseAgenda.map(item=>isBank(item)?{...item,isBank:true,time:String(item.time||'').trim()||'09:00',location:String(item.location||'').trim()||'Bank Sampah A6/08'}:item);
+      const base=f4BaseAgenda.map(item=>{
+        const time=agendaKnown(item.time)||agendaDescriptionTime(item.deskripsi);
+        if(isBank(item))return {...item,isBank:true,time:time||'09:00',location:agendaKnown(item.location)||'Bank Sampah A6/08'};
+        if(/\barisan\b/i.test(item.judul||'')&&(item.host_name||agendaHostLocation('',item.deskripsi)))return {...item,isArisan:true,time:time||'19:00',location:agendaKnown(item.location)||agendaHostLocation(item.host_name,item.deskripsi)};
+        return {...item,time,location:agendaKnown(item.location)};
+      });
       const manualDates=new __f4.globals.Set(base.filter(isBank).map(item=>item.parsedDate));
       const minute=item=>{const m=String(item.time||'').trim().match(/^(\d{1,2})[:.](\d{2})(?!\d)/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:1440};
       globalRencanaData=[...base,...f4BankAgenda.filter(item=>!manualDates.has(item.parsedDate))].sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate)||minute(a)-minute(b));
@@ -2710,7 +2730,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         button.append(f4MobileAgendaIcon(kind),copy,arrow);
         button.onclick=()=>{const open=detail.hidden;detail.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');if(open)f4MobileExpanded.add(key);else f4MobileExpanded.delete(key)};
         if(item.deskripsi)detail.append(f4MobileEl('p','',item.deskripsi));
-        if(item.foto)import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-time-v4').then(m=>m.appendAgendaPhoto(detail,item.foto)).catch(()=>{});
+        if(item.foto)import('/portal-live/agenda-calendar-export.js?v=20261208-agenda-details-v5').then(m=>m.appendAgendaPhoto(detail,item.foto)).catch(()=>{});
         const actions=f4MobileEl('div','f4-mobile-event-actions');
         if(item.status)actions.append(f4MobileEl('span','f4-mobile-event-status',item.status));
         const share=f4MobileEl('button','f4-mobile-event-share');share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg><span>Bagikan</span>';share.onclick=()=>salinLinkAgenda(selected);actions.append(share);detail.append(actions);
@@ -2941,7 +2961,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
               status,
               foto:row[keys[4]]||'',
               time:row[keys[5]]||'',
-              location:row[keys[6]]||'',
+              location:row.Lokasi??row[keys[6]]??'',
+              host_name:row['Tuan Rumah']||'',
               isGorol
             };
           });

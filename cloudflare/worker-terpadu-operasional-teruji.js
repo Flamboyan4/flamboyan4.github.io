@@ -44,7 +44,7 @@ var periodFilter = /* @__PURE__ */ __name((u) => {
 }, "periodFilter");
 async function publicPortal(db) {
   const [agenda, banners, projects, inventory, meetings, documentation, orderSummary, contributionSummary, cashSummary] = await Promise.all([
-    list(db, `SELECT id,title,starts_on,ends_on,location,description,status FROM portal_agenda WHERE visibility='publik' ORDER BY starts_on DESC LIMIT 40`),
+    list(db, `SELECT id,title,starts_on,ends_on,event_time,location,description,image_ref,status FROM portal_agenda WHERE visibility='publik' ORDER BY starts_on DESC LIMIT 40`),
     list(db, `SELECT id,title,image_ref,target_url FROM portal_banners WHERE active=1 ORDER BY sort_order,id LIMIT 20`),
     list(db, `SELECT id,title,description,image_ref,target_url,project_kind,fund_source,fund_target_rp,linked_key,display_source,photo_source,display_fields,finance_source,sort_order FROM portal_project_cards WHERE active=1 ORDER BY sort_order,id LIMIT 60`),
     list(db, `SELECT id,name,description,quantity,unit,photo_ref,category FROM portal_inventory WHERE visibility='publik' ORDER BY rowid DESC LIMIT 250`),
@@ -812,8 +812,9 @@ async function createPortalAgenda(request, env) {
   const title = String(p.title || "").trim(), startsOn = String(p.startsOn || "").trim(), endsOn = p.endsOn ? String(p.endsOn) : null;
   const location = p.location ? String(p.location).trim() : null, description = p.description ? String(p.description).trim() : null;
   if (title.length < 3 || title.length > 160 || !validDate(startsOn) || endsOn && !validDate(endsOn) || endsOn && endsOn < startsOn || location && location.length > 160 || description && description.length > 3e3) return err("Judul, tanggal atau deskripsi tidak valid.", 400);
+  let eventTime;try{eventTime=normalizeContent("time",p.event_time??p.eventTime??"");}catch(e){return err(e.message,400);}
   const id = "agenda:api:" + crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO portal_agenda(id,title,starts_on,ends_on,location,description,status,visibility,sort_order) VALUES(?,?,?,?,?,?,'Akan Datang','publik',0)").bind(id, title, startsOn, endsOn, location, description).run();
+  await env.DB.prepare("INSERT INTO portal_agenda(id,title,starts_on,ends_on,location,description,event_time,status,visibility,sort_order) VALUES(?,?,?,?,?,?,?,'Akan Datang','publik',0)").bind(id, title, startsOn, endsOn, location, description, eventTime).run();
   return ok({ id }, 201);
 }
 __name(createPortalAgenda, "createPortalAgenda");
@@ -1100,7 +1101,7 @@ async function addBankMedia(request, env, who) {
 }
 __name(addBankMedia, "addBankMedia");
 var contentModel = {
-  agenda: { table: "portal_agenda", fields: { title: "text", starts_on: "date", ends_on: "date", location: "text", description: "long", image_ref: "url", status: "text", visibility: "visibility", sort_order: "order" }, required: ["title"] },
+  agenda: { table: "portal_agenda", fields: { title: "text", starts_on: "date", ends_on: "date", event_time: "time", location: "text", description: "long", image_ref: "url", status: "text", visibility: "visibility", sort_order: "order" }, required: ["title"] },
   banners: { table: "portal_banners", fields: { title: "text", image_ref: "url", target_url: "urlOrAnchor", sort_order: "order", active: "bool" }, required: ["image_ref"] },
   projects: { table: "portal_project_cards", fields: { title: "text", description: "long", image_ref: "url", target_url: "urlOrAnchor", sort_order: "order", active: "bool", project_kind: "projectKind", fund_source: "text", fund_target_rp: "fundTarget", linked_key: "text", display_source: "text", photo_source: "text", display_fields: "text", finance_source: "text" }, required: ["title"] },
   inventory: { table: "portal_inventory", fields: { name: "text", description: "long", quantity: "quantity", unit: "text", photo_ref: "url", category: "text", visibility: "visibility" }, required: ["name"] },
@@ -1132,6 +1133,7 @@ function normalizeContent(type, v) {
   const t = v.trim(), max = type === "long" ? 5e3 : 500;
   if (t.length > max) throw Error("Teks terlalu panjang.");
   if (type === "date" && !validDate(t)) throw Error("Tanggal harus YYYY-MM-DD.");
+  if (type === "time" && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) throw Error("Jam harus HH:mm (WIB).");
   if (type === "visibility" && !["publik", "privat"].includes(t)) throw Error("Visibilitas tidak valid.");
   if (type === "url" && t && !/^https:\/\//i.test(t)) throw Error("Gunakan tautan HTTPS, misalnya Google Drive.");
   if (type === "urlOrAnchor" && t && !/^https:\/\//i.test(t) && !/^#[a-zA-Z0-9_-]+$/.test(t) && !/^\/(?!\/)[a-zA-Z0-9_/#?=&%.-]*$/.test(t)) throw Error("Tautan target tidak valid.");

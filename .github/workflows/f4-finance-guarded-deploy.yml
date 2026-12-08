@@ -10,6 +10,7 @@ on:
       - cloudflare/migrations/20261105_jersey_package_type.sql
       - cloudflare/migrations/20261105_jersey_back_fields.sql
       - cloudflare/migrations/20261113_donatur_pendanaan.sql
+      - cloudflare/migrations/20261208_portal_agenda_time.sql
       - .github/workflows/f4-finance-guarded-deploy.yml
       - .github/scripts/f4_api_release.py
       - .github/scripts/test_f4_private_binding.py
@@ -209,6 +210,17 @@ jobs:
           if "package_type" not in jersey_cols:
               raise RuntimeError("Jersey type column missing: abort Worker publish")
           print("D1_ADDITIVE_JERSEY_PACKAGE_OK=1")
+          agenda_sql=pathlib.Path("cloudflare/migrations/20261208_portal_agenda_time.sql").read_text().strip()
+          if agenda_sql!="ALTER TABLE portal_agenda ADD COLUMN event_time TEXT;":
+              raise RuntimeError("Unexpected agenda migration")
+          agenda_cols={x.get("name") for x in d1query("PRAGMA table_info(portal_agenda)")}
+          if not {"id","title","starts_on","location","description","image_ref"}.issubset(agenda_cols):
+              raise RuntimeError("Unrecognized agenda schema")
+          if "event_time" not in agenda_cols:
+              d1query(agenda_sql)
+          if "event_time" not in {x.get("name") for x in d1query("PRAGMA table_info(portal_agenda)")}:
+              raise RuntimeError("Agenda time column missing")
+          print("D1_ADDITIVE_AGENDA_TIME_OK=1")
           # Separate back-print fields, with no rewrite of historical combined names.
           back_sql=pathlib.Path("cloudflare/migrations/20261105_jersey_back_fields.sql").read_text().strip()
           expected_back=[

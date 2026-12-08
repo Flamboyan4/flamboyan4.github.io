@@ -13,7 +13,7 @@ const types={
  arisan:{label:'Jadwal Arisan',section:'portal',columns:[['period_on','Tanggal pelaksanaan','date',true],['host_name','Tuan rumah dan nomor rumah','text',true],['status','Status','text']]},
  jersey:{label:'Pesanan Jersey',section:'portal',columns:[['group_key','Kelompok pemesan','text',true],['package_type','Jenis pesanan','text',true],['resident','Nama dan rumah','text',true],['sort_order','Nomor urut','number'],['sleeves','Lengan','text'],['size','Ukuran','text'],['back_name','Nama Punggung','text'],['back_number','Nomor Punggung','text'],['nominal_rp','Harga (Rp)','number'],['payment_status','Status pembayaran','text'],['method','Metode','text']]},
  projects:{label:'Project Card',section:'portal',columns:[['title','Nama projek','text',true],['description','Deskripsi','textarea'],['image_ref','Foto / gambar Google Drive','url'],['target_url','Link tujuan / #bagian','text'],['project_kind','Jenis proyek','projectKind',true],['fund_source','Kategori kas terkait','text'],['fund_target_rp','Target dana (Rp)','number'],['linked_key','Portal / modul terhubung','projectModule'],['display_source','Sumber data kartu','projectDisplay'],['photo_source','Sumber foto','projectPhoto'],['display_fields','Data yang ditampilkan','projectFields'],['finance_source','Sumber keuangan','projectFinance'],['sort_order','Urutan','number'],['active','Aktif','boolean']]},
- agenda:{label:'Rencana Kegiatan',section:'portal',columns:[['title','Nama kegiatan','text',true],['starts_on','Tanggal mulai','date'],['ends_on','Tanggal selesai','date'],['location','Lokasi','text'],['description','Deskripsi','textarea'],['image_ref','Foto Google Drive','url'],['status','Status kegiatan','text'],['visibility','Tampilkan ke publik','visibility'],['sort_order','Urutan','number']]},
+ agenda:{label:'Rencana Kegiatan',section:'portal',columns:[['title','Nama kegiatan','text',true],['starts_on','Tanggal mulai','date'],['ends_on','Tanggal selesai','date'],['event_time','Jam kegiatan (WIB)','time'],['location','Lokasi','text'],['description','Deskripsi','textarea'],['image_ref','Foto Google Drive','url'],['status','Status kegiatan','text'],['visibility','Tampilkan ke publik','visibility'],['sort_order','Urutan','number']]},
  documentation:{label:'Dokumentasi',section:'portal',columns:[['title','Judul dokumentasi','text',true],['event_on','Tanggal','date'],['description','Deskripsi','textarea'],['drive_url','Tautan album/folder Google Drive (foto dan video)','url'],['category','Kategori dokumentasi','category'],['sort_order','Urutan','number'],['visibility','Akses','visibility'],['active','Aktif','boolean']]},
  inventory:{label:'Inventaris',section:'portal',columns:[['name','Nama barang','text',true],['quantity','Jumlah','number'],['unit','Satuan','text'],['description','Kondisi, lokasi dan keterangan barang','textarea'],['category','Kategori barang','text'],['photo_ref','Tautan foto barang (Google Drive)','url'],['visibility','Akses','visibility']]},
  banners:{label:'Banner Slider',section:'portal',columns:[['title','Judul banner','text'],['image_ref','URL gambar Google Drive','url',true],['target_url','URL tujuan atau #bagian','text'],['sort_order','Urutan tampil','number'],['active','Aktif','boolean']]},
@@ -719,18 +719,18 @@ const agendaInlineDrafts=new Map();
 function mountAgendaInline(tr,record,action){
  if(agendaInlineSerial!==requestSerial){agendaInlineDrafts.clear();agendaInlineSerial=requestSerial}
  const serial=requestSerial,id=String(record.id);
- const keys=['starts_on','ends_on','location','status'];
+ const keys=['starts_on','ends_on','event_time','location','status'];
  const original=Object.fromEntries(keys.map(k=>[k,String(record[k]??'')]));
  let draft=agendaInlineDrafts.get(id);
  if(!draft){draft={values:{...original},busy:false,uncertain:false,message:''};agendaInlineDrafts.set(id,draft)}
  const fields={};
- const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',location:'Lokasi',status:'Status kegiatan'};
+ const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',event_time:'Jam kegiatan (WIB)',location:'Lokasi',status:'Status kegiatan'};
  for(const [i,key] of keys.entries()){
   const field=node(key==='status'?'select':'input');
   if(key==='status'){
    field.append(new __f4.globals.Option('Pilih status',''));
    for(const option of [...new Set([...agendaStatuses,original.status].filter(Boolean))])field.append(new __f4.globals.Option(option,option));
-  }else{field.type=key==='location'?'text':'date';if(key==='location')field.maxLength=500}
+  }else{field.type=key==='location'?'text':key==='event_time'?'time':'date';if(key==='location')field.maxLength=500}
   field.value=draft.values[key];field.placeholder=captions[key];field.dataset.f4FieldLabel=captions[key];field.dataset.f4FormControl='1';
   field.setAttribute('aria-label',captions[key]+' '+record.title);fields[key]=field;tr.cells[i+2].replaceChildren(field);
  }
@@ -789,7 +789,7 @@ function populate(){
  if(['arisan','agenda','documentation','inventory','meetings','obligations'].includes(active)){
   const fields={
    arisan:[['host_name','Nama tuan rumah'],['house_arisan','No. rumah'],['period_on','Jadwal'],['status','Status']],
-   agenda:[['title','Nama kegiatan'],['starts_on','Mulai'],['ends_on','Selesai'],['location','Lokasi'],['status','Status']],
+   agenda:[['title','Nama kegiatan'],['starts_on','Mulai'],['ends_on','Selesai'],['event_time','Jam (WIB)'],['location','Lokasi'],['status','Status']],
    documentation:[['title','Judul dokumentasi'],['event_on','Tanggal'],['category','Kategori'],['drive_url','Album / Drive'],['visibility','Akses']],
    inventory:[['name','Nama barang'],['quantity','Jumlah'],['unit','Satuan'],['category','Kategori'],['description','Kondisi / Keterangan']],
    meetings:[['title','Judul rapat'],['meeting_on','Tanggal'],['summary','Ringkasan'],['document_ref','Dokumen']],
@@ -1461,7 +1461,7 @@ function showForm(record){
    for(const [v,l] of values)input.append(new __f4.globals.Option(l,v));
   }else{
    input=node('input');
-   input.type=type==='readonly'?'text':type==='number'?'number':type==='date'?'date':'text';
+   input.type=type==='readonly'?'text':type==='number'?'number':type==='date'?'date':type==='time'?'time':'text';
    if(type==='number')input.min='0';
    if(type==='readonly')input.readOnly=true;
   }
@@ -1491,7 +1491,7 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],['starts_on','ends_on'],['location'],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],['starts_on','ends_on'],[['event_time',1],['location',2]],['description'],['image_ref'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');

@@ -59,6 +59,21 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
   })().finally(()=>pending=null);
   return pending;
  }
+function agendaKnown(value){
+ const t=String(value||'').trim();
+ return /^(?:[-–—]+|(?:(?:lokasi|jam|waktu)\s*:?\s*)?(?:menyusul|belum diisi|belum ditentukan|tbd))$/i.test(t)?'':t;
+}
+function agendaHostLocation(host,description){
+ const name=agendaKnown(host)||agendaKnown(String(description||'').match(/(?:^|[•·\r\n])\s*Tuan rumah\s*:\s*([^•·\r\n]+)/i)?.[1]);
+ return name?'Kediaman '+name:'';
+}
+function agendaDescriptionTime(description){
+ const raw=String(description||'');
+ const matches=[...raw.matchAll(/\b(?:pukul|jam)\s*(\d{1,2})[:.](\d{2})(?![\d.])(?:\s*WIB)?/gi)];
+ if(!matches.length)matches.push(...raw.matchAll(/\b(\d{1,2})[:.](\d{2})\s*WIB\b/gi));
+ const times=[...new Set(matches.filter(m=>+m[1]<24&&+m[2]<60).map(m=>m[1].padStart(2,'0')+':'+m[2]))];
+ return times.length===1?times[0]:'';
+}
  function asCsv(kind,data){
   switch(kind){
    case 'arisan':
@@ -94,10 +109,10 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
         const host=(0,__f4.globals.String)(x.host_name||'').trim();
         const desc=[host?'Tuan rumah: '+host:'',(0,__f4.globals.String)(manual?.description||'').trim()].filter(__f4.globals.Boolean).join(' • ');
         const status=/sudah|selesai|terlaksana/i.test((0,__f4.globals.String)(x.status||''))?'Selesai':(0,__f4.globals.String)(manual?.status||'Direncanakan');
-        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',String(manual?.event_time||'').trim()||'19:00',String(manual?.location||'').trim()||(host?'Kediaman '+host:'')];
+        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',agendaKnown(manual?.event_time)||agendaDescriptionTime(manual?.description)||'19:00',agendaKnown(manual?.location)||agendaHostLocation(host,desc),host];
       });
-    return csv([['Tanggal','Judul','Deskripsi','Status','Foto','Waktu','Lokasi'],
-      ...others.map(x=>[dmy(x.starts_on),x.title,x.description,x.status||'Direncanakan',x.image_ref,x.event_time||'',x.location||'']),
+    return csv([['Tanggal','Judul','Deskripsi','Status','Foto','Waktu','Lokasi','Tuan Rumah'],
+      ...others.map(x=>[dmy(x.starts_on),x.title,x.description,x.status||'Direncanakan',x.image_ref,agendaKnown(x.event_time)||agendaDescriptionTime(x.description),x.location||'','']),
       ...scheduled]);
    }
    case 'banners':

@@ -14,6 +14,21 @@ export function agendaTimeLabel(value){
  const m=raw.match(/^(\d{1,2})[:.](\d{2})(?:\s*WIB)?$/i);
  return m&&agendaMinute(raw)<1440?m[1].padStart(2,'0')+'.'+m[2]+' WIB':raw;
 }
+function agendaKnown(value){
+ const t=String(value||'').trim();
+ return /^(?:[-–—]+|(?:(?:lokasi|jam|waktu)\s*:?\s*)?(?:menyusul|belum diisi|belum ditentukan|tbd))$/i.test(t)?'':t;
+}
+function agendaHostLocation(host,description){
+ const name=agendaKnown(host)||agendaKnown(String(description||'').match(/(?:^|[•·\r\n])\s*Tuan rumah\s*:\s*([^•·\r\n]+)/i)?.[1]);
+ return name?'Kediaman '+name:'';
+}
+function agendaDescriptionTime(description){
+ const raw=String(description||'');
+ const matches=[...raw.matchAll(/\b(?:pukul|jam)\s*(\d{1,2})[:.](\d{2})(?![\d.])(?:\s*WIB)?/gi)];
+ if(!matches.length)matches.push(...raw.matchAll(/\b(\d{1,2})[:.](\d{2})\s*WIB\b/gi));
+ const times=[...new Set(matches.filter(m=>+m[1]<24&&+m[2]<60).map(m=>m[1].padStart(2,'0')+':'+m[2]))];
+ return times.length===1?times[0]:'';
+}
 export function agendaRows(input){
  return (Array.isArray(input)?input:[]).filter(x=>x&&x.visibility!=='pribadi'&&x.kind!=='private'&&!/^(batal|dibatalkan)$/i.test(x.status||'')).map((x,i)=>{
   const title=String(x.title||x.judul||'').trim(),description=String(x.description||x.deskripsi||'').trim();
@@ -22,8 +37,8 @@ export function agendaRows(input){
   const kind=bank?'bank':x.isGorol?'gorol':Object.hasOwn(categories,x.kind)?x.kind:'general';
   const host=String(x.host_name||'').trim();
   return {key:i,date:x.date||x.parsedDate,title,description,kind,
-   time:String(x.time||x.event_time||'').trim()||(bank?'09:00':arisan?'19:00':''),
-   location:String(x.location||x.lokasi||'').trim()||(bank?'Bank Sampah A6/08':arisan&&host?'Kediaman '+host:'')};
+   time:agendaKnown(x.time)||agendaKnown(x.event_time)||agendaDescriptionTime(description)||(bank?'09:00':arisan?'19:00':''),
+   location:agendaKnown(x.location)||agendaKnown(x.lokasi)||(bank?'Bank Sampah A6/08':arisan?agendaHostLocation(host,description):'')};
  }).filter(x=>valid(x.date)&&x.title).sort((a,b)=>a.date.localeCompare(b.date)||agendaMinute(a.time)-agendaMinute(b.time));
 }
 export function calendarRange(anchor,mode){
