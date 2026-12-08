@@ -122,6 +122,7 @@ jobs:
               m.openAgendaCalendar({host:document.querySelector('#host'),anchor:'2026-12-08',events:[{date:'2026-12-08',title:'Rapat Pengurus',time:'19:30'},{date:'2026-12-08',title:'Agenda pribadi',visibility:'pribadi'},{date:'2026-12-12',title:'Bank Sampah',kind:'bank'}]});
             });
             assert.equal(await page.locator('.f4-agenda-export-option').count(),2);
+            assert.equal(await page.evaluate(()=>{const m=window.agendaApi,r=m.calendarRange('2026-12-08','month'),rows=m.agendaRows([{date:'2026-12-08',title:'A',location:'Lokasi',description:'Deskripsi',time:'10:00'},{date:'2026-12-08',title:'B'},{date:'2026-12-12',title:'C'},{date:'2026-12-15',title:'Private',visibility:'pribadi'}]),groups=m.groupSelectedAgenda(r,rows.slice(0,2));return groups.length===1&&groups[0].events.length===2&&rows[0].location==='Lokasi'&&rows[0].description==='Deskripsi'&&rows.length===3}),true);
             assert.equal(await page.locator('.f4-agenda-export-option').first().textContent().then(x=>x.includes('Rapat Pengurus')),true);
             await page.locator('.f4-agenda-export-option').first().locator('input').uncheck();
             assert.equal(await page.locator('.f4-agenda-export-select-head strong').textContent(),'1 / 2 kegiatan');
