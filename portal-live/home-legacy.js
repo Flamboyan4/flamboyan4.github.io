@@ -742,7 +742,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 
   const body=__f4.globals.document.getElementById('modal-event-body');
   body.innerHTML=html;
-  [...body.children].forEach((card,index)=>{const ref=eventItems[index]?.foto;if(ref)import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v1').then(m=>m.appendAgendaPhoto(card,ref)).catch(()=>{});});
+  [...body.children].forEach((card,index)=>{const ref=eventItems[index]?.foto;if(ref)import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v2').then(m=>m.appendAgendaPhoto(card,ref)).catch(()=>{});});
   openModal('modal-event-detail');
   if (typeof __f4.globals.lucide !== 'undefined') __f4.globals.lucide.createIcons();
 }
@@ -2566,7 +2566,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         if(!f4AgendaReady)return;
         const mobile=button.closest('#f4-mobile-agenda');
         const anchor=mobile&&f4MobileDate?f4MobileDate:calendarDate.getFullYear()+'-'+String(calendarDate.getMonth()+1).padStart(2,'0')+'-'+(calendarDate.getMonth()===new Date().getMonth()&&calendarDate.getFullYear()===new Date().getFullYear()?String(new Date().getDate()).padStart(2,'0'):'01');
-        try{const m=await import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v1');if(!button.isConnected)return;f4AgendaExportDialog=m.openAgendaCalendar({events:globalRencanaData,anchor,host:button.closest('#rencana'),mode:'month'});}
+        try{const m=await import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v2');if(!button.isConnected)return;f4AgendaExportDialog=m.openAgendaCalendar({events:globalRencanaData,anchor,host:button.closest('#rencana'),mode:'month'});}
         catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Kalender kegiatan belum dapat dibuat.');}
       };
     }
@@ -2707,7 +2707,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         button.append(f4MobileAgendaIcon(kind),copy,arrow);
         button.onclick=()=>{const open=detail.hidden;detail.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');if(open)f4MobileExpanded.add(key);else f4MobileExpanded.delete(key)};
         if(item.deskripsi)detail.append(f4MobileEl('p','',item.deskripsi));
-        if(item.foto)import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v1').then(m=>m.appendAgendaPhoto(detail,item.foto)).catch(()=>{});
+        if(item.foto)import('/portal-live/agenda-calendar-export.js?v=20261208-calendar-v2').then(m=>m.appendAgendaPhoto(detail,item.foto)).catch(()=>{});
         const actions=f4MobileEl('div','f4-mobile-event-actions');
         if(item.status)actions.append(f4MobileEl('span','f4-mobile-event-status',item.status));
         const share=f4MobileEl('button','f4-mobile-event-share');share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg><span>Bagikan</span>';share.onclick=()=>salinLinkAgenda(selected);actions.append(share);detail.append(actions);

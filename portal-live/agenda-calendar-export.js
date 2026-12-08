@@ -60,8 +60,8 @@ export function drawCalendar(canvas,range,selected,logo=null){
  c.fillStyle='#252344';c.font='750 42px system-ui';c.fillText('Kalender Kegiatan',xTitle,61);
  c.fillStyle='#56566c';c.font='500 25px system-ui';c.fillText('Flamboyan 4',xTitle,100);
  const period=range.cells.length===7?fmt(range.first,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'}):fmt(range.first,{month:'long',year:'numeric'});
- c.textAlign='right';c.fillStyle='#5143a5';c.font='700 29px system-ui';c.fillText(period,W-M,80);
- c.fillStyle='#5143a5';c.fillRect(M,head,inner,weekday);c.textAlign='center';c.fillStyle='#fff';c.font='650 23px system-ui';days.forEach((day,i)=>c.fillText(day,M+col*(i+.5),head+35));c.textAlign='left';
+ c.textAlign='right';c.fillStyle='#087b40';c.font='700 29px system-ui';c.fillText(period,W-M,80);
+ c.fillStyle='#087b40';c.fillRect(M,head,inner,weekday);c.fillStyle='#c62828';c.fillRect(M,head,col,weekday);c.fillStyle='#0968b0';c.fillRect(M+6*col,head,col,weekday);c.textAlign='center';c.fillStyle='#fff';c.font='650 23px system-ui';days.forEach((day,i)=>c.fillText(day,M+col*(i+.5),head+35));c.textAlign='left';
  let y=head+weekday;
  for(let r=0;r<heights.length;r++){
   const height=heights[r];
