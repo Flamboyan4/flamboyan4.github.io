@@ -312,7 +312,8 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const allSorted=d.catalog.slice().sort((a,b)=>a.id.localeCompare(b.id));
   const itemColor=new __f4.globals.Map(allSorted.map((entry,i)=>[entry.id,i<palette.length?palette[i]:
    'hsl('+((i*137.508+17)%360).toFixed(1)+' 69% 43%)']));
-  add(typeBox,node('h3','','Jenis Sampah'));
+  const typeHead=add(node('div','f4-analisis-panel-head'),node('h3','','Jenis Sampah'));
+  typeBox.append(typeHead);
   const layout=node('div','f4-analisis-type-layout');
   const donutBox=node('div','f4-analisis-donut-box');
   const donut=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -414,7 +415,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    if(mode==='value'&&state.item){button.disabled=true;button.title='Nilai estimasi hanya untuk semua jenis sampah.';}
    button.addEventListener('click',()=>{state.ranking=mode;render();});ranking.append(button);
   });
-  rankControls.append(ranking);rankSection.append(rankControls);
+  rankControls.append(ranking);peopleHeading.append(rankControls);
 
   const rankList=node('div','f4-analisis-people-list');
   const maxRank=__f4.globals.Math.max(...ranks.map(r=>r[state.ranking]),1);
