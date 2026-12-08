@@ -293,7 +293,7 @@ function finishReportVector(s,pages,W,H,logo){
 }
 
 async function renderBankAdminVector(s,d){
- const reportPaper=s.report,W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt;
+ const reportPaper=s.report,W=210*pt,H=297*pt,M=14*pt,BW=W-2*M,headerX=M,headerTop=reportPaper.headerTop*pt;
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
  const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
  const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
@@ -317,43 +317,48 @@ async function renderBankAdminVector(s,d){
  function wrap(t,w,fs,bold){const out=[];let line='';for(const word of norm(t).split(' ')){if(!word)continue;const test=line?line+' '+word:word;if(measure(test,fs,bold)<=w-.6){line=test;continue}if(line){out.push(line);line=''}for(const ch of word){if(line&&measure(line+ch,fs,bold)>w-.6){out.push(line);line=''}line+=ch}}if(line)out.push(line);return out.length?out:['']}
 
  const pages=[];let pg,y;const bottom=H-M;
- const ink='#111111',muted='#404040',green='#16834b',grid='#000000';
+ const ink='#171717',muted='#404040',green='#125b39',grid='#000000',pale='#e5f2e8';
  function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
  pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
  pg.svg.push('<text x="'+fmt(left)+'" y="'+fmt(top+size)+'" font-family="Arial, Helvetica, sans-serif" font-size="'+fmt(size)+'" font-weight="'+(bold?'700':'400')+'" fill="'+ink+'">'+xml(t)+'</text>')}
  function rect(x,t,w,h,ink){pg.pdf.push(rgb(ink)+' rg '+fmt(x)+' '+fmt(H-t-h)+' '+fmt(w)+' '+fmt(h)+' re f');pg.svg.push('<rect x="'+fmt(x)+'" y="'+fmt(t)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" fill="'+ink+'"/>')}
  function line(x1,t1,x2,t2,width=.3,ink='#000000'){pg.pdf.push(rgb(ink)+' RG '+fmt(width)+' w '+fmt(x1)+' '+fmt(H-t1)+' m '+fmt(x2)+' '+fmt(H-t2)+' l S');pg.svg.push('<path d="M'+fmt(x1)+' '+fmt(t1)+'L'+fmt(x2)+' '+fmt(t2)+'" stroke="'+ink+'" stroke-width="'+width+'" fill="none"/>')}
 
+ let mode='admin',sectionNumber=0;
  function start(){
   pg={pdf:[],svg:[]};pages.push(pg);
-  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-headerTop-33)+' cm /Logo Do Q');
-  pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(headerTop)+'" width="33" height="33"/>');
-  text(reportPaper.brand,headerX+40,headerTop+1,12,true,'#2e1065');
-  text(reportPaper.address,headerX+40,headerTop+16,8,false,muted);
-  line(headerX,headerTop+37,W-headerX,headerTop+37,.65,reportPaper.accent);
-  y=Math.max(M,headerTop+47);text(title,W/2,y,14,true,ink,'center');y+=20;
-  for(const l of wrap(period,BW,9,false)){text(l,W/2,y,9,false,muted,'center');y+=12}y+=12;
+  const pageTitle=mode==='finance'?'Rincian keuangan':'Laporan administrasi';
+  pg.pdf.push('q 29 0 0 29 '+fmt(headerX)+' '+fmt(H-headerTop-29)+' cm /Logo Do Q');
+  pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(headerTop)+'" width="29" height="29"/>');
+  text('BANK SAMPAH FLAMBOYAN 4',headerX+35,headerTop+1,12,true,green);
+  text(reportPaper.address,headerX+35,headerTop+15,8.5,false,muted);
+  line(M,headerTop+39,W-M,headerTop+39,.6,green);
+  y=headerTop+53;
+  text(pageTitle,M,y,22,true,ink);y+=29;
+  for(const l of wrap(period,BW,9,false)){text(l,M,y,9,false,muted);y+=12}
+  y+=9;
  }
  function need(h){if(y+h>bottom)start();if(y+h>bottom)throw Error('Bagian laporan terlalu tinggi untuk satu halaman.')}
  function paragraph(value,fs=9,bold=false,color=ink){
   for(const l of wrap(value,BW,fs,bold)){need(fs+4);text(l,M,y,fs,bold,color);y+=fs+4}y+=3;
  }
  function heading(value){paragraph(value,11,true,ink)}
- function metrics(){
-  const items=[...root.querySelectorAll('.f4-admin-print-metric')];if(!items.length)return;
-  const cw=BW/4,groups=[];
-  for(let i=0;i<items.length;i+=4){
-   const group=items.slice(i,i+4).map(e=>({label:wrap(e.querySelector('small')?.textContent,cw-10,9,false),value:wrap(e.querySelector('strong')?.textContent,cw-10,12,true)}));
-   const labels=Math.max(...group.map(g=>g.label.length)),values=Math.max(...group.map(g=>g.value.length));
-   groups.push({group,labels,h:labels*11+values*15+8});
-  }
-  need(18+groups.reduce((n,g)=>n+g.h,0)+8);
-  text('Ringkasan periode',M,y,11,true,ink);y+=18;
-  for(const {group,labels,h} of groups){
-   group.forEach((g,j)=>{const x=M+j*cw;g.label.forEach((l,k)=>text(l,x,y+k*11,9,false,muted));g.value.forEach((l,k)=>text(l,x,y+labels*11+2+k*15,12,true,ink))});
-   y+=h;
-  }
-  line(M,y,W-M,y,.4,grid);y+=12;
+ function metrics(kind){
+  const items=[...root.querySelectorAll('.f4-admin-print-metric')].filter(e=>e.dataset.metricGroup===kind);if(!items.length)return;
+  const cw=BW/items.length,group=items.map(e=>({label:wrap(e.querySelector('small')?.textContent,cw-8,9,false),value:wrap(e.querySelector('strong')?.textContent,cw-8,13,true)}));
+  const labels=Math.max(...group.map(g=>g.label.length)),values=Math.max(...group.map(g=>g.value.length)),h=labels*11+values*19+17;
+  need(h+10);line(M,y,W-M,y,.45,grid);y+=8;
+  group.forEach((g,j)=>{const x=M+(j+.5)*cw;g.label.forEach((l,k)=>text(l,x,y+k*11,9,false,j===0?green:muted,'center'));g.value.forEach((l,k)=>text(l,x,y+labels*11+3+k*19,j===0&&g.value.length===1?18:13,true,j===0?green:ink,'center'))});
+  y+=h-8;line(M,y,W-M,y,.45,grid);y+=12;
+ }
+ function sectionHeading(label,continued=false,detail=''){
+  if(!continued)sectionNumber++;
+  text(String(sectionNumber).padStart(2,'0'),M,y+1,10,true,green);
+  const room=BW-26-(detail?measure(detail,8,false)+12:0);
+  const lines=wrap(label+(continued?' (lanjutan)':''),Math.max(70,room),12,true);
+  lines.forEach((l,i)=>text(l,M+24,y+i*14,12,true,ink));
+  if(detail)text(detail,W-M,y+3,8,false,muted,'right');
+  y+=lines.length*14+7;
  }
  function analysisCharts(section){
   const groups=['composition','residents'].map(kind=>{
@@ -362,9 +367,8 @@ async function renderBankAdminVector(s,d){
   });
   const [mix,residents]=groups;if(!mix.rows.length||!residents.rows.length||!mix.total||!residents.total)return;
   const kg=g=>(g/1000).toLocaleString('id-ID',{maximumFractionDigits:3}),pct=v=>v.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
-  const palette=['#18774e','#0e8e9c','#e4a515','#4477b0','#80a63e','#ae6e39','#8b70ab','#4c6c7d','#d16b62','#b1a454','#4da78b','#8d9aab'];
-  const gap=16,fs=9,lead=11,scaleFor=g=>Math.min(1,Math.max(.05,Math.ceil(Math.max(...g.rows.map(r=>r.grams/g.total))*20-1e-9)/20));
-  const intro=[...section.querySelectorAll(':scope > p')].flatMap(e=>wrap(e.textContent,BW,8.5,false));
+  const palette=['#147443','#079786','#e6aa08','#3778b8','#83b744','#e67e3c','#8855a2','#157b99','#a97446','#588895','#ce6261','#82764d'];
+  const gap=15,fs=8,lead=10;
   function ring(cx,cy,outer,inner,a,b,color){
    if(b<=a)return;const steps=Math.max(2,Math.ceil((b-a)/(Math.PI/60))),p=[];
    for(let i=0;i<=steps;i++){const t=a+(b-a)*i/steps;p.push([cx+outer*Math.cos(t),cy+outer*Math.sin(t)])}
@@ -372,71 +376,67 @@ async function renderBankAdminVector(s,d){
    pg.pdf.push(rgb(color)+' rg '+p.map(([x,t],i)=>fmt(x)+' '+fmt(H-t)+(i?' l':' m')).join(' ')+' h f');
    pg.svg.push('<path d="'+p.map(([x,t],i)=>(i?'L':'M')+fmt(x)+' '+fmt(t)).join(' ')+'Z" fill="'+color+'"/>');
   }
-  function titleRow(title,detail){text(title,M,y,11,true,ink);if(detail)text(detail,W-M,y+1,8,false,muted,'right');y+=18;}
-  function finishBlock(){y+=8;}
-  function bars(g,title){
-   // Read rankings vertically, from top to bottom. One common baseline, no zigzag.
-   const scale=scaleFor(g),rankW=18,nameW=BW*.34;
-   const amountW=Math.max(43,...g.rows.map(row=>measure(kg(row.grams)+' kg',8.5,false)+8));
-   const shareW=Math.max(43,...g.rows.map(row=>measure(pct(row.grams/g.total),8.5,true)+8));
-   const graphX=M+rankW+nameW,graphW=BW-rankW-nameW-amountW-shareW-12;
-   const cells=g.rows.map((row,i)=>{
-    const name=wrap(row.name,nameW-8,fs,false);
-    const amount=kg(row.grams)+' kg',share=pct(row.grams/g.total);
-    return {...row,rank:i+1,name,amount,share,height:Math.max(17,name.length*lead+5)};
-   });
-   function begin(continued){
-    titleRow(title+(continued?' (lanjutan)':''),g.rows.length+' '+(g===residents?'warga':'jenis'));
-    text('Nama / jenis',M+rankW,y,8,true,muted);
-    text('0%',graphX,y,7.5,false,muted);
-    text(pct(scale),graphX+graphW,y,7.5,false,muted,'right');
-    text('Berat',W-M-shareW,y,8,true,muted,'right');text('Porsi',W-M,y,8,true,muted,'right');
-    y+=13;line(M,y,W-M,y,.3,grid);y+=3;
+  function rows(g,w,donut){
+   const valueW=Math.max(26,...g.rows.map(row=>measure(kg(row.grams),fs,false)+6));
+   const percentW=Math.max(34,...g.rows.map(row=>measure(pct(row.grams/g.total),fs,true)+5));
+   const artW=donut?72:0;
+   const nameW=donut?w-artW-valueW-percentW-10:Math.max(66,Math.min(w*.39,w-valueW-percentW-42));
+   const barW=donut?0:w-nameW-valueW-percentW-7;
+   if(nameW<25||!donut&&barW<18)return null;
+   const data=g.rows.map((row,i)=>{const lines=wrap(row.name.replace(/\s*•\s*/g,' '),nameW-(donut?10:3),fs,false);return {...row,lines,weight:kg(row.grams),share:pct(row.grams/g.total),height:Math.max(12,lines.length*lead+2),color:palette[i%palette.length]};});
+   return {g,data,w,artW,nameW,barW,valueW,percentW,height:data.reduce((n,r)=>n+r.height,0),donut};
+  }
+  function drawDonut(model,x,top,h){
+   const cx=x+33,cy=top+h/2;let angle=-Math.PI/2;
+   for(const row of model.data){const end=angle+Math.PI*2*row.grams/model.g.total;ring(cx,cy,31,20,angle,end,row.color);angle=end;}
+   const value=kg(model.g.total);let size=12;while(size>7.5&&measure(value,size,true)>37)size-=.5;
+   text(value,cx,cy-10,size,true,ink,'center');text('kg',cx,cy+3,8,false,muted,'center');
+  }
+  function drawRows(model,x,top,start,end){
+   const {g,w,artW,nameW,barW,valueW,percentW,donut}=model;
+   const max=Math.max(...g.rows.map(r=>r.grams)),weightX=x+w-percentW-valueW/2,shareX=x+w-percentW/2;
+   for(let i=start;i<end;i++){
+    const r=model.data[i],t=top+(r.height-r.lines.length*lead)/2,baseline=top+(r.height-lead)/2;
+    const nx=x+artW;
+    if(donut)rect(nx,t+2,5,5,r.color);
+    r.lines.forEach((l,k)=>text(l,nx+(donut?9:0),t+k*lead,fs,false,ink));
+    if(!donut)rect(x+nameW,top+(r.height-5)/2,barW*r.grams/max,5,'#147443');
+    text(r.weight,weightX,baseline,fs,false,ink,'center');text(r.share,shareX,baseline,fs,true,ink,'center');
+    top+=r.height;
    }
-   let i=0;
-   while(i<cells.length){
-    need(34+cells[i].height+15);begin(i>0);
-    const first=i;
-    while(i<cells.length&&y+cells[i].height+15<=bottom){
-     const row=cells[i],top=y+(row.height-lead)/2;
-     text(String(row.rank),M+12,top,8,false,muted,'right');
-     row.name.forEach((l,k)=>text(l,M+rankW,y+(row.height-row.name.length*lead)/2+k*lead,fs,false,ink));
-     const by=y+(row.height-6)/2;
-     rect(graphX,by,graphW*Math.min(1,row.grams/g.total/scale),6,green);
-     text(row.amount,W-M-shareW,top,8.5,false,ink,'right');
-     text(row.share,W-M,top,8.5,true,ink,'right');
-     y+=row.height;i++;
+   return top;
+  }
+  const cw=(BW-gap)/2,left=rows(mix,cw,true),right=rows(residents,cw,false);
+  const combined=left&&right&&mix.rows.length<=palette.length&&Math.max(left.height,right.height,65)<=260;
+  const notes=[...section.querySelectorAll(':scope > p')].map(e=>norm(e.textContent));
+  if(combined){
+   const h=Math.max(left.height,right.height,65);
+   need(h+62);
+   sectionHeading('Analisis kontribusi',false,'Persentase berat timbang aktif');
+   text('Komposisi sampah',M,y,10,true,ink);text('Kontribusi warga',M+cw+gap,y,10,true,ink);y+=15;
+   drawDonut(left,M,y,h);drawRows(left,M,y,0,left.data.length);drawRows(right,M+cw+gap,y,0,right.data.length);
+   y+=h+6;
+  }else{
+   need(55);sectionHeading('Analisis kontribusi',false,'Persentase berat timbang aktif');
+   for(const [g,label] of [[mix,'Komposisi sampah'],[residents,'Kontribusi warga']]){
+    const model=rows(g,BW,false);let i=0;
+    while(i<model.data.length){
+     need(15+model.data[i].height+8);text(label+(i?' (lanjutan)':''),M,y,10,true,ink);y+=16;
+     let end=i,h=0;while(end<model.data.length&&y+h+model.data[end].height+5<=bottom){h+=model.data[end].height;end++}
+     if(end===i)throw Error('Label analisis terlalu panjang.');
+     y=drawRows(model,M,y,i,end)+7;i=end;if(i<model.data.length)start();
     }
-    if(i===first)throw Error('Label analisis melebihi ruang halaman.');
-    finishBlock();if(i<cells.length)start();
    }
   }
-  // A full-width composition panel keeps the donut and the complete legend together.
-  const useDonut=mix.rows.length<=12;
-  const donutW=104,lcw=(BW-donutW-gap*2)/2;
-  const legend=mix.rows.map((r,i)=>({ ...r,color:palette[i],lines:wrap(r.name,lcw-11,fs,false)}));
-  const pairs=[],half=Math.ceil(legend.length/2);for(let i=0;i<half;i++){const pair=[legend[i],legend[i+half]].filter(Boolean);pairs.push({pair,h:Math.max(...pair.map(r=>r.lines.length*lead+12))});}
-  const contentH=Math.max(90,pairs.reduce((n,r)=>n+r.h,0));
-  const showDonut=useDonut&&contentH<250;
-  need(18+intro.length*11+6+(showDonut?18+contentH+14:55));
-  text('Analisis setoran',M,y,11,true,ink);y+=17;
-  for(const l of intro){text(l,M,y,8.5,false,muted);y+=11}y+=6;
-  if(showDonut){
-   titleRow('Komposisi jenis sampah',mix.rows.length+' jenis tercatat');
-   const cx=M+46,cy=y+contentH/2;let angle=-Math.PI/2;
-   for(const r of legend){const end=angle+Math.PI*2*r.grams/mix.total;const sep=Math.min(.012,(end-angle)*.10);ring(cx,cy,40,28,angle+sep,end-sep,r.color);angle=end;}
-   const value=kg(mix.total);let size=14;while(size>8&&measure(value,size,true)>49)size--;text(value,cx,cy-13,size,true,ink,'center');text('kg',cx,cy+3,8,false,muted,'center');
-   let top=y+(contentH-pairs.reduce((n,r)=>n+r.h,0))/2;
-   for(const row of pairs){row.pair.forEach((r,j)=>{const x=M+donutW+gap+j*(lcw+gap);rect(x,top+3,6,6,r.color);r.lines.forEach((l,k)=>text(l,x+10,top+k*lead,fs,false,ink));const t=top+r.lines.length*lead;text(kg(r.grams)+' kg',x+10,t,8,false,muted);text(pct(r.grams/mix.total),x+lcw,t,8.5,true,ink,'right');});top+=row.h;}
-   y+=contentH;finishBlock();
-  }else bars(mix,'Komposisi jenis sampah');
-  bars(residents,'Kontribusi warga');
+  // The reference uses only a concise methodology note; preserve discrepancy warnings.
+  for(const note of notes.filter(t=>/^Catatan:/.test(t)))paragraph(note,8,false,muted);
+  y+=4;
  }
  function tableSection(table,label){
   const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
   if(!headers.length||(!body.length&&!foot.length)||body.length===1&&body[0].querySelector('.f4-report-empty')&&!foot.length)return;
   const count=[...headers[0].cells].reduce((n,c)=>n+c.colSpan,0),deposits=table.dataset.reportKind==='setoran';
-  const fs=deposits?9:10,pad=deposits?2.5:5,lead=fs+2;
+  const fs=deposits?8.5:9,pad=deposits?2:4,lead=fs+2;
   function readRow(row,kind){
    const period=row.classList.contains('f4-report-period-row'),subtotal=row.classList.contains('f4-report-period-total');
    let col=0;
@@ -463,9 +463,9 @@ async function renderBankAdminVector(s,d){
    const kindW=Array.from({length:count-3},(_,i)=>Math.max(20,...all.flatMap(row=>row.cells.filter(c=>c.start===i+2&&c.span===1).map(c=>cellWidth(c,row)))));
    const nameW=BW-noW-totalW-kindW.reduce((a,b)=>a+b,0);
    // Never silently squeeze numbers into unreadable characters.
-   if(nameW<90){
+   if(nameW<132){
     // Print adjacent category panels with repeated names/periods; total only on final panel.
-    const maxBody=BW-noW-100-totalW;let start=2;
+    const maxBody=BW-noW-132-totalW;let start=2;
     if(maxBody<20)throw Error('Margin laporan terlalu lebar untuk matriks penimbangan.');
     while(start<count-1){
      let end=start,used=0;
@@ -489,16 +489,17 @@ async function renderBankAdminVector(s,d){
    const totalColumn=last?totalW:0;
    const nameW=BW-noW-totalColumn-kindWidths.reduce((n,w)=>n+w,0);
    const cols=[0,1,...Array.from({length:to-from},(_,i)=>from+i),...(last?[count-1]:[])];
-   const panelWidths=[noW,nameW,...kindWidths,...(last?[totalW]:[])];
+   const houseW=43,panelWidths=[noW,nameW-houseW,houseW,...kindWidths,...(last?[totalW]:[])];
    const mapped=all.map(row=>{
-    if(row.period)return {...row,cells:[{...row.cells[0],start:0,span:cols.length}]};
+    if(row.period)return {...row,cells:[{...row.cells[0],start:0,span:cols.length+1}]};
     const cells=[];
-    if(row.kind==='foot'||row.subtotal)cells.push({...row.cells[0],start:0,span:2});
+    if(row.kind==='foot'||row.subtotal)cells.push({...row.cells[0],start:0,span:3});
     for(const old of cols){
      if((row.kind==='foot'||row.subtotal)&&old<2)continue;
      const cell=row.cells.find(c=>c.start===old);
      if(!cell)throw Error('Kolom matriks tidak tersedia.');
-     cells.push({...cell,start:cols.indexOf(old),span:1});
+     if(old===1){const parts=cell.raw.split(/\s*[•·]\s*/);cells.push({...cell,raw:row.kind==='head'?'Nama warga':parts[0]+(row.canceled?' (Batal)':''),start:1,span:1});cells.push({...cell,raw:row.kind==='head'?'Rumah':parts.slice(1).join(' · '),start:2,span:1,center:true,empty:row.kind!=='head'&&!parts.slice(1).join('')});}
+     else cells.push({...cell,start:cols.indexOf(old)+(old>1?1:0),span:1,raw:row.kind==='head'&&old===count-1?'kg':cell.raw});
     }
     return {...row,cells};
    });
@@ -513,52 +514,48 @@ async function renderBankAdminVector(s,d){
     const cells=row.cells.map(c=>{
      const l=xs[c.start],right=xs[c.start+c.span],width=right-l-2*pad;
      const bold=row.kind==='head'||row.kind==='foot'||row.subtotal||row.period||matrix&&lastTotal&&c.start===n-1;
-     const person=matrix&&c.start===1&&row.kind==='body'&&!row.period&&!row.subtotal;
+     const person=false;
      const parts=person?c.raw.split(/\s*[•·]\s*/):[c.raw];
      const name=parts[0]+(row.canceled&&person?' (Batal)':'');
      const house=person?parts.slice(1).join(' · '):'';
-     const val=c.empty&&!row.period&&row.kind!=='head'?'–':person?name:c.raw+(row.canceled&&!matrix&&c.start===1?' (Batal)':'');
+     const val=c.empty?'':person?name:c.raw;
      let size=fs;
      if(c.numeric&&!c.marker){while(size>8&&measure(val,size,bold)>width-.6)size-=.25;if(measure(val,size,bold)>width-.6&&matrix)throw Error('Angka setoran tidak muat dalam kolom.');}
      const lines=wrap(val,Math.max(3,width),size,bold),secondary=house?wrap(house,Math.max(3,width),8,false):[];
-     const align=row.period||row.subtotal&&c.start===0||row.kind==='foot'&&c.start===0?'left':c.marker||c.empty||c.start===0?'center':c.numeric?'right':row.kind==='head'&&matrix&&c.start>1||c.center?'center':'left';
+     const align=row.period||row.subtotal&&c.start===0||row.kind==='foot'&&c.start===0?'left':c.marker||c.empty||c.start===0||c.numeric||matrix&&c.start>=2||c.center?'center':'left';
      return {...c,l,right,bold,size,lines,secondary,align,h:lines.length*lead+secondary.length*10};
     });
-    return {...row,cells,height:Math.max(matrix?17:22,...cells.map(c=>c.h+2*pad))};
+    return {...row,cells,height:Math.max(matrix?17:23,...cells.map(c=>c.h+2*pad))};
    });
    const heads=models.filter(row=>row.kind==='head'),data=models.filter(row=>row.kind!=='head');
    const bandH=matrix?17:0,headH=heads.reduce((a,b)=>a+b.height,0)+bandH;
    function draw(row){
     const isHead=row.kind==='head',total=row.kind==='foot'||row.subtotal,top=y;
-    if(isHead)rect(M,y,BW,row.height,'#e7f4e9');
-    if(total)rect(M,y,BW,row.height,row.kind==='foot'?'#e7f4e9':'#f4f8f4');
-    if(row.period){rect(M,y,BW,row.height,'#ffffff');rect(M,y,3,row.height,'#16834b');}
+    if(isHead)rect(M,y,BW,row.height,matrix?pale:green);
+    if(total)rect(M,y,BW,row.height,pale);
     for(const c of row.cells){
      const x=c.align==='right'?c.right-pad:c.align==='center'?(c.l+c.right)/2:c.l+pad+(row.period?4:0);
      let t=top+(row.height-c.h)/2;
-     if(c.marker){text('–',(c.l+c.right)/2,top+(row.height-fs-2)/2,fs,false,muted,'center');}
-     else{for(const l of c.lines){text(l,x,t,c.size,c.bold,ink,c.align);t+=lead}for(const l of c.secondary){text(l,x,t,8,false,muted,c.align);t+=10}}
-     if(matrix)line(c.l,top,c.l,top+row.height,.32,grid);
+     if(c.marker||c.empty&&row.kind==='body'&&!row.period){rect((c.l+c.right-5)/2,top+(row.height-3.6)/2,5,3.6,'#d1d1d1');}
+     else{for(const l of c.lines){text(l,x,t,c.size,c.bold,isHead&&!matrix?'#ffffff':ink,c.align);t+=lead}for(const l of c.secondary){text(l,x,t,8,false,muted,c.align);t+=10}}
     }
-    if(matrix)line(W-M,top,W-M,top+row.height,.32,grid);
+    if(matrix&&!isHead&&!row.period){line(xs[3],top,xs[3],top+row.height,.45,grid);if(lastTotal)line(xs[n-1],top,xs[n-1],top+row.height,.45,grid);}
     y+=row.height;line(M,y,W-M,y,isHead||total||row.period?.55:.28,grid);
    }
    function begin(continued){
-    heading(sectionLabel+(continued?' (lanjutan)':''));
-    line(M,y,W-M,y,.6,grid);
+    sectionHeading(sectionLabel,continued,matrix?'':'Rupiah (Rp)');
     if(matrix){
-     rect(M,y,BW,bandH,'#e7f4e9');
+     rect(M,y,BW,bandH,green);
      const end=lastTotal?xs[n-1]:W-M;
-     text('Identitas warga',M+5,y+3,9,true,ink);
-     text('Berat per jenis (kg)',(xs[2]+end)/2,y+3,9,true,ink,'center');
-     line(M,y,M,y+bandH,.32,grid);line(xs[2],y,xs[2],y+bandH,.32,grid);
-     if(lastTotal){text('Total',W-M-ww[n-1]/2,y+3,9,true,ink,'center');line(end,y,end,y+bandH,.32,grid)}
-     line(W-M,y,W-M,y+bandH,.32,grid);y+=bandH;line(M,y,W-M,y,.32,grid);
+     text('IDENTITAS WARGA',(M+xs[3])/2,y+3,8,true,'#ffffff','center');
+     text('BERAT PER JENIS (kg)',(xs[3]+end)/2,y+3,8,true,'#ffffff','center');
+     if(lastTotal)text('TOTAL',W-M-ww[n-1]/2,y+3,8,true,'#ffffff','center');
+     y+=bandH;
     }
     heads.forEach(draw);
    }
    function pair(i){const r=data[i],next=data[i+1];return (r.period||next?.subtotal||next?.kind==='foot')&&next?next.height:0}
-   need(headH+(data[0]?.height||0)+pair(0)+35);begin(false);
+   need(headH+(data[0]?.height||0)+pair(0)+38);begin(false);
    for(let i=0;i<data.length;i++){
     const row=data[i],extra=pair(i);
     if(y+row.height+extra>bottom){
@@ -571,22 +568,41 @@ async function renderBankAdminVector(s,d){
    y+=14;
   }
  }
- start();metrics();let label='',analysis=null;
- for(const node of [...root.children]){
-  if(node.matches('h1,h1+p,.v29-kop,.f4-admin-print-summary,.f4-bank-report-signature'))continue;
-  if(node.matches('[data-f4-analysis-charts]')){analysis=node;continue}
+ const children=[...root.children],analysis=children.find(n=>n.matches('[data-f4-analysis-charts]'));
+ const entries=[];let label='';
+ for(const node of children){
   if(node.matches('h2')){label=norm(node.textContent);continue}
-  if(node.matches('table')){tableSection(node,label||'Rincian');label='';continue}
-  if(node.matches('.f4-bank-code-legend')){
-   need(30);heading('Keterangan kode barang');paragraph(node.querySelector('p')?.textContent||'',8,false,muted);
-   const entries=[...node.querySelectorAll('.f4-bank-code-grid>span')];
-   for(let i=0;i<entries.length;i+=3){const col=BW/3,rows=entries.slice(i,i+3).map(e=>wrap(e.textContent,col-8,8,false)),h=Math.max(...rows.map(r=>r.length))*10+3;need(h);rows.forEach((r,j)=>r.forEach((l,k)=>text(l,M+j*col,y+k*10,8,false,ink)));y+=h}y+=8;continue;
-  }
-  if(node.matches('p'))paragraph(node.textContent,8,false,muted);
+  if(node.matches('table')){entries.push({node,label:label||'Rincian'});label='';}
  }
- if(analysis){y+=8;analysisCharts(analysis);}
- need(54);text('Mengetahui,',W-M-65,y+4,9,false,ink,'center');text(reportPaper.approval,W-M-65,y+18,9,true,ink,'center');
- for(let i=0;i<pages.length;i++){pg=pages[i];text((i+1)+' / '+pages.length,W-M,Math.min(H-14,H-M+12),8,false,muted,'right')}
+ const admin=entries.filter(e=>e.node.dataset.reportKind==='setoran'),finance=entries.filter(e=>e.node.dataset.reportKind!=='setoran');
+ const notes=children.filter(n=>n.matches('p')&&!n.matches('h1+p'));
+ function signature(){
+  need(53);line(M,y,W-M,y,.45,grid);y+=8;
+  text('Mengetahui,',W-M-74,y,9,false,ink,'center');text(reportPaper.approval,W-M-74,y+30,9,true,ink,'center');y+=45;
+ }
+ if(admin.length||!finance.length){
+  start();metrics('admin');
+  for(const e of admin)tableSection(e.node,e.label);
+  const legend=children.find(n=>n.matches('.f4-bank-code-legend'));
+  if(legend){
+   const codes=[...legend.querySelectorAll('.f4-bank-code-grid>span')],col=BW/3;
+   for(let i=0;i<codes.length;i+=3){
+    const group=codes.slice(i,i+3).map(e=>wrap(e.textContent,col-9,8,false)),h=Math.max(...group.map(g=>g.length))*10+2;
+    need(h);group.forEach((g,j)=>g.forEach((l,k)=>text(l,M+j*col,y+k*10,8,false,ink)));y+=h;
+   }
+   need(13);rect(M,y+4,5,3.6,'#d1d1d1');text('Penanda kotak: tidak ada setoran pada jenis tersebut. Satuan kg.',M+11,y,8,false,muted);y+=18;
+  }
+  if(analysis)analysisCharts(analysis);
+  if(!finance.length){for(const p of notes)paragraph(p.textContent,8,false,muted);signature();}
+ }
+ if(finance.length){
+  if(admin.length)signature();
+  mode='finance';sectionNumber=0;start();metrics('finance');
+  for(const e of finance)tableSection(e.node,e.label);
+  for(const p of notes)paragraph(p.textContent,8,false,muted);
+  signature();
+ }
+ for(let i=0;i<pages.length;i++){pg=pages[i];line(M,H-M+8,W-M,H-M+8,.45,grid);text('Bank Sampah Flamboyan 4',M,H-M+13,8,false,muted);text((i+1)+' / '+pages.length,W-M,H-M+13,8,false,muted,'right')}
  finishReportVector(s,pages,W,H,logo);
 }
 

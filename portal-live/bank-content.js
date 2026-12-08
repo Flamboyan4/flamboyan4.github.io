@@ -4784,6 +4784,35 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     root.append(section);
   }
 
+  function f4BankPrintFinanceTable(key,spec,rows){
+    const doc=__f4.globals.document,table=doc.createElement('table');
+    table.className='f4-admin-report-table';table.dataset.reportKind=key;
+    const compactDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v).slice(8,10)+'/'+String(v).slice(5,7)+'/'+String(v).slice(2,4):String(v||'');
+    const join=(...parts)=>parts.filter(v=>v!==null&&v!==undefined&&String(v).trim()).join(' • ');
+    const valid=row=>!/batal/i.test(String(row.status||''));
+    let fields;
+    if(key==='penjualan')fields=[['Tanggal',r=>compactDate(r.tanggal),false,true,15],['Lapak / status',r=>join(r.lapak,r.status|| (r.disahkan?'Disahkan':'Belum disahkan')),false,false,41],['Bruto',r=>r.bruto,true,false,19],['Diterima',r=>r.diterima,true,false,19]];
+    else if(key==='pengeluaran')fields=[['Tanggal',r=>compactDate(r.tanggal),false,true,15],['Keterangan',r=>join(r.keterangan,r.jenis,r.status),false,false,46],['Pos',r=>r.pos,false,false,17],['Nominal',r=>r.nominal,true,false,16]];
+    else if(key==='mutasi')fields=[['Tanggal',r=>compactDate(r.tanggal),false,true,15],['Warga / transaksi',r=>join(r.warga,r.jenis),false,false,36],['Masuk',r=>r.kredit,true,false,15],['Keluar',r=>r.debit,true,false,14],['Koreksi',r=>r.koreksi,true,false,14]];
+    else return v10MakeTable(spec,rows,key);
+    const cg=doc.createElement('colgroup');for(const w of [6,...fields.map(f=>f[4])]){const c=doc.createElement('col');c.style.width=w+'%';cg.append(c)}table.append(cg);
+    const header=table.createTHead().insertRow();['No',...fields.map(f=>f[0])].forEach((name,i)=>{const th=doc.createElement('th');th.textContent=name;if(i===0||fields[i-1][2]||fields[i-1][3])th.classList.add('f4-report-center');if(i&&fields[i-1][2])th.classList.add('f4-report-num');header.append(th)});
+    const tbody=table.createTBody();
+    const num=v=>Number(v)||0,format=v=>num(v).toLocaleString('id-ID',{maximumFractionDigits:3});
+    rows.forEach((row,i)=>{
+      const tr=tbody.insertRow();if(!valid(row))tr.classList.add('f4-report-row-canceled');
+      tr.insertCell().textContent=String(i+1);
+      fields.forEach((f,j)=>{const td=tr.insertCell(),v=f[1](row);
+        if(f[2]){td.classList.add('f4-report-num');if(key==='mutasi'&&!num(v))td.classList.add('f4-report-empty-cell');else td.textContent=format(v);}
+        else {td.textContent=String(v??'');if(f[3])td.classList.add('f4-report-center');}
+      });
+    });
+    // Only active confirmed sales / paid costs / active ledger rows contribute to totals.
+    const active=rows.filter(row=>valid(row)&&(key==='penjualan'?row.disahkan===true||row.status==='Terkonfirmasi':key==='pengeluaran'?String(row.status||'').toLowerCase()==='lunas':true));
+    const foot=table.createTFoot().insertRow(),label=foot.insertCell();label.colSpan=key==='pengeluaran'?4:3;label.textContent=key==='pengeluaran'?'Total lunas':'Total aktif';
+    fields.slice(label.colSpan-1).forEach(f=>{const td=foot.insertCell();td.classList.add('f4-report-num');td.textContent=format(active.reduce((sum,row)=>sum+num(f[1](row)),0));});
+    return table;
+  }
   v10PrintReport=function(){
     if(!v10ReportData){note('v10ReportNotice','Muat laporan dahulu.',true);return;}
     const root=$('v10Print');root.replaceChildren();root.appendChild(v29Kop());
@@ -4791,26 +4820,27 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const title=__f4.globals.document.createElement('h1');title.textContent='LAPORAN ADMINISTRASI';root.appendChild(title);
     const sub=__f4.globals.document.createElement('p');sub.textContent=v10ReportData.periode+' • Dicetak '+new __f4.globals.Date().toLocaleDateString('id-ID')+(incl?' • Termasuk transaksi dibatalkan':'');root.appendChild(sub);
     const r=v10ReportData.ringkasan;
+    const selected=v10SelectedSections().filter(section=>section.rows.length>0);
+    const deposits=selected.find(section=>section.key==='setoran');
+    const model=deposits?f4BankContributionModel(deposits.rows,v10ReportData.kodeBarang||[]):null;
     const summary=__f4.globals.document.createElement('div');summary.className='f4-admin-print-summary';
     const primary=__f4.globals.document.createElement('div');primary.className='f4-admin-print-primary';
     const secondary=__f4.globals.document.createElement('div');secondary.className='f4-admin-print-secondary';
-    const item=(label,value)=>{
-      const box=__f4.globals.document.createElement('div');box.className='f4-admin-print-metric';
+    const item=(label,value,group)=>{
+      const box=__f4.globals.document.createElement('div');box.className='f4-admin-print-metric';box.dataset.metricGroup=group;
       const caption=__f4.globals.document.createElement('small');caption.textContent=label;
       const amount=__f4.globals.document.createElement('strong');amount.textContent=(0,__f4.globals.String)(value??'—');
       box.append(caption,amount);return box;
     };
-    primary.append(
-      item('Setoran tercatat',r.jumlahSetoran),item('Terjual',r.jumlahSetoranTerjual??0),
-      item('Tersedia',r.jumlahSetoranTersedia??0),item('Penjualan lapak',r.jumlahPenjualan)
-    );
-    secondary.append(
-      item('Diterima lapak',rupiah(r.diterima)),item('Hak warga aktif',rupiah(r.hakWargaDikredit)),
-      item('Dicairkan',rupiah(r.tabunganDicairkan)),item('Biaya',rupiah(r.biaya))
-    );
+    if(model){
+      const active=deposits.rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||'')));
+      primary.append(item('TOTAL BERAT SETORAN',(model.total/1000).toLocaleString('id-ID',{maximumFractionDigits:3})+' kg','admin'),
+        item('Warga penyetor',model.residents.length,'admin'),item('Jenis sampah',model.composition.length,'admin'),
+        item('Setoran terjual',active.filter(row=>row.penjualan==='Terjual').length+' / '+active.length,'admin'));
+    }
+    secondary.append(item('Hasil penjualan',rupiah(r.diterima),'finance'),item('Hak tabungan warga',rupiah(r.hakWargaDikredit),'finance'),
+      item('Dicairkan',rupiah(r.tabunganDicairkan),'finance'),item('Biaya',rupiah(r.biaya),'finance'));
     summary.append(primary,secondary);root.appendChild(summary);
-    const selected=v10SelectedSections().filter(section=>section.rows.length>0);
-    const deposits=selected.find(section=>section.key==='setoran');
     if(deposits)f4BankAppendPrintAnalysis(root,deposits.rows,v10ReportData.kodeBarang||[]);
     if(!selected.length){const empty=__f4.globals.document.createElement('p');empty.textContent='Tidak ada transaksi pada periode dan jenis laporan yang dipilih.';root.append(empty);}
     selected.forEach(({key,spec,rows})=>{
@@ -4819,8 +4849,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const sameMonth=groups.length>0&&/^\d{4}-\d{2}-\d{2}$/.test(groups[0].date)&&
         groups.every(g=>g.date.slice(0,7)===groups[0].date.slice(0,7));
       const monthTitle=sameMonth?new __f4.globals.Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(new __f4.globals.Date(groups[0].date+'T12:00:00Z')):'';
-      heading.textContent=spec.title+(monthTitle?' — '+monthTitle:'')+' ('+rows.length+')';
-      const table=v10MakeTable(spec,rows,key);
+      heading.textContent=key==='setoran'?'Rincian penimbangan':key==='penjualan'?'Penjualan ke lapak':key==='mutasi'?'Mutasi tabungan warga':spec.title;
+      const table=key==='setoran'?v10MakeTable(spec,rows,key):f4BankPrintFinanceTable(key,spec,rows);
       if(key==='setoran'){
         const active=rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||'')));
         const fields=v10ReportFields(spec,key);
@@ -4844,8 +4874,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         appendTotals(table.createTFoot().insertRow(),active,'Total aktif (kg)');
       }
       root.append(heading,table);
-      if(key==='setoran'){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Tanda (–) = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
+      if(key==='setoran'){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Penanda kotak = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
     });
+    if(deposits&&model?.total&&deposits.rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||''))).every(row=>row.penjualan==='Tersedia')&&!selected.some(section=>section.key!=='setoran')){const p=__f4.globals.document.createElement('p');p.textContent='Status penjualan: seluruh setoran aktif belum terjual.';root.append(p);}
     if(!incl&&selected.some(section=>section.key==='mutasi')){const p=__f4.globals.document.createElement('p');p.textContent='Riwayat tabungan aktif: kredit penjualan batal dan pembalikannya tidak ditampilkan. Ini bukan rekonsiliasi saldo buku tabungan; gunakan mode sertakan transaksi dibatalkan untuk jejak lengkap.';root.append(p);}
     if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Mode audit: transaksi batal serta pasangan kredit dan pembalikannya ditampilkan sebagai jejak riwayat, bukan tambahan saldo sah.';root.appendChild(note);}
     const footer=__f4.globals.document.createElement('div');footer.className='f4-bank-report-signature';
