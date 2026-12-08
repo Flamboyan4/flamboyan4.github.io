@@ -4280,12 +4280,10 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-content{display:grid;gap:16px;min-width:0}
 #pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #pageLaporan .f4-analisis-filter{display:grid;align-content:start;gap:5px;min-width:0;margin:0}
-#pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 136px;max-width:100%}
+#pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 var(--f4-report-month-width);max-width:100%}
 #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:176px}
-#pageLaporan .f4-analisis-period-separator{align-self:center;font-size:var(--f4-report-small);color:#496759}
 #pageLaporan .f4-analisis-filter>span{color:#527263;font-size:var(--f4-report-small);font-weight:750}
-#pageLaporan .f4-analisis-filter select{appearance:none;display:block;width:100%;min-width:0;height:var(--f4-report-control);border:1px solid #d1e4d8;border-radius:var(--f4-report-field-radius);padding:0 30px 0 11px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2343a047' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat;color:#174b32;font:inherit;font-size:var(--f4-report-body);font-weight:650}
-#pageLaporan .f4-analisis-filter select:focus-visible{border-color:var(--f4-bank-primary,#087c6c);outline:none;box-shadow:none}
+#pageLaporan .f4-analisis-filter>select:not(.f4-modern-native-hidden):not(.select-enhanced){appearance:none;display:block;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2343a047' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat}
 #pageLaporan .f4-analisis-mode-row{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0;border:0;flex-wrap:wrap}
 #pageLaporan .f4-analisis-mode-row>strong{color:#426352;font-size:var(--f4-report-small);white-space:nowrap}
 #pageLaporan .f4-analisis-ranking{display:flex;gap:4px;flex:1;min-width:0}
@@ -4397,7 +4395,7 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-record-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed #dfeae1;color:#527462;font-size:var(--f4-report-body)}
 #pageLaporan .f4-analisis-record-line strong{white-space:nowrap;color:#24563e}
 @media(max-width:900px){
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 min(136px,calc(50% - 18px))}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 min(var(--f4-report-month-width),calc(50% - 16px))}
  #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:min(176px,calc(50% - 4px))}
  #pageLaporan .f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:16px}
  #pageLaporan .f4-analisis-charts,#pageLaporan .f4-analisis-lower{grid-template-columns:minmax(0,1fr)}

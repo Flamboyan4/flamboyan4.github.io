@@ -1367,10 +1367,10 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
       const empty=__f4.globals.document.createElement('p');empty.className='f4-report-empty-message';empty.textContent='Belum ada transaksi untuk periode dan jenis data yang dipilih.';area.append(empty);
     }else if(emptyNames.length){
       const detail=__f4.globals.document.createElement('details');detail.className='f4-report-empty-group';
-      const summary=__f4.globals.document.createElement('summary');
-      summary.textContent=emptyNames.length===sections.length
-        ?'Tidak ada transaksi'
-        :emptyNames.length+' kategori kosong';
+      const summary=__f4.globals.document.createElement('summary');summary.className='v33-report-table-title';
+      const label=__f4.globals.document.createElement('span');label.textContent='Kategori kosong';
+      const count=__f4.globals.document.createElement('small');count.textContent=String(emptyNames.length);count.setAttribute('aria-label',emptyNames.length+' kategori kosong');
+      summary.append(label,count);
       const details=__f4.globals.document.createElement('p');details.textContent=emptyNames.join(' · ');
       detail.append(summary,details);area.append(detail);
     }
