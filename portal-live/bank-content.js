@@ -4770,6 +4770,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   }
   function f4BankAppendPrintAnalysis(root,rows,codes){
     const model=f4BankContributionModel(rows,codes),doc=__f4.globals.document;
+    if(!model.total||!model.residents.length)return;
     const kg=value=>(value/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
     const section=doc.createElement('section');section.dataset.f4AnalysisCharts='1';
     const note=doc.createElement('p');
@@ -4813,9 +4814,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       item('Dicairkan',rupiah(r.tabunganDicairkan)),item('Biaya',rupiah(r.biaya))
     );
     summary.append(primary,secondary);root.appendChild(summary);
-    const selected=v10SelectedSections();
+    const selected=v10SelectedSections().filter(section=>section.rows.length>0);
     const deposits=selected.find(section=>section.key==='setoran');
     if(deposits)f4BankAppendPrintAnalysis(root,deposits.rows,v10ReportData.kodeBarang||[]);
+    if(!selected.length){const empty=__f4.globals.document.createElement('p');empty.textContent='Tidak ada transaksi pada periode dan jenis laporan yang dipilih.';root.append(empty);}
     selected.forEach(({key,spec,rows})=>{
       const heading=__f4.globals.document.createElement('h2');
       const groups=key==='setoran'?f4BankPeriodGroups(rows):[];
