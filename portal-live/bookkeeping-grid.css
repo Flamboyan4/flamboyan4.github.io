@@ -46,10 +46,25 @@
  #modal-edit .f4-book-edit-note,#modal-edit .f4-book-edit-status{margin:0;font-size:12px;line-height:1.4;color:#64748b}
  #modal-edit .f4-book-edit-status[data-state=error]{color:#b42332}
  #modal-edit .f4-book-edit-status[data-state=success]{color:#167349}
- #form-iuran .f4-book-cleaning-option:not(.hidden){display:flex;align-items:center;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #ddd6fe;min-width:0}
- #form-iuran .f4-book-cleaning-option.hidden{display:none}
- #form-iuran .f4-book-cleaning-option>input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;accent-color:#7035c9;cursor:pointer}
- #form-iuran .f4-book-cleaning-option>label{display:block;flex:1;min-width:0;margin:0;line-height:1.35;font-size:var(--f4-input-font,14px);color:#4c1d95;cursor:pointer}
+ #form-iuran .f4-iuran-settings-trigger{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;border:0;background:transparent;color:#7035c9;font-size:var(--f4-input-font,14px);font-weight:600;line-height:1.35;cursor:pointer}
+ #form-iuran .f4-iuran-settings-trigger[hidden]{display:none}
+ #form-iuran .f4-book-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+ #form-iuran .f4-iuran-settings-dialog{box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid #e4dcef;border-radius:14px;background:#fff;color:#302454;box-shadow:0 16px 56px #2516462e}
+ #form-iuran .f4-iuran-settings-dialog::backdrop{background:#21173570}
+ #form-iuran .f4-iuran-settings-dialog>header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ #form-iuran .f4-iuran-settings-dialog h3{font-size:18px;font-weight:700;margin:0}
+ #form-iuran #inp-payment-settings-close{display:grid;place-items:center;padding:8px;border:0;background:transparent;color:#7035c9}
+ #form-iuran #inp-payment-settings-hint{font-size:14px;line-height:1.5;color:#657084;margin:8px 0 12px}
+ #form-iuran .f4-iuran-settings-option{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:8px 0;border-bottom:1px solid #ede8f4;font-size:14px;line-height:1.35;color:#302454}
+ #form-iuran .f4-iuran-settings-option input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;accent-color:#7035c9}
+ #form-iuran .f4-iuran-settings-option span{flex:1;min-width:0}
+ #form-iuran .f4-iuran-settings-option strong{white-space:nowrap}
+ #form-iuran .f4-iuran-settings-option:has(input:disabled){opacity:.5}
+ #form-iuran #inp-payment-settings-summary{margin:14px 0;font-size:14px;color:#7035c9;font-weight:650;line-height:1.4}
+ #form-iuran .f4-iuran-settings-dialog footer{display:flex;justify-content:flex-end;gap:8px}
+ #form-iuran .f4-iuran-settings-dialog footer button{min-height:40px;padding:8px 16px;border:1px solid #dfd5f2;border-radius:9px;background:#fff;color:#7035c9;font-size:14px;font-weight:650}
+ #form-iuran #inp-payment-settings-apply{background:#7035c9;color:#fff;border-color:#7035c9}
+ #form-iuran #inp-payment-settings-apply:disabled{opacity:.45}
  #modal-edit .f4-book-edit-form{
   display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:12px;
   padding:12px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;

@@ -261,15 +261,18 @@ function f4IuranRange(month,year,count){
  const short=s=>s.split(' ')[0].slice(0,3)+' '+s.split(' ')[1];
  return short(a[0])+' – '+short(a[a.length-1]);
 }
+const f4IuranComponents=[['IURAN_BULANAN','Iuran Bulanan'],['KEBERSIHAN','Kebersihan'],['KAS_LORONG','Kas Lorong'],['ARISAN','Arisan']];
+const f4IuranDeferred=s=>s?.deferred||[];
+const f4IuranDeferredAmount=s=>f4IuranDeferred(s).reduce((sum,key)=>sum+(s.sums[key]||0),0);
 function f4IuranCanSave(){
  const d=__f4.globals.document,s=F4_IURAN_PREVIEW;
  const val=id=>d.getElementById(id)?.value||'';
  if(F4_IURAN_SAVING||F4_IURAN_PERIOD_BLOCKED||!val('inp-warga')||!s||s.key!==f4IuranPreviewKey())return false;
  if(!['Cash','QRIS','Transfer Mandiri'].includes(val('inp-metode')))return false;
  const date=d.getElementById('inp-tanggal'),nominal=d.getElementById('inp-nominal-dibayar');
- const paid=Number(val('inp-nominal-dibayar')),deferred=!!(s.canDefer&&d.getElementById('inp-kebersihan-susulan')?.checked);
+ const paid=Number(val('inp-nominal-dibayar')),deferred=f4IuranDeferredAmount(s);
  if(!date?.value||date.validity?.valid===false||nominal?.validity?.valid===false)return false;
- return Number.isSafeInteger(paid)&&paid>0&&paid<=s.total&&(deferred?paid===s.total-s.keb:paid>=s.fixed);
+ return Number.isSafeInteger(paid)&&paid>0&&paid<=s.total&&(deferred?paid===s.total-deferred:paid>=s.fixed);
 }
 function f4SyncIuranSave(){
  const btn=__f4.globals.document.getElementById('btn-simpan');
@@ -417,9 +420,10 @@ async function updatePreview(){
  f4IuranPeriodLabel();
  const monthDetail=__f4.globals.document.getElementById('pv-month-detail');if(monthDetail){monthDetail.open=false;monthDetail.hidden=true;}
  const ticket=++F4_IURAN_PREVIEW_SEQUENCE;
- const deferBox=__f4.globals.document.getElementById('inp-kebersihan-susulan'),deferWrap=__f4.globals.document.getElementById('inp-kebersihan-susulan-wrap');
- if(deferBox)deferBox.checked=false;
- if(deferWrap)deferWrap.classList.add('hidden');
+ const deferWrap=__f4.globals.document.getElementById('inp-payment-settings');
+ const settingsDialog=__f4.globals.document.getElementById('inp-payment-settings-dialog');
+ if(settingsDialog?.open)settingsDialog.close();
+ if(deferWrap){deferWrap.hidden=true;deferWrap.querySelector('span').textContent='Pengaturan tambahan';}
  const w=DATA.warga.find(x=>(0,__f4.globals.String)(x.idWarga)===(0,__f4.globals.String)(__f4.globals.document.getElementById('inp-warga').value));
  const empty=__f4.globals.document.getElementById('preview-empty'),detail=__f4.globals.document.getElementById('preview-detail');
  F4_IURAN_PREVIEW=null;
@@ -472,8 +476,8 @@ async function updatePreview(){
    const outstandingFine=__f4.globals.Math.max(0,(0,__f4.globals.Number)(fineBody.totalDendaRp)||0);
    const redirectedFine=__f4.globals.Math.min(keb,outstandingFine);
    const canDefer=year===2026&&firstMonth===12&&count===1&&keb>0&&total>keb&&outstandingFine===0;
-   F4_IURAN_PREVIEW={key,total,fixed:bul+keb+ari,kas,keb,canDefer,dendaDialihkan:redirectedFine};
-   if(deferWrap)deferWrap.classList.toggle('hidden',!canDefer);
+   F4_IURAN_PREVIEW={key,total,fixed:bul+keb+ari,kas,keb,sums,canDefer,canSelectDeferred:outstandingFine===0,deferred:[],dendaDialihkan:redirectedFine};
+   if(deferWrap)deferWrap.hidden=false;
    const finePreview=__f4.globals.document.getElementById('pv-denda-otomatis');
    if(finePreview){
      finePreview.classList.toggle('hidden',redirectedFine<=0);
@@ -525,10 +529,12 @@ function updateNominalParsialInfo(){
  const total=state.total,required=state.fixed,paid=(0,__f4.globals.Number)(input.value||0),missing=__f4.globals.Math.max(0,total-paid),fine=(0,__f4.globals.Number)(state.dendaDialihkan||0);
  if(!paid){info.className='text-[11px] mt-1 text-red-600';info.textContent='Masukkan nominal yang diterima.';return}
  if(paid>total){info.className='text-[11px] mt-1 text-red-600';info.textContent='Melebihi sisa tagihan.';return}
- if(state.canDefer&&__f4.globals.document.getElementById('inp-kebersihan-susulan')?.checked){
-   const expected=total-state.keb;
+ const deferred=f4IuranDeferredAmount(state);
+ if(deferred){
+   const expected=total-deferred;
    info.className='text-[11px] mt-1 '+(paid===expected?'text-amber-700 font-bold':'text-red-600');
-   info.textContent=paid===expected?'Sisa Kebersihan '+rupiah(state.keb):'Untuk Kebersihan susulan, nominal harus '+rupiah(expected)+'.';
+   const labels=f4IuranComponents.filter(([key])=>state.deferred.includes(key)).map(([,label])=>label).join(', ');
+   info.textContent=paid===expected?'Susulan: '+labels+' · '+rupiah(deferred):'Nominal sesuai pilihan komponen harus '+rupiah(expected)+'.';
    return;
  }
  if(paid<required){info.className='text-[11px] mt-1 text-red-600';info.textContent='Minimal '+rupiah(required)+' untuk komponen selain Kas Lorong.';return}
@@ -574,9 +580,10 @@ async function simpanIuran(ev){
   if(!F4_IURAN_PREVIEW||F4_IURAN_PREVIEW.key!==f4IuranPreviewKey()){
     saveStatus('Kewajiban periode belum terverifikasi. Periksa rincian sebelum menyimpan.','error',3800);return;
   }
-  const state=F4_IURAN_PREVIEW, deferred=!!(state.canDefer&&__f4.globals.document.getElementById('inp-kebersihan-susulan')?.checked);
+  const state=F4_IURAN_PREVIEW, deferred=f4IuranDeferredAmount(state);
+  const deferredKinds=f4IuranDeferred(state),legacyCleaning=state.canDefer&&deferredKinds.length===1&&deferredKinds[0]==='KEBERSIHAN';
   const paid=(0,__f4.globals.Number)(__f4.globals.document.getElementById('inp-nominal-dibayar').value);
-  if(!__f4.globals.Number.isSafeInteger(paid)||paid<=0||paid>state.total||(deferred?paid!==state.total-state.keb:paid<state.fixed)){
+  if(!__f4.globals.Number.isSafeInteger(paid)||paid<=0||paid>state.total||(deferred?paid!==state.total-deferred:paid<state.fixed)){
     updateNominalParsialInfo();saveStatus('Periksa nominal dan rincian pembayaran.','error',3200);return;
   }
   const method=__f4.globals.document.getElementById('inp-metode').value;
@@ -584,7 +591,7 @@ async function simpanIuran(ev){
   const btn=__f4.globals.document.getElementById('btn-simpan');if(!f4IuranCanSave())return;F4_IURAN_SAVING=true;f4SyncIuranSave();
   saveStatus('Menyimpan pembayaran...');
   try{
-    const p={action:'simpaniuran',idWarga,tanggal:__f4.globals.document.getElementById('inp-tanggal').value,tahun:__f4.globals.document.getElementById('inp-tahun').value,bulan:__f4.globals.document.getElementById('inp-bulan').value,jumlahBulan:__f4.globals.document.getElementById('inp-jumlah').value,kebersihanSusulan:deferred?'1':'0',nominalDibayar:__f4.globals.document.getElementById('inp-nominal-dibayar').value,metode:__f4.globals.document.getElementById('inp-metode').value,catatan:__f4.globals.document.getElementById('inp-catatan').value,t:__f4.globals.Date.now()};
+    const p={action:'simpaniuran',idWarga,tanggal:__f4.globals.document.getElementById('inp-tanggal').value,tahun:__f4.globals.document.getElementById('inp-tahun').value,bulan:__f4.globals.document.getElementById('inp-bulan').value,jumlahBulan:__f4.globals.document.getElementById('inp-jumlah').value,kebersihanSusulan:legacyCleaning?'1':'0',...(deferred&&!legacyCleaning?{komponenSusulan:deferredKinds.slice()}:{}),nominalDibayar:__f4.globals.document.getElementById('inp-nominal-dibayar').value,metode:__f4.globals.document.getElementById('inp-metode').value,catatan:__f4.globals.document.getElementById('inp-catatan').value,t:__f4.globals.Date.now()};
     const r=await jsonp(APPS_SCRIPT_URL,p);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan.');
     let talInfo='';
     try{const tr=await jsonp(BATCH_SCRIPT_URL,{action:'sinkrontalanganpembayaran',idPembayaran:r.idPembayaran,t:__f4.globals.Date.now()});if(tr?.status==='success'&&(0,__f4.globals.Number)(tr.nominal||0)>0)talInfo=` • Penggantian talangan ${rupiah(tr.nominal)}`}catch(te){__f4.globals.console.warn('Sinkron talangan:',te)}
@@ -659,13 +666,45 @@ function f4CloseIuranConfirmation(){
   await __f4.window.F4BookExtras?.receipt(id);
  });
 }
-__f4.globals.document.getElementById('inp-kebersihan-susulan')?.addEventListener('change',()=>{
- const state=F4_IURAN_PREVIEW,box=__f4.globals.document.getElementById('inp-kebersihan-susulan'),input=__f4.globals.document.getElementById('inp-nominal-dibayar');
- if(!state||!state.canDefer||state.key!==f4IuranPreviewKey()||!input){if(box)box.checked=false;f4SyncIuranSave();return}
- input.value=(0,__f4.globals.String)(box.checked?state.total-state.keb:state.total);
- input.dataset.edited=box.checked?'1':'';
- updateNominalParsialInfo();
-});
+{
+ const d=__f4.globals.document,trigger=d.getElementById('inp-payment-settings'),dialog=d.getElementById('inp-payment-settings-dialog');
+ const list=d.getElementById('inp-payment-settings-options'),summary=d.getElementById('inp-payment-settings-summary'),apply=d.getElementById('inp-payment-settings-apply');
+ let snapshot=null,draft=[];
+ const paint=()=>{
+  if(!snapshot)return;
+  const amount=draft.reduce((sum,key)=>sum+(snapshot.sums[key]||0),0),pay=snapshot.total-amount;
+  summary.textContent=pay>0?'Dibayar sekarang: '+rupiah(pay)+' · Susulan: '+rupiah(amount):'Pilih minimal satu komponen untuk dibayar.';
+  apply.disabled=pay<=0;
+ };
+ trigger?.addEventListener('click',()=>{
+  const state=F4_IURAN_PREVIEW;
+  if(!state||state.key!==f4IuranPreviewKey()||F4_IURAN_SAVING)return;
+  snapshot=state;draft=f4IuranDeferred(state).slice();list.replaceChildren();
+  for(const [key,label] of f4IuranComponents){
+   const due=state.sums[key],row=d.createElement('label'),box=d.createElement('input'),name=d.createElement('span'),value=d.createElement('strong');
+   row.className='f4-iuran-settings-option';box.type='checkbox';box.checked=draft.includes(key);box.disabled=!state.canSelectDeferred||due<=0;
+   name.textContent=label;value.textContent=rupiah(due);
+   box.addEventListener('change',()=>{draft=box.checked?[...draft,key]:draft.filter(x=>x!==key);paint();});
+   row.append(box,name,value);list.append(row);
+  }
+  d.getElementById('inp-payment-settings-hint').textContent=state.canSelectDeferred?'Centang komponen yang tidak dibayar sekarang. Sisa tagihan tetap tercatat. Jika ada Talangan aktif, aturan pelunasannya tetap berlaku.':'Ada Denda aktif. Selesaikan sesuai aturan pembayaran yang berlaku.';
+  paint();dialog.showModal();
+ });
+ d.getElementById('inp-payment-settings-close')?.addEventListener('click',()=>dialog.close());
+ d.getElementById('inp-payment-settings-cancel')?.addEventListener('click',()=>dialog.close());
+ dialog?.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ dialog?.addEventListener('close',()=>{snapshot=null;draft=[];if(!trigger.hidden)trigger.focus({preventScroll:true});});
+ apply?.addEventListener('click',()=>{
+  if(!snapshot||snapshot!==F4_IURAN_PREVIEW||snapshot.key!==f4IuranPreviewKey()||F4_IURAN_SAVING)return;
+  const amount=draft.reduce((sum,key)=>sum+(snapshot.sums[key]||0),0);
+  if(amount>=snapshot.total||(!snapshot.canSelectDeferred&&amount>0))return;
+  snapshot.deferred=draft.slice().sort();
+  const input=d.getElementById('inp-nominal-dibayar');
+  input.value=String(snapshot.total-amount);input.dataset.edited=amount?'1':'';
+  trigger.querySelector('span').textContent=draft.length?'Pengaturan tambahan · '+draft.length+' susulan':'Pengaturan tambahan';
+  updateNominalParsialInfo();dialog.close();
+ });
+}
 __f4.globals.document.getElementById('inp-tanggal')?.addEventListener('change',()=>{void updatePreview()});
 ['inp-warga','inp-tanggal','inp-metode','inp-bulan','inp-tahun','inp-jumlah','inp-nominal-dibayar','inp-catatan'].forEach(id=>{
   const el=__f4.globals.document.getElementById(id);

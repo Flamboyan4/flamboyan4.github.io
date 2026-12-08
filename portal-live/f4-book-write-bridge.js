@@ -31,6 +31,12 @@ function requireInput(p){
  !__f4.globals.Number.isInteger(data.jumlahBulan)||data.jumlahBulan<1||data.jumlahBulan>3||
  !__f4.globals.Number.isSafeInteger(data.jumlahRp)||data.jumlahRp<1||!['Cash','QRIS','Transfer Mandiri'].includes(data.metode)||data.catatan.length>500)
   throw (0,__f4.globals.Error)('Periksa warga, tanggal, bulan, nominal, metode, dan catatan pembayaran.');
+ if(p?.komponenSusulan!==undefined){
+  const chosen=p.komponenSusulan;
+  if(!Array.isArray(chosen)||!chosen.length||chosen.length>=kinds.length||new Set(chosen).size!==chosen.length||chosen.some(k=>!kinds.includes(k))||data.kebersihanSusulan)
+   throw Error('Pilihan komponen susulan tidak valid.');
+  data.komponenSusulan=chosen.slice().sort();
+ }
  return data;
 }
 function savedPending(){
@@ -90,6 +96,15 @@ async function buildPayment(p){
  }
  const settleAdvanceId=await checkAdvances(p.payerId,periods);
  const deferred=p.kebersihanSusulan;
+ const deferredKinds=p.komponenSusulan||[];
+ if(deferredKinds.length){
+  if(dueFines.some(x=>Number(x.sisaRp)>0)||settleAdvanceId)throw Error('Komponen susulan tidak tersedia selama ada Denda atau Talangan aktif.');
+  if(deferredKinds.some(k=>!periods.some(row=>row.items.get(k)>0)))throw Error('Komponen susulan sudah lunas. Muat ulang tagihan.');
+  const alokasi=periods.flatMap(row=>kinds.filter(k=>!deferredKinds.includes(k)&&row.items.get(k)>0).map(jenis=>({tahun:row.year,bulan:row.month,jenis,nominal:row.items.get(jenis)})));
+  const amount=alokasi.reduce((sum,row)=>sum+row.nominal,0);
+  if(amount<=0||!Number.isSafeInteger(amount)||amount!==p.jumlahRp)throw Error('Nominal harus sesuai seluruh komponen yang dipilih untuk dibayar.');
+  return {payerId:p.payerId,tanggal:p.tanggal,metode:p.metode,catatan:p.catatan,jumlahRp:p.jumlahRp,alokasi,denda:[],komponenSusulan:deferredKinds};
+ }
  if(deferred&&(p.tahun!==2026||p.bulan!==12||p.jumlahBulan!==1||cleanTotal<=0||fineTarget>0||settleAdvanceId))
   throw (0,__f4.globals.Error)('Kebersihan susulan hanya untuk Desember 2026 tanpa Denda atau Talangan aktif.');
  const fixed=periods.reduce((sum,row)=>sum+kinds.filter(x=>x!=='KAS_LORONG').reduce((s,k)=>s+row.items.get(k),0),0);

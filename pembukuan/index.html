@@ -1677,7 +1677,7 @@ main > section.card{overflow:visible}
 </style>
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.flamboyan4.web.id; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdnjs.cloudflare.com;"><!-- Production: offline-common.js removed because it denies all POST writes. --><!-- D1 only: contoh offline tidak pernah dimuat pada laman operasional -->
 <script type="application/f4-source" data-f4-id="/portal-live/live-book-readonly.js" data-f4-src="/portal-live/live-book-readonly.js?v=20261127-iuran-resident-panel-v102"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/f4-book-write-bridge.js" data-f4-src="/portal-live/f4-book-write-bridge.js?v=20261201-kebersihan-susulan-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/f4-book-write-bridge.js" data-f4-src="/portal-live/f4-book-write-bridge.js?v=20261208-payment-settings-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/f4-book-operations-bridge.js" data-f4-src="/portal-live/f4-book-operations-bridge.js?v=20261127-finance-inbox-v58"></script><style id="f4-no-double-navbar">body>header:first-of-type{display:none} @media(max-width:850px){#f4-demo-book-hamburger{display:grid}} #f4-demo-book-hamburger{display:none;position:fixed;left:11px;top:9px;z-index:60;place-items:center;width:38px;height:38px;background:#f1ebff;color:#7035c9;border:1px solid #d8cafa;border-radius:9px}
 
 /* CSS owner consolidated from #f4-book-integrated-alignment; prior cascade position preserved */
@@ -1907,7 +1907,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261205-input-tabs-v1">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261208-input-density-v25">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261208-payment-settings-v26">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2134,7 +2134,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
           </div>
           <div class="f4-book-result-column">
           <div class="f4-book-preview-column">
-            <div class="f4-book-preview-heading"><span>Rincian Pembayaran</span></div>
+            <div class="f4-book-preview-heading"><span>Rincian Pembayaran</span><button type="button" id="inp-payment-settings" class="f4-iuran-settings-trigger" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></svg><span>Pengaturan tambahan</span></button></div>
             <div class="f4-iuran-preview rounded-xl border border-violet-200 bg-violet-50/60 p-4">
             <div id="preview-empty" class="text-sm text-slate-500">Pilih warga untuk melihat rincian.</div>
             <div id="preview-detail" class="hidden">
@@ -2148,7 +2148,11 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
               <div id="pv-denda-otomatis" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900" role="status"></div>
               <div class="f4-book-preview-total"><span>Total tagihan</span><div id="pv-total" class="text-2xl font-black text-violet-700">Rp 0</div></div>
               <details id="pv-month-detail" class="f4-iuran-month-detail" hidden><summary>Rincian per bulan <i data-lucide="chevron-down"></i></summary><div id="pv-month-list"></div></details>
-              <div id="inp-kebersihan-susulan-wrap" class="f4-book-cleaning-option hidden" data-f4-keep-label><input id="inp-kebersihan-susulan" type="checkbox"><label for="inp-kebersihan-susulan">Kebersihan dibayar menyusul</label></div>
+              <dialog id="inp-payment-settings-dialog" class="f4-iuran-settings-dialog" aria-labelledby="inp-payment-settings-title">
+                <header><h3 id="inp-payment-settings-title">Pengaturan tambahan</h3><button type="button" id="inp-payment-settings-close" aria-label="Tutup"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+                <p id="inp-payment-settings-hint"></p><div id="inp-payment-settings-options"></div><p id="inp-payment-settings-summary" role="status"></p>
+                <footer><button type="button" id="inp-payment-settings-cancel">Batal</button><button type="button" id="inp-payment-settings-apply">Terapkan</button></footer>
+              </dialog>
             </div>
             </div>
           </div>
@@ -2779,7 +2783,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261208-input-receipt-v3"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261208-payment-settings-v4"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-simple-v1"></script>
 
