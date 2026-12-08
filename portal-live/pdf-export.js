@@ -81,7 +81,13 @@ function printRules(d,raw){
  // Browser CSS parser, not regex: unwrap @media print and discard screen layout.
  const node=el(d,'style');node.textContent=raw;d.head.append(node);
  const base=[],print=[];
- function scan(rules,out){for(const r of rules){if(r.type===4){if(/\bprint\b/i.test(r.conditionText))scan(r.cssRules,print);continue}if(r.type===6||r.type===3||r.selectorText?.replace(/\s+/g,'').includes('f4-bank-single-print>*:not')||r.selectorText==='body *'&&r.style?.visibility==='hidden')continue;out.push(r.cssText)}}
+ function scan(rules,out){for(const r of rules){if(r.type===4){if(/\bprint\b/i.test(r.conditionText))scan(r.cssRules,print);continue}if(r.type===6||r.type===3)continue;
+  // Native-print isolation hides the application's other direct body children.
+  // The PDF frame already contains only the report, and its paper is a body child.
+  // CSSOM serializes >*:not(...) as > :not(...), so the universal is optional.
+  const selector=r.selectorText||'';
+  const hidePage=r.style?.display==='none'&&/(?:^|,)\s*body(?:[.#][\w-]+)*\s*>\s*\*?\s*:not\(/i.test(selector);
+  if(hidePage||selector==='body *'&&r.style?.visibility==='hidden')continue;out.push(r.cssText)}}
  try{scan(node.sheet.cssRules,base)}finally{node.remove()}
  return base.join('\n')+'\n'+print.join('\n');
 }
