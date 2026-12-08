@@ -1320,7 +1320,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
       extra=__f4.globals.document.createElement('details');extra.id='v33ReportMore';extra.className='v33-report-more';
       const label=__f4.globals.document.createElement('summary');label.className='v33-report-table-title';label.textContent='Rincian dana';
       const grid=__f4.globals.document.createElement('div');grid.id='v33ReportMoreMetrics';grid.className='f4-report-money-grid';
-      extra.append(label,grid);summary.insertAdjacentElement('afterend',extra);
+      extra.append(label,grid);$('v10ReportTable').before(extra);
     }
     const moneyRow=(label,value)=>{
       const item=v10CompactSummaryMetric(label,value);
@@ -5339,7 +5339,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
     const csvButton=actions.querySelector('button[onclick*="v10DownloadCSV"]');
-    if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.add('v33-load-report');loadButton.addEventListener('click',()=>v17LoadFinance());}
+    if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.remove('secondary','ghost');loadButton.classList.add('v33-load-report');loadButton.addEventListener('click',()=>v17LoadFinance());}
     let openMemberReport=()=>{};
     if(printButton){
       const doc=__f4.globals.document;
@@ -5367,15 +5367,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
     else report.prepend(form);
-    // Compact report command bar above the financial overview; no competing control card.
-    // Keep their original nodes, handlers, API requests and report data.
+    // Keep controls separate from the data summary, which is composed below.
     const finance=$('v17Finance');
-    if(finance){
-      const overview=__f4.globals.document.createElement('div');overview.id='f4BankAdminReportOverview';
-      overview.className='f4-bank-report-overview';
-      if(heading)heading.after(overview);else report.prepend(overview);
-      overview.append(form,finance);
-    }
     // Existing API/print handlers remain attached to their original buttons.
     // Feedback for load/print errors stays visible beside the report actions.
     // Independent print tool; it never narrows the normal admin report tables.
@@ -5415,7 +5408,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       results.setAttribute('aria-label','Ringkasan dan rincian laporan');
       const resultHeading=__f4.globals.document.createElement('h3');resultHeading.id='f4ReportResultTitle';resultHeading.textContent='Rincian laporan';
       summary.before(results);
-      results.append(resultHeading,summary);
+      const overview=__f4.globals.document.createElement('div');overview.className='f4-bank-report-overview';overview.id='f4BankAdminReportOverview';
+      const periodSummary=__f4.globals.document.createElement('section');periodSummary.className='f4-report-period-summary';periodSummary.setAttribute('aria-labelledby','f4ReportResultTitle');
+      periodSummary.append(resultHeading,summary);
+      if(finance)overview.append(finance);
+      overview.append(periodSummary);results.append(overview);
       const existingDetails=$('v33ReportMore');
       if(existingDetails)results.append(existingDetails);
       results.append(table);

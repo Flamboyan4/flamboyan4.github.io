@@ -115,12 +115,7 @@ body.f4-bank-embedded:not(.f4-bank-app-member) #dashboardView .section,
  .f4-savings-history,.f4-payout-available){
  border-color:#d1e5d8;border-radius:12px
 }
-/* Manager finance: remove the four pastel fills, retain one solid accent only in figures. */
-#dashboardView #v17Finance .v17-finance-kpis>.v17-finance-kpi{
- background:transparent;border:0;border-radius:0;box-shadow:none
-}
-
-#dashboardView #v17Finance .v17-finance-kpis>.v17-finance-kpi :is(small,strong){color:#fff}
+/* Report cash summary is owned by bank-sampah/index.html; no theme overrides. */
 #dashboardView #v17Finance .v17-bar:not(.out){background:var(--eco-leaf)}
 #dashboardView :is(#pageTabungan,#pageBiaya,#pageDokumentasi,#pageInventaris,
  #pageKegiatan,#pageMaster,#pageAdmin,#pagePengesahan,#pageRekonsiliasi,#pageLaporan)
@@ -3392,7 +3387,7 @@ body.f4-bank-app-admin #dashboardView h2.f4-bank-admin-inline-title{
 /* Laporan: perkembangan berada dalam judul, tanpa baris tombol tambahan. */
 body.f4-bank-app-admin #dashboardView #pageLaporan .f4-bank-report-progress-link{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
- min-width:0;min-height:34px;margin:0 0 0 auto;padding:7px 10px;
+ min-width:0;min-height:34px;margin:0 0 0 12px;padding:7px 10px;
  border:1px solid #cfe4d7;border-radius:var(--f4-panel-radius,12px);background:#fff;
  color:#177354;font-size:11.5px;font-weight:800;line-height:1.1;box-shadow:none
 }
@@ -4305,9 +4300,9 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 /* Analisis setoran admin: satu pemilik gaya di bank-eco-pages.css (2026-11-22).
    Semua aturan hanya berlaku pada halaman laporan pengelola. */
 @media(min-width:1024px){#pageLaporan.f4-analisis-page-active{box-sizing:border-box;max-width:900px;margin-left:auto;margin-right:auto}}
-#pageLaporan .f4-analisis-toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 13px;min-width:0}
-#pageLaporan .f4-analisis-tabs{display:flex;gap:5px;margin:0;padding:4px;border-radius:13px;background:#e9f6f1;max-width:420px;flex:1 1 340px}
-#pageLaporan .f4-analisis-tabs button{flex:1;min-width:0;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#3a6250;font-size:13px;font-weight:750;line-height:1.3;box-shadow:none;white-space:nowrap}
+#pageLaporan .f4-analisis-toprow{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:10px 0 13px;min-width:0}
+#pageLaporan .f4-analisis-tabs{display:flex;gap:5px;margin:0;padding:4px;border-radius:13px;background:#e9f6f1;max-width:100%;flex:0 1 auto;width:fit-content}
+#pageLaporan .f4-analisis-tabs button{flex:0 1 auto;min-width:0;padding:10px 15px;border:0;border-radius:10px;background:transparent;color:#3a6250;font-size:13px;font-weight:750;line-height:1.3;box-shadow:none;white-space:nowrap}
 #pageLaporan .f4-analisis-tabs button.is-active{background:var(--f4-bank-primary,#087c6c);color:#fff;box-shadow:0 2px 8px #007e7226}
 #pageLaporan .f4-analisis-tabs button:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
 #pageLaporan>.f4-analisis-official-off,#pageLaporan #f4-analisis-content[hidden],#pageLaporan #f4-analisis-status[hidden],#pageLaporan #f4-analisis-selection[hidden]{display:none}
@@ -4430,7 +4425,7 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 }
 @media(max-width:520px){
  #pageLaporan .f4-analisis-toprow{margin:8px 0 12px}
- #pageLaporan .f4-analisis-tabs{max-width:none;margin:0}
+ #pageLaporan .f4-analisis-tabs{max-width:100%;margin:0}
  #pageLaporan .f4-analisis-content{gap:12px}
  #pageLaporan .f4-analisis-refresh{width:38px;height:38px;min-width:38px}
  #pageLaporan .f4-analisis-refresh span{display:none}
