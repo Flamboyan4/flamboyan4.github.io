@@ -7,8 +7,13 @@ const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/goo
 try{
  const page=await browser.newPage({viewport:{width:1366,height:800}});
  const admin=readFileSync('superadmin/index.html','utf8'),styles=[...admin.replace(/<noscript\b[\s\S]*?<\/noscript>/gi,'').matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+ // Simulate SPA head replacement: permanent startup CSS belongs to the original portal.
+ const startup=admin.match(/<style id="f4-startup-critical"[^>]*>([\s\S]*?)<\/style>/)?.[1]||'';
+ assert.ok(!startup.includes('.f4-arisan-action'),'admin action styles must not live in the persistent shell');
+ const components=admin.match(/<style id="f4-superadmin-component-styles">([\s\S]*?)<\/style>/)?.[1]||'';
+ assert.ok(components.includes('.f4-arisan-action svg')&&components.includes('.f4-meeting-shade'),'SPA must load component styles');
  const modern=readFileSync('portal-live/modern-portals.css','utf8'),native=readFileSync('portal-live/portal-native-controls.css','utf8');
- await page.setContent('<style>'+styles+'\n'+modern+'\n'+native+'</style><main id="f4-account-page"><div style="width:1008px;max-width:100%"><p class="f4-admin-note">2 data</p><div class="f4-obligation-scroll"><table class="f4-obligation-grid" data-module="agenda"><thead><tr>'+['No','Nama kegiatan','Tanggal','Jam (WIB)','Lokasi','Status','Aksi'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody></tbody></table></div></div></main>');
+ await page.setContent('<style>'+styles.replace(startup,'')+'\n'+modern+'\n'+native+'</style><main id="f4-account-page"><div style="width:1008px;max-width:100%"><p class="f4-admin-note">2 data</p><div class="f4-obligation-scroll"><table class="f4-obligation-grid" data-module="agenda"><thead><tr>'+['No','Nama kegiatan','Tanggal','Jam (WIB)','Lokasi','Status','Aksi'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody></tbody></table></div></div></main>');
  await page.locator('#f4-account-page').evaluate(e=>{e.style.display='block';e.style.width='1008px';e.style.minHeight='0'});
  await page.evaluate(source=>{
   const __f4={globals:window},main=document.querySelector('main'),base='/api/v2/admin/content/';
@@ -22,6 +27,9 @@ try{
  },source.slice(start,end));
  const row=page.locator('tbody tr').first(),dates=row.locator('input[type=date]'),location=row.locator('input[type=text]'),status=row.locator('select'),save=row.getByRole('button',{name:'Simpan perubahan kegiatan'});
  assert.equal(await row.locator('.f4-arisan-action:visible').count(),2);
+ const iconStyle=await row.locator('.f4-arisan-action:visible').first().evaluate(b=>{const svg=b.querySelector('svg'),s=getComputedStyle(svg),rect=b.getBoundingClientRect();return {w:rect.width,h:rect.height,svgWidth:svg.getBoundingClientRect().width,stroke:s.stroke,fill:s.fill}});
+ assert.ok(iconStyle.w>=33&&iconStyle.h>=33&&iconStyle.svgWidth>=17&&iconStyle.stroke!=='none'&&iconStyle.fill==='none','action SVG must render on SPA entry without refresh');
+
  const geometry=await row.evaluate(tr=>{const cells=[...tr.cells],wrap=tr.closest('.f4-obligation-scroll'),actions=tr.querySelector('.f4-arisan-actions');return {width:wrap.clientWidth,scroll:wrap.scrollWidth,time:cells[3].getBoundingClientRect().width,date:cells[2].getBoundingClientRect().width,actionRight:actions.getBoundingClientRect().right,wrapRight:wrap.getBoundingClientRect().right}});
  assert.ok(geometry.scroll<=geometry.width+2,'desktop table should fit its frame');
  assert.ok(geometry.time<geometry.date&&geometry.time<=90,'time column should be compact');

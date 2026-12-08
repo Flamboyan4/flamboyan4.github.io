@@ -27,6 +27,8 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 #f4-startup-screen [hidden]{display:none}
 #f4-startup-screen button{font:inherit;color:inherit;background:#fff;border:1px solid currentColor;border-radius:10px;padding:9px 16px;cursor:pointer}
 
+</style>
+<style id="f4-superadmin-component-styles">
 /* Arisan: edit only schedule and status in the existing table. */
 .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(4){width:170px;min-width:150px}
 .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(5){width:142px;min-width:116px}
@@ -75,7 +77,6 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 #f4-account-page .f4-admin-popup-shade .f4-admin-editor{min-width:0}
 #f4-account-page.f4-admin-popup-open>main{overscroll-behavior:contain}
 @media(max-width:600px){#f4-account-page .f4-admin-popup-shade .f4-admin-fields{min-width:0}#f4-account-page .f4-admin-popup-shade .sa-form-row{flex-wrap:wrap}#f4-account-page .f4-admin-popup-shade .sa-form-row>label{min-width:min(100%,130px)}}
-
 </style>
 <script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}
