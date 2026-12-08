@@ -101,3 +101,5 @@ v1.0 — 4 Des 2026: membakukan aturan desain dan coding yang sudah tercatat; me
 
 ## 8 Desember 2026 — koreksi UI lanjutan
 WAJIB seluruh portal: tidak ada tombol duplikat untuk aksi yang sama; penempatan kontrol mengikuti urutan kerja dan ergonomi pengguna. Pemilik menolak tampilan laporan Bank Sampah dua panel kontrol/saldo yang melebar dan tidak seimbang. Butir kedelapan adalah penolakan atas tampilan yang diperlihatkan, bukan spesifikasi teknis baru. Pertahankan akses seluruh fungsi laporan.
+
+- Koreksi 8 Desember 2026 (WAJIB): tidak memakai label 'Rentang bulan' lagi. Pemilihan periode (satu/beberapa bulan) terpisah dari filter data dan berada di pemilih bulan. Bubble jenis data memakai checkbox polos rapat, tanpa blok hijau per opsi atau tombol Selesai jika perubahan langsung berlaku. Ukuran field dan ringkasan mengikuti kebutuhan isi; grafik satu titik menggunakan ringkasan, bukan area grafik besar.

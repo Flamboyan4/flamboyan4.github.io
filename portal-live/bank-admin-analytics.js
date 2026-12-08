@@ -282,7 +282,9 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const valueLabel=n=>isMoney?fmtRp(n):fmtKg(n);
   if(!entries.length)trendBox.append(node('p','f4-analisis-empty',
    state.trend==='days30'?'Tidak ada setoran dalam 30 hari terakhir.':'Belum ada setoran pada filter ini.'));
-  else{
+  else if(entries.length===1){
+   const [key,total]=entries[0];const single=node('div','f4-analisis-trend-single');single.append(node('strong','',valueLabel(total)),node('small','',state.trend==='month'?monthLabel(key):dateLabel(key)),node('small','','1 periode penimbangan — belum ada pembanding'));trendBox.append(single);
+  }else{
    const chart=node('div','f4-analisis-trend');
    const visible=entries.slice(-12),max=__f4.globals.Math.max(...visible.map(x=>x[1]),0.001);
    chart.setAttribute('role','img');

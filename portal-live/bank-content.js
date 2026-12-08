@@ -5284,16 +5284,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1].slice(0,3)+' '+(0,__f4.globals.String)(value).slice(0,4);
     const refreshPickerLabels=()=>{
       startPicker.value.textContent=periodLabel(month.value);
-      endPicker.value.textContent=periodLabel(endValue.value);
+      endPicker.value.textContent=periodLabel(endValue.value);startPicker.button.setAttribute('aria-label',(combine.checked?'Bulan awal: ':'Periode: ')+startPicker.value.textContent);endPicker.button.setAttribute('aria-label','Bulan akhir: '+endPicker.value.textContent);
     };
-    refreshPickerLabels();
-    const combineRow=__f4.globals.document.createElement('div');combineRow.className='v33-report-combine';
-    const combineLabel=__f4.globals.document.createElement('label');combineLabel.className='v33-report-combine-label';
-    const combine=__f4.globals.document.createElement('input');combine.id='v33ReportCombine';combine.type='checkbox';
-    const combineText=__f4.globals.document.createElement('span');combineText.textContent='Rentang bulan';
-    combineLabel.append(combine,combineText);
+    // Multiple-month mode belongs to the month picker, never the data filter.
+    const combine=__f4.globals.document.createElement('input');combine.id='v33ReportCombine';combine.type='checkbox';combine.hidden=true;combine.style.display='none';periodBlock.append(combine);refreshPickerLabels();
     const canceledFilter=$('v29AuditFilter'),filterField=canceledFilter?.closest('.field');
-    combineRow.append(combineLabel);
     if(canceledFilter){
       canceledFilter.hidden=false;canceledFilter.classList.remove('hidden');
       canceledFilter.classList.add('f4-report-audit-choice');
@@ -5314,7 +5309,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       checkbox.setAttribute('aria-label',spec.title);
       label.append(checkbox,text);list.append(label);
     }
-    selections.append(combineRow,list);
+    selections.append(list);
     if(canceledFilter)selections.append(canceledFilter);
     const options=__f4.globals.document.createElement('div');options.className='v33-report-options';
     const optionsTrigger=__f4.globals.document.createElement('button');optionsTrigger.type='button';optionsTrigger.className='v33-data-trigger';
@@ -5333,6 +5328,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       dismissPicker();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
       const anchor=optionsTrigger.getBoundingClientRect(),height=selections.getBoundingClientRect().height;
       options.classList.toggle('is-above',__f4.window.innerHeight-anchor.bottom<height+10&&anchor.top>height+10);
+      const viewport=__f4.globals.document.documentElement.clientWidth;selections.style.left=__f4.globals.Math.min(0,viewport-anchor.left-selections.offsetWidth-8)+'px';
       bubbleDoc.addEventListener('pointerdown',outsideData,true);
     });
     options.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeData();optionsTrigger.focus({preventScroll:true});}});
@@ -5343,8 +5339,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const all=__f4.globals.document.createElement('button');all.type='button';all.id='v33SelectAll';all.textContent='Pilih semua';
     all.className='secondary';
     all.onclick=()=>{list.querySelectorAll('input[data-report-section]').forEach(x=>x.checked=true);updateChoice();};
-    const done=__f4.globals.document.createElement('button');done.type='button';done.className='v33-data-done';done.textContent='Selesai';done.addEventListener('click',()=>{closeData();optionsTrigger.focus({preventScroll:true});});
-    foot.append(count,all,done);selections.append(foot);options.append(selections);
+    foot.append(count,all);selections.append(foot);options.append(selections);
     monthField.hidden=true;monthField.style.display='none';
     typeField.hidden=true;typeField.style.display='none';
     legacy.value='semua';
@@ -5424,8 +5419,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const overview=__f4.globals.document.createElement('div');overview.className='f4-bank-report-overview';overview.id='f4BankAdminReportOverview';
       const periodSummary=__f4.globals.document.createElement('section');periodSummary.className='f4-report-period-summary';periodSummary.setAttribute('aria-labelledby','f4ReportResultTitle');
       resultHeading.textContent='Ringkasan';periodSummary.append(resultHeading,summary);
-      if(finance)overview.append(finance);
-      overview.append(form,periodSummary);results.append(overview);
+      overview.append(form);if(finance)overview.append(finance);
+      overview.append(periodSummary);results.append(overview);
       const existingDetails=$('v33ReportMore');
       if(existingDetails)results.append(existingDetails);
       results.append(table);
@@ -5481,6 +5476,15 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const next=__f4.globals.document.createElement('button');next.type='button';next.className='v33-month-arrow';
       next.setAttribute('aria-label','Tahun berikutnya');next.append(makeArrow(false));
       const grid=__f4.globals.document.createElement('div');grid.className='v33-month-grid';
+      if(!isEnd){
+        const modes=__f4.globals.document.createElement('div');modes.className='v33-period-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Pilihan periode');
+        for(const [mode,label] of [[false,'Satu bulan'],[true,'Beberapa bulan']]){
+          const button=__f4.globals.document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(combine.checked===mode));
+          button.onclick=()=>{if(combine.checked===mode)return;const changed=!mode&&endValue.value!==month.value;combine.checked=mode;if(!mode)endValue.value=month.value;updateRange();if(changed){invalidate();void v10LoadReport();}openPicker('start',startPicker.button);};
+          modes.append(button);
+        }
+        popup.append(modes);
+      }
       head.append(prev,yearTitle,next);popup.append(head,grid);
       __f4.globals.document.body.append(popup);trigger.setAttribute('aria-expanded','true');
       const position=()=>{
@@ -5520,7 +5524,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
           option.setAttribute('aria-pressed',(0,__f4.globals.String)(value===current));
           option.title=name+' '+displayYear;
           option.addEventListener('click',()=>{
-            setPeriod(kind,value);close();trigger.focus({preventScroll:true});
+            setPeriod(kind,value);close();if(kind==='start'&&combine.checked){openPicker('end',endPicker.button);}else trigger.focus({preventScroll:true});
           });
           grid.append(option);
         });
@@ -5540,15 +5544,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       dismissPicker();closeData();
       endPicker.group.hidden=!combine.checked;
       period.classList.toggle('is-range',combine.checked);
-      startPicker.label.textContent=combine.checked?'Dari bulan':'Bulan';
-      refreshPickerLabels();invalidate();void v10LoadReport();
+      startPicker.label.textContent=combine.checked?'Bulan awal':'Bulan';
+      refreshPickerLabels();
     };
-    combine.addEventListener('change',updateRange);
     const updateChoice=()=>{
       const total=list.querySelectorAll('input[data-report-section]:checked').length;
-      optionsLabel.textContent='Filter · '+total+'/'+__f4.globals.Object.keys(v10Specs).length+($('v29ShowCanceled')?.checked?' · Batal':'');
+      optionsLabel.textContent='Filter'+(total===__f4.globals.Object.keys(v10Specs).length?'':' · '+total)+($('v29ShowCanceled')?.checked?' · Batal':'');
       count.textContent=total+' dari '+__f4.globals.Object.keys(v10Specs).length+' jenis data dipilih';
-      all.hidden=total===__f4.globals.Object.keys(v10Specs).length;
+      all.hidden=total===__f4.globals.Object.keys(v10Specs).length;foot.classList.toggle('is-complete',all.hidden);
       if(total===0)count.textContent='Pilih minimal 1 jenis data';
       if(v10ReportData)v10RenderReport();
     };

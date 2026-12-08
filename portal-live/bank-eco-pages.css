@@ -1988,7 +1988,8 @@ body.f4-bank-app-admin #dashboardView .section>.f4-bank-screen{
  box-sizing:border-box;width:100%;max-width:none;min-width:0;
  margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none
 }
-body.f4-bank-app-admin #dashboardView .section>:is(#pageSetoran,#pagePenjualan,#pageLaporan){max-width:var(--f4-content-max);margin-inline:auto;min-width:0}
+body.f4-bank-app-admin #dashboardView .section>:is(#pageSetoran,#pagePenjualan){max-width:var(--f4-content-max);margin-inline:auto;min-width:0}
+body.f4-bank-app-admin #dashboardView .section>#pageLaporan{box-sizing:border-box;max-width:860px;margin-inline:auto;min-width:0}
 body.f4-bank-app-admin #dashboardView .section>:is(#pageSetoran,#pagePenjualan)>h2{
  margin:0 0 4px;font-size:var(--f4-heading);line-height:1.25
 }
@@ -4082,29 +4083,6 @@ body.f4-bank-app-admin #dashboardView #pageMaster>.toolbar h2{
 @media(max-width:380px){#dashboardView .f4-bank-report-period{grid-template-columns:minmax(0,1.12fr) minmax(94px,.8fr) 40px;gap:6px}#dashboardView .f4-bank-report-period :is(#f4BankReportMonth:not(.f4-modern-native-hidden),#f4BankReportYear:not(.f4-modern-native-hidden)){padding-inline:5px;font-size:var(--f4-input-font,14px)}#dashboardView #f4BankReportRangeToggle{width:40px;height:42px}}
 .f4-bank-report-period label[hidden]{display:none}
 
-/* Laporan admin: kontrol gabungan bulan, satu aturan pemilik tanpa override. */
-#pageLaporan .v33-report-combine{
- display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
- min-width:0;margin:0 0 5px;padding:4px 4px 9px;border-bottom:1px solid #e8efe9
-}
-#pageLaporan .v33-report-combine>:is(.v33-report-combine-label,.v29-audit-filter){
- display:inline-grid;grid-template-columns:16px minmax(0,1fr);
- align-items:center;column-gap:7px;flex:0 1 auto;
- box-sizing:border-box;width:max-content;max-width:100%;min-height:24px;
- margin:0;padding:0;border:0;background:transparent;
- color:#315943;font-size:12px;font-weight:600;line-height:18px;cursor:pointer
-}
-#pageLaporan .v33-report-combine>:is(.v33-report-combine-label,.v29-audit-filter)>input[type=checkbox]{
- display:block;box-sizing:border-box;width:16px;height:16px;
- min-width:16px;min-height:16px;max-width:16px;max-height:16px;
- margin:0;padding:0;align-self:center;justify-self:center;
- accent-color:#167a50
-}
-#pageLaporan .v33-report-combine>:is(.v33-report-combine-label,.v29-audit-filter)>span{
- display:block;min-width:0;margin:0;padding:0;
- font-size:12px;font-weight:600;line-height:18px;white-space:normal
-}
-
 /* Harga barang: form jadwal tersembunyi dalam accordion; minggu/tanggal tidak tampil saat tak dipakai. */
 #pageMaster .f4-bank-weighing-editor{
  display:block;min-width:0;margin:0;padding:0;
@@ -4299,7 +4277,6 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 }
 /* Analisis setoran admin: satu pemilik gaya di bank-eco-pages.css (2026-11-22).
    Semua aturan hanya berlaku pada halaman laporan pengelola. */
-@media(min-width:1024px){#dashboardView #pageLaporan.card{box-sizing:border-box;max-width:900px;margin-left:auto;margin-right:auto}}
 #pageLaporan .f4-analisis-toprow{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;margin:10px 0 16px;min-width:0}
 #pageLaporan .f4-analisis-tabs{display:flex;gap:18px;margin:0;padding:0;border-radius:0;background:transparent;max-width:100%;flex:0 1 auto;width:fit-content;border-bottom:1px solid #e4ebe7}
 #pageLaporan .f4-analisis-tabs button{flex:0 1 auto;min-width:0;padding:10px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#496759;font-size:14px;font-weight:650;line-height:1.3;box-shadow:none;white-space:nowrap}
@@ -4310,8 +4287,10 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-refresh{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;padding:0;border:1px solid #b7dcd6;border-radius:10px;background:#fff;color:var(--f4-bank-primary,#087c6c);box-shadow:none}
 #pageLaporan .f4-analisis-refresh svg{width:16px;height:16px}
 #pageLaporan .f4-analisis-refresh:disabled{opacity:.45;cursor:wait}
-#pageLaporan .f4-analisis-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:10px}
+#pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 #pageLaporan .f4-analisis-filter{display:grid;align-content:start;gap:5px;min-width:0;margin:0}
+#pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 135px;max-width:100%}
+#pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+3){flex-basis:180px}
 #pageLaporan .f4-analisis-filter>span{color:#527263;font-size:12px;font-weight:750}
 #pageLaporan .f4-analisis-filter select{appearance:none;display:block;width:100%;min-width:0;height:40px;border:1px solid #d1e4d8;border-radius:10px;padding:0 30px 0 11px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2343a047' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat;color:#174b32;font:inherit;font-size:13px;font-weight:650}
 #pageLaporan .f4-analisis-filter select:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:1px}
@@ -4326,17 +4305,14 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-status.is-error{background:#fff2e8;color:#985321}
 #pageLaporan .f4-analisis-results{display:grid;gap:12px;min-width:0}
 #pageLaporan .f4-analisis-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
-#pageLaporan .f4-analisis-metric{min-width:0;padding:13px 10px;border:0;border-top:3px solid var(--f4-bank-leaf,#43a047);border-radius:0;background:transparent}
-#pageLaporan .f4-analisis-metric:nth-child(2){border-top-color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
-#pageLaporan .f4-analisis-metric:nth-child(3){border-top-color:var(--f4-bank-gold,#fdc010)}
-#pageLaporan .f4-analisis-metric:nth-child(4){border-top-color:var(--f4-bank-blue,#5969da)}
+#pageLaporan .f4-analisis-metric{min-width:0;padding:10px 12px 10px 0;border:0;border-radius:0;background:transparent}
 #pageLaporan .f4-analisis-metric-head{display:flex;align-items:center;gap:7px;color:#477360;font-size:13px;line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 #pageLaporan .f4-analisis-metric-head svg{width:17px;height:17px;flex:none;color:var(--f4-bank-leaf,#43a047)}
 #pageLaporan .f4-analisis-metric:nth-child(2) .f4-analisis-metric-head svg{color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
 #pageLaporan .f4-analisis-metric:nth-child(3) .f4-analisis-metric-head svg{color:#b58400}
 #pageLaporan .f4-analisis-metric:nth-child(4) .f4-analisis-metric-head svg{color:var(--f4-bank-blue,#5969da)}
 #pageLaporan .f4-analisis-metric strong{display:block;overflow-wrap:anywhere;color:#116a47;font-size:21px;line-height:1.3;margin-top:7px;font-weight:750}
-#pageLaporan .f4-analisis-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;align-items:stretch}
+#pageLaporan .f4-analisis-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;min-width:0;align-items:start}
 #pageLaporan .f4-analisis-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;align-items:stretch}
 #pageLaporan .f4-analisis-panel{min-width:0;border:0;border-bottom:1px solid #e2eee6;border-radius:0;padding:13px 8px;background:transparent}
 #pageLaporan .f4-analisis-panel h3{margin:0;color:#174d34;font-size:19px;line-height:1.35;font-weight:750}
@@ -4351,8 +4327,12 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-trend-value{color:#17664d;font-size:10px;font-weight:800;white-space:nowrap}
 #pageLaporan .f4-analisis-trend-track{height:128px;width:64%;max-width:40px;display:flex;align-items:flex-end;justify-content:center;border-radius:7px;background:#f1f4f3;overflow:hidden}
 #pageLaporan .f4-analisis-trend-bar{width:100%;border-radius:7px 7px 2px 2px;background:linear-gradient(0deg,#238a54,#8bc24a);min-height:0}
-#pageLaporan .f4-analisis-trend-panel,#pageLaporan .f4-analisis-types{box-sizing:border-box;height:280px;min-height:0;display:flex;flex-direction:column}
+#pageLaporan .f4-analisis-trend-panel,#pageLaporan .f4-analisis-types{box-sizing:border-box;min-height:0;display:flex;flex-direction:column}
+#pageLaporan .f4-analisis-types{max-height:280px}
 #pageLaporan .f4-analisis-trend-panel{overflow:visible;position:relative;z-index:1}
+#pageLaporan .f4-analisis-trend-single{display:flex;flex-direction:column;gap:5px;padding:12px 0}
+#pageLaporan .f4-analisis-trend-single strong{font-size:25px;color:#116a47;line-height:1.2}
+#pageLaporan .f4-analisis-trend-single small{font-size:13px;color:#496759}
 #pageLaporan .f4-analisis-types{overflow:hidden}
 #pageLaporan .f4-analisis-types>h3{flex:none;margin-bottom:8px}
 #pageLaporan .f4-analisis-type-layout{display:grid;grid-template-columns:154px minmax(0,1fr);gap:12px;align-items:center;flex:1 1 auto;min-height:0;min-width:0}
@@ -4415,7 +4395,8 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-record-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed #dfeae1;color:#527462;font-size:13px}
 #pageLaporan .f4-analisis-record-line strong{white-space:nowrap;color:#24563e}
 @media(max-width:900px){
- #pageLaporan .f4-analisis-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 calc(50% - 5px)}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+3){flex-basis:calc(50% - 5px)}
  #pageLaporan .f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  #pageLaporan .f4-analisis-charts,#pageLaporan .f4-analisis-lower{grid-template-columns:minmax(0,1fr)}
  #pageLaporan .f4-analisis-people,#pageLaporan .f4-analisis-detail{height:auto;overflow:visible}
@@ -4439,7 +4420,7 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
  #pageLaporan .f4-analisis-metric strong{font-size:20px}
  #pageLaporan .f4-analisis-panel{padding:12px 0}
  #pageLaporan .f4-analisis-trend-panel{height:auto}
- #pageLaporan .f4-analisis-types{height:auto;min-height:400px;max-height:460px}
+ #pageLaporan .f4-analisis-types{height:auto;min-height:0;max-height:460px}
  #pageLaporan .f4-analisis-type-layout{grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden}
  #pageLaporan .f4-analisis-donut-box{width:152px}
  #pageLaporan .f4-analisis-type-scroll{height:175px;max-height:175px;align-self:auto}
