@@ -4820,9 +4820,21 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         groups.every(g=>g.date.slice(0,7)===groups[0].date.slice(0,7));
       const monthTitle=sameMonth?new __f4.globals.Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(new __f4.globals.Date(groups[0].date+'T12:00:00Z')):'';
       heading.textContent=spec.title+(monthTitle?' — '+monthTitle:'')+' ('+rows.length+')';
-      root.append(heading,v10MakeTable(spec,rows,key));
+      const table=v10MakeTable(spec,rows,key);
+      if(key==='setoran'){
+        const active=rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||'')));
+        const fields=v10ReportFields(spec,key),foot=table.createTFoot().insertRow();
+        const total=foot.insertCell();total.colSpan=2;total.textContent='Total aktif (kg)';
+        fields.slice(2).forEach(([field])=>{
+          const cell=foot.insertCell();cell.classList.add('f4-report-num');
+          const grams=active.reduce((sum,row)=>sum+Math.round((Number(row[field])||0)*1000),0);
+          if(!grams&&field.startsWith('item_')){cell.classList.add('f4-report-empty-cell');}
+          else cell.textContent=(grams/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
+        });
+      }
+      root.append(heading,table);
     });
-    if(selected.some(section=>section.key==='setoran')){const legend=v10MakeCodeLegend();if(legend)root.appendChild(legend);}
+    if(selected.some(section=>section.key==='setoran')){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Penanda abu-abu = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
     if(!incl&&selected.some(section=>section.key==='mutasi')){const p=__f4.globals.document.createElement('p');p.textContent='Riwayat tabungan aktif: kredit penjualan batal dan pembalikannya tidak ditampilkan. Ini bukan rekonsiliasi saldo buku tabungan; gunakan mode sertakan transaksi dibatalkan untuk jejak lengkap.';root.append(p);}
     if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Mode audit: transaksi batal serta pasangan kredit dan pembalikannya ditampilkan sebagai jejak riwayat, bukan tambahan saldo sah.';root.appendChild(note);}
     const footer=__f4.globals.document.createElement('div');footer.className='f4-bank-report-signature';
