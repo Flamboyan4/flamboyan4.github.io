@@ -157,8 +157,8 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const d=state.data;
   const months=[...new __f4.globals.Set(d.deposits.map(x=>x.month))].sort();
   const monthOptions=months.map(m=>[m,monthLabel(m)]);
-  options($(cls+'-from'),[['','Semua waktu'],...monthOptions],state.from);
-  options($(cls+'-to'),[['','Semua waktu'],...monthOptions],state.to);
+  options($(cls+'-from'),[['','Dari bulan'],...monthOptions],state.from);
+  options($(cls+'-to'),[['','Sampai bulan'],...monthOptions],state.to);
   options($(cls+'-member'),[['','Semua warga'],...d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'id')).map(m=>[m.id,memberTitle(m)])],state.member);
   const usedIds=new __f4.globals.Set(d.deposits.flatMap(x=>x.lines.map(line=>line.item)));
   options($(cls+'-item'),[['','Semua jenis'],...d.catalog.filter(x=>usedIds.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name,'id')).map(x=>[x.id,x.name])],state.item);
@@ -481,13 +481,10 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const content=node('section','f4-analisis-content');content.id=cls+'-content';content.hidden=true;content.setAttribute('role','tabpanel');content.setAttribute('aria-labelledby',analysis.id);
   const syncOfficial=()=>__f4.globals.Array.from(report.children).filter(el=>el!==heading&&el!==tabRow&&el!==content)
    .forEach(el=>el.classList.toggle('f4-analisis-official-off',state.tab==='analysis'));
-  const refresh=node('button','f4-analisis-refresh');refresh.id=cls+'-refresh';refresh.type='button';
-  refresh.setAttribute('aria-label','Muat ulang analisis');refresh.title='Muat ulang';
-  refresh.append(svg('refresh'));refresh.onclick=()=>ensureData(true);
-  refresh.style.display='none';tabRow.append(tabs,refresh);
+  tabRow.append(tabs);
   const controls=node('div','f4-analisis-controls');
-  function picker(id,label){const cell=node('label','f4-analisis-filter');cell.append(node('span','',label));const select=node('select');select.id=cls+'-'+id;cell.append(select);return cell;}
-  controls.append(picker('from','Dari'),picker('to','Sampai'),picker('member','Warga'),picker('item','Barang'));
+  function picker(id,label){const cell=node('label','f4-analisis-filter');const select=node('select');select.id=cls+'-'+id;select.setAttribute('aria-label',label);cell.append(select);return cell;}
+  controls.append(picker('from','Dari'),node('span','f4-analisis-period-separator','s.d'),picker('to','Sampai'),picker('member','Warga'),picker('item','Barang'));
 
   const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
@@ -501,7 +498,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   new __f4.globals.MutationObserver(syncOfficial).observe(report,{childList:true});
   function switchTo(which){
    if(!admin())return;
-   state.tab=which;refresh.style.display=which==='analysis'?'':'none';report.classList.toggle('f4-analisis-page-active',which==='analysis');syncOfficial();content.hidden=which!=='analysis';
+   state.tab=which;report.classList.toggle('f4-analisis-page-active',which==='analysis');syncOfficial();content.hidden=which!=='analysis';
    official.classList.toggle('is-active',which==='official');
    analysis.classList.toggle('is-active',which==='analysis');
    official.setAttribute('aria-selected',(0,__f4.globals.String)(which==='official'));analysis.setAttribute('aria-selected',(0,__f4.globals.String)(which==='analysis'));
@@ -521,7 +518,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    if(!admin()){if(state.data||state.pending)clearPrivate();switchToOfficialOnLogout();}
   });
   function switchToOfficialOnLogout(){
-   state.tab='official';refresh.style.display='none';report.classList.remove('f4-analisis-page-active');syncOfficial();content.hidden=true;
+   state.tab='official';report.classList.remove('f4-analisis-page-active');syncOfficial();content.hidden=true;
    official.classList.add('is-active');analysis.classList.remove('is-active');
    official.setAttribute('aria-selected','true');analysis.setAttribute('aria-selected','false');
   }

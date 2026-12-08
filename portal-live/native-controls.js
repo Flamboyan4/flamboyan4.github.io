@@ -51,10 +51,8 @@ function bookSelectGeometry(r,v,minimum,natural,resident,calendar=false){
  const x=Math.max(v.left+edge,Math.min(origin,v.left+v.width-edge-width));
  const desired=Math.min(Math.max(1,natural),calendar?350:resident?620:460);
  const below=Math.max(0,v.top+v.height-edge-r.bottom-gap);
- const above=Math.max(0,r.top-v.top-edge-gap);
- const up=below<desired&&above>below;
- const height=Math.min(desired,up?above:below);
- return {width,x,y:up?r.top-gap-height:r.bottom+gap,height,up,gap};
+ const height=Math.min(desired,below);
+ return {width,x,y:r.bottom+gap,height,gap};
 }
 function bookPickerFont(trigger){return __f4.window.getComputedStyle(trigger).getPropertyValue('--f4-input-font').trim()||'14px'}
 function bookSelectContentWidth(trigger,options,resident){
@@ -95,6 +93,7 @@ function start(trigger,title,dropdown=false,options={}){
  if(dialogHost){const cancel=e=>{if(overlay!==mask)return;e.preventDefault();e.stopImmediatePropagation();close(true)};const ended=()=>{if(overlay===mask)close(true)};dialogHost.addEventListener('cancel',cancel,true);dialogHost.addEventListener('close',ended,{once:true});mask._dialogCleanup=()=>{dialogHost.removeEventListener('cancel',cancel,true);dialogHost.removeEventListener('close',ended)};}
  if(dropdown){trigger.setAttribute('aria-expanded','true');panel.style.visibility='hidden';}
  if(dropdown){
+  let triedScroll=false,restoreRoom=()=>{};
   const position=()=>{
    if(!mask.isConnected)return;
    const r=trigger.getBoundingClientRect(),v=__f4.window.visualViewport;
@@ -113,15 +112,31 @@ function start(trigger,title,dropdown=false,options={}){
    const list=panel.querySelector('.f4-control-list');
    const natural=list?list.scrollHeight+Array.from(panel.children).filter(n=>n!==list).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+2:panel.scrollHeight+2;
    const g=bookSelectGeometry(r,vp,minimum,natural,options.resident,isCalendar);
+   if(!triedScroll&&g.height<Math.min(natural,180)&&trigger.isConnected){
+    triedScroll=true;trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    // A short modal may not have a scrollable parent. Move the modal itself
+    // up only as far as needed, keeping the dropdown anchored below its field.
+    if(dialogHost&&usableBottom-trigger.getBoundingClientRect().bottom<Math.min(natural,180)){
+     const box=dialogHost.getBoundingClientRect(),need=Math.min(natural,180)-(usableBottom-trigger.getBoundingClientRect().bottom)+12;
+     const move=Math.min(Math.max(0,box.top-usableTop-8),Math.max(0,need));
+     if(move>0){
+      const saved=['top','bottom','marginTop','marginBottom'].map(k=>[k,dialogHost.style[k]]);
+      restoreRoom=()=>{for(const [k,value] of saved)dialogHost.style[k]=value;};
+      dialogHost.style.top=(box.top-move)+'px';dialogHost.style.bottom='auto';dialogHost.style.marginTop='0';dialogHost.style.marginBottom='0';
+     }
+    }
+    if(Math.abs(trigger.getBoundingClientRect().bottom-r.bottom)>1){position();return;}
+   }
    if(!trigger.isConnected||!r.width||!r.height||r.bottom<=usableTop||r.top>=usableBottom||g.height<2){panel.style.visibility='hidden';return;}
    panel.style.left=g.x+'px';panel.style.maxHeight=g.height+'px';
-   panel.dataset.placement=g.up?'above':'below';
-   panel.style.top=(g.up?r.top-g.gap-panel.getBoundingClientRect().height:r.bottom+g.gap)+'px';
+   panel.dataset.placement='below';
+   panel.style.top=g.y+'px';
    panel.style.visibility='visible';
   };
   const onScroll=e=>{if(!mask.contains(e.target))position()};
   mask._reposition=position;
   mask._stopPosition=()=>{
+   restoreRoom();
    __f4.window.removeEventListener('resize',position);
    __f4.window.removeEventListener('scroll',onScroll,true);
    __f4.window.visualViewport?.removeEventListener('resize',position);

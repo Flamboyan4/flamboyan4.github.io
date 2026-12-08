@@ -1298,9 +1298,9 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan .v33-report-title{margin:0;font-size:15px;line-height:1.35;font-weight:800;color:#174c33}
 
 #pageLaporan .v33-report-options{position:relative;min-width:0;margin:0;flex:0 0 auto}
- #pageLaporan .v33-report-options>.v33-data-trigger{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;padding:0 14px;margin:0;border:1px solid #cfded5;border-radius:10px;background:#fff;color:#204636;font:650 13px/1.25 system-ui,sans-serif;box-shadow:none}
+ #pageLaporan .v33-report-options>.v33-data-trigger{display:flex;align-items:center;justify-content:center;gap:0;min-height:44px;width:44px;padding:0;margin:0;border:1px solid #cfded5;border-radius:10px;background:#fff;color:#204636;font:650 13px/1.25 system-ui,sans-serif;box-shadow:none}
 #pageLaporan .v33-data-trigger[aria-expanded=true]{border-color:#1b9574;color:#08775e}
-#pageLaporan .v33-data-trigger:focus-visible{outline:2px solid #9bd8bf;outline-offset:1px}
+#pageLaporan .v33-data-trigger:is(:focus-visible,.is-filtered){border-color:#1b9574;outline:none;box-shadow:none}
 /* Cash analysis is part of the position card, not a card inside another card. */
 #pageLaporan .v17-finance-analysis{
  border:0;border-radius:0;
@@ -1347,8 +1347,9 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan .f4-report-command-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
 #pageLaporan .f4-report-period-block{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%}
 #pageLaporan .v33-report-period{display:grid;grid-template-columns:minmax(0,122px);gap:6px;min-width:0;max-width:100%;width:122px}
-#pageLaporan .v33-report-period.is-range{width:250px;grid-template-columns:repeat(2,minmax(0,1fr))}
-#pageLaporan .v33-report-period.is-range .v33-report-period-group>label{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:11px;color:#496759;font-weight:600;line-height:1.2}
+#pageLaporan .v33-report-period.is-range{width:270px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+#pageLaporan .v33-period-separator{font-size:12px;color:#496759;white-space:nowrap}
+#pageLaporan .v33-period-separator[hidden]{display:none}
 #pageLaporan .v33-report-period-group{display:grid;align-content:start;gap:5px;min-width:0}
 #pageLaporan .v33-report-period-group[hidden]{display:none}
 #pageLaporan .v33-report-period-group>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -1362,10 +1363,10 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan .v33-period-button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pageLaporan .v33-period-button>svg{flex:none;color:#16775a}
 #pageLaporan .v33-period-button:focus-visible,
-#pageLaporan .v33-period-button[aria-expanded=true]{border-color:#1b9574;outline:2px solid #9bd8bf;outline-offset:1px}
+#pageLaporan .v33-period-button[aria-expanded=true]{border-color:#1b9574;outline:none;box-shadow:none}
 /* Popover is mounted to body, not into the scrollable report card. */
 .v33-month-popover{
- position:fixed;z-index:2100;box-sizing:border-box;width:272px;
+ position:fixed;z-index:2100;box-sizing:border-box;width:272px;overflow:auto;overscroll-behavior:contain;
  padding:12px;border:1px solid #cfe3d5;border-radius:15px;background:#fff;
  box-shadow:0 13px 35px #123f2b30;color:#194d36;
  font:500 12px/1.35 Arial,Helvetica,sans-serif
@@ -1390,8 +1391,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 .v33-month-popover .v33-month-grid button.is-selected{background:#118366;color:#fff;border-color:#118366}
 .v33-month-popover .v33-month-grid button:disabled{opacity:.32;cursor:default}
 .v33-month-popover button:focus-visible{outline:2px solid #17a277;outline-offset:1px}
-#pageLaporan .v33-report-choices{position:absolute;z-index:30;top:calc(100% + 5px);left:0;box-sizing:border-box;width:max-content;max-width:min(220px,calc(100vw - 32px));min-width:166px;margin:0;padding:9px 11px;border:1px solid #d1e3d6;border-radius:10px;background:#fff;box-shadow:0 8px 24px #173e2a25}
-#pageLaporan .v33-report-options.is-above>.v33-report-choices{top:auto;bottom:calc(100% + 5px)}
+#pageLaporan .v33-report-choices{position:absolute;z-index:30;top:calc(100% + 5px);left:0;box-sizing:border-box;width:max-content;max-width:min(220px,calc(100vw - 32px));min-width:166px;margin:0;padding:9px 11px;overflow:auto;overscroll-behavior:contain;border:1px solid #d1e3d6;border-radius:10px;background:#fff;box-shadow:0 8px 24px #173e2a25}
 #pageLaporan .v33-report-choices[hidden]{display:none}
 #pageLaporan .v33-report-choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #pageLaporan .v33-report-chips{display:grid;gap:0}
@@ -1407,7 +1407,6 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan .v33-report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;min-width:0}
 #pageLaporan .v33-report-actions>button,#pageLaporan .f4-report-download>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:44px;padding:8px 12px;margin:0;border-radius:10px;font-size:13px;font-weight:650;line-height:1.25}
 #pageLaporan .v33-report-actions>button{background:#fff;color:#174b36;border:1px solid #d7e6dc}
-#pageLaporan .v33-report-actions>.v33-load-report{width:44px;height:44px;padding:0;background:#fff;color:#176047;border-color:#d7e6dc}
 #pageLaporan .f4-report-download{position:relative;min-width:0}
 #pageLaporan .f4-report-download>button{background:#FDC010;color:#25351f;border:1px solid #FDC010;gap:7px;font-weight:750}
 #pageLaporan .f4-report-download-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:20;width:max-content;max-width:min(240px,85vw);padding:4px;background:#fff;border:1px solid #d1e3d6;border-radius:11px;box-shadow:0 5px 18px #173e2a20}
@@ -1482,7 +1481,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan :is(.f4-report-section,.v33-report-more) .v33-report-table-title:focus-visible{outline:2px solid #098b78;outline-offset:2px;border-radius:4px}
 #pageLaporan #v10ReportNotice{margin:8px 0 0}
 @media(max-width:620px){
- #pageLaporan .v33-report-options>.v33-data-trigger{padding:0 10px;gap:4px;font-size:12px}
+ #pageLaporan .v33-report-options>.v33-data-trigger{padding:0}
  #pageLaporan .v33-report-actions>button,#pageLaporan .f4-report-download>button{padding:8px 10px;font-size:12px}
  #pageLaporan .v33-period-button{font-size:13px}
 }
@@ -1502,10 +1501,10 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 
 /* Laporan admin: alokasi saldo dalam satu kartu, seirama dengan Beranda & Saldo. */
 /* Official report: cash position, controls, then period summary, aligned on one compact grid. */
-#pageLaporan .f4-bank-report-overview{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:16px 22px;align-items:start;min-width:0;margin:12px 0 0}
+ #pageLaporan .f4-bank-report-overview{display:grid;grid-template-columns:minmax(0,420px) minmax(0,460px);gap:16px 22px;align-items:start;min-width:0;margin:12px 0 0}
 #pageLaporan .f4-bank-report-overview>.v33-report-controls{grid-column:1/-1}
 #pageLaporan #v17Finance{display:flex;flex-direction:column;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-#pageLaporan .f4-report-period-summary{min-width:0;margin:0;padding:0}
+#pageLaporan .f4-report-period-summary{box-sizing:border-box;min-width:0;max-width:460px;margin:0;padding:15px 18px;border:1px solid #dce9e1;border-radius:14px;background:#fff}
 #pageLaporan .v17-finance-analysis[hidden]{display:none}
 #pageLaporan #v17FinanceNote:empty{display:none}
 #pageLaporan #v17FinanceNote{font-size:12px;line-height:1.4;margin:7px 0 0}
@@ -2245,7 +2244,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-modal-history.js" data-f4-src="/portal-live/bank-modal-history.js?v=20261127-resident-navigation-v11"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261203-anchored-picker-v2"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261208-down-only-v1"></head>
 <body class="f4-direct-bank">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="f4-bank-startup" role="status" aria-live="polite" aria-label="Memuat Bank Sampah"><img src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"></div>
@@ -2315,7 +2314,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-bank-report-period-v22"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-bank-report-toolbar-v23"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <style id="f4-bank-member-search-style">
@@ -2409,7 +2408,7 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261202-content-only-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261202-content-only-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261208-manager-content-frame-v5">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261208-report-toolbar-v6">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261128-public-info-v146">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261204-info-center-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
@@ -2420,8 +2419,8 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 <script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261202-share-repair-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261208-report-progress-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261129-compact-share-v125">
 <script type="application/f4-source" data-f4-id="/portal-live/bank-impact-summary.js" data-f4-src="/portal-live/bank-impact-summary.js?v=20261127-first-paint-v5" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261208-report-analysis-v3" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261208-report-analysis-v4" data-f4-defer></script>
 
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-5" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
-<script src="/portal-live/portal-runtime.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261203-anchored-picker-v3" data-f4-defer></script></body>
+<script src="/portal-live/portal-runtime.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-down-only-v1" data-f4-defer></script></body>
 </html>

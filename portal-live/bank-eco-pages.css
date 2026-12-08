@@ -4278,16 +4278,14 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-tabs button:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
 #pageLaporan>.f4-analisis-official-off,#pageLaporan #f4-analisis-content[hidden],#pageLaporan #f4-analisis-status[hidden],#pageLaporan #f4-analisis-selection[hidden]{display:none}
 #pageLaporan .f4-analisis-content{display:grid;gap:10px;min-width:0}
-#pageLaporan .f4-analisis-refresh{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;padding:0;border:1px solid #b7dcd6;border-radius:10px;background:#fff;color:var(--f4-bank-primary,#087c6c);box-shadow:none}
-#pageLaporan .f4-analisis-refresh svg{width:16px;height:16px}
-#pageLaporan .f4-analisis-refresh:disabled{opacity:.45;cursor:wait}
 #pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 #pageLaporan .f4-analisis-filter{display:grid;align-content:start;gap:5px;min-width:0;margin:0}
 #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 135px;max-width:100%}
-#pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+3){flex-basis:180px}
+#pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:180px}
+#pageLaporan .f4-analisis-period-separator{align-self:center;font-size:12px;color:#496759}
 #pageLaporan .f4-analisis-filter>span{color:#527263;font-size:12px;font-weight:750}
 #pageLaporan .f4-analisis-filter select{appearance:none;display:block;width:100%;min-width:0;height:40px;border:1px solid #d1e4d8;border-radius:10px;padding:0 30px 0 11px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2343a047' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat;color:#174b32;font:inherit;font-size:13px;font-weight:650}
-#pageLaporan .f4-analisis-filter select:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:1px}
+#pageLaporan .f4-analisis-filter select:focus-visible{border-color:var(--f4-bank-primary,#087c6c);outline:none;box-shadow:none}
 #pageLaporan .f4-analisis-mode-row{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0;border:0;flex-wrap:wrap}
 #pageLaporan .f4-analisis-mode-row>strong{color:#426352;font-size:12px;white-space:nowrap}
 #pageLaporan .f4-analisis-ranking{display:flex;gap:4px;flex:1;min-width:0}
@@ -4389,8 +4387,8 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-record-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed #dfeae1;color:#527462;font-size:13px}
 #pageLaporan .f4-analisis-record-line strong{white-space:nowrap;color:#24563e}
 @media(max-width:900px){
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 calc(50% - 5px)}
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+3){flex-basis:calc(50% - 5px)}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 calc(50% - 18px)}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:calc(50% - 5px)}
  #pageLaporan .f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  #pageLaporan .f4-analisis-charts,#pageLaporan .f4-analisis-lower{grid-template-columns:minmax(0,1fr)}
  #pageLaporan .f4-analisis-people,#pageLaporan .f4-analisis-detail{height:auto;overflow:visible}
@@ -4402,8 +4400,6 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
  #pageLaporan .f4-analisis-toprow{margin:8px 0 12px}
  #pageLaporan .f4-analisis-tabs{max-width:100%;margin:0}
  #pageLaporan .f4-analisis-content{gap:12px}
- #pageLaporan .f4-analisis-refresh{width:38px;height:38px;min-width:38px}
- #pageLaporan .f4-analisis-refresh span{display:none}
  #pageLaporan .f4-analisis-controls{gap:8px}
  #pageLaporan .f4-analisis-filter select{font-size:12px}
  #pageLaporan .f4-analisis-mode-row{display:grid;gap:7px}

@@ -5278,7 +5278,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const endValue=__f4.globals.document.createElement('input');
     endValue.type='hidden';endValue.id='v33ReportEndValue';endValue.value=initial;
     endPicker.group.append(endValue);
-    period.append(startPicker.group,endPicker.group);
+    const separator=__f4.globals.document.createElement('span');separator.className='v33-period-separator';separator.textContent='s.d';separator.hidden=true;period.append(startPicker.group,separator,endPicker.group);
     const periodBlock=__f4.globals.document.createElement('div');periodBlock.className='f4-report-period-block';
     periodBlock.append(period);row.append(periodBlock);
     const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1].slice(0,3)+' '+(0,__f4.globals.String)(value).slice(0,4);
@@ -5314,20 +5314,23 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const options=__f4.globals.document.createElement('div');options.className='v33-report-options';
     const optionsTrigger=__f4.globals.document.createElement('button');optionsTrigger.type='button';optionsTrigger.className='v33-data-trigger';
     optionsTrigger.setAttribute('aria-expanded','false');optionsTrigger.setAttribute('aria-controls','v33ReportDataBubble');
-    const optionsLabel=__f4.globals.document.createElement('span');optionsLabel.textContent='Pilih data';
+    optionsTrigger.setAttribute('aria-label','Filter data');optionsTrigger.title='Filter data';
     const optionsIcon=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
     optionsIcon.setAttribute('viewBox','0 0 24 24');optionsIcon.setAttribute('width','16');optionsIcon.setAttribute('height','16');optionsIcon.setAttribute('fill','none');optionsIcon.setAttribute('stroke','currentColor');optionsIcon.setAttribute('stroke-width','1.8');optionsIcon.setAttribute('aria-hidden','true');
-    optionsIcon.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';
-    optionsTrigger.append(optionsLabel,optionsIcon);options.append(optionsTrigger);
+    optionsIcon.innerHTML='<path d="M3 4h18l-7 8v6l-4 2v-8z" stroke-linecap="round" stroke-linejoin="round"/>';
+    optionsTrigger.append(optionsIcon);options.append(optionsTrigger);
     selections.id='v33ReportDataBubble';selections.hidden=true;
     const bubbleDoc=__f4.globals.document;
-    const closeData=()=>{selections.hidden=true;optionsTrigger.setAttribute('aria-expanded','false');options.classList.remove('is-above');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
+    const closeData=()=>{selections.hidden=true;optionsTrigger.setAttribute('aria-expanded','false');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
     const outsideData=event=>{if(!options.contains(event.target))closeData();};
     optionsTrigger.addEventListener('click',()=>{
       if(!selections.hidden){closeData();return;}
       dismissPicker();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
-      const anchor=optionsTrigger.getBoundingClientRect(),height=selections.getBoundingClientRect().height;
-      options.classList.toggle('is-above',__f4.window.innerHeight-anchor.bottom<height+10&&anchor.top>height+10);
+      selections.style.maxHeight='none';
+      if(__f4.window.innerHeight-optionsTrigger.getBoundingClientRect().bottom<Math.min(170,selections.scrollHeight+12))optionsTrigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      const anchor=optionsTrigger.getBoundingClientRect();
+      const dock=bubbleDoc.getElementById('f4-direct-dock'),dr=dock?.getBoundingClientRect(),bottom=dr&&dr.height&&dr.top>anchor.bottom?Math.min(__f4.window.innerHeight,dr.top):__f4.window.innerHeight;
+      selections.style.maxHeight=Math.max(1,bottom-anchor.bottom-12)+'px';
       const viewport=__f4.globals.document.documentElement.clientWidth;selections.style.left=__f4.globals.Math.min(0,viewport-anchor.left-selections.offsetWidth-8)+'px';
       bubbleDoc.addEventListener('pointerdown',outsideData,true);
     });
@@ -5347,7 +5350,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
     const csvButton=actions.querySelector('button[onclick*="v10DownloadCSV"]');
-    if(loadButton){loadButton.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg>';loadButton.setAttribute('aria-label','Muat ulang laporan dan saldo');loadButton.title='Muat ulang laporan dan saldo';loadButton.classList.remove('secondary','ghost');loadButton.classList.add('v33-load-report');loadButton.addEventListener('click',()=>v17LoadFinance());}
+    if(loadButton)loadButton.remove();
     let openMemberReport=()=>{};
     if(printButton){
       const doc=__f4.globals.document;
@@ -5487,20 +5490,20 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       }
       head.append(prev,yearTitle,next);popup.append(head,grid);
       __f4.globals.document.body.append(popup);trigger.setAttribute('aria-expanded','true');
+      let triedScroll=false;
       const position=()=>{
         if(!popup.isConnected)return;
-        const rect=trigger.getBoundingClientRect(),w=popup.offsetWidth,h=popup.offsetHeight;
+        let rect=trigger.getBoundingClientRect();const w=popup.offsetWidth;
         const vw=__f4.globals.document.documentElement.clientWidth,vh=__f4.window.innerHeight;
+        if(!triedScroll&&vh-rect.bottom<Math.min(popup.scrollHeight+12,170)){triedScroll=true;trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});rect=trigger.getBoundingClientRect();}
         popup.style.left=__f4.globals.Math.max(8,__f4.globals.Math.min(rect.left,vw-w-8))+'px';
-        const below=vh-rect.bottom-8;
-        const top=below>=h||below>=rect.top-8?rect.bottom+5:rect.top-h-5;
-        popup.style.top=__f4.globals.Math.max(8,__f4.globals.Math.min(top,vh-h-8))+'px';
+        popup.style.top=(rect.bottom+5)+'px';popup.style.maxHeight=Math.max(1,vh-rect.bottom-13)+'px';
       };
       const onOutside=event=>{
         if(!popup.contains(event.target)&&!trigger.contains(event.target))close();
       };
       const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close();trigger.focus({preventScroll:true});}};
-      const onScroll=event=>{if(!popup.contains(event.target))close();};
+      const onScroll=event=>{if(!popup.contains(event.target))position();};
       const close=()=>{
         __f4.globals.document.removeEventListener('pointerdown',onOutside,true);
         __f4.globals.document.removeEventListener('keydown',onKey,true);
@@ -5542,14 +5545,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     endPicker.button.addEventListener('click',()=>openPicker('end',endPicker.button));
     const updateRange=()=>{
       dismissPicker();closeData();
-      endPicker.group.hidden=!combine.checked;
+      endPicker.group.hidden=!combine.checked;separator.hidden=!combine.checked;
       period.classList.toggle('is-range',combine.checked);
       startPicker.label.textContent=combine.checked?'Bulan awal':'Bulan';
       refreshPickerLabels();
     };
     const updateChoice=()=>{
       const total=list.querySelectorAll('input[data-report-section]:checked').length;
-      optionsLabel.textContent='Filter'+(total===__f4.globals.Object.keys(v10Specs).length?'':' · '+total)+($('v29ShowCanceled')?.checked?' · Batal':'');
+      optionsTrigger.setAttribute('aria-label','Filter data: '+total+' jenis dipilih');optionsTrigger.classList.toggle('is-filtered',total!==__f4.globals.Object.keys(v10Specs).length||!!$('v29ShowCanceled')?.checked);
       count.textContent=total+' dari '+__f4.globals.Object.keys(v10Specs).length+' jenis data dipilih';
       all.hidden=total===__f4.globals.Object.keys(v10Specs).length;foot.classList.toggle('is-complete',all.hidden);
       if(total===0)count.textContent='Pilih minimal 1 jenis data';
