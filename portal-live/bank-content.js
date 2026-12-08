@@ -1208,7 +1208,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
     th.className='f4-report-period-label';th.textContent=label;
     tr.appendChild(th);return tr;
   }
-  function v10MakeTable(spec,rows,kind){
+  function v10MakeTable(spec,rows,kind,screen=false){
     const fields=v10ReportFields(spec,kind);
     const baseCount=kind==='setoran'?fields.length:fields.length-1;
     const spans=kind==='mutasi'?[4,2,4,2,2,2]:baseCount===6?v10ReportGridSix:
@@ -1219,12 +1219,12 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
     table.dataset.reportKind=kind;
     if(kind==='setoran'){
       const itemCount=__f4.globals.Math.max(0,fields.length-3);
-      table.style.setProperty('--f4-setoran-min-width',(280+itemCount*38)+'px');
+      table.style.setProperty('--f4-setoran-min-width',(screen?260+itemCount*48:280+itemCount*38)+'px');
     }
     // Jenis barang bisa 11+ kolom; nama dan tanggal tetap cukup lebar.
     const colgroup=__f4.globals.document.createElement('colgroup');
     const columnPercents=kind==='setoran'?
-      [4,32,...(0,__f4.globals.Array)(__f4.globals.Math.max(0,fields.length-3)).fill(58/__f4.globals.Math.max(1,fields.length-3)),6]:
+      [4,screen?25:32,...(0,__f4.globals.Array)(__f4.globals.Math.max(0,fields.length-3)).fill((screen?65:58)/__f4.globals.Math.max(1,fields.length-3)),6]:
       [5,...(spans||(0,__f4.globals.Array)(baseCount).fill(1)).map(units=>
         units/(spans?spans.reduce((sum,n)=>sum+n,0):baseCount)*95)];
     columnPercents.forEach(percent=>{
@@ -1347,7 +1347,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
       const count=__f4.globals.document.createElement('small');count.textContent=(0,__f4.globals.String)(rows.length);count.setAttribute('aria-label',rows.length+' transaksi');
       title.append(name,count);
       const scroll=__f4.globals.document.createElement('div');scroll.className='f4-report-table-scroll';
-      scroll.appendChild(v10MakeTable(spec,rows,key));
+      scroll.appendChild(v10MakeTable(spec,rows,key,true));
       section.append(title);
       if(key==='setoran'){
         const legend=v10MakeCodeLegend();

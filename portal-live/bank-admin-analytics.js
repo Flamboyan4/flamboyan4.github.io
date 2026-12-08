@@ -279,6 +279,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    series.set(key,(series.get(key)||0)+n);
   });
   const entries=[...series.entries()].sort((x,y)=>x[0].localeCompare(y[0]));
+  results.classList.toggle('is-short-trend',entries.length<2);
   const valueLabel=n=>isMoney?fmtRp(n):fmtKg(n);
   if(!entries.length)trendBox.append(node('p','f4-analisis-empty',
    state.trend==='days30'?'Tidak ada setoran dalam 30 hari terakhir.':'Belum ada setoran pada filter ini.'));
