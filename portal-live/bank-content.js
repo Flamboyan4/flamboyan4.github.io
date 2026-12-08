@@ -1310,7 +1310,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
     if($('v37MemberSelect'))v37FillMemberChoices().catch(error=>
       note('v10ReportNotice','Gagal memuat daftar warga: '+(error.message||error),true));
     const r=v10ReportData.ringkasan,summary=$('v10ReportSummary');
-    const resultHeading=$('f4ReportResultTitle');if(resultHeading)resultHeading.textContent='Rincian laporan · '+v10ReportData.periode;
+    const resultHeading=$('f4ReportResultTitle');if(resultHeading){const readable=String(v10ReportData.periode||'').replace(/\b(\d{4})-(0[1-9]|1[0-2])\b/g,(_,year,month)=>new Date(year+'-'+month+'-01T12:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'}));resultHeading.textContent='Rincian laporan'+(readable?' · '+readable:'');}
     summary.replaceChildren(
       v10CompactSummaryMetric('Setoran tercatat',r.jumlahSetoran),v10CompactSummaryMetric('Penjualan',r.jumlahPenjualan),
       v10CompactSummaryMetric('Diterima lapak',rupiah(r.diterima)),v10CompactSummaryMetric('Kas saat laporan',rupiah(r.saldoKasKini))
@@ -1348,7 +1348,9 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
       scroll.appendChild(v10MakeTable(spec,rows,key));
       section.append(title,scroll);area.appendChild(section);
     });
-    if(emptyNames.length){
+    if(emptyNames.length===sections.length){
+      const empty=__f4.globals.document.createElement('p');empty.className='f4-report-empty-message';empty.textContent='Belum ada transaksi untuk periode dan jenis data yang dipilih.';area.append(empty);
+    }else if(emptyNames.length){
       const detail=__f4.globals.document.createElement('details');detail.className='f4-report-empty-group';
       const summary=__f4.globals.document.createElement('summary');
       summary.textContent=emptyNames.length===sections.length
@@ -5261,7 +5263,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     endValue.type='hidden';endValue.id='v33ReportEndValue';endValue.value=initial;
     endPicker.group.append(endValue);
     period.append(startPicker.group,endPicker.group);
-    row.append(period);
+    const periodBlock=__f4.globals.document.createElement('div');periodBlock.className='f4-report-period-block';
+    periodBlock.append(period);row.append(periodBlock);
     const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1].slice(0,3)+' '+(0,__f4.globals.String)(value).slice(0,4);
     const refreshPickerLabels=()=>{
       startPicker.value.textContent=periodLabel(month.value);
@@ -5271,16 +5274,16 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const combineRow=__f4.globals.document.createElement('div');combineRow.className='v33-report-combine';
     const combineLabel=__f4.globals.document.createElement('label');combineLabel.className='v33-report-combine-label';
     const combine=__f4.globals.document.createElement('input');combine.id='v33ReportCombine';combine.type='checkbox';
-    const combineText=__f4.globals.document.createElement('span');combineText.textContent='Gabungkan beberapa bulan';
+    const combineText=__f4.globals.document.createElement('span');combineText.textContent='Rentang bulan';
     combineLabel.append(combine,combineText);
     const canceledFilter=$('v29AuditFilter'),filterField=canceledFilter?.closest('.field');
-    combineRow.append(combineLabel);
+    combineRow.append(combineLabel);periodBlock.prepend(combineRow);
     if(canceledFilter){
       canceledFilter.hidden=false;canceledFilter.classList.remove('hidden');
-      combineRow.append(canceledFilter);
+      canceledFilter.classList.add('f4-report-audit-choice');
       if(filterField)filterField.remove();
     }
-    form.append(row,combineRow);
+    form.append(row);
     const selections=__f4.globals.document.createElement('fieldset');selections.className='v33-report-choices';
     const legend=__f4.globals.document.createElement('legend');legend.textContent='Jenis data laporan';
     selections.append(legend);
@@ -5296,6 +5299,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       label.append(checkbox,text);list.append(label);
     }
     selections.append(list);
+    if(canceledFilter)selections.append(canceledFilter);
     const options=__f4.globals.document.createElement('div');options.className='v33-report-options';
     const optionsTrigger=__f4.globals.document.createElement('button');optionsTrigger.type='button';optionsTrigger.className='v33-data-trigger';
     optionsTrigger.setAttribute('aria-expanded','false');optionsTrigger.setAttribute('aria-controls','v33ReportDataBubble');
@@ -5331,24 +5335,25 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     actions.classList.add('v33-report-actions','f4-control-actions');
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
+    const csvButton=actions.querySelector('button[onclick*="v10DownloadCSV"]');
     if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.add('v33-load-report');}
     if(printButton){
       const doc=__f4.globals.document;
       const dropdown=doc.createElement('div');dropdown.className='f4-report-download';
       const menu=doc.createElement('div');menu.className='f4-report-download-menu';menu.id='f4BankPdfChoices';menu.hidden=true;
-      printButton.removeAttribute('onclick');printButton.type='button';printButton.textContent='Unduh PDF';
+      printButton.removeAttribute('onclick');printButton.type='button';printButton.textContent='Unduh';
       printButton.setAttribute('aria-expanded','false');printButton.setAttribute('aria-controls',menu.id);
       const arrow=doc.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('width','14');arrow.setAttribute('height','14');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';printButton.append(arrow);
       const outside=event=>{if(!dropdown.contains(event.target))close()};
       const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false');doc.removeEventListener('pointerdown',outside,true);};
-      for(const [label,scope] of [['Laporan administrasi','selected'],['Laporan keuangan','finance']]){
+      for(const [label,scope] of [['PDF administrasi','selected'],['PDF keuangan','finance'],['CSV data laporan','csv']]){
         const option=doc.createElement('button');option.type='button';option.textContent=label;
         option.addEventListener('click',()=>{close();printButton.focus({preventScroll:true});
-          if(scope==='selected'&&!list.querySelector('input[data-report-section]:checked')){note('v10ReportNotice','Pilih minimal satu jenis data laporan.',true);return;}
-          v10PrintReport(scope);
+          if(scope!=='finance'&&!list.querySelector('input[data-report-section]:checked')){note('v10ReportNotice','Pilih minimal satu jenis data laporan.',true);return;}
+          if(scope==='csv')v10DownloadCSV();else v10PrintReport(scope);
         });menu.append(option);
       }
-      printButton.replaceWith(dropdown);dropdown.append(printButton,menu);
+      printButton.replaceWith(dropdown);dropdown.append(printButton,menu);if(csvButton)csvButton.remove();
       printButton.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;printButton.setAttribute('aria-expanded','true');doc.addEventListener('pointerdown',outside,true);menu.querySelector('button')?.focus({preventScroll:true});};
       dropdown.addEventListener('focusout',event=>{if(!dropdown.contains(event.relatedTarget))close();});
       dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();printButton.focus({preventScroll:true});}});
@@ -5371,7 +5376,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     // Independent print tool; it never narrows the normal admin report tables.
     const individual=__f4.globals.document.createElement('section');individual.className='f4-single-member-control';
     const memberHeading=__f4.globals.document.createElement('strong');memberHeading.textContent='Laporan per warga';
-    const memberInfo=__f4.globals.document.createElement('small');memberInfo.textContent='Seluruh riwayat penimbangan dan grafik';
+    const memberInfo=__f4.globals.document.createElement('small');memberInfo.textContent='Riwayat setoran lengkap, tanpa filter periode';
     const memberFields=__f4.globals.document.createElement('div');memberFields.className='f4-single-member-fields';
     const memberSelect=__f4.globals.document.createElement('select');memberSelect.id='v37MemberSelect';
     memberSelect.setAttribute('aria-label','Pilih warga untuk laporan setoran');
@@ -5519,13 +5524,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     combine.addEventListener('change',updateRange);
     const updateChoice=()=>{
       const total=list.querySelectorAll('input[data-report-section]:checked').length;
-      optionsLabel.textContent='Data ('+total+'/'+__f4.globals.Object.keys(v10Specs).length+')';
+      optionsLabel.textContent='Data '+total+'/'+__f4.globals.Object.keys(v10Specs).length+($('v29ShowCanceled')?.checked?' · Batal':'');
       count.textContent=total+' dari '+__f4.globals.Object.keys(v10Specs).length+' jenis data dipilih';
       all.hidden=total===__f4.globals.Object.keys(v10Specs).length;
       if(total===0)count.textContent='Pilih minimal 1 jenis data';
       if(v10ReportData)v10RenderReport();
     };
     list.addEventListener('change',updateChoice);
+    $('v29ShowCanceled')?.addEventListener('change',updateChoice);
     // CSV respects the selected sections; the independent finance PDF does not.
     actions.addEventListener('click',e=>{
       const button=e.target.closest('button');
