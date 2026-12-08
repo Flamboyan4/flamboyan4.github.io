@@ -4277,8 +4277,8 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-tabs button.is-active{background:transparent;color:var(--f4-bank-primary,#087c6c);border-bottom-color:var(--f4-bank-primary,#087c6c);box-shadow:none}
 #pageLaporan .f4-analisis-tabs button:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
 #pageLaporan>.f4-analisis-official-off,#pageLaporan #f4-analisis-content[hidden],#pageLaporan #f4-analisis-status[hidden],#pageLaporan #f4-analisis-selection[hidden]{display:none}
-#pageLaporan .f4-analisis-content{display:grid;gap:16px;min-width:0}
-#pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#pageLaporan .f4-analisis-content{display:grid;gap:var(--f4-grid-gap);min-width:0}
+#pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--f4-control-gap)}
 #pageLaporan .f4-analisis-filter{display:grid;align-content:start;gap:5px;min-width:0;margin:0}
 #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 var(--f4-report-month-width);max-width:100%}
 #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:176px}
@@ -4293,18 +4293,19 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-mode-row>.f4-analisis-filter{width:100%}
 #pageLaporan .f4-analisis-status{padding:11px 13px;border-radius:var(--f4-report-field-radius);background:#e7f6ec;color:#176341;font-size:var(--f4-report-small);line-height:1.5}
 #pageLaporan .f4-analisis-status.is-error{background:#fff2e8;color:#985321}
-#pageLaporan .f4-analisis-results{display:grid;gap:16px;min-width:0}
-#pageLaporan .f4-analisis-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;min-width:0;width:100%;padding:16px;border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);box-sizing:border-box}
-#pageLaporan .f4-analisis-metric{min-width:0;padding:0;border:0;border-radius:0;background:transparent}
+/* Use the existing shared twelve-track .f4-grid, not independent panel grids. */
+#pageLaporan .f4-analisis-results{align-content:start}
+#pageLaporan .f4-analisis-metrics{display:grid;grid-template-columns:subgrid;column-gap:inherit;row-gap:var(--f4-grid-gap-compact);min-width:0;padding:var(--f4-space-4);border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);box-sizing:border-box}
+#pageLaporan .f4-analisis-metric{grid-column:span 3;min-width:0;padding:0;border:0;border-radius:0;background:transparent}
 #pageLaporan .f4-analisis-metric-head{display:flex;align-items:center;gap:7px;color:#477360;font-size:var(--f4-report-body);line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 #pageLaporan .f4-analisis-metric-head svg{width:17px;height:17px;flex:none;color:var(--f4-bank-leaf,#43a047)}
 #pageLaporan .f4-analisis-metric:nth-child(2) .f4-analisis-metric-head svg{color:var(--f4-bank-teal,var(--f4-bank-primary,#087c6c))}
 #pageLaporan .f4-analisis-metric:nth-child(3) .f4-analisis-metric-head svg{color:#b58400}
 #pageLaporan .f4-analisis-metric:nth-child(4) .f4-analisis-metric-head svg{color:var(--f4-bank-blue,#5969da)}
 #pageLaporan .f4-analisis-metric strong{display:block;overflow-wrap:anywhere;color:#185b3f;font-size:var(--f4-report-metric);line-height:1.2;margin-top:5px;font-weight:700;font-variant-numeric:tabular-nums}
-#pageLaporan .f4-analisis-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;min-width:0;align-items:stretch}
-#pageLaporan .f4-analisis-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;align-items:start}
-#pageLaporan .f4-analisis-panel{box-sizing:border-box;min-width:0;border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);padding:16px;background:#fff}
+#pageLaporan .f4-analisis-results>.f4-analisis-panel{grid-column:span 6}
+#pageLaporan .f4-analisis-panel{box-sizing:border-box;min-width:0;border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);padding:var(--f4-space-4);background:#fff}
+#pageLaporan .f4-analisis-results>:is(.f4-analisis-people,.f4-analisis-detail){align-self:start}
 #pageLaporan .f4-analisis-panel h3{margin:0;color:#174d34;font-size:var(--f4-report-panel-title);line-height:1.3;font-weight:650}
 #pageLaporan .f4-analisis-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:var(--f4-report-secondary);flex:none}
 #pageLaporan .f4-analisis-panel-head small{color:#698173;font-size:var(--f4-report-small);line-height:1.4}
@@ -4378,8 +4379,8 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 @media(max-width:900px){
  #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 min(var(--f4-report-month-width),calc(50% - 16px))}
  #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(n+4){flex-basis:min(176px,calc(50% - 4px))}
- #pageLaporan .f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:16px}
- #pageLaporan .f4-analisis-charts,#pageLaporan .f4-analisis-lower{grid-template-columns:minmax(0,1fr)}
+ #pageLaporan .f4-analisis-metric{grid-column:span 6}
+ #pageLaporan .f4-analisis-results>.f4-analisis-panel{grid-column:1/-1}
  #pageLaporan .f4-analisis-people,#pageLaporan .f4-analisis-detail{height:auto;overflow:visible}
  #pageLaporan .f4-analisis-people-list{flex:none;max-height:400px;overflow-y:auto;overscroll-behavior:contain}
  #pageLaporan .f4-analisis-detail-list{max-height:none;overflow:visible;flex:none}
@@ -4388,13 +4389,11 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 @media(max-width:520px){
  #pageLaporan .f4-analisis-toprow{margin:8px 0 12px}
  #pageLaporan .f4-analisis-tabs{max-width:100%;margin:0}
- #pageLaporan .f4-analisis-content{gap:12px}
- #pageLaporan .f4-analisis-controls{gap:8px}
+ #pageLaporan .f4-analisis-content{gap:var(--f4-grid-gap-compact)}
  #pageLaporan .f4-analisis-mode-row{gap:6px}
  #pageLaporan .f4-analisis-ranking{gap:4px}
  #pageLaporan .f4-analisis-ranking button{flex:0 1 auto;min-width:0;padding:6px 10px;white-space:nowrap}
  #pageLaporan .f4-analisis-mode-row>.f4-analisis-filter{width:100%}
- #pageLaporan .f4-analisis-panel{padding:16px}
  #pageLaporan .f4-analisis-trend-panel{height:auto}
  #pageLaporan .f4-analisis-types{height:auto;min-height:0}
  #pageLaporan .f4-analisis-type-layout{grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden}

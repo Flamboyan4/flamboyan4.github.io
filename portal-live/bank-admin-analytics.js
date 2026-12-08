@@ -205,13 +205,12 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
     value:mine.reduce((sum,x)=>sum+x.estimate,0),records:mine.length};
   }).sort((a,b)=>b[state.ranking]-a[state.ranking]||b.weight-a.weight||a.name.localeCompare(b.name,'id'));
   const results=$(cls+'-results');results.replaceChildren();
-  const metrics=node('div','f4-analisis-metrics');metrics.id=cls+'-section-summary';
+  const metrics=node('div','f4-analisis-metrics f4-span-full');metrics.id=cls+'-section-summary';
   add(metrics,makeMetric('scale','Berat',fmtKg(totalKg)),
     makeMetric('chart','Setoran',fmtInt(filtered.length)),
     makeMetric('users','Warga aktif',fmtInt(uniqueActive.size)+' / '+fmtInt(state.member?1:d.members.length)),
     makeMetric('package','Terbanyak',categories[0]?.name||'—'));
   results.append(metrics);
-  const charts=node('div','f4-analisis-charts');
   const trendBox=node('section','f4-analisis-panel f4-analisis-trend-panel');trendBox.id=cls+'-section-trend';
   const trendHead=node('div','f4-analisis-panel-head');
   const trendIntro=node('h3','','Tren Setoran');
@@ -401,8 +400,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   }
   layout.append(donutBox,list);typeBox.append(layout);
   if(categories.length>4)typeBox.append(node('p','f4-analisis-type-note',categories.length+' jenis · geser daftar'));
-  charts.append(trendBox,typeBox);results.append(charts);
-  const lower=node('div','f4-analisis-lower');results.append(lower);
+  results.append(trendBox,typeBox);
   const rankSection=node('section','f4-analisis-panel f4-analisis-people');rankSection.id=cls+'-section-people';
   const peopleHeading=add(node('div','f4-analisis-panel-head'),node('h3','','Peringkat Warga'));
   rankSection.append(peopleHeading);
@@ -436,7 +434,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   rankSection.append(rankList);
   if(!ranks.length)rankSection.append(node('p','f4-analisis-empty','Daftar anggota tidak tersedia.'));
 
-  lower.append(rankSection);
+  results.append(rankSection);
   const detailBox=node('section','f4-analisis-panel f4-analisis-detail');detailBox.id=cls+'-section-detail';
   const detailHead=add(node('div','f4-analisis-panel-head'),node('h3','','Rincian'),
    node('small','',fmtInt(filtered.length)+' setoran'));
@@ -463,7 +461,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
     wrap.append(list);if(state.member&&r.member===state.member&&i===0)wrap.open=true;detailList.append(wrap);
    });
   }
-  detailBox.append(detailList);lower.append(detailBox);
+  detailBox.append(detailList);results.append(detailBox);
  }
  function mount(){
   const report=$('pageLaporan');if(!report)return false;
@@ -485,7 +483,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
 
   const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
-  const results=node('div','f4-analisis-results');results.id=cls+'-results';
+  const results=node('div','f4-grid f4-analisis-results');results.id=cls+'-results';
   controls.append(selection);
   content.append(controls,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
