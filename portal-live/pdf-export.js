@@ -117,6 +117,14 @@ async function makeFrame(s,html,options){
  '\n.f4-pdf-flow .f4-standard-title{text-align:center;margin:0 0 7pt;padding:0}.f4-pdf-flow .f4-standard-title h1{font:700 11pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 3pt;color:#172033}.f4-pdf-flow .f4-standard-title p{font:400 8pt/1.2 Arial,Helvetica,sans-serif;margin:0;color:#475569}'+
  '\n.f4-pdf-flow .f4-standard-approval{display:block;width:100%;text-align:right;font:700 8pt/1.3 Arial,Helvetica,sans-serif;color:#172033;margin:8pt 0 0;padding:0;break-inside:avoid;page-break-inside:avoid;white-space:normal}'+
  '\n.f4-standard-paper .f4-pdf-flow :is(#report-print-area,#v10Print,#v27PrintReport){box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0}';
+ // Bank administration uses the standard paper's narrower printable area.
+ // Keep print-only layout independent of screen widths and allow dense numeric cells to wrap.
+ if(parsed.body.classList.contains('f4-bank-print-admin')&&parsed.querySelector('#v10Print'))style.textContent+=
+ '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print{display:block;position:static;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;margin:0;padding:0;overflow:visible}'+
+ '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print table{display:table;box-sizing:border-box;width:calc(100% - 1mm);min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;overflow:visible}'+
+ '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print table:is([data-report-kind],.f4-admin-report-table,.f4-single-member-table) :is(th,td){box-sizing:border-box;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}'+
+ '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print :is(.f4-admin-print-metric,.f4-bank-code-grid>span){min-width:0;white-space:normal;overflow-wrap:anywhere}'+
+ '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print .f4-admin-print-metric strong{white-space:normal;overflow-wrap:anywhere}';
  d.head.append(style);d.body.className=parsed.body.className;
  clean(parsed.body);parsed.body.querySelectorAll('style,link,base').forEach(n=>n.remove());
  const source=el(d,'div');for(const n of [...parsed.body.childNodes])source.append(d.importNode(n,true));
@@ -131,17 +139,18 @@ async function makeFrame(s,html,options){
 }
 function paginate(d,source,spec){
  const pages=[];let page,flow,wrappers;
- const contentH=(spec.h-spec.t-spec.b)*px;
  function next(){page=el(d,'section','f4-pdf-paper');flow=el(d,'div','f4-pdf-flow');if(spec.header){page.classList.add('f4-standard-paper');page.append(spec.header.cloneNode(true))}page.append(flow);d.body.append(page);pages.push(page);wrappers=new Map()}
  function host(path){let h=flow;for(const n of path){let c=wrappers.get(n);if(!c){c=n.cloneNode(false);h.append(c);wrappers.set(n,c)}h=c}return h}
  const hasContent=()=>!!flow.textContent.trim()||!!flow.querySelector('img,table,svg');
- function fit(){return flow.getClientRects().length>0&&flow.scrollHeight<=Math.ceil(contentH)+1&&flow.scrollWidth<=Math.ceil((spec.w-spec.l-spec.r)*px)+2}
+ function fit(){return flow.getClientRects().length>0&&flow.clientHeight>0&&flow.clientWidth>0&&flow.scrollHeight<=flow.clientHeight+1&&flow.scrollWidth<=flow.clientWidth+1}
  function prune(path){for(let i=path.length-1;i>=0;i--){const n=path[i],c=wrappers.get(n);if(c&&!c.childNodes.length){c.remove();wrappers.delete(n)}else break}}
  function attempt(n,path){const c=n.cloneNode(true);host(path).append(c);if(fit())return true;c.remove();prune(path);return false}
  function newIfContent(){if(hasContent())next()}
  function table(n,path){
   const bodyRows=[...n.tBodies].flatMap(t=>[...t.rows]);const foot=[...n.tFoot?.rows||[]];const groups=[];
-  for(let i=0;i<bodyRows.length;){let end=i+1;for(let k=i;k<end&&k<bodyRows.length;k++)for(const cell of bodyRows[k].cells)end=Math.max(end,k+Math.max(1,cell.rowSpan));groups.push({rows:bodyRows.slice(i,end),foot:false});i=end}
+  // Keep date/period labels with the following data row; do not strand a heading.
+  for(let i=0;i<bodyRows.length;){let end=i+1;if(bodyRows[i].matches('.f4-report-period-row')&&end<bodyRows.length)end++;
+   for(let k=i;k<end&&k<bodyRows.length;k++)for(const cell of bodyRows[k].cells)end=Math.max(end,k+Math.max(1,cell.rowSpan));groups.push({rows:bodyRows.slice(i,end),foot:false});i=end}
   if(foot.length)groups.push({rows:foot,foot:true});
   if(!groups.length){newIfContent();if(!attempt(n,path))throw Error('Tabel terlalu besar untuk ukuran kertas.');return}
   let t=null,count=0;
@@ -162,7 +171,7 @@ function paginate(d,source,spec){
   if(n.children.length&&!n.matches('img,svg,.f4-jersey-appendix')){
    for(const child of [...n.childNodes])place(child,[...path,n]);return;
   }
-  throw Error('Ada bagian laporan yang melebihi ukuran kertas. Data tidak dipotong.');
+  throw Error('Bagian laporan ('+n.tagName.toLowerCase()+') melebihi ukuran kertas. Data tidak dipotong.');
  }
  next();for(const n of [...source.childNodes])place(n);
  if(!hasContent()&&pages.length>1){pages.pop().remove()}
