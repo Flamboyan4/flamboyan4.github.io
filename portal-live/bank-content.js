@@ -5214,7 +5214,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }catch(error){
       note('v10ReportNotice','Gagal mencetak setoran warga: '+(error.message||error),true);
     }finally{
-      button.disabled=!select?.value;button.textContent='PDF + Grafik';
+      button.disabled=!select?.value;button.textContent='Unduh PDF';
     }
   }
   function v33SetupReportControls(){
@@ -5304,8 +5304,23 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
     if(loadButton)loadButton.textContent='Muat Laporan';
-    if(printButton)printButton.textContent='Unduh PDF';
-    const financePrint=__f4.globals.document.createElement('button');financePrint.type='button';financePrint.className='secondary';financePrint.textContent='PDF Keuangan';financePrint.addEventListener('click',()=>v10PrintReport('finance'));
+    if(printButton){
+      const doc=__f4.globals.document;
+      const dropdown=doc.createElement('div');dropdown.className='f4-report-download';
+      const menu=doc.createElement('div');menu.className='f4-report-download-menu';menu.id='f4BankPdfChoices';menu.hidden=true;
+      printButton.removeAttribute('onclick');printButton.type='button';printButton.textContent='Unduh PDF';
+      printButton.setAttribute('aria-expanded','false');printButton.setAttribute('aria-controls',menu.id);
+      const arrow=doc.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('width','14');arrow.setAttribute('height','14');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';printButton.append(arrow);
+      const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false')};
+      for(const [label,scope] of [['Laporan administrasi','selected'],['Laporan keuangan','finance']]){
+        const option=doc.createElement('button');option.type='button';option.textContent=label;
+        option.addEventListener('click',()=>{close();printButton.focus();v10PrintReport(scope)});menu.append(option);
+      }
+      printButton.replaceWith(dropdown);dropdown.append(printButton,menu);
+      printButton.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;printButton.setAttribute('aria-expanded','true');menu.querySelector('button')?.focus();};
+      dropdown.addEventListener('focusout',event=>{if(!dropdown.contains(event.relatedTarget))close();});
+      dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();printButton.focus();}});
+    }
     // Cetak dan ekspor berada di atas posisi dana, grafik, dan rincian.
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
@@ -5330,14 +5345,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberSelect.setAttribute('aria-label','Pilih warga untuk laporan setoran');
     memberSelect.append(new __f4.globals.Option('Pilih warga',''));
     const memberPrint=__f4.globals.document.createElement('button');memberPrint.type='button';
-    memberPrint.id='v37MemberPrint';memberPrint.textContent='PDF + Grafik';memberPrint.disabled=true;
+    memberPrint.id='v37MemberPrint';memberPrint.textContent='Unduh PDF';memberPrint.disabled=true;
     memberSelect.addEventListener('change',()=>{memberPrint.disabled=!memberSelect.value;});
     memberSelect.addEventListener('focus',()=>v37FillMemberChoices().catch(error=>
       note('v10ReportNotice','Gagal memuat warga: '+(error.message||error),true)));
     memberPrint.addEventListener('click',v37PrintIndividual);
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
-    form.append(options,actions,financePrint,individual);
+    form.append(options,actions,individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);
     // A single results surface groups the summary and transaction accordions.
