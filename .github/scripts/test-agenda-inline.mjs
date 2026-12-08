@@ -6,7 +6,7 @@ assert.ok(start>=0&&end>start);
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 try{
  const page=await browser.newPage({viewport:{width:1366,height:800}});
- const admin=readFileSync('superadmin/index.html','utf8'),styles=[...admin.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+ const admin=readFileSync('superadmin/index.html','utf8'),styles=[...admin.replace(/<noscript\b[\s\S]*?<\/noscript>/gi,'').matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
  const modern=readFileSync('portal-live/modern-portals.css','utf8'),native=readFileSync('portal-live/portal-native-controls.css','utf8');
  await page.setContent('<style>'+styles+'\n'+modern+'\n'+native+'</style><main id="f4-account-page"><div style="width:1008px;max-width:100%"><p class="f4-admin-note">2 data</p><div class="f4-obligation-scroll"><table class="f4-obligation-grid" data-module="agenda"><thead><tr>'+['No','Nama kegiatan','Tanggal','Jam (WIB)','Lokasi','Status','Aksi'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody></tbody></table></div></div></main>');
  await page.locator('#f4-account-page').evaluate(e=>{e.style.display='block';e.style.width='1008px';e.style.minHeight='0'});
