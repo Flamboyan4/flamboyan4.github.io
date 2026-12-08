@@ -69,12 +69,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   <script type="application/f4-source" data-f4-id="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js" data-f4-src="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js" data-f4-external></script>
   <!-- PapaParse untuk membaca Google Sheets CSV -->
   <script type="application/f4-source" data-f4-id="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js" data-f4-src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js" data-f4-external></script>
-<script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261203-resident-agenda-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261208-agenda-media-v2"></script>
 
   
   <link rel="stylesheet" href="/portal-live/home-base.css?v=20261204-studio-portal-v22"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261205-account-clean-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261203-desktop-width-v1">
-<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261204-studio-agenda-v23">
+<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261204-studio-agenda-v23"><link rel="stylesheet" href="/portal-live/agenda-calendar-export.css?v=20261208-calendar-v1">
 
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -380,6 +380,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <h4 class="f4-agenda-desktop-heading font-bold text-slate-800 text-base mb-3 flex items-center space-x-1.5">
             <i data-lucide="list-todo" class="w-4 h-4 text-indigo-600"></i>
             <span>Agenda Berikutnya</span>
+            <button type="button" data-agenda-export class="f4-agenda-export-trigger" style="margin-left:auto" aria-label="Bagikan kalender kegiatan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg><span>Bagikan kalender</span></button>
           </h4>
 
           <div id="f4-mobile-agenda">
@@ -387,6 +388,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
               <div><p data-agenda-month>Agenda warga</p><h3>Agenda warga</h3></div>
               <div class="f4-mobile-agenda-controls">
                 <button type="button" data-agenda-today>Hari ini</button>
+                <button type="button" data-agenda-export class="f4-agenda-export-trigger" aria-label="Bagikan kalender kegiatan" title="Bagikan kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg></button>
                 <button type="button" data-agenda-calendar aria-expanded="false" aria-controls="calendar-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 11h18m-13 4h3m-3 3h7"/></svg> Kalender</button>
               </div>
             </div>
@@ -1025,7 +1027,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   
 
   <!-- SCRIPT KONTROL LOGIKA PORTAL -->
-  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261207-auto-update-v1"></script>
+  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261208-calendar-export-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/payment-footer.js" data-f4-src="/portal-live/payment-footer.js?v=20261127-desktop-payment-v54" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261127-unified-controls-v25"></script><script src="/portal-live/direct-shell.js?v=20261207-auto-update-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261127-desktop-payment-v54"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/home-accessibility.js" data-f4-src="/portal-live/home-accessibility.js?v=20261127-first-paint-v5"></script>
