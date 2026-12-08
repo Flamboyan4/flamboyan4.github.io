@@ -4823,17 +4823,28 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const table=v10MakeTable(spec,rows,key);
       if(key==='setoran'){
         const active=rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||'')));
-        const fields=v10ReportFields(spec,key),foot=table.createTFoot().insertRow();
-        const total=foot.insertCell();total.colSpan=2;total.textContent='Total aktif (kg)';
-        fields.slice(2).forEach(([field])=>{
-          const cell=foot.insertCell();cell.classList.add('f4-report-num');
-          const grams=active.reduce((sum,row)=>sum+Math.round((Number(row[field])||0)*1000),0);
-          if(!grams&&field.startsWith('item_')){cell.classList.add('f4-report-empty-cell');}
-          else cell.textContent=(grams/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
-        });
+        const fields=v10ReportFields(spec,key);
+        const appendTotals=(foot,records,label)=>{
+          const total=foot.insertCell();total.colSpan=2;total.textContent=label;
+          fields.slice(2).forEach(([field])=>{
+            const cell=foot.insertCell();cell.classList.add('f4-report-num');
+            const grams=records.reduce((sum,row)=>sum+Math.round((Number(row[field])||0)*1000),0);
+            if(!grams&&field.startsWith('item_'))cell.classList.add('f4-report-empty-cell');
+            else cell.textContent=(grams/1000).toLocaleString('id-ID',{maximumFractionDigits:3});
+          });
+        };
+        if(groups.length>1){
+          const tbody=table.tBodies[0],periodRows=[...tbody.querySelectorAll('.f4-report-period-row')];
+          groups.forEach((group,i)=>{
+            const subtotal=__f4.globals.document.createElement('tr');subtotal.className='f4-report-period-total';
+            appendTotals(subtotal,group.rows.filter(row=>!/batal/i.test(String(row.status||'')+' '+String(row.penjualan||''))),'Subtotal aktif');
+            tbody.insertBefore(subtotal,periodRows[i+1]||null);
+          });
+        }
+        appendTotals(table.createTFoot().insertRow(),active,'Total aktif (kg)');
       }
       root.append(heading,table);
-      if(key==='setoran'){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Penanda abu-abu = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
+      if(key==='setoran'){const legend=v10MakeCodeLegend();if(legend){const unit=legend.querySelector('p');if(unit)unit.textContent+=' Tanda (–) = tidak ada setoran jenis tersebut.';root.appendChild(legend);}}
     });
     if(!incl&&selected.some(section=>section.key==='mutasi')){const p=__f4.globals.document.createElement('p');p.textContent='Riwayat tabungan aktif: kredit penjualan batal dan pembalikannya tidak ditampilkan. Ini bukan rekonsiliasi saldo buku tabungan; gunakan mode sertakan transaksi dibatalkan untuk jejak lengkap.';root.append(p);}
     if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Mode audit: transaksi batal serta pasangan kredit dan pembalikannya ditampilkan sebagai jejak riwayat, bukan tambahan saldo sah.';root.appendChild(note);}

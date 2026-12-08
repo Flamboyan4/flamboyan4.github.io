@@ -434,78 +434,147 @@ async function renderBankAdminVector(s,d){
  }
  function tableSection(table,label){
   const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
-  if(!headers.length)return;
-  if(!body.length&&!foot.length||body.length===1&&body[0].querySelector('.f4-report-empty')&&!foot.length)return;
-  const count=[...headers[0].cells].reduce((sum,c)=>sum+c.colSpan,0);
-  const dense=count>=10;
-  let weights=[...table.querySelectorAll('colgroup col')].map(c=>parseFloat(c.style.width)||1);
-  if(weights.length!==count)weights=Array(count).fill(1);
-  // Preserve portrait, but give small codes and numeric values usable space.
-  const deposits=table.dataset.reportKind==='setoran';
-  if(deposits&&count>=4){
-   // Allocate space to actual numeric content rather than equally narrow cells.
-   const all=[...headers,...body,...foot].filter(row=>row.cells.length===count);
-   const widths=Array.from({length:count-3},(_,i)=>Math.max(20,...all.map(row=>measure(norm(row.cells[i+2].textContent),8.5,row===headers[0])+5)));
-   const totalW=Math.max(32,...all.map(row=>measure(norm(row.cells[count-1].textContent),8.5,true)+7));
-   const noW=23,nameW=Math.max(BW*.23,BW-noW-totalW-widths.reduce((n,w)=>n+w,0));
-   weights=[noW,nameW,...widths,totalW];
-  }
-  const sum=weights.reduce((a,b)=>a+b,0),xs=[M];for(const v of weights)xs.push(xs.at(-1)+BW*v/sum);
-  const fs=dense?8.5:9.5,pad=dense?2.2:4,leading=fs*1.27;
-  function model(row,kind){
+  if(!headers.length||(!body.length&&!foot.length)||body.length===1&&body[0].querySelector('.f4-report-empty')&&!foot.length)return;
+  const count=[...headers[0].cells].reduce((n,c)=>n+c.colSpan,0),deposits=table.dataset.reportKind==='setoran';
+  const fs=deposits?9:10,pad=deposits?2.5:5,lead=fs+2;
+  function readRow(row,kind){
+   const period=row.classList.contains('f4-report-period-row'),subtotal=row.classList.contains('f4-report-period-total');
    let col=0;
-   const cells=[...row.cells].map((c,i)=>{
-    const l=xs[col],r=xs[col+c.colSpan];col+=c.colSpan;if(!Number.isFinite(r))throw Error('Struktur kolom laporan tidak sesuai.');
-    const period=row.classList.contains('f4-report-period-row'),canceled=row.classList.contains('f4-report-row-canceled');
-    const bold=kind==='head'||period||kind==='foot'||deposits&&col===count;
-    const marker=c.classList.contains('f4-report-empty-cell');
-    const raw=norm(c.textContent);
-    const val=raw+(canceled&&i===1?' (Batal)':'');
-    const missing=!raw&&!marker&&kind!=='head'&&!period;
-    const numeric=c.classList.contains('f4-report-num')&&i!==0;
-    const align=period||kind==='foot'&&i===0?'left':marker||missing||i===0?'center':kind==='head'?(deposits?'center':numeric?'right':c.classList.contains('f4-report-center')?'center':'left'):numeric?'right':c.classList.contains('f4-report-center')?'center':'left';
-    const width=r-l-2*pad;
-    let size=fs;
-    if(numeric&&val)while(size>7.5&&measure(val,size,bold)>width-.6)size-=.25;
-    return {l,r,bold,align,marker,missing,size,lines:wrap(missing?'–':val,Math.max(3,width),size,bold)};
+   const cells=[...row.cells].map(c=>{
+    const start=col;col+=c.colSpan;
+    const raw=norm(c.textContent),marker=c.classList.contains('f4-report-empty-cell');
+    const numeric=c.classList.contains('f4-report-num')&&start!==0;
+    return {start,span:c.colSpan,raw,marker,numeric,center:c.classList.contains('f4-report-center'),empty:!raw&&!marker};
    });
    if(col!==count)throw Error('Jumlah kolom laporan tidak sesuai.');
-   return {cells,kind,period:row.classList.contains('f4-report-period-row'),height:Math.max(18,Math.max(...cells.map(c=>c.lines.length))*leading+2*pad+2)};
+   return {cells,kind,period,subtotal,canceled:row.classList.contains('f4-report-row-canceled')};
   }
-  const hm=headers.map(r=>model(r,'head')),bm=body.map(r=>model(r,'body')),fm=foot.map(r=>model(r,'foot'));
-  function draw(row){
-   const isHead=row.kind==='head',isTotal=row.kind==='foot';
-   // White paper. Only the dense weighing matrix needs vertical grid rules.
-   // Finance tables use horizontal rules and white space, with black ink throughout.
-   for(const c of row.cells){
-    const x=c.align==='right'?c.r-pad:c.align==='center'?(c.l+c.r)/2:c.l+pad;
-    let top=y+(row.height-c.lines.length*leading)/2;
-    if(c.marker){
-     const mw=Math.min(9,(c.r-c.l)*.48);
-     rect((c.l+c.r-mw)/2,y+(row.height-5)/2,mw,5,'#d5d5d5');
-    }else for(const l of c.lines){text(l,x,top,c.size,c.bold,c.missing?muted:ink,c.align);top+=leading}
-    if(deposits)line(c.l,y,c.l,y+row.height,.32,grid);
+  const hh=headers.map(row=>readRow(row,'head')),bb=body.map(row=>readRow(row,'body')),ff=foot.map(row=>readRow(row,'foot'));
+  const all=[...hh,...bb,...ff];
+  function cellWidth(c,row){
+   const bold=row.kind==='head'||row.kind==='foot'||row.subtotal||deposits&&c.start===count-1;
+   return measure(c.raw,fs,bold)+2*pad+1;
+  }
+  let widths=[...table.querySelectorAll('colgroup col')].map(c=>parseFloat(c.style.width)||1);
+  if(widths.length!==count)widths=Array(count).fill(1);
+  if(deposits&&count>=4){
+   const noW=Math.max(22,...all.flatMap(row=>row.cells.filter(c=>c.start===0&&c.span===1).map(c=>cellWidth(c,row))));
+   const totalW=Math.max(42,...all.flatMap(row=>row.cells.filter(c=>c.start===count-1&&c.span===1).map(c=>cellWidth(c,row))));
+   const kindW=Array.from({length:count-3},(_,i)=>Math.max(20,...all.flatMap(row=>row.cells.filter(c=>c.start===i+2&&c.span===1).map(c=>cellWidth(c,row)))));
+   const nameW=BW-noW-totalW-kindW.reduce((a,b)=>a+b,0);
+   // Never silently squeeze numbers into unreadable characters.
+   if(nameW<90){
+    // Print adjacent category panels with repeated names/periods; total only on final panel.
+    const maxBody=BW-noW-100-totalW;let start=2;
+    if(maxBody<20)throw Error('Margin laporan terlalu lebar untuk matriks penimbangan.');
+    while(start<count-1){
+     let end=start,used=0;
+     while(end<count-1&&used+kindW[end-2]<=maxBody){used+=kindW[end-2];end++}
+     if(end===start)throw Error('Angka setoran terlalu panjang untuk satu kolom.');
+     renderPanel(start,end,noW,totalW,kindW.slice(start-2,end-2),end===count-1);
+     start=end;
+    }
+    return;
    }
-   if(deposits)line(W-M,y,W-M,y+row.height,.32,grid);
-   y+=row.height;
-   line(M,y,W-M,y,isHead||isTotal||row.period?.55:.28,grid);
+   renderPanel(2,count-1,noW,totalW,kindW,true);return;
   }
-  const headerH=hm.reduce((a,b)=>a+b.height,0);
-  function begin(continued=false){heading(label+(continued?' (lanjutan)':''));line(M,y,W-M,y,.55,grid);hm.forEach(draw)}
-  const firstH=(bm[0]?.height||fm[0]?.height||0)+(bm[0]?.period?(bm[1]?.height||0):0);
-  need(headerH+firstH+32);begin();
-  const rows=[...bm,...fm];
-  for(let i=0;i<rows.length;i++){
-   const r=rows[i],pair=r.period||rows[i+1]?.kind==='foot'?(rows[i+1]?.height||0):0;
-   if(y+r.height+pair>bottom){start();begin(true);if(deposits&&!r.period&&r.kind!=='foot'){const prev=rows.slice(0,i).reverse().find(row=>row.period);if(prev&&y+prev.height+r.height+pair<=bottom)draw(prev)}}
-   if(y+r.height+pair>bottom)throw Error('Satu baris tabel terlalu tinggi untuk satu halaman.');
-   draw(r);
-  }y+=13;
+  // Financial ledgers reserve measured widths for amounts and dates.
+  const numericCols=Array.from({length:count},(_,i)=>all.some(row=>row.cells.some(c=>c.start===i&&c.span===1&&c.numeric)));
+  const base=widths.reduce((a,b)=>a+b,0),fixed=widths.map((w,i)=>numericCols[i]||i===0?Math.max(i===0?22:36,...all.flatMap(row=>row.cells.filter(c=>c.start===i&&c.span===1).map(c=>cellWidth(c,row)))):0);
+  const fixedSum=fixed.reduce((a,b)=>a+b,0),freeWeight=widths.reduce((n,w,i)=>n+(fixed[i]?0:w),0);
+  if(fixedSum<BW*.68&&freeWeight)widths=widths.map((w,i)=>fixed[i]||(BW-fixedSum)*w/freeWeight);
+  else widths=widths.map(w=>BW*w/base);
+  renderGrid(all,widths,label,false);
+  function renderPanel(from,to,noW,totalW,kindWidths,last){
+   const totalColumn=last?totalW:0;
+   const nameW=BW-noW-totalColumn-kindWidths.reduce((n,w)=>n+w,0);
+   const cols=[0,1,...Array.from({length:to-from},(_,i)=>from+i),...(last?[count-1]:[])];
+   const panelWidths=[noW,nameW,...kindWidths,...(last?[totalW]:[])];
+   const mapped=all.map(row=>{
+    if(row.period)return {...row,cells:[{...row.cells[0],start:0,span:cols.length}]};
+    const cells=[];
+    if(row.kind==='foot'||row.subtotal)cells.push({...row.cells[0],start:0,span:2});
+    for(const old of cols){
+     if((row.kind==='foot'||row.subtotal)&&old<2)continue;
+     const cell=row.cells.find(c=>c.start===old);
+     if(!cell)throw Error('Kolom matriks tidak tersedia.');
+     cells.push({...cell,start:cols.indexOf(old),span:1});
+    }
+    return {...row,cells};
+   });
+   const full=from===2&&to===count-1;
+   const codes=hh[0].cells.filter(c=>c.start>=from&&c.start<to).map(c=>c.raw);
+   renderGrid(mapped,panelWidths,label+(full?'':' · '+codes[0]+'–'+codes[codes.length-1]),true,last);
+  }
+  function renderGrid(rows,ww,sectionLabel,matrix,lastTotal=true){
+   const xs=[M];ww.forEach(w=>xs.push(xs.at(-1)+w));
+   const n=ww.length;
+   const models=rows.map(row=>{
+    const cells=row.cells.map(c=>{
+     const l=xs[c.start],right=xs[c.start+c.span],width=right-l-2*pad;
+     const bold=row.kind==='head'||row.kind==='foot'||row.subtotal||row.period||matrix&&lastTotal&&c.start===n-1;
+     const person=matrix&&c.start===1&&row.kind==='body'&&!row.period&&!row.subtotal;
+     const parts=person?c.raw.split(/\s*[•·]\s*/):[c.raw];
+     const name=parts[0]+(row.canceled&&person?' (Batal)':'');
+     const house=person?parts.slice(1).join(' · '):'';
+     const val=c.empty&&!row.period&&row.kind!=='head'?'–':person?name:c.raw+(row.canceled&&!matrix&&c.start===1?' (Batal)':'');
+     let size=fs;
+     if(c.numeric&&!c.marker){while(size>8&&measure(val,size,bold)>width-.6)size-=.25;if(measure(val,size,bold)>width-.6&&matrix)throw Error('Angka setoran tidak muat dalam kolom.');}
+     const lines=wrap(val,Math.max(3,width),size,bold),secondary=house?wrap(house,Math.max(3,width),8,false):[];
+     const align=row.period||row.subtotal&&c.start===0||row.kind==='foot'&&c.start===0?'left':c.marker||c.empty||c.start===0?'center':c.numeric?'right':row.kind==='head'&&matrix&&c.start>1||c.center?'center':'left';
+     return {...c,l,right,bold,size,lines,secondary,align,h:lines.length*lead+secondary.length*10};
+    });
+    return {...row,cells,height:Math.max(matrix?17:22,...cells.map(c=>c.h+2*pad))};
+   });
+   const heads=models.filter(row=>row.kind==='head'),data=models.filter(row=>row.kind!=='head');
+   const bandH=matrix?17:0,headH=heads.reduce((a,b)=>a+b.height,0)+bandH;
+   function draw(row){
+    const isHead=row.kind==='head',total=row.kind==='foot'||row.subtotal,top=y;
+    if(isHead)rect(M,y,BW,row.height,'#e7f4e9');
+    if(total)rect(M,y,BW,row.height,row.kind==='foot'?'#e7f4e9':'#f4f8f4');
+    if(row.period){rect(M,y,BW,row.height,'#ffffff');rect(M,y,3,row.height,'#16834b');}
+    for(const c of row.cells){
+     const x=c.align==='right'?c.right-pad:c.align==='center'?(c.l+c.right)/2:c.l+pad+(row.period?4:0);
+     let t=top+(row.height-c.h)/2;
+     if(c.marker){text('–',(c.l+c.right)/2,top+(row.height-fs-2)/2,fs,false,muted,'center');}
+     else{for(const l of c.lines){text(l,x,t,c.size,c.bold,ink,c.align);t+=lead}for(const l of c.secondary){text(l,x,t,8,false,muted,c.align);t+=10}}
+     if(matrix)line(c.l,top,c.l,top+row.height,.32,grid);
+    }
+    if(matrix)line(W-M,top,W-M,top+row.height,.32,grid);
+    y+=row.height;line(M,y,W-M,y,isHead||total||row.period?.55:.28,grid);
+   }
+   function begin(continued){
+    heading(sectionLabel+(continued?' (lanjutan)':''));
+    line(M,y,W-M,y,.6,grid);
+    if(matrix){
+     rect(M,y,BW,bandH,'#e7f4e9');
+     const end=lastTotal?xs[n-1]:W-M;
+     text('Identitas warga',M+5,y+3,9,true,ink);
+     text('Berat per jenis (kg)',(xs[2]+end)/2,y+3,9,true,ink,'center');
+     line(M,y,M,y+bandH,.32,grid);line(xs[2],y,xs[2],y+bandH,.32,grid);
+     if(lastTotal){text('Total',W-M-ww[n-1]/2,y+3,9,true,ink,'center');line(end,y,end,y+bandH,.32,grid)}
+     line(W-M,y,W-M,y+bandH,.32,grid);y+=bandH;line(M,y,W-M,y,.32,grid);
+    }
+    heads.forEach(draw);
+   }
+   function pair(i){const r=data[i],next=data[i+1];return (r.period||next?.subtotal||next?.kind==='foot')&&next?next.height:0}
+   need(headH+(data[0]?.height||0)+pair(0)+35);begin(false);
+   for(let i=0;i<data.length;i++){
+    const row=data[i],extra=pair(i);
+    if(y+row.height+extra>bottom){
+     start();begin(true);
+     if(matrix&&!row.period&&!row.subtotal&&row.kind!=='foot'){const previous=data.slice(0,i).reverse().find(r=>r.period);if(previous&&y+previous.height+row.height+extra<=bottom)draw(previous)}
+    }
+    if(y+row.height+extra>bottom)throw Error('Satu baris laporan melebihi tinggi halaman.');
+    draw(row);
+   }
+   y+=14;
+  }
  }
- start();metrics();let label='';
+ start();metrics();let label='',analysis=null;
  for(const node of [...root.children]){
   if(node.matches('h1,h1+p,.v29-kop,.f4-admin-print-summary,.f4-bank-report-signature'))continue;
-  if(node.matches('[data-f4-analysis-charts]')){analysisCharts(node);continue}
+  if(node.matches('[data-f4-analysis-charts]')){analysis=node;continue}
   if(node.matches('h2')){label=norm(node.textContent);continue}
   if(node.matches('table')){tableSection(node,label||'Rincian');label='';continue}
   if(node.matches('.f4-bank-code-legend')){
@@ -515,6 +584,7 @@ async function renderBankAdminVector(s,d){
   }
   if(node.matches('p'))paragraph(node.textContent,8,false,muted);
  }
+ if(analysis){y+=8;analysisCharts(analysis);}
  need(54);text('Mengetahui,',W-M-65,y+4,9,false,ink,'center');text(reportPaper.approval,W-M-65,y+18,9,true,ink,'center');
  for(let i=0;i<pages.length;i++){pg=pages[i];text((i+1)+' / '+pages.length,W-M,Math.min(H-14,H-M+12),8,false,muted,'right')}
  finishReportVector(s,pages,W,H,logo);
