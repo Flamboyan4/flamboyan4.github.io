@@ -109,10 +109,10 @@ function agendaDescriptionTime(description){
         const host=(0,__f4.globals.String)(x.host_name||'').trim();
         const desc=[host?'Tuan rumah: '+host:'',(0,__f4.globals.String)(manual?.description||'').trim()].filter(__f4.globals.Boolean).join(' • ');
         const status=/sudah|selesai|terlaksana/i.test((0,__f4.globals.String)(x.status||''))?'Selesai':(0,__f4.globals.String)(manual?.status||'Direncanakan');
-        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',agendaKnown(manual?.event_time)||agendaDescriptionTime(manual?.description)||'19:00',agendaKnown(manual?.location)||agendaHostLocation(host,desc),host];
+        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',agendaKnown(manual?.event_time)||agendaDescriptionTime(manual?.description)||'19:00',agendaKnown(manual?.location)||agendaHostLocation(host,desc),host,''];
       });
-    return csv([['Tanggal','Judul','Deskripsi','Status','Foto','Waktu','Lokasi','Tuan Rumah'],
-      ...others.map(x=>[dmy(x.starts_on),x.title,x.description,x.status||'Direncanakan',x.image_ref,agendaKnown(x.event_time)||agendaDescriptionTime(x.description),x.location||'','']),
+    return csv([['Tanggal','Judul','Deskripsi','Status','Foto','Waktu','Lokasi','Tuan Rumah','Tanggal Akhir'],
+      ...others.map(x=>[dmy(x.starts_on),x.title,x.description,x.status||'Direncanakan',x.image_ref,agendaKnown(x.event_time)||agendaDescriptionTime(x.description),x.location||'','',x.ends_on||'']),
       ...scheduled]);
    }
    case 'banners':

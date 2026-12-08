@@ -13,7 +13,7 @@ const types={
  arisan:{label:'Jadwal Arisan',section:'portal',columns:[['period_on','Tanggal pelaksanaan','date',true],['host_name','Tuan rumah dan nomor rumah','text',true],['status','Status','text']]},
  jersey:{label:'Pesanan Jersey',section:'portal',columns:[['group_key','Kelompok pemesan','text',true],['package_type','Jenis pesanan','text',true],['resident','Nama dan rumah','text',true],['sort_order','Nomor urut','number'],['sleeves','Lengan','text'],['size','Ukuran','text'],['back_name','Nama Punggung','text'],['back_number','Nomor Punggung','text'],['nominal_rp','Harga (Rp)','number'],['payment_status','Status pembayaran','text'],['method','Metode','text']]},
  projects:{label:'Project Card',section:'portal',columns:[['title','Nama projek','text',true],['description','Deskripsi','textarea'],['image_ref','Foto / gambar Google Drive','url'],['target_url','Link tujuan / #bagian','text'],['project_kind','Jenis proyek','projectKind',true],['fund_source','Kategori kas terkait','text'],['fund_target_rp','Target dana (Rp)','number'],['linked_key','Portal / modul terhubung','projectModule'],['display_source','Sumber data kartu','projectDisplay'],['photo_source','Sumber foto','projectPhoto'],['display_fields','Data yang ditampilkan','projectFields'],['finance_source','Sumber keuangan','projectFinance'],['sort_order','Urutan','number'],['active','Aktif','boolean']]},
- agenda:{label:'Rencana Kegiatan',section:'portal',columns:[['title','Nama kegiatan','text',true],['starts_on','Tanggal mulai','date'],['ends_on','Tanggal selesai','date'],['event_time','Jam kegiatan (WIB)','time'],['location','Lokasi','text'],['description','Deskripsi','textarea'],['status','Status kegiatan','text'],['visibility','Tampilkan ke publik','visibility'],['sort_order','Urutan','number']]},
+ agenda:{label:'Rencana Kegiatan',section:'portal',columns:[['title','Nama kegiatan','text',true],['starts_on','Tanggal kegiatan','date'],['ends_on','Tanggal selesai','date'],['event_time','Jam kegiatan (WIB)','time'],['location','Lokasi','text'],['description','Deskripsi','textarea'],['status','Status kegiatan','text'],['visibility','Tampilkan ke publik','visibility'],['sort_order','Urutan','number']]},
  documentation:{label:'Dokumentasi',section:'portal',columns:[['title','Judul dokumentasi','text',true],['event_on','Tanggal','date'],['description','Deskripsi','textarea'],['drive_url','Tautan album/folder Google Drive (foto dan video)','url'],['category','Kategori dokumentasi','category'],['sort_order','Urutan','number'],['visibility','Akses','visibility'],['active','Aktif','boolean']]},
  inventory:{label:'Inventaris',section:'portal',columns:[['name','Nama barang','text',true],['quantity','Jumlah','number'],['unit','Satuan','text'],['description','Kondisi, lokasi dan keterangan barang','textarea'],['category','Kategori barang','text'],['photo_ref','Tautan foto barang (Google Drive)','url'],['visibility','Akses','visibility']]},
  banners:{label:'Banner Slider',section:'portal',columns:[['title','Judul banner','text'],['image_ref','URL gambar Google Drive','url',true],['target_url','URL tujuan atau #bagian','text'],['sort_order','Urutan tampil','number'],['active','Aktif','boolean']]},
@@ -714,6 +714,13 @@ function mountArisanInline(tr,record,action){
 }
 // Inline agenda editor: keep full edit available for the other activity fields.
 const agendaStatuses=['Direncanakan','Berlangsung','Selesai','Batal'];
+function agendaRangeText(start,end){
+ const format=s=>new Date(s+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ if(!start)return '—';
+ if(!end||end<=start)return format(start);
+ if(start.slice(0,7)===end.slice(0,7))return Number(start.slice(8))+'–'+format(end);
+ return format(start)+' – '+format(end);
+}
 let agendaInlineSerial=-1;
 const agendaInlineDrafts=new Map();
 function mountAgendaInline(tr,record,action){
@@ -724,7 +731,8 @@ function mountAgendaInline(tr,record,action){
  let draft=agendaInlineDrafts.get(id);
  if(!draft){draft={values:{...original},busy:false,uncertain:false,message:''};agendaInlineDrafts.set(id,draft)}
  const fields={};
- const captions={starts_on:'Tanggal mulai',ends_on:'Tanggal selesai',event_time:'Jam',location:'Lokasi',status:'Status kegiatan'};
+ const captions={starts_on:'Tanggal',ends_on:'Tanggal selesai',event_time:'Jam',location:'Lokasi',status:'Status kegiatan'};
+ const multi=!!original.starts_on&&original.ends_on>original.starts_on;
  for(const [i,key] of keys.entries()){
   const field=node(key==='status'?'select':'input');
   if(key==='status'){
@@ -732,7 +740,11 @@ function mountAgendaInline(tr,record,action){
    for(const option of [...new Set([...agendaStatuses,original.status].filter(Boolean))])field.append(new __f4.globals.Option(option,option));
   }else{field.type=key==='location'?'text':key==='event_time'?'time':'date';if(key==='location')field.maxLength=500}
   field.value=draft.values[key];field.placeholder=captions[key];field.dataset.f4FieldLabel=captions[key];field.dataset.f4FormControl='1';
-  field.setAttribute('aria-label',captions[key]+' '+record.title);fields[key]=field;tr.cells[i+2].replaceChildren(field);
+  field.setAttribute('aria-label',captions[key]+' '+record.title);fields[key]=field;
+  if(key==='ends_on'){field.hidden=true;continue}
+  const cell=tr.cells[i+(i>1?1:2)];cell.replaceChildren(field);
+  if(key==='starts_on'&&multi){field.hidden=true;cell.append(node('span',agendaRangeText(original.starts_on,original.ends_on),'f4-agenda-range-text'));}
+
  }
  const controls=node('div',undefined,'f4-arisan-actions');
  function icon(label,path,handler,danger=false){
@@ -759,7 +771,7 @@ function mountAgendaInline(tr,record,action){
   for(const field of Object.values(fields))field.disabled=locked;
   note.textContent=draft.message||(changed?invalid:'');
  }
- for(const key of keys){const field=fields[key];const change=()=>{draft.values[key]=field.value;draft.message='';sync()};field.addEventListener('input',change);field.addEventListener('change',change)}
+ for(const key of keys){const field=fields[key];const change=()=>{draft.values[key]=field.value;if(key==='starts_on'&&!multi){draft.values.ends_on=original.ends_on&&original.ends_on===original.starts_on?field.value:'';fields.ends_on.value=draft.values.ends_on;}draft.message='';sync()};field.addEventListener('input',change);field.addEventListener('change',change)}
  async function persist(){
   if(save.disabled||serial!==requestSerial||active!=='agenda'||!inContext())return;
   const values=Object.fromEntries(keys.filter(k=>draft.values[k]!==original[k]).map(k=>[k,draft.values[k].trim()]));
@@ -789,7 +801,7 @@ function populate(){
  if(['arisan','agenda','documentation','inventory','meetings','obligations'].includes(active)){
   const fields={
    arisan:[['host_name','Nama tuan rumah'],['house_arisan','No. rumah'],['period_on','Jadwal'],['status','Status']],
-   agenda:[['title','Nama kegiatan'],['starts_on','Mulai'],['ends_on','Selesai'],['event_time','Jam (WIB)'],['location','Lokasi'],['status','Status']],
+   agenda:[['title','Nama kegiatan'],['starts_on','Tanggal'],['event_time','Jam (WIB)'],['location','Lokasi'],['status','Status']],
    documentation:[['title','Judul dokumentasi'],['event_on','Tanggal'],['category','Kategori'],['drive_url','Album / Drive'],['visibility','Akses']],
    inventory:[['name','Nama barang'],['quantity','Jumlah'],['unit','Satuan'],['category','Kategori'],['description','Kondisi / Keterangan']],
    meetings:[['title','Judul rapat'],['meeting_on','Tanggal'],['summary','Ringkasan'],['document_ref','Dokumen']],
@@ -1491,8 +1503,17 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],['starts_on','ends_on'],[['event_time',1],['location',2]],['description'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],[['starts_on',2],['event_time',1]],['ends_on'],['location'],['description'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
+ let agendaMulti=null;
+ if(active==='agenda'){
+  const start=form.elements.namedItem('starts_on'),end=form.elements.namedItem('ends_on'),endRow=end.closest('.sa-form-row');
+  const row=node('div',undefined,'sa-form-row f4-agenda-multi-row'),label=node('label',undefined,'f4-agenda-multi-label');
+  agendaMulti=node('input');agendaMulti.type='checkbox';agendaMulti.checked=!!start.value&&end.value>start.value;
+  label.append(agendaMulti,node('span','Kegiatan berlangsung beberapa hari'));row.append(label);endRow.before(row);
+  const syncDuration=()=>{endRow.hidden=!agendaMulti.checked;end.required=agendaMulti.checked;end.min=start.value;if(!agendaMulti.checked)end.value='';end.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));};
+  agendaMulti.addEventListener('change',syncDuration);start.addEventListener('change',()=>{end.min=start.value});syncDuration();
+ }
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');
    noteWrap.append(node('span','Keterangan (opsional)'));
@@ -1780,14 +1801,14 @@ function showForm(record){
   else if(active==='arisan')obj.round=arisanRoundSelection||1;
   if(active==='agenda'){
    const from=form.elements.namedItem('starts_on').value,to=form.elements.namedItem('ends_on').value;
-   if(to&&(!from||to<from)){notice.textContent=!from?'Isi tanggal mulai terlebih dahulu.':'Tanggal selesai tidak boleh sebelum tanggal mulai.';return}
+   if(agendaMulti?.checked&&(!from||!to||to<=from)){notice.textContent='Tanggal selesai harus setelah tanggal kegiatan.';return}
   }
   for(const input of form.querySelectorAll('[name]')){
    const value=input.value.trim();
    if(input.required&&!value){notice.textContent=input.name+' wajib diisi.';input.focus();return}
    // Picker tanggal membuat input readOnly untuk mencegah keyboard native.
    // Jangan abaikan tanggal yang telah dipilih dari kalender.
-   if(input.readOnly && !['date','month'].includes(input.type))continue;
+   if(input.readOnly && !['date','month','time'].includes(input.type))continue;
    if(active==='jersey'&&['method','payment_status'].includes(input.name))continue; // Serialized below with amount and audit markers.
    if(active==='jersey'&&['back_name','back_number'].includes(input.name))continue; // Write as a pair, preserving untouched legacy print.
    const next=input.type==='number'?(0,__f4.globals.Number)(value):input.name==='active'?(0,__f4.globals.Number)(value):value;

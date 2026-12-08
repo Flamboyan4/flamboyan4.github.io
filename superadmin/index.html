@@ -387,18 +387,22 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .f4-obligation-grid:not([data-module="obligations"]) td:last-child{min-width:150px;width:150px}
 @media(max-width:720px){.f4-admin-action-set{gap:5px}.f4-admin-action-set button{padding:8px 10px}}
 /* Agenda uses compact inline controls, retaining the detail form for other fields. */
-#f4-account-page .f4-obligation-grid[data-module="agenda"]{table-layout:fixed;min-width:960px;width:100%}
+#f4-account-page .f4-obligation-grid[data-module="agenda"]{table-layout:fixed;min-width:820px;width:100%}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td){box-sizing:border-box;padding:7px 6px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(1){width:36px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(3),#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(4){width:138px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(5){width:88px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(6){width:170px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(7){width:136px}
+#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(3){width:158px}
+#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(4){width:88px}
+#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(5){width:190px}
+#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(6){width:136px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td):last-child{width:88px;min-width:88px;text-align:center}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td:nth-child(2){overflow-wrap:anywhere}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td :is(input,select,.f4-control-trigger):not(.f4-modern-native-hidden){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding:0 7px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy,#26344f);font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] .f4-control-trigger{gap:4px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] .f4-arisan-inline-note{display:block;white-space:normal;overflow-wrap:anywhere;font-size:11px}
+#f4-account-page .f4-agenda-range-text{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#f4-account-page .f4-admin-fields .sa-form-row[hidden]{display:none}
+#f4-account-page .f4-admin-fields .f4-agenda-multi-label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px}
+#f4-account-page .f4-admin-fields .f4-agenda-multi-label input[type=checkbox]{appearance:auto;width:17px;height:17px;min-height:0;flex:none;margin:0;accent-color:var(--blue)}
 .f4-admin-fields label[data-agenda-field]{min-width:0;gap:0}
 
 
@@ -493,7 +497,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261201-compact-actions-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261206-linked-household-v31"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261208-agenda-grid-v6"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261208-agenda-duration-v7"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261207-auto-update-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>

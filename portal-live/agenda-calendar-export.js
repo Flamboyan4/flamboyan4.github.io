@@ -36,7 +36,7 @@ export function agendaRows(input){
   const arisan=x.kind!=='public'&&(x.isArisan||/\barisan\b/i.test(title));
   const kind=bank?'bank':x.isGorol?'gorol':Object.hasOwn(categories,x.kind)?x.kind:'general';
   const host=String(x.host_name||'').trim();
-  return {key:i,date:x.date||x.parsedDate,title,description,kind,
+  return {key:i,date:x.date||x.parsedDate,endDate:x.endDate||x.ends_on||'',title,description,kind,
    time:agendaKnown(x.time)||agendaKnown(x.event_time)||agendaDescriptionTime(description)||(bank?'09:00':arisan?'19:00':''),
    location:agendaKnown(x.location)||agendaKnown(x.lokasi)||(bank?'Bank Sampah A6/08':arisan?agendaHostLocation(host,description):'')};
  }).filter(x=>valid(x.date)&&x.title).sort((a,b)=>a.date.localeCompare(b.date)||agendaMinute(a.time)-agendaMinute(b.time));
@@ -80,14 +80,17 @@ function wrap(c,text,max){
  }if(line)out.push(line);return out;
 }
 /* One palette and one alignment grid. The output is an agenda, not a full month grid. */
+function agendaEnd(e){return valid(e.endDate)&&e.endDate>e.date?e.endDate:e.date}
+function agendaOverlaps(e,range){return valid(e.date)&&e.date<=range.last&&agendaEnd(e)>=range.first}
 export function groupSelectedAgenda(range,selected){
  const groups=new Map();
  for(const e of selected){
-  if(!valid(e.date)||e.date<range.first||e.date>range.last)continue;
-  if(!groups.has(e.date))groups.set(e.date,[]);
-  groups.get(e.date).push(e);
+  if(!agendaOverlaps(e,range))continue;
+  const end=agendaEnd(e),key=e.date+'|'+end;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(e);
  }
- return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([date,events])=>({date,events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
+ return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([key,events])=>({date:key.split('|')[0],endDate:key.split('|')[1],events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
 }
 export function drawCalendar(canvas,range,selected,logo=null){
  const W=1200,M=42,C=W-2*M,blue='#0B5DA0',ink='#172B4D',muted='#536478',line='#D5E0EB',tint='#EAF3FA';
@@ -133,12 +136,12 @@ export function drawCalendar(canvas,range,selected,logo=null){
  if(!prepared.length)text('Belum ada kegiatan yang dipilih.',M+pad,y+56,28,500,muted);
  for(const g of prepared){
   rounded(M,y,C,g.height,16,'#fff',line);
-  const dx=M+pad,dy=y+pad+10,day=days[parse(g.date).getUTCDay()];
+  const dx=M+pad,dy=y+pad+10,day=g.endDate>g.date?'Rentang':days[parse(g.date).getUTCDay()];
   // Flat calendar tile: header, date, month and two simple binding strokes.
   rounded(dx,dy,dateW,158,12,'#fff',line);
   c.save();c.beginPath();c.roundRect(dx,dy,dateW,158,12);c.clip();c.fillStyle=blue;c.fillRect(dx,dy,dateW,43);c.restore();
   c.strokeStyle=blue;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(dx+36,dy-7);c.lineTo(dx+36,dy+7);c.moveTo(dx+dateW-36,dy-7);c.lineTo(dx+dateW-36,dy+7);c.stroke();
-  c.textAlign='center';text(day,dx+dateW/2,dy+29,24,650,'#fff');text(String(parse(g.date).getUTCDate()),dx+dateW/2,dy+108,63,750);text(fmt(g.date,{month:'short',year:'numeric'}),dx+dateW/2,dy+139,22,500,muted);c.textAlign='left';
+  c.textAlign='center';text(day,dx+dateW/2,dy+29,24,650,'#fff');if(g.endDate>g.date){const same=g.date.slice(0,7)===g.endDate.slice(0,7);if(same){text(parse(g.date).getUTCDate()+'–'+parse(g.endDate).getUTCDate(),dx+dateW/2,dy+102,39,750);text(fmt(g.date,{month:'short',year:'numeric'}),dx+dateW/2,dy+139,22,500,muted)}else{text(fmt(g.date,{day:'numeric',month:'short',year:'numeric'}),dx+dateW/2,dy+88,20,700);text('s.d. '+fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}),dx+dateW/2,dy+124,19,500,muted)}}else{text(String(parse(g.date).getUTCDate()),dx+dateW/2,dy+108,63,750);text(fmt(g.date,{month:'short',year:'numeric'}),dx+dateW/2,dy+139,22,500,muted);}c.textAlign='left';
   rule(dx+dateW+gap/2,y+pad,dx+dateW+gap/2,y+g.height-pad);
   let ey=y+pad;
   for(const [i,e] of g.entries.entries()){
@@ -187,11 +190,11 @@ export function openAgendaCalendar({events,anchor,host=document.body,mode='month
  function sync(){count.textContent=picked.size+' / '+available.length+' kegiatan';all.disabled=!available.length||picked.size===available.length;none.disabled=!picked.size;paint()}
  function refresh(reset){
   range=calendarRange(anchor,mode);
-  if(reset){available=agendaRows(eventsForRange?eventsForRange(range):events).filter(e=>e.date>=range.first&&e.date<=range.last);picked=new Set(available.map(e=>e.key))}
+  if(reset){available=agendaRows(eventsForRange?eventsForRange(range):events).filter(e=>agendaOverlaps(e,range));picked=new Set(available.map(e=>e.key))}
   monthBtn.setAttribute('aria-pressed',String(mode==='month'));weekBtn.setAttribute('aria-pressed',String(mode==='week'));
   period.textContent=mode==='month'?fmt(range.first,{month:'long',year:'numeric'}):fmt(range.first,{day:'numeric',month:'short'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'});
   list.replaceChildren();if(!available.length)list.append(el('p','f4-agenda-export-empty','Tidak ada kegiatan pada periode ini.'));
-  for(const e of available){const row=el('label','f4-agenda-export-option'),box=el('input');box.type='checkbox';box.checked=picked.has(e.key);const copy=el('span');copy.append(el('strong','',e.title),el('small','',fmt(e.date,{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+agendaTimeLabel(e.time):'')));row.append(box,copy);box.onchange=()=>{if(box.checked)picked.add(e.key);else picked.delete(e.key);sync()};list.append(row)}
+  for(const e of available){const row=el('label','f4-agenda-export-option'),box=el('input');box.type='checkbox';box.checked=picked.has(e.key);const copy=el('span');copy.append(el('strong','',e.title),el('small','',fmt(e.date,{weekday:'short',day:'numeric',month:'short'})+(agendaEnd(e)>e.date?' – '+fmt(agendaEnd(e),{day:'numeric',month:'short'}):'')+(e.time?' · '+agendaTimeLabel(e.time):'')));row.append(box,copy);box.onchange=()=>{if(box.checked)picked.add(e.key);else picked.delete(e.key);sync()};list.append(row)}
   sync();
  }
  function paint(){try{drawCalendar(canvas,range,available.filter(e=>picked.has(e.key)),logo);status.textContent=picked.size?'':'Pilih kegiatan untuk membuat gambar.';download.disabled=share.disabled=!picked.size}catch(e){status.textContent=e.message;download.disabled=share.disabled=true}}
