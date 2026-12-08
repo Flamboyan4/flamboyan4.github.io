@@ -4763,11 +4763,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(total>classified)composition.push({name:'Jenis belum terklasifikasi',grams:total-classified});
     return {total,classified,residents:order(residents.values()),composition:order(composition)};
   }
-  function f4BankCompactShare(list,limit,otherLabel){
-    const out=list.slice(0,limit),rest=list.slice(limit);
-    if(rest.length)out.push({name:otherLabel+' ('+rest.length+')',grams:rest.reduce((sum,row)=>sum+row.grams,0)});
-    return out;
-  }
   function f4BankAppendPrintAnalysis(root,rows,codes){
     const model=f4BankContributionModel(rows,codes),doc=__f4.globals.document;
     if(!model.total||!model.residents.length)return;
@@ -4783,8 +4778,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       }
       section.append(group);
     }
-    add('composition',f4BankCompactShare(model.composition,5,'Jenis lainnya'),Math.max(model.total,model.classified));
-    add('residents',f4BankCompactShare(model.residents,5,'Warga lainnya'),model.total);
+    add('composition',model.composition,Math.max(model.total,model.classified));
+    add('residents',model.residents,model.total);
     if(model.classified>model.total){const p=doc.createElement('p');p.textContent='Catatan: komposisi memakai total rincian jenis karena berbeda dari berat timbang.';section.append(p);}
     root.append(section);
   }
@@ -4828,7 +4823,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       root.append(heading,v10MakeTable(spec,rows,key));
     });
     if(selected.some(section=>section.key==='setoran')){const legend=v10MakeCodeLegend();if(legend)root.appendChild(legend);}
-    if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Transaksi dibatalkan ditampilkan sebagai riwayat dan tidak menambah saldo maupun total transaksi sah.';root.appendChild(note);}
+    if(!incl&&selected.some(section=>section.key==='mutasi')){const p=__f4.globals.document.createElement('p');p.textContent='Riwayat tabungan aktif: kredit penjualan batal dan pembalikannya tidak ditampilkan. Ini bukan rekonsiliasi saldo buku tabungan; gunakan mode sertakan transaksi dibatalkan untuk jejak lengkap.';root.append(p);}
+    if(incl){const note=__f4.globals.document.createElement('p');note.textContent='Mode audit: transaksi batal serta pasangan kredit dan pembalikannya ditampilkan sebagai jejak riwayat, bukan tambahan saldo sah.';root.appendChild(note);}
     const footer=__f4.globals.document.createElement('div');footer.className='f4-bank-report-signature';
     footer.textContent='Mengetahui, Humas Flamboyan 4';
     const signName=__f4.globals.document.createElement('strong');signName.textContent='Heri Juwandi';

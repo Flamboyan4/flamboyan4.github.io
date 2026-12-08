@@ -426,6 +426,18 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
  // Nama dan rumah berasal dari data anggota, bukan kode internal ledger.
  const memberIdKey=id=>(0,__f4.globals.String)(id??'').trim().replace(/^member:/i,'');
  const cleanMemberName=value=>(0,__f4.globals.String)(value??'').replace(/\s*\(\s*member:[^)]+\)\s*/gi,' ').trim();
+ function f4BankCanceledLedgerRows(ledger,sales){
+  const ref=x=>String(x.reference_id||'').trim();
+  const reversal=x=>x.kind==='koreksi_debit'&&(/^bank-reverse:/.test(String(x.id||''))||/pengesahan dibatalkan|koreksi batal/i.test(String(x.note||'')));
+  const reversed=new Set(ledger.filter(reversal).map(ref).filter(Boolean));
+  const canceledSales=new Set(sales.filter(x=>x.status==='Dibatalkan').map(x=>String(x.id||'')).filter(Boolean));
+  return new Set(ledger.filter(x=>{
+   if(!['kredit','koreksi_kredit','koreksi_debit'].includes(x.kind))return false;
+   const reference=ref(x),member=String(x.member_id||'');
+   const saleRef=member&&reference.endsWith(':'+member)?reference.slice(0,-member.length-1):'';
+   return reversal(x)||Boolean(reference&&reversed.has(reference))||Boolean(saleRef&&canceledSales.has(saleRef));
+  }).map(x=>x.id));
+ }
  const adminReport=async(_token,period='',includeCanceled=false)=>{
   const [deposits,sales,expenses,cash,ledger,members,catalog]=await __f4.globals.Promise.all([
     adminDeposits(),adminSales(),adminExpenses(),adminCash(),adminRows('ledger'),adminMembers(),adminRows('catalog')]);
@@ -449,9 +461,10 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   const expenseRows=scope(expenses).filter(x=>includeCanceled||x.status!=='dibatalkan');
   const paidExpenses=expenseRows.filter(x=>x.status==='lunas');
   const activeCash=cash.filter(x=>x.status==='aktif');
-  const transactions=scope(ledger.map(x=>({
+  const canceledLedger=f4BankCanceledLedgerRows(ledger,sales);
+  const transactions=scope(ledger.filter(x=>includeCanceled||!canceledLedger.has(x.id)).map(x=>({
    id:x.id,tanggal:x.transaction_on,warga:wargaLabel(x.member_id),jenis:x.kind||'',
-   nominal:number(x.amount_rp),status:'Aktif'})));
+   nominal:number(x.amount_rp),status:canceledLedger.has(x.id)?'Dibatalkan':'Aktif'})));
   const withdrawals=transactions.filter(x=>x.jenis==='pencairan');
   // Hak warga periode mengikuti penjualan yang MASIH aktif, bukan tanggal
   // pembatalan. Koreksi lintas bulan tidak boleh membuat hak warga minus.
@@ -513,9 +526,9 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
       liveReversals.filter(j=>(0,__f4.globals.String)(j.batch_id)===(0,__f4.globals.String)(x.batchId)).reduce((n,j)=>n+number(j.amount_rp),0):0})),
    pengeluaran:expenseRows.map(x=>({id:x.id,tanggal:x.tanggal,jenis:x.jenis,keterangan:x.keterangan,
     pos:x.pos,nominal:x.nominal,status:x.status})),
-   mutasi:transactions.map(x=>({id:x.id,tanggal:x.tanggal,warga:x.warga,
-    jenis:x.jenis==='kredit'?'Hak warga dari penjualan':x.jenis==='pencairan'?'Pencairan':
-      x.jenis==='koreksi_debit'?'Koreksi batal':
+   mutasi:transactions.map(x=>({id:x.id,tanggal:x.tanggal,warga:x.warga,status:x.status,
+    jenis:x.jenis==='kredit'?(x.status==='Dibatalkan'?'Hak warga (batal)':'Hak warga dari penjualan'):x.jenis==='pencairan'?'Pencairan':
+      x.jenis==='koreksi_debit'?(x.status==='Dibatalkan'?'Koreksi batal':'Koreksi pengurangan hak'):
       x.jenis==='koreksi_kredit'?'Koreksi penambahan hak':x.jenis,
     kredit:x.jenis==='kredit'?x.nominal:0,
     debit:x.jenis==='pencairan'?x.nominal:0,
