@@ -5311,15 +5311,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       printButton.removeAttribute('onclick');printButton.type='button';printButton.textContent='Unduh PDF';
       printButton.setAttribute('aria-expanded','false');printButton.setAttribute('aria-controls',menu.id);
       const arrow=doc.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('width','14');arrow.setAttribute('height','14');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';printButton.append(arrow);
-      const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false')};
+      const outside=event=>{if(!dropdown.contains(event.target))close()};
+      const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false');doc.removeEventListener('pointerdown',outside,true);};
       for(const [label,scope] of [['Laporan administrasi','selected'],['Laporan keuangan','finance']]){
         const option=doc.createElement('button');option.type='button';option.textContent=label;
-        option.addEventListener('click',()=>{close();printButton.focus();v10PrintReport(scope)});menu.append(option);
+        option.addEventListener('click',()=>{close();printButton.focus({preventScroll:true});
+          if(scope==='selected'&&!list.querySelector('input[data-report-section]:checked')){note('v10ReportNotice','Pilih minimal satu jenis data laporan.',true);return;}
+          v10PrintReport(scope);
+        });menu.append(option);
       }
       printButton.replaceWith(dropdown);dropdown.append(printButton,menu);
-      printButton.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;printButton.setAttribute('aria-expanded','true');menu.querySelector('button')?.focus();};
+      printButton.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;printButton.setAttribute('aria-expanded','true');doc.addEventListener('pointerdown',outside,true);menu.querySelector('button')?.focus({preventScroll:true});};
       dropdown.addEventListener('focusout',event=>{if(!dropdown.contains(event.relatedTarget))close();});
-      dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();printButton.focus();}});
+      dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();printButton.focus({preventScroll:true});}});
     }
     // Cetak dan ekspor berada di atas posisi dana, grafik, dan rincian.
     const heading=report.querySelector(':scope > h2');
@@ -5491,13 +5495,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(v10ReportData)v10RenderReport();
     };
     list.addEventListener('change',updateChoice);
-    // Prevent printing/downloading with an empty selection, including keyboard use.
+    // CSV respects the selected sections; the independent finance PDF does not.
     actions.addEventListener('click',e=>{
       const button=e.target.closest('button');
-      if(!button||button===actions.querySelector('button:first-child'))return;
+      if(!button||button===loadButton||button.closest('.f4-report-download'))return;
       if(!list.querySelector('input[data-report-section]:checked')){
         e.preventDefault();e.stopImmediatePropagation();
-        note('v10ReportNotice','Pilih minimal satu jenis data sebelum mencetak atau mengunduh.',true);
+        note('v10ReportNotice','Pilih minimal satu jenis data sebelum mengunduh CSV.',true);
       }
     },true);
     updateChoice();
