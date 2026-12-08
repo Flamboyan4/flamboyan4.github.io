@@ -25,6 +25,7 @@ __f4.expose("f4IuranPeriodNotice",()=>f4IuranPeriodNotice,value=>f4IuranPeriodNo
 __f4.expose("f4IuranManualPeriod",()=>f4IuranManualPeriod,value=>f4IuranManualPeriod=value);
 __f4.expose("pilihWargaIuran",()=>pilihWargaIuran,value=>pilihWargaIuran=value);
 __f4.expose("f4IuranPreviewKey",()=>f4IuranPreviewKey,value=>f4IuranPreviewKey=value);
+__f4.expose("f4SyncIuranSave",()=>f4SyncIuranSave,null);
 __f4.expose("updatePreview",()=>updatePreview,value=>updatePreview=value);
 __f4.expose("updateNominalParsialInfo",()=>updateNominalParsialInfo,value=>updateNominalParsialInfo=value);
 __f4.expose("saveStatusTimer",()=>saveStatusTimer,value=>saveStatusTimer=value);
@@ -267,6 +268,8 @@ const f4IuranDeferredAmount=s=>f4IuranDeferred(s).reduce((sum,key)=>sum+(s.sums[
 function f4IuranCanSave(){
  const d=__f4.globals.document,s=F4_IURAN_PREVIEW;
  const val=id=>d.getElementById(id)?.value||'';
+ const lock=d.getElementById('btn-simpan')?.dataset;
+ if(lock?.yearLocked==='1'||lock?.yearLockPending==='1')return false;
  if(F4_IURAN_SAVING||F4_IURAN_PERIOD_BLOCKED||!val('inp-warga')||!s||s.key!==f4IuranPreviewKey())return false;
  if(!['Cash','QRIS','Transfer Mandiri'].includes(val('inp-metode')))return false;
  const date=d.getElementById('inp-tanggal'),nominal=d.getElementById('inp-nominal-dibayar');

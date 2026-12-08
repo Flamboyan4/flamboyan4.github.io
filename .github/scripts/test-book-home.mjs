@@ -94,7 +94,7 @@ try{
   window.fullPortalLoads=0;
   const __f4={globals:{document,URL,location:fakeLoc,history:hist,CustomEvent,F4PortalNavigation:{beginView(){window.fullPortalLoads++;return 1},endView(){window.fullPortalLoads++}}},window:{dispatchEvent:e=>window.dispatchEvent(e),scrollTo(){},F4PaymentMonitor:{open(){}}},expose(){}};
   const bhNode=id=>document.getElementById(id),bhText=(id,v)=>{if(bhNode(id))bhNode(id).textContent=v};
-  function f4IuranPeriodNotice(){} function f4CloseIuranConfirmation(){} function bhLoad(){} function tutupMenu(){}
+  function f4IuranPeriodNotice(){} function f4CloseIuranConfirmation(){} function f4ClearInputNotices(){} function bhLoad(){} function tutupMenu(){}
   let bhVisible=false,KAS_LOADED=true,REPORT_MODE='kas';
   function initTransaksiKasUi(){setJenisKas('Pemasukan')} function setJenisKas(v){bhNode('trx-jenis').value=v}
   function renderPembukuanKas(){} function initPinjamanUi(){} function initTalanganUi(){} function initDendaUi(){}

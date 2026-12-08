@@ -450,10 +450,10 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
 (function(){
   const CLOSED_YEAR_CACHE={};
   const YEAR_SAVE_BUTTONS={
-    input:['btn-simpan'],transaksi:['btn-trx-simpan'],kas:['kas-btn-buat'],talangan:['tal-btn-simpan'],denda:['denda-btn-simpan','bayar-denda-btn'],pinjaman:['loan-btn-simpan','payloan-btn-simpan']
+    transaksi:['btn-trx-simpan'],kas:['kas-btn-buat'],talangan:['tal-btn-simpan'],denda:['denda-btn-simpan','bayar-denda-btn'],pinjaman:['loan-btn-simpan','payloan-btn-simpan']
   };
   function nYear(v){const n=(0,__f4.globals.Number)(v);return n>=2000&&n<=2200?n:0}
-  function dateYear(v){const m=(0,__f4.globals.String)(v||'').match(/^(\\d{4})-/);return m?nYear(m[1]):0}
+  function dateYear(v){const m=(0,__f4.globals.String)(v||'').match(/^(\d{4})-/);return m?nYear(m[1]):0}
   async function getYearStatus(y,force=false){
     y=nYear(y);if(!y)return null;if(CLOSED_YEAR_CACHE[y]&&!force)return CLOSED_YEAR_CACHE[y];
     try{const r=await (0,__f4.globals.jsonp)(__f4.globals.APPS_SCRIPT_URL,{action:'statustahun',tahun:y,t:__f4.globals.Date.now()});if(r&&r.status==='success'){CLOSED_YEAR_CACHE[y]=r.data;return r.data}}catch(e){__f4.globals.console.warn('status tahun',e)}return null;
@@ -497,7 +497,35 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
     if(tab==='pinjaman'){const bayar=!__f4.globals.document.getElementById('loan-form-bayar')?.classList.contains('hidden');return dateYear(__f4.globals.document.getElementById(bayar?'payloan-tanggal':'loan-tanggal')?.value)}
     return 0;
   }
+  // Iuran has exactly one owner for disabled state: f4SyncIuranSave.
+  // The archive check supplies only a constraint, never an independent enable.
+  let iuranYearRun=0,iuranYearKey='';
+  function iuranYears(){
+    const d=__f4.globals.document,years=new Set();
+    const y=nYear(d.getElementById('inp-tahun')?.value),m=Number(d.getElementById('inp-bulan')?.value),count=Number(d.getElementById('inp-jumlah')?.value||1);
+    const paidYear=dateYear(d.getElementById('inp-tanggal')?.value);if(paidYear)years.add(paidYear);
+    if(y&&Number.isInteger(m)&&m>=1&&m<=12&&Number.isInteger(count)&&count>=1&&count<=12){
+      for(let i=0;i<count;i++)years.add(y+Math.floor((m-1+i)/12));
+    }else if(y)years.add(y);
+    return [...years].sort((a,b)=>a-b);
+  }
+  async function applyIuranYearLock(){
+    const d=__f4.globals.document,b=d.getElementById('btn-simpan');if(!b)return;
+    const years=iuranYears(),key=years.join(',');
+    if(key===iuranYearKey&&b.dataset.yearLockPending==='1')return;
+    const run=++iuranYearRun;
+    if(key!==iuranYearKey){iuranYearKey=key;b.dataset.yearLockPending='1';__f4.globals.f4SyncIuranSave();}
+    const statuses=await Promise.all(years.map(y=>getYearStatus(y)));
+    if(run!==iuranYearRun||!b.isConnected||iuranYears().join(',')!==key)return;
+    const closed=years.filter((_,i)=>statuses[i]?.ditutup);
+    b.dataset.yearLocked=closed.length?'1':'0';b.dataset.yearLockPending='0';
+    b.classList.toggle('year-locked-control',closed.length>0);b.title=closed.length?'Tahun '+closed.join(', ')+' sudah ditutup dan terkunci.':'';
+    const panel=d.getElementById('tab-input');let w=panel?.querySelector(':scope > .year-lock-warning');
+    if(panel&&closed.length){if(!w){w=d.createElement('div');w.className='year-lock-warning';panel.prepend(w)}w.textContent=b.title}else w?.remove();
+    __f4.globals.f4SyncIuranSave();
+  }
   async function applyInputYearLock(tab){
+    if(tab==='input'){await applyIuranYearLock();return;}
     if(tab==='transaksi'){
       const doc=__f4.globals.document;
       await Promise.all(['','-out'].map(async suffix=>{
@@ -520,7 +548,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
   ['input','transaksi','kas','talangan','denda','pinjaman'].forEach(tab=>{
     const p=__f4.globals.document.getElementById('tab-'+tab);if(!p)return;p.addEventListener('change',()=>(0,__f4.globals.setTimeout)(()=>applyInputYearLock(tab),60));p.addEventListener('click',()=>(0,__f4.globals.setTimeout)(()=>applyInputYearLock(tab),80));
   });
-  fillYearSelect();updateYearBadge();(0,__f4.globals.setTimeout)(()=>{try{__f4.globals.lucide.createIcons()}catch(e){}},20);
+  fillYearSelect();updateYearBadge();void applyIuranYearLock();(0,__f4.globals.setTimeout)(()=>{try{__f4.globals.lucide.createIcons()}catch(e){}},20);
 })();
 
 });
