@@ -94,7 +94,7 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
         const host=(0,__f4.globals.String)(x.host_name||'').trim();
         const desc=[host?'Tuan rumah: '+host:'',(0,__f4.globals.String)(manual?.description||'').trim()].filter(__f4.globals.Boolean).join(' • ');
         const status=/sudah|selesai|terlaksana/i.test((0,__f4.globals.String)(x.status||''))?'Selesai':(0,__f4.globals.String)(manual?.status||'Direncanakan');
-        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',manual?.event_time||'',manual?.location||''];
+        return [dmy(resolveArisanDate(x.period_on,manual)),manual?.title||'Arisan Warga',desc,status,manual?.image_ref||'',String(manual?.event_time||'').trim()||'19:00',String(manual?.location||'').trim()||(host?'Kediaman '+host:'')];
       });
     return csv([['Tanggal','Judul','Deskripsi','Status','Foto','Waktu','Lokasi'],
       ...others.map(x=>[dmy(x.starts_on),x.title,x.description,x.status||'Direncanakan',x.image_ref,x.event_time||'',x.location||'']),

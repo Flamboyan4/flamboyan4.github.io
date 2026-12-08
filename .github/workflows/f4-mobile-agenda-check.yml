@@ -137,6 +137,7 @@ jobs:
             assert.equal(await page.locator('.f4-agenda-export').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'mobile dialog overflow');
             await page.getByRole('button',{name:'Tutup',exact:true}).click();
             assert.equal(await page.locator('.f4-agenda-export').count(),0);
+            assert.equal(await page.evaluate(()=>{const m=window.agendaApi,rows=m.agendaRows([{date:'2026-12-13',title:'Arisan Warga',host_name:'Fixture'},{date:'2026-12-13',title:'Penimbangan Bank Sampah'},{date:'2026-12-13',title:'Lainnya'}]);return rows[0].time==='09:00'&&rows[0].location==='Bank Sampah A6/08'&&rows[1].time==='19:00'&&rows[1].location==='Kediaman Fixture'&&rows[2].time===''&&m.agendaTimeLabel(rows[0].time)==='09.00 WIB'}),true);
             console.log('AGENDA_CALENDAR_PNG_OK');
           }finally{await browser.close()}
           JS

@@ -5,8 +5,26 @@ const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&Number.isFinite(parse(s).getTi
 const add=(s,n)=>{const d=parse(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const fmt=(s,o)=>parse(s).toLocaleDateString('id-ID',{...o,timeZone:'UTC'});
 const categories={bank:'Bank Sampah',gorol:'Kerja Bakti',general:'Kegiatan Warga',public:'Kegiatan Warga'};
+export function agendaMinute(value){
+ const m=String(value||'').trim().match(/^(\d{1,2})[:.](\d{2})(?!\d)/);
+ return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:1440;
+}
+export function agendaTimeLabel(value){
+ const raw=String(value||'').trim();if(!raw)return 'Menyusul';
+ const m=raw.match(/^(\d{1,2})[:.](\d{2})(?:\s*WIB)?$/i);
+ return m&&agendaMinute(raw)<1440?m[1].padStart(2,'0')+'.'+m[2]+' WIB':raw;
+}
 export function agendaRows(input){
- return (Array.isArray(input)?input:[]).filter(x=>x&&x.visibility!=='pribadi'&&x.kind!=='private'&&!/^(batal|dibatalkan)$/i.test(x.status||'')).map((x,i)=>({key:i,date:x.date||x.parsedDate,title:String(x.title||x.judul||'').trim(),time:String(x.time||x.event_time||'').trim(),location:String(x.location||x.lokasi||'').trim(),description:String(x.description||x.deskripsi||'').trim(),kind:x.isBank?'bank':x.isGorol?'gorol':Object.hasOwn(categories,x.kind)?x.kind:'general'})).filter(x=>valid(x.date)&&x.title).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+ return (Array.isArray(input)?input:[]).filter(x=>x&&x.visibility!=='pribadi'&&x.kind!=='private'&&!/^(batal|dibatalkan)$/i.test(x.status||'')).map((x,i)=>{
+  const title=String(x.title||x.judul||'').trim(),description=String(x.description||x.deskripsi||'').trim();
+  const bank=x.isBank||x.kind==='bank'||(x.kind!=='public'&&/penimbangan.*(?:bank\s*sampah|sampah)|bank\s*sampah.*penimbangan/i.test(title));
+  const arisan=x.kind!=='public'&&(x.isArisan||/\barisan\b/i.test(title));
+  const kind=bank?'bank':x.isGorol?'gorol':Object.hasOwn(categories,x.kind)?x.kind:'general';
+  const host=String(x.host_name||'').trim();
+  return {key:i,date:x.date||x.parsedDate,title,description,kind,
+   time:String(x.time||x.event_time||'').trim()||(bank?'09:00':arisan?'19:00':''),
+   location:String(x.location||x.lokasi||'').trim()||(bank?'Bank Sampah A6/08':arisan&&host?'Kediaman '+host:'')};
+ }).filter(x=>valid(x.date)&&x.title).sort((a,b)=>a.date.localeCompare(b.date)||agendaMinute(a.time)-agendaMinute(b.time));
 }
 export function calendarRange(anchor,mode){
  if(!valid(anchor))throw Error('Tanggal tidak valid.');
@@ -54,7 +72,7 @@ export function groupSelectedAgenda(range,selected){
   if(!groups.has(e.date))groups.set(e.date,[]);
   groups.get(e.date).push(e);
  }
- return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([date,events])=>({date,events:events.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''))}));
+ return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([date,events])=>({date,events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
 }
 export function drawCalendar(canvas,range,selected,logo=null){
  const W=1200,M=42,C=W-2*M,blue='#0B5DA0',ink='#172B4D',muted='#536478',line='#D5E0EB',tint='#EAF3FA';
@@ -68,8 +86,8 @@ export function drawCalendar(canvas,range,selected,logo=null){
   const entries=g.events.map(e=>{
    const title=measure(e.title,34,700,contentW);
    const desc=e.description?measure(e.description,25,400,contentW):[];
-   const time=measure(meta(e.time,'Jam belum diisi'),23,500,contentW/2-44);
-   const location=measure(meta(e.location,'Lokasi belum diisi'),23,500,contentW/2-44);
+   const time=measure('Waktu: '+agendaTimeLabel(e.time),23,500,contentW/2-44);
+   const location=measure('Lokasi: '+meta(e.location,'Menyusul'),23,500,contentW/2-44);
    const height=30+title.length*41+(desc.length?10+desc.length*32:0)+15+Math.max(time.length,location.length)*29;
    return {...e,titleLines:title,descLines:desc,timeLines:time,locLines:location,height};
   });
@@ -158,7 +176,7 @@ export function openAgendaCalendar({events,anchor,host=document.body,mode='month
   monthBtn.setAttribute('aria-pressed',String(mode==='month'));weekBtn.setAttribute('aria-pressed',String(mode==='week'));
   period.textContent=mode==='month'?fmt(range.first,{month:'long',year:'numeric'}):fmt(range.first,{day:'numeric',month:'short'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'});
   list.replaceChildren();if(!available.length)list.append(el('p','f4-agenda-export-empty','Tidak ada kegiatan pada periode ini.'));
-  for(const e of available){const row=el('label','f4-agenda-export-option'),box=el('input');box.type='checkbox';box.checked=picked.has(e.key);const copy=el('span');copy.append(el('strong','',e.title),el('small','',fmt(e.date,{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+e.time:'')));row.append(box,copy);box.onchange=()=>{if(box.checked)picked.add(e.key);else picked.delete(e.key);sync()};list.append(row)}
+  for(const e of available){const row=el('label','f4-agenda-export-option'),box=el('input');box.type='checkbox';box.checked=picked.has(e.key);const copy=el('span');copy.append(el('strong','',e.title),el('small','',fmt(e.date,{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+agendaTimeLabel(e.time):'')));row.append(box,copy);box.onchange=()=>{if(box.checked)picked.add(e.key);else picked.delete(e.key);sync()};list.append(row)}
   sync();
  }
  function paint(){try{drawCalendar(canvas,range,available.filter(e=>picked.has(e.key)),logo);status.textContent=picked.size?'':'Pilih kegiatan untuk membuat gambar.';download.disabled=share.disabled=!picked.size}catch(e){status.textContent=e.message;download.disabled=share.disabled=true}}
