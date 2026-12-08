@@ -332,14 +332,15 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   .custom-select-btn .resident-value .rv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .custom-select-btn .resident-value .rv-house{text-align:right;color:#64748b;font-weight:800;white-space:nowrap}
   @media(max-width:640px){.custom-select-btn .cs-value.resident-value{grid-template-columns:minmax(0,1fr) 78px;gap:.5rem}}
+  /* Loan and fine input forms: a single gap, no space-y margin stacking. */
+  #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
   @media(min-width:1024px){
     main{padding-top:1.15rem} main>section.mb-5{margin-bottom:.8rem}.group-nav{padding:.65rem .75rem}
     #tab-pinjaman .max-w-5xl,#tab-denda .max-w-6xl{max-width:none;margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-items:start}
     #loan-form-buat,#loan-form-bayar,#denda-panel-catat,#denda-panel-bayar{display:block;grid-column:auto;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
     #loan-form-bayar,#denda-panel-bayar{border-left:1px solid #e7e0f1;padding-left:24px}
     #loan-form-buat.hidden,#loan-form-bayar.hidden,#denda-panel-catat.hidden,#denda-panel-bayar.hidden{display:block;opacity:.55;pointer-events:none;background:transparent}
-    #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{min-width:0}
-    #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+    #loan-form-buat form,#loan-form-bayar form,#denda-panel-catat form,#denda-panel-bayar form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
     #loan-form-buat form>div:first-child,#loan-form-bayar form>div:first-child,#denda-panel-catat form>div:first-child,#denda-panel-bayar form>div:first-child{grid-column:1/-1}
     #loan-form-buat form>.grid,#loan-form-bayar form>.grid,#denda-panel-catat form>.grid,#denda-panel-bayar form>.grid{display:contents}
     #loan-form-bayar #payloan-preview,#denda-panel-bayar #bayar-denda-preview{grid-column:1/-1;padding:10px 12px}
@@ -488,12 +489,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 /* Talangan: dua kolom independen di desktop supaya rincian kanan tidak mendorong form kiri. */
 @media (min-width:1024px){
   #form-talangan.talangan-columns{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
-  #form-talangan .talangan-left,#form-talangan .talangan-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+  #form-talangan .talangan-left,#form-talangan .talangan-right{display:flex;flex-direction:column;gap:10px;min-width:0}
   #form-talangan .tal-preview-box{min-height:0}
   #form-talangan .tal-save{margin-top:0}
 }
 @media (max-width:1023px){
-  #form-talangan.talangan-columns{display:flex;flex-direction:column;gap:14px}
+  #form-talangan.talangan-columns{display:flex;flex-direction:column;gap:10px}
   #form-talangan .talangan-left,#form-talangan .talangan-right{display:contents}
   #form-talangan .tal-name{order:1} #form-talangan .tal-date-source{order:2} #form-talangan .tal-period{order:3}
   #form-talangan .tal-preview-box{order:4} #form-talangan .tal-note{order:5} #form-talangan .tal-status{order:6} #form-talangan .tal-save{order:7}
@@ -1884,17 +1885,13 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  /* Input Iuran: name full row; date+method 2 columns; month/year/quantity 3 columns. */
  
  /* Talangan: period and payout source share rows on phone. */
- #tab-talangan #form-talangan.talangan-columns{gap:14px}
+ #tab-talangan #form-talangan.talangan-columns{gap:10px}
  #tab-talangan #form-talangan :is(.tal-period,.tal-date-source){
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;align-items:start
  }
  #tab-talangan #form-talangan .tal-preview-box{padding:12px;border-radius:13px}
  /* Denda, Pinjaman: paired date and payment-method fields on mobile. */
- #tab-denda :is(#form-denda-catat,#form-denda-bayar),
- #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form){
-  display:flex;flex-direction:column;gap:14px
- }
  #tab-denda :is(#form-denda-catat,#form-denda-bayar)>.grid,
  #tab-pinjaman :is(#loan-form-buat form,#loan-form-bayar form)>.grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1910,7 +1907,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261205-input-tabs-v1">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261204-studio-book-v24">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261208-input-density-v25">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2270,7 +2267,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
 
         <div id="loan-form-buat" class="rounded-2xl border border-violet-100 p-4 sm:p-5">
-          <form onsubmit="simpanPinjaman(event)" class="space-y-4">
+          <form onsubmit="simpanPinjaman(event)" class="book-input-form">
             <div><label class="text-sm font-bold" for="loan-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="loan-warga" class="field mt-1" required aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
             <div class="grid sm:grid-cols-2 gap-4">
               <div><label class="text-sm font-bold" for="loan-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Pinjam</label><input id="loan-tanggal" type="date" class="field mt-1" required aria-label="Tgl Pinjam" data-f4-field-label="Tgl Pinjam"></div>
@@ -2284,7 +2281,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
 
         <div id="loan-form-bayar" inert aria-hidden="true" class="hidden mode-inactive rounded-2xl border border-violet-100 p-4 sm:p-5">
-          <form onsubmit="simpanPembayaranPinjaman(event)" class="space-y-4">
+          <form onsubmit="simpanPembayaranPinjaman(event)" class="book-input-form">
             <div><label class="text-sm font-bold" for="payloan-id" data-f4-compact-caption="1" data-f4-compact-label="1">Pinjaman Aktif</label><select id="payloan-id" class="field mt-1" onchange="previewPinjaman()" required aria-label="Pinjaman Aktif" data-f4-field-label="Pinjaman Aktif"><option value="">Pilih pinjaman...</option></select></div>
             <div id="payloan-preview" class="book-input-summary">Pilih pinjaman untuk melihat sisa.</div>
             <div class="grid sm:grid-cols-2 gap-4">
@@ -2306,13 +2303,13 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <form id="form-talangan" onsubmit="simpanTalangan(event)" class="talangan-columns">
           <div class="talangan-left">
             <div class="tal-name"><label class="text-sm font-bold" for="tal-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="tal-warga" class="field mt-1" onchange="previewTalangan()" aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
-            <div class="tal-period grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="tal-bulan" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan</label><select id="tal-bulan" class="field mt-1" onchange="previewTalangan()" aria-label="Bulan" data-f4-field-label="Bulan"></select></div><div><label class="text-sm font-bold" for="tal-tahun" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="tal-tahun" type="number" min="2020" max="2100" class="field mt-1" onchange="previewTalangan()" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div></div>
+            <div class="tal-period grid sm:grid-cols-2 gap-3"><div><label class="text-sm font-bold" for="tal-bulan" data-f4-compact-caption="1" data-f4-compact-label="1">Bulan</label><select id="tal-bulan" class="field mt-1" onchange="previewTalangan()" aria-label="Bulan" data-f4-field-label="Bulan"></select></div><div><label class="text-sm font-bold" for="tal-tahun" data-f4-compact-caption="1" data-f4-compact-label="1">Tahun</label><input id="tal-tahun" type="number" min="2020" max="2100" class="field mt-1" onchange="previewTalangan()" placeholder="Tahun" aria-label="Tahun" data-f4-field-label="Tahun"></div></div>
             <div class="tal-note"><label class="text-sm font-bold" for="tal-keterangan" data-f4-compact-caption="1" data-f4-compact-label="1">Keterangan <span class="font-normal text-slate-400">(opsional)</span></label><input id="tal-keterangan" class="field mt-1" placeholder="Keterangan (opsional)" aria-label="Keterangan (opsional)" data-f4-field-label="Keterangan (opsional)"></div>
             <div id="tal-status" class="tal-status hidden rounded-xl border px-4 py-3 text-sm"></div>
             <button id="tal-btn-simpan" class="tal-save w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-black py-3.5"><i data-lucide="check" aria-hidden="true"></i>Simpan Talangan</button>
           </div>
           <div class="talangan-right">
-            <div class="tal-date-source grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="tal-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required aria-label="Tgl Talangan" data-f4-field-label="Tgl Talangan"></div><div><input type="text" value="Cash (Kas Warga)" class="field book-fixed-source" aria-label="Sumber Dana" readonly></div></div>
+            <div class="tal-date-source grid sm:grid-cols-2 gap-3"><div><label class="text-sm font-bold" for="tal-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Talangan</label><input id="tal-tanggal" type="date" class="field mt-1" required aria-label="Tgl Talangan" data-f4-field-label="Tgl Talangan"></div><div><input type="text" value="Cash (Kas Warga)" class="field book-fixed-source" aria-label="Sumber Dana" readonly></div></div>
             <div class="tal-preview-box book-input-summary"><h3>Rincian Talangan</h3><div id="tal-preview" class="text-sm text-slate-500">Pilih warga untuk melihat nominal.</div></div>
           </div>
         </form>
@@ -2328,7 +2325,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
 
         <div id="denda-panel-catat" class="rounded-xl border border-violet-100 p-4 sm:p-5">
-          <form id="form-denda-catat" onsubmit="simpanDenda(event)" class="space-y-4">
+          <form id="form-denda-catat" onsubmit="simpanDenda(event)" class="book-input-form">
             <div><label class="text-sm font-bold" for="denda-warga" data-f4-compact-caption="1" data-f4-compact-label="1">Nama Warga</label><select id="denda-warga" class="field mt-1" required aria-label="Nama Warga" data-f4-field-label="Nama Warga"><option value="">Pilih warga...</option></select></div>
             <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="denda-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Kegiatan</label><input id="denda-tanggal" type="date" class="field mt-1" required aria-label="Tgl Kegiatan" data-f4-field-label="Tgl Kegiatan"></div><div><label class="text-sm font-bold" for="denda-kegiatan" data-f4-compact-caption="1" data-f4-compact-label="1">Kegiatan</label><input id="denda-kegiatan" class="field mt-1" value="Gorol / Kerja Bakti" required placeholder="Kegiatan" aria-label="Kegiatan" data-f4-field-label="Kegiatan"></div></div>
             <div><label class="text-sm font-bold" for="denda-nominal" data-f4-compact-caption="1" data-f4-compact-label="1">Nominal Denda</label><input id="denda-nominal" type="text" inputmode="numeric" class="field mt-1" value="20.000" oninput="formatNominalInput(this)" required placeholder="Nominal Denda" aria-label="Nominal Denda" data-f4-field-label="Nominal Denda"></div>
@@ -2339,7 +2336,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         </div>
 
         <div id="denda-panel-bayar" inert aria-hidden="true" class="hidden mode-inactive rounded-xl border border-violet-100 p-4 sm:p-5">
-          <form id="form-denda-bayar" onsubmit="bayarDenda(event)" class="space-y-4">
+          <form id="form-denda-bayar" onsubmit="bayarDenda(event)" class="book-input-form">
             <div><label class="text-sm font-bold" for="bayar-denda-id" data-f4-compact-caption="1" data-f4-compact-label="1">Denda Belum Dibayar</label><select id="bayar-denda-id" class="field mt-1" onchange="previewBayarDenda()" aria-label="Denda Belum Dibayar" data-f4-field-label="Denda Belum Dibayar"><option value="">Pilih denda...</option></select></div>
             <div id="bayar-denda-preview" class="book-input-summary">Pilih denda untuk melihat detail.</div>
             <div class="grid sm:grid-cols-2 gap-4"><div><label class="text-sm font-bold" for="bayar-denda-tanggal" data-f4-compact-caption="1" data-f4-compact-label="1">Tgl Bayar</label><input id="bayar-denda-tanggal" type="date" class="field mt-1" required aria-label="Tgl Bayar" data-f4-field-label="Tgl Bayar"></div><div><label class="text-sm font-bold" for="bayar-denda-metode" data-f4-compact-caption="1" data-f4-compact-label="1">Metode</label><select id="bayar-denda-metode" class="field mt-1" aria-label="Metode" data-f4-field-label="Metode"><option>Cash</option><option>QRIS</option><option value="Transfer Mandiri">Mandiri</option></select></div></div>
@@ -2782,7 +2779,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261205-input-tabs-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261208-input-receipt-v3"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261203-cash-simple-v1"></script>
 

@@ -1129,6 +1129,7 @@ function initTransaksiKasUi(){
   setJenisKas('Pemasukan');
 }
 function setJenisKas(jenis){
+  f4ClearInputNotices();
   const doc=__f4.globals.document,mode=jenis==='Pengeluaran'?'Pengeluaran':'Pemasukan';
   const dual=doc.querySelector('#tab-transaksi .trx-dual');
   if(dual){
@@ -1140,14 +1141,60 @@ function setJenisKas(jenis){
   }
   for(const [id,value] of [['btn-jenis-pemasukan','Pemasukan'],['btn-jenis-pengeluaran','Pengeluaran']])doc.getElementById(id)?.setAttribute('aria-pressed',String(mode===value));
 }
-function trxMsg(t,type='info',suffix=''){
-  const e=__f4.globals.document.getElementById('trx-status'+suffix);if(!e)return;
-  e.className='trx-status rounded-xl border px-4 py-3 text-sm';
-  if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');
-  else if(type==='success')e.classList.add('bg-violet-50','border-violet-200','text-violet-700');
-  else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');
-  e.textContent=t;
+// Input receipts use the exact acknowledged write, not the current history filter.
+const f4InputStatusIds=['trx-status','trx-status-out','loan-status','payloan-status','tal-status','denda-status','bayar-denda-status'];
+function f4ClearInputStatus(id){
+ const e=__f4.globals.document.getElementById(id);if(!e)return;
+ e.textContent='';e.hidden=true;e.classList.add('hidden');delete e.dataset.f4State;delete e.dataset.f4InputState;
 }
+function f4InputStatus(id,message,type='info'){
+ const e=__f4.globals.document.getElementById(id);if(!e)return;
+ if(type==='success'||!message){f4ClearInputStatus(id);return;}
+ if(e.closest?.('.tab-panel.hidden,[inert]')){f4ClearInputStatus(id);return;}
+ e.className='rounded-xl border px-4 py-3 text-sm'+(id.startsWith('trx-')?' trx-status':'');
+ e.classList.add(...(type==='error'?['bg-red-50','border-red-200','text-red-700']:['bg-slate-50','border-slate-200','text-slate-600']));
+ e.textContent=message;e.dataset.f4InputState=type;e.hidden=false;e.classList.remove('hidden');
+}
+function f4ClearInputNotices(){for(const id of f4InputStatusIds)f4ClearInputStatus(id);}
+function f4InputReceiptParty(p){
+ const row=p.idWarga?(DATA.warga||[]).find(x=>String(x.idWarga)===String(p.idWarga)):
+  p.idDenda?(DATA_DENDA.rows||[]).find(x=>String(x.idDenda)===String(p.idDenda)):
+  p.idPinjaman?(DATA_PINJAMAN.rows||[]).find(x=>String(x.idPinjaman)===String(p.idPinjaman)):null;
+ return {party:row?f4NamaCetak(row):'-',house:row?[row.blok,row.noRumah].filter(Boolean).join('/')||'-':'-'};
+}
+function f4InputReceiptRecord(p,r,person){
+ if(r?.status!=='success')return null;
+ const amount=Number(r.nominal);if(!Number.isSafeInteger(amount)||amount<=0)return null;
+ const common={scope:'book',amount,...person,date:histDate(p.tanggal||p.tanggalBayar||p.tanggalKegiatan),method:p.metode||'-'};
+ switch(p.action){
+  case 'inputtransaksikas':{
+   const incoming=p.jenis==='Pemasukan';
+   return {...common,id:r.idTransaksi,title:incoming?'Bukti Penerimaan Kas':'Bukti Pengeluaran Kas',party:'Kas Flamboyan 4',house:'-',amountLabel:incoming?'Dana Masuk':'Dana Keluar',status:'TERCATAT',details:[['Pos dana',p.kategori],['Keterangan',p.keterangan]],note:'Bukti jurnal kas aktif, bukan pelunasan otomatis untuk tagihan lain.'};
+  }
+  case 'buatdenda':return {...common,id:r.idDenda,title:'Bukti Pencatatan Denda',heading:'Denda Tercatat',amountLabel:'Nominal Denda',status:'BELUM DIBAYAR',details:[['Kegiatan',p.namaKegiatan],['Keterangan',p.keterangan]],note:'Denda tercatat, belum dibayar. Bukan bukti pelunasan.'};
+  case 'bayardenda':return {...common,id:r.idTransaksiKas||r.idPembayaranDenda,title:'Bukti Pembayaran Denda',amountLabel:'Denda Dibayar',status:'LUNAS',details:[['ID denda',p.idDenda]],note:'Pembayaran denda yang tercatat lunas dalam Pembukuan.'};
+  case 'buatpinjaman':return {...common,id:r.idPinjaman,title:'Bukti Pencatatan Pinjaman',amountLabel:'Pokok Pinjaman',status:'TERCATAT',details:[['Keterangan',p.keterangan]],note:'Pencatatan pinjaman; bukan bukti bahwa pinjaman telah lunas.'};
+  case 'bayarpinjaman':return {...common,id:r.idPembayaranPinjaman,title:'Bukti Angsuran Pinjaman',amountLabel:'Angsuran Diterima',status:'TERBAYAR',details:[['ID pinjaman',p.idPinjaman],['Sisa pinjaman',rupiah(r.sisaPinjaman||0)],['Keterangan',p.keterangan]],note:'Bukti angsuran yang diterima; bukan tanda pelunasan seluruh pinjaman.'};
+  case 'buattalangan':return {...common,id:r.idTalangan,title:'Bukti Pencatatan Talangan',method:'Talangan Kas Lorong',amountLabel:'Nilai Talangan',status:'TERCATAT',details:[['Periode',BULAN[Number(p.bulan)]+' '+p.tahun],['Jatuh tempo',r.tanggalJatuhTempo?histDate(r.tanggalJatuhTempo):''],['Keterangan',p.keterangan]],note:'Bukti talangan, bukan pembayaran warga. Pembukuan mengikuti ketentuan talangan.'};
+ }
+ return null;
+}
+async function f4ShowSavedInputReceipt(id,p,r,person){
+ f4ClearInputStatus(id);
+ try{
+  const record=f4InputReceiptRecord(p,r,person);
+  if(!record?.id||!__f4.window.F4TransactionReceipt?.open)throw Error('Data atau penampil resi belum siap.');
+  await __f4.window.F4TransactionReceipt.open(record);
+ }catch(e){
+  // A rendering/read failure is not a failed financial write. Never resubmit.
+  const message='Transaksi sudah tersimpan. Resi belum dapat dibuka. Silakan buka melalui Riwayat; jangan input ulang.';
+  try{const dialog=await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1');dialog.notify(message);}catch{f4InputStatus(id,message,'error');}
+ }
+}
+async function f4RefreshSavedInput(refresh){
+ try{await refresh();}catch(e){__f4.globals.console.warn('Transaksi tersimpan; pembaruan riwayat belum berhasil',e);}
+}
+function trxMsg(t,type='info',suffix=''){f4InputStatus('trx-status'+suffix,t,type);}
 
 function formatNominalInput(el){
   const angka=(0,__f4.globals.String)(el.value||'').replace(/\D/g,'');
@@ -1167,13 +1214,13 @@ async function simpanTransaksiKas(ev){
   try{
     trxMsg('Menyimpan transaksi...','info',suffix);
     const [tahun,bulan]=value('trx-tanggal').split('-').map(Number);
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'inputtransaksikas',tanggal:value('trx-tanggal'),jenis:form.dataset.trxKind,kategori:value('trx-kategori'),keterangan:value('trx-keterangan'),nominal:nominalAngka('trx-nominal'+suffix),metode:value('trx-metode'),periode:BULAN[bulan]+' '+tahun,catatan:'',t:__f4.globals.Date.now()});
+    const payload={action:'inputtransaksikas',tanggal:value('trx-tanggal'),jenis:form.dataset.trxKind,kategori:value('trx-kategori'),keterangan:value('trx-keterangan'),nominal:nominalAngka('trx-nominal'+suffix),metode:value('trx-metode'),periode:BULAN[bulan]+' '+tahun,catatan:'',t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);
     if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan transaksi.');
-    trxMsg('Transaksi berhasil disimpan. Rinciannya tersedia di Riwayat.','success',suffix);
+    await f4ShowSavedInputReceipt('trx-status'+suffix,payload,r,person);
     for(const id of ['trx-keterangan','trx-nominal','trx-kategori'])node(id).value='';
     node('trx-kategori').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
     cashSelectMethod(form,'');
-    await loadRiwayatKas(true);
+    await f4RefreshSavedInput(async()=>{await loadRiwayatKas(true);});
   }catch(e){trxMsg(e.message||String(e),'error',suffix)}finally{delete btn.dataset.saving;btn.classList.remove('opacity-60');cashFormReady(form)}
 }
 
@@ -1246,7 +1293,10 @@ function f4CetakResiLain(kind,id){
  const home=x=>[x.blok,x.noRumah].filter(__f4.globals.Boolean).join('/')||'-';
  const valid=x=>x&&!/batal|cancelled|canceled/i.test((0,__f4.globals.String)(x.status||'AKTIF'));
  let r=null;
- if(kind==='denda'){
+ if(kind==='denda-catat'){
+  const x=(DATA_DENDA.rows||[]).find(v=>String(v.idDenda)===String(id));
+  if(valid(x)&&x.status==='BELUM'&&Number(x.nominal)>0)r={id:x.idDenda,scope:'book',title:'Bukti Pencatatan Denda',heading:'Denda Tercatat',party:name(x),house:home(x),date:histDate(x.tanggalKegiatan),method:'-',amount:Number(x.nominal),amountLabel:'Nominal Denda',status:'BELUM DIBAYAR',details:[['Kegiatan',x.namaKegiatan],['Keterangan',x.keterangan]],note:'Denda tercatat, belum dibayar. Bukan bukti pelunasan.'};
+ }else if(kind==='denda'){
   const x=(DATA_DENDA.rows||[]).find(v=>(0,__f4.globals.String)(v.idDenda)===(0,__f4.globals.String)(id));
   if(x&&x.status==='LUNAS'&&(0,__f4.globals.Number)(x.nominal)>0&&x.tanggalBayar)
    r={id:x.idTransaksiKas||x.idDenda,scope:'book',title:'Bukti Pembayaran Denda',
@@ -1364,7 +1414,7 @@ async function batalkanTransaksiKas(id){
 }
 
 
-function loanMsg(id,t,type='info'){
+function loanMsg(id,t,type='info'){if(f4InputStatusIds.includes(id)){f4InputStatus(id,t,type);return;}
   const e=__f4.globals.document.getElementById(id);if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='rounded-xl border px-4 py-3 text-sm';
   if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');
   else if(type==='success')e.classList.add('bg-violet-50','border-violet-200','text-violet-700');
@@ -1372,6 +1422,7 @@ function loanMsg(id,t,type='info'){
   e.textContent=t;e.hidden=false;e.classList.remove('hidden');
 }
 function setLoanMode(mode){
+  f4ClearInputNotices();
   const formBuat=__f4.globals.document.getElementById('loan-form-buat'),formBayar=__f4.globals.document.getElementById('loan-form-bayar');
   formBuat?.classList.toggle('hidden',mode!=='buat');formBayar?.classList.toggle('hidden',mode!=='bayar');
   formBuat?.classList.toggle('mode-inactive',mode!=='buat');formBayar?.classList.toggle('mode-inactive',mode!=='bayar');
@@ -1410,22 +1461,24 @@ function previewPinjaman(){
   e.innerHTML=x?`<div class="font-black text-violet-950">${x.nama} • ${x.blok}/${x.noRumah}</div><div class="grid grid-cols-3 gap-2 mt-2"><div><span class="text-xs text-slate-400">Pinjaman</span><div class="font-bold">${rupiah(x.nominalPinjaman)}</div></div><div><span class="text-xs text-slate-400">Dibayar</span><div class="font-bold text-emerald-700">${rupiah(x.totalDibayar)}</div></div><div><span class="text-xs text-slate-400">Sisa</span><div class="font-black text-red-600">${rupiah(x.sisaPinjaman)}</div></div></div>`:'Pilih pinjaman untuk melihat sisa.';
 }
 async function simpanPinjaman(ev){
-  ev.preventDefault();const btn=__f4.globals.document.getElementById('loan-btn-simpan');btn.disabled=true;btn.classList.add('opacity-60');
+  ev.preventDefault();const btn=__f4.globals.document.getElementById('loan-btn-simpan');if(btn.disabled||btn.dataset.saving==='1')return;btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');
   try{
     loanMsg('loan-status','Menyimpan pinjaman...');
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'buatpinjaman',idWarga:__f4.globals.document.getElementById('loan-warga').value,tanggal:__f4.globals.document.getElementById('loan-tanggal').value,nominal:nominalAngka('loan-nominal'),metode:__f4.globals.document.getElementById('loan-metode').value,keterangan:__f4.globals.document.getElementById('loan-keterangan').value,t:__f4.globals.Date.now()});
+    const payload={action:'buatpinjaman',idWarga:__f4.globals.document.getElementById('loan-warga').value,tanggal:__f4.globals.document.getElementById('loan-tanggal').value,nominal:nominalAngka('loan-nominal'),metode:__f4.globals.document.getElementById('loan-metode').value,keterangan:__f4.globals.document.getElementById('loan-keterangan').value,t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);
     if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membuat pinjaman.');
-    loanMsg('loan-status',`${r.idPinjaman} berhasil dibuat • ${rupiah(r.nominal||0)}`,'success');__f4.globals.document.getElementById('loan-nominal').value='';__f4.globals.document.getElementById('loan-keterangan').value='';await loadPinjaman(true);await loadRiwayatKas(true);
-  }catch(e){loanMsg('loan-status',e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+    await f4ShowSavedInputReceipt('loan-status',payload,r,person);
+    __f4.globals.document.getElementById('loan-nominal').value='';__f4.globals.document.getElementById('loan-keterangan').value='';await f4RefreshSavedInput(async()=>{await loadPinjaman(true);await loadRiwayatKas(true);});
+  }catch(e){loanMsg('loan-status',e.message||(0,__f4.globals.String)(e),'error')}finally{delete btn.dataset.saving;btn.disabled=false;btn.classList.remove('opacity-60')}
 }
 async function simpanPembayaranPinjaman(ev){
-  ev.preventDefault();const btn=__f4.globals.document.getElementById('payloan-btn-simpan');btn.disabled=true;btn.classList.add('opacity-60');
+  ev.preventDefault();const btn=__f4.globals.document.getElementById('payloan-btn-simpan');if(btn.disabled||btn.dataset.saving==='1')return;btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');
   try{
     loanMsg('payloan-status','Menyimpan pembayaran...');
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'bayarpinjaman',idPinjaman:__f4.globals.document.getElementById('payloan-id').value,tanggal:__f4.globals.document.getElementById('payloan-tanggal').value,nominal:nominalAngka('payloan-nominal'),metode:__f4.globals.document.getElementById('payloan-metode').value,keterangan:__f4.globals.document.getElementById('payloan-keterangan').value,t:__f4.globals.Date.now()});
+    const payload={action:'bayarpinjaman',idPinjaman:__f4.globals.document.getElementById('payloan-id').value,tanggal:__f4.globals.document.getElementById('payloan-tanggal').value,nominal:nominalAngka('payloan-nominal'),metode:__f4.globals.document.getElementById('payloan-metode').value,keterangan:__f4.globals.document.getElementById('payloan-keterangan').value,t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);
     if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan pembayaran.');
-    loanMsg('payloan-status',`${r.idPembayaranPinjaman} berhasil • Sisa ${rupiah(r.sisaPinjaman||0)}`,'success');__f4.globals.document.getElementById('payloan-nominal').value='';__f4.globals.document.getElementById('payloan-keterangan').value='';await loadPinjaman(true);await loadRiwayatKas(true);
-  }catch(e){loanMsg('payloan-status',e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+    await f4ShowSavedInputReceipt('payloan-status',payload,r,person);
+    __f4.globals.document.getElementById('payloan-nominal').value='';__f4.globals.document.getElementById('payloan-keterangan').value='';await f4RefreshSavedInput(async()=>{await loadPinjaman(true);await loadRiwayatKas(true);});
+  }catch(e){loanMsg('payloan-status',e.message||(0,__f4.globals.String)(e),'error')}finally{delete btn.dataset.saving;btn.disabled=false;btn.classList.remove('opacity-60')}
 }
 function renderPinjaman(){
   const r=DATA_PINJAMAN.ringkasan||{};
@@ -1457,10 +1510,12 @@ async function batalkanPinjaman(id){if(!await (await import('/portal-live/site-d
 async function pulihkanPinjaman(id){if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(`Pulihkan pinjaman ${id} menjadi AKTIF lagi?\n\nPinjaman akan dapat dibayar kembali. Setelah LUNAS, tombol Hapus akan tersedia untuk membersihkan data uji.`))return;try{loanMsg('hist-loan-status','Memulihkan pinjaman...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'pulihkanpinjaman',idPinjaman:id,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal memulihkan pinjaman.');await loadPinjaman(true);await loadRiwayatKas(true);loanMsg('hist-loan-status',r.message||'Pinjaman dipulihkan.','success')}catch(e){loanMsg('hist-loan-status',e.message||(0,__f4.globals.String)(e),'error')}}
 
 let DATA_TALANGAN={rows:[],aktif:[],ringkasan:{}};
-function talMsg(id,t,type='info'){const e=__f4.globals.document.getElementById(id);if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='rounded-xl border px-4 py-3 text-sm';if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-violet-50','border-violet-200','text-violet-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden')}
+function talMsg(id,t,type='info'){if(f4InputStatusIds.includes(id)){f4InputStatus(id,t,type);return;}const e=__f4.globals.document.getElementById(id);if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='rounded-xl border px-4 py-3 text-sm';if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-violet-50','border-violet-200','text-violet-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden')}
 function initTalanganUi(){const now=new __f4.globals.Date(),s=__f4.globals.document.getElementById('tal-warga');if(s){const cur=s.value;s.innerHTML='<option value="">Pilih warga...</option>'+DATA.warga.filter(w=>['ya','aktif'].includes((w.statusAktif||'').toLowerCase())).map(w=>`<option value="${w.idWarga}">${w.nama} • ${w.blok}/${w.noRumah}</option>`).join('');if(DATA.warga.some(w=>w.idWarga===cur))s.value=cur}const b=__f4.globals.document.getElementById('tal-bulan');if(b&&!b.options.length){b.innerHTML=BULAN.slice(1).map((x,i)=>`<option value="${i+1}">${x}</option>`).join('');b.value=now.getMonth()+1}if(__f4.globals.document.getElementById('tal-tahun')&&!__f4.globals.document.getElementById('tal-tahun').value)__f4.globals.document.getElementById('tal-tahun').value=now.getFullYear();if(__f4.globals.document.getElementById('tal-tanggal')&&!__f4.globals.document.getElementById('tal-tanggal').value)__f4.globals.document.getElementById('tal-tanggal').value=(0,__f4.globals.localDateInput)();previewTalangan()}
 function previewTalangan(){const id=__f4.globals.document.getElementById('tal-warga')?.value,e=__f4.globals.document.getElementById('tal-preview');if(!e)return;const w=DATA.warga.find(x=>x.idWarga===id);if(!w){e.textContent='Pilih warga untuk melihat nominal.';return}const c=DATA.config||{},bul=((0,__f4.globals.Number)(w.qtyIuranBulanan)||0)*((0,__f4.globals.Number)(c.TARIF_BULANAN)||0),keb=((0,__f4.globals.Number)(w.qtyKebersihan)||0)*(((0,__f4.globals.Number)(__f4.globals.document.getElementById('tal-tahun')?.value)*12+(0,__f4.globals.Number)(__f4.globals.document.getElementById('tal-bulan')?.value)-1>=2026*12+11)?25000:20000),total=bul+keb;e.innerHTML=`<div class="grid grid-cols-2 sm:grid-cols-3 gap-3"><div class="bg-white rounded-xl p-3"><div class="text-[10px] font-bold text-slate-400">IURAN BULANAN</div><div class="font-black mt-1">${rupiah(bul)}</div></div><div class="bg-white rounded-xl p-3"><div class="text-[10px] font-bold text-slate-400">KEBERSIHAN</div><div class="font-black mt-1">${rupiah(keb)}</div><div class="text-[11px] text-violet-600">${((0,__f4.globals.Number)(w.qtyKebersihan)||0)>1?(w.qtyKebersihan+'x pembayaran'):''}</div></div><div class="bg-white rounded-xl p-3 col-span-2 sm:col-span-1"><div class="text-[10px] font-bold text-slate-400">TOTAL TALANGAN</div><div class="font-black text-xl text-violet-700 mt-1">${rupiah(total)}</div></div></div><div class="text-xs text-slate-500 mt-3 space-y-1"><div>Kas Lorong dan Arisan tidak termasuk talangan.</div><div class="font-semibold text-violet-700">Talangan belum langsung masuk pembukuan kas. Baru dibukukan bila belum diganti sampai 14 hari setelah tanggal setor RT.</div></div>`}
-async function simpanTalangan(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('tal-btn-simpan');btn.disabled=true;btn.classList.add('opacity-60');try{talMsg('tal-status','Menyimpan talangan...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'buattalangan',idWarga:__f4.globals.document.getElementById('tal-warga').value,tanggal:__f4.globals.document.getElementById('tal-tanggal').value,bulan:__f4.globals.document.getElementById('tal-bulan').value,tahun:__f4.globals.document.getElementById('tal-tahun').value,keterangan:__f4.globals.document.getElementById('tal-keterangan').value,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan talangan.');talMsg('tal-status',`${r.idTalangan} berhasil dibuat • ${rupiah(r.nominal||0)} • ditahan dari pembukuan sampai ${r.tanggalJatuhTempo?histDate(r.tanggalJatuhTempo):'batas 14 hari'}`,'success');__f4.globals.document.getElementById('tal-keterangan').value='';await loadTalangan(true);await loadRiwayatKas(true)}catch(e){talMsg('tal-status',e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}}
+async function simpanTalangan(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('tal-btn-simpan');if(btn.disabled||btn.dataset.saving==='1')return;btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');try{talMsg('tal-status','Menyimpan talangan...');const payload={action:'buattalangan',idWarga:__f4.globals.document.getElementById('tal-warga').value,tanggal:__f4.globals.document.getElementById('tal-tanggal').value,bulan:__f4.globals.document.getElementById('tal-bulan').value,tahun:__f4.globals.document.getElementById('tal-tahun').value,keterangan:__f4.globals.document.getElementById('tal-keterangan').value,t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan talangan.');
+    await f4ShowSavedInputReceipt('tal-status',payload,r,person);
+    __f4.globals.document.getElementById('tal-keterangan').value='';await f4RefreshSavedInput(async()=>{await loadTalangan(true);await loadRiwayatKas(true);});}catch(e){talMsg('tal-status',e.message||(0,__f4.globals.String)(e),'error')}finally{delete btn.dataset.saving;btn.disabled=false;btn.classList.remove('opacity-60')}}
 async function loadTalangan(silent=false){try{if(!silent)talMsg('hist-tal-status','Memuat data talangan...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'datatalangan',t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal memuat talangan.');DATA_TALANGAN=r.data||{rows:[],aktif:[],ringkasan:{}};renderTalangan();if(!silent)__f4.globals.F4Loading.success('hist-tal-status')}catch(e){talMsg('hist-tal-status',e.message||(0,__f4.globals.String)(e),'error')}}
 function renderTalangan(){
   const r=DATA_TALANGAN.ringkasan||{},set=(id,v)=>{const e=__f4.globals.document.getElementById(id);if(e)e.textContent=v};
@@ -1483,12 +1538,13 @@ async function batalkanTalangan(id){if(!await (await import('/portal-live/site-d
 let DATA_DENDA={rows:[],aktif:[],ringkasan:{}};
 let DENDA_LOADED=false, DENDA_LOADING=null;
 let REPORT_MODE='kas', REPORT_DATA_KAS=null, REPORT_DATA_RT=null, REPORT_DATA_ARISAN=null, REPORT_DATA_DENDA=null, REPORT_DATA_PINJAMAN=null, REPORT_DATA_TALANGAN=null, REPORT_DATA_TAHUNAN=null, REPORT_ARSIP_TAHUNAN=null;
-function dendaMsg(id,t,type='info'){const e=__f4.globals.document.getElementById(id);if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='rounded-xl border px-4 py-3 text-sm';if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-emerald-50','border-emerald-200','text-emerald-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden')}
+function dendaMsg(id,t,type='info'){if(f4InputStatusIds.includes(id)){f4InputStatus(id,t,type);return;}const e=__f4.globals.document.getElementById(id);if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='rounded-xl border px-4 py-3 text-sm';if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-emerald-50','border-emerald-200','text-emerald-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden')}
 function initDendaUi(){
   const s=__f4.globals.document.getElementById('denda-warga');if(s){const cur=s.value;s.innerHTML='<option value="">Pilih warga...</option>'+DATA.warga.filter(w=>['ya','aktif'].includes((w.statusAktif||'').toLowerCase())).map(w=>`<option value="${w.idWarga}">${w.nama} • ${w.blok}/${w.noRumah}</option>`).join('');if(DATA.warga.some(w=>w.idWarga===cur))s.value=cur}
   const now=(0,__f4.globals.localDateInput)();if(__f4.globals.document.getElementById('denda-tanggal')&&!__f4.globals.document.getElementById('denda-tanggal').value)__f4.globals.document.getElementById('denda-tanggal').value=now;if(__f4.globals.document.getElementById('bayar-denda-tanggal')&&!__f4.globals.document.getElementById('bayar-denda-tanggal').value)__f4.globals.document.getElementById('bayar-denda-tanggal').value=now;
 }
 function setModeDenda(mode){
+  f4ClearInputNotices();
   const catat=__f4.globals.document.getElementById('denda-panel-catat'),bayar=__f4.globals.document.getElementById('denda-panel-bayar'),b1=__f4.globals.document.getElementById('btn-denda-catat'),b2=__f4.globals.document.getElementById('btn-denda-bayar');
   catat?.classList.toggle('hidden',mode!=='catat');bayar?.classList.toggle('hidden',mode!=='bayar');
   catat?.classList.toggle('mode-inactive',mode!=='catat');bayar?.classList.toggle('mode-inactive',mode!=='bayar');
@@ -1517,12 +1573,16 @@ async function loadDenda(silent=false,force=false){
 }
 function renderDendaBayarOptions(){const s=__f4.globals.document.getElementById('bayar-denda-id');if(!s)return;const cur=s.value;s.innerHTML='<option value="">Pilih denda...</option>'+((DATA_DENDA.aktif||[]).map(x=>`<option value="${x.idDenda}">${x.nama} • ${x.blok}/${x.noRumah} • ${histDate(x.tanggalKegiatan)} • ${rupiah(x.nominal)}</option>`).join(''));if((DATA_DENDA.aktif||[]).some(x=>x.idDenda===cur))s.value=cur;__f4.window.refreshAllCustomSelects?.()}
 function previewBayarDenda(){const id=__f4.globals.document.getElementById('bayar-denda-id')?.value,e=__f4.globals.document.getElementById('bayar-denda-preview');if(!e)return;const x=(DATA_DENDA.aktif||[]).find(v=>v.idDenda===id);if(!x){e.textContent='Pilih denda untuk melihat detail.';return}e.innerHTML=`<div class="font-black text-violet-950">${x.nama} • ${x.blok}/${x.noRumah}</div><div class="mt-1">${x.namaKegiatan} • ${histDate(x.tanggalKegiatan)}</div><div class="text-xl font-black text-violet-700 mt-2">${rupiah(x.nominal)}</div>${x.keterangan?`<div class="text-xs text-slate-500 mt-1">${x.keterangan}</div>`:''}`}
-async function simpanDenda(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('denda-btn-simpan');btn.disabled=true;btn.classList.add('opacity-60');try{dendaMsg('denda-status','Menyimpan denda...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'buatdenda',idWarga:__f4.globals.document.getElementById('denda-warga').value,tanggalKegiatan:__f4.globals.document.getElementById('denda-tanggal').value,namaKegiatan:__f4.globals.document.getElementById('denda-kegiatan').value,nominal:nominalAngka('denda-nominal'),keterangan:__f4.globals.document.getElementById('denda-keterangan').value,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan denda.');dendaMsg('denda-status',`${r.idDenda} berhasil dicatat • ${rupiah(r.nominal||0)}`,'success');__f4.globals.document.getElementById('denda-warga').value='';__f4.globals.document.getElementById('denda-keterangan').value='';await loadDenda(true,true)}catch(e){dendaMsg('denda-status',e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}}
-async function bayarDenda(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('bayar-denda-btn');btn.disabled=true;btn.classList.add('opacity-60');try{dendaMsg('bayar-denda-status','Menyimpan pembayaran...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'bayardenda',idDenda:__f4.globals.document.getElementById('bayar-denda-id').value,tanggalBayar:__f4.globals.document.getElementById('bayar-denda-tanggal').value,metode:__f4.globals.document.getElementById('bayar-denda-metode').value,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membayar denda.');dendaMsg('bayar-denda-status',`Pembayaran berhasil • ${rupiah(r.nominal||0)}`,'success');await loadDenda(true,true);await loadRiwayatKas(true);__f4.globals.document.getElementById('bayar-denda-id').value='';previewBayarDenda()}catch(e){dendaMsg('bayar-denda-status',e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}}
+async function simpanDenda(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('denda-btn-simpan');if(btn.disabled||btn.dataset.saving==='1')return;btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');try{dendaMsg('denda-status','Menyimpan denda...');const payload={action:'buatdenda',idWarga:__f4.globals.document.getElementById('denda-warga').value,tanggalKegiatan:__f4.globals.document.getElementById('denda-tanggal').value,namaKegiatan:__f4.globals.document.getElementById('denda-kegiatan').value,nominal:nominalAngka('denda-nominal'),keterangan:__f4.globals.document.getElementById('denda-keterangan').value,t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal menyimpan denda.');
+    await f4ShowSavedInputReceipt('denda-status',payload,r,person);
+    __f4.globals.document.getElementById('denda-warga').value='';__f4.globals.document.getElementById('denda-keterangan').value='';await f4RefreshSavedInput(async()=>{await loadDenda(true,true);});}catch(e){dendaMsg('denda-status',e.message||(0,__f4.globals.String)(e),'error')}finally{delete btn.dataset.saving;btn.disabled=false;btn.classList.remove('opacity-60')}}
+async function bayarDenda(ev){ev.preventDefault();const btn=__f4.globals.document.getElementById('bayar-denda-btn');if(btn.disabled||btn.dataset.saving==='1')return;btn.dataset.saving='1';btn.disabled=true;btn.classList.add('opacity-60');try{dendaMsg('bayar-denda-status','Menyimpan pembayaran...');const payload={action:'bayardenda',idDenda:__f4.globals.document.getElementById('bayar-denda-id').value,tanggalBayar:__f4.globals.document.getElementById('bayar-denda-tanggal').value,metode:__f4.globals.document.getElementById('bayar-denda-metode').value,t:__f4.globals.Date.now()};const person=f4InputReceiptParty(payload);const r=await jsonp(BATCH_SCRIPT_URL,payload);if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membayar denda.');
+    await f4ShowSavedInputReceipt('bayar-denda-status',payload,r,person);
+    await f4RefreshSavedInput(async()=>{await loadDenda(true,true);await loadRiwayatKas(true);});__f4.globals.document.getElementById('bayar-denda-id').value='';previewBayarDenda()}catch(e){dendaMsg('bayar-denda-status',e.message||(0,__f4.globals.String)(e),'error')}finally{delete btn.dataset.saving;btn.disabled=false;btn.classList.remove('opacity-60')}}
 function renderDendaHistory(){
   const r=DATA_DENDA.ringkasan||{},set=(id,v)=>{const e=__f4.globals.document.getElementById(id);if(e)e.textContent=v};set('denda-sum-belum-count',r.jumlahBelum||0);set('denda-sum-belum',rupiah(r.nominalBelum||0));set('denda-sum-lunas-count',r.jumlahLunas||0);set('denda-sum-lunas',rupiah(r.nominalLunas||0));const tb=__f4.globals.document.getElementById('tbody-riwayat-denda');if(!tb)return;
   const rows=newestFirst(DATA_DENDA.rows,'tanggalKegiatan');
-  tb.innerHTML=rows.map(x=>{const batal=x.status==='BATAL',lunas=x.status==='LUNAS';const badge=batal?'bg-slate-100 text-slate-500':lunas?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700';let aksi='-';if(x.status==='BELUM')aksi=`<div class="action-icons">${actionIcon('circle-x','Batal',`batalkanDenda('${x.idDenda}')`,'red')}</div>`;if(lunas)aksi=`<div class="action-icons">${f4ResiAction('denda',x.idDenda)}${actionIcon('rotate-ccw','Batal Bayar',`batalkanPembayaranDenda('${x.idDenda}')`,'amber')}</div>`;return `<tr class="${batal?'opacity-55':''}"><td class="p-3"><div class="font-bold">${histDate(x.tanggalKegiatan)}</div>${f4SystemIdDetails(x.idDenda)}</td><td class="p-3"><div class="font-bold whitespace-nowrap">${x.nama||'-'}</div><div class="text-xs text-slate-400 whitespace-nowrap">${x.blok||''}/${x.noRumah||''}</div></td><td class="p-3"><div class="font-bold">${x.namaKegiatan||'-'}</div><div class="text-xs text-slate-400">${x.keterangan||''}</div></td><td class="p-3 text-right font-black">${rupiah(x.nominal||0)}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-xs font-bold ${badge}">${x.status||'BELUM'}</span></td><td class="p-3">${lunas?`${histDate(x.tanggalBayar)}<div class="text-xs text-slate-400">${esc(x.metode||'')}</div>${f4SystemIdDetails(x.idTransaksiKas)}`:'-'}</td><td class="p-3 text-right">${aksi}</td></tr>`}).join('')||'<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data denda.</td></tr>';
+  tb.innerHTML=rows.map(x=>{const batal=x.status==='BATAL',lunas=x.status==='LUNAS';const badge=batal?'bg-slate-100 text-slate-500':lunas?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700';let aksi='-';if(x.status==='BELUM')aksi=`<div class="action-icons">${f4ResiAction('denda-catat',x.idDenda)}${actionIcon('circle-x','Batal',`batalkanDenda('${x.idDenda}')`,'red')}</div>`;if(lunas)aksi=`<div class="action-icons">${f4ResiAction('denda',x.idDenda)}${actionIcon('rotate-ccw','Batal Bayar',`batalkanPembayaranDenda('${x.idDenda}')`,'amber')}</div>`;return `<tr class="${batal?'opacity-55':''}"><td class="p-3"><div class="font-bold">${histDate(x.tanggalKegiatan)}</div>${f4SystemIdDetails(x.idDenda)}</td><td class="p-3"><div class="font-bold whitespace-nowrap">${x.nama||'-'}</div><div class="text-xs text-slate-400 whitespace-nowrap">${x.blok||''}/${x.noRumah||''}</div></td><td class="p-3"><div class="font-bold">${x.namaKegiatan||'-'}</div><div class="text-xs text-slate-400">${x.keterangan||''}</div></td><td class="p-3 text-right font-black">${rupiah(x.nominal||0)}</td><td class="p-3 text-center"><span class="px-2 py-1 rounded-full text-xs font-bold ${badge}">${x.status||'BELUM'}</span></td><td class="p-3">${lunas?`${histDate(x.tanggalBayar)}<div class="text-xs text-slate-400">${esc(x.metode||'')}</div>${f4SystemIdDetails(x.idTransaksiKas)}`:'-'}</td><td class="p-3 text-right">${aksi}</td></tr>`}).join('')||'<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data denda.</td></tr>';
   refreshHistoryIcons();
 }
 
@@ -2294,6 +2354,7 @@ function pilihMenu(n,period=null){
   if(selectedPeriod){u.searchParams.set('bulan',month);u.searchParams.set('tahun',year);}else if(n!=='kas'){u.searchParams.delete('bulan');u.searchParams.delete('tahun');}
   if(!f4BookRestoring&&(!f4BookRouteInitialized||prior!==n||u.search!==__f4.globals.location.search))__f4.globals.history[f4BookRouteInitialized?'pushState':'replaceState']({...__f4.globals.history.state,f4BookRoute:n},'',u.pathname+u.search);
   f4BookRouteInitialized=true;
+  if(prior!==n)f4ClearInputNotices();
   // Internal view changes must not show the cross-portal loader or wait for network requests.
   // Keterangan pemeriksaan periode tidak boleh tersimpan lintas menu.
   if(n!=='input'){f4IuranPeriodNotice('');if(!__f4.globals.document.getElementById('iuran-confirmation')?.hidden)f4CloseIuranConfirmation();}

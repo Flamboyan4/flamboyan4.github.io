@@ -84,7 +84,7 @@
  :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin:0;padding:0 8px;min-height:40px;height:40px;box-sizing:border-box;line-height:1.2;border:0;border-radius:8px;background:transparent;color:#594c69;font:650 14px/1.2 system-ui}
  :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode button[aria-pressed=true]{background:var(--f4-nav,#7035c9);color:#fff}
  :is(#tab-transaksi,#tab-pinjaman,#tab-denda) .trx-mode svg{width:18px;height:18px;flex:none}
- #tab-transaksi .trx-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-content:start;gap:12px;min-width:0;width:100%;margin:0}
+ #tab-transaksi .trx-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-content:start;gap:10px;min-width:0;width:100%;margin:0}
  #tab-transaksi .trx-layout>*{min-width:0;margin:0;max-width:100%}
  #tab-transaksi .trx-layout :is(.trx-category,.trx-desc,.trx-method,.trx-status,.trx-save,.trx-year-warning){grid-column:1/-1}
  #tab-transaksi #form-transaksi-kas-out .f4-book-method-options{grid-template-columns:minmax(0,1fr)}
