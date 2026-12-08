@@ -4304,16 +4304,6 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-metric strong{display:block;overflow-wrap:anywhere;color:#185b3f;font-size:var(--f4-report-metric);line-height:1.2;margin-top:5px;font-weight:700;font-variant-numeric:tabular-nums}
 #pageLaporan .f4-analisis-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;min-width:0;align-items:start}
 #pageLaporan .f4-analisis-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;align-items:start}
-/* A single/no-period trend is a short report row, not a half-empty chart column. */
-@media(min-width:901px){
- #pageLaporan .f4-analisis-results.is-short-trend{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
- #pageLaporan .is-short-trend>.f4-analisis-charts,#pageLaporan .is-short-trend>.f4-analisis-lower{display:contents}
- #pageLaporan .is-short-trend>.f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:16px}
- #pageLaporan .is-short-trend .f4-analisis-trend-panel{min-width:0}
- #pageLaporan .is-short-trend .f4-analisis-trend-single{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:baseline;gap:4px 12px}
- #pageLaporan .is-short-trend .f4-analisis-trend-single>small:last-child{grid-column:1/-1}
- #pageLaporan .is-short-trend .f4-analisis-detail{grid-column:1/-1}
-}
 #pageLaporan .f4-analisis-panel{box-sizing:border-box;min-width:0;border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);padding:16px;background:#fff}
 #pageLaporan .f4-analisis-panel h3{margin:0;color:#174d34;font-size:var(--f4-report-panel-title);line-height:1.3;font-weight:650}
 #pageLaporan .f4-analisis-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:12px}
@@ -4321,6 +4311,7 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-empty{padding:24px 10px;color:#708477;text-align:center;font-size:var(--f4-report-small)}
 #pageLaporan .f4-analisis-hint{margin:9px 0 0;color:#73877a;font-size:var(--f4-report-small);line-height:1.45}
 #pageLaporan .f4-analisis-trend{display:flex;align-items:stretch;gap:9px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:6px 0 1px}
+#pageLaporan .f4-analisis-trend.is-single{justify-content:center}
 #pageLaporan .f4-analisis-trend::-webkit-scrollbar{display:none}
 #pageLaporan .f4-analisis-trend-item{flex:1 0 46px;min-width:46px;max-width:85px;display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center}
 #pageLaporan .f4-analisis-trend-item small{color:#6a8073;font-size:var(--f4-report-small);white-space:nowrap}
@@ -4330,9 +4321,6 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-trend-panel,#pageLaporan .f4-analisis-types{box-sizing:border-box;min-height:0;display:flex;flex-direction:column}
 #pageLaporan .f4-analisis-types{max-height:none}
 #pageLaporan .f4-analisis-trend-panel{overflow:visible;position:relative;z-index:1}
-#pageLaporan .f4-analisis-trend-single{display:flex;flex-direction:column;gap:4px;padding:0}
-#pageLaporan .f4-analisis-trend-single strong{font-size:var(--f4-report-metric);color:#116a47;line-height:1.2}
-#pageLaporan .f4-analisis-trend-single small{font-size:var(--f4-report-body);color:#496759}
 #pageLaporan .f4-analisis-types{overflow:visible}
 #pageLaporan .f4-analisis-types>h3{flex:none;margin-bottom:8px}
 #pageLaporan .f4-analisis-type-layout{display:grid;grid-template-columns:154px minmax(0,1fr);gap:12px;align-items:center;flex:1 1 auto;min-height:0;min-width:0}
@@ -4427,9 +4415,9 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 
 
 
-#pageLaporan .f4-analisis-selection{display:flex;justify-content:flex-start;align-items:center;gap:8px;padding:0;min-width:0}
+#pageLaporan .f4-analisis-selection{display:flex;flex:0 0 auto;align-items:center;padding:0;min-width:0}
 
-#pageLaporan .f4-analisis-reset{box-sizing:border-box;min-height:var(--f4-report-secondary);padding:6px 10px;white-space:nowrap;border:1px solid #bfdcca;border-radius:8px;background:#fff;color:#217c4a;font-size:var(--f4-report-small);font-weight:750}
+#pageLaporan .f4-analisis-reset{box-sizing:border-box;width:auto;min-width:0;height:var(--f4-report-control);min-height:var(--f4-report-control);margin:0;padding:0 12px;white-space:nowrap;border:1px solid #d8e5de;border-radius:var(--f4-report-field-radius);background:#fff;color:#217c4a;font-size:var(--f4-report-body);font-weight:650;line-height:1.35;box-shadow:none}
 
 #pageLaporan .f4-analisis-section-lead{margin:0 0 11px;color:#647c6b;font-size:var(--f4-report-small);line-height:1.5}
 #pageLaporan .f4-analisis-trend-controls{display:flex;align-items:center;gap:7px;flex:none;min-width:0}
@@ -4452,7 +4440,6 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 #pageLaporan .f4-analisis-metrics,#pageLaporan .f4-analisis-panel{scroll-margin-top:125px}
 @media(max-width:520px){
 
- #pageLaporan .f4-analisis-selection{align-items:flex-start}
  #pageLaporan .f4-analisis-trend-picker{width:112px}
  #pageLaporan .f4-analisis-trend-controls{gap:5px}
  #pageLaporan .f4-analisis-trend-units button{min-width:29px;padding:4px 5px}

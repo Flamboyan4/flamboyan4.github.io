@@ -165,9 +165,6 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const scope=$(cls+'-selection');
   if(scope){
    scope.replaceChildren();
-   const chosen=d.members.find(m=>m.id===state.member);
-   const chosenItem=d.catalog.find(i=>i.id===state.item);
-   const period=state.from||state.to?(state.from?monthLabel(state.from):'Awal')+' – '+(state.to?monthLabel(state.to):'Sekarang'):'Semua periode';
    // Cukup sediakan reset saat filter aktif, tanpa kartu penjelasan kedua.
    scope.hidden=!(state.from||state.to||state.member||state.item);
    if(state.from||state.to||state.member||state.item){
@@ -279,14 +276,11 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    series.set(key,(series.get(key)||0)+n);
   });
   const entries=[...series.entries()].sort((x,y)=>x[0].localeCompare(y[0]));
-  results.classList.toggle('is-short-trend',entries.length<2);
   const valueLabel=n=>isMoney?fmtRp(n):fmtKg(n);
   if(!entries.length)trendBox.append(node('p','f4-analisis-empty',
    state.trend==='days30'?'Tidak ada setoran dalam 30 hari terakhir.':'Belum ada setoran pada filter ini.'));
-  else if(entries.length===1){
-   const [key,total]=entries[0];const single=node('div','f4-analisis-trend-single');single.append(node('strong','',valueLabel(total)),node('small','',state.trend==='month'?monthLabel(key):dateLabel(key)),node('small','','1 periode penimbangan — belum ada pembanding'));trendBox.append(single);
-  }else{
-   const chart=node('div','f4-analisis-trend');
+  else{
+   const chart=node('div','f4-analisis-trend'+(entries.length===1?' is-single':''));
    const visible=entries.slice(-12),max=__f4.globals.Math.max(...visible.map(x=>x[1]),0.001);
    chart.setAttribute('role','img');
    chart.setAttribute('aria-label','Tren '+currentTrend+' dalam '+(isMoney?'rupiah estimasi':'kilogram'));
@@ -299,10 +293,11 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
     fill.style.height=total>0?__f4.globals.Math.max(5,100*total/max)+'%':'0%';
     fill.style.minHeight=total>0?'5px':'0';track.append(fill);
     add(col,node('span','f4-analisis-trend-value',valueLabel(total)),track,
-     node('small','',state.trend==='month'?label:label.slice(0,5)));
+     node('small','',state.trend==='month'||entries.length===1?label:label.slice(0,5)));
     chart.append(col);
    });
    trendBox.append(chart);
+   if(entries.length===1)trendBox.append(node('p','f4-analisis-trend-note','1 periode penimbangan — belum ada pembanding.'));
    if(entries.length>12)trendBox.append(node('p','f4-analisis-hint','Grafik menampilkan 12 periode terbaru.'));
   }
   if(isMoney)trendBox.append(node('p','f4-analisis-trend-note','Rp adalah perkiraan setoran, bukan hasil penjualan sah.'));
@@ -490,7 +485,8 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
   const results=node('div','f4-analisis-results');results.id=cls+'-results';
-  content.append(controls,selection,alert,results);
+  controls.append(selection);
+  content.append(controls,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
   const progress=$('f4BankAdminProgressLink');if(progress)tabRow.append(progress);
   report.append(content);
