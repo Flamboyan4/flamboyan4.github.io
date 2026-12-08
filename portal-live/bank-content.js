@@ -2498,7 +2498,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const page=$('pageLaporan');if(!page||$('v17Finance'))return;
     const header=page.querySelector('h2');if(header)header.textContent='Laporan';
     const box=__f4.globals.document.createElement('section');box.id='v17Finance';
-    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...</div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3 id="v17FinancePeriodTitle">Rincian kas bulanan</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote" class="v17-subtle"></p>`;
+    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...</div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3 id="v17FinancePeriodTitle">Rincian kas bulanan</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote"></p>`;
     page.prepend(box);
     const month=$('v10Month');if(month){month.value=month.value||new __f4.globals.Date().toISOString().slice(0,7);month.addEventListener('change',v17LoadFinance);}
   }
