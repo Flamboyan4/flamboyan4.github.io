@@ -301,7 +301,7 @@ async function renderBankAdminVector(s,d){
  const rgb=h=>h.slice(1).match(/../g).map(v=>fmt(parseInt(v,16)/255)).join(' ');
 
  const root=d.querySelector('#v10Print');if(!root)throw Error('Sumber laporan administrasi tidak tersedia.');
- const title=norm(root.querySelector('h1')?.textContent||'LAPORAN ADMINISTRASI'),period=norm(root.querySelector('h1+p')?.textContent||'');
+ const title=norm(root.querySelector('h1')?.textContent||'LAPORAN ADMINISTRASI'),period=norm(root.querySelector('h1+p')?.textContent||''),individual=title==='LAPORAN SETORAN WARGA',member=title.startsWith('LAPORAN TABUNGAN WARGA');
  const src=reportPaper.logoURL;
  const response=await fetch(new URL(src,location.origin),{credentials:'same-origin'});
  if(!response.ok)throw Error('Logo kop laporan tidak dapat dimuat.');
@@ -327,7 +327,7 @@ async function renderBankAdminVector(s,d){
  let mode='admin',sectionNumber=0;
  function start(){
   pg={pdf:[],svg:[]};pages.push(pg);
-  const pageTitle=mode==='finance'?'Rincian keuangan':'Laporan administrasi';
+  const pageTitle=individual?'Laporan setoran warga':member?'Laporan tabungan warga':mode==='finance'?'Rincian keuangan':'Laporan administrasi';
   pg.pdf.push('q 29 0 0 29 '+fmt(headerX)+' '+fmt(H-headerTop-29)+' cm /Logo Do Q');
   pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(headerTop)+'" width="29" height="29"/>');
   text('BANK SAMPAH FLAMBOYAN 4',headerX+35,headerTop+1,12,true,green);
@@ -366,6 +366,7 @@ async function renderBankAdminVector(s,d){
    return {total:Math.max(0,Number(g?.dataset.total)||0),rows:[...g?.querySelectorAll('[data-grams]')||[]].map(e=>({name:norm(e.textContent),grams:Math.max(0,Number(e.dataset.grams)||0)})).filter(r=>r.grams>0)};
   });
   const [mix,residents]=groups;if(!mix.rows.length||!residents.rows.length||!mix.total||!residents.total)return;
+  const contributionTitle=individual?'Berat per penimbangan':'Kontribusi warga';
   const kg=g=>(g/1000).toLocaleString('id-ID',{maximumFractionDigits:3}),pct=v=>v.toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2});
   const palette=['#147443','#079786','#e6aa08','#3778b8','#83b744','#e67e3c','#8855a2','#157b99','#a97446','#588895','#ce6261','#82764d'];
   const gap=15,fs=8,lead=10;
@@ -412,13 +413,13 @@ async function renderBankAdminVector(s,d){
   if(combined){
    const h=Math.max(left.height,right.height,65);
    need(h+62);
-   sectionHeading('Analisis kontribusi',false,'Persentase berat timbang aktif');
-   text('Komposisi sampah',M,y,10,true,ink);text('Kontribusi warga',M+cw+gap,y,10,true,ink);y+=15;
+   sectionHeading(individual?'Analisis setoran':'Analisis kontribusi',false,'Persentase berat timbang aktif');
+   text('Komposisi sampah',M,y,10,true,ink);text(contributionTitle,M+cw+gap,y,10,true,ink);y+=15;
    drawDonut(left,M,y,h);drawRows(left,M,y,0,left.data.length);drawRows(right,M+cw+gap,y,0,right.data.length);
    y+=h+6;
   }else{
-   need(55);sectionHeading('Analisis kontribusi',false,'Persentase berat timbang aktif');
-   for(const [g,label] of [[mix,'Komposisi sampah'],[residents,'Kontribusi warga']]){
+   need(55);sectionHeading(individual?'Analisis setoran':'Analisis kontribusi',false,'Persentase berat timbang aktif');
+   for(const [g,label] of [[mix,'Komposisi sampah'],[residents,contributionTitle]]){
     const model=rows(g,BW,false);let i=0;
     while(i<model.data.length){
      need(15+model.data[i].height+8);text(label+(i?' (lanjutan)':''),M,y,10,true,ink);y+=16;
@@ -435,7 +436,7 @@ async function renderBankAdminVector(s,d){
  function tableSection(table,label){
   const headers=[...table.tHead?.rows||[]],body=[...table.tBodies].flatMap(t=>[...t.rows]),foot=[...table.tFoot?.rows||[]];
   if(!headers.length||(!body.length&&!foot.length)||body.length===1&&body[0].querySelector('.f4-report-empty')&&!foot.length)return;
-  const count=[...headers[0].cells].reduce((n,c)=>n+c.colSpan,0),deposits=table.dataset.reportKind==='setoran';
+  const count=[...headers[0].cells].reduce((n,c)=>n+c.colSpan,0),deposits=table.dataset.reportKind==='setoran',dateMatrix=deposits&&(individual||member);
   const fs=deposits?8.5:9,pad=deposits?2:4,lead=fs+2;
   function readRow(row,kind){
    const period=row.classList.contains('f4-report-period-row'),subtotal=row.classList.contains('f4-report-period-total');
@@ -489,17 +490,17 @@ async function renderBankAdminVector(s,d){
    const totalColumn=last?totalW:0;
    const nameW=BW-noW-totalColumn-kindWidths.reduce((n,w)=>n+w,0);
    const cols=[0,1,...Array.from({length:to-from},(_,i)=>from+i),...(last?[count-1]:[])];
-   const houseW=43,panelWidths=[noW,nameW-houseW,houseW,...kindWidths,...(last?[totalW]:[])];
+   const houseW=43,panelWidths=[noW,...(dateMatrix?[nameW]:[nameW-houseW,houseW]),...kindWidths,...(last?[totalW]:[])];
    const mapped=all.map(row=>{
-    if(row.period)return {...row,cells:[{...row.cells[0],start:0,span:cols.length+1}]};
+    if(row.period)return {...row,cells:[{...row.cells[0],start:0,span:cols.length+(dateMatrix?0:1)}]};
     const cells=[];
-    if(row.kind==='foot'||row.subtotal)cells.push({...row.cells[0],start:0,span:3});
+    if(row.kind==='foot'||row.subtotal)cells.push({...row.cells[0],start:0,span:dateMatrix?2:3});
     for(const old of cols){
      if((row.kind==='foot'||row.subtotal)&&old<2)continue;
      const cell=row.cells.find(c=>c.start===old);
      if(!cell)throw Error('Kolom matriks tidak tersedia.');
-     if(old===1){const parts=cell.raw.split(/\s*[•·]\s*/);cells.push({...cell,raw:row.kind==='head'?'Nama warga':parts[0]+(row.canceled?' (Batal)':''),start:1,span:1});cells.push({...cell,raw:row.kind==='head'?'Rumah':parts.slice(1).join(' · '),start:2,span:1,center:true,empty:row.kind!=='head'&&!parts.slice(1).join('')});}
-     else cells.push({...cell,start:cols.indexOf(old)+(old>1?1:0),span:1,raw:row.kind==='head'&&old===count-1?'kg':cell.raw});
+     if(old===1&&!dateMatrix){const parts=cell.raw.split(/\s*[•·]\s*/);cells.push({...cell,raw:row.kind==='head'?'Nama warga':parts[0]+(row.canceled?' (Batal)':''),start:1,span:1});cells.push({...cell,raw:row.kind==='head'?'Rumah':parts.slice(1).join(' · '),start:2,span:1,center:true,empty:row.kind!=='head'&&!parts.slice(1).join('')});}
+     else cells.push({...cell,start:cols.indexOf(old)+(old>1&&!dateMatrix?1:0),span:1,center:cell.center||dateMatrix&&old===1,raw:row.kind==='head'&&old===count-1?'kg':cell.raw});
     }
     return {...row,cells};
    });
@@ -539,16 +540,17 @@ async function renderBankAdminVector(s,d){
      if(c.marker||c.empty&&row.kind==='body'&&!row.period){rect((c.l+c.right-5)/2,top+(row.height-3.6)/2,5,3.6,'#d1d1d1');}
      else{for(const l of c.lines){text(l,x,t,c.size,c.bold,isHead&&!matrix?'#ffffff':ink,c.align);t+=lead}for(const l of c.secondary){text(l,x,t,8,false,muted,c.align);t+=10}}
     }
-    if(matrix&&!isHead&&!row.period){line(xs[3],top,xs[3],top+row.height,.45,grid);if(lastTotal)line(xs[n-1],top,xs[n-1],top+row.height,.45,grid);}
+    if(matrix&&!isHead&&!row.period){const split=xs[dateMatrix?2:3];line(split,top,split,top+row.height,.45,grid);if(lastTotal)line(xs[n-1],top,xs[n-1],top+row.height,.45,grid);}
     y+=row.height;line(M,y,W-M,y,isHead||total||row.period?.55:.28,grid);
    }
    function begin(continued){
-    sectionHeading(sectionLabel,continued,matrix?'':'Rupiah (Rp)');
+    sectionHeading(sectionLabel,continued,matrix?'':table.dataset.reportKind==='setoranBank'?'':'Rupiah (Rp)');
     if(matrix){
      rect(M,y,BW,bandH,green);
      const end=lastTotal?xs[n-1]:W-M;
-     text('IDENTITAS WARGA',(M+xs[3])/2,y+3,8,true,'#ffffff','center');
-     text('BERAT PER JENIS (kg)',(xs[3]+end)/2,y+3,8,true,'#ffffff','center');
+     const split=xs[dateMatrix?2:3];
+     text(dateMatrix?'PENIMBANGAN':'IDENTITAS WARGA',(M+split)/2,y+3,8,true,'#ffffff','center');
+     text('BERAT PER JENIS (kg)',(split+end)/2,y+3,8,true,'#ffffff','center');
      if(lastTotal)text('TOTAL',W-M-ww[n-1]/2,y+3,8,true,'#ffffff','center');
      y+=bandH;
     }
@@ -574,14 +576,16 @@ async function renderBankAdminVector(s,d){
   if(node.matches('h2')){label=norm(node.textContent);continue}
   if(node.matches('table')){entries.push({node,label:label||'Rincian'});label='';}
  }
- const admin=entries.filter(e=>e.node.dataset.reportKind==='setoran'),finance=entries.filter(e=>e.node.dataset.reportKind!=='setoran');
+ const admin=entries.filter(e=>e.node.dataset.reportKind==='setoran'&&[...e.node.tBodies].some(t=>t.rows.length)),finance=entries.filter(e=>e.node.dataset.reportKind!=='setoran'&&[...e.node.tBodies].some(t=>t.rows.length));
  const notes=children.filter(n=>n.matches('p')&&!n.matches('h1+p'));
+
  function signature(){
   need(53);line(M,y,W-M,y,.45,grid);y+=8;
   text('Mengetahui,',W-M-74,y,9,false,ink,'center');text(reportPaper.approval,W-M-74,y+30,9,true,ink,'center');y+=45;
  }
- if(admin.length||!finance.length){
-  start();metrics('admin');
+ if(admin.length||!finance.length||member){
+  start();metrics(member?'finance':'admin');
+  if(member)for(const e of finance)tableSection(e.node,e.label);
   for(const e of admin)tableSection(e.node,e.label);
   const legend=children.find(n=>n.matches('.f4-bank-code-legend'));
   if(legend){
@@ -593,9 +597,9 @@ async function renderBankAdminVector(s,d){
    need(13);rect(M,y+4,5,3.6,'#d1d1d1');text('Penanda kotak: tidak ada setoran pada jenis tersebut. Satuan kg.',M+11,y,8,false,muted);y+=18;
   }
   if(analysis)analysisCharts(analysis);
-  if(!finance.length){for(const p of notes)paragraph(p.textContent,8,false,muted);signature();}
+  if(!finance.length||member){for(const p of notes)paragraph(p.textContent,8,false,muted);signature();}
  }
- if(finance.length){
+ if(finance.length&&!member){
   if(admin.length)signature();
   mode='finance';sectionNumber=0;start();metrics('finance');
   for(const e of finance)tableSection(e.node,e.label);
@@ -610,7 +614,7 @@ async function openHTML(html,options={}){
  const parsed=new DOMParser().parseFromString(html,'text/html');const s=session(options.title||parsed.title||'Laporan Flamboyan 4');
  s.report=normalizeReportPaper(options.reportDesign||window.F4WebsitePresentation?.report?.()||{});
  try{
-  if(parsed.querySelector('#v10Print .f4-admin-print-summary')&&parsed.querySelector('#v10Print h1')?.textContent.trim()==='LAPORAN ADMINISTRASI'){await renderBankAdminVector(s,parsed);return}
+  if(parsed.querySelector('#v10Print .f4-admin-print-summary')&&/^(LAPORAN ADMINISTRASI|LAPORAN SETORAN WARGA|LAPORAN TABUNGAN WARGA — FLAMBOYAN 4)$/.test(parsed.querySelector('#v10Print h1')?.textContent.trim()||'')){await renderBankAdminVector(s,parsed);return}
   if(options.vectorRT===true||parsed.querySelector('.rt-table,.handover .humas')&&parsed.querySelector('.rt-head,.headtext .periode')){await renderRtVector(s,parsed);return}
   const {d,source,spec,worker}=await makeFrame(s,html,options);check(s);
   const pages=paginate(d,source,spec);await assets(s,d);

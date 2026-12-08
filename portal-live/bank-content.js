@@ -1604,13 +1604,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const number=__f4.globals.document.createElement('strong');number.textContent=rupiah(value);
       cell.append(name,number);summary.appendChild(cell);
     });
-    root.appendChild(summary);
+    root.appendChild(f4BankPrintMetricGroup([['Saldo saat ini',rupiah(d.saldo)],['Masuk bersih total',rupiah(income)],['Dicairkan periode',rupiah(expense)]],'finance'));
 
     // Semua jenis, berat, dan nilai memakai data setoran yang diinput warga/pengurus.
     // Status penjualan tidak dipakai sebagai syarat menampilkan berat di laporan.
     function addTable(heading,headers,rows,kind=''){
+      if(!rows.length)return;
       const h=__f4.globals.document.createElement('h2');h.textContent=heading;root.appendChild(h);
-      const table=v12Table(headers,rows);table.className='f4-member-print-table';
+      const table=v12Table(headers,rows);table.className='f4-member-print-table';f4BankStandardPrintTable(table,kind||'mutasi');
       if(kind)table.dataset.reportKind=kind;
       const colgroup=__f4.globals.document.createElement('colgroup');
       (kind==='setoran'?[5,18,...(0,__f4.globals.Array)(__f4.globals.Math.max(0,headers.length-3)).fill(70/__f4.globals.Math.max(1,headers.length-3)),7]:
@@ -1625,7 +1626,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         rupiah(x.kredit),rupiah(x.debit),x.koreksi?rupiah(x.koreksi):'—',rupiah(x.saldo)]));
     const matrix=v12MakeItemMatrix(d,setoran);
     addTable('Setoran warga',matrix.headers,matrix.rows,'setoran');
-    const legend=f4BankMakeCodeLegend(matrix.types);if(legend)root.appendChild(legend);
+    const legend=setoran.length?f4BankMakeCodeLegend(matrix.types):null;if(legend)root.appendChild(legend);
     const signature=__f4.globals.document.createElement('div');signature.className='f4-bank-report-signature';
     signature.textContent='Mengetahui, Humas Flamboyan 4';
     const signName=__f4.globals.document.createElement('strong');signName.textContent='Heri Juwandi';
@@ -4813,14 +4814,15 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     fields.slice(label.colSpan-1).forEach(f=>{const td=foot.insertCell();td.classList.add('f4-report-num');td.textContent=format(active.reduce((sum,row)=>sum+num(f[1](row)),0));});
     return table;
   }
-  v10PrintReport=function(){
+  v10PrintReport=function(scope='selected'){
     if(!v10ReportData){note('v10ReportNotice','Muat laporan dahulu.',true);return;}
     const root=$('v10Print');root.replaceChildren();root.appendChild(v29Kop());
     const incl=$('v29ShowCanceled')?.checked===true;
     const title=__f4.globals.document.createElement('h1');title.textContent='LAPORAN ADMINISTRASI';root.appendChild(title);
     const sub=__f4.globals.document.createElement('p');sub.textContent=v10ReportData.periode+' • Dicetak '+new __f4.globals.Date().toLocaleDateString('id-ID')+(incl?' • Termasuk transaksi dibatalkan':'');root.appendChild(sub);
     const r=v10ReportData.ringkasan;
-    const selected=v10SelectedSections().filter(section=>section.rows.length>0);
+    const selected=(scope==='finance'?Object.entries(v10Specs).filter(([key])=>key!=='setoran').map(([key,spec])=>({key,spec,rows:v10ReportData[key]||[]})):v10SelectedSections()).filter(section=>section.rows.length>0);
+    if(scope==='finance'&&!selected.length){note('v10ReportNotice','Tidak ada transaksi keuangan pada periode ini.',true);return;}
     const deposits=selected.find(section=>section.key==='setoran');
     const model=deposits?f4BankContributionModel(deposits.rows,v10ReportData.kodeBarang||[]):null;
     const summary=__f4.globals.document.createElement('div');summary.className='f4-admin-print-summary';
@@ -5120,6 +5122,26 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     mix.append(mixNote);
     section.append(trend,mix);return section;
   }
+  function f4BankStandardPrintTable(table,kind){
+    table.dataset.reportKind=kind;
+    const rows=[...table.querySelectorAll('tr')];
+    rows.forEach(row=>[...row.cells].forEach((cell,i)=>{
+      const isAmount=kind==='setoran'?i>=2:kind==='mutasi'?i>=3:false;
+      if(isAmount)cell.classList.add('f4-report-num');
+      if(i===0||i===1)cell.classList.add('f4-report-center');
+      if(cell.tagName==='TD'&&/^(?:—|–|-)$/.test(cell.textContent.trim())){
+        cell.textContent='';cell.classList.add('f4-report-empty-cell');
+      }
+    }));return table;
+  }
+  function f4BankPrintMetricGroup(items,kind){
+    const doc=__f4.globals.document,summary=doc.createElement('div');summary.className='f4-admin-print-summary';
+    for(const [label,value] of items){
+      const item=doc.createElement('div');item.className='f4-admin-print-metric';item.dataset.metricGroup=kind;
+      const name=doc.createElement('small'),num=doc.createElement('strong');name.textContent=label;num.textContent=String(value);item.append(name,num);summary.append(item);
+    }
+    return summary;
+  }
   function v37IndividualTable(report){
     const codes=report.kodeBarang||[];
     const fmt=n=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format((0,__f4.globals.Number)(n)||0);
@@ -5136,7 +5158,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     [5,18,...(0,__f4.globals.Array)(codes.length).fill(70/__f4.globals.Math.max(1,codes.length)),7].forEach(size=>{
       const col=__f4.globals.document.createElement('col');col.style.width=size+'%';cols.append(col);
     });
-    table.prepend(cols);return table;
+    table.prepend(cols);f4BankStandardPrintTable(table,'setoran');
+    if(rows.length){const foot=table.createTFoot().insertRow(),label=foot.insertCell();label.colSpan=2;label.textContent='Total (kg)';for(const code of codes){const td=foot.insertCell();td.classList.add('f4-report-num');const grams=(report.setoran||[]).reduce((sum,row)=>sum+Math.round((Number(row['item_'+code.kode])||0)*1000),0);if(grams)td.textContent=fmt(grams/1000);else td.classList.add('f4-report-empty-cell');}const total=foot.insertCell();total.classList.add('f4-report-num');total.textContent=fmt(report.totalBeratKg);}
+    return table;
   }
   let v37MemberChoicesTask=null;
   async function v37FillMemberChoices(){
@@ -5171,12 +5195,17 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       subtitle.textContent=report.nama+(report.rumah?' · '+report.rumah:'')+
         ' · Seluruh riwayat · Dicetak '+new __f4.globals.Date().toLocaleDateString('id-ID');
       const fmt=n=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format((0,__f4.globals.Number)(n)||0);
-      const summary=__f4.globals.document.createElement('p');summary.className='f4-single-member-summary';
-      summary.textContent=report.jumlahSetoran+' setoran tercatat · Total '+fmt(report.totalBeratKg)+' kg';
-      root.append(title,subtitle,summary,v37IndividualTrend(report.setoran||[],report.kodeBarang||[]));
-      const h=__f4.globals.document.createElement('h2');h.textContent='Rincian barang disetor ('+report.jumlahSetoran+')';
-      root.append(h,v37IndividualTable(report));
-      const legend=f4BankMakeCodeLegend(report.kodeBarang||[]);if(legend)root.append(legend);
+      const records=report.setoran||[],codes=report.kodeBarang||[],groups=f4BankPeriodGroups(records);
+      const model=f4BankContributionModel(records,codes);
+      root.append(title,subtitle,f4BankPrintMetricGroup([['TOTAL BERAT SETORAN',fmt(report.totalBeratKg)+' kg'],['Setoran tercatat',report.jumlahSetoran],['Jenis sampah',model.composition.length],['Periode timbang',groups.length]],'admin'));
+      if(records.length){
+        const h=__f4.globals.document.createElement('h2');h.textContent='Rincian penimbangan';root.append(h,v37IndividualTable(report));
+        const legend=f4BankMakeCodeLegend(codes);if(legend)root.append(legend);
+        const analysisRecords=records.map(row=>({...row,wargaId:row.tanggal,warga:row.tanggal}));
+        f4BankAppendPrintAnalysis(root,analysisRecords,codes);
+        const trend=root.querySelector('[data-chart-kind=residents]');
+        if(trend){const dates=Array.from(trend.children).sort((a,b)=>a.textContent.localeCompare(b.textContent));for(const el of dates){const d=el.textContent;el.textContent=/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(2,4):d;trend.append(el);}}
+      }else{const p=__f4.globals.document.createElement('p');p.textContent='Belum ada setoran aktif.';root.append(p);}
       const sign=__f4.globals.document.createElement('div');sign.className='f4-bank-report-signature';
       sign.textContent='Mengetahui, Humas Flamboyan 4';
       const name=__f4.globals.document.createElement('strong');name.textContent='Heri Juwandi';
@@ -5276,6 +5305,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
     if(loadButton)loadButton.textContent='Muat Laporan';
     if(printButton)printButton.textContent='Unduh PDF';
+    const financePrint=__f4.globals.document.createElement('button');financePrint.type='button';financePrint.className='secondary';financePrint.textContent='PDF Keuangan';financePrint.addEventListener('click',()=>v10PrintReport('finance'));
     // Cetak dan ekspor berada di atas posisi dana, grafik, dan rincian.
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
@@ -5307,7 +5337,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberPrint.addEventListener('click',v37PrintIndividual);
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
-    form.append(options,actions,individual);
+    form.append(options,actions,financePrint,individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);
     // A single results surface groups the summary and transaction accordions.
