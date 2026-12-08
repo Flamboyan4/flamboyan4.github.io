@@ -2536,12 +2536,15 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const balancePanel=$('v17FinanceKpis'),reloadButton=$('v17FinanceRefresh');
       balancePanel.replaceChildren(v17Kpi('Kas gabungan',rupiah(d.kasTercatat),true),v17Kpi('Kas milik Bank Sampah',rupiah(d.kasMilikBankRp)),v17Kpi('Hak warga',rupiah(warga)),v17Kpi('Kas lingkungan',rupiah(d.kasLingkunganRp)));
       if(reloadButton)balancePanel.append(reloadButton);
-      v17Chart($('v17FinanceBars'),d.bulanan,['masuk','keluar'],['Masuk','Keluar']);
+      const cashBars=$('v17FinanceBars'),history=Array.isArray(d.bulanan)?d.bulanan:[];
+      const hasHistory=history.some(row=>Number(row.masuk)>0||Number(row.keluar)>0);
+      v17Chart(cashBars,hasHistory?history:[],['masuk','keluar'],['Masuk','Keluar']);
       const list=$('v17FinanceDetails');list.replaceChildren();
       d.rincian.forEach(x=>{const line=__f4.globals.document.createElement('div');line.className='v17-line';const name=__f4.globals.document.createElement('span');name.textContent=x.jenis;
         const amount=__f4.globals.document.createElement('strong');amount.textContent=(x.masuk?'+'+rupiah(x.masuk):'')+(x.masuk&&x.keluar?' / ':'')+(x.keluar?'-'+rupiah(x.keluar):'');line.append(name,amount);list.appendChild(line);});
       if(!d.rincian.length)list.textContent='Belum ada transaksi kas periode ini.';
-      $('v17FinanceNote').textContent=(0,__f4.globals.Number)(d.transaksi)>0?d.catatan+' • '+d.transaksi+' transaksi pada '+d.periode+'.':'';
+      const analytics=cashBars.closest('.v17-finance-analysis');if(analytics)analytics.hidden=!hasHistory&&!d.rincian.length;
+      $('v17FinanceNote').textContent=(0,__f4.globals.Number)(d.transaksi)>0?d.catatan+' • '+d.transaksi+' transaksi pada '+d.periode+'.':!hasHistory&&!d.rincian.length?'Belum ada aktivitas arus kas.':'';
     }catch(e){$('v17FinanceNote').textContent='Gagal memuat ringkasan kas: '+(e.message||e);}
   }
   v17SetupFinance();
@@ -5321,7 +5324,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     });
     options.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeData();optionsTrigger.focus({preventScroll:true});}});
     options.addEventListener('focusout',event=>{if(event.relatedTarget&&!options.contains(event.relatedTarget))closeData();});
-    row.append(options);
+    const commandRow=__f4.globals.document.createElement('div');commandRow.className='f4-report-command-row';commandRow.append(options);row.append(commandRow);
     const foot=__f4.globals.document.createElement('div');foot.className='v33-report-choice-foot';
     const count=__f4.globals.document.createElement('small');count.id='v33SelectedCount';count.setAttribute('aria-live','polite');
     const all=__f4.globals.document.createElement('button');all.type='button';all.id='v33SelectAll';all.textContent='Pilih semua';
@@ -5362,7 +5365,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
     else report.prepend(form);
-    // Full-width control toolbar followed by the live cash summary.
+    // Compact controls beside cash position when space permits; independent natural heights.
     // Keep their original nodes, handlers, API requests and report data.
     const finance=$('v17Finance');
     if(finance){
@@ -5390,7 +5393,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
     const memberIntro=__f4.globals.document.createElement('div');memberIntro.className='f4-report-member-intro';memberIntro.append(memberHeading,memberInfo);individual.prepend(memberIntro);
-    row.append(actions);form.append(individual);
+    commandRow.append(actions);form.append(individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);
     // A single results surface groups the summary and transaction accordions.
