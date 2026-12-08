@@ -2555,8 +2555,8 @@ function ensureAdminReportLink(){
  link.setAttribute("aria-label","Lihat perkembangan Bank Sampah");
  link.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>');
  link.onclick=()=>navigate("bank-admin-progress");
- const head=page.querySelector(":scope > h2");
- if(head)head.append(link);else page.prepend(link);
+ const target=page.querySelector(".f4-analisis-toprow")||page.querySelector(":scope > h2");
+ if(target)target.append(link);else page.prepend(link);
 }
 function combineAdminApproval(){
  const root=$("pageRekonsiliasi"),approval=$("pagePengesahan");

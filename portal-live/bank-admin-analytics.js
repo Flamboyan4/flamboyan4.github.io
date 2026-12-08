@@ -492,6 +492,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const results=node('div','f4-analisis-results');results.id=cls+'-results';
   content.append(controls,selection,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
+  const progress=$('f4BankAdminProgressLink');if(progress)tabRow.append(progress);
   report.append(content);
   syncOfficial();
   // Komponen laporan resmi lain dapat ditambahkan sesudah mount; tetap sembunyikan hanya saat tab analisis aktif.
