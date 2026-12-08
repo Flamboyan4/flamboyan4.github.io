@@ -1310,6 +1310,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
     if($('v37MemberSelect'))v37FillMemberChoices().catch(error=>
       note('v10ReportNotice','Gagal memuat daftar warga: '+(error.message||error),true));
     const r=v10ReportData.ringkasan,summary=$('v10ReportSummary');
+    const resultHeading=$('f4ReportResultTitle');if(resultHeading)resultHeading.textContent='Rincian laporan · '+v10ReportData.periode;
     summary.replaceChildren(
       v10CompactSummaryMetric('Setoran tercatat',r.jumlahSetoran),v10CompactSummaryMetric('Penjualan',r.jumlahPenjualan),
       v10CompactSummaryMetric('Diterima lapak',rupiah(r.diterima)),v10CompactSummaryMetric('Kas saat laporan',rupiah(r.saldoKasKini))
@@ -1356,7 +1357,7 @@ if(!roster.childElementCount){const empty=__f4.globals.document.createElement('p
       const details=__f4.globals.document.createElement('p');details.textContent=emptyNames.join(' · ');
       detail.append(summary,details);area.append(detail);
     }
-    if(sections.some(section=>section.key==='setoran')){
+    if(sections.some(section=>section.key==='setoran'&&section.rows.length)){
       const legend=v10MakeCodeLegend();if(legend)area.appendChild(legend);
     }
   }
@@ -2482,7 +2483,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const page=$('pageLaporan');if(!page||$('v17Finance'))return;
     const header=page.querySelector('h2');if(header)header.textContent='Laporan';
     const box=__f4.globals.document.createElement('section');box.id='v17Finance';
-    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...<button id="v17FinanceRefresh" class="v17-finance-refresh" type="button" onclick="v17LoadFinance()" title="Muat ulang saldo" aria-label="Muat ulang saldo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg></button></div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3>Rincian periode terpilih</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote" class="v17-subtle"></p>`;
+    box.innerHTML=`<div class="v17-finance-kpis" id="v17FinanceKpis">Memuat...<button id="v17FinanceRefresh" class="v17-finance-refresh" type="button" onclick="v17LoadFinance()" title="Muat ulang saldo" aria-label="Muat ulang saldo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg></button></div><section class="v17-finance-analysis" aria-label="Grafik dan rincian arus kas"><div class="v17-finance-grid"><div class="v17-panel"><h3>Arus kas 6 bulan terakhir</h3><div class="v17-bars" id="v17FinanceBars"></div><p class="v17-legend"><span style="background:#347b54"></span> Masuk &nbsp; <span style="background:#e5bb75"></span> Keluar</p></div><div class="v17-panel"><h3 id="v17FinancePeriodTitle">Rincian kas bulanan</h3><div id="v17FinanceDetails">Memuat...</div></div></div></section><p id="v17FinanceNote" class="v17-subtle"></p>`;
     page.prepend(box);
     const month=$('v10Month');if(month){month.value=month.value||new __f4.globals.Date().toISOString().slice(0,7);month.addEventListener('change',v17LoadFinance);}
   }
@@ -2527,7 +2528,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   async function v17LoadFinance(){
     if(!profile||profile.peran!=='Admin')return;v17SetupFinance();
     const seenToken=token,period=$('v10Month')?.value||'';$('v17FinanceNote').textContent='Memuat arus kas...';
-    try{const [d,members]=await __f4.globals.Promise.all([call('bsV17RingkasanKasAdmin',seenToken,period),call('bsV9SaldoAdmin',seenToken)]);if(token!==seenToken)return;
+    const periodTitle=$('v17FinancePeriodTitle');if(periodTitle)periodTitle.textContent='Rincian kas · '+(period?new Date(period+'-01T12:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'}):'bulanan');
+    try{const [d,members]=await __f4.globals.Promise.all([call('bsV17RingkasanKasAdmin',seenToken,period),call('bsV9SaldoAdmin',seenToken)]);if(token!==seenToken||$('v10Month')?.value!==period)return;
       const warga=members.reduce((n,x)=>n+(0,__f4.globals.Number)(x.saldo||0),0);
       const balancePanel=$('v17FinanceKpis'),reloadButton=$('v17FinanceRefresh');
       balancePanel.replaceChildren(v17Kpi('Kas gabungan',rupiah(d.kasTercatat),true),v17Kpi('Kas milik Bank Sampah',rupiah(d.kasMilikBankRp)),v17Kpi('Hak warga',rupiah(warga)),v17Kpi('Kas lingkungan',rupiah(d.kasLingkunganRp)));
@@ -4694,7 +4696,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     wrap.innerHTML='<label id="v29AuditFilter" class="v29-audit-filter"><input type="checkbox" id="v29ShowCanceled"><span>Sertakan transaksi dibatalkan</span></label>';
     type.closest('.field').before(wrap);
     $('v29ShowCanceled').addEventListener('change',()=>{
-      v10ReportData=null;
+      f4ReportRequest++;v10ReportData=null;
+      $('v10ReportSummary')?.replaceChildren();$('v33ReportMore')?.remove();
+      if($('f4ReportResultTitle'))$('f4ReportResultTitle').textContent='Rincian laporan';
       $('v10ReportTable').textContent='Muat ulang laporan untuk menerapkan pilihan transaksi batal.';
     });
   }
@@ -4702,19 +4706,23 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   v10Setup=function(){v29OldSetup();v29SetupAudit();};
   v10Specs.penjualan.fields.push(['status','Status']);
   const v29OldLoad=v10LoadReport;
+  let f4ReportRequest=0;
   v10LoadReport=async function(){
+    const request=++f4ReportRequest,sessionToken=token;
     v29SetupAudit();
     const include=$('v29ShowCanceled')?.checked===true;
     const start=$('v10Month').value;
     const combine=$('v33ReportCombine')?.checked===true;
     const until=combine?(0,__f4.globals.String)($('v33ReportEndValue')?.value||''):start;
+    const current=()=>request===f4ReportRequest&&token===sessionToken&&$('v10Month')?.value===start&&($('v29ShowCanceled')?.checked===true)===include&&($('v33ReportCombine')?.checked===true)===combine&&(!combine||$('v33ReportEndValue')?.value===until);
     const statusToken=__f4.globals.F4Loading.begin('v10ReportNotice','Memuat laporan Bank Sampah…');
     try{
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(start)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(until)||until<start)
         throw (0,__f4.globals.Error)('Pilih rentang bulan yang benar.');
       const span=((0,__f4.globals.Number)(until.slice(0,4))-(0,__f4.globals.Number)(start.slice(0,4)))*12+(0,__f4.globals.Number)(until.slice(5))-(0,__f4.globals.Number)(start.slice(5))+1;
       if(span>24)throw (0,__f4.globals.Error)('Maksimal 24 bulan per laporan. Persempit rentangnya.');
-      const full=await call('bsV10LaporanAdmin',token,combine?'':start,include);
+      const full=await call('bsV10LaporanAdmin',sessionToken,combine?'':start,include);
+      if(!current())return;
       if(!combine){v10ReportData=full;}
       else{
         const within=row=>{const date=(0,__f4.globals.String)(row?.tanggal||'').slice(0,7);return date>=start&&date<=until;};
@@ -4744,7 +4752,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       v10RenderReport();
       if(include)__f4.globals.F4Loading.empty('v10ReportNotice','Transaksi dibatalkan ditampilkan sebagai riwayat, tanpa menambah saldo sah.',statusToken);
       else __f4.globals.F4Loading.success('v10ReportNotice',statusToken);
-    }catch(e){v10ReportData=null;__f4.globals.F4Loading.error('v10ReportNotice','Gagal memuat laporan: '+(e.message||e),statusToken);}
+    }catch(e){if(current()){v10ReportData=null;__f4.globals.F4Loading.error('v10ReportNotice','Gagal memuat laporan: '+(e.message||e),statusToken);}}
   };
 
   // Analysis is computed from the same selected-period weighing records, not sale prices.
@@ -5254,7 +5262,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     endPicker.group.append(endValue);
     period.append(startPicker.group,endPicker.group);
     row.append(period);
-    const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1]+' '+(0,__f4.globals.String)(value).slice(0,4);
+    const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1].slice(0,3)+' '+(0,__f4.globals.String)(value).slice(0,4);
     const refreshPickerLabels=()=>{
       startPicker.value.textContent=periodLabel(month.value);
       endPicker.value.textContent=periodLabel(endValue.value);
@@ -5323,7 +5331,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     actions.classList.add('v33-report-actions','f4-control-actions');
     const loadButton=actions.querySelector('button[onclick*="v10LoadReport"]');
     const printButton=actions.querySelector('button[onclick*="v10PrintReport"]');
-    if(loadButton)loadButton.textContent='Muat Laporan';
+    if(loadButton){loadButton.textContent='Muat laporan';loadButton.classList.add('v33-load-report');}
     if(printButton){
       const doc=__f4.globals.document;
       const dropdown=doc.createElement('div');dropdown.className='f4-report-download';
@@ -5349,7 +5357,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const heading=report.querySelector(':scope > h2');
     if(heading){heading.textContent='Laporan Bank Sampah';report.prepend(heading);heading.after(form);}
     else report.prepend(form);
-    // Put existing controls and the live finance card side by side on PC.
+    // Full-width control toolbar followed by the live cash summary.
     // Keep their original nodes, handlers, API requests and report data.
     const finance=$('v17Finance');
     if(finance){
@@ -5362,8 +5370,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     // Feedback for load/print errors stays visible beside the report actions.
     // Independent print tool; it never narrows the normal admin report tables.
     const individual=__f4.globals.document.createElement('section');individual.className='f4-single-member-control';
-    const memberHeading=__f4.globals.document.createElement('strong');memberHeading.textContent='PDF setoran per warga';
-    const memberInfo=__f4.globals.document.createElement('small');memberInfo.textContent='Seluruh riwayat + grafik per penimbangan';
+    const memberHeading=__f4.globals.document.createElement('strong');memberHeading.textContent='Laporan per warga';
+    const memberInfo=__f4.globals.document.createElement('small');memberInfo.textContent='Seluruh riwayat penimbangan dan grafik';
     const memberFields=__f4.globals.document.createElement('div');memberFields.className='f4-single-member-fields';
     const memberSelect=__f4.globals.document.createElement('select');memberSelect.id='v37MemberSelect';
     memberSelect.setAttribute('aria-label','Pilih warga untuk laporan setoran');
@@ -5376,7 +5384,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     memberPrint.addEventListener('click',v37PrintIndividual);
     memberFields.append(memberSelect,memberPrint);
     individual.append(memberHeading,memberInfo,memberFields);
-    form.append(actions,individual);
+    const memberIntro=__f4.globals.document.createElement('div');memberIntro.className='f4-report-member-intro';memberIntro.append(memberHeading,memberInfo);individual.prepend(memberIntro);
+    row.append(actions);form.append(individual);
     const notice=$('v10ReportNotice');
     if(notice)form.append(notice);
     // A single results surface groups the summary and transaction accordions.
@@ -5387,17 +5396,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       results.id='f4BankReportResults';
       results.className='f4-bank-report-results';
       results.setAttribute('aria-label','Ringkasan dan rincian laporan');
+      const resultHeading=__f4.globals.document.createElement('h3');resultHeading.id='f4ReportResultTitle';resultHeading.textContent='Rincian laporan';
       summary.before(results);
-      results.append(summary);
+      results.append(resultHeading,summary);
       const existingDetails=$('v33ReportMore');
       if(existingDetails)results.append(existingDetails);
       results.append(table);
     }
     const invalidate=()=>{
-      v10ReportData=null;
+      f4ReportRequest++;v10ReportData=null;
       $('v10ReportSummary')?.replaceChildren();
       $('v33ReportMore')?.remove();
-      if($('v10ReportTable'))$('v10ReportTable').textContent='Pilih “Muat laporan” untuk menampilkan periode baru.';
+      if($('f4ReportResultTitle'))$('f4ReportResultTitle').textContent='Rincian laporan';
+      if($('v10ReportTable'))$('v10ReportTable').textContent='Pilih Muat laporan untuk menampilkan periode baru.';
       if($('v10ReportNotice'))$('v10ReportNotice').textContent='';
     };
     const maxRangeEnd=start=>{
