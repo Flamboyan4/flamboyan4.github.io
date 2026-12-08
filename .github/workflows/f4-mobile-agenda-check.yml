@@ -129,9 +129,14 @@ jobs:
             const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Unduh PNG'}).click();
             const file=await downloaded;assert.match(file.suggestedFilename(),/Kalender-Flamboyan4-2026-12-01-2026-12-31\.png/);
             const bytes=readFileSync(await file.path());assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-            await page.getByRole('button',{name:'Mingguan',exact:true}).click();
+            assert.equal(await page.getByRole('button',{name:'Mingguan',exact:true}).count(),0);
+            assert.equal(await page.getByRole('button',{name:'Bulanan',exact:true}).count(),0);
+            await page.getByRole('button',{name:'Periode berikutnya',exact:true}).click();
+            assert.equal(await page.locator('.f4-agenda-export-nav strong').textContent(),'Januari 2027');
+            assert.equal(await page.locator('.f4-agenda-export-option').count(),0);
+            await page.getByRole('button',{name:'Periode sebelumnya',exact:true}).click();
+            assert.equal(await page.locator('.f4-agenda-export-nav strong').textContent(),'Desember 2026');
             assert.equal(await page.locator('.f4-agenda-export-option').count(),2);
-            assert.equal(await page.evaluate(()=>window.agendaApi.calendarRange('2026-12-08','week').first),'2026-12-06');
             await page.getByRole('button',{name:'Kosongkan'}).click();assert.equal(await page.getByRole('button',{name:'Unduh PNG'}).isDisabled(),true);
             await page.setViewportSize({width:360,height:780});
             assert.equal(await page.locator('.f4-agenda-export').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'mobile dialog overflow');

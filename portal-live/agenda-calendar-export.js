@@ -166,7 +166,7 @@ export function drawCalendar(canvas,range,selected,logo=null){
  return canvas;
 }
 let active=null;
-export function openAgendaCalendar({events,anchor,host=document.body,mode='month',eventsForRange}){
+export function openAgendaCalendar({events,anchor,host=document.body,eventsForRange}){
  if(active?.isConnected){active.close();active.remove()}
  const doc=host.ownerDocument||document,win=doc.defaultView||window;
  if(!valid(anchor))anchor=iso(new Date());
@@ -175,11 +175,10 @@ export function openAgendaCalendar({events,anchor,host=document.body,mode='month
  const previous=doc.activeElement,dialog=el('dialog','f4-agenda-export');active=dialog;dialog.setAttribute('aria-label','Bagikan kalender kegiatan');host.append(dialog);
  const header=el('header','f4-agenda-export-head');header.append(el('h2','','Bagikan kalender kegiatan'));
  const close=btn('',()=>dialog.close(),'f4-agenda-export-close');close.setAttribute('aria-label','Tutup');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';header.append(close);dialog.append(header);
- const controls=el('div','f4-agenda-export-controls'),switcher=el('div','f4-agenda-export-modes');
- const monthBtn=btn('Bulanan',()=>{if(mode!=='month'){mode='month';refresh(true)}}),weekBtn=btn('Mingguan',()=>{if(mode!=='week'){mode='week';refresh(true)}});switcher.append(monthBtn,weekBtn);
+ const controls=el('div','f4-agenda-export-controls');
  const nav=el('div','f4-agenda-export-nav'),period=el('strong');
- const arrow=dir=>{const b=btn('',()=>{if(mode==='week')anchor=add(anchor,7*dir);else{const d=parse(anchor.slice(0,7)+'-01');d.setUTCMonth(d.getUTCMonth()+dir);anchor=iso(d)}refresh(true)});b.setAttribute('aria-label',dir<0?'Periode sebelumnya':'Periode berikutnya');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';return b};
- nav.append(arrow(-1),period,arrow(1));controls.append(switcher,nav);dialog.append(controls);
+ const arrow=dir=>{const b=btn('',()=>{const d=parse(anchor.slice(0,7)+'-01');d.setUTCMonth(d.getUTCMonth()+dir);anchor=iso(d);refresh(true)});b.setAttribute('aria-label',dir<0?'Periode sebelumnya':'Periode berikutnya');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';return b};
+ nav.append(arrow(-1),period,arrow(1));controls.append(nav);dialog.append(controls);
  const layout=el('div','f4-agenda-export-layout'),choose=el('section','f4-agenda-export-choose'),chooseHead=el('div','f4-agenda-export-select-head'),count=el('strong');
  const all=btn('Pilih semua',()=>{picked=new Set(available.map(e=>e.key));refresh(false)}),none=btn('Kosongkan',()=>{picked.clear();refresh(false)});chooseHead.append(count,all,none);
  const list=el('div','f4-agenda-export-list');choose.append(chooseHead,list);
@@ -191,10 +190,9 @@ export function openAgendaCalendar({events,anchor,host=document.body,mode='month
  footer.append(status,share,download);dialog.append(footer);
  function sync(){count.textContent=picked.size+' / '+available.length+' kegiatan';all.disabled=!available.length||picked.size===available.length;none.disabled=!picked.size;paint()}
  function refresh(reset){
-  range=calendarRange(anchor,mode);
+  range=calendarRange(anchor,'month');
   if(reset){available=agendaRows(eventsForRange?eventsForRange(range):events).filter(e=>agendaOverlaps(e,range));picked=new Set(available.map(e=>e.key))}
-  monthBtn.setAttribute('aria-pressed',String(mode==='month'));weekBtn.setAttribute('aria-pressed',String(mode==='week'));
-  period.textContent=mode==='month'?fmt(range.first,{month:'long',year:'numeric'}):fmt(range.first,{day:'numeric',month:'short'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'});
+  period.textContent=fmt(range.first,{month:'long',year:'numeric'});
   list.replaceChildren();if(!available.length)list.append(el('p','f4-agenda-export-empty','Tidak ada kegiatan pada periode ini.'));
   for(const e of available){const row=el('label','f4-agenda-export-option'),box=el('input');box.type='checkbox';box.checked=picked.has(e.key);const copy=el('span');copy.append(el('strong','',e.title),el('small','',fmt(e.date,{weekday:'short',day:'numeric',month:'short'})+(agendaEnd(e)>e.date?' – '+fmt(agendaEnd(e),{day:'numeric',month:'short'}):'')+(e.time?' · '+agendaTimeLabel(e.time):'')));row.append(box,copy);box.onchange=()=>{if(box.checked)picked.add(e.key);else picked.delete(e.key);sync()};list.append(row)}
   sync();
