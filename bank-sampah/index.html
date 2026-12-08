@@ -1310,45 +1310,45 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
  #pageLaporan .v33-report-options>.v33-data-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;height:var(--f4-report-control);min-height:var(--f4-report-control);width:var(--f4-report-control);padding:0;margin:0;border:1px solid #cfded5;border-radius:var(--f4-report-field-radius);background:#fff;color:#204636;font-family:inherit;font-size:var(--f4-report-body);font-weight:650;line-height:1.25;box-shadow:none}
 #pageLaporan .v33-data-trigger[aria-expanded=true]{border-color:#1b9574;color:#08775e}
 #pageLaporan .v33-data-trigger:is(:focus-visible,.is-filtered){border-color:#1b9574;outline:none;box-shadow:none}
-/* Cash analysis is part of the position card, not a card inside another card. */
+/* Cash analysis is a separate full-width row beneath the two primary cards. */
 #pageLaporan .v17-finance-analysis{
  border:0;border-radius:0;
- padding:14px 0 0;margin:0;background:transparent
+ padding:0;margin:0;background:transparent;grid-column:1/-1
 }
 #pageLaporan .v17-finance-analysis>.v17-finance-grid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:24px;align-items:start
+ gap:var(--f4-grid-gap);align-items:start
 }
-#dashboardView #pageLaporan #v17Finance .v17-finance-grid>.v17-panel{
+#dashboardView #pageLaporan .v17-finance-analysis .v17-finance-grid>.v17-panel{
  border:0;border-radius:0;background:transparent;box-shadow:none;
  min-width:0;margin:0;padding:7px 10px 5px 0
 }
-#dashboardView #pageLaporan #v17Finance .v17-finance-grid>.v17-panel+ .v17-panel{
+#dashboardView #pageLaporan .v17-finance-analysis .v17-finance-grid>.v17-panel+ .v17-panel{
  padding-left:16px;border-left:1px solid #e6efe8
 }
-#pageLaporan #v17Finance .v17-panel h3{
+#pageLaporan .v17-finance-analysis .v17-panel h3{
  font-size:var(--f4-report-subtitle);font-weight:700;color:#163d2f;margin:0 0 9px
 }
-#pageLaporan #v17Finance .v17-bars{
+#pageLaporan .v17-finance-analysis .v17-bars{
  height:100px;padding-top:8px;min-height:0;
  border-bottom:1px solid #dce8df
 }
-#pageLaporan #v17Finance .v17-bars.is-empty{
+#pageLaporan .v17-finance-analysis .v17-bars.is-empty{
  display:flex;align-items:center;justify-content:center;
  height:auto;min-height:0;padding:9px 0;border:0;
  color:#76897b;font-size:var(--f4-report-small);line-height:1.5;text-align:center
 }
-#pageLaporan #v17Finance .v17-legend{
+#pageLaporan .v17-finance-analysis .v17-legend{
  margin:9px 0 0;color:#637d6b;font-size:var(--f4-report-small)
 }
-#pageLaporan #v17Finance .v17-bars.is-empty+.v17-legend{display:none}
-#pageLaporan #v17Finance .v17-finance-grid .v17-line{
+#pageLaporan .v17-finance-analysis .v17-bars.is-empty+.v17-legend{display:none}
+#pageLaporan .v17-finance-analysis .v17-finance-grid .v17-line{
  padding:5px 0;gap:6px;font-size:var(--f4-report-small);border-bottom:1px solid #e8f0eb
 }
 @media(max-width:900px){
- #pageLaporan #v17Finance .v17-finance-grid{grid-template-columns:minmax(0,1fr);gap:8px}
- #dashboardView #pageLaporan #v17Finance .v17-finance-grid>.v17-panel{padding:7px 0 6px}
- #dashboardView #pageLaporan #v17Finance .v17-finance-grid>.v17-panel+ .v17-panel{
+ #pageLaporan .v17-finance-analysis .v17-finance-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ #dashboardView #pageLaporan .v17-finance-analysis .v17-finance-grid>.v17-panel{padding:7px 0 6px}
+ #dashboardView #pageLaporan .v17-finance-analysis .v17-finance-grid>.v17-panel+ .v17-panel{
   margin-top:7px;padding:12px 0 2px;border-left:0;border-top:1px solid #e6efe8
  }
 }
@@ -1507,14 +1507,16 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 
 /* Laporan admin: alokasi saldo dalam satu kartu, seirama dengan Beranda & Saldo. */
 /* Official report: cash position, controls, then period summary, aligned on one compact grid. */
- #pageLaporan .f4-bank-report-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0;margin:0 0 16px}
+#pageLaporan .f4-bank-report-overview{align-items:stretch;margin:0 0 var(--f4-grid-gap)}
 #pageLaporan .f4-bank-report-overview>.v33-report-controls{grid-column:1/-1}
-#pageLaporan #v17Finance{display:flex;flex-direction:column;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-#pageLaporan .f4-report-period-summary{box-sizing:border-box;min-width:0;margin:0;padding:16px;border:1px solid #dce9e1;border-radius:var(--f4-report-panel-radius);background:#fff}
+#pageLaporan .f4-bank-report-overview>:is(#v17Finance,.f4-report-period-summary){grid-column:span 6;box-sizing:border-box;min-width:0;margin:0;padding:var(--f4-space-4);border-radius:var(--f4-report-panel-radius);display:flex;flex-direction:column}
+#pageLaporan #v17Finance{border:1px solid transparent;background:linear-gradient(115deg,#087c69,#278b46);color:#fff;box-shadow:none}
+#pageLaporan .f4-report-period-summary{border:1px solid #dce9e1;background:#fff}
+#pageLaporan .f4-report-period-summary>#v10ReportSummary{flex:1 1 auto}
 #pageLaporan .v17-finance-analysis[hidden]{display:none}
 #pageLaporan #v17FinanceNote:empty{display:none}
-#pageLaporan #v17FinanceNote{font-size:var(--f4-report-small);line-height:1.4;margin:7px 0 0}
-#pageLaporan #v17FinanceKpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;align-items:stretch;min-width:0;margin:0;padding:16px;border:0;border-radius:var(--f4-report-panel-radius);background:linear-gradient(115deg,#087c69,#278b46);color:#fff;box-shadow:none}
+#pageLaporan #v17FinanceNote{font-size:var(--f4-report-small);line-height:1.4;margin:var(--f4-space-2) 0 0;color:#e5fff0;overflow-wrap:anywhere}
+#pageLaporan #v17FinanceKpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--f4-grid-gap) var(--f4-space-2);align-items:stretch;flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none}
 #pageLaporan #v17FinanceKpis>.v17-finance-kpi{display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #pageLaporan #v17FinanceKpis>.v17-finance-kpi.first{grid-column:1/-1;padding:0 0 12px;border-bottom:1px solid #ffffff45}
 #pageLaporan #v17FinanceKpis>.v17-finance-kpi small{font-size:var(--f4-report-body);font-weight:550;color:#e5fff0;line-height:1.35}
@@ -1536,15 +1538,14 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan :is(.v33-report-more,.f4-report-section,.f4-report-empty-group){min-width:0;margin:0;border:0;border-bottom:1px solid #e8eee9;padding:0;background:transparent}
 #pageLaporan .f4-report-empty-group>p{margin:0 0 12px 16px;color:#496759;font-size:var(--f4-report-body);line-height:1.5}
 @media(max-width:820px){
- #pageLaporan .f4-bank-report-overview{grid-template-columns:minmax(0,1fr);gap:14px;margin:10px 0 0}
- #pageLaporan #v17Finance{max-width:none}
+ #pageLaporan .f4-bank-report-overview>:is(#v17Finance,.f4-report-period-summary){grid-column:1/-1}
  #pageLaporan #v10ReportSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(odd){padding-left:0}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(even){border-right:0}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(n+3){border-top:1px solid #e2ebe5}
 }
 @media(max-width:480px){
- #pageLaporan #v17FinanceKpis{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+ #pageLaporan #v17FinanceKpis{grid-template-columns:minmax(0,1fr);gap:var(--f4-grid-gap-compact)}
  #pageLaporan #v17FinanceKpis>.v17-finance-kpi:not(.first){flex-direction:row;align-items:baseline;gap:8px}
  #pageLaporan #v17FinanceKpis>.v17-finance-kpi:not(.first)>strong{margin:0;text-align:right;min-width:0;max-width:56%}
 }
@@ -2187,7 +2188,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
   /* Four summary numbers: compact rows instead of tall tiles. */
   body.f4-direct-bank #dashboardView #pageLaporan #v10ReportSummary.metric-grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:0;margin:14px 0 5px;align-items:stretch
+    gap:0;margin:0;align-items:stretch
   }
   /* Keep rows tappable while removing excessive blank height. */
   body.f4-direct-bank #dashboardView #pageLaporan #v10ReportTable table.f4-mobile-card-table>tbody{
@@ -2289,7 +2290,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-bank-report-consistency-v25"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261208-official-shared-grid-v26"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <style id="f4-bank-member-search-style">
@@ -2383,7 +2384,7 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261202-content-only-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261202-content-only-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261208-analysis-shared-grid-v12">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261208-official-shared-grid-v13">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261128-public-info-v146">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261204-info-center-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">

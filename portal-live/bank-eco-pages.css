@@ -116,7 +116,7 @@ body.f4-bank-embedded:not(.f4-bank-app-member) #dashboardView .section,
  border-color:#d1e5d8;border-radius:12px
 }
 /* Report cash summary is owned by bank-sampah/index.html; no theme overrides. */
-#dashboardView #v17Finance .v17-bar:not(.out){background:var(--eco-leaf)}
+#dashboardView #pageLaporan .v17-finance-analysis .v17-bar:not(.out){background:var(--eco-leaf)}
 #dashboardView :is(#pageTabungan,#pageBiaya,#pageDokumentasi,#pageInventaris,
  #pageKegiatan,#pageMaster,#pageAdmin,#pagePengesahan,#pageRekonsiliasi,#pageLaporan)
  :is(.f4-savings-panel,.tablewrap,.v21-album-tile,.v21-inventory-row,.v17-panel){

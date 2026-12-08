@@ -5419,11 +5419,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       results.setAttribute('aria-label','Ringkasan dan rincian laporan');
       const resultHeading=__f4.globals.document.createElement('h3');resultHeading.id='f4ReportResultTitle';resultHeading.textContent='Ringkasan';
       summary.before(results);
-      const overview=__f4.globals.document.createElement('div');overview.className='f4-bank-report-overview';overview.id='f4BankAdminReportOverview';
+      const overview=__f4.globals.document.createElement('div');overview.className='f4-grid f4-bank-report-overview';overview.id='f4BankAdminReportOverview';
       const periodSummary=__f4.globals.document.createElement('section');periodSummary.className='f4-report-period-summary';periodSummary.setAttribute('aria-labelledby','f4ReportResultTitle');
       resultHeading.textContent='Ringkasan';periodSummary.append(resultHeading,summary);
+      const cashAnalytics=finance?.querySelector('.v17-finance-analysis');
       overview.append(form);if(finance)overview.append(finance);
-      overview.append(periodSummary);results.append(overview);
+      overview.append(periodSummary);
+      if(cashAnalytics)overview.append(cashAnalytics);
+      results.append(overview);
       const existingDetails=$('v33ReportMore');
       if(existingDetails)results.append(existingDetails);
       results.append(table);
