@@ -279,8 +279,7 @@ background:rgba(255,255,255,.76);transition:background .18s ease,box-shadow .18s
  body.f4-shared-dock:has(#f4-direct-dock:not([hidden])) #f4-route-loading{bottom:calc(var(--f4-dock-height,60px) + var(--f4-dock-safe,0px))}
 }
 @media(min-width:1024px){
- body:is(.f4-direct-portal,.f4-direct-simple) #f4-route-loading{left:var(--f4-portal-rail,226px)}
- body:is(.f4-direct-bank,.f4-direct-book,.f4-direct-superadmin) #f4-route-loading{left:var(--f4-rail-width,226px)}
+ #f4-route-loading{left:var(--f4-rail-width,226px)}
 }
 @media print{#f4-route-loading{display:none}}
  :is(#f4-direct-sidebar,#f4-sa-sidebar) .f4-direct-brand{box-sizing:border-box;display:flex;align-items:center;flex:none;gap:9px;margin:1px 2px 13px;padding:8px 7px 16px;}
@@ -540,7 +539,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #v11Public #v18PublicSide :is(.v17-public-logo>span,#v19PublicAccountText),
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side .v16-brand :is(strong,small),
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-brand-copy,
- html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-superadmin #f4-account-page > aside .f4-sa-brand>span{opacity:0;pointer-events:none}
+ html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-superadmin #f4-account-page > aside .f4-direct-brand>div{opacity:0;pointer-events:none}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer :is(.f4-book-menu-label,.f4-book-menu-other){color:transparent;white-space:nowrap;overflow:hidden}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-menu-other,
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat}
