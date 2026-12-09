@@ -509,7 +509,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         const body=__f4.globals.document.createElement('div');body.className='space-y-1 w-full';
         const head=__f4.globals.document.createElement('div');head.className='flex items-center justify-between';
         const name=__f4.globals.document.createElement('span');name.className='font-bold text-xs md:text-sm text-[#192B46]';name.textContent=item.nama||'Warga';
-        const time=__f4.globals.document.createElement('span');time.className='text-[10px] text-slate-400 font-mono';time.textContent=item.waktu||'';
+        const time=__f4.globals.document.createElement('span');time.className='text-[10px] text-slate-400 font-mono';time.textContent=formatChatDate(item.waktu);
         const text=__f4.globals.document.createElement('p');text.className='text-xs md:text-sm text-slate-700 leading-relaxed break-words whitespace-pre-line';text.textContent=item.pesan||'';
         head.append(name,time);body.append(head,text);card.append(body);container.append(card);
       }
@@ -703,7 +703,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 
    function openModalEventDetail(dateStr, eventItems, dateIso) {
   const escape=value=>(0,__f4.globals.String)(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  __f4.globals.document.getElementById('modal-event-date').innerText = `Kegiatan: ${dateStr}`;
+  __f4.globals.document.getElementById('modal-event-date').innerText = `Kegiatan: ${formatTanggalKeuanganDisplay(dateIso||dateStr)}`;
   
   // Gunakan Query Parameter ?event= agar aman dibuka dari WhatsApp/Browser
   const shareUrl = /^\d{4}-\d{2}-\d{2}$/.test(dateIso||'') ? dateIso : '';
@@ -1266,17 +1266,25 @@ async function salinLinkAgenda(date) {
       finally{if(button)button.disabled=false}
     });
 
+    // Display only: preserve raw dates for sorting, filters, exports and API writes.
     function formatTanggalKeuanganDisplay(value) {
-      const raw = (0,__f4.globals.String)(value || '').trim();
-      if (!raw) return '-';
-      // Backend dapat mengirim tanggal sebagai "dd/mm/yyyy HH:mm:ss".
-      // Web utama hanya menampilkan tanggal karena jam tidak pernah diinput warga.
-      const m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (m) return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[3]}`;
-      const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1]}`;
-      // Fallback aman: buang bagian jam bila ada.
+      const raw=String(value||'').trim();
+      if(!raw)return '—';
+      const parsed=parseRowDate(raw);
+      if(parsed){
+        const {year,month,day}=parsed;
+        const d=new __f4.globals.Date(__f4.globals.Date.UTC(year,month,day));
+        if(d.getUTCFullYear()===year&&d.getUTCMonth()===month&&d.getUTCDate()===day){
+          const short=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+          return day+' '+short[month]+' '+year;
+        }
+      }
       return raw.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, '');
+    }
+    function formatChatDate(value){
+      const raw=String(value||'').trim();
+      const m=raw.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4})(.*)$/);
+      return m?formatTanggalKeuanganDisplay(m[1])+m[2]:raw;
     }
 
     function renderTableRow(row, rowNumber = null) {
@@ -2549,7 +2557,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function f4AgendaRow(item){
       const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-agenda-row';
       const header=__f4.globals.document.createElement('span');header.className='f4-agenda-row-top';
-      const date=__f4.globals.document.createElement('span');date.className='f4-agenda-date';date.textContent=item.tanggalStr;
+      const date=__f4.globals.document.createElement('span');date.className='f4-agenda-date';date.textContent=formatTanggalKeuanganDisplay(item.parsedDate||item.tanggalStr);
       const badge=__f4.globals.document.createElement('span');badge.className='f4-agenda-status';
       const status=(0,__f4.globals.String)(item.status||'').toLowerCase();
       if(/progress|rancang|jalan/.test(status)){badge.classList.add('is-progress');badge.textContent='On Progress'}
@@ -2713,7 +2721,7 @@ function agendaDescriptionTime(description){
         const days=[];
         for(let i=0;i<=90;i++){
           const iso=f4MobileAddDate(f4MobileRange,i),button=f4MobileEl('button','f4-mobile-agenda-day');button.type='button';button.dataset.date=iso;
-          button.append(f4MobileEl('span','f4-mobile-day-week',f4MobileFormat(iso,{weekday:'short'})),f4MobileEl('strong','f4-mobile-day-number',f4ScheduleDate(iso).getUTCDate()),f4MobileEl('span','f4-mobile-day-dots'));
+          button.append(f4MobileEl('span','f4-mobile-day-week',['Min','Sen','Sel','Rab','Kam','Jum','Sab'][f4ScheduleDate(iso).getUTCDay()]),f4MobileEl('strong','f4-mobile-day-number',f4ScheduleDate(iso).getUTCDate()),f4MobileEl('span','f4-mobile-day-dots'));
           button.onclick=()=>f4MobileAgendaPick(iso,true,false);days.push(button);
         }
         strip.replaceChildren(...days);center=true;
@@ -2734,7 +2742,7 @@ function agendaDescriptionTime(description){
         const button=f4MobileEl('button','f4-mobile-event-summary');button.type='button';button.setAttribute('aria-expanded',expanded?'true':'false');
         const detail=f4MobileEl('div','f4-mobile-event-detail');detail.id='f4-mobile-detail-'+index;button.setAttribute('aria-controls',detail.id);detail.hidden=!expanded;
         const copy=f4MobileEl('span','f4-mobile-event-copy');
-        copy.append(f4MobileEl('span','f4-mobile-event-category',item.isBank?'Bank Sampah':item.isGorol?'Kerja Bakti':/arisan/i.test(item.judul||'')?'Arisan':'Kegiatan warga'),f4MobileEl('strong','',item.judul||'Kegiatan warga'),f4MobileEl('small','',f4MobileFormat(selected,{weekday:'long',day:'numeric',month:'short',year:'numeric'})));
+        copy.append(f4MobileEl('span','f4-mobile-event-category',item.isBank?'Bank Sampah':item.isGorol?'Kerja Bakti':/arisan/i.test(item.judul||'')?'Arisan':'Kegiatan warga'),f4MobileEl('strong','',item.judul||'Kegiatan warga'),f4MobileEl('small','',formatTanggalKeuanganDisplay(selected)));
         const arrow=f4MobileEl('span','f4-mobile-event-arrow');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         button.append(f4MobileAgendaIcon(kind),copy,arrow);
         button.onclick=()=>{const open=detail.hidden;detail.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');if(open)f4MobileExpanded.add(key);else f4MobileExpanded.delete(key)};

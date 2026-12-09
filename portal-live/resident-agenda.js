@@ -12,7 +12,7 @@ const agendaPath='/api/v2/portal/resident-agenda';
 const write=async payload=>{const r=await __f4.globals.fetch(API+agendaPath,{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json();if(!r.ok||data.ok===false)throw Error(data.error||'Agenda tidak dapat disimpan.');return data};
 const money=value=>'Rp'+Number(value).toLocaleString('id-ID',{maximumFractionDigits:0});
 const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
-const dateLabel=s=>/^\d{4}-\d{2}-\d{2}/.test(String(s||''))?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'—';
+const dateLabel=s=>/^\d{4}-\d{2}-\d{2}/.test(String(s||''))?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
 let serial=0,identity=null,account='',busy=false,exportDialog=null;
 const message=(value)=>{root.replaceChildren(el('p','rp-empty',value))};
 function roleChanged(e){
@@ -94,7 +94,7 @@ async function load(){
   if(!show.length){list.append(el('p','rp-agenda-empty','Tidak ada kegiatan tercatat.'));return}
   let previous='';
   for(const event of show){
-   if(event.date!==previous){list.append(el('h3','rp-agenda-date-heading',parse(event.date).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'})));previous=event.date}
+   if(event.date!==previous){list.append(el('h3','rp-agenda-date-heading',dateLabel(event.date)));previous=event.date}
    const item=el('details','rp-event');item.dataset.kind=event.kind;const summary=el('summary');const icon=agendaIcon(event.kind);const info=el('div','rp-agenda-event-copy');info.append(el('strong','',event.title),el('small','',[event.endDate>event.date?'s.d. '+dateLabel(event.endDate):'',event.time,event.status,event.location].filter(Boolean).join(' · ')));summary.append(icon,info,agendaIcon('chevron'));const detail=el('div','rp-event-detail');detail.append(el('p','',[event.location,event.description].filter(Boolean).join(' · ')||'Tidak ada rincian tambahan.'));if(event.foto)import('/portal-live/agenda-calendar-export.js?v=20261209-agenda-card-v9').then(m=>m.appendAgendaPhoto(detail,event.foto)).catch(()=>{});if(event.owned){const controls=el('div','rp-agenda-event-actions');const edit=btn('',()=>openEditor(event),'rp-agenda-action');edit.append(agendaIcon('edit'),el('span','','Edit'));const del=btn('',()=>openDelete(event),'rp-agenda-action rp-agenda-danger');del.append(agendaIcon('trash'),el('span','','Hapus'));controls.append(edit,del);detail.append(controls)}item.append(summary,detail);list.append(item);
   }
  }

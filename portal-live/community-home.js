@@ -20,6 +20,14 @@ const fileId=value=>(0,__f4.globals.String)(value||'').match(/(?:\/d\/|[?&]id=)(
 const driveImg=value=>{const id=fileId(value);if(id)return 'https://lh3.googleusercontent.com/d/'+(0,__f4.globals.encodeURIComponent)(id);
  try{const u=new __f4.globals.URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const textDate=x=>(0,__f4.globals.String)(x?.date||x?.event_on||x?.tanggal||'').slice(0,10);
+const displayDate=x=>{
+ const raw=textDate(x),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+ if(!m)return raw;
+ const y=Number(m[1]),mo=Number(m[2]),day=Number(m[3]);
+ const d=new __f4.globals.Date(__f4.globals.Date.UTC(y,mo-1,day));
+ if(d.getUTCFullYear()!==y||d.getUTCMonth()!==mo-1||d.getUTCDate()!==day)return raw;
+ return day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][mo-1]+' '+y;
+};
 const docId=d=>(0,__f4.globals.String)(d.id||'')||(folderId(d.drive_url||d.folder)?'gfolder:'+folderId(d.drive_url||d.folder):'');
 const pathFor=x=>{const u=new __f4.globals.URL('/dokumentasi/',__f4.globals.location.origin);
  if(x.albumId)u.searchParams.set('album',x.albumId);
@@ -103,7 +111,7 @@ function card(group){
  const body=el('div','f4g-home-card-content'),title=el('a','f4g-home-title',item.title||item.caption||'Dokumentasi Warga');title.href=href;title.addEventListener('click',openPhoto);
  const info=el('div','f4g-home-info');
  const identity=el('div','f4g-home-uploader');identity.append(homeUploaderAvatar(item),el('strong','',item.uploader||'Dokumentasi Flamboyan 4'));
- info.append(identity,el('span','f4g-home-date',textDate(item)));
+ info.append(identity,el('span','f4g-home-date',displayDate(item)));
  const stats=el('div','f4g-home-stats'),likes=el('span','f4g-home-stat'),comments=el('a','f4g-home-stat f4g-home-comment-link');
  likes.innerHTML=icon('heart');likes.append(el('span','',(0,__f4.globals.String)(item.likes||0)));
  comments.href=href;comments.addEventListener('click',openPhoto);comments.setAttribute('aria-label','Buka komentar pada '+(item.title||'album'));
