@@ -373,13 +373,13 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         const btn = __f4.globals.document.getElementById(btnId);
         
         textSpan.innerText = "Tersalin!";
-        btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+        btn.classList.remove('bg-[#2451B8]', 'hover:bg-[#537ED7]');
         btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
         
         (0,__f4.globals.setTimeout)(() => {
           textSpan.innerText = "Salin Norek";
           btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
-          btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+          btn.classList.add('bg-[#2451B8]', 'hover:bg-[#537ED7]');
         }, 2000);
       }).catch(err => {
         ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Gagal menyalin nomor rekening.");
@@ -508,7 +508,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         const card=__f4.globals.document.createElement('div');card.className='bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-start justify-between gap-2 hover:bg-slate-100/50 transition';
         const body=__f4.globals.document.createElement('div');body.className='space-y-1 w-full';
         const head=__f4.globals.document.createElement('div');head.className='flex items-center justify-between';
-        const name=__f4.globals.document.createElement('span');name.className='font-bold text-xs md:text-sm text-indigo-950';name.textContent=item.nama||'Warga';
+        const name=__f4.globals.document.createElement('span');name.className='font-bold text-xs md:text-sm text-[#192B46]';name.textContent=item.nama||'Warga';
         const time=__f4.globals.document.createElement('span');time.className='text-[10px] text-slate-400 font-mono';time.textContent=item.waktu||'';
         const text=__f4.globals.document.createElement('p');text.className='text-xs md:text-sm text-slate-700 leading-relaxed break-words whitespace-pre-line';text.textContent=item.pesan||'';
         head.append(name,time);body.append(head,text);card.append(body);container.append(card);
@@ -716,7 +716,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
     const isGorol = item.isGorol;
     const isArisan = item.isArisan;
     
-    let badgeBg = 'bg-indigo-50 text-indigo-900 border-indigo-100';
+    let badgeBg = 'bg-[#F2F6FF] text-[#183575] border-[#DFE9FC]';
     let typeLabel = 'KEGIATAN WARGA';
 
     if(item.isBank){
@@ -726,7 +726,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
       badgeBg = 'bg-amber-100 text-amber-900 border-amber-200';
       typeLabel = 'GOROL / KERJA BAKTI';
     } else if (isArisan) {
-      badgeBg = 'bg-indigo-100 text-indigo-900 border-indigo-200';
+      badgeBg = 'bg-[#DFE9FC] text-[#183575] border-[#DFE9FC]';
       typeLabel = 'ARISAN WARGA';
     }
     
@@ -1074,7 +1074,7 @@ async function salinLinkAgenda(date) {
             </div>
             <div class="p-2.5 w-full bg-slate-900 border-t border-slate-800 flex items-center justify-between px-3 sm:px-4 shrink-0">
                 <span class="text-[10px] text-slate-400">Video bermasalah?</span>
-                <a href="${viewUrl}" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow flex items-center space-x-1 transition active:scale-95">
+                <a href="${viewUrl}" target="_blank" class="bg-[#2451B8] hover:bg-[#537ED7] text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow flex items-center space-x-1 transition active:scale-95">
                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                     <span>Buka Video di Tab Baru</span>
                 </a>
@@ -1361,8 +1361,8 @@ async function salinLinkAgenda(date) {
       let badgeTag = '';
 
       if (isCurrent) {
-        rowBg = 'bg-indigo-50/90 font-bold border-l-4 border-indigo-600';
-        badgeTag = `<span class="ml-2 px-2 py-0.5 text-[10px] bg-indigo-600 text-white font-extrabold rounded-md uppercase tracking-wider inline-block">🏠 Bulan Ini</span>`;
+        rowBg = 'bg-[#F2F6FF]/90 font-bold border-l-4 border-[#2451B8]';
+        badgeTag = `<span class="ml-2 px-2 py-0.5 text-[10px] bg-[#2451B8] text-white font-extrabold rounded-md uppercase tracking-wider inline-block">🏠 Bulan Ini</span>`;
       } else if (isNext) {
         rowBg = 'bg-amber-50/70 border-l-4 border-amber-500';
         badgeTag = `<span class="ml-2 px-2 py-0.5 text-[10px] bg-amber-500 text-white font-extrabold rounded-md uppercase tracking-wider inline-block">📅 Bulan Depan</span>`;
@@ -2100,7 +2100,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     function switchJerseyTab(tab) {
       const labels={bapak:'Bapak-bapak',ibu:'Ibu-ibu',anak:'Anak-anak'};
       currentJerseyTab=__f4.globals.Object.hasOwn(labels,tab)?tab:'bapak';
-      const activeClass="flex-1 py-2 px-3 rounded-xl font-bold text-xs md:text-sm border transition flex items-center justify-center space-x-2 bg-indigo-600 text-white border-indigo-600 shadow-sm";
+      const activeClass="flex-1 py-2 px-3 rounded-xl font-bold text-xs md:text-sm border transition flex items-center justify-center space-x-2 bg-[#2451B8] text-white border-[#2451B8] shadow-sm";
       const idleClass="flex-1 py-2 px-3 rounded-xl font-bold text-xs md:text-sm border transition flex items-center justify-center space-x-2 bg-white text-slate-600 border-slate-200 hover:bg-slate-100";
       for(const key of __f4.globals.Object.keys(labels)){
         const button=__f4.globals.document.getElementById('tab-jersey-'+key);
@@ -2158,7 +2158,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           <td class="p-3 font-bold text-slate-800 break-words">${namaBlok}</td>
           <td class="p-3 text-slate-600 whitespace-nowrap">${paket}</td>
           <td class="p-3 text-slate-600 whitespace-nowrap">${lengan}</td>
-          <td class="p-3 font-semibold text-indigo-700 whitespace-nowrap">${ukuran}</td>
+          <td class="p-3 font-semibold text-[#1C4094] whitespace-nowrap">${ukuran}</td>
           <td class="p-3 text-slate-700 break-words">${namaPunggung}</td>
           <td class="p-3 text-slate-700 text-center whitespace-nowrap">${nomorPunggung}</td>
           <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap">${f4CanReadKas() && nominalMasuk > 0 ? formatRupiah(nominalMasuk) : '—'}</td>
@@ -2363,15 +2363,15 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
           container.innerHTML = items.map(item => {
             const safeTitle = item.nama.replace(/'/g, "\'");
             const safeFoto = item.foto.replace(/'/g, "\'");
-            return `<div ${item.foto ? `onclick="openInventarisWargaFoto('${safeFoto}', '${safeTitle}')"` : ''} class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs sm:text-sm ${item.foto ? 'cursor-pointer hover:border-indigo-300 transition' : ''}">
+            return `<div ${item.foto ? `onclick="openInventarisWargaFoto('${safeFoto}', '${safeTitle}')"` : ''} class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs sm:text-sm ${item.foto ? 'cursor-pointer hover:border-[#DFE9FC] transition' : ''}">
               <div class="flex items-center gap-2.5 min-w-0">
-                ${item.foto ? `<img src="${item.foto}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-slate-200" onerror="this.style.display='none'">` : `<div class="w-9 h-9 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0 text-indigo-700"><i data-lucide="box" class="w-4 h-4"></i></div>`}
+                ${item.foto ? `<img src="${item.foto}" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-slate-200" onerror="this.style.display='none'">` : `<div class="w-9 h-9 rounded-lg bg-[#DFE9FC] flex items-center justify-center shrink-0 text-[#1C4094]"><i data-lucide="box" class="w-4 h-4"></i></div>`}
                 <div class="min-w-0">
                   <span class="font-semibold text-slate-700 truncate block">${item.nama}</span>
                   ${item.kondisi ? `<span class="text-[10px] text-slate-400 truncate block">${item.kondisi}</span>` : ''}
                 </div>
               </div>
-              <span class="bg-indigo-100 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full text-xs shrink-0 ml-2">${item.qty} Unit</span>
+              <span class="bg-[#DFE9FC] text-[#183575] font-bold px-2.5 py-0.5 rounded-full text-xs shrink-0 ml-2">${item.qty} Unit</span>
             </div>`;
           }).join('');
           if (__f4.window.lucide) __f4.globals.lucide.createIcons();
@@ -2431,10 +2431,10 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
               badgeMultiPhoto = `<span data-folder-badge="${folderId || ''}" class="absolute top-3 left-3 bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center space-x-1 z-10 shadow-sm"><i data-lucide="folder" class="w-3.5 h-3.5"></i><span>${badgeText}</span></span>`;
             }
 
-            allHTML += `<div role="button" tabindex="0" onclick="openGalleryGridModal('${safePhotoString}', '${safeTitle}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGalleryGridModal('${safePhotoString}', '${safeTitle}')}" class="bg-white rounded-card shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-indigo-300 transition flex flex-col w-full h-full cursor-pointer group active:scale-[0.99]">
+            allHTML += `<div role="button" tabindex="0" onclick="openGalleryGridModal('${safePhotoString}', '${safeTitle}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGalleryGridModal('${safePhotoString}', '${safeTitle}')}" class="bg-white rounded-card shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-[#DFE9FC] transition flex flex-col w-full h-full cursor-pointer group active:scale-[0.99]">
               <div class="p-3.5 bg-slate-50 border-b border-slate-100">
-                <span class="text-[10px] text-indigo-600 font-bold block uppercase tracking-wider mb-0.5">${tanggal}</span>
-                <h4 class="text-slate-800 font-bold text-sm md:text-base leading-snug break-words group-hover:text-indigo-700 transition">${judul}</h4>
+                <span class="text-[10px] text-[#2451B8] font-bold block uppercase tracking-wider mb-0.5">${tanggal}</span>
+                <h4 class="text-slate-800 font-bold text-sm md:text-base leading-snug break-words group-hover:text-[#1C4094] transition">${judul}</h4>
               </div>
               <div class="relative overflow-hidden bg-slate-100 h-40 md:h-48 w-full items-center justify-center shrink-0 hidden sm:flex" data-folder-id="${folderId || ''}">
                 <img src="${firstFoto}" alt="${judul}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='${PLACEHOLDER_IMG}'">
@@ -2443,7 +2443,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
               </div>
               <div class="p-4 flex-grow flex items-center justify-between gap-3">
                 <p class="text-slate-600 text-xs md:text-sm break-words line-clamp-2">${deskripsi || 'Lihat album'}</p>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-500 shrink-0 sm:hidden"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-[#537ED7] shrink-0 sm:hidden"></i>
               </div>
             </div>`;
           }
@@ -3227,7 +3227,7 @@ function agendaDescriptionTime(description){
       const st=(0,__f4.globals.String)(value||'').toLowerCase();
       if(st.includes('selesai'))return 'bg-emerald-100 text-emerald-800';
       if(st.includes('dana')||st.includes('dp')||st.includes('cicil'))return 'bg-amber-100 text-amber-800';
-      return 'bg-indigo-100 text-indigo-800';
+      return 'bg-[#DFE9FC] text-[#183575]';
     };
     function f4ProjectCardEl(tag,cls,text){
       const element=__f4.globals.document.createElement(tag);
