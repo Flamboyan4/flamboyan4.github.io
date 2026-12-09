@@ -50,40 +50,7 @@ jobs:
                     for(const id of ['v11Public','authView'])$(id)?.classList.add('hidden');
                     const dashboard=$('dashboardView');dashboard.classList.remove('hidden');
                     const section=dashboard.querySelector('.grid > .section');
-                    const make=new Function('
-        run: |
-          node --input-type=module <<'JS'
-          import {chromium} from 'playwright-core';
-          import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
-          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
-          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
-          mkdirSync('/tmp/f4-live-visual',{recursive:true});
-          const results=[];
-          try{
-            for(const width of [390,1366]){
-              for(const [name,path] of [['portal','/'],['bank','/bank-sampah/'],['agenda','/agenda/'],['gallery','/dokumentasi/']]){
-                const page=await browser.newPage({viewport:{width,height:width===390?800:900},isMobile:width===390,hasTouch:width===390,reducedMotion:'reduce'});
-                try{
-                  const errors=[];page.on('pageerror',e=>errors.push(e.message.slice(0,300)));
-                  const res=await page.goto('https://flamboyan4.web.id'+path,{waitUntil:'domcontentloaded',timeout:45000});
-                  await page.waitForLoadState('networkidle',{timeout:12000}).catch(()=>{});
-                  await page.evaluate(()=>document.fonts.ready);
-                  const metrics=await page.evaluate(()=>({url:location.href,title:document.title,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,assets:[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.getAttribute('href')),text:document.body.innerText.slice(0,180)}));
-                  await page.screenshot({path:'/tmp/f4-live-visual/'+width+'-'+name+'.png',animations:'disabled'});
-                  results.push({name,width,status:res?.status(),...metrics,errors});
-                }catch(e){results.push({name,width,error:String(e).slice(0,350)})}
-                finally{await page.close()}
-              }
-            }
-          }finally{await browser.close();writeFileSync('/tmp/f4-live-visual/metrics.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
-          JS
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: f4-live-public-visual
-          path: /tmp/f4-live-visual/
-          retention-days: 3
-,'el','roleType',frames+';return {ensureScreen,syncAdminPageFrames};')($,el,roleType);
+                    const make=new Function('$','el','roleType',frames+';return {ensureScreen,syncAdminPageFrames};')($,el,roleType);
                     const ids=role==='admin'?['pageDashboard','pageSetoran','pagePenjualan','pageRekonsiliasi','pageMaster','pageAdmin','pageProgress','pagePassword','pageProfile','bank-payout-admin','bank-admin-history','bank-admin-cash','bank-admin-docs','bank-admin-progress','pageLaporan','pageTabungan']:['pageDashboard','pageProfile','pagePassword','pagePribadi','bank-payout','bank-history','bank-report','bank-member-info','bank-member-docs','bank-prices'];
                     for(const id of ids)if(!$(id))make.ensureScreen(id,id);
                     if(role==='member')$('pagePribadi').classList.add('f4-bank-savings-page');
