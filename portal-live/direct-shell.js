@@ -38,10 +38,15 @@ const paths={portal:'/',bank:'/bank-sampah/',book:'/pembukuan/',superadmin:'/sup
 const residentKeys=['finance','agenda','profile'];
 const pathname=location.pathname;
 const portalKey=path=>Object.keys(paths).find(key=>paths[key]===path.replace(/index\.html$/i,'').replace(/\/?$/,'/'))||null;
-// Version cross-portal navigation so an older HTML cache cannot reintroduce the old shell.
+// The address bar and shareable links carry routes only. Cache revisions
+// belong to portal-runtime's internal fetch and versioned static assets.
 const shellRelease=document.documentElement.dataset.f4Release||'20261127-stable-bank-navbar-v8';
-function shellUrl(path){const u=new URL(path,location.origin);if(u.origin!==location.origin)return u.href;const canonical=u.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');if(Object.values(paths).filter(p=>p!==paths.donor).includes(canonical)){u.pathname=canonical;u.searchParams.set('f4ui',shellRelease);}return u.pathname+u.search+u.hash;}
-// Version ordinary cross-portal links too, including legacy links not built by navButton.
+const technicalUrlParams=['f4ui','f4content','f4recover'];
+function shellUrl(path){const u=new URL(path,location.origin);if(u.origin!==location.origin)return u.href;const canonical=u.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');if(Object.values(paths).filter(p=>p!==paths.donor).includes(canonical)){u.pathname=canonical;for(const name of technicalUrlParams)u.searchParams.delete(name);}return u.pathname+u.search+u.hash;}
+function cleanVisibleUrl(){const before=location.pathname+location.search+location.hash,after=shellUrl(location.href);if(after!==before)history.replaceState(history.state,'',after);return after;}
+// Clean old shared URLs and completed recovery requests without reloading.
+cleanVisibleUrl();
+// Normalize ordinary portal links too, including legacy links not built by navButton.
 document.addEventListener('click',event=>{const a=event.target?.closest?.('a[href]');if(!a||a.hasAttribute('download'))return;const u=new URL(a.href,location.origin);const canonical=u.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');if(u.origin===location.origin&&canonical!==location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/')&&Object.values(paths).filter(p=>p!==paths.donor).includes(canonical))a.href=shellUrl(u.href);},true);
 const initialKey=portalKey(pathname)||'portal';
 let portal=['rapat','dokumentasi','cms',...residentKeys].includes(initialKey)?'simple':initialKey;
@@ -510,7 +515,7 @@ function cancelBankNavigation(){
    A content adapter must provide both prepare and dispose before it can be
    switched in the same document. Never replay unscoped classic scripts. */
 let activePortalKey=initialKey,lastActiveUrl=location.pathname+location.search+location.hash;
-function rememberActiveUrl(){if(portalKey(location.pathname)===activePortalKey)lastActiveUrl=location.pathname+location.search+location.hash;}
+function rememberActiveUrl(){if(portalKey(location.pathname)===activePortalKey)lastActiveUrl=cleanVisibleUrl();}
 function restoreActiveUrl(){if(portalKey(location.pathname)!==activePortalKey)history.replaceState({f4PortalKey:activePortalKey},'',lastActiveUrl);}
 const contentAdapters=new Map();
 let mountedContent=null,navigationPending=false,viewSequence=0;
@@ -653,7 +658,7 @@ function updatePortalChrome(key){
  document.dispatchEvent(new CustomEvent('f4:portal-changed',{detail:{key,portal}}));
 }
 async function navigatePortal(path,{replace=false,pop=false}={}){
- let target=new URL(path,location.origin);
+ let target=new URL(shellUrl(path),location.origin);
  if(target.origin===location.origin&&portalKey(target.pathname)==='dokumentasi'&&target.searchParams.get('halaman')==='profil')target=new URL(paths.profile,location.origin);
  if(target.origin===location.origin&&portalKey(target.pathname)==='bank'&&target.searchParams.get('halaman')==='profile')target=new URL(paths.profile+'?halaman=edit',location.origin);
  const key=portalKey(target.pathname);
