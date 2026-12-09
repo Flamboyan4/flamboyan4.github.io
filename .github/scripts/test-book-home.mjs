@@ -310,7 +310,9 @@ try{
    assert.ok(t&&p);
    assert.ok(p.width>=t.width-1,'dropdown at least field width');
    assert.ok(Math.abs(p.x-t.x)<=1,'left edge aligned');
-   assert.ok(nearBottom?Math.abs(t.y-(p.y+p.height)-3)<=1:Math.abs(p.y-(t.y+t.height)-3)<=1,'dropdown stays 3px from field');
+   assert.equal(await panel.getAttribute('data-placement'),'below','dropdown always opens downward');
+   assert.ok(Math.abs(p.y-(t.y+t.height)-3)<=1,'dropdown stays 3px below field, even near bottom');
+   assert.ok(p.height>0,'dropdown has visible space');
    assert.ok(p.y>=0&&p.y+p.height<=height-64+1,'dropdown stays above dock');
    assert.equal(await trigger.getAttribute('aria-expanded'),'true');
    await page.keyboard.press('Escape');
