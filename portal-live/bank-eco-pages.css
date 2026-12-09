@@ -1216,9 +1216,10 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 #dashboardView #pagePribadi #f4BankSavingsStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 22px;padding:10px 0;background:transparent;border:0;box-shadow:none}
 #dashboardView #pagePribadi .f4-bank-savings-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;padding:5px;border:0;background:transparent;color:#234a3c;font:600 13px/1.3 system-ui,sans-serif;box-shadow:none;text-align:center}
 #dashboardView #pagePribadi .f4-bank-savings-action:focus-visible{outline:2px solid #087560;outline-offset:3px;border-radius:12px}
-#dashboardView #pagePribadi .f4-bank-savings-amount-row{display:flex;justify-content:center;align-items:center;gap:10px;min-width:0}
+#dashboardView #pagePribadi .f4-bank-savings-balance-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+#dashboardView #pagePribadi .f4-bank-savings-amount-row{display:flex;justify-content:center;align-items:center;min-width:0}
 #dashboardView #pagePribadi .f4-bank-savings-amount-row strong{font-size:var(--f4-component-metricFont,clamp(28px,7vw,43px));font-weight:700;line-height:1.2;min-width:0;overflow-wrap:anywhere;letter-spacing:-.035em}
-#dashboardView #pagePribadi .f4-bank-savings-eye{width:36px;height:36px;min-width:36px;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;color:#ddf5ec}
+#dashboardView #pagePribadi .f4-bank-savings-eye{width:32px;height:32px;min-width:32px;flex:none;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;color:#fff;cursor:pointer}
 #dashboardView #pagePribadi .f4-bank-savings-eye svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 #dashboardView #pagePribadi .f4-bank-latest-detail{display:inline-flex;align-items:center;gap:3px;width:auto;min-height:32px;margin:0;padding:4px 0;border:0;background:transparent;color:#087560;box-shadow:none;font-size:12px;font-weight:600}
 #dashboardView #pagePribadi .f4-bank-latest-detail svg{width:14px;height:14px;stroke:currentColor}
@@ -1611,7 +1612,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
    #086b58
  }
  #dashboardView #pagePribadi .f4-bank-savings-title{display:none}
- #dashboardView #pagePribadi #f4BankSavingsHero>small{font-size:14px;line-height:1.3;letter-spacing:0;color:#e1f6ee;font-weight:500}
+ #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-balance-head>small{font-size:14px;line-height:1.3;letter-spacing:0;color:#e1f6ee;font-weight:500;text-align:left}
  #dashboardView #pagePribadi #f4BankSavingsHero>.f4-bank-savings-pending{
   display:flex;justify-content:center;align-items:center;gap:9px;width:auto;max-width:100%;
   padding:8px 13px;margin:0;border:0;border-radius:30px;background:#ffffff26
