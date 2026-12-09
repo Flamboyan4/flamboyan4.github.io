@@ -2,7 +2,7 @@ name: F4 Live Visual Audit
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/f4-live-visual-audit.yml']
+    paths: ['.github/workflows/f4-live-visual-audit.yml','bank-sampah/index.html','portal-live/bank-eco-pages.css','portal-live/bank-member-navigation.css','portal-live/bank-impact-summary.css']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,10 +11,100 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Check original Bank Sampah page frame across authenticated role shells
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const read=p=>readFileSync(p,'utf8');
+          const original=read('bank-sampah/index.html');
+          const html=original.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,tag=>{
+            const m=tag.match(/href="(\/portal-live\/[^"?]+\.css)(?:\?[^"]*)?"/);
+            return m&&existsSync(m[1].slice(1))?'<style>'+read(m[1].slice(1))+'</style>':'';
+          });
+          const source=read('portal-live/bank-mobile-app.js');
+          const start=source.indexOf('function syncAdminPageFrames(){'),end=source.indexOf('function savingsStatIcon(',start);
+          assert.ok(start>=0&&end>start);
+          const frames=source.slice(start,end);
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          try{
+            for(const width of [1366,1600]){
+              for(const role of ['admin','member']){
+                const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+                try{
+                  await page.route('**/*',r=>r.abort());
+                  await page.setContent(html,{waitUntil:'domcontentloaded'});
+                  const result=await page.evaluate(({frames,role})=>{
+                    const $=id=>document.getElementById(id),el=(tag,cls,title)=>{const n=document.createElement(tag);n.className=cls;if(title)n.textContent=title;return n};
+                    const roleType=()=>role;
+                    document.documentElement.classList.remove('f4-bank-auth-pending');
+                    document.documentElement.setAttribute('data-f4-sidebar-mode','collapsed');
+                    document.body.classList.add('v17-dashboard','f4-bank-app-private','f4-bank-app-'+role);
+                    for(const id of ['v11Public','authView'])$(id)?.classList.add('hidden');
+                    const dashboard=$('dashboardView');dashboard.classList.remove('hidden');
+                    const section=dashboard.querySelector('.grid > .section');
+                    const make=new Function('
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          mkdirSync('/tmp/f4-live-visual',{recursive:true});
+          const results=[];
+          try{
+            for(const width of [390,1366]){
+              for(const [name,path] of [['portal','/'],['bank','/bank-sampah/'],['agenda','/agenda/'],['gallery','/dokumentasi/']]){
+                const page=await browser.newPage({viewport:{width,height:width===390?800:900},isMobile:width===390,hasTouch:width===390,reducedMotion:'reduce'});
+                try{
+                  const errors=[];page.on('pageerror',e=>errors.push(e.message.slice(0,300)));
+                  const res=await page.goto('https://flamboyan4.web.id'+path,{waitUntil:'domcontentloaded',timeout:45000});
+                  await page.waitForLoadState('networkidle',{timeout:12000}).catch(()=>{});
+                  await page.evaluate(()=>document.fonts.ready);
+                  const metrics=await page.evaluate(()=>({url:location.href,title:document.title,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,assets:[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.getAttribute('href')),text:document.body.innerText.slice(0,180)}));
+                  await page.screenshot({path:'/tmp/f4-live-visual/'+width+'-'+name+'.png',animations:'disabled'});
+                  results.push({name,width,status:res?.status(),...metrics,errors});
+                }catch(e){results.push({name,width,error:String(e).slice(0,350)})}
+                finally{await page.close()}
+              }
+            }
+          }finally{await browser.close();writeFileSync('/tmp/f4-live-visual/metrics.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2))}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f4-live-public-visual
+          path: /tmp/f4-live-visual/
+          retention-days: 3
+,'el','roleType',frames+';return {ensureScreen,syncAdminPageFrames};')($,el,roleType);
+                    const ids=role==='admin'?['pageDashboard','pageSetoran','pagePenjualan','pageRekonsiliasi','pageMaster','pageAdmin','pageProgress','pagePassword','pageProfile','bank-payout-admin','bank-admin-history','bank-admin-cash','bank-admin-docs','bank-admin-progress','pageLaporan','pageTabungan']:['pageDashboard','pageProfile','pagePassword','pagePribadi','bank-payout','bank-history','bank-report','bank-member-info','bank-member-docs','bank-prices'];
+                    for(const id of ids)if(!$(id))make.ensureScreen(id,id);
+                    if(role==='member')$('pagePribadi').classList.add('f4-bank-savings-page');
+                    make.syncAdminPageFrames();
+                    const home=el('div','');home.id='f4BankAppHome';home.dataset.bankRole=role;$('pageDashboard').append(home);
+                    const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}};
+                    const show=id=>{for(const n of section.children)n.classList.toggle('hidden',n.id!==id);};
+                    show('pageDashboard');const ref=bounds(home);
+                    const actual=ids.map(id=>{show(id);return {id,...bounds($(id)),max:getComputedStyle($(id)).maxWidth}});
+                    return {role,viewport:innerWidth,ref,actual};
+                  },{frames,role});
+                  console.log(JSON.stringify(result));
+                  assert.ok(result.ref.width>600,'dashboard must be visible');
+                  for(const item of result.actual){
+                    assert.ok(Math.abs(item.left-result.ref.left)<=2&&Math.abs(item.right-result.ref.right)<=2,role+' '+item.id+' frame differs from Beranda: '+JSON.stringify(item));
+                  }
+                }finally{await page.close()}
+              }
+            }
+          }finally{await browser.close()}
+          JS
       - name: Capture actual public production pages (read only)
         run: |
           node --input-type=module <<'JS'
