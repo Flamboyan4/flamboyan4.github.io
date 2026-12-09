@@ -10,9 +10,6 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 /* White content surfaces, colour reserved for icons, navigation and useful status. */
 #f4-account-page:not([hidden]),#f4-account-page>main,#v11Public,#v18PublicContent,#dashboardView,.shell,.content{background:#fff}
 #f4-account-page>aside,#v18PublicSide,body:not(.f4-bank-app-member) #sideNav{background:#fff;box-shadow:none}
-#f4-account-page>aside button{display:flex;align-items:center;gap:10px;min-height:43px;margin:2px 0;padding:10px 12px;border-radius:10px;color:#333b54;font:650 13px/1.25 system-ui,sans-serif}
-#f4-account-page>aside button.active{background:var(--tint);color:var(--blue)}
-#f4-account-page>aside button:hover{background:#f1f4f8}
 .sa-nav-icon{display:block;width:18px;height:18px;padding:0;border-radius:0;background:transparent;flex:none;object-fit:contain}
 #f4-account-page>main .f4-work-heading{background:#fff;color:var(--navy);border:0;border-radius:0;margin:0 0 var(--f4-space-2,8px);padding:0}
 #f4-account-page>main .f4-work-heading h2{font-size:var(--f4-type-title,24px);line-height:1.3;letter-spacing:-.015em;font-weight:var(--f4-weight-bold,700);color:var(--navy);margin:0}
