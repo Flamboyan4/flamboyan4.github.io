@@ -101,11 +101,13 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
 
 /* Member page shells are unboxed; individual functional cards keep their own borders. */
 body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page:not(.hidden),
-body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history).f4-bank-screen:not(.hidden){
+body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden),
+body.f4-bank-app-member #dashboardView #bank-history.f4-bank-screen:not(.hidden){
  display:grid;min-width:0;width:100%;max-width:var(--f4-content-max,1008px);
  margin:0 auto;padding:0;border:0;border-radius:0;
  background:transparent;box-shadow:none;align-content:start
 }
+body.f4-bank-app-member #dashboardView #bank-history.f4-bank-screen:not(.hidden){max-width:720px;gap:18px}
 body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page:not(.hidden){display:block}
 body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page{
  border:0;border-radius:0;background:transparent;box-shadow:none
@@ -136,7 +138,6 @@ body.f4-bank-app-member #dashboardView :is(.f4-bank-form-panel,.f4-bank-request-
 body.f4-bank-app-member #dashboardView .f4-bank-history-panel,
 body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{display:grid;gap:12px;min-width:0;padding:0;background:#fff;border:0;border-radius:0;box-shadow:none}
 body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-request-history-panel{width:100%;max-width:480px;margin:4px auto 16px;padding:13px 0;border-top:1px solid #e4eee8}
-body.f4-bank-app-member #dashboardView #bank-history>.f4-bank-screen-title,
 body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700);letter-spacing:-.025em}
 body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
  align-content:start;grid-auto-rows:max-content
@@ -179,7 +180,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
   grid-area:categories;min-width:0;margin:0;align-self:stretch;
   padding:19px 20px
  }
- body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history).f4-bank-screen:not(.hidden){
+ body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden){
   width:100%;max-width:var(--f4-content-max);margin:0 auto;gap:16px
  }
  body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden){
@@ -190,9 +191,6 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
  }
  body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-payout-flow{grid-column:1}
  body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-request-history-panel{grid-column:2}
- body.f4-bank-app-member #dashboardView #bank-history .f4-bank-history-panel{
-  padding:4px 0;max-width:none
- }
 }
 @media(max-width:640px){
  body.f4-bank-app-member #dashboardView :is(
@@ -200,7 +198,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
   padding:14px 12px;border-radius:var(--f4-panel-radius,12px);gap:10px
  }
 }
-body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history)>.f4-bank-screen-title{margin:2px 0 8px}
+body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin:2px 0 8px}
 /* Member home progress: a single private weight chart, no duplicate metric tiles. */
 #dashboardView .f4-member-environment-preview{
  display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-width:0;
