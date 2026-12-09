@@ -7,7 +7,7 @@ window.F4PortalRuntime.define("/portal-live/bank-sale-sheet.js",function(__f4){
 "use strict";
 const API="https://api.flamboyan4.web.id/api/admin/bank/sale-sheet";
 const $=id=>__f4.globals.document.getElementById(id);
-let current=null,seq=0,installed=false;
+let current=null,seq=0,installed=false,showUnsold=false;
 const esc=v=>(0,__f4.globals.String)(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kg=g=>((0,__f4.globals.Number)(g||0)/1000).toLocaleString("id-ID",{maximumFractionDigits:3});
 const now=()=>new __f4.globals.Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"});
@@ -23,10 +23,21 @@ async function fetchSheet(batchId,body){
  if(!response.ok||result.ok===false)throw (0,__f4.globals.Error)(result.error||"Layanan penjualan belum tersedia.");
  return result;
 }
+function syncUnsold(){
+ const host=$("saleItems"),button=$("f4SaleUnsoldToggle"),hint=$("f4SaleInputHint");
+ if(!host||!button)return;
+ const rows=[...host.querySelectorAll(".f4-bank-unsold-wrap")];
+ const count=rows.filter(row=>(0,__f4.globals.Number)(row.querySelector("[data-bank-unsold]")?.value||0)>0).length;
+ button.hidden=!rows.length;
+ button.setAttribute("aria-expanded",(0,__f4.globals.String)(showUnsold));
+ button.textContent=showUnsold?"Tutup isian sisa":count?"Sisa ("+count+" jenis)":"Catat sisa";
+ if(hint)hint.hidden=!rows.length;
+ for(const row of rows)row.hidden=!showUnsold;
+}
 function fill(data){
  const host=$("saleItems")?.querySelector(".f4-compact-sale-rows");
  if(!host||typeof __f4.window.addSaleItemRow!=="function")return;
- host.replaceChildren();
+ showUnsold=false;host.replaceChildren();
  for(const line of data.lines||[]){
   __f4.window.addSaleItemRow();
   const row=host.lastElementChild;
@@ -41,55 +52,55 @@ function fill(data){
   const original=(0,__f4.globals.Number)(line.grams)/1000;
   // Beri referensi, tetapi JANGAN prefill hasil lapak: berat nyata wajib diinput dari lembar bertanda tangan.
   inputs[0].value="";
-  inputs[0].placeholder=kg(line.grams)+" kg awal";
+  inputs[0].placeholder=kg(line.grams);
   inputs[0].required=true;
   inputs[1].value="";
-  if((0,__f4.globals.Number)(line.lastPrice)>0)inputs[1].placeholder="Acuan "+(0,__f4.globals.Number)(line.lastPrice).toLocaleString("id-ID");
+  if((0,__f4.globals.Number)(line.lastPrice)>0)inputs[1].placeholder=(0,__f4.globals.Number)(line.lastPrice).toLocaleString("id-ID");
   inputs[1].required=true;
   // Harga historis hanya petunjuk, bukan nilai transaksi yang dianggap benar otomatis.
   inputs[1].setAttribute("aria-label","Harga jual lapak aktual untuk "+(0,__f4.globals.String)(line.name||"barang")+" per kg");
   inputs[0].setAttribute("aria-label","Hasil timbang lapak aktual "+(0,__f4.globals.String)(line.name||"barang")+" dalam kilogram");
   row.dataset.initialGrams=(0,__f4.globals.String)((0,__f4.globals.Number)(line.grams));
   const diff=__f4.globals.document.createElement("small");diff.className="f4-bank-sale-diff";
-  // Sisa stok adalah pengecualian, bukan isian wajib pada setiap jenis.
-  // Tetap berada di baris yang sama untuk menjaga alur penjualan 3 tahap.
-  const unsoldWrap=__f4.globals.document.createElement("details");unsoldWrap.className="f4-bank-unsold-wrap";
-  const unsoldSummary=__f4.globals.document.createElement("summary");unsoldSummary.textContent="Ada sisa belum dijual?";
+  // Optional explicit remainder; one toggle for the entire sale.
+  const unsoldWrap=__f4.globals.document.createElement("div");unsoldWrap.className="f4-bank-unsold-wrap";unsoldWrap.hidden=true;
   const unsoldLabel=__f4.globals.document.createElement("label");unsoldLabel.textContent="Sisa (kg)";
   const unsoldInput=__f4.globals.document.createElement("input");unsoldInput.type="number";
   unsoldInput.min="0";unsoldInput.step="0.001";unsoldInput.max=(0,__f4.globals.String)(original);
   unsoldInput.placeholder="0";unsoldInput.value="0";unsoldInput.dataset.bankUnsold="1";
   unsoldInput.setAttribute("aria-label","Berat barang yang sengaja tidak dijual "+(0,__f4.globals.String)(line.name||""));
   unsoldLabel.append(unsoldInput);
-  unsoldWrap.append(unsoldSummary,unsoldLabel);
+  unsoldWrap.append(unsoldLabel);
   row.append(diff,unsoldWrap);
   const check=()=>{
    const raw=(0,__f4.globals.String)(inputs[0].value).trim();
    if(!raw){
-    diff.textContent="Awal "+kg(line.grams)+" kg · isi hasil lapak";
+    diff.textContent="";diff.hidden=true;
     diff.dataset.state="unentered";
    }else{
     const grams=__f4.globals.Math.round((0,__f4.globals.Number)(raw)*1000),remaining=__f4.globals.Math.round((0,__f4.globals.Number)(unsoldInput.value||0)*1000);
     const delta=(0,__f4.globals.Number)(line.grams)-grams-remaining;
-    unsoldSummary.textContent=remaining>0?"Sisa tersimpan "+kg(remaining)+" kg":"Ada sisa belum dijual?";
-    diff.textContent="Awal "+kg(line.grams)+" kg · "+
-      (delta===0?"Sesuai":delta>0?"Selisih timbang "+kg(delta)+" kg":"Melebihi stok "+kg(-delta)+" kg");
+    diff.hidden=delta===0;
+    diff.textContent=delta===0?"":(delta>0?"Selisih timbang "+kg(delta)+" kg":"Melebihi stok "+kg(-delta)+" kg")+" · awal "+kg(line.grams)+" kg";
     diff.dataset.state=delta<0?"excess":delta>0?"difference":"equal";
    }
    __f4.window.updateSaleTotals?.();
   };
   inputs[0].addEventListener("input",check);
-  unsoldInput.addEventListener("input",check);
+  unsoldInput.addEventListener("input",()=>{check();syncUnsold();});
+  row.querySelector(".f4-compact-remove")?.addEventListener("click",()=>__f4.globals.setTimeout(syncUnsold,0));
   check();
  }
  if(!host.children.length)__f4.window.addSaleItemRow();
- __f4.window.updateSaleTotals?.();
+ syncUnsold();__f4.window.updateSaleTotals?.();
 }
 function install(){
  if(installed||!$("saleBatch"))return;
  const picker=$("saleBatch"),topFields=picker.closest(".f4-sale-top-fields");
  if(!topFields)return;
  installed=true;
+ const toggle=$("f4SaleUnsoldToggle");
+ if(toggle)toggle.onclick=()=>{showUnsold=!showUnsold;syncUnsold();};
  const tools=__f4.globals.document.createElement("div");tools.className="f4-bank-sheet-tools";
  const label=__f4.globals.document.createElement("div");label.className="f4-bank-sheet-summary";
  const number=__f4.globals.document.createElement("strong");number.id="f4SaleSheetNumber";number.textContent="Nota timbang";
@@ -117,7 +128,8 @@ async function refresh(){
  const tools=$("f4SaleSheetNumber")?.closest(".f4-bank-sheet-tools");
  // Jangan sembunyikan tombol tahap pertama: pengguna perlu tahu alurnya.
  if(tools)tools.hidden=false;
- current=null;
+ current=null;showUnsold=false;
+ const toggle=$("f4SaleUnsoldToggle"),hint=$("f4SaleInputHint");if(toggle)toggle.hidden=true;if(hint)hint.hidden=true;
  if(print){print.disabled=false;print.textContent="Cetak nota";}
  if(reopen)reopen.hidden=true;
  $("f4SaleSheetNumber").textContent=batchId?"Memuat rekap...":"Nota timbang";
@@ -129,7 +141,7 @@ async function refresh(){
   const data=await fetchSheet(batchId);
   if(version!==seq||picker.value!==batchId)return;
   current=data;
-  $("f4SaleSheetNumber").textContent=data.saleNumber;
+  $("f4SaleSheetNumber").textContent="Nota timbang";
   // Tampilkan nomor jual yang konsisten tanpa mengubah nilai batch yang dipakai API lama.
   const selected=picker.selectedOptions?.[0];
   if(selected&&data.saleNumber){
@@ -172,7 +184,7 @@ async function prepareAndPrint(){
   // mempersiapkan stok atau menggandakan transaksi lagi.
   const data=await fetchSheet(current.batchId,current.status==="siap"?__f4.globals.undefined:{action:"prepare"});
   current=data;
-  $("f4SaleSheetNumber").textContent=data.saleNumber;
+  $("f4SaleSheetNumber").textContent="Nota timbang";
   $("f4SaleSheetReopen").hidden=false;
   status("Nota siap. Isi hasil dari lapak setelah ditandatangani.");
   await __f4.globals.F4Pdf.openHTML(sheetHtml(data));
