@@ -3388,7 +3388,7 @@ function agendaDescriptionTime(description){
           if(module==='bank-sampah'&&(!row.linked_key||row.linked_key==='auto'))row.linked_key='bank-sampah';
           const wantsBank=row.display_source==='bank-progress';
           if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261209-project-card-structure-v1').then(m=>m.readBankProjectSummary({includeFinance:f4CanReadKas()})).catch(()=>null);
-          const publicGapura=module==='gapura'&&row.finance_source==='total'&&['kas','penggalangan'].includes(row.project_kind);
+          const publicGapura=(module==='gapura'||adapter.projectType(row.title)==='gapura')&&row.finance_source==='total'&&['kas','penggalangan'].includes(row.project_kind);
           if(publicGapura&&!publicGapuraCashPromise)publicGapuraCashPromise=f4ProjectPublicCashBalance().catch(()=>null);
           if(!publicGapura&&row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
           const bankData=wantsBank?await bankPromise:null,fullCash=publicGapura?await publicGapuraCashPromise:row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;

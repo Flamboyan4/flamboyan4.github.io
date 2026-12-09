@@ -168,3 +168,5 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Ringkasan Gapura publik — 9 Desember 2026 (disetujui)
 - Kartu Gapura dengan sumber saldo seluruh Kas Lorong menampilkan dana terkumpul, persentase, target dan kekurangan pada pengunjung publik maupun login. Gunakan endpoint agregat publik `/api/v2/public/portal/cash-summary`, tanpa cookie, bukan endpoint jurnal privat. Jika gagal, tampilkan nominal tidak tersedia, bukan angka nol palsu. Pengecualian hanya untuk Gapura dengan sumber saldo total; akses keuangan projek lainnya, riwayat transaksi dan backend tetap.
+
+- Koreksi: izin ringkasan publik Gapura harus mengenali judul Gapura yang dinormalisasi juga ketika linked_key=project; tidak hanya hasil projectModule. Tetap wajib finance_source total dan tipe kas/penggalangan. Tidak memberi izin pada kategori, projek lain, atau sumber none.
