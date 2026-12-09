@@ -103,7 +103,7 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
 /* Member page shells are unboxed; individual functional cards keep their own borders. */
 body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page:not(.hidden),
 body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history,#bank-report).f4-bank-screen:not(.hidden){
- display:grid;min-width:0;width:100%;max-width:var(--f4-content-max,1080px);
+ display:grid;min-width:0;width:100%;max-width:var(--f4-content-max,1008px);
  margin:0 auto;padding:0;border:0;border-radius:0;
  background:transparent;box-shadow:none;align-content:start
 }
@@ -138,7 +138,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-history-panel,
 body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{display:grid;gap:12px;min-width:0;padding:0;background:#fff;border:0;border-radius:0;box-shadow:none}
 body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-request-history-panel{width:100%;max-width:480px;margin:4px auto 16px;padding:13px 0;border-top:1px solid #e4eee8}
 body.f4-bank-app-member #dashboardView #bank-history>.f4-bank-screen-title,
-body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{font-size:21px;font-weight:650;letter-spacing:-.025em}
+body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700);letter-spacing:-.025em}
 body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
  align-content:start;grid-auto-rows:max-content
 }
@@ -467,7 +467,7 @@ body.f4-bank-app-member #dashboardView :is(#bank-payout,#bank-history,#bank-repo
 /* Member documentation shares the same three-column photo feed as the manager. */
 #dashboardView #bank-member-docs.f4-bank-screen:not(.hidden){
  display:grid;gap:12px;box-sizing:border-box;min-width:0;
- width:100%;max-width:var(--f4-content-max,1080px);margin:0 auto;padding:0;
+ width:100%;max-width:var(--f4-content-max,1008px);margin:0 auto;padding:0;
  justify-self:center;border:0;background:transparent;box-shadow:none
 }
 #dashboardView #bank-member-docs #v22DocsPage{

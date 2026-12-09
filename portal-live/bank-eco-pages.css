@@ -1029,15 +1029,15 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 
 /* Pencairan pengelola: satu grid responsif, tanpa aturan penimpa. */
 #dashboardView #bank-payout-admin:not(.hidden){
- box-sizing:border-box;display:grid;gap:14px;width:100%;max-width:1160px;
+ box-sizing:border-box;display:grid;gap:var(--f4-grid-gap);width:100%;max-width:var(--f4-content-max,1008px);
  grid-template-columns:minmax(0,1fr);
  grid-template-areas:"title" "main" "history";
  margin:0 auto 24px;align-content:start;min-width:0
 }
-#dashboardView #bank-payout-admin>.f4-bank-screen-title{grid-area:title;min-width:0}
+#dashboardView #bank-payout-admin>.f4-bank-screen-title{grid-area:title;min-width:0;font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700)}
 #dashboardView #bank-payout-admin>.f4-bank-payout-main{
  grid-area:main;display:grid;grid-template-columns:minmax(0,1fr);
- gap:14px;align-content:start;min-width:0
+ gap:var(--f4-grid-gap);align-content:start;min-width:0
 }
 #dashboardView #bank-payout-admin>.f4-bank-payout-ledger{grid-area:history}
 #dashboardView #bank-payout-admin .f4-bank-manual-payout{
@@ -1090,16 +1090,16 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 }
 #dashboardView #bank-payout-admin #v9Form :is(input,select){
  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
- height:45px;min-height:45px;margin:0;padding:10px 12px;
- border:1px solid #ccdcd3;border-radius:11px;background:#fff;
- color:#1d4938;font-size:13px;line-height:1.3;box-shadow:none
+ height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;
+ border:1px solid #ccdcd3;border-radius:var(--f4-control-radius,10px);background:#fff;
+ color:#1d4938;font-size:var(--f4-input-font,14px);line-height:1.3;box-shadow:none
 }
 #dashboardView #bank-payout-admin #v9Form :is(input,select):focus-visible{
  outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:1px;border-color:var(--f4-bank-primary,#087c6c)
 }
 #dashboardView #bank-payout-admin #v9Form>.f4-payout-member{grid-column:1;grid-row:1}
 #dashboardView #bank-payout-admin #v9MemberBalance{
- box-sizing:border-box;display:flex;align-items:center;min-height:45px;
+ box-sizing:border-box;display:flex;align-items:center;min-height:var(--f4-control-height,44px);
  grid-column:2;grid-row:1;margin:0;padding:10px 12px;
  border:1px solid #dbeae2;border-radius:var(--f4-panel-radius,12px);background:#f4f8f6;
  color:#376956;font-size:12px;line-height:1.4
@@ -1109,7 +1109,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 #dashboardView #bank-payout-admin #v9Form>.f4-payout-notes{grid-column:1/-1;grid-row:3}
 #dashboardView #bank-payout-admin #v9Form>.f4-payout-submit{
  grid-column:1/-1;grid-row:4;justify-self:start;
- min-width:220px;width:auto;max-width:100%;min-height:43px;height:auto;
+ min-width:0;width:auto;max-width:100%;min-height:var(--f4-control-height,44px);height:auto;
  margin:3px 0 0;padding:11px 19px;border:0;border-radius:var(--f4-panel-radius,12px);
  background:var(--f4-bank-primary,#087c6c);color:#fff;font-size:13px;line-height:1.3;font-weight:800;
  box-shadow:0 4px 12px #007e711d
@@ -1125,7 +1125,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  box-shadow:0 4px 18px #153e3209
 }
 #dashboardView #bank-payout-admin .f4-bank-payout-ledger>h3{
- margin:0;padding:0;font-size:15px;font-weight:850;line-height:1.4;color:#1d4c39
+ margin:0;padding:0;font-size:var(--f4-type-panel,18px);font-weight:var(--f4-weight-bold,700);line-height:1.4;color:#1d4c39
 }
 #dashboardView #bank-payout-admin #v9History{
  margin:0;font-size:12px;line-height:1.45;color:#6e8275
@@ -1145,10 +1145,10 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
  }
  #dashboardView #bank-payout-admin>.f4-bank-payout-ledger{
   align-self:start;grid-template-rows:min-content minmax(0,1fr);
-  height:clamp(320px,52dvh,440px);min-height:0;overflow:hidden
+  height:auto;min-height:0;overflow:hidden
  }
  #dashboardView #bank-payout-admin #v9History{
-  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  min-height:0;max-height:clamp(220px,45dvh,400px);overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:none
  }
  #dashboardView #bank-payout-admin #v9History::-webkit-scrollbar{display:none}
@@ -1799,7 +1799,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
 body.f4-bank-app-member #dashboardView .f4-bank-screen{
  padding:var(--f4-panel-pad);border-radius:var(--f4-panel-radius);background:#fff;border:1px solid var(--eco-line)
 }
-#dashboardView .f4-bank-screen-title{font-size:var(--f4-heading);line-height:1.25;letter-spacing:-.025em;color:var(--eco-dark);margin:0}
+#dashboardView .f4-bank-screen-title{font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700);line-height:1.25;letter-spacing:-.025em;color:var(--eco-dark);margin:0}
 #dashboardView .f4-bank-screen-subhead{font-size:15px;color:#21513b;margin:8px 0 0}
 #dashboardView .f4-bank-screen-status{font-size:12px;color:#728476;margin:0}
 #dashboardView .f4-bank-screen-status[hidden]{display:none}
@@ -1982,10 +1982,10 @@ body.f4-bank-app-admin :is(.shell,.content,#dashboardView,#dashboardView>.grid){
  background:var(--bank-admin-canvas)
 }
 body.f4-bank-app-admin #dashboardView{--bank-input-h:var(--f4-control-height);--bank-form-gap:var(--f4-grid-gap);--bank-control-font:var(--f4-input-font,14px)}
-/* All manager pages use the same content frame as Beranda. Internal layouts
-   keep their own intrinsic widths; the frame only defines shared page edges. */
-body.f4-bank-app-admin #dashboardView>.grid>.section>:is(.card,.f4-bank-admin-unframed,.f4-bank-screen){
- box-sizing:border-box;width:100%;max-width:var(--f4-content-max);min-width:0;margin-inline:auto
+/* One page frame for both authenticated roles, measured from Beranda.
+   Inner forms and cards keep content-driven widths. */
+body.f4-bank-app-private #dashboardView>.grid>.section>:is(.card,.f4-bank-admin-unframed,.f4-bank-screen){
+ box-sizing:border-box;width:100%;max-width:var(--f4-content-max,1008px);min-width:0;margin-inline:auto
 }
 /* Admin page shells have no outer card at any breakpoint; inner cards remain. */
 body.f4-bank-app-admin #dashboardView .section>:is(.f4-bank-admin-unframed,.f4-bank-screen){
@@ -2513,7 +2513,7 @@ body.f4-bank-app-admin #sideNav .f4-bank-desktop-nav-link>.f4-bank-alert-badge{
 /* Satu sumber layout Riwayat pengelola: desktop dua panel, HP dua tab. */
 #dashboardView #bank-admin-history.f4-bank-screen:not(.hidden){
  box-sizing:border-box;position:relative;display:grid;align-content:start;gap:8px;
- width:100%;max-width:1200px;min-width:0;margin:0 auto;padding:0;
+ width:100%;max-width:var(--f4-content-max,1008px);min-width:0;margin:0 auto;padding:0;
  border:0;border-radius:0;background:transparent;box-shadow:none
 }
 #dashboardView #bank-admin-history>h2.f4-bank-screen-title{display:none}
@@ -2546,9 +2546,8 @@ body.f4-bank-app-admin #dashboardView .section .f4-bank-admin-history-tabs[hidde
 }
 #dashboardView #bank-admin-history .f4-bank-admin-history-grid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- grid-template-rows:minmax(0,1fr);align-items:stretch;gap:14px;
- width:100%;min-width:0;min-height:0;
- height:clamp(510px,calc(100dvh - 110px),800px)
+ grid-template-rows:auto;align-items:start;gap:var(--f4-grid-gap);
+ width:100%;min-width:0;min-height:0
 }
 #dashboardView #bank-admin-history .f4-bank-admin-history-column{
  box-sizing:border-box;display:flex;flex-direction:column;
@@ -2557,8 +2556,8 @@ body.f4-bank-app-admin #dashboardView .section .f4-bank-admin-history-tabs[hidde
  background:#fff;box-shadow:0 4px 16px #153f2a0a
 }
 #dashboardView #bank-admin-history .f4-bank-admin-history-column-title{
- flex:0 0 auto;margin:0 45px 8px 0;font-size:15px;
- font-weight:850;line-height:1.3;color:#174b36
+ flex:0 0 auto;margin:0 45px 8px 0;font-size:var(--f4-type-panel,18px);
+ font-weight:var(--f4-weight-bold,700);line-height:1.3;color:#174b36
 }
 #dashboardView #bank-admin-history .f4-bank-admin-history-column> :is(#pageRiwayat,#pageRiwayatJual){
  box-sizing:border-box;display:flex;flex-direction:column;flex:1 1 auto;
@@ -2568,7 +2567,7 @@ body.f4-bank-app-admin #dashboardView .section .f4-bank-admin-history-tabs[hidde
 #dashboardView #bank-admin-history .f4-bank-admin-history-column> :is(#pageRiwayat,#pageRiwayatJual).hidden{display:none}
 body.f4-bank-app-admin #dashboardView #bank-admin-history .f4-bank-admin-history-column :is(#riwayatList,#riwayatJualList){
  box-sizing:border-box;flex:1 1 auto;min-width:0;min-height:0;
- max-width:100%;width:100%;margin:0;padding:1px;
+ max-width:100%;width:100%;max-height:clamp(280px,calc(100dvh - 210px),660px);margin:0;padding:1px;
  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
  scrollbar-width:none;-ms-overflow-style:none;
  align-content:start;grid-auto-rows:max-content
@@ -2638,10 +2637,9 @@ body.f4-bank-app-admin #dashboardView #bank-admin-history .f4-bank-admin-history
   min-height:38px;padding:8px 14px;margin:0;font-size:12px
  }
  #dashboardView #bank-admin-history .f4-bank-admin-history-grid{
-  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-  height:clamp(385px,calc(100dvh - 190px),690px);gap:0
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0
  }
- #dashboardView #bank-admin-history .f4-bank-admin-history-column{height:100%;padding:10px}
+ #dashboardView #bank-admin-history .f4-bank-admin-history-column{padding:10px}
  #dashboardView #bank-admin-history .f4-bank-admin-history-column-title{display:none}
  #dashboardView #bank-admin-history[data-mobile-active="setoran"] #f4BankHistoryColumn-penjualan,
  #dashboardView #bank-admin-history[data-mobile-active="penjualan"] #f4BankHistoryColumn-setoran{
@@ -2828,15 +2826,15 @@ body.f4-bank-app-admin #dashboardView :is(#riwayatList,#riwayatJualList) :is(.f4
 
 /* Pengesahan pengurus — satu tindakan utama, rincian tambahan tetap tersedia. */
 body.f4-bank-app-admin #dashboardView #pageRekonsiliasi{
- width:100%;max-width:none;padding:0;margin:0;
+ width:100%;max-width:var(--f4-content-max,1008px);padding:0;margin:0 auto;
  border:0;border-radius:0;box-shadow:none;background:transparent
 }
 body.f4-bank-app-admin #dashboardView #pageRekonsiliasi>h2{
- margin:0 0 13px;font-size:20px;line-height:1.35;color:#174c36
+ margin:0 0 var(--f4-space-4,16px);font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700);line-height:1.35;color:#174c36
 }
 body.f4-bank-app-admin #dashboardView #pageRekonsiliasi>.f4-bank-admin-approval{
- margin:0;padding:18px;border:1px solid #e0ebe3;
- border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 3px 13px #18463208
+ margin:0;padding:var(--f4-panel-pad,16px);border:1px solid #e0ebe3;
+ border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:none
 }
 body.f4-bank-app-admin #pageRekonsiliasi .f4-approval-heading{display:none}
 body.f4-bank-app-admin #pageRekonsiliasi .f4-approval-picker{margin:0 0 8px}
@@ -2844,8 +2842,8 @@ body.f4-bank-app-admin #pageRekonsiliasi .f4-approval-picker label{
  margin:0 0 7px;color:#315c47;font-size:12px;font-weight:750
 }
 body.f4-bank-app-admin #pageRekonsiliasi .f4-approval-picker select{
- min-height:45px;border:1px solid #d9e9df;border-radius:12px;
- padding:10px 13px;background:#fff;color:#254c39;font-size:13px
+ min-height:var(--f4-control-height,44px);border:1px solid #d9e9df;border-radius:var(--f4-control-radius,10px);
+ padding:8px 12px;background:#fff;color:#254c39;font-size:var(--f4-input-font,14px)
 }
 body.f4-bank-app-admin #pageRekonsiliasi .f4-approval-caution{display:none}
 body.f4-bank-app-admin #pageRekonsiliasi #pagePengesahan.has-selection .f4-approval-caution{
@@ -2914,7 +2912,7 @@ body.f4-bank-app-admin #pageRekonsiliasi .f4-bank-recon-details #reconResult{
  body.f4-bank-app-admin #dashboardView #pageRekonsiliasi:not(.hidden):has(>.f4-bank-admin-approval){
   display:grid;
   grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);
-  column-gap:16px;row-gap:0;align-items:start
+  column-gap:var(--f4-grid-gap);row-gap:0;align-items:start
  }
  body.f4-bank-app-admin #dashboardView #pageRekonsiliasi>h2{grid-column:1/-1}
  body.f4-bank-app-admin #dashboardView #pageRekonsiliasi>.f4-bank-admin-approval{
@@ -3010,8 +3008,8 @@ display:grid;gap:12px;max-width:560px;margin:0;padding:13px;border-top:1px solid
 }
 /* Setoran milik Bank Sampah: tanpa membagikan saldo warga. */
 body.f4-bank-app-admin #dashboardView #bank-admin-docs{
- align-content:start;gap:12px;max-width:none;width:100%;min-width:0;
- margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none
+ align-content:start;gap:var(--f4-grid-gap);max-width:var(--f4-content-max,1008px);width:100%;min-width:0;
+ margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none
 }
 
 /* Dokumentasi pengurus — galeri foto ringkas seperti Portal Utama. */
@@ -3420,8 +3418,8 @@ body.f4-bank-app-admin #dashboardView h2.f4-bank-admin-inline-title{
    A single canonical layout owner; only the card itself has an ATM surface.
    All information remains connected to the existing application nodes. */
 body.f4-bank-app-member #dashboardView #pageDashboard{
- box-sizing:border-box;min-width:0;width:100%;max-width:none;
- margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none
+ box-sizing:border-box;min-width:0;width:100%;max-width:var(--f4-content-max,1008px);
+ margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none
 }
 body.f4-bank-app-member #dashboardView>.grid>.section{
  background:var(--f4-bank-canvas,#fff);
@@ -3869,11 +3867,11 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
   min-height:43px;border:1px dashed #00968899;border-radius:var(--f4-panel-radius,12px);
   background:#0096880b;color:#007e71
  }
- body.f4-bank-app-member #dashboardView .f4-bank-screen{width:100%;max-width:var(--f4-content-max);padding:21px 23px;margin-inline:auto}
- body.f4-bank-app-private #dashboardView #bank-payout{max-width:760px}
+ body.f4-bank-app-member #dashboardView>.grid>.section>.f4-bank-screen{width:100%;max-width:var(--f4-content-max,1008px);padding:0;margin-inline:auto}
+ body.f4-bank-app-private #dashboardView #bank-payout{max-width:var(--f4-content-max,1008px)}
  body.f4-bank-app-private #dashboardView #bank-report{max-width:var(--f4-content-max)}
  body.f4-bank-app-private #dashboardView #pagePribadi{max-width:var(--f4-content-max);margin-inline:auto}
- body.f4-bank-app-member #dashboardView .section>.card:not(#pageDashboard){width:100%;max-width:var(--f4-content-max,1080px);margin-inline:auto;padding:21px 23px}
+ body.f4-bank-app-member #dashboardView .section>.card:not(#pageDashboard){width:100%;max-width:var(--f4-content-max,1008px);margin-inline:auto;padding:0}
  body.f4-bank-app-private #dashboardView .section>#pagePribadi{max-width:var(--f4-content-max)}
 
  body.f4-bank-app-private #dashboardView :is(#pageLaporan,#pageSetoran,#pagePenjualan,#pageRiwayat,#pageRiwayatJual,#pageTabungan) .tablewrap{max-width:100%;overflow-x:auto}
