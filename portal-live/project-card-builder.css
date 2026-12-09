@@ -3,13 +3,13 @@
 .f4c-card *{box-sizing:border-box;min-width:0}
 .f4c-head{display:flex;align-items:center;gap:7px;min-height:27px}
 .f4c-heading{display:flex;align-items:center;gap:6px;flex:1}
-.f4c-heading h4{font-size:var(--f4-component-titleFont,14px);line-height:1.3;font-weight:750;margin:0;overflow-wrap:anywhere}
+.f4c-heading h4{font-size:var(--f4-component-titleFont,16px);line-height:1.35;font-weight:700;margin:0;overflow-wrap:anywhere}
 .f4c-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;color:#5145cd}
 .f4c-icon svg{display:block;width:100%;height:100%}
-.f4c-badge{font-size:10px;font-weight:650;line-height:1.3;color:#5145cd;background:#eeecfa;border-radius:99px;padding:3px 7px;max-width:38%;text-align:center;overflow-wrap:anywhere}
-.f4c-template-pesanan .f4c-badge{background:#fef3c7;color:#92400e}
+.f4c-badge{font-size:12px;font-weight:600;line-height:1.35;color:#475569;background:transparent;padding:2px 0;max-width:38%;text-align:right;overflow-wrap:anywhere}
+.f4c-template-pesanan .f4c-badge{color:#92400e}
 .f4c-template-bank .f4c-heading .f4c-icon,.f4c-template-bank .f4c-badge{color:#15803d}
-.f4c-template-bank .f4c-badge{background:#dcfce7}
+
 .f4c-template-instagram .f4c-heading .f4c-icon{color:#c13584}
 .f4c-share{display:grid;place-items:center;flex:0 0 24px;width:24px;height:28px;padding:2px;border:0;background:transparent;color:#5145cd;border-radius:7px}
 .f4c-share .f4c-icon{width:19px;height:19px}
@@ -26,12 +26,13 @@
 .f4c-instagram-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
 .f4c-instagram-open:focus-visible{outline:2px solid #5145cd;outline-offset:-2px;border-radius:8px}
 .f4c-body{display:grid;gap:8px}
-.f4c-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
-.f4c-stat{background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:6px 3px;display:grid;gap:2px;align-content:center}
-.f4c-stat span{font-size:10px;color:#64748b;line-height:1.3}
-.f4c-stat strong{font-size:12px;line-height:1.35;font-weight:750;color:#334155;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.f4c-stat.is-indigo strong{color:#4f46e5}.f4c-stat.is-green strong{color:#059669}.f4c-stat.is-amber strong{color:#d97706}.f4c-stat.is-rose strong{color:#e11d48}
-.f4c-template-penggalangan .f4c-stat strong{font-size:11px}
+.f4c-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;align-items:baseline;padding:6px 0}
+.f4c-stat{background:transparent;border:0;padding:0;display:grid;gap:3px;align-content:start}
+.f4c-stat span{font-size:12px;color:#526174;line-height:1.35}
+.f4c-stat strong{font-size:16px;line-height:1.35;font-weight:700;color:#334155;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.f4c-stat.is-indigo strong{color:#334155}.f4c-stat.is-green strong{color:#087b56}.f4c-stat.is-amber strong{color:#94620b}.f4c-stat.is-rose strong{color:#b42340}
+.f4c-template-pesanan .f4c-stat:first-child strong{font-size:20px;line-height:1.2}
+.f4c-template-penggalangan .f4c-stat strong{font-size:12px}
 .f4c-cash{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px;border-radius:8px;background:#123c32;color:#a7f3d0}
 .f4c-cash>span{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
 .f4c-cash .f4c-icon{color:#6ee7b7}.f4c-cash>strong{font-size:14px;font-weight:750;color:#6ee7b7;text-align:right}
@@ -42,7 +43,7 @@
 .f4c-line strong{color:#5145cd}.f4c-meter.is-green .f4c-line strong{color:#047857}
 .f4c-track{height:8px;background:#edf0f6;border-radius:99px;overflow:hidden}
 .f4c-track span{display:block;height:100%;background:#5145cd;border-radius:99px}.f4c-meter.is-green .f4c-track span{background:#059669}
-.f4c-action{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:34px;padding:7px 8px;margin-top:auto;background:#eef2ff;color:#4338ca;font:650 12px/1.3 system-ui;border:1px solid #e0e7ff;border-radius:8px}
+.f4c-action{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:34px;padding:7px 8px;margin-top:auto;background:#fff;color:#4338ca;font:600 13px/1.3 system-ui;border:1px solid #dce0e8;border-radius:8px}
 .f4c-action .f4c-icon{width:14px;height:14px;color:inherit}
 .f4c-template-instagram a.f4c-action{text-decoration:none;color:#4338ca}
 .f4c-action:disabled,.f4c-share:disabled{opacity:1;cursor:default}

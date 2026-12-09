@@ -117,14 +117,14 @@
 :is(#media-albums-section,#cerita-warga) .f4g-feed-dot.is-edge::before{width:4px;height:4px}
 :is(#media-albums-section,#cerita-warga) .f4g-feed-dot[aria-current="true"]::before{width:7px;height:7px;background:var(--f4-portal-primary,#4f46e5)}
 #media-albums-section .media-album-grid{gap:14px}
-#media-albums-section .media-album-card.f4g-album-card{display:flex;flex-direction:column;border:1px solid #e8e4ef;border-radius:15px;box-shadow:0 2px 9px #281e530b;overflow:hidden;background:#fff;transition:transform .2s,box-shadow .2s}
-@media(hover:hover) and (pointer:fine){#media-albums-section .media-album-card.f4g-album-card:hover{transform:translateY(-3px);border-color:#c8b3eb;box-shadow:0 12px 25px #392b681c}}
+#media-albums-section .media-album-card.f4g-album-card{display:flex;flex-direction:column;border:0;border-radius:10px;box-shadow:none;overflow:hidden;background:#fff;transition:opacity .18s}
+@media(hover:hover) and (pointer:fine){#media-albums-section .media-album-card.f4g-album-card:hover{opacity:.92}}
 #media-albums-section .f4g-album-card .media-album-cover{height:auto;aspect-ratio:4/3;background:#f0ebf9}
 #media-albums-section .f4g-album-card .media-album-cover img{width:100%;height:100%;object-fit:cover}
-#media-albums-section .f4g-album-card .media-album-info{padding:13px 14px;display:flex;flex:1;flex-direction:column;align-items:start;gap:6px}
+#media-albums-section .f4g-album-card .media-album-info{padding:12px 0;display:flex;flex:1;flex-direction:column;align-items:start;gap:6px}
 #media-albums-section .f4g-album-card .media-album-info strong{font:770 14px/1.35 system-ui;color:#292345}
 #media-albums-section .f4g-album-card .media-album-info small.muted{font-size:11px;color:#847f91}
-#media-albums-section .f4g-album-card .media-category-tag{border-radius:20px;padding:4px 9px;font-size:10px;background:var(--f4-portal-soft,#eef2ff);color:var(--f4-portal-primary-ink,#3730a3)}
+#media-albums-section .f4g-album-card .media-category-tag{padding:0;font-size:12px;background:transparent;color:var(--f4-portal-primary-ink,#3730a3)}
 #media-albums-section .f4g-album-open{display:inline-flex;margin-top:auto;padding-top:7px;font:740 11px/1.4 system-ui;color:var(--f4-portal-primary-ink,#3730a3)}
 #media-albums-section .f4g-album-open{align-items:center;gap:6px}
 #media-albums-section .f4g-album-open-icon{display:inline-flex;align-items:center}
