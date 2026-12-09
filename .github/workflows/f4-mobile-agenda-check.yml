@@ -53,7 +53,9 @@ jobs:
           const start=source.indexOf('    // Home-only mobile date strip.');
           const end=source.indexOf('    let f4DesktopAgendaPage=0;',start);
           assert.ok(start>=0&&end>start);
-          const component=source.slice(start,end);
+          const dateMatcher=source.match(/^[ \t]*function f4AgendaOnDate\(item,date\)\{[^\n]+\}$/m);
+          assert.ok(dateMatcher,'shared agenda date matcher missing from source');
+          const component=dateMatcher[0]+'\n'+source.slice(start,end);
           const markup=html.slice(html.indexOf('<div id="f4-mobile-agenda">'),html.indexOf('<div id="f4-upcoming-agenda" role="region"'));
           const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
           const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
@@ -91,6 +93,10 @@ jobs:
               await page.setViewportSize({width,height:780});
               assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal overflow '+width);
             }
+            await page.evaluate(()=>{window.testUpdate([{parsedDate:'2027-01-02',endDate:'2027-01-04',judul:'Agenda beberapa hari',status:'Direncanakan'}],'2027-01-02');window.testPick('2027-01-03',true,false)});
+            assert.equal(await page.locator('.f4-mobile-event-copy strong').textContent(),'Agenda beberapa hari');
+            await page.evaluate(()=>window.testPick('2027-01-05',true,false));
+            assert.ok((await page.locator('[data-agenda-results]').textContent()).includes('Tidak ada agenda'));
             await page.setViewportSize({width:1366,height:768});
             assert.equal(await page.locator('#f4-mobile-agenda').isVisible(),false);
             console.log('MOBILE_AGENDA_COMPONENT_OK');
