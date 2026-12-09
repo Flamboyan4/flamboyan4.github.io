@@ -516,8 +516,44 @@ function rememberActiveUrl(){if(portalKey(location.pathname)===activePortalKey)l
 function restoreActiveUrl(){if(portalKey(location.pathname)!==activePortalKey)history.replaceState({f4PortalKey:activePortalKey},'',lastActiveUrl);}
 const contentAdapters=new Map();
 let mountedContent=null,navigationPending=false,viewSequence=0;
+let sidebarHold=null;
+// The portal-native menus have independent owners. Keep only their painted,
+// non-interactive presentation through the disposal/mount gap on desktop.
+const sidebarSources='#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer .drawer-panel,#f4-account-page > aside';
+function clearSidebarHold(){sidebarHold?.node.remove();sidebarHold=null;}
+function holdSidebar(){
+ clearSidebarHold();
+ if(!matchMedia('(min-width:1024px)').matches)return;
+ const visible=node=>{
+  const r=node.getBoundingClientRect();
+  if(r.width<30||r.height<100||r.left>10||r.right<30)return false;
+  for(let p=node;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)===0)return false;}
+  return true;
+ };
+ const source=[...document.querySelectorAll(sidebarSources)].find(visible);
+ if(!source)return;
+ const rect=source.getBoundingClientRect(),copy=source.cloneNode(true),nodes=[source,...source.querySelectorAll('*')],clones=[copy,...copy.querySelectorAll('*')];
+ for(let i=0;i<nodes.length;i++){
+  const original=nodes[i],clone=clones[i],style=getComputedStyle(original);
+  if(!clone.style)continue;
+  for(const prop of style){const value=style.getPropertyValue(prop);if(value)clone.style.setProperty(prop,value);}
+  clone.style.setProperty('animation','none');clone.style.setProperty('transition','none');clone.style.setProperty('pointer-events','none');
+  clone.removeAttribute('id');clone.removeAttribute('autofocus');clone.removeAttribute('data-f4-persistent');
+  for(const attr of [...clone.attributes])if(/^on/i.test(attr.name))clone.removeAttribute(attr.name);
+ }
+ copy.inert=true;
+ Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',minWidth:'0',maxWidth:'none',minHeight:'0',maxHeight:'none',margin:'0',transform:'none',translate:'none',boxSizing:'border-box'});
+ const hold=el('div');hold.dataset.f4Persistent='shell';hold.setAttribute('aria-hidden','true');
+ Object.assign(hold.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'220',overflow:'hidden',background:'#fff',pointerEvents:'auto'});
+ hold.append(copy);document.body.append(hold);
+ for(let i=0;i<nodes.length;i++){clones[i].scrollTop=nodes[i].scrollTop;clones[i].scrollLeft=nodes[i].scrollLeft;}
+ sidebarHold={node:hold,accountId:session?.account?.id||null,role};
+}
+document.addEventListener('f4:sidebar-identity',()=>{if(sidebarHold&&(sidebarHold.accountId!==(session?.account?.id||null)||sidebarHold.role!==role))clearSidebarHold()});
+matchMedia('(min-width:1024px)').addEventListener('change',clearSidebarHold);
 function beginView(){
  if(navigationPending)return null;
+ clearSidebarHold();
  const token=++viewSequence;routeLoading.hidden=false;restartLoadingFlower(token);return token;
 }
 function afterPaint(){
@@ -545,7 +581,7 @@ function animatePageEntrance(){
  const selector=roots[activePortalKey];if(!selector)return;
  const viewport=window.visualViewport?.height||window.innerHeight;
  const candidates=[...document.querySelectorAll(selector)].filter(n=>{
-  if(n.closest('[hidden],.hidden,dialog,[data-f4-persistent],#f4-shell-top,#f4-shell-bottom,#f4-resident-tools')||n.matches('script,style,link,nav,header,dialog,form,input,button,textarea'))return false;
+  if(n.closest('[hidden],.hidden,dialog,[data-f4-persistent],#f4-shell-top,#f4-shell-bottom,#f4-resident-tools')||n.closest(sidebarSources)||n.querySelector(sidebarSources)||n.matches('script,style,link,nav,header,dialog,form,input,button,textarea'))return false;
   const rect=n.getBoundingClientRect(),style=getComputedStyle(n);
   return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
  });
@@ -555,7 +591,7 @@ function animatePageEntrance(){
 function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  const ready=window.F4PortalRuntime?.waitForView?.()||Promise.resolve();
- Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;residentTools.refresh();if(animate)animatePageEntrance()}});
+ Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}});
 }
 function canAccessPortal(key){
  if(key==='book'||key==='superadmin')return sessionCheckCompleted&&!!session?.account&&role==='superadmin';
@@ -573,7 +609,8 @@ function updatePortalChrome(key){
  for(const a of links.querySelectorAll('[data-f4-portal-target]')){const selected=a.dataset.f4PortalTarget===selectedPortal;a.classList.toggle('f4-selected',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  meeting.setAttribute('aria-current',key==='rapat'?'page':'false');meeting.classList.toggle('f4-selected',key==='rapat');
  syncAccountMenu();
- document.getElementById('f4-direct-sidebar')?.remove();document.getElementById('f4-direct-sideback')?.remove();makePortalSide();
+ if(portal==='portal'||portal==='simple')makePortalSide();
+ else{document.getElementById('f4-direct-sidebar')?.remove();document.getElementById('f4-direct-sideback')?.remove();}
  document.dispatchEvent(new CustomEvent('f4:portal-changed',{detail:{key,portal}}));
 }
 async function navigatePortal(path,{replace=false,pop=false}={}){
@@ -613,6 +650,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(replace||pop)location.replace(url);else location.assign(url);return true;
  }
  const viewToken=beginView();navigationPending=true;
+ holdSidebar();
  document.documentElement.setAttribute('data-f4-swapping','');
  const accountId=session?.account?.id||null,requestedRole=role;
  const stillAllowed=()=>accountId===(session?.account?.id||null)&&requestedRole===role&&canAccessPortal(key);
@@ -1538,9 +1576,16 @@ document.addEventListener('f4:website-published',()=>void refreshCmsDesign());
 window.addEventListener('focus',()=>void refreshCmsDesign());
 void refreshCmsDesign();
 
+function refreshPortalSide(){
+ syncResidentSide();
+ const query=new URLSearchParams(location.search);
+ highlight(residentKeys.includes(activePortalKey)?activePortalKey:activePortalKey==='dokumentasi'?(query.get('halaman')==='inventaris'?'inventaris':'dokumentasi'):portal==='portal'?'beranda':'');
+ document.querySelectorAll('#f4-direct-sidebar [data-f4-cms-menu]').forEach(node=>node.setAttribute('aria-current',activePortalKey==='cms'&&query.get('slug')===node.dataset.f4CmsMenu?'page':'false'));
+}
 function makePortalSide(){
  if(portal!=='portal'&&portal!=='simple')return;
- const side=el('aside');side.id='f4-direct-sidebar';
+ if(document.getElementById('f4-direct-sidebar')){refreshPortalSide();return;}
+ const side=el('aside');side.id='f4-direct-sidebar';side.dataset.f4Persistent='shell';
  const brand=el('div','f4-direct-brand');
  const logo=el('img');logo.src='https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2';logo.alt='Logo Flamboyan 4';
  const brandName=el('div');const h=el('h2');h.textContent='Portal Utama';
@@ -1581,10 +1626,9 @@ function makePortalSide(){
   side.append(b);
  }
  document.body.append(side);void configureCmsSide(side);
- const backdrop=el('button');backdrop.id='f4-direct-sideback';backdrop.type='button';backdrop.hidden=true;
+ const backdrop=el('button');backdrop.id='f4-direct-sideback';backdrop.dataset.f4Persistent='shell';backdrop.type='button';backdrop.hidden=true;
  backdrop.setAttribute('aria-label','Tutup menu');backdrop.onclick=closeSide;document.body.append(backdrop);
- syncResidentSide();
- highlight(residentKeys.includes(activePortalKey)?activePortalKey:activePortalKey==='dokumentasi'?(new URLSearchParams(location.search).get('halaman')==='inventaris'?'inventaris':'dokumentasi'):portal==='portal'?'beranda':'');
+ refreshPortalSide();
 }
 function syncResidentSide(){
  const allowed=sessionCheckCompleted&&!!session?.account&&role==='warga';
