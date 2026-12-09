@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- v6.20.1 EDIT CLEANUP PREDEPLOY -->
-<html lang="id" data-f4-shell="book" data-f4-release="20261204-studio-type-v14" data-f4-spa="1">
+<html lang="id" data-f4-shell="book" data-f4-release="20261209-clean-url-release-v2" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
 <style id="f4-startup-critical" data-f4-persistent="shell">
@@ -29,7 +29,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 #f4-startup-screen button{font:inherit;color:inherit;background:#fff;border:1px solid currentColor;border-radius:10px;padding:9px 16px;cursor:pointer}
 
 </style>
-<script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script>
+<script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}/* Strip only obsolete transport parameters before routing or sharing. */try{const u=new URL(location.href);let changed=false;for(const k of ['f4ui','f4content','f4recover']){if(u.searchParams.has(k)){u.searchParams.delete(k);changed=true}}if(changed)history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-spinner').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}</style></noscript>
 <title>Pembukuan Flamboyan 4</title>
@@ -3586,7 +3586,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261209-color-system-v2"></script>
-<script src="/portal-live/direct-shell.js?v=20261209-clean-urls-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
+<script src="/portal-live/direct-shell.js?v=20261209-clean-url-release-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
   body .mdc-wrap{
@@ -3804,4 +3804,4 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-13" data-f4-src="/portal-live/book-inline.js?v=20261209-color-system-v2"></script>
-<script src="/portal-live/portal-runtime.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body></html>
+<script src="/portal-live/portal-runtime.js?v=20261209-clean-url-release-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body></html>

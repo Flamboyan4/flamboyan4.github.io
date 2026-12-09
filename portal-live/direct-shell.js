@@ -818,6 +818,8 @@ window.F4PortalNavigation={
    const response=await fetch(path,{cache:'no-cache',credentials:'omit',signal:ctrl.signal,headers:{Accept:'text/html'}});
    if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
    const html=await response.text();if(!html.includes('data-f4-release='))return;
+   const deployedRelease=html.match(/data-f4-release=["']([^"']+)["']/)?.[1];
+   if(deployedRelease&&deployedRelease!==shellRelease)releasePending=true;
    if(releaseSnapshots.has(path)&&releaseSnapshots.get(path)!==html)releasePending=true;
    releaseSnapshots.set(path,html);
   }catch{}finally{clearTimeout(timer)}
@@ -1602,7 +1604,7 @@ if(cmsPreviewMode){
  window.F4StudioPreview={ready:()=>cmsPreviewMounted&&!!mountedContent&&sessionCheckCompleted&&!navigationPending,async navigate(path){
   const url=new URL(path,location.origin),key=portalKey(url.pathname);
   if(url.origin!==location.origin||!['portal','bank','book','superadmin'].includes(key)||!cmsPreviewMounted||!mountedContent||!contentAdapters.has(key)||!sessionCheckCompleted||navigationPending)return false;
-  url.searchParams.set('f4studio','preview');url.searchParams.set('f4ui',shellRelease);
+  url.searchParams.set('f4studio','preview');
   return navigatePortal(url.href,{replace:true});
  }};
  window.addEventListener('message',event=>{
