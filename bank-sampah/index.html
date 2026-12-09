@@ -38,11 +38,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     /* Prevent the old dashboard markup flashing before member widgets are mounted. */
     body.f4-bank-app-member #dashboardView #pageDashboard:not(:has(#f4BankAppHome[data-bank-role="member"])){visibility:hidden}
     #f4-bank-startup{display:none}
-    html.f4-bank-auth-pending #f4-bank-startup{
+    html.f4-bank-auth-pending:not([data-f4-swapping]) #f4-bank-startup{
       position:fixed;inset:56px 0 0;z-index:2000;display:flex;flex-direction:column;
       align-items:center;justify-content:center;gap:12px;background:#fff;
       color:#24583f;font:650 13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif
     }
+    @media(min-width:1024px){html.f4-bank-auth-pending:not([data-f4-swapping]) #f4-bank-startup{left:var(--f4-rail-width,72px)}}
     #f4-bank-startup>img{display:block;width:72px;height:72px}
     html[data-f4-pull-reloading] #f4-bank-startup{display:none}
   </style>
