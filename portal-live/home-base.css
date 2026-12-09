@@ -45,9 +45,8 @@
 body>header, body>section:first-of-type { display:none; }
 body {background:#fff;color:var(--f4-portal-text)}
 /* Beranda: separate content groups using whitespace only. */
-#f4-portal-home-main {--f4-home-section-gap:24px;display:flex;flex-direction:column;gap:var(--f4-home-section-gap);padding:10px var(--f4-desktop-gutter,16px) 24px;max-width:var(--f4-content-frame,var(--f4-content-max,1040px))}
+#f4-portal-home-main {--f4-home-section-gap:var(--f4-space-5,24px);display:flex;flex-direction:column;gap:var(--f4-home-section-gap);padding:10px var(--f4-desktop-gutter,16px) 24px;max-width:var(--f4-content-frame,var(--f4-content-max,1040px))}
 #f4-portal-home-main>section{min-width:0;margin-block:0}
-#f4-portal-home-main>:is(#rencana,#projek,#cerita-warga,#komentar-warga){padding-top:var(--f4-home-section-gap)}
 /* Agenda and Arisan belong to one activity group. Hidden sections take no space. */
 #f4-portal-home-main>#arisan{margin-top:0}
 #banner-slider-container {border-radius:var(--f4-portal-card-radius)}
@@ -63,7 +62,7 @@ body {background:#fff;color:var(--f4-portal-text)}
 .f4-public-cash-note{display:flex;align-items:center;flex-wrap:wrap;gap:var(--f4-space-2,8px);margin:var(--f4-space-2,8px) 0 0;font-size:var(--f4-type-meta,12px);line-height:1.5;color:#64748b}
 .f4-public-cash-note button{border:0;background:transparent;color:var(--f4-portal-primary);font:650 12px system-ui;cursor:pointer;padding:0}
 .f4-public-cash-note[hidden],.f4-public-cash-note button[hidden]{display:none}
-@media(max-width:600px){.f4-public-cash-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}.f4-public-cash-card>div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff45;padding-bottom:9px}}
+@media(max-width:600px){.f4-public-cash-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--f4-space-3,12px);padding:var(--f4-space-4,16px)}.f4-public-cash-card>div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff45;padding-bottom:var(--f4-space-3,12px)}}
 /* Compact public legal links; no separate footer block or fixed navigation. */
 #f4-portal-home-main>.f4-legal-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;margin:4px 0 0;padding:0;background:transparent;border:0;color:#64748b;font:12px/1.4 system-ui,sans-serif}
 #f4-portal-home-main>.f4-legal-links a{display:inline-flex;align-items:center;min-height:24px;color:inherit;text-decoration:underline;text-underline-offset:2px}
@@ -102,7 +101,7 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 
 @media(max-width:1023px){
  /* The shared shell owns viewport and scrolling. */
- #f4-portal-home-main{--f4-home-inset:13px;box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;--f4-home-section-gap:18px}
+ #f4-portal-home-main{--f4-home-inset:var(--f4-space-3,12px);box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;--f4-home-section-gap:var(--f4-space-4,16px)}
  body>main>section{min-width:0;margin-bottom:0}
  /* Pakai rasio banner sumber 1600:500 agar visual tidak terpotong kiri/kanan. */
  #banner-slider-container{aspect-ratio:1600/500;min-height:0;max-height:none}

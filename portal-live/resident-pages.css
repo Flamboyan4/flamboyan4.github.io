@@ -60,12 +60,12 @@
 .rp-personal-layout>.rp-personal-stack>.rp-dues-card{order:3}
 .rp-personal-layout>.rp-reminders{order:4}
 @media(min-width:1024px){
- body[data-resident-page=finance] #f4-resident-content{max-width:1120px;gap:14px}
+ body[data-resident-page=finance] #f4-resident-content{max-width:var(--f4-content-max,1008px);gap:var(--f4-grid-gap,16px)}
  .rp-finance-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
  #f4-resident-content .rp-finance-tabs{width:260px;flex:0 0 auto}
  #f4-resident-content .rp-finance-tabs .rp-tab{min-height:32px;padding:5px 12px;font-size:13px}
  .rp-personal-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
- .rp-personal-stack{display:grid;gap:14px;min-width:0;align-items:start;grid-column:1;grid-row:1}
+ .rp-personal-stack{display:grid;gap:var(--f4-grid-gap,16px);min-width:0;align-items:start;grid-column:1;grid-row:1}
  .rp-personal-layout>.rp-receipt{grid-column:2;grid-row:1}
  .rp-personal-layout>.rp-reminders{grid-column:1/-1}
  .rp-cash-analysis,.rp-finance-programs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -331,13 +331,13 @@ body[data-resident-page=finance].f4-resident-sheet-open{overflow:hidden}
 .rp-event[open] summary>.rp-agenda-icon:last-child{transform:rotate(90deg)}
 .rp-event-detail{padding:10px 0 0 56px;color:var(--rp-muted);font-size:13px;line-height:1.6}
 .rp-agenda-empty{padding:24px 0;color:var(--rp-muted);font-size:14px}
-@media(min-width:768px){.rp-agenda-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}.rp-agenda-calendar{padding:22px}.rp-agenda-list{padding:12px 0}}
+@media(min-width:768px){.rp-agenda-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--f4-grid-gap,16px);align-items:start}.rp-agenda-calendar{padding:var(--f4-space-4,16px)}.rp-agenda-list{padding:12px 0}}
 @media(min-width:1024px){
  body[data-resident-page=agenda] #f4-resident-content{max-width:var(--f4-content-max,900px)}
  .rp-agenda-layout{gap:var(--f4-grid-gap,16px)}
  .rp-agenda-list{padding:var(--f4-space-4,16px);border:1px solid #e8e9f0;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:none}
 }
-@media(max-width:380px){.rp-agenda-calendar{padding:13px 10px}.rp-calendar{gap:2px}.rp-day{height:41px}}
+@media(max-width:380px){.rp-agenda-calendar{padding:var(--f4-space-3,12px) var(--f4-space-2,8px)}.rp-calendar{gap:2px}.rp-day{height:41px}}
 .rp-profile-head{display:flex;align-items:center;gap:18px;padding:5px 0;min-width:0}
 .rp-avatar{display:block;width:76px;height:76px;flex:none;object-fit:cover;border-radius:50%;background:#f2f1fa}
 .rp-avatar-fallback{display:grid;place-items:center;color:var(--rp-primary)}
