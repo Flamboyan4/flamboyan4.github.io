@@ -115,7 +115,8 @@ function card(group){
   line.append(name,__f4.globals.document.createTextNode(c.message||''));preview.append(line);
  }
  if(!preview.childNodes.length)preview.append(el('p','f4g-home-comment','Belum ada komentar'));
- body.append(title,info,stats,preview);
+ body.append(title,stats,preview);
+ block.append(info);
  const carousel=multi?__f4.window.f4RenderFeedMedia?.(group):null;
  if(carousel){block.append(carousel.frame);if(carousel.dots)block.append(carousel.dots);}
  else block.append(photo);

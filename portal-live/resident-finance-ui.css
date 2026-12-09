@@ -43,7 +43,7 @@ body:not([data-preview-role]) #keuangan .f4-cash-mobile-actions,body[data-previe
 #keuangan .f4-cash-section-title {margin:0 0 10px;color:#28364d;font-size:clamp(17px,2vw,22px);font-weight:800;line-height:1.3}
 #keuangan .f4-cash-overview {
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.95fr);
-  align-items:stretch;gap:14px;min-width:0;height:476px;
+  align-items:stretch;gap:14px;min-width:0;height:416px;
 }
 #keuangan .f4-cash-summary {
   display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;height:100%;
@@ -51,14 +51,20 @@ body:not([data-preview-role]) #keuangan .f4-cash-mobile-actions,body[data-previe
 #keuangan .f4-cash-pair {display:contents}
 #keuangan .f4-cash-summary>div:first-child,
 #keuangan .f4-cash-pair>div {
-  display:flex;flex-direction:column;justify-content:space-between;
-  min-width:0;min-height:0;flex:1 1 0;padding:15px 17px;border-radius:var(--f4-portal-card-radius,12px);transform:none;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:center;gap:6px;
+  min-width:0;min-height:0;flex:1 1 0;padding:12px 17px;border-radius:var(--f4-portal-card-radius,12px);transform:none;
   box-shadow:0 5px 16px rgba(34,39,91,.035);
 }
 #keuangan .f4-cash-summary>div:first-child {
-  justify-content:center;gap:7px;background:linear-gradient(125deg,#1C4094 0%,#2451B8 55%,#2451B8 100%);border-color:#2451B8;
+  gap:6px;background:var(--f4-portal-primary,#2451B8);border-color:var(--f4-portal-primary,#2451B8);
 }
-#keuangan .f4-cash-summary .mt-4 {margin-top:8px}
+#keuangan .f4-cash-card-main {display:contents}
+#keuangan .f4-cash-card-heading {grid-row:1;margin:0;min-width:0}
+#keuangan .f4-cash-card-value {grid-row:2;align-self:center;margin:0;min-width:0}
+#keuangan .f4-cash-card-footer {grid-row:3;margin:0;padding-top:8px;min-width:0;font-size:12px}
+#keuangan .f4-cash-pair :is(#pemasukan-bulan-ini,#pengeluaran-bulan-ini){font-size:clamp(24px,2.1vw,30px);line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+#keuangan #pemasukan-bulan-ini{color:var(--f4-color-green,#07875E)}
+#keuangan #pengeluaran-bulan-ini{color:var(--f4-color-red,#D43D32)}
 #keuangan #sisa-saldo{font-size:var(--f4-component-metricFont,1.875rem);line-height:1.2;text-align:var(--f4-component-metricAlign,inherit);overflow-wrap:anywhere}
 #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions,
 body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {
@@ -244,7 +250,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-overview {grid-template-columns:minmax(0,1fr);height:auto}
   #keuangan .f4-cash-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto}
   #keuangan .f4-cash-summary>div:first-child,
-  #keuangan .f4-cash-pair>div {padding:13px;min-height:145px}
+  #keuangan .f4-cash-pair>div {padding:13px;min-height:132px}
   #keuangan .f4-cash-summary>div:first-child {grid-column:auto}
   #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {height:350px;max-height:350px}
 }
@@ -285,7 +291,6 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-pair .f4-cash-card-value svg {display:none}
   #keuangan .f4-cash-pair .f4-cash-card-footer {gap:3px;flex-wrap:wrap;align-content:center}
   #keuangan .f4-cash-pair .f4-cash-card-footer>span:last-child {white-space:nowrap;margin-left:auto}
-  #keuangan .f4-cash-card-main {display:contents}
   #keuangan .f4-cash-card-heading {grid-row:1;margin:0;min-width:0;align-items:center}
   #keuangan .f4-cash-card-heading>p {font-size:13px;line-height:1.4;text-transform:none;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
   #keuangan .f4-cash-card-value {grid-row:2;align-self:center;margin:0;min-width:0}
@@ -306,7 +311,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
     font-size:13px;line-height:1.35;white-space:normal;min-width:0;overflow-wrap:anywhere;
   }
   #keuangan .f4-cash-pair :is(#pemasukan-bulan-ini,#pengeluaran-bulan-ini) {
-    font-size:clamp(17px,5.25vw,23px);
+    font-size:clamp(19px,5.6vw,26px);
   }
   #keuangan .f4-cash-summary .space-x-1 {display:flex;flex:none;gap:0}
   #keuangan .f4-cash-summary .space-x-1 button {padding:2px}

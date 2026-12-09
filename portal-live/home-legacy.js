@@ -2558,7 +2558,16 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       if(item.isBank){badge.classList.add('is-bank');badge.textContent='Bank Sampah';}
       header.append(date,badge);
       const title=__f4.globals.document.createElement('span');title.className='f4-agenda-title';title.textContent=item.judul;
-      button.append(header,title);
+      const kind=item.isBank?'bank':item.isGorol?'gorol':'activity';button.dataset.kind=kind;
+      const copy=__f4.globals.document.createElement('span');copy.className='f4-agenda-row-copy';copy.append(header,title);
+      const meta=__f4.globals.document.createElement('span');meta.className='f4-agenda-row-meta';
+      for(const [value,glyph] of [[item.time,'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],[item.location,'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>']]){
+        if(!value)continue;
+        const part=__f4.globals.document.createElement('span');part.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyph+'</svg>';
+        part.append(__f4.globals.document.createTextNode(value));meta.append(part);
+      }
+      if(meta.childElementCount)copy.append(meta);
+      button.append(f4MobileAgendaIcon(kind),copy);
       button.addEventListener('click',()=>openModalEventDetail(item.tanggalStr,[item],item.parsedDate));
       return button;
     }
@@ -3353,7 +3362,7 @@ function agendaDescriptionTime(description){
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261207-auto-update-v1')]);
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261209-home-refine-v1')]);
         const preparedCards=await Promise.all(rows.map(async row=>{
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};
