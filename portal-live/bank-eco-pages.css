@@ -4221,7 +4221,7 @@ dialog.f4-bank-statement-dialog{width:min(420px,calc(100vw - 28px));max-width:42
  color:#738a7b;font-size:10px;line-height:1.4
 }
 @media(max-width:600px){
- dialog.f4-bank-sheet-modal{width:calc(100vw - 20px);max-height:88dvh;padding:16px;border-radius:17px}
+ dialog.f4-bank-sheet-modal:not(.f4-bank-statement-dialog){width:calc(100vw - 20px);max-height:88dvh;padding:16px;border-radius:17px}
  .f4-bank-sheet-modal .f4-bank-modal-heading h2{font-size:18px}
  .f4-bank-schedule-dialog .f4-bank-schedule-date{font-size:17px}
  .f4-bank-prices-screen .f4-bank-price-category-btn{grid-template-columns:53px minmax(0,1fr);column-gap:5px;min-height:92px;padding:7px 2px}
