@@ -1021,7 +1021,7 @@ async function boot(){
   if(__f4.window.parent!==window)__f4.window.parent.postMessage({type:'f4:ready',portal:'superadmin'},__f4.globals.location.origin);
  }catch(e){guard.replaceChildren(el('h2','Akses Portal Superadmin ditolak'),el('p',safe(e)));guard.append(button('Kembali ke Portal Utama',()=>{
    if(__f4.window.parent!==window)__f4.window.parent.postMessage({type:'f4:go-portal',portal:'portal'},__f4.globals.location.origin);
-   else __f4.globals.location.href='/?f4ui=20261126-borderless-shell-v2';
+   else __f4.globals.location.href='/';
  },'sa-action'));}
 }
 __f4.window.addEventListener('message',e=>{
