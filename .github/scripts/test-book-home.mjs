@@ -158,7 +158,7 @@ try{
   const DENDA_LOADED=true;
   function previewPinjaman(){} function renderDendaBayarOptions(){} function previewBayarDenda(){}
   eval(src+'\nwindow.loanMode=setLoanMode;window.fineMode=setModeDenda;');
- },code.slice(code.indexOf('function setLoanMode('),code.indexOf('function initPinjamanUi('))+'\n'+code.slice(code.indexOf('function setModeDenda('),code.indexOf('async function loadDenda(')));
+ },code.slice(code.indexOf('const f4InputStatusIds='),code.indexOf('function f4InputReceiptParty('))+'\n'+code.slice(code.indexOf('function setLoanMode('),code.indexOf('function initPinjamanUi('))+'\n'+code.slice(code.indexOf('function setModeDenda('),code.indexOf('async function loadDenda(')));
  for(const [a,b,method,firstMode] of [['loan-form-buat','loan-form-bayar','loanMode','buat'],['denda-panel-catat','denda-panel-bayar','fineMode','catat']]){
    const left=modePage.locator('#'+a),right=modePage.locator('#'+b);
    await modePage.evaluate(({method,firstMode})=>window[method](firstMode),{method,firstMode});
