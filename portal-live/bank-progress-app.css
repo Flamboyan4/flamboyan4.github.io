@@ -8,13 +8,13 @@
 .f4-activity-metric small{display:block;color:#62776a;font-weight:600;font-size:12px;line-height:1.3}
 .f4-activity-summary .f4-activity-metric:before{content:'';display:block;width:25px;height:4px;border-radius:4px;background:#43a047;margin-bottom:3px}
 .f4-activity-summary .f4-activity-metric.is-weight:before{background:var(--f4-progress-gold)}
-.f4-activity-summary .f4-activity-metric.is-deposits:before{background:var(--f4-bank-primary,#087c6c)}
+.f4-activity-summary .f4-activity-metric.is-deposits:before{background:var(--f4-bank-primary,#07875E)}
 .f4-activity-summary .f4-activity-metric.is-events:before{background:#287ab0}
 .f4-activity-panel{background:#fff;border:1px solid var(--f4-progress-line);border-radius:var(--f4-panel-radius,12px);padding:18px;min-width:0;box-shadow:0 7px 28px rgba(14,70,44,.035)}
 .f4-activity-panel-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:15px}
 .f4-activity-panel-head h3{margin:0;font-size:18px;font-weight:850;line-height:1.3;color:var(--f4-progress-ink)}
 .f4-activity-panel-head p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#73887a}
-.f4-activity-mini-tag{flex:none;color:#106b4d;background:#eaf7ef;padding:6px 10px;border-radius:100px;font-size:11px;font-weight:750}
+.f4-activity-mini-tag{flex:none;color:var(--f4-bank-primary-dark,#07593F);background:#eaf7ef;padding:6px 10px;border-radius:100px;font-size:11px;font-weight:750}
 .f4-activity-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .f4-activity-control-line{margin:0}
 .f4-activity-control-line.is-unit{display:flex;justify-content:flex-end;margin:0}
@@ -23,7 +23,7 @@
 .f4-activity-switch button{background:transparent;border:0;border-radius:10px;color:#4f6e5c;cursor:pointer;font-family:inherit;font-size:12px;font-weight:750;line-height:1.1;padding:9px 13px;min-height:35px;white-space:nowrap;transition:background-color .15s,color .15s}
 .f4-activity-switch button.is-active{color:white;background:var(--f4-progress-green);box-shadow:0 3px 9px rgba(12,119,76,.17)}
 .f4-activity-switch button:disabled{opacity:.42;cursor:not-allowed}
-.f4-activity-switch button:focus-visible,.f4-activity-show-all:focus-visible,.f4-activity-dialog-close:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:3px}
+.f4-activity-switch button:focus-visible,.f4-activity-show-all:focus-visible,.f4-activity-dialog-close:focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:3px}
 .f4-activity-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:end;gap:8px;height:206px;margin:8px 0 0;min-width:0;max-width:100%}
 .f4-activity-column{display:flex;flex-direction:column;min-width:0;max-width:100%;min-height:0;text-align:center;align-items:stretch;justify-content:end;height:100%;gap:7px}
 .f4-activity-column>b{display:block;font-size:11px;font-weight:800;line-height:1.2;color:#26684a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
@@ -57,8 +57,8 @@
 .f4-activity-step[open]{border-color:#c6e2ce;box-shadow:0 5px 18px rgba(21,91,57,.055)}
 .f4-activity-step-summary{display:flex;align-items:center;gap:11px;min-height:70px;padding:13px;cursor:pointer;list-style:none}
 .f4-activity-step-summary::-webkit-details-marker{display:none}
-.f4-activity-step-summary:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:-2px}
-.f4-activity-step-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:#e8f5ed;color:#43a047}
+.f4-activity-step-summary:focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:-2px}
+.f4-activity-step-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--f4-bank-primary-soft,#EFFAF5);color:#43a047}
 .f4-activity-step.is-active .f4-activity-step-icon{background:#fff3c8;color:#926800}
 .f4-activity-step.is-planned .f4-activity-step-icon{background:#e2f8fc;color:#0b7185}
 .f4-activity-step-icon svg{width:19px;height:19px}

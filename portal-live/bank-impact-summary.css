@@ -3,7 +3,7 @@
 #v11Public #v18PublicContent{min-width:0;max-width:100%;width:100%;background:#fff}
 /* Public-only app bar; member and admin navigation remain untouched. */
 body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
- background:#fff;border-bottom:1px solid #e3ece4;color:#174b36
+ background:#fff;border-bottom:1px solid #e3ece4;color:var(--f4-bank-ink,#153e32)
 }
 #v11Public #v18PublicContent .v17-public-main{
  box-sizing:border-box;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
@@ -33,7 +33,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .bank-public-links button{
  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
  min-width:0;min-height:44px;margin:0;padding:8px 6px;border:0;border-radius:9px;
- background:#fff;color:#08765f;font:600 14px/1.3 system-ui,sans-serif;
+ background:#fff;color:var(--f4-bank-primary,#07875E);font:600 14px/1.3 system-ui,sans-serif;
  text-align:center;white-space:normal;box-shadow:none;cursor:pointer
 }
 #v11Public .bank-public-links .f4-public-hero-action{background:var(--f4-color-yellow,#FFCF00);color:var(--f4-color-ink,#192B46)}
@@ -43,7 +43,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  box-sizing:border-box;grid-column:9/-1;display:grid;
  grid-template-columns:52px minmax(0,1fr) 36px;align-items:center;gap:8px;
  min-width:0;margin:0;padding:14px;border:1px solid #dce5df;border-radius:16px;
- background:#fff;color:#17452e;box-shadow:none
+ background:#fff;color:var(--f4-bank-ink,#153e32);box-shadow:none
 }
 #v11Public .bank-public-calendar{
  box-sizing:border-box;display:grid;align-content:center;justify-items:center;
@@ -52,12 +52,12 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .bank-public-calendar span{font:600 11px/1.2 system-ui,sans-serif}
 #v11Public .bank-public-calendar strong{font:700 26px/1.1 system-ui,sans-serif}
 #v11Public .bank-public-schedule-copy{min-width:0}
-#v11Public .bank-public-schedule h2{margin:0 0 5px;color:#61736a;font:500 12px/1.4 system-ui,sans-serif}
-#v11Public .bank-public-schedule-copy p{margin:0;color:#17452e;font:600 14px/1.4 system-ui,sans-serif}
+#v11Public .bank-public-schedule h2{margin:0 0 5px;color:var(--f4-bank-muted,#496757);font:500 12px/1.4 system-ui,sans-serif}
+#v11Public .bank-public-schedule-copy p{margin:0;color:var(--f4-bank-ink,#153e32);font:600 14px/1.4 system-ui,sans-serif}
 #v11Public .bank-public-schedule-copy p strong{font:inherit}
 #v11Public .bank-public-calendar-icon{display:none;width:22px;height:22px}
 #v11Public .bank-public-schedule #bank-next-location{
- display:block;margin-top:4px;color:#61736a;font:400 12px/1.4 system-ui,sans-serif
+ display:block;margin-top:4px;color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif
 }
 #v11Public .bank-public-schedule #bank-next-location[hidden]{display:none}
 #v11Public :is(.f4-public-stories,.f4-public-info,.f4-public-transparency){
@@ -84,18 +84,18 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v11Public .f4-public-section-heading>div{min-width:0}
 #v11Public .f4-public-eyebrow{
- display:block;margin:0 0 5px;color:var(--f4-bank-primary,#087c6c);
+ display:block;margin:0 0 5px;color:var(--f4-bank-primary,#07875E);
  font-size:10px;font-weight:850;letter-spacing:.095em;line-height:1.3
 }
 #v11Public .f4-public-section-heading h2{
- margin:0;color:#17452e;font:650 16px/1.35 system-ui,sans-serif
+ margin:0;color:var(--f4-bank-ink,#153e32);font:650 16px/1.35 system-ui,sans-serif
 }
 #v11Public .f4-public-section-heading p{
  margin:5px 0 0;color:#648073;font-size:12px;line-height:1.5
 }
 #v11Public .f4-public-count{
  flex:none;align-self:center;margin:0;padding:0;
- color:#61736a;font:500 12px/1.4 system-ui,sans-serif;white-space:nowrap
+ color:var(--f4-bank-muted,#496757);font:500 12px/1.4 system-ui,sans-serif;white-space:nowrap
 }
 #v11Public .f4-public-count:empty{display:none}
 #v11Public .f4-public-waste-list{
@@ -110,7 +110,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  background:transparent;overflow:visible
 }
 #v11Public .f4-public-waste-category.is-active{
- border-bottom-color:var(--f4-bank-primary,#087c6c)
+ border-bottom-color:var(--f4-bank-primary,#07875E)
 }
 #v11Public .f4-public-waste-category-head{
  box-sizing:border-box;display:grid;
@@ -137,7 +137,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v11Public .f4-public-waste-category-head:hover>strong,
 #v11Public .f4-public-waste-category.is-active .f4-public-waste-category-head>strong{
- color:var(--f4-bank-primary,#087c6c)
+ color:var(--f4-bank-primary,#07875E)
 }
 #v11Public .f4-public-waste-category-meta{
  grid-column:2;grid-row:2;
@@ -146,13 +146,13 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  font-size:11px;font-weight:700
 }
 #v11Public .f4-public-waste-category-meta svg{
- width:16px;height:16px;flex:none;color:var(--f4-bank-primary,#087c6c);transition:transform .18s
+ width:16px;height:16px;flex:none;color:var(--f4-bank-primary,#07875E);transition:transform .18s
 }
 #v11Public .f4-public-waste-category.is-active .f4-public-waste-category-meta svg{
  transform:rotate(90deg)
 }
 #v11Public .f4-public-waste-category-head:focus-visible{
- outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:0;border-radius:8px
+ outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:0;border-radius:8px
 }
 /* Single fixed floating bubble: never participates in the card grid's height. */
 .f4-public-waste-bubble{
@@ -185,7 +185,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  border:0;border-radius:8px;background:#eaf5ed;color:#245b41;cursor:pointer
 }
 .f4-public-waste-bubble-close svg{width:18px;height:18px}
-.f4-public-waste-bubble-close:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
+.f4-public-waste-bubble-close:focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px}
 .f4-public-waste-bubble-list{min-width:0;padding:2px 13px 0}
 .f4-public-waste-bubble-item{
  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
@@ -195,7 +195,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 .f4-public-waste-bubble-item:last-child{border-bottom:0}
 .f4-public-waste-bubble-item span{flex:1;min-width:0;overflow-wrap:anywhere}
 .f4-public-waste-bubble-item strong{
- flex:0 0 auto;color:#087b5a;font-size:12px;font-weight:800;
+ flex:0 0 auto;color:var(--f4-bank-primary,#07875E);font-size:12px;font-weight:800;
  font-variant-numeric:tabular-nums;white-space:nowrap
 }
 .f4-public-waste-bubble-note{
@@ -235,11 +235,11 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  object-fit:cover;transition:transform .18s ease
 }
 #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo>.v21-placeholder{
- position:absolute;inset:0;display:grid;place-items:center;color:#087c6c
+ position:absolute;inset:0;display:grid;place-items:center;color:var(--f4-bank-primary,#07875E)
 }
 #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo:hover img{transform:scale(1.035)}
 #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo:focus-visible{
- outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px
+ outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px
 }
 #v17Transparansi.f4-public-transparency{
  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
@@ -261,7 +261,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v17Transparansi.f4-public-transparency .f4-public-insight-tools{display:flex;align-items:center;gap:4px;min-width:0;flex:0 0 auto}
 #v17Transparansi.f4-public-transparency .f4-public-insight-top h2{
- min-width:0;margin:0;color:#174b36;
+ min-width:0;margin:0;color:var(--f4-bank-ink,#153e32);
  font-size:16px;font-weight:850;line-height:1.3
 }
 #v17Transparansi.f4-public-transparency #f4PubTrendMode:not(.f4-modern-native-hidden){
@@ -272,7 +272,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  background-position:right 9px center;background-size:14px;background-repeat:no-repeat;
  appearance:none;color:#245b43;font:700 11px/1.2 system-ui;cursor:pointer
 }
-#v17Transparansi.f4-public-transparency :is(#f4PubTrendMode,.f4-control-trigger):focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
+#v17Transparansi.f4-public-transparency :is(#f4PubTrendMode,.f4-control-trigger):focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px}
 #v17Transparansi.f4-public-transparency .f4-public-trend-bars{
  display:grid;grid-template-columns:repeat(var(--f4-bar-count,1),minmax(0,1fr));
  align-items:stretch;gap:8px;height:228px;min-width:0;
@@ -382,7 +382,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  min-width:0;margin:0;padding:0
 }
 #v11Public .f4-public-more-content #v17Inventaris>h2{
- margin:0 0 6px;color:#17452e;font:650 16px/1.35 system-ui,sans-serif
+ margin:0 0 6px;color:var(--f4-bank-ink,#153e32);font:650 16px/1.35 system-ui,sans-serif
 }
 @media(max-width:1050px){
  #v11Public .v17-public-main>.f4-public-participation{
@@ -425,7 +425,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:0;
  align-items:center;min-width:0;width:100%;margin:0;padding:14px;
  border:1px solid #dce5df;border-radius:16px;background:#fff;box-shadow:none;
- color:#61736a;font:400 12px/1.4 system-ui,sans-serif
+ color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif
 }
 #v11Public .v17-public-main>.v17-public-metrics:not(:has(.v17-public-metric)){grid-template-columns:minmax(0,1fr)}
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric{
@@ -436,7 +436,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric+.v17-public-metric{border-left:1px solid #e2e9e4}
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric::before{content:none;display:none}
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric small{
- display:block;margin:0;color:#61736a;font:500 12px/1.4 system-ui,sans-serif
+ display:block;margin:0;color:var(--f4-bank-muted,#496757);font:500 12px/1.4 system-ui,sans-serif
 }
 #v11Public .v17-public-main>.v17-public-metrics>.v17-public-metric strong{
  display:block;min-width:0;margin:0;color:#167749;
@@ -540,10 +540,10 @@ body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar but
  background:#e9f6ee;color:#11684b;font-size:12px;font-weight:800
 }
 body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar button:nth-last-child(2){
- background:var(--f4-bank-primary,#087c6c);border-color:var(--f4-bank-primary,#087c6c);color:#fff
+ background:var(--f4-bank-primary,#07875E);border-color:var(--f4-bank-primary,#07875E);color:#fff
 }
 body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar button:last-child{
- background:#FFCF00;border-color:#FFCF00;color:#174b36
+ background:#FFCF00;border-color:#FFCF00;color:var(--f4-bank-ink,#153e32)
 }
 body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar button svg{
  flex:none;width:19px;height:19px

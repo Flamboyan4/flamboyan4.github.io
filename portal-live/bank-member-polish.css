@@ -26,7 +26,7 @@
 }
 #pagePribadi #v12Private>.f4-member-tools>.f4-member-refresh svg{display:block;flex:none}
 #pagePribadi #v12Private>.f4-member-tools>button:not(.f4-member-refresh){flex:0 1 auto}
-#pagePribadi #v12Private>.f4-member-tools>.f4-member-refresh:focus-visible{outline:3px solid var(--f4-bank-primary,#087c6c);outline-offset:2px}
+#pagePribadi #v12Private>.f4-member-tools>.f4-member-refresh:focus-visible{outline:3px solid var(--f4-bank-primary,#07875E);outline-offset:2px}
 #pagePribadi .hint,#pagePribadi .desc{color:#51695c}
 @media(max-width:760px){
  #pagePribadi #v12Private>.f4-member-tools{
@@ -48,7 +48,7 @@
 #dashboardView #pageDashboard.f4-member-dashboard #f4MemberFlow.f4-member-flow{
  box-sizing:border-box;display:flex;flex-direction:column;min-width:0;width:100%;height:100%;
  margin:0;border:0;border-radius:0;
- background:transparent;color:#193b2c;overflow:hidden;box-shadow:none
+ background:transparent;color:var(--f4-bank-ink,#153e32);overflow:hidden;box-shadow:none
 }
 #dashboardView #f4MemberFlow>.f4-member-flow-head{
  display:flex;align-items:center;gap:10px;flex:none;min-width:0;
@@ -58,11 +58,11 @@
 #dashboardView #f4MemberFlow>.f4-member-flow-head::marker{content:''}
 #dashboardView #f4MemberFlow .f4-member-flow-icon{
  display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;
- background:#dff9eb;color:var(--f4-bank-primary,#087c6c);border-radius:12px
+ background:#dff9eb;color:var(--f4-bank-primary,#07875E);border-radius:12px
 }
 #dashboardView #f4MemberFlow .f4-member-flow-copy{display:grid;flex:1;min-width:0}
 #dashboardView #f4MemberFlow .f4-member-flow-copy strong{
- font-size:19px;line-height:1.3;font-weight:750;color:#193b2c
+ font-size:19px;line-height:1.3;font-weight:750;color:var(--f4-bank-ink,#153e32)
 }
 #dashboardView #f4MemberFlow .f4-member-flow-copy small,
 #dashboardView #f4MemberFlow .f4-member-flow-toggle{display:none}
@@ -75,7 +75,7 @@
  list-style:none;margin:0;padding:0;border:0
 }
 #dashboardView #f4MemberFlow .f4-member-flow-steps>li{
- --step-bg:#fff;--step-line:#dce9df;--step-icon:var(--f4-bank-leaf,#43a047);--step-ink:#fff;--step-label:var(--f4-bank-primary-dark,#086356);
+ --step-bg:#fff;--step-line:#dce9df;--step-icon:var(--f4-bank-leaf,#43a047);--step-ink:#fff;--step-label:var(--f4-bank-primary-dark,#07593F);
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
  min-width:0;min-height:88px;margin:0;padding:8px 4px;
  border:0;border-radius:0;background:transparent;

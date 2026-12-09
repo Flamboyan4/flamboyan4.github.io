@@ -1,5 +1,5 @@
 /* Canonical public progress chart and activity timeline; no duplicate UI layers. */
-#v17Perkembangan.f4-dev{margin-top:14px;scroll-margin-top:76px;color:#173e2b}
+#v17Perkembangan.f4-dev{margin-top:14px;scroll-margin-top:76px;color:var(--f4-bank-ink,#153e32)}
 #v17Perkembangan .f4-dev-intro{
  display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px
 }
@@ -10,7 +10,7 @@
 }
 #v17Perkembangan .f4-dev-intro-chip{
  padding:5px 9px;border:1px solid #e1ece2;border-radius:99px;
- background:#ddf9e9;color:#0b805d;font-size:10px;font-weight:750;white-space:nowrap
+ background:#ddf9e9;color:var(--f4-bank-primary,#07875E);font-size:10px;font-weight:750;white-space:nowrap
 }
 /* The two duplicate summary cards are redundant with the five public KPIs. */
 #v17Perkembangan .f4-dev-mini-stats{display:none}
@@ -28,10 +28,10 @@
  gap:9px;margin:0 0 11px
 }
 #v17Perkembangan .f4-dev-head h3{
- margin:0;color:#17452e;font:650 16px/1.35 system-ui,sans-serif
+ margin:0;color:var(--f4-bank-ink,#153e32);font:650 16px/1.35 system-ui,sans-serif
 }
 #v17Perkembangan .f4-dev-head-note{
- color:#61736a;font:500 12px/1.4 system-ui,sans-serif;white-space:nowrap
+ color:var(--f4-bank-muted,#496757);font:500 12px/1.4 system-ui,sans-serif;white-space:nowrap
 }
 #v17Perkembangan .f4-dev-controls{
  display:flex;align-items:center;justify-content:space-between;
@@ -48,13 +48,13 @@
  font-size:11px;font-weight:750;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation
 }
 #v17Perkembangan .f4-dev-modes button{min-width:35px}
-#v17Perkembangan .f4-dev-controls button.is-active{background:var(--f4-bank-primary,#087c6c);color:#fff}
+#v17Perkembangan .f4-dev-controls button.is-active{background:var(--f4-bank-primary,#07875E);color:#fff}
 /* Hide choices only when the public mode genuinely has no other available option. */
 #v17Perkembangan .f4-dev-controls:not(:has([data-dev-range="30"]:not([hidden]))){display:none}
 #v17Perkembangan .f4-dev-controls button:focus-visible,
 #v17Perkembangan .f4-dev-show-more:focus-visible,
 #v17Perkembangan .f4-dev-activity:focus-visible{
- outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:2px
+ outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px
 }
 #v17Perkembangan .f4-dev-chart-summary{
  display:flex;align-items:baseline;gap:9px;min-height:0;margin:0 0 12px
@@ -138,10 +138,10 @@
  display:flex;align-items:center;justify-content:space-between;
  gap:6px;min-height:0;margin:0;padding:0;border:0
 }
-#v17Perkembangan .f4-dev-timeline-head strong{font:600 12px/1.4 system-ui,sans-serif;color:#61736a}
+#v17Perkembangan .f4-dev-timeline-head strong{font:600 12px/1.4 system-ui,sans-serif;color:var(--f4-bank-muted,#496757)}
 #v17Perkembangan .f4-dev-show-more{
  margin:0;padding:4px 1px;border:0;border-radius:4px;
- background:transparent;color:var(--f4-bank-primary,#087c6c);font-size:11px;font-weight:750;cursor:pointer
+ background:transparent;color:var(--f4-bank-primary,#07875E);font-size:11px;font-weight:750;cursor:pointer
 }
 #v17Perkembangan .f4-dev-show-more[hidden]{display:none}
 #v17Perkembangan .f4-dev-timeline{
@@ -164,10 +164,10 @@
 #v17Perkembangan .f4-dev-activity-info{flex:1;min-width:0}
 #v17Perkembangan .f4-dev-activity-info strong{
  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
- font:600 13px/1.4 system-ui,sans-serif;color:#17452e
+ font:600 13px/1.4 system-ui,sans-serif;color:var(--f4-bank-ink,#153e32)
 }
 #v17Perkembangan .f4-dev-activity-info small{
- display:block;margin:3px 0 0;color:#61736a;font:400 12px/1.35 system-ui,sans-serif
+ display:block;margin:3px 0 0;color:var(--f4-bank-muted,#496757);font:400 12px/1.35 system-ui,sans-serif
 }
 #v17Perkembangan .f4-dev-activity-state{
  flex:none;align-self:center;max-width:78px;overflow:hidden;text-overflow:ellipsis;
