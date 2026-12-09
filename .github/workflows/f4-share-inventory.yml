@@ -1,0 +1,27 @@
+name: Audit all share actions
+on:
+  pull_request:
+    paths: ['.github/workflows/f4-share-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List real sharing and deep link actions across live portals
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          pat=re.compile(r'navigator\s*\.\s*share|clipboard\s*\.\s*writeText|wa\.me/|api\.whatsapp\.com|shareUrl|shareLink|salinLink|bagikan tautan|bagikan link|copyLink|copyUrl',re.I)
+          for p in sorted(pathlib.Path('.').rglob('*')):
+              if p.suffix not in ('.js','.html') or any(x in p.parts for x in ('.git','node_modules','cloudflare','assets','vendor','qa')):continue
+              try:lines=p.read_text().splitlines()
+              except:continue
+              matches=[(i+1,line) for i,line in enumerate(lines) if pat.search(line)]
+              if matches:
+                  print(str(p),len(matches))
+                  for i,line in matches[:25]:
+                      m=pat.search(line); print(i,line[max(0,m.start()-110):m.end()+180])
+          PY
