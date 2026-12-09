@@ -13,8 +13,8 @@
 .f4c-cover{display:block;flex:none;width:100%;height:auto;aspect-ratio:2.55;overflow:hidden;padding:0;border:0;border-radius:8px;background:#F2F6FF}
 .f4c-cover-empty{display:flex;align-items:center;justify-content:center;gap:8px;color:#526174;font:500 14px/1.35 system-ui}
  .f4c-cover img{display:block;width:100%;height:100%;object-fit:cover}
-.f4c-instagram-preview{position:relative;display:block;flex:1 0 220px;width:100%;min-height:220px;overflow:hidden;border-radius:8px;background:#fff;--f4-instagram-scale:.8;--f4-instagram-extent:125%}
-.f4c-instagram-embed{position:absolute;top:0;left:0;display:block;width:var(--f4-instagram-extent);max-width:none;height:var(--f4-instagram-extent);border:0;background:#fff;transform:scale(var(--f4-instagram-scale));transform-origin:top left;pointer-events:none;opacity:0}
+.f4c-instagram-preview{position:relative;display:block;flex:none;width:100%;aspect-ratio:1.5;overflow:hidden;border-radius:8px;background:#fff;--f4-instagram-scale:.666666667;--f4-instagram-extent:150%;--f4-instagram-header:98px}
+.f4c-instagram-embed{position:absolute;top:calc(-1 * var(--f4-instagram-header));left:0;display:block;width:var(--f4-instagram-extent);max-width:none;height:calc(150% + 147px);border:0;background:#fff;transform:scale(var(--f4-instagram-scale));transform-origin:top left;pointer-events:none;opacity:0}
 .f4c-instagram-preview.is-ready .f4c-instagram-embed{opacity:1}
 .f4c-instagram-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;color:#475569;background:#f8fafc;overflow:hidden}
 .f4c-instagram-placeholder .f4c-icon{width:30px;height:30px;color:#c13584}
@@ -23,6 +23,11 @@
 .f4c-instagram-placeholder img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
 .f4c-instagram-open{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
 .f4c-instagram-open:focus-visible{outline:2px solid #2451B8;outline-offset:-2px;border-radius:8px}
+.f4c-instagram-account{display:flex;align-items:center;gap:9px;border-top:1px solid var(--f4-color-border,#E2E8F0);padding-top:9px;color:var(--f4-color-ink,#192B46);text-decoration:none}
+.f4c-instagram-account>.f4c-icon{width:24px;height:24px;color:var(--f4-color-blue,#2451B8)}
+.f4c-instagram-account-copy{display:grid;gap:2px;min-width:0}
+.f4c-instagram-account-copy strong{font-size:15px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+.f4c-instagram-account-copy span{font-size:14px;line-height:1.25;color:#526174}
 .f4c-body{display:grid;gap:10px;align-content:start}
 .f4c-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left;align-items:baseline;padding:6px 0}
 .f4c-stat{background:transparent;border:0;padding:0;display:grid;gap:3px;align-content:start}
@@ -59,7 +64,7 @@
 .f4-project-template-preview .f4c-card{width:100%;max-width:340px;margin-inline:auto;align-self:start}
 .f4-project-template-preview p.f4-project-builder-caption{font-size:12px;color:#64748b;margin:0;text-align:center}
 @media(max-width:760px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}.f4c-card{padding:13px}.f4c-instagram-preview{--f4-instagram-scale:.714285714;--f4-instagram-extent:140%}.f4c-meter{grid-template-rows:minmax(20px,auto) 8px minmax(20px,auto)}.f4c-line>span,.f4c-meter>.f4c-note{white-space:normal;overflow:visible;overflow-wrap:anywhere}.f4c-action{min-height:44px;height:44px}}
+@media(max-width:600px){.f4-project-template-options{grid-template-columns:repeat(2,minmax(0,1fr))}.f4c-card{padding:13px}.f4c-meter{grid-template-rows:minmax(20px,auto) 8px minmax(20px,auto)}.f4c-line>span,.f4c-meter>.f4c-note{white-space:normal;overflow:visible;overflow-wrap:anywhere}.f4c-action{min-height:44px;height:44px}}
 
 #f4-account-page .f4-project-editor .f4-admin-fields[hidden],#f4-account-page .f4-project-template-preview[hidden]{display:none}
 

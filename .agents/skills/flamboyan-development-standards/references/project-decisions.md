@@ -160,3 +160,7 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Kartu Instagram RUMI — 9 Desember 2026
 - Kartu terhubung Instagram tetap memakai profil/postingan resmi dan tombol Kunjungi Instagram, tanpa angka atau diagram buatan. Header mengikuti ikon Flamboyan Blue. Preview memanfaatkan ruang tersedia di antara header dan tombol dengan flex grow, tinggi minimum 220 px, skala desktop 0,8 dan mobile sekitar 0,714, sehingga iframe tidak lagi berhenti pada tinggi tetap 192 px. Preview editor dan beranda memakai CSS pemilik yang sama. Tampilan internal Instagram tetap ditentukan penyedia; tidak mengubah urutan, data atau kartu projek lainnya.
+
+
+## Kartu Instagram: foto dahulu — 9 Desember 2026 (koreksi pemilik)
+- Foto feed di bagian atas, nama akun dan tautan profil di bawah, tombol Kunjungi Instagram tetap di bawah. Jangan tampilkan jumlah pengikut/posting atau biodata di atas foto. Karena embed resmi profil tidak menyediakan pemisahan DOM lintas origin, implementasi sementara menggunakan viewport crop pada embed yang sama (offset berdasarkan screenshot, bukan API media). Identitas akun bawah dirender dari username yang terkonfigurasi, tidak mengarang statistik. Crop perlu verifikasi nyata lintas ukuran/keadaan embed, dan foto manual tetap opsi; solusi feed native memerlukan koneksi API media berizin. Urutan projek dan struktur kartu lain tetap.
