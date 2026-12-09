@@ -2071,16 +2071,19 @@ body.f4-bank-app-admin #dashboardView .section :is(#setoranForm,#f4BankOwnDeposi
 }
 .f4-bs-calendar-footer button:disabled{opacity:.35;cursor:not-allowed}
 
-/* Deposit metadata follows real field count and intrinsic date width. */
-body.f4-bank-app-admin #dashboardView .section #pageSetoran #setoranForm .f4-entry-top-fields{
- grid-template-columns:minmax(0,1fr) minmax(126px,154px)
+/* One deposit track definition aligns member, waste type, and the compact
+   date/weight group. Bank-owned deposits use their heading in the member slot. */
+body.f4-bank-app-admin #dashboardView .section #pageSetoran{
+ --bank-deposit-tracks:minmax(0,1fr) minmax(0,140px)
 }
-body.f4-bank-app-admin #dashboardView .section #pageSetoran #f4BankOwnDepositForm .f4-entry-top-fields{
- grid-template-columns:minmax(0,154px)
+body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields{
+ grid-template-columns:var(--bank-deposit-tracks);align-items:center
 }
 body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields>.field{grid-column:auto}
-@media(max-width:340px){
- body.f4-bank-app-admin #dashboardView .section #pageSetoran #setoranForm .f4-entry-top-fields{grid-template-columns:minmax(0,1fr)}
+@media(max-width:370px){
+ body.f4-bank-app-admin #dashboardView .section #pageSetoran{
+  --bank-deposit-tracks:minmax(0,1fr) minmax(0,132px)
+ }
 }
 body.f4-bank-app-admin #dashboardView .section #saleForm .f4-sale-top-fields{
  gap:var(--bank-entry-field-gap)
@@ -2197,7 +2200,7 @@ body.f4-bank-app-admin #dashboardView .section .f4-sale-main{
  box-sizing:border-box;padding:12px;border:1px solid #dbe9df;border-radius:var(--f4-panel-radius,12px);background:#fff
 }
 body.f4-bank-app-admin #dashboardView .section .f4-setoran-main{
- box-sizing:border-box;gap:var(--bank-entry-field-gap);margin:4px 0 0;padding:0;border:0;background:transparent;box-shadow:none
+ box-sizing:border-box;gap:var(--bank-entry-field-gap);margin:0;padding:0;border:0;background:transparent;box-shadow:none
 }
 body.f4-bank-app-admin #dashboardView .section :is(#setBarang,#saleItems,#f4BankOwnLines){
  margin:0;min-width:0;overflow:visible
@@ -2951,7 +2954,7 @@ body.f4-bank-app-admin #dashboardView .section :is(#setoranForm,#f4BankOwnDeposi
 .f4-compact-rows{display:grid;gap:var(--bank-entry-field-gap,8px);min-width:0}
 .f4-compact-row{
  --f4-item-height:44px;
- display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);
+ display:grid;grid-template-columns:var(--bank-deposit-tracks,minmax(0,1fr) minmax(0,.7fr));
  align-items:start;gap:var(--bank-entry-field-gap,8px);min-width:0
 }
 .f4-compact-row>:is(select:not(.f4-modern-native-hidden),.f4-control-trigger){grid-column:1;grid-row:1}
