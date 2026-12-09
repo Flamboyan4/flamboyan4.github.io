@@ -1665,7 +1665,7 @@ const adminShortcutPaths={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  "shield-check":'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8 12 3 3 5-5"/>',
- history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+ history:'<path d="M3 12a9 9 0 1 0 2.7-6.4L3 8M3 3v5h5M12 7v5l4 2"/>',
  wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2M7 3h12"/>',
  "cash-out":'<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>',
  tags:'<path d="m3 12 9-9h8v8l-9 9-8-8Z"/><circle cx="16" cy="7" r="1"/>',
@@ -3279,7 +3279,7 @@ function init(){
   if(roleType()==="admin"&&$("f4BankAdminInsights"))adminInsightFetch(true);
   if(roleType()==="member"){loadMemberPublicMini(true);loadMemberAward(true);requestsMember(true);}
  });
- __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();requestsMember(true);}});
+ __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();requestsMember();}});
  __f4.globals.document.addEventListener("visibilitychange",()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();}}});
  (0,__f4.globals.setInterval)(()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();requestsMember();}}},45000);
  __f4.window.addEventListener("scroll",syncSavingsNavbar,{passive:true});

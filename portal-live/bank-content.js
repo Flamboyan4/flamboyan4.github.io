@@ -2337,7 +2337,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     edit:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M7 13h5M7 17h8"/>',
     wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2M7 3h12"/>',
     'cash-out':'<path d="M6 12H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1M6 7h12M8 7v13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7"/><circle cx="12" cy="15" r="2"/>',
-    history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    history:'<path d="M3 12a9 9 0 1 0 2.7-6.4L3 8M3 3v5h5M12 7v5l4 2"/>',
     'file-text':'<path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M8 12h8M8 16h8"/>',
     leaf:'<path d="M20 4c-8 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-7 10-16Z"/><path d="M4 21c2-5 6-9 12-12"/>',
     database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 2 4 3 9 3s9-1 9-3V5M3 12c0 2 4 3 9 3s9-1 9-3"/>',

@@ -130,3 +130,8 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Konsistensi hijau dan kontrol grafik anggota — 9 Desember 2026
 - Bank Sampah memakai Emerald Green pada kontrol aktif, angka utama, fokus dan aksi non-kuning; pertahankan hijau daun/teal sebagai aksen dan warna kategori. Gunakan token primer bersama, bukan variasi hijau yang berbeda pada tiap kontrol. Kg/Rp harus ringkas, tanpa bayangan, dengan tinggi optik seimbang dropdown; desktop 32 px dan mobile 36 px sebagai implementasi awal, bukan ukuran universal. Konsolidasikan deklarasi pemilik, pertahankan fungsi filter dan chart.
+
+
+## Rilis SPA dan ikon Riwayat — 9 Desember 2026 (koreksi)
+- Satu marker `data-f4-release` identik untuk seluruh entry point SPA. Perubahan khusus portal tetap harus menyelaraskan marker seluruh entry point agar pemeriksa update dan navigasi SPA tidak memicu reload berulang. Auto-update hanya untuk marker baru yang konsisten pada root dan route aktif; focus/visibility kembali hanya memeriksa latar belakang, bukan gesture reload. Update nyata tetap menunggu idle dan guard formulir/transaksi. Jangan memakai perubahan isi HTML sebagai pemicu reload jika versi sama.
+- Ikon Riwayat Bank Sampah: SVG jam dengan panah berputar sesuai aksi cepat; Agenda tetap ikon waktu biasa. Terapkan pada sidebar dan drawer yang menggunakan registry Riwayat.

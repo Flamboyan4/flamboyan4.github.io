@@ -804,7 +804,7 @@ window.F4PortalNavigation={
  document.addEventListener('change',markDirty,true);
  // Check the deployed HTML, not repository HEAD: publishing and CDN propagation
  // must finish before a browser is asked to load the new release.
- const releaseSnapshots=new Map();let checkingRelease=false,releasePending=false,lastReleaseCheck=0,lastInteraction=Date.now(),autoReloading=false;
+ let checkingRelease=false,releasePending=false,lastReleaseCheck=0,lastInteraction=Date.now(),autoReloading=false;
  const autoDirty=new WeakSet();
  function noteEdit(e){
   lastInteraction=Date.now();
@@ -818,17 +818,22 @@ window.F4PortalNavigation={
    const response=await fetch(path,{cache:'no-cache',credentials:'omit',signal:ctrl.signal,headers:{Accept:'text/html'}});
    if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
    const html=await response.text();if(!html.includes('data-f4-release='))return;
-   const deployedRelease=html.match(/data-f4-release=["']([^"']+)["']/)?.[1];
-   if(deployedRelease&&deployedRelease!==shellRelease)releasePending=true;
-   if(releaseSnapshots.has(path)&&releaseSnapshots.get(path)!==html)releasePending=true;
-   releaseSnapshots.set(path,html);
+   return html.match(/data-f4-release=["']([^"']+)["']/)?.[1]||null;
   }catch{}finally{clearTimeout(timer)}
+ }
+ // A release is ready only when the root and current SPA route advertise
+ // the same new version. Mixed CDN versions must never trigger a reload loop.
+ function coherentRelease(releases,current){
+  return releases.length>0&&releases.every(v=>v&&v===releases[0])&&releases[0]!==current;
  }
  async function checkRelease(){
   if(document.hidden||window.parent!==window||!navigator.onLine||checkingRelease||releasePending||Date.now()-lastReleaseCheck<60000)return;
   checkingRelease=true;lastReleaseCheck=Date.now();
-  try{await Promise.all([...new Set(['/',paths[activePortalKey]||'/'])].map(readRelease))}
-  finally{checkingRelease=false}
+  const key=activePortalKey;
+  try{
+   const releases=await Promise.all([...new Set(['/',paths[key]||'/'])].map(readRelease));
+   if(key===activePortalKey&&coherentRelease(releases,shellRelease))releasePending=true;
+  }finally{checkingRelease=false}
   void applyRelease();
  }
  async function applyRelease(){
@@ -840,8 +845,11 @@ window.F4PortalNavigation={
   try{const next=new URL(url);next.searchParams.delete('f4ui');next.searchParams.delete('f4content');next.searchParams.set('f4recover',String(Date.now()));location.replace(next.href)}catch{autoReloading=false}
  }
  window.setInterval(()=>{void checkRelease();void applyRelease()},5000);
- window.addEventListener('focus',()=>{void checkRelease();void applyRelease()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){void checkRelease();void applyRelease()}});
+ // Returning from a screenshot, another application or a tab is not a
+ // refresh gesture. Check in the background; defer genuine updates to idle.
+ function resumeReleaseCheck(){lastInteraction=Date.now();void checkRelease();}
+ window.addEventListener('focus',resumeReleaseCheck);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeReleaseCheck()});
  window.addEventListener('online',()=>{void checkRelease()});
  setTimeout(()=>void checkRelease(),1000);
  document.addEventListener('touchstart',e=>{
