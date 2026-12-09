@@ -1,0 +1,19 @@
+name: F4 Production Sheet Verification
+on:
+  pull_request:
+    paths: ['.github/scripts/f4_live_sheet_check.py','.github/workflows/f4-live-sheet-check.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python .github/scripts/f4_live_sheet_check.py ${{ matrix.engine }}
