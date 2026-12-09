@@ -14,6 +14,15 @@ standaloneButton.type='button';standaloneButton.className='f4-sa-standalone-menu
 standaloneButton.setAttribute('aria-label','Buka menu Superadmin');
 standaloneButton.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 if(!saEmbedded){__f4.globals.document.body.append(standaloneButton);standaloneButton.onclick=()=>__f4.window.f4ToggleSuperadminMenu();}
+const saMobile=()=>!(0,__f4.globals.matchMedia)('(min-width:1024px)').matches;
+// Keep the drawer in one DOM host while opening/closing on phones. Only
+// reparent at a breakpoint change, never during its transform transition.
+function saSyncDrawerHost(){
+ const host=saMobile()?__f4.globals.document.body:root;
+ if(side.parentElement!==host){if(host===root)root.prepend(side);else host.append(side);}
+ if(saBackdrop.parentElement!==host)host.append(saBackdrop);
+}
+saSyncDrawerHost();
 function saMenuOpened(){return root.classList.contains('f4-sa-drawer-open')}
 function saNotifyMenu(open){
  if(saEmbedded)__f4.window.parent.postMessage({type:'f4:sidebar-state',portal:'superadmin',open},__f4.globals.location.origin);
@@ -26,28 +35,25 @@ function saCloseDrawer(fromHistory=false){
  if(!fromHistory&&__f4.globals.history.state?.f4SaDrawer){__f4.globals.history.back();return}
  root.classList.remove('f4-sa-drawer-open');
  side.classList.remove('f4-open');saBackdrop.hidden=true;
- root.prepend(side);root.append(saBackdrop);
  main.inert=false;
  __f4.globals.document.documentElement.classList.remove('f4-sa-drawer-lock');
  saNotifyMenu(false);
 }
 __f4.window.f4ToggleSuperadminMenu=()=>{
  if(saMenuOpened()){saCloseDrawer();return}
- if((0,__f4.globals.matchMedia)('(min-width:1024px)').matches)return;
+ if(!saMobile()||root.hidden)return;
  __f4.globals.history.pushState({...__f4.globals.history.state,f4SaDrawer:true},'',__f4.globals.location.href);
  root.classList.add('f4-sa-drawer-open');
- // Mount the existing drawer above the persistent dock, outside the scroll root.
- __f4.globals.document.body.append(saBackdrop,side);
  side.classList.add('f4-open');saBackdrop.hidden=false;
  main.inert=true;
  __f4.globals.document.documentElement.classList.add('f4-sa-drawer-lock');
  saNotifyMenu(true);
 };
-__f4.cleanup(()=>saCloseDrawer(true));
+__f4.cleanup(()=>{saCloseDrawer(true);root.prepend(side);root.append(saBackdrop)});
 saBackdrop.addEventListener('click',()=>saCloseDrawer());
 __f4.window.addEventListener('popstate',()=>{if(!__f4.globals.history.state?.f4SaDrawer)saCloseDrawer(true)});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&saMenuOpened()){e.preventDefault();saCloseDrawer()}});
-__f4.window.addEventListener('resize',()=>{if(__f4.globals.innerWidth>=1024)saCloseDrawer(true)});
+__f4.window.addEventListener('resize',()=>{if(!saMobile())saCloseDrawer(true);saSyncDrawerHost()});
 const groups=[['overview','Ringkasan Sistem'],['website','Website'],['treasury','Pusat Keuangan'],['accounts','Akun & Hak Akses'],['content','Portal Utama'],['bank','Bank Sampah'],['masters','Data & Aturan'],['audit','Pengaturan & Audit']];
 const submenu={
  content:[['projects','Projek'],['agenda','Rencana Kegiatan'],['documentation','Dokumentasi'],['inventory','Inventaris'],['banners','Banner'],['meetings','Hasil Rapat'],['arisan','Jadwal Arisan'],['jersey','Pesanan Jersey']],
