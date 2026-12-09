@@ -607,7 +607,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 }
 @media(max-width:1023px){
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-toggle,#f4-premium-sidebar-tooltip{display:none}
- body :is(#f4-direct-sidebar,#f4-sa-sidebar).f4-open{display:flex;flex-direction:column}
+ body :is(#f4-direct-sidebar,#f4-sa-sidebar):not([hidden]){display:flex;flex-direction:column}
  .f4-mobile-account-footer{position:relative;flex:none;margin:auto 0 0;padding-top:8px;border-top:1px solid #eef0f5;min-width:0}
  .f4-mobile-account-footer[hidden]{display:none}
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#side-drawer) .f4-mobile-account-footer .f4-premium-sidebar-profile{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;height:52px;min-height:52px;margin:0;padding:5px 4px;border:0;background:#fff;color:#333b54;text-align:left;box-shadow:none}
@@ -704,9 +704,11 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  #f4-direct-dock .f4-direct-dock-label{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
  #f4-direct-dock .f4-direct-dock-item[aria-current="page"]{color:var(--f4-nav);font-weight:650}
  #f4-direct-dock .f4-direct-dock-item[aria-current="page"] .f4-direct-dock-icon{background:var(--f4-nav-tint);color:var(--f4-nav)}
- #f4-direct-dock .f4-direct-dock-item.is-primary .f4-direct-dock-icon{background:#fdc010;color:#283e2c}
- #f4-direct-dock .f4-direct-dock-item.is-primary[data-current-action] .f4-direct-dock-icon{box-shadow:inset 0 0 0 1px #b88900}
- #f4-direct-dock .f4-direct-dock-item[data-current-action] .f4-direct-dock-label{font-weight:650;color:var(--f4-nav)}
+ #f4-direct-dock .f4-direct-dock-item[data-current-action]:not(.is-primary) .f4-direct-dock-label{font-weight:650;color:var(--f4-nav)}
+ #f4-direct-dock .f4-direct-dock-item.is-primary{justify-self:center;width:calc(100% - 8px);max-width:76px;height:50px;max-height:100%;grid-template-rows:28px 13px;gap:1px;background:var(--f4-color-blue,#2451B8);color:#fff;font-weight:650;border-radius:9px;box-shadow:none}
+ #f4-direct-dock .f4-direct-dock-item.is-primary .f4-direct-dock-icon{height:28px;background:transparent;color:inherit;border-radius:0;box-shadow:none}
+ #f4-direct-dock .f4-direct-dock-item.is-primary:is([data-current-action],[aria-expanded="true"]){background:var(--f4-color-blue-active,#183575)}
+ #f4-direct-dock .f4-direct-dock-item.is-primary .f4-direct-dock-label{color:inherit}
  #f4-direct-dock button:focus-visible{outline:2px solid var(--f4-nav);outline-offset:-2px}
  #f4-direct-dock .f4-direct-dock-menu{
   position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:grid;gap:3px;
