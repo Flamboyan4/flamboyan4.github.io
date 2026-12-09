@@ -135,8 +135,8 @@
 .f4-agenda-row:hover{border-color:var(--f4-portal-line,#c7d2fe);background:var(--f4-portal-soft,#eef2ff)}
 .f4-agenda-row:focus-visible,.f4-home-mobile-action:focus-visible{outline:2px solid var(--f4-portal-primary,#4f46e5);outline-offset:2px}
 .f4-agenda-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.f4-agenda-date{font-size:13px;font-weight:750;color:var(--f4-portal-primary,#4f46e5)}
-.f4-agenda-title{font-size:var(--f4-component-titleFont,15px);font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.f4-agenda-date{font-size:var(--f4-type-body,14px);font-weight:var(--f4-weight-bold,700);color:var(--f4-portal-primary,#4f46e5)}
+.f4-agenda-title{font-size:var(--f4-component-titleFont,var(--f4-type-subtitle,16px));font-weight:var(--f4-weight-semibold,600);line-height:1.4;overflow-wrap:anywhere}
 .f4-agenda-status{font-size:12px;font-weight:650;padding:3px 7px;border-radius:20px;color:var(--f4-portal-primary-ink);background:var(--f4-portal-soft);white-space:nowrap}
 .f4-agenda-status.is-progress{color:#92400e;background:#fef3c7}
 .f4-agenda-status.is-done,.f4-agenda-status.is-bank{color:#065f46;background:#d1fae5}
@@ -183,9 +183,9 @@
  .f4-agenda-tile-month::before,.f4-agenda-tile-month::after{content:"";position:absolute;top:0;width:3px;height:6px;border-radius:0 0 2px 2px;background:#fff9}
  .f4-agenda-tile-month::before{left:9px}
  .f4-agenda-tile-month::after{right:9px}
- .f4-agenda-tile-day{font-size:31px;font-weight:800;line-height:1.02}
+ .f4-agenda-tile-day{font-size:32px;font-weight:var(--f4-weight-bold,700);line-height:1.02}
  .f4-agenda-tile-year{font-size:10px;font-weight:550}
- .f4-agenda-preview-copy{display:grid;gap:6px;min-width:0}
+ .f4-agenda-preview-copy{display:grid;gap:var(--f4-space-2,8px);min-width:0}
  .f4-agenda-preview-category{color:var(--agenda-ink);font-size:13px;line-height:1.2;font-weight:650;letter-spacing:.025em}
  .f4-agenda-preview-title{color:#202c42;font-size:var(--f4-component-titleFont,17px);font-weight:650;line-height:1.4;overflow-wrap:anywhere}
  .f4-agenda-preview-weekday{color:#586477;font-size:13px;line-height:1.3}

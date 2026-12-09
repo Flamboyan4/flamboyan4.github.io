@@ -1,6 +1,6 @@
 /* Pembukuan: satu pemilik grid layar untuk seluruh modul. Tidak mengubah cetak. */
 @media screen{
- :root{--book-gap:var(--f4-grid-gap);--book-tight:var(--f4-grid-gap-compact);--book-control:44px;--f4-control-height:var(--book-control)}
+ :root{--book-gap:var(--f4-grid-gap);--book-tight:var(--f4-grid-gap-compact);--book-control:var(--f4-studio-control-height,44px);--f4-control-height:var(--book-control)}
  /* Shared field grid: labels and visible controls use the same baseline regardless of picker implementation. */
  body.f4-direct-book :is(#form-iuran,#form-transaksi-kas,#form-transaksi-kas-out,#form-talangan,#form-denda-catat,#form-denda-bayar,#loan-form-buat form,#loan-form-bayar form,#modal-edit form,.edit-modal .edit-grid,.kas-batch-card) div:has(>label):has(>:is(.field,.custom-select-wrap,.mdc-wrap,.f4-control-trigger)){
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;min-width:0
@@ -430,7 +430,7 @@
  body.f4-direct-book>main{padding-left:12px;padding-right:12px}
  body.f4-direct-book main>section.f4-book-workspace{
   margin:0;border:1px solid #e9e2fa;border-radius:var(--f4-workspace-radius,18px);
-  background:#fff;box-shadow:0 6px 20px rgba(80,46,138,.06);
+  background:#fff;box-shadow:none;
   overflow:hidden;min-width:0;max-width:100%;box-sizing:border-box
  }
  body.f4-direct-book main>section.f4-book-workspace>.tab-panel{padding:12px}
@@ -565,19 +565,19 @@
  align-items:end;column-gap:10px;row-gap:10px;width:100%
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{
- display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;margin:0
+ display:flex;flex-direction:column;gap:var(--f4-space-2,8px);min-width:0;width:100%;margin:0
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>label{
  display:block;margin:0;line-height:16px
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>select{
- display:block;width:100%;min-width:0;margin:0;height:48px;min-height:48px
+ display:block;width:100%;min-width:0;margin:0;height:var(--book-control);min-height:var(--book-control)
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>.custom-select-wrap{
- width:100%;min-width:0;margin:0;height:48px
+ width:100%;min-width:0;margin:0;height:var(--book-control)
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker .custom-select-btn{
- display:flex;align-items:center;width:100%;height:48px;min-height:48px
+ display:flex;align-items:center;width:100%;height:var(--book-control);min-height:var(--book-control)
 }
 #tab-laporan .f4-report-toolbar-period{min-width:0;width:100%;align-self:end}
 #tab-laporan .f4-report-toolbar-period>div:not(.hidden){margin:0}
@@ -586,7 +586,7 @@
 }
 #tab-laporan .f4-report-toolbar-actions button{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;
- min-height:48px;width:auto;padding:10px 13px;line-height:1.25
+ min-height:var(--book-control);width:auto;padding:8px 12px;line-height:1.35
 }
 #tab-laporan .f4-report-toolbar-actions button:first-child{min-width:122px}
 #tab-laporan .f4-report-toolbar-actions button:last-child{min-width:88px}
@@ -723,7 +723,7 @@
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-title{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   max-width:100%;overflow:hidden;overflow-wrap:anywhere;
-  color:#352251;font-size:13.5px;font-weight:800;line-height:1.3
+  color:#352251;font-size:var(--f4-type-body,14px);font-weight:var(--f4-weight-semibold,600);line-height:1.4
  }
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-meta{
   display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;
@@ -745,7 +745,7 @@
   min-width:0;min-height:46px;gap:2px
  }
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-money{
-  font-size:13.5px;line-height:1.35;color:#334155;font-weight:850;
+  font-size:var(--f4-type-body,14px);line-height:1.4;color:#334155;font-weight:var(--f4-weight-bold,700);
   letter-spacing:-.25px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums
  }
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-money.is-income{color:#087b56}

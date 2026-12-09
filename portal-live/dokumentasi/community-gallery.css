@@ -15,17 +15,17 @@
 .f4g-overlay[hidden]{display:none}
 .f4g-panel{box-sizing:border-box;background:#fff;color:#202443;width:min(100%,560px);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:17px;box-shadow:0 24px 70px #0b0b2b55}
 .f4g-panel.wide{width:min(100%,920px)}
-.f4g-head{padding:15px 17px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eceaf4}
-.f4g-head strong{font:750 16px/1.3 system-ui;flex:1}
+.f4g-head{padding:var(--f4-space-4,16px);display:flex;align-items:center;gap:var(--f4-space-2,8px);border-bottom:1px solid #eceaf4}
+.f4g-head strong{font:700 var(--f4-type-subtitle,16px)/1.35 system-ui;flex:1}
 .f4g-head button{border:0;background:transparent;display:grid;place-items:center;width:34px;height:34px;border-radius:0;color:var(--f4-portal-primary-ink,#3730a3);cursor:pointer}
 .f4g-head button:hover{color:var(--f4-portal-primary-hover,#4338ca)}
 .f4g-head button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .f4g-head button svg{width:19px;height:19px}
-.f4g-body{padding:15px 17px;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:13px}
-.f4g-field:not([hidden]){display:grid;gap:5px}
+.f4g-body{padding:var(--f4-space-4,16px);min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:var(--f4-space-3,12px)}
+.f4g-field:not([hidden]){display:grid;gap:var(--f4-space-1,4px)}
 .f4g-field[hidden]{display:none}
 .f4g-field label{color:#393753;font:650 12px system-ui}
-.f4g-field input,.f4g-field textarea,.f4g-field select{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #dcdce9;border-radius:9px;background:#fff;color:#23233a;font:var(--f4-input-font,14px) system-ui}
+.f4g-field input,.f4g-field textarea,.f4g-field select{box-sizing:border-box;width:100%;min-height:var(--f4-control-height,44px);padding:8px 12px;border:1px solid #dcdce9;border-radius:var(--f4-control-radius,10px);background:#fff;color:#23233a;font:var(--f4-input-font,14px) system-ui}
 .f4g-field textarea{resize:vertical;min-height:72px}
 .f4g-drop{padding:21px 15px;border:1.5px dashed #bdb0e6;border-radius:12px;background:#f8f5ff;display:grid;justify-items:center;gap:9px;text-align:center}
 .f4g-drop input{width:100%;max-width:260px;min-height:0}
