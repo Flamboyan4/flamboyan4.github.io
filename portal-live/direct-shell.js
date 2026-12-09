@@ -521,16 +521,19 @@ let sidebarHold=null;
 // non-interactive presentation through the disposal/mount gap on desktop.
 const sidebarSources='#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer .drawer-panel,#f4-account-page > aside';
 function clearSidebarHold(){sidebarHold?.node.remove();sidebarHold=null;}
-function holdSidebar(){
- clearSidebarHold();
- if(!matchMedia('(min-width:1024px)').matches)return;
+function visibleSidebar(){
  const visible=node=>{
   const r=node.getBoundingClientRect();
   if(r.width<30||r.height<100||r.left>10||r.right<30)return false;
   for(let p=node;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)===0)return false;}
   return true;
  };
- const source=[...document.querySelectorAll(sidebarSources)].find(visible);
+ return [...document.querySelectorAll(sidebarSources)].find(visible)||null;
+}
+function holdSidebar(){
+ clearSidebarHold();
+ if(!matchMedia('(min-width:1024px)').matches)return;
+ const source=visibleSidebar();
  if(!source)return;
  const rect=source.getBoundingClientRect(),copy=source.cloneNode(true),nodes=[source,...source.querySelectorAll('*')],clones=[copy,...copy.querySelectorAll('*')];
  for(let i=0;i<nodes.length;i++){
@@ -545,7 +548,11 @@ function holdSidebar(){
  Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',minWidth:'0',maxWidth:'none',minHeight:'0',maxHeight:'none',margin:'0',transform:'none',translate:'none',boxSizing:'border-box'});
  const hold=el('div');hold.dataset.f4Persistent='shell';hold.setAttribute('aria-hidden','true');
  Object.assign(hold.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'220',overflow:'hidden',background:'#fff',pointerEvents:'auto'});
- hold.append(copy);document.body.append(hold);
+ // Isolate the frozen paint from both the old and incoming portal styles.
+ // Otherwise class-based rules, observers and global opacity changes can
+ // modify the copy while the SPA disposes and mounts the native rails.
+ hold.style.opacity='1';hold.style.visibility='visible';
+ hold.attachShadow({mode:'closed'}).append(copy);document.body.append(hold);
  for(let i=0;i<nodes.length;i++){clones[i].scrollTop=nodes[i].scrollTop;clones[i].scrollLeft=nodes[i].scrollLeft;}
  sidebarHold={node:hold,accountId:session?.account?.id||null,role};
 }
@@ -603,10 +610,20 @@ function waitForSuperadminSidebar(token){
   };check();
  });
 }
-function endView(token,animate=false){
+async function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
- const ready=window.F4PortalRuntime?.waitForView?.()||Promise.resolve();
- Promise.resolve(ready).catch(()=>{}).then(()=>animate?waitForSuperadminSidebar(token):undefined).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}});
+ try{
+  await Promise.resolve(window.F4PortalRuntime?.waitForView?.()).catch(()=>{});
+  if(animate)await waitForSuperadminSidebar(token);
+  if(token!==viewSequence)return;
+  // Unmask the real destination before retiring the previous rail. Keep
+  // its painted presentation over the new menu for two browser frames,
+  // so the destination's first layout/style paint is never a blank rail.
+  document.documentElement.removeAttribute('data-f4-swapping');
+  await afterPaint();
+ }finally{
+  if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}
+ }
 }
 function canAccessPortal(key){
  if(key==='book'||key==='superadmin')return sessionCheckCompleted&&!!session?.account&&role==='superadmin';
@@ -694,7 +711,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(!detached){if(pop)restoreActiveUrl();showSessionNotice('Portal belum dapat dimuat.','Coba Lagi',()=>{void navigatePortal(target.href,{replace})});return false;}
   // A hard reload is only an error recovery after the old content has been disposed.
   location.replace(shellUrl(canAccessPortal(key)?target.href:'/'));return false;
- }finally{navigationPending=false;endView(viewToken,entered)}
+ }finally{try{await endView(viewToken,entered)}finally{navigationPending=false}}
 }
 window.F4PortalNavigation={
  go:navigatePortal,current:()=>activePortalKey,recordUrl:rememberActiveUrl,beginView,endView,animatePageEntrance,
