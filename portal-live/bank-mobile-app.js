@@ -2170,8 +2170,8 @@ function ensureOwnDepositForm(){
   const summary=el("div","summary-box block-gap"),weightTotal=el("div");
   const weightValue=el("strong","","0 kg");weightValue.id="f4BankOwnWeightTotal";
   weightTotal.append(el("small","","Total berat"),weightValue);summary.append(weightTotal);
-  const side=el("div","f4-setoran-side"),right=el("div","f4-entry-right");
-  side.append(summary,note,save,status);right.append(fields,side);form.append(right,main);
+  const side=el("div","f4-setoran-side");
+  side.append(summary,note,save,status);form.append(fields,main,side);
   form.onsubmit=submitOwnDeposit;tabs.after(form);
  }
  chooseOwnMode(ownFormMode);
