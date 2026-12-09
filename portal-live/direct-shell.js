@@ -588,10 +588,25 @@ function animatePageEntrance(){
  const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
  chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:i*42,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
 }
+// Superadmin's verified menu is rendered asynchronously after mounting.
+// Do not reveal an empty rail when the generic content wait finishes first.
+function waitForSuperadminSidebar(token){
+ if(activePortalKey!=='superadmin'||!matchMedia('(min-width:1024px)').matches)return Promise.resolve();
+ const start=performance.now();
+ return new Promise(resolve=>{
+  const check=()=>{
+   const root=document.getElementById('f4-account-page'),side=document.getElementById('f4-sa-sidebar'),guard=document.getElementById('guard');
+   const ready=root&&!root.hidden&&side?.querySelector('[data-sa-group]')&&side.querySelector('.f4-premium-sidebar-toggle')&&(!session?.account||side.querySelector('.f4-premium-sidebar-profile:not([hidden])'));
+   const denied=guard&&!guard.hidden&&guard.querySelector('button');
+   if(token!==viewSequence||activePortalKey!=='superadmin'||ready||denied||performance.now()-start>=12000){resolve();return}
+   setTimeout(check,40);
+  };check();
+ });
+}
 function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  const ready=window.F4PortalRuntime?.waitForView?.()||Promise.resolve();
- Promise.resolve(ready).catch(()=>{}).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}});
+ Promise.resolve(ready).catch(()=>{}).then(()=>animate?waitForSuperadminSidebar(token):undefined).then(afterPaint).finally(()=>{if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}});
 }
 function canAccessPortal(key){
  if(key==='book'||key==='superadmin')return sessionCheckCompleted&&!!session?.account&&role==='superadmin';
