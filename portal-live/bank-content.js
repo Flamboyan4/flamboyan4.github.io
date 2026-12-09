@@ -1593,61 +1593,50 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     });
     return {headers,rows,types};
   }
+  function v12StatementModel(d,range,selected,now=new Date()){
+    const n=v=>Number(v||0),day=v=>String(v||'').slice(0,10),delta=x=>n(x.kredit)-n(x.debit)+n(x.koreksi);
+    const all=(d.mutasi||[]).slice().reverse().sort(v12PrintOldestFirst);
+    const deposits=(d.setoran||[]).filter(x=>!/batal/i.test(String(x.status||''))).slice().sort(v12PrintOldestFirst);
+    const dates=[...all,...deposits].map(x=>day(x.tanggal)).filter(Boolean).sort();
+    const from=range?.from||(selected?selected+'-01':'');
+    const to=range?.to||(selected?selected+'-'+String(new Date(Date.UTC(Number(selected.slice(0,4)),Number(selected.slice(5,7)),0)).getUTCDate()).padStart(2,'0'):'');
+    const inPeriod=x=>(!from||day(x.tanggal)>=from)&&(!to||day(x.tanggal)<=to);
+    const initial=n(d.saldo)-all.reduce((sum,x)=>sum+delta(x),0);
+    let running=initial;
+    for(const x of all){running+=delta(x);if(!Number.isSafeInteger(running)||running!==n(x.saldo))throw Error('Urutan atau saldo mutasi tidak seimbang. Muat ulang data sebelum mencetak.');}
+    const opening=initial+all.filter(x=>from&&day(x.tanggal)<from).reduce((sum,x)=>sum+delta(x),0);
+    const rows=all.filter(inPeriod);
+    const masuk=rows.reduce((sum,x)=>sum+n(x.kredit),0),cair=rows.reduce((sum,x)=>sum+n(x.debit),0),koreksi=rows.reduce((sum,x)=>sum+n(x.koreksi),0),closing=opening+masuk-cair+koreksi;
+    const dateLabel=x=>x?new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(x+'T00:00:00Z')):'—';
+    const fullDate=x=>new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(x+'T00:00:00Z'));
+    const period=from&&to?(from.slice(0,7)===to.slice(0,7)?Number(from.slice(8,10))+'–'+fullDate(to):fullDate(from)+' – '+fullDate(to)):'Seluruh riwayat';
+    const active=deposits.filter(inPeriod),typeNames=new Map();
+    for(const s of active)for(const l of s.rincian||[]){const name=String(l.barang||'').trim();if(!name)throw Error('Nama jenis sampah belum tersedia.');if(!typeNames.has(name.toLocaleLowerCase('id-ID')))typeNames.set(name.toLocaleLowerCase('id-ID'),name);}
+    const keys=[...typeNames.keys()],types=[...typeNames.values()];
+    const weighed=active.map((s,i)=>{
+      const grams=new Map();for(const l of s.rincian||[]){const key=String(l.barang||'').trim().toLocaleLowerCase('id-ID');grams.set(key,(grams.get(key)||0)+Math.round(n(l.beratKg)*1000));}
+      return {no:i+1,date:dateLabel(day(s.tanggal)),weights:keys.map(k=>grams.get(k)||0),total:Math.round(n(s.beratTimbangKg??s.beratKg)*1000),status:f4MemberDepositDisplay(s).status};
+    });
+    const pending=active.filter(s=>f4MemberDepositDisplay(s).status!=='Sudah sah');
+    const periodCode=from&&to?from.replace(/-/g,'')+'-'+to.replace(/-/g,''):'ALL';
+    return {name:String(d.nama||'—'),house:String(d.rumah||'—'),period,number:'BS-'+periodCode+'-'+String(d.rumah||'').replace(/[^a-z0-9]/gi,'').toUpperCase(),
+      printed:new Intl.DateTimeFormat('id-ID',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(now)+' WIB',
+      openingDate:dateLabel(from||dates[0]),opening,masuk,cair,koreksi,closing,
+      rows:rows.map((x,i)=>({no:i+1,date:dateLabel(day(x.tanggal)),label:String(x.jenis||'Mutasi'),masuk:n(x.kredit),cair:n(x.debit),koreksi:n(x.koreksi),saldo:n(x.saldo)})),
+      types,weighed,totals:keys.map((_,i)=>weighed.reduce((sum,r)=>sum+r.weights[i],0)),total:weighed.reduce((sum,r)=>sum+r.total,0),pendingCount:pending.length,pendingEstimate:pending.reduce((sum,s)=>sum+n(s.estimasiRp),0)};
+  }
   function v12Print(){
     if(!v12Data)return;
-    const d=v12Data,root=$('v10Print');root.replaceChildren();
-    const selected=typeof __f4.window.f4BankReportPeriod==='function'?(0,__f4.globals.String)(__f4.window.f4BankReportPeriod()||''):'';
+    const root=$('v10Print');
+    const selected=typeof __f4.window.f4BankReportPeriod==='function'?String(__f4.window.f4BankReportPeriod()||''):'';
     const range=typeof __f4.window.f4BankReportRange==='function'?__f4.window.f4BankReportRange():null;
-    const matchesPeriod=raw=>{const date=(0,__f4.globals.String)(raw||'').slice(0,10);return range?date>=range.from&&date<=range.to:!selected||date.startsWith(selected);};
-    const periode=range?range.from+' s.d. '+range.to:(selected||'Semua');
-    const mutasi=(d.mutasi||[]).filter(x=>matchesPeriod((0,__f4.globals.String)(x.tanggal||''))).sort(v12PrintOldestFirst);
-    const setoran=(d.setoran||[]).filter(x=>!/batal/i.test((0,__f4.globals.String)(x.status||''))&&matchesPeriod(x.tanggal)).sort(v12PrintOldestFirst);
-    root.appendChild(v29Kop());
-    const title=__f4.globals.document.createElement('h1');title.textContent='LAPORAN TABUNGAN WARGA — FLAMBOYAN 4';root.appendChild(title);
-    const identity=__f4.globals.document.createElement('p');identity.className='f4-member-print-meta';
-    identity.textContent=d.nama+' • '+d.rumah+' • '+d.dibuatPada+' • Periode '+periode;
-    root.appendChild(identity);
-
-    // Ringkasan satu baris, tanpa kartu tinggi.
-    const summary=__f4.globals.document.createElement('div');summary.className='f4-member-print-summary';
-    // Masuk bersih berasal dari saldo ledger setelah koreksi, bukan kredit bruto
-    // dalam rentang tanggal yang mungkin sudah dibatalkan pada bulan lain.
-    const income=(0,__f4.globals.Number)(d.totalMasuk||0);
-    const expense=mutasi.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.debit||0),0);
-    [['Saldo',d.saldo],['Masuk bersih total',income],['Dicairkan periode',expense]].forEach(([label,value])=>{
-      const cell=__f4.globals.document.createElement('span');cell.className='f4-member-print-summary-item';
-      const name=__f4.globals.document.createElement('small');name.textContent=label;
-      const number=__f4.globals.document.createElement('strong');number.textContent=rupiah(value);
-      cell.append(name,number);summary.appendChild(cell);
-    });
-    root.appendChild(f4BankPrintMetricGroup([['Saldo saat ini',rupiah(d.saldo)],['Masuk bersih total',rupiah(income)],['Dicairkan periode',rupiah(expense)]],'finance'));
-
-    // Semua jenis, berat, dan nilai memakai data setoran yang diinput warga/pengurus.
-    // Status penjualan tidak dipakai sebagai syarat menampilkan berat di laporan.
-    function addTable(heading,headers,rows,kind=''){
-      if(!rows.length)return;
-      const h=__f4.globals.document.createElement('h2');h.textContent=heading;root.appendChild(h);
-      const table=v12Table(headers,rows);table.className='f4-member-print-table';f4BankStandardPrintTable(table,kind||'mutasi');
-      if(kind)table.dataset.reportKind=kind;
-      const colgroup=__f4.globals.document.createElement('colgroup');
-      (kind==='setoran'?[5,18,...(0,__f4.globals.Array)(__f4.globals.Math.max(0,headers.length-3)).fill(70/__f4.globals.Math.max(1,headers.length-3)),7]:
-       headers.length===7?[5,13,27,13,13,14,15]:
-       headers.length===6?[16,28,14,14,14,14]:
-       headers.length===4?[20,42,18,20]:(0,__f4.globals.Array)(headers.length).fill(100/headers.length))
-        .forEach(width=>{const col=__f4.globals.document.createElement('col');col.style.width=width+'%';colgroup.appendChild(col);});
-      table.prepend(colgroup);root.appendChild(table);
-    }
-    addTable('Riwayat tabungan',['No','Tanggal','Keterangan','Masuk','Dicairkan','Koreksi','Saldo'],
-      mutasi.map((x,index)=>[index+1,f4MemberDateID(x.tanggal),x.jenis,
-        rupiah(x.kredit),rupiah(x.debit),x.koreksi?rupiah(x.koreksi):'—',rupiah(x.saldo)]));
-    const matrix=v12MakeItemMatrix(d,setoran);
-    addTable('Setoran warga',matrix.headers,matrix.rows,'setoran');
-    const legend=setoran.length?f4BankMakeCodeLegend(matrix.types):null;if(legend)root.appendChild(legend);
-    const signature=__f4.globals.document.createElement('div');signature.className='f4-bank-report-signature';
-    signature.textContent='Mengetahui, Humas Flamboyan 4';
-    const signName=__f4.globals.document.createElement('strong');signName.textContent='Heri Juwandi';
-    signature.appendChild(signName);root.appendChild(signature);
-    v36BankPrint(root,'member');
+    try{
+      const data=v12StatementModel(v12Data,range,selected);
+      root.replaceChildren();root.append(v29Kop());
+      const doc=__f4.globals.document,title=doc.createElement('h1');title.textContent='Statement tabungan';root.append(title);
+      const payload=doc.createElement('div');payload.className='f4-member-statement-data';payload.hidden=true;payload.textContent=JSON.stringify(data);root.append(payload);
+      v36BankPrint(root,'member');
+    }catch(error){root.replaceChildren();__f4.window.f4UiDialog?.alert?.(error.message||String(error));}
   }
   function v12CSV(){
     if(!v12Data)return;

@@ -324,6 +324,84 @@ async function renderBankAdminVector(s,d){
  function rect(x,t,w,h,ink){pg.pdf.push(rgb(ink)+' rg '+fmt(x)+' '+fmt(H-t-h)+' '+fmt(w)+' '+fmt(h)+' re f');pg.svg.push('<rect x="'+fmt(x)+'" y="'+fmt(t)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" fill="'+ink+'"/>')}
  function line(x1,t1,x2,t2,width=.3,ink='#000000'){pg.pdf.push(rgb(ink)+' RG '+fmt(width)+' w '+fmt(x1)+' '+fmt(H-t1)+' m '+fmt(x2)+' '+fmt(H-t2)+' l S');pg.svg.push('<path d="M'+fmt(x1)+' '+fmt(t1)+'L'+fmt(x2)+' '+fmt(t2)+'" stroke="'+ink+'" stroke-width="'+width+'" fill="none"/>')}
 
+
+ // Member e-statement reuses native PDF text, logo and pagination primitives.
+ // Administration and public reports retain their existing layout.
+ const statementNode=root.querySelector('.f4-member-statement-data');
+ if(statementNode){
+  const a=JSON.parse(statementNode.textContent),red='#B42318',gold='#946200',soft='#D6DBD8',footerY=H-M+4,limit=H-M-15;
+  const money=n=>(n<0?'- Rp ':'Rp ')+Math.abs(n).toLocaleString('id-ID');
+  const amount=n=>n?money(n):'–',kg=n=>n?(n/1000).toLocaleString('id-ID',{maximumFractionDigits:3}):'–';
+  function page(first=false){
+   pg={pdf:[],svg:[]};pages.push(pg);
+   const t=36;
+   pg.pdf.push('q 28 0 0 28 '+fmt(M)+' '+fmt(H-t-28)+' cm /Logo Do Q');
+   pg.svg.push('<image href="'+logoData+'" x="'+fmt(M)+'" y="'+fmt(t)+'" width="28" height="28"/>');
+   text('Bank Sampah Flamboyan 4',M+34,t+2,11,true,green);
+   text('RT 001 RW 026 - Pesona Kahuripan 2',M+34,t+16,8,false,muted);
+   text('E-statement tabungan',W-M,t+1,10,true,ink,'right');
+   const numberLines=wrap('No. '+a.number,BW*.43,7.5,false);
+   numberLines.forEach((l,i)=>text(l,W-M,t+15+i*9,7.5,false,muted,'right'));
+   y=t+42+Math.max(0,numberLines.length-1)*9;line(M,y,W-M,y,.8,green);y+=15;
+   text(first?'Statement tabungan':'Statement tabungan (lanjutan)',M,y,15,true,ink);y+=25;
+   const cols=[BW*.35,BW*.25,BW*.4],meta=[['Pemilik tabungan',a.name],['Blok rumah',a.house],['Periode',a.period]];
+   let x=M,h=0;
+   meta.forEach(([label,value],i)=>{text(label,x,y,8.5,false,muted);const lines=wrap(value,cols[i]-9,10,true);lines.forEach((l,j)=>text(l,x,y+12+j*12,10,true,ink));h=Math.max(h,12+lines.length*12);x+=cols[i]});
+   y+=h+15;
+  }
+  function ensure(h){if(y+h>limit)page();if(y+h>limit)throw Error('Bagian e-statement terlalu panjang.');}
+  function note(value){const lines=wrap(value,BW,8.5,false);ensure(lines.length*11+5);for(const l of lines){text(l,M,y,8.5,false,muted);y+=11;}y+=5;}
+  function section(label){text(label,M,y,11,true,ink);y+=19;}
+  function table(label,heads,widths,rows){
+   const xs=[M];widths.forEach(w=>xs.push(xs.at(-1)+w));
+   const cell=(v,i,head,total)=>{const size=head?8.2:9,bold=head||total,w=widths[i]-8;const value=String(v?.value??v??'');return {lines:wrap(value,w,size,bold),size,bold,align:v?.align||'left',color:v?.color||ink};};
+   const rowModel=(values,head=false,total=false)=>{const cells=values.map((v,i)=>cell(v,i,head,total));return {cells,head,total,h:Math.max(head?24:23,...cells.map(c=>c.lines.length*(c.size+2)+8))};};
+   const head=rowModel(heads,true),data=rows.map(r=>rowModel(r.values,false,r.total));
+   function draw(r){const top=y;r.cells.forEach((c,i)=>{const x=c.align==='right'?xs[i+1]-4:c.align==='center'?(xs[i]+xs[i+1])/2:xs[i]+4;let t=top+(r.h-c.lines.length*(c.size+2))/2;c.lines.forEach(l=>{text(l,x,t,c.size,c.bold,c.color,c.align);t+=c.size+2})});y+=r.h;line(M,y,W-M,y,r.head||r.total?.55:.25,r.head||r.total?grid:soft);}
+   function begin(continued){section(label+(continued?' (lanjutan)':''));draw(head);}
+   ensure(19+head.h+(data[0]?.h||0)+(data[1]?.total?data[1].h:0));begin(false);
+   for(let i=0;i<data.length;i++){const r=data[i],extra=data[i+1]?.total?data[i+1].h:0;if(y+r.h+extra>limit){page();begin(true);}if(y+r.h+extra>limit)throw Error('Baris e-statement terlalu panjang.');draw(r);}
+   y+=17;
+  }
+  const R=(value,color)=>({value,align:'right',color}),C=value=>({value,align:'center'});
+  page(true);
+  const summary=[['Saldo awal',a.opening],['Masuk',a.masuk],['Dicairkan',a.cair],['Koreksi',a.koreksi],['Saldo akhir',a.closing]],cw=BW/5;
+  const sums=summary.map(([label,value])=>({label,value,lines:wrap(money(value),cw-14,11,true)})),sh=34+Math.max(...sums.map(g=>g.lines.length))*13;
+  ensure(sh+22);line(M,y,W-M,y,.7,green);
+  sums.forEach((g,i)=>{const x=M+i*cw;if(i)line(x,y+7,x,y+sh-7,.3,soft);text(g.label,x+7,y+9,8.5,false,muted);g.lines.forEach((l,j)=>text(l,x+7,y+22+j*13,11,true,g.value<0?red:ink));});
+  y+=sh;line(M,y,W-M,y,.7,green);y+=7;
+  note('Saldo awal + masuk - dicairkan + koreksi = saldo akhir.');y+=8;
+  const ledgerWidths=[24,74,BW-24-74-4*71,71,71,71,71];
+  const ledgerRows=[{values:[C('–'),a.openingDate,'Saldo awal',R('–'),R('–'),R('–'),R(money(a.opening))]},
+   ...a.rows.map(r=>({values:[C(r.no),r.date,r.label,R(amount(r.masuk)),R(amount(r.cair)),R(amount(r.koreksi),r.koreksi<0?red:ink),R(money(r.saldo))]}))];
+  table('Riwayat tabungan',[C('No'),'Tanggal','Keterangan',R('Masuk'),R('Dicairkan'),R('Koreksi'),R('Saldo')],ledgerWidths,ledgerRows);
+  if(!a.rows.length)note('Tidak ada mutasi tabungan pada periode ini.');
+  if(a.weighed.length){
+   const max=5,groups=Math.ceil(a.types.length/max)||1;
+   for(let group=0;group<groups;group++){
+    const from=group*max,to=Math.min(from+max,a.types.length),count=to-from,kindW=(BW-24-74-51-75)/Math.max(1,count);
+    const names=a.types.slice(from,to),widths=[24,74,...names.map(()=>kindW),51,75];
+    if(!count)widths[1]+=kindW;
+    const label='Setoran sampah (kg)'+(groups>1?' - '+(group+1)+'/'+groups:'');
+    const rows=a.weighed.map(r=>({values:[C(r.no),r.date,...r.weights.slice(from,to).map(v=>R(kg(v))),R(kg(r.total)),{value:r.status,color:r.status==='Sudah sah'?green:gold}]}));
+    rows.push({total:true,values:[C(''), 'Jumlah',...a.totals.slice(from,to).map(v=>R(kg(v))),R(kg(a.total)),'']});
+    table(label,[C('No'),'Tanggal',...names.map(n=>R(n)),R('Total'),'Status'],widths,rows);
+   }
+   if(groups>1)note('Jenis sampah dibagi menjadi beberapa bagian. Total berat setoran diulang, bukan dijumlahkan antarbagian.');
+   note('Berat adalah hasil timbang awal. Status setoran ditampilkan saat dokumen dicetak.');
+   if(a.pendingCount)note('Estimasi nilai setoran belum terjual '+money(a.pendingEstimate)+'. Nilai ini baru masuk ke saldo setelah hasil penjualan disahkan.');
+  }else{ensure(35);section('Setoran sampah (kg)');note('Tidak ada setoran pada periode ini.');}
+  if(y+76>limit)page();
+  const signTop=Math.max(y+13,limit-90),sx=W-M-75;
+  text('Mengetahui,',sx,signTop,9,false,ink,'center');
+  text('Humas Flamboyan 4',sx,signTop+12,9,false,ink,'center');
+  line(W-M-150,signTop+61,W-M,signTop+61,.55,green);
+  const provenance=wrap('Dokumen ini dibuat otomatis oleh Bank Sampah Flamboyan 4 pada '+a.printed+'.',BW-178,8,false);
+  provenance.forEach((l,i)=>text(l,M,signTop+39+i*10,8,false,muted));
+  for(let i=0;i<pages.length;i++){pg=pages[i];line(M,footerY,W-M,footerY,.35,soft);text('Bank Sampah Flamboyan 4',M,footerY+7,7.5,false,muted);text('Halaman '+(i+1)+' dari '+pages.length,W-M,footerY+7,7.5,false,muted,'right');}
+  finishReportVector(s,pages,W,H,logo);return;
+ }
+
  let mode='admin',sectionNumber=0;
  function start(){
   pg={pdf:[],svg:[]};pages.push(pg);
@@ -614,6 +692,7 @@ async function openHTML(html,options={}){
  const parsed=new DOMParser().parseFromString(html,'text/html');const s=session(options.title||parsed.title||'Laporan Flamboyan 4');
  s.report=normalizeReportPaper(options.reportDesign||window.F4WebsitePresentation?.report?.()||{});
  try{
+  if(parsed.querySelector('#v10Print .f4-member-statement-data')){await renderBankAdminVector(s,parsed);return}
   if(parsed.querySelector('#v10Print .f4-admin-print-summary')&&/^(LAPORAN ADMINISTRASI|LAPORAN SETORAN WARGA|LAPORAN TABUNGAN WARGA — FLAMBOYAN 4)$/.test(parsed.querySelector('#v10Print h1')?.textContent.trim()||'')){await renderBankAdminVector(s,parsed);return}
   if(options.vectorRT===true||parsed.querySelector('.rt-table,.handover .humas')&&parsed.querySelector('.rt-head,.headtext .periode')){await renderRtVector(s,parsed);return}
   const {d,source,spec,worker}=await makeFrame(s,html,options);check(s);
