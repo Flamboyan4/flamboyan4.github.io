@@ -144,6 +144,7 @@ jobs:
             assert.equal(await page.locator('.f4-agenda-export').count(),0);
             assert.equal(await page.evaluate(()=>{const m=window.agendaApi,rows=m.agendaRows([{date:'2026-12-13',title:'Arisan Warga',host_name:'Fixture'},{date:'2026-12-13',title:'Penimbangan Bank Sampah'},{date:'2026-12-13',title:'Lainnya'}]);return rows[0].time==='09:00'&&rows[0].location==='Bank Sampah A6/08'&&rows[1].time==='19:00'&&rows[1].location==='Kediaman Fixture'&&rows[2].time===''&&m.agendaTimeLabel(rows[0].time)==='09.00 WIB'}),true);
             assert.equal(await page.evaluate(()=>{const m=window.agendaApi,rows=m.agendaRows([{date:'2026-12-12',title:'Pengajian',description:'Pukul 12.30 wib'},{date:'2026-12-13',title:'Arisan Warga',description:'Tuan rumah: Fixture A5/24',location:'Menyusul'}]);return rows[0].time==='12:30'&&rows[1].location==='Kediaman Fixture A5/24'}),true);
+            assert.equal(await page.evaluate(()=>{const m=window.agendaApi,canvas=document.createElement('canvas'),rows=m.agendaRows([{date:'2026-12-13',title:'Arisan Warga',host_name:'Fixture'},{date:'2026-12-13',title:'Penimbangan Bank Sampah'},{date:'2026-12-14',title:'Agenda panjang '.repeat(12),description:'Rincian '.repeat(40),location:'Lokasi '.repeat(20)}]);m.drawCalendar(canvas,m.calendarRange('2026-12-08','month'),rows);return canvas.width===1200&&canvas.height>600&&canvas.toDataURL('image/png').startsWith('data:image/png;base64,')}),true);
             console.log('AGENDA_CALENDAR_PNG_OK');
           }finally{await browser.close()}
           JS

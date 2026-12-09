@@ -93,76 +93,73 @@ export function groupSelectedAgenda(range,selected){
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([key,events])=>({date:key.split('|')[0],endDate:key.split('|')[1],events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
 }
 export function drawCalendar(canvas,range,selected,logo=null){
- const W=1200,M=42,C=W-2*M,blue='#0B5DA0',ink='#172B4D',muted='#536478',line='#D5E0EB',tint='#EAF3FA';
- const dateW=172,pad=24,gap=26,x=M+pad+dateW+gap,contentW=W-M-pad-x;
- const c=canvas.getContext('2d');
- const groups=groupSelectedAgenda(range,selected);
+ const W=1200,M=30,C=W-2*M,blue='#0B5DA0',ink='#172B4D',muted='#354357',line='#B6C7D6',tint='#E0EFFA';
+ const p=20,rowGap=14,groupGap=22,cardX=M+p,cardW=C-2*p,timeW=192,timeX=cardX+18,x=timeX+timeW+42,contentW=cardX+cardW-20-x;
+ const c=canvas.getContext('2d'),groups=groupSelectedAgenda(range,selected);
  const font=(size,weight=400)=>c.font=weight+' '+size+'px system-ui, sans-serif';
  const measure=(value,size,weight,width)=>{font(size,weight);return wrap(c,value,width)};
- const meta=(value,missing)=>value||missing;
+ const dateLabel=g=>g.endDate>g.date?fmt(g.date,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}):fmt(g.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
  const prepared=groups.map(g=>{
+  const heading=measure(dateLabel(g),35,700,C-2*p-44);
   const entries=g.events.map(e=>{
-   const title=measure(e.title,34,700,contentW);
-   const desc=e.description?measure(e.description,25,400,contentW):[];
-   const time=measure('Waktu: '+agendaTimeLabel(e.time),23,500,contentW/2-44);
-   const location=measure('Lokasi: '+meta(e.location,'Menyusul'),23,500,contentW/2-44);
-   const height=30+title.length*41+(desc.length?10+desc.length*32:0)+15+Math.max(time.length,location.length)*29;
-   return {...e,titleLines:title,descLines:desc,timeLines:time,locLines:location,height};
+   // Suppress only the automatically generated internal source note, not user descriptions.
+   const description=e.kind==='bank'&&/^Jadwal penimbangan rutin(?: dari Portal Bank Sampah)?\.?$/i.test(e.description)?'':e.description;
+   const titleLines=measure(e.title,38,750,contentW);
+   const descLines=description?measure(description,32,400,contentW):[];
+   const locLines=measure(e.location||'Lokasi menyusul',32,600,contentW-42);
+   const time=agendaTimeLabel(e.time),numeric=/^\d{2}\.\d{2} WIB$/.test(time);
+   const timeLines=numeric?[time.slice(0,5),'WIB']:measure(time,27,650,timeW-20);
+   const textHeight=titleLines.length*46+(descLines.length?8+descLines.length*39:0)+10+locLines.length*39;
+   return {...e,titleLines,descLines,locLines,timeLines,numeric,height:Math.max(126,32+textHeight,36+timeLines.length*36)};
   });
-  return {...g,entries,height:Math.max(210,2*pad+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*36)};
+  const headingH=heading.length*43+20;
+  return {...g,heading,headingH,entries,height:p+headingH+16+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*rowGap+p};
  });
- const head=170,foot=64,cardGap=20,H=head+Math.max(104,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*cardGap)+foot;
+ const head=146,foot=60,H=head+Math.max(100,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*groupGap)+foot;
  if(H>16000)throw Error('Terlalu banyak agenda. Kurangi pilihan kegiatan.');
  canvas.width=W;canvas.height=H;c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#fff';c.fillRect(0,0,W,H);
- const rounded=(xx,yy,w,h,r,fill,stroke)=>{
-  c.beginPath();c.roundRect(xx,yy,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}
+ const rounded=(xx,yy,w,h,r,fill,stroke,sw=1.5)=>{
+  c.beginPath();c.roundRect(xx,yy,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}
  };
  const text=(value,xx,yy,size,weight,color=ink)=>{font(size,weight);c.fillStyle=color;c.fillText(value,xx,yy)};
  const rule=(xx,yy,xx2,yy2)=>{c.strokeStyle=line;c.lineWidth=1.5;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx2,yy2);c.stroke()};
- const icon=(kind,xx,yy)=>{
-  c.save();c.translate(xx,yy);c.strokeStyle=blue;c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.beginPath();
-  if(kind==='time'){c.arc(12,12,9,0,Math.PI*2);c.moveTo(12,6);c.lineTo(12,12);c.lineTo(16,15);}
-  else{c.moveTo(12,23);c.bezierCurveTo(9,18,3,13,3,9);c.bezierCurveTo(3,-2,21,-2,21,9);c.bezierCurveTo(21,13,15,18,12,23);c.closePath();c.moveTo(15,9);c.arc(12,9,3,0,Math.PI*2);}
-  c.stroke();c.restore();
+ const pin=(xx,yy)=>{
+  c.save();c.translate(xx,yy);c.scale(1.25,1.25);c.fillStyle=blue;c.beginPath();c.moveTo(12,25);c.bezierCurveTo(8,19,2,14,2,9);c.bezierCurveTo(2,-4,22,-4,22,9);c.bezierCurveTo(22,14,16,19,12,25);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(12,9,3.5,0,Math.PI*2);c.fill();c.restore();
  };
- // Compact editorial letterhead: one left-aligned hierarchy and no full-width color banner.
- const brandX=M+(logo?106:0);
- if(logo)c.drawImage(logo,M,36,84,84);
- text('Lingkungan Flamboyan 4',brandX,42,23,550,muted);
- text('Kalender Kegiatan',brandX,86,42,750);
- const weekly=range.cells.length===7;
- const period=weekly?(range.first.slice(0,7)===range.last.slice(0,7)?parse(range.first).getUTCDate()+'–'+fmt(range.last,{day:'numeric',month:'long',year:'numeric'}):fmt(range.first,{day:'numeric',month:'short',...(range.first.slice(0,4)!==range.last.slice(0,4)?{year:'numeric'}:{})})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'})):fmt(range.first,{month:'long',year:'numeric'});
- text(period,brandX,124,27,650,blue);
- rule(M,148,W-M,148);
+ const brandX=M+(logo?96:0);
+ if(logo)c.drawImage(logo,M,25,80,80);
+ text('Kalender Kegiatan',brandX,58,43,750);
+ text('Lingkungan Flamboyan 4',brandX,98,29,500,muted);
+ const period=range.cells.length===7?fmt(range.first,{day:'numeric',month:'short'})+' – '+fmt(range.last,{day:'numeric',month:'short',year:'numeric'}):fmt(range.first,{month:'long',year:'numeric'});
+ font(31,700);const periodW=c.measureText(period).width+44;
+ rounded(W-M-periodW,34,periodW,58,20,blue);
+ c.textAlign='center';text(period,W-M-periodW/2,73,31,700,'#fff');c.textAlign='left';
  let y=head;
- if(!prepared.length)text('Belum ada kegiatan yang dipilih.',M+pad,y+56,28,500,muted);
+ if(!prepared.length)text('Belum ada kegiatan yang dipilih.',M+p,y+52,32,500,muted);
  for(const g of prepared){
-  rounded(M,y,C,g.height,16,'#fff',line);
-  const dx=M+pad,dy=y+pad+10,day=g.endDate>g.date?'Rentang':days[parse(g.date).getUTCDay()];
-  // Flat calendar tile: header, date, month and two simple binding strokes.
-  rounded(dx,dy,dateW,158,12,'#fff',line);
-  c.save();c.beginPath();c.roundRect(dx,dy,dateW,158,12);c.clip();c.fillStyle=blue;c.fillRect(dx,dy,dateW,43);c.restore();
-  c.strokeStyle=blue;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(dx+36,dy-7);c.lineTo(dx+36,dy+7);c.moveTo(dx+dateW-36,dy-7);c.lineTo(dx+dateW-36,dy+7);c.stroke();
-  c.textAlign='center';text(day,dx+dateW/2,dy+29,24,650,'#fff');if(g.endDate>g.date){const same=g.date.slice(0,7)===g.endDate.slice(0,7);if(same){text(parse(g.date).getUTCDate()+'–'+parse(g.endDate).getUTCDate(),dx+dateW/2,dy+102,39,750);text(fmt(g.date,{month:'short',year:'numeric'}),dx+dateW/2,dy+139,22,500,muted)}else{text(fmt(g.date,{day:'numeric',month:'short',year:'numeric'}),dx+dateW/2,dy+88,20,700);text('s.d. '+fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}),dx+dateW/2,dy+124,19,500,muted)}}else{text(String(parse(g.date).getUTCDate()),dx+dateW/2,dy+108,63,750);text(fmt(g.date,{month:'short',year:'numeric'}),dx+dateW/2,dy+139,22,500,muted);}c.textAlign='left';
-  rule(dx+dateW+gap/2,y+pad,dx+dateW+gap/2,y+g.height-pad);
-  let ey=y+pad;
-  for(const [i,e] of g.entries.entries()){
-   if(i){rule(x,ey-18,W-M-pad,ey-18)}
-   const cat=categories[e.kind]||categories.general;
-   font(21,650);const badgeW=c.measureText(cat).width+24;rounded(x,ey,badgeW,29,6,tint);
-   text(cat,x+12,ey+21,21,650,blue);ey+=36;
-   for(const t of e.titleLines){text(t,x,ey+31,34,700);ey+=41}
-   if(e.descLines.length){ey+=10;for(const d of e.descLines){text(d,x,ey+23,25,400,muted);ey+=32}}
-   ey+=9;
-   const metaY=ey,half=contentW/2;
-   icon('time',x,metaY+1);icon('location',x+half,metaY+1);
-   e.timeLines.forEach((t,j)=>text(t,x+34,metaY+21+j*29,23,500,muted));
-   e.locLines.forEach((t,j)=>text(t,x+half+34,metaY+21+j*29,23,500,muted));
-   ey+=Math.max(e.timeLines.length,e.locLines.length)*29+36;
+  rounded(M,y,C,g.height,19,'#fff',blue,2.5);
+  font(35,700);const labelW=Math.min(C-2*p,Math.max(...g.heading.map(t=>c.measureText(t).width))+44);
+  rounded(cardX,y+p,labelW,g.headingH,12,blue);
+  g.heading.forEach((t,i)=>text(t,cardX+22,y+p+40+i*43,35,700,'#fff'));
+  let ey=y+p+g.headingH+16;
+  for(const e of g.entries){
+   rounded(cardX,ey,cardW,e.height,14,'#fff',line);
+   const timeH=Math.max(94,e.numeric?110:e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
+   rounded(timeX,ty,timeW,timeH,12,tint);
+   c.textAlign='center';
+   if(e.numeric){text(e.timeLines[0],timeX+timeW/2,ty+49,48,750);text('WIB',timeX+timeW/2,ty+86,29,650)}
+   else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650))}
+   c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16);
+   let cy=ey+16;
+   for(const t of e.titleLines){text(t,x,cy+36,38,750);cy+=46}
+   if(e.descLines.length){cy+=8;for(const t of e.descLines){text(t,x,cy+31,32,400,muted);cy+=39}}
+   cy+=10;pin(x,cy+3);
+   for(const t of e.locLines){text(t,x+42,cy+31,32,600,ink);cy+=39}
+   ey+=e.height+rowGap;
   }
-  y+=g.height+cardGap;
+  y+=g.height+groupGap;
  }
- rule(M,H-52,W-M,H-52);text('flamboyan4.web.id',M,H-20,20,500,muted);
+ text('flamboyan4.web.id',M,H-21,25,500,muted);
  return canvas;
 }
 let active=null;
