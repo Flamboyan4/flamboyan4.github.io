@@ -1,5 +1,5 @@
 /* Bank Sampah / navigation shell — one canonical source for member header + sidebar.
-   Proportions match Portal Utama (226px sidebar, 44px menu rows, 14px labels).
+   Dimensions follow the shared desktop sidebar tokens in direct-shell.css.
    Soft botanical canvas and white sidebar, green as an accent with teal/sky for information. */
 body.f4-bank-app-member{background:var(--f4-bank-canvas,#edf9f2)}
 body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-shortcut,.f4-member-feature-header) button:focus-visible{
@@ -13,11 +13,11 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
   background:var(--f4-bank-canvas,#edf9f2)
  }
  body.f4-bank-app-member #dashboardView #sideNav.side{
-  box-sizing:border-box;display:block;position:fixed;left:0;top:0;bottom:0;z-index:210;
+  box-sizing:border-box;display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:210;
   width:var(--f4-side-width,var(--f4-rail-width,226px));height:100dvh;min-height:0;max-height:100dvh;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
   margin:0;padding:0 10px 14px;border:0;
-  border-radius:0;background:#fff;box-shadow:none;transform:none;visibility:visible
+  border-right:1px solid #eef0f5;border-radius:0;background:#fff;box-shadow:none;transform:none;visibility:visible
  }
  body.f4-bank-app-member #dashboardView #sideNav #v16Brand.v16-brand{
   box-sizing:border-box;display:flex;align-items:center;flex-shrink:0;gap:9px;
@@ -35,21 +35,21 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
   display:block;color:#8793a7;font-size:10px;line-height:1.2;margin:0
  }
  body.f4-bank-app-member #dashboardView #sideNav .v16-nav-caption{
-  box-sizing:border-box;display:block;height:20px;color:var(--f4-bank-nav-caption,#718578);
+  box-sizing:border-box;display:block;flex:none;height:20px;margin:0;color:var(--f4-bank-nav-caption,#8290a7);
   font:800 10px/12px system-ui;letter-spacing:.055em;padding:4px 12px;white-space:nowrap
  }
  body.f4-bank-app-member #dashboardView #sideNav :is(#v16Navigation,#v16NavList){
-  display:flex;flex-direction:column;gap:0
+  display:flex;flex-direction:column;gap:0;margin:0;padding:0;min-width:0
  }
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList .f4-bank-nav-divider{
-  box-sizing:border-box;height:var(--f4-side-group-height,24px);margin:var(--f4-side-group-margin,6px) 0 0;padding:6px 12px 4px;
+  box-sizing:border-box;flex:none;height:var(--f4-side-group-height,24px);margin:var(--f4-side-group-margin,6px) 0 0;padding:6px 12px 4px;
   border-top:1px solid #d6e6d9;color:var(--f4-bank-nav-caption,#718578);
   font:800 10px/12px system-ui;letter-spacing:.055em;white-space:nowrap
  }
  
  /* Member navigation follows the same compact desktop grid as the admin sidebar. */
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item{
-  box-sizing:border-box;display:flex;align-items:center;justify-content:var(--f4-bank-nav-align,flex-start);gap:var(--f4-bank-nav-gap,var(--f4-side-row-gap,10px));
+  box-sizing:border-box;display:flex;flex:none;width:100%;align-items:center;justify-content:var(--f4-bank-nav-align,flex-start);gap:var(--f4-bank-nav-gap,var(--f4-side-row-gap,10px));
   height:var(--f4-side-row-height,42px);min-height:var(--f4-side-row-height,42px);margin:var(--f4-side-row-margin,1px) 0;padding:0 var(--f4-bank-nav-padding,var(--f4-side-row-inset,15px));border:0;border-radius:var(--f4-side-row-radius,10px);
   background:transparent;color:#333b54;
   font:650 13px/1.25 system-ui,-apple-system,sans-serif;
@@ -62,7 +62,7 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:nth-child(5){--member-nav-accent:#689d21}
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:nth-child(6){--member-nav-accent:var(--f4-bank-primary,#087c6c)}
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){
-  background:var(--f4-bank-primary-soft,#e3f6f1);color:var(--f4-bank-primary-dark,#086356);font-weight:800;box-shadow:none
+  background:var(--f4-nav,#087c6c);color:#fff;font-weight:650;box-shadow:none
  }
  body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:not(.active):hover{
   background:var(--f4-bank-primary-soft,#e3f6f1);color:var(--f4-bank-primary-dark,#086356)
@@ -83,9 +83,8 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  }
 }
 @media(min-width:1024px){
- body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){background:var(--f4-nav,#087c6c);color:#fff;box-shadow:none}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-bank-app-member #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{
-  border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat
+  height:var(--f4-side-group-height,9px);min-height:var(--f4-side-group-height,9px);margin:var(--f4-side-group-margin,3px) 0;padding:0;overflow:hidden;color:transparent;border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center/100% 1px no-repeat
  }
 }
 @media(max-width:1023px){
