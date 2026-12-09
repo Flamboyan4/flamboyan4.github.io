@@ -10,16 +10,10 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  width:100%;max-width:var(--f4-content-max,1008px);min-width:0;margin:0 auto;
  padding:22px 0 54px;column-gap:var(--f4-grid-gap,16px);row-gap:32px;background:#fff
 }
-/* Public editorial home: independent columns on a common grid. */
-#v11Public .v17-public-main>.f4-public-editorial{box-sizing:border-box;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:32px;min-width:0;width:100%}
-#v11Public .f4-public-column{display:flex;flex-direction:column;align-items:stretch;gap:24px;min-width:0}
-/* Each view shows the original content only once. Member data nodes keep their shared styles when moved out of the public shell. */
-#v11Public .v17-public-main:not([data-public-view="setoran"])>#v17Transparansi,
-#v11Public .v17-public-main:not([data-public-view="informasi"])>#v17Inventaris,
-#v11Public .v17-public-main[data-public-view="setoran"]>.f4-public-editorial{display:none}
-#v11Public .v17-public-main[data-public-view="informasi"]>.f4-public-editorial{grid-template-columns:minmax(0,1fr)}
-#v11Public .v17-public-main[data-public-view="informasi"] .f4-public-column:first-child,
-#v11Public .v17-public-main[data-public-view="informasi"] :is(#v17WasteTypes,.f4-public-ranking){display:none}
+/* One landing page with paired, aligned sections on the existing grid. */
+#v11Public .v17-public-main>:is(.f4-public-editorial,.f4-public-detail-grid){box-sizing:border-box;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:28px 32px;min-width:0;width:100%}
+#v11Public .f4-public-editorial>:is(.f4-public-introduction,#v17WasteTypes,#v17Kegiatan,.f4-public-ranking,#v17Program,#v17Informasi),
+#v11Public .f4-public-detail-grid>:is(#v17Transparansi,#v17Inventaris){grid-column:auto;min-width:0;width:100%;margin:0;scroll-margin-top:82px}
 #v11Public .f4-public-introduction{display:grid;gap:14px;min-width:0}
 #v11Public .bank-public-schedule{box-sizing:border-box;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:start;gap:16px 8px;min-width:0;margin:0;padding:22px;border:0;border-radius:16px;background:var(--f4-bank-primary,#07875E);color:#fff;box-shadow:none}
 #v11Public .bank-public-schedule-copy{min-width:0}
@@ -35,7 +29,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .f4-impact-intro{margin:0;color:var(--f4-bank-muted,#496757);font:400 15px/1.45 system-ui,sans-serif}
 #v11Public .f4-public-intro-caption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 #v11Public .f4-public-period{color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif;white-space:nowrap}
-#v11Public :is(.f4-public-stories,.f4-public-info,.f4-public-transparency){box-sizing:border-box;grid-column:1/-1;min-width:0;width:100%;scroll-margin-top:82px}
+#v11Public :is(.f4-public-stories,.f4-public-info,.f4-public-transparency){box-sizing:border-box;min-width:0;width:100%;scroll-margin-top:82px}
 #v11Public .f4-public-waste{box-sizing:border-box;min-width:0;margin:0;padding:0;border:0;background:transparent}
 #v11Public .f4-public-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:0 0 10px}
 #v11Public .f4-public-section-heading>div{min-width:0}
@@ -63,6 +57,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .f4-public-ranking-track span{display:block;height:100%;border-radius:999px}
 #v11Public .f4-public-text-action{display:inline-flex;align-items:center;align-self:start;min-height:36px;margin:4px 0 0;padding:0;border:0;background:transparent;color:var(--f4-bank-primary,#07875E);font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}
 #v11Public .f4-public-section-heading .f4-public-text-action{margin:0;min-height:28px}
+#v11Public .f4-public-text-action[hidden]{display:none}
 /* Single fixed floating bubble: never participates in the card grid's height. */
 .f4-public-waste-bubble{
  box-sizing:border-box;position:fixed;z-index:400;
@@ -154,11 +149,39 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 /* Three public thumbnails; all six remain available in the existing viewer. */
 #v11Public #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo:nth-child(n+4){display:none}
+/* Public aggregate report; original member charts retain their existing owner. */
+.f4-public-deposit-report{display:none}
+#v11Public .f4-public-deposit-report{display:block;min-width:0}
+#v11Public .f4-public-deposit-heading{align-items:flex-start}
+#v11Public .f4-public-deposit-actions{display:flex;align-items:center;gap:6px;flex:none}
+#v11Public .f4-public-icon-action{box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--f4-bank-primary,#07875E);cursor:pointer}
+#v11Public .f4-public-icon-action:disabled{opacity:.4;cursor:default}
+#v11Public .f4-public-icon-action:focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px}
+#v11Public .f4-public-deposit-filter{margin:0 0 10px}
+#v11Public .f4-public-deposit-filter select{box-sizing:border-box;width:auto;max-width:100%;min-height:40px;margin:0;padding:7px 12px;border:1px solid var(--f4-bank-line,#d7e4db);border-radius:9px;background:#fff;color:var(--f4-bank-ink,#153e32);font:500 14px/1.4 system-ui,sans-serif}
+#v11Public .f4-public-deposit-table-wrap{min-width:0;overflow:auto}
+#v11Public .f4-public-deposit-table{width:100%;border-collapse:collapse;font:400 14px/1.45 system-ui,sans-serif;color:var(--f4-bank-ink,#153e32);font-variant-numeric:tabular-nums}
+#v11Public .f4-public-deposit-table :is(th,td){padding:10px 12px;border:1px solid var(--f4-bank-line,#d7e4db);text-align:left}
+#v11Public .f4-public-deposit-table thead{background:var(--f4-bank-primary-soft,#EFFAF5)}
+#v11Public .f4-public-deposit-table :is(th,td):first-child{text-align:center}
+#v11Public .f4-public-deposit-table :is(th,td):last-child{text-align:right}
+#v11Public .f4-public-deposit-table tfoot th{text-align:left;font-weight:650}
+#v11Public .f4-public-deposit-table tfoot td{font-weight:650}
+#v11Public .f4-public-deposit-status{padding:12px 0;color:var(--f4-bank-muted,#496757);font-size:14px}
+#v11Public :is(.f4-public-deposit-filter,.f4-public-deposit-table-wrap,.f4-public-deposit-status)[hidden]{display:none}
 /* Shared weighing charts: the same DOM moves from public to member info. */
 #v17Transparansi.f4-public-transparency .f4-public-insights{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
  align-items:stretch;gap:12px;width:100%;min-width:0
 }
+/* Public trends only appear when there are enough weighing dates. The public
+   ranking above replaces the duplicated donut; members retain both charts. */
+#v11Public #v17Transparansi .f4-public-insights{display:none;grid-template-columns:minmax(0,1fr)}
+#v11Public #v17Transparansi .f4-public-insights.has-public-trend:has(#f4PubTrendBars:not(.is-empty):not(.is-summary)){display:grid}
+#v11Public #v17Transparansi .f4-public-insight:has(#f4PubTypesTitle){display:none}
+#v11Public #v17Transparansi .f4-public-insight:has(#f4PubTrendTitle){min-height:0;padding:0;border:0;background:transparent}
+#v11Public #f4PublicShareReport{display:none}
+
 #v17Transparansi.f4-public-transparency .f4-public-insight{
  box-sizing:border-box;min-width:0;min-height:319px;
  padding:16px;border:1px solid #dce9e0;
@@ -288,10 +311,9 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 
 #v11Public .f4-public-info{margin:0;padding:0}
 #v11Public .f4-public-info #v17Perkembangan{min-width:0;margin:0}
-#v11Public .v17-public-main>#v17Inventaris{min-width:0;margin:0;padding:0}
+#v11Public .f4-public-detail-grid>#v17Inventaris{min-width:0;margin:0;padding:0}
 @media(max-width:900px){
- #v11Public .v17-public-main>.f4-public-editorial{grid-template-columns:minmax(0,1fr);gap:24px}
- #v11Public .f4-public-column{gap:24px}
+ #v11Public .v17-public-main>:is(.f4-public-editorial,.f4-public-detail-grid){grid-template-columns:minmax(0,1fr);gap:24px}
 }
 @media(max-width:760px){
  #v17Transparansi.f4-public-transparency .f4-public-insights{grid-template-columns:minmax(0,1fr);gap:10px}

@@ -2554,8 +2554,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     pub.innerHTML=`<div class="v17-public-head"><div class="v17-public-logo"><img id="v17Logo" alt="Logo Flamboyan 4"><span><strong>Bank Sampah</strong><small>Flamboyan 4</small></span></div><nav class="v17-public-links" aria-label="Navigasi portal publik"><a href="?bagian=setoran" data-bank-section="v17Transparansi">Setoran</a><a href="?bagian=kegiatan" data-bank-section="v17Kegiatan">Kegiatan</a><a href="?bagian=informasi" data-bank-section="v17Informasi">Informasi</a></nav><button id="v17PublicAccount" class="v17-public-account" type="button" title="Akun atau masuk" aria-label="Akun atau masuk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
       <div class="v17-public-main" data-public-view="dashboard">
         <div class="f4-public-editorial">
-          <div class="f4-public-column">
-            <div class="f4-public-introduction">
+          <div class="f4-public-introduction">
               <section class="bank-public-schedule" aria-labelledby="bank-next-label">
           
           <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-countdown" hidden></small><small id="bank-next-location" hidden></small></div>
@@ -2564,12 +2563,23 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
               <div class="f4-public-intro-caption"><p class="f4-impact-intro">Sampah terpilah, jadi tabungan warga.</p><small class="f4-public-period">Semua periode</small></div>
               <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah, keseluruhan kegiatan">Memuat ringkasan...</div>
             </div>
-            <section id="v17Kegiatan" class="f4-public-stories" aria-label="Foto kegiatan Bank Sampah terbaru">
+          <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
+          <div class="f4-public-section-heading"><div><h2 id="f4PublicWasteHeading">Jenis sampah diterima</h2><p>Ketuk kategori untuk melihat harga.</p></div><span id="f4PublicWasteCount" class="f4-public-count" aria-live="polite"></span></div>
+          <div id="f4PublicWasteList" class="f4-public-waste-list" aria-live="polite">Memuat jenis sampah...</div>
+          <p class="f4-public-waste-note">Harga acuan dapat berubah. Tabungan mengikuti hasil penjualan yang disahkan.</p>
+        </section>
+          <section id="v17Kegiatan" class="f4-public-stories" aria-label="Foto kegiatan Bank Sampah terbaru">
           <section id="v17Dokumentasi" class="v17-section"><div class="f4-public-section-heading"><h2>Foto penimbangan</h2><button id="f4PublicAllPhotos" type="button" class="f4-public-text-action">Lihat semua</button></div>
             <div id="v17Albums" class="v17-photo-feed" aria-live="polite">Memuat foto terbaru...</div>
           </section>
         </section>
-            <section id="v17Program" class="f4-bank-program" aria-labelledby="f4BankProgramTitle">
+          <section class="f4-public-ranking" aria-labelledby="f4PublicRankingTitle">
+              <div class="f4-public-section-heading"><h2 id="f4PublicRankingTitle">Paling banyak disetor</h2></div>
+              <div id="f4PublicRanking" aria-live="polite">Memuat jenis sampah...</div>
+              <p id="f4PublicRankingNote" class="f4-public-waste-note"></p>
+              <button id="f4PublicRankingMore" type="button" class="f4-public-text-action" aria-expanded="false" aria-controls="f4PublicRanking" hidden>Lihat semua jenis</button>
+            </section>
+          <section id="v17Program" class="f4-bank-program" aria-labelledby="f4BankProgramTitle">
           <div class="f4-bank-program-heading">
             <div><h2 id="f4BankProgramTitle">Cara menyetor</h2></div>
             
@@ -2582,20 +2592,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
           </ol>
           <p class="f4-public-program-note">Pantau tabungan dan ajukan pencairan di akun warga.</p>
         </section>
-          </div>
-          <div class="f4-public-column">
-            <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
-          <div class="f4-public-section-heading"><div><h2 id="f4PublicWasteHeading">Jenis sampah diterima</h2><p>Ketuk kategori untuk melihat harga.</p></div><span id="f4PublicWasteCount" class="f4-public-count" aria-live="polite"></span></div>
-          <div id="f4PublicWasteList" class="f4-public-waste-list" aria-live="polite">Memuat jenis sampah...</div>
-          <p class="f4-public-waste-note">Harga acuan dapat berubah. Tabungan mengikuti hasil penjualan yang disahkan.</p>
-        </section>
-            <section class="f4-public-ranking" aria-labelledby="f4PublicRankingTitle">
-              <div class="f4-public-section-heading"><h2 id="f4PublicRankingTitle">Paling banyak disetor</h2></div>
-              <div id="f4PublicRanking" aria-live="polite">Memuat jenis sampah...</div>
-              <p id="f4PublicRankingNote" class="f4-public-waste-note"></p>
-              <button id="f4PublicSeeReport" type="button" class="f4-public-text-action">Lihat laporan setoran</button>
-            </section>
-            <section id="v17Informasi" class="f4-public-info" aria-label="Progres program">
+          <section id="v17Informasi" class="f4-public-info" aria-label="Progres program">
               <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
           <div class="f4-dev-grid">
             <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
@@ -2607,9 +2604,24 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
           </div>
         </section>
             </section>
-          </div>
         </div>
-        <section id="v17Transparansi" class="v17-section f4-public-transparency" aria-label="Tren dan jenis sampah yang disetor">
+        <div class="f4-public-detail-grid">
+          <section id="v17Transparansi" class="v17-section f4-public-transparency" aria-label="Rekap setoran sampah">
+          <section class="f4-public-deposit-report" aria-labelledby="f4PublicDepositTitle">
+            <div class="f4-public-section-heading f4-public-deposit-heading">
+              <div><h2 id="f4PublicDepositTitle">Rekap setoran</h2><p>Berat sampah per tanggal penimbangan.</p></div>
+              <div class="f4-public-deposit-actions">
+                <button id="f4PublicDownloadDeposits" type="button" class="f4-public-icon-action" title="Unduh rekap CSV" aria-label="Unduh rekap CSV" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+                <button id="f4PublicShareDeposits" type="button" class="f4-public-icon-action" title="Bagikan rekap setoran" aria-label="Bagikan rekap setoran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg></button>
+              </div>
+            </div>
+            <div class="f4-public-deposit-filter" id="f4PublicDepositFilterWrap" hidden><select id="f4PublicDepositFilter" aria-label="Periode penimbangan"><option value="">Semua tanggal</option></select></div>
+            <div id="f4PublicDepositStatus" class="f4-public-deposit-status" role="status">Memuat rekap setoran...</div>
+            <div class="f4-public-deposit-table-wrap" id="f4PublicDepositTableWrap" hidden>
+              <table class="f4-public-deposit-table"><thead><tr><th scope="col">No</th><th scope="col">Tanggal</th><th scope="col">Berat (kg)</th></tr></thead><tbody id="f4PublicDepositRows"></tbody><tfoot><tr><th colspan="2" scope="row">Total ditampilkan</th><td id="f4PublicDepositTotal">—</td></tr></tfoot></table>
+            </div>
+            <p id="f4PublicDepositNote" class="f4-public-waste-note"></p>
+          </section>
           <div class="f4-public-insights">
             <section class="f4-public-insight" aria-labelledby="f4PubTrendTitle">
               <div class="f4-public-insight-top">
@@ -2631,14 +2643,18 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             </section>
           </div>
         </section>
-        <section id="v17Inventaris" class="v17-section"><h2>Inventaris kegiatan</h2><div id="v17Inventory" class="v17-inventory">Memuat inventaris...</div></section>
+          <section id="v17Inventaris" class="v17-section"><h2>Inventaris kegiatan</h2><div id="v17Inventory" class="v17-inventory">Memuat inventaris...</div></section>
+        </div>
       </div>`;
     $('v17Logo').src=v17Logo;
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
-    $('f4PublicSeeReport').onclick=()=>v19SetPublicView('setoran');
+    $('f4PublicRankingMore').onclick=()=>{f4PublicRankingExpanded=!f4PublicRankingExpanded;f4PublicRenderInsights();};
+    $('f4PublicDepositFilter').onchange=f4RenderPublicDeposits;
+    $('f4PublicDownloadDeposits').onclick=f4DownloadPublicDeposits;
     const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
+    $('f4PublicShareDeposits').onclick=publicShare('b','Rekap Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
     $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicLogin').onclick=v17PublicAccountClick;
@@ -2989,6 +3005,54 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   let f4PublicInsightHome=null,f4PublicTrendMode='period';
   const f4PublicNum=n=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(__f4.globals.Math.max(0,(0,__f4.globals.Number)(n)||0));
   const f4PublicKg=n=>f4PublicNum(n)+' kg';
+  let f4PublicRankingExpanded=false;
+  function f4PublicDepositDates(){
+    const rows=f4PublicInsightHome?.depositPeriods;
+    if(!__f4.globals.Array.isArray(rows))return null;
+    return rows.filter(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.tanggal)&&__f4.globals.Number.isFinite(+row.beratKg)&&+row.beratKg>=0).slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  }
+  function f4PublicDepositDate(value){
+    return new __f4.globals.Date(value+'T12:00:00+07:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+  }
+  function f4PublicSelectedDeposits(){
+    const rows=f4PublicDepositDates()||[];
+    const date=$('f4PublicDepositFilter')?.value||'';
+    return date?rows.filter(row=>row.tanggal===date):rows;
+  }
+  function f4RenderPublicDeposits(){
+    const picker=$('f4PublicDepositFilter'),body=$('f4PublicDepositRows'),status=$('f4PublicDepositStatus');
+    if(!picker||!body||!status)return;
+    const rows=f4PublicDepositDates(),selected=picker.value;
+    const option=__f4.globals.document.createElement('option');option.value='';option.textContent='Semua tanggal';
+    picker.replaceChildren(option);
+    for(const row of rows||[]){
+      const opt=__f4.globals.document.createElement('option');opt.value=row.tanggal;opt.textContent=f4PublicDepositDate(row.tanggal);picker.append(opt);
+    }
+    picker.value=(rows||[]).some(row=>row.tanggal===selected)?selected:'';
+    const visible=f4PublicSelectedDeposits();
+    $('f4PublicDepositFilterWrap').hidden=(rows||[]).length<=1;
+    $('f4PublicDepositTableWrap').hidden=!visible.length;
+    $('f4PublicDownloadDeposits').disabled=!visible.length;
+    status.hidden=!!visible.length;
+    status.textContent=rows===null?'Rekap tanggal belum tersedia.':'Belum ada setoran tercatat.';
+    body.replaceChildren();
+    for(const [index,row] of visible.entries()){
+      const tr=__f4.globals.document.createElement('tr');
+      for(const value of [index+1,f4PublicDepositDate(row.tanggal),f4PublicNum(row.beratKg)]){
+        const td=__f4.globals.document.createElement('td');td.textContent=value;tr.append(td);
+      }
+      body.append(tr);
+    }
+    $('f4PublicDepositTotal').textContent=f4PublicNum(visible.reduce((sum,row)=>sum+(0,__f4.globals.Number)(row.beratKg),0));
+    $('f4PublicDepositNote').textContent=visible.length?'Termasuk setoran belum terjual. Maksimal 18 tanggal penimbangan terbaru.':'';
+  }
+  function f4DownloadPublicDeposits(){
+    const rows=f4PublicSelectedDeposits();if(!rows.length)return;
+    const csv='\uFEFF'+['No;Tanggal;Berat (kg)',...rows.map((row,i)=>[i+1,row.tanggal,f4PublicNum(row.beratKg)].join(';')),['','Total ditampilkan',f4PublicNum(rows.reduce((sum,row)=>sum+(0,__f4.globals.Number)(row.beratKg),0))].join(';')].join('\r\n');
+    const url=__f4.globals.URL.createObjectURL(new __f4.globals.Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const link=__f4.globals.document.createElement('a');link.href=url;link.download='Rekap-setoran-Bank-Sampah.csv';
+    __f4.globals.document.body.append(link);link.click();link.remove();__f4.globals.setTimeout(()=>__f4.globals.URL.revokeObjectURL(url),1000);
+  }
   function f4PublicRenderInsights(){
     const root=$('f4PubTrendBars'),donut=$('f4PubTypesDonut'),legend=$('f4PubTypesLegend');
     const totalLabel=$('f4PubTypesTotal'),note=$('f4PubTypesNote'),picker=$('f4PubTrendMode');
@@ -3018,6 +3082,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             kg:__f4.globals.Math.max(0,(0,__f4.globals.Number)(x.beratKg)||0)};
         });
     }
+    f4RenderPublicDeposits();
+    root.closest('.f4-public-insights')?.classList.toggle('has-public-trend',(f4PublicDepositDates()||[]).length>=3);
     root.replaceChildren();
     root.classList.toggle('is-summary',rows.length>0&&rows.length<3);
     $('f4PubTrendTitle').textContent=rows.length>=3?'Tren Setoran':'Ringkasan Setoran';
@@ -3056,7 +3122,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const ranking=$('f4PublicRanking'),rankingNote=$('f4PublicRankingNote');
     if(ranking&&rankingNote){
       ranking.replaceChildren();
-      const top=items.slice(0,4);
+      const top=f4PublicRankingExpanded?items:items.slice(0,4);
+      const more=$('f4PublicRankingMore');if(more){more.hidden=items.length<=4;more.textContent=f4PublicRankingExpanded?'Tampilkan 4 jenis':'Lihat semua '+items.length+' jenis';more.setAttribute('aria-expanded',(0,__f4.globals.String)(f4PublicRankingExpanded));}
       if(!top.length)ranking.textContent=kinds?'Belum ada setoran.':'Rincian jenis sampah belum tersedia.';
       for(const row of top){
         const line=__f4.globals.document.createElement('div');line.className='f4-public-ranking-row';
@@ -3068,7 +3135,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         const fill=__f4.globals.document.createElement('span');fill.style.width=(row.beratKg/items[0].beratKg*100)+'%';fill.style.backgroundColor=__f4.window.F4WasteColor(row.nama);
         track.append(fill);line.append(head,track);ranking.append(line);
       }
-      rankingNote.textContent=top.length?'Dari '+items.length+' jenis yang sudah disetor.':'';
+      rankingNote.textContent=top.length?'Semua periode · '+items.length+' jenis disetor.':'';
     }
     const total=items.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.beratKg),0);
     const svgNS='http://www.w3.org/2000/svg',r=65,stroke=24,circ=2*__f4.globals.Math.PI*r;
@@ -3191,7 +3258,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }
     const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
     const shareView={setoran:'setoran',informasi:'informasi',kegiatan:'kegiatan',dokumentasi:'kegiatan'}[shareSection];
-    if(shareView&&!$('v11Public')?.classList.contains('hidden'))v19SetPublicView(shareView);
+
     v17BindPublicChart();
     if(chartResult.status==='fulfilled'){
       const chart=chartResult.value;
@@ -3206,6 +3273,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }
     v17RenderPublicChart();
     f4PublicRenderInsights();
+    if(shareView&&!$('v11Public')?.classList.contains('hidden')&&!$('v11Public').dataset.shareSectionOpened){$('v11Public').dataset.shareSectionOpened='1';v19SetPublicView(shareView);}
     v17PublicAccount();
   }
   // Rekap harian dan nominal hanya dimuat untuk akun aktif.
@@ -3482,7 +3550,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const navLabel=__f4.globals.document.createElement('div');navLabel.className='f4-bank-public-nav-caption';
     navLabel.textContent='MENU';side.appendChild(navLabel);
     head.querySelector('.v17-public-links')?.remove();
-    // Each public menu owns a view; the existing public data nodes are reused.
+    // Public menus navigate within the single landing page.
     const links=[['dashboard','Beranda','home'],['setoran','Setoran','database'],['kegiatan','Kegiatan','image'],['informasi','Informasi','leaf']];
     links.forEach(([id,label,icon],i)=>{
       const b=__f4.globals.document.createElement('button');b.type='button';b.dataset.publicMenu=id;
@@ -3540,12 +3608,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     v19SetupScrollSpy();
   }
 
-  // Public navigation tracks the selected view, not the vertical position of
-  // unrelated sections in the two-column home. Keep the original exposed hooks.
+  // Sidebar navigation tracks explicit anchors; scrolling keeps all content visible.
   let v19ScrollSpyInstalled=false,v19ScrollSpyFrame=0;
   const v19PublicSections=[
     ['setoran','v17Transparansi'],
-    ['kegiatan','v22DocsPage'],
+    ['kegiatan','v17Kegiatan'],
     ['informasi','v17Informasi']
   ];
   function v19ScheduleScrollSpy(){
@@ -3566,11 +3633,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   function v19SetPublicView(view,scroll=true){
     const main=$('v11Public')?.querySelector('.v17-public-main');
     if(!main)return;
-    if(view==='kegiatan'){v22OpenDocs();return;}
     v22BackHome(false);
-    main.dataset.publicView=['setoran','informasi'].includes(view)?view:'dashboard';
+    const target=v19PublicSections.find(entry=>entry[0]===view)?.[1];
+    main.dataset.publicView=target?view:'dashboard';
     v19ScheduleScrollSpy();
-    if(scroll)__f4.window.scrollTo({top:0,behavior:'instant'});
+    if(!scroll)return;
+    if(target)$(target)?.scrollIntoView({behavior:'instant',block:'start'});
+    else if(__f4.window.F4ShellScroll)__f4.window.F4ShellScroll.scrollTo({top:0,behavior:'instant'});
+    else __f4.window.scrollTo({top:0,behavior:'instant'});
   }
   v19PreparePublic();
   // v20 — satu folder Drive bisa berisi foto dan video bersama.
