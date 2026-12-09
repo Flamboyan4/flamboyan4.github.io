@@ -2132,6 +2132,7 @@ function chooseOwnMode(value){
  const own=$("f4BankOwnDepositForm"),normal=$("setoranForm"),tabs=$("f4BankOwnModeTabs");
  if(normal)normal.hidden=ownFormMode==="bank";
  if(own)own.hidden=ownFormMode!=="bank";
+ const desc=$("pageSetoran")?.querySelector(":scope > .desc");if(desc)desc.textContent=ownFormMode==="bank"?"Pencatatan sampah milik Bank Sampah":"Estimasi · belum menjadi saldo";
  tabs?.querySelectorAll("button").forEach(b=>{
   const active=b.dataset.mode===ownFormMode;
   b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",(0,__f4.globals.String)(active));
@@ -2149,28 +2150,28 @@ function ensureOwnDepositForm(){
   }
   normal.before(tabs);
   const form=el("form","f4-bank-own-deposit-form");form.id="f4BankOwnDepositForm";form.hidden=true;
-  const dateField=el("label","f4-bank-own-field");
-  dateField.append(el("span","","Tanggal"),__f4.globals.Object.assign(el("input"),{type:"date",required:true,value:today()}));
-  dateField.querySelector("input").id="f4BankOwnDate";
-  const fields=el("div","f4-bank-own-fields");fields.append(dateField);
-  const detail=el("div","f4-bank-own-detail");
-  const head=el("div","f4-bank-own-detail-head");
-  head.append(el("strong","","Rincian sampah"));
+  const dateField=el("div","field f4-field-stack");
+  const dateLabel=el("label","","Tanggal setoran");dateLabel.htmlFor="f4BankOwnDate";
+  const dateInput=__f4.globals.Object.assign(el("input"),{type:"date",required:true,value:today(),id:"f4BankOwnDate"});
+  dateField.append(dateLabel,dateInput);
+  const fields=el("div","f4-entry-top-fields");fields.append(dateField);
+  const main=el("div","f4-setoran-main");
+  const head=el("div","f4-entry-goods-heading"),headCopy=el("div");
+  headCopy.append(el("h3","","Rincian sampah"));head.append(headCopy);
   const add=el("button","f4-compact-add","Tambah jenis");add.type="button";
   add.onclick=()=>addOwnItemRow();
-  detail.append(head);
-  const rows=el("div","f4-bank-own-lines f4-compact-rows");rows.id="f4BankOwnLines";detail.append(rows,add);
-  const note=el("label","f4-bank-own-field");note.append(el("span","","Catatan (opsional)"));
-  const noteInput=el("input");noteInput.id="f4BankOwnNote";noteInput.maxLength=200;noteInput.placeholder="Asal sampah / keterangan stok";
-  note.append(noteInput);
-  const save=el("button","f4-bank-gold-action","Simpan Setoran Bank");save.type="submit";
+  const rows=el("div","f4-bank-own-lines f4-compact-rows");rows.id="f4BankOwnLines";main.append(head,rows,add);
+  const note=el("div","field f4-field-stack block-gap"),noteLabel=el("label","","Catatan (opsional)");
+  noteLabel.htmlFor="f4BankOwnNote";
+  const noteInput=el("textarea");noteInput.id="f4BankOwnNote";noteInput.rows=3;noteInput.maxLength=200;noteInput.placeholder="Asal sampah / keterangan stok";
+  note.append(noteLabel,noteInput);
+  const save=el("button","wide","Simpan setoran Bank");save.type="submit";
   const status=el("p","f4-bank-own-status");status.id="f4BankOwnStatus";status.setAttribute("role","status");
-  const weightTotal=el("div","f4-bank-own-weight-summary");
+  const summary=el("div","summary-box block-gap"),weightTotal=el("div");
   const weightValue=el("strong","","0 kg");weightValue.id="f4BankOwnWeightTotal";
-  weightTotal.append(el("small","","Total berat"),weightValue);
-  const main=el("div","f4-bank-own-main"),side=el("div","f4-bank-own-side");
-  main.append(detail);side.append(fields,weightTotal,note,save,status);
-  form.append(main,side);
+  weightTotal.append(el("small","","Total berat"),weightValue);summary.append(weightTotal);
+  const side=el("div","f4-setoran-side"),right=el("div","f4-entry-right");
+  side.append(summary,note,save,status);right.append(fields,side);form.append(right,main);
   form.onsubmit=submitOwnDeposit;tabs.after(form);
  }
  chooseOwnMode(ownFormMode);
