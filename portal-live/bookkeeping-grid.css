@@ -472,7 +472,7 @@
  #tab-riwayat #history-iuran-panel .history-period-box .upr-range{
   display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);
   align-items:center;width:100%;min-width:0;gap:1px;padding:0 4px;
-  border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#fbfaff
+  border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#F7F8FA
  }
  #tab-riwayat #history-iuran-panel .history-period-box .upr-control{min-width:0;width:100%}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-field{
@@ -656,7 +656,7 @@
  #tab-riwayat #history-kasumum-panel #history-kas-period .upr-range{
   display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);
   align-items:center;gap:1px;min-width:0;width:100%;
-  border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#fbfaff;padding:2px 4px
+  border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#F7F8FA;padding:2px 4px
  }
  #tab-riwayat #history-kasumum-panel #history-kas-period .upr-control{
   width:100%;min-width:0
