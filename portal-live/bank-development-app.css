@@ -23,6 +23,18 @@
  border:1px solid #e1eee6;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 6px 18px #176d4b0c
 }
 #v17Perkembangan .f4-dev-activity-card{min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+/* The home already has a three-step guide. Show its recent activity list only;
+   the full progress tracker, images and sharing remain in Informasi. */
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan :is(.f4-dev-head,.f4-dev-step-track,.f4-dev-activity-img,.f4-dev-activity-icon){display:none}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-timeline-head{margin:0 0 10px}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-timeline-head strong{color:var(--f4-bank-ink,#153e32);font:650 18px/1.35 system-ui,sans-serif}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-timeline{border-top:1px solid var(--f4-bank-line,#d7e4db)}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-activity{padding:13px 0}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-timeline li:last-child .f4-dev-activity{border-bottom:1px solid #eaf0eb}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-activity-info strong{font:600 15px/1.4 system-ui,sans-serif}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan :is(.f4-dev-activity-info small,.f4-dev-activity-state,.f4-dev-show-more){font-size:13px}
+#v11Public .v17-public-main[data-public-view="dashboard"] #v17Perkembangan .f4-dev-activity-state{max-width:110px}
+
 #v17Perkembangan .f4-dev-head{
  display:flex;align-items:center;justify-content:space-between;
  gap:9px;margin:0 0 11px

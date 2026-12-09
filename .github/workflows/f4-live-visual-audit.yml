@@ -65,7 +65,11 @@ jobs:
                   console.log(JSON.stringify(result));
                   assert.ok(result.ref.width>600,'dashboard must be visible');
                   for(const item of result.actual){
-                    assert.ok(Math.abs(item.left-result.ref.left)<=2&&Math.abs(item.right-result.ref.right)<=2,role+' '+item.id+' frame differs from Beranda: '+JSON.stringify(item));
+                    if(role==='member'&&item.id==='bank-history'){
+                      assert.ok(Math.abs(item.width-720)<=2&&Math.abs((item.left+item.right)-(result.ref.left+result.ref.right))<=4,'Member history must use its approved centered 720px frame: '+JSON.stringify(item));
+                    }else{
+                      assert.ok(Math.abs(item.left-result.ref.left)<=2&&Math.abs(item.right-result.ref.right)<=2,role+' '+item.id+' frame differs from Beranda: '+JSON.stringify(item));
+                    }
                   }
                 }finally{await page.close()}
               }

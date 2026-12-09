@@ -2552,7 +2552,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const pub=$('v11Public');if(!pub)return;
     if(pub.classList.contains('v17-public'))return;pub.classList.add('v17-public');
     pub.innerHTML=`<div class="v17-public-head"><div class="v17-public-logo"><img id="v17Logo" alt="Logo Flamboyan 4"><span><strong>Bank Sampah</strong><small>Flamboyan 4</small></span></div><nav class="v17-public-links" aria-label="Navigasi portal publik"><a href="?bagian=setoran" data-bank-section="v17Transparansi">Setoran</a><a href="?bagian=kegiatan" data-bank-section="v17Kegiatan">Kegiatan</a><a href="?bagian=informasi" data-bank-section="v17Informasi">Informasi</a></nav><button id="v17PublicAccount" class="v17-public-account" type="button" title="Akun atau masuk" aria-label="Akun atau masuk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
-      <div class="v17-public-main">
+      <div class="v17-public-main" data-public-view="dashboard">
         <div class="f4-public-editorial">
           <div class="f4-public-column">
             <div class="f4-public-introduction">
@@ -2561,9 +2561,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
           <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-countdown" hidden></small><small id="bank-next-location" hidden></small></div>
           <button type="button" id="f4PublicShareSchedule" class="f4-share-icon" data-icon-only title="Bagikan jadwal penimbangan" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" id="f4PublicLogin" class="f4-public-hero-action">Login untuk lihat tabungan</button></section>
-              <p class="f4-impact-intro">Sampah terpilah, jadi tabungan warga.</p>
+              <div class="f4-public-intro-caption"><p class="f4-impact-intro">Sampah terpilah, jadi tabungan warga.</p><small class="f4-public-period">Semua periode</small></div>
               <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah, keseluruhan kegiatan">Memuat ringkasan...</div>
-              <small class="f4-public-period">Keseluruhan kegiatan</small>
             </div>
             <section id="v17Kegiatan" class="f4-public-stories" aria-label="Foto kegiatan Bank Sampah terbaru">
           <section id="v17Dokumentasi" class="v17-section"><div class="f4-public-section-heading"><h2>Foto penimbangan</h2><button id="f4PublicAllPhotos" type="button" class="f4-public-text-action">Lihat semua</button></div>
@@ -2637,7 +2636,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('v17Logo').src=v17Logo;
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
-    $('f4PublicSeeReport').onclick=()=>$('v17Transparansi')?.scrollIntoView({behavior:'smooth',block:'start'});
+    $('f4PublicSeeReport').onclick=()=>v19SetPublicView('setoran');
     const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
@@ -3191,8 +3190,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       __f4.globals.console.error('Bank Sampah: album gagal dimuat',albumResult.reason);
     }
     const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
-    const shareTarget={setoran:'v17Transparansi',informasi:'v17Perkembangan',dokumentasi:'v17Dokumentasi'}[shareSection];
-    if(shareTarget&&!$('v11Public')?.classList.contains('hidden'))$(shareTarget)?.scrollIntoView({behavior:'instant',block:'start'});
+    const shareView={setoran:'setoran',informasi:'informasi',kegiatan:'kegiatan',dokumentasi:'kegiatan'}[shareSection];
+    if(shareView&&!$('v11Public')?.classList.contains('hidden'))v19SetPublicView(shareView);
     v17BindPublicChart();
     if(chartResult.status==='fulfilled'){
       const chart=chartResult.value;
@@ -3483,17 +3482,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const navLabel=__f4.globals.document.createElement('div');navLabel.className='f4-bank-public-nav-caption';
     navLabel.textContent='MENU';side.appendChild(navLabel);
     head.querySelector('.v17-public-links')?.remove();
-    // Beranda already contains Program and Perkembangan; avoid duplicating their
-    // destinations in the sidebar. Direct section URLs and hero CTA still work.
-    const links=[['dashboard','Beranda','home',null],['setoran','Setoran','database','v17Transparansi'],['kegiatan','Kegiatan','image','v17Kegiatan'],['informasi','Informasi','leaf','v17Informasi']];
-    links.forEach(([id,label,icon,target],i)=>{
+    // Each public menu owns a view; the existing public data nodes are reused.
+    const links=[['dashboard','Beranda','home'],['setoran','Setoran','database'],['kegiatan','Kegiatan','image'],['informasi','Informasi','leaf']];
+    links.forEach(([id,label,icon],i)=>{
       const b=__f4.globals.document.createElement('button');b.type='button';b.dataset.publicMenu=id;
       if(i===0)b.classList.add('active');b.setAttribute('aria-label',label);const labelNode=__f4.globals.document.createElement('span');labelNode.className='f4-bank-nav-label';labelNode.textContent=label;b.append(v16Icon(icon),labelNode);
       b.onclick=()=>{
-        side.querySelectorAll('button').forEach(n=>n.classList.toggle('active',n===b));
         v18ClosePublic();
-        if(target){$(target)?.scrollIntoView({behavior:'smooth',block:'start'});}
-        else __f4.window.scrollTo({top:0,behavior:'smooth'});
+        v19SetPublicView(id);
       };side.appendChild(b);
     });
     const content=__f4.globals.document.createElement('div');content.id='v18PublicContent';
@@ -3509,7 +3505,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   v18AddEyes();v18PreparePrivate();v18PreparePublic();
   // v19 — menu publik tanpa bar atas; akun selalu di dasar sidebar.
   const v19OldShowPublic=v11ShowPublic,v19OldPublicAccount=v17PublicAccount;
-  v11ShowPublic=function(){v19OldShowPublic();v19PreparePublic();};
+  v11ShowPublic=function(){v19OldShowPublic();v19PreparePublic();v19SetPublicView('dashboard',false);};
   v17PublicAccount=function(){v19OldPublicAccount();v19SyncAccountFooter();};
   function v19SyncAccountFooter(){
     const label=$('v19PublicAccountText');if(!label)return;
@@ -3544,50 +3540,37 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     v19SetupScrollSpy();
   }
 
-  // Scroll spy publik: penanda menu mengikuti posisi halaman (seperti Portal Utama),
-  // bukan hanya saat tombol menu diklik. Berfungsi pada scroll window atau kontainer.
+  // Public navigation tracks the selected view, not the vertical position of
+  // unrelated sections in the two-column home. Keep the original exposed hooks.
   let v19ScrollSpyInstalled=false,v19ScrollSpyFrame=0;
   const v19PublicSections=[
     ['setoran','v17Transparansi'],
-    ['kegiatan','v17Kegiatan'],
+    ['kegiatan','v22DocsPage'],
     ['informasi','v17Informasi']
   ];
   function v19ScheduleScrollSpy(){
-    // Jangan jalankan pemantau menu publik selama pengelola melakukan scroll.
-    const pub=$('v11Public');
-    if(!pub||pub.classList.contains('hidden')||__f4.globals.document.body.classList.contains('v17-dashboard'))return;
-    if(v19ScrollSpyFrame)return;
-    v19ScrollSpyFrame=(0,__f4.globals.requestAnimationFrame)(()=>{
-      v19ScrollSpyFrame=0;
-      const pub=$('v11Public'),side=$('v18PublicSide');
-      if(!pub||pub.classList.contains('hidden')||!side||__f4.globals.document.body.classList.contains('v17-dashboard'))return;
-      // Pilih bagian terakhir yang sudah memasuki area baca di atas layar.
-      // Ambang relatif membuatnya nyaman pada HP maupun PC dengan utility bar.
-      const boundary=__f4.globals.Math.min(300,__f4.globals.Math.max(150,__f4.window.innerHeight*.34));
-      let current='dashboard';
-      for(const [id,target] of v19PublicSections){
-        const section=$(target);
-        if(section&&section.getBoundingClientRect().top<=boundary)current=id;
-      }
-      side.querySelectorAll('[data-public-menu]').forEach(button=>{
-        const selected=button.dataset.publicMenu===current;
-        button.classList.toggle('active',selected);
-        if(selected)button.setAttribute('aria-current','location');
-        else button.removeAttribute('aria-current');
-      });
+    const pub=$('v11Public'),side=$('v18PublicSide'),main=pub?.querySelector('.v17-public-main');
+    if(!main||!side||pub.classList.contains('hidden')||__f4.globals.document.body.classList.contains('v17-dashboard'))return;
+    const current=main.classList.contains('v22-show-docs')?'kegiatan':main.dataset.publicView||'dashboard';
+    side.querySelectorAll('[data-public-menu]').forEach(button=>{
+      const selected=button.dataset.publicMenu===current;
+      button.classList.toggle('active',selected);
+      if(selected)button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
     });
   }
   function v19SetupScrollSpy(){
-    if(!v19ScrollSpyInstalled){
-      v19ScrollSpyInstalled=true;
-      __f4.globals.document.addEventListener('scroll',v19ScheduleScrollSpy,true);
-      __f4.window.addEventListener('scroll',v19ScheduleScrollSpy,{passive:true});
-      __f4.window.addEventListener('resize',v19ScheduleScrollSpy,{passive:true});
-      __f4.window.addEventListener('hashchange',v19ScheduleScrollSpy);
-      // Konten publik tetap halaman yang sama; daftar dan media boleh berubah.
-      $('v18PublicContent')?.addEventListener('scroll',v19ScheduleScrollSpy,{passive:true});
-    }
+    v19ScrollSpyInstalled=true;
     v19ScheduleScrollSpy();
+  }
+  function v19SetPublicView(view,scroll=true){
+    const main=$('v11Public')?.querySelector('.v17-public-main');
+    if(!main)return;
+    if(view==='kegiatan'){v22OpenDocs();return;}
+    v22BackHome(false);
+    main.dataset.publicView=['setoran','informasi'].includes(view)?view:'dashboard';
+    v19ScheduleScrollSpy();
+    if(scroll)__f4.window.scrollTo({top:0,behavior:'instant'});
   }
   v19PreparePublic();
   // v20 — satu folder Drive bisa berisi foto dan video bersama.
@@ -4252,13 +4235,16 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   }
   function v22OpenDocs(){
     v22SetupDocs();const page=$('v22DocsPage'),main=page?.parentElement;if(!page||!main)return;
-    v21CloseGallery();main.classList.add('v22-show-docs');page.classList.remove('hidden');
-    v22RenderDocs();__f4.window.scrollTo({top:0,behavior:'smooth'});
+    v21CloseGallery();main.dataset.publicView='kegiatan';main.classList.add('v22-show-docs');page.classList.remove('hidden');
+    v19ScheduleScrollSpy();v22RenderDocs();__f4.window.scrollTo({top:0,behavior:'instant'});
   }
   function v22BackHome(scroll=true){
     const page=$('v22DocsPage');if(!page)return;
-    page.classList.add('hidden');page.parentElement.classList.remove('v22-show-docs');
-    if(scroll)__f4.window.scrollTo({top:0,behavior:'smooth'});
+    const main=page.parentElement;
+    page.classList.add('hidden');main.classList.remove('v22-show-docs');
+    if(main.dataset.publicView==='kegiatan')main.dataset.publicView='dashboard';
+    v19ScheduleScrollSpy();
+    if(scroll)__f4.window.scrollTo({top:0,behavior:'instant'});
   }
   // One shared three-column photo feed for public, member and manager documentation.
   // The same album objects, search and social lightbox serve every role.

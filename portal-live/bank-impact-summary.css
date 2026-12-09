@@ -12,9 +12,16 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 /* Public editorial home: independent columns on a common grid. */
 #v11Public .v17-public-main>.f4-public-editorial{box-sizing:border-box;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:32px;min-width:0;width:100%}
-#v11Public .f4-public-column{display:flex;flex-direction:column;align-items:stretch;gap:28px;min-width:0}
+#v11Public .f4-public-column{display:flex;flex-direction:column;align-items:stretch;gap:24px;min-width:0}
+/* Each view shows the original content only once. Member data nodes keep their shared styles when moved out of the public shell. */
+#v11Public .v17-public-main:not([data-public-view="setoran"])>#v17Transparansi,
+#v11Public .v17-public-main:not([data-public-view="informasi"])>#v17Inventaris,
+#v11Public .v17-public-main[data-public-view="setoran"]>.f4-public-editorial{display:none}
+#v11Public .v17-public-main[data-public-view="informasi"]>.f4-public-editorial{grid-template-columns:minmax(0,1fr)}
+#v11Public .v17-public-main[data-public-view="informasi"] .f4-public-column:first-child,
+#v11Public .v17-public-main[data-public-view="informasi"] :is(#v17WasteTypes,.f4-public-ranking){display:none}
 #v11Public .f4-public-introduction{display:grid;gap:14px;min-width:0}
-#v11Public .bank-public-schedule{box-sizing:border-box;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:start;gap:16px 8px;min-width:0;margin:0;padding:22px;border:0;border-radius:16px;background:#237D48;color:#fff;box-shadow:none}
+#v11Public .bank-public-schedule{box-sizing:border-box;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:start;gap:16px 8px;min-width:0;margin:0;padding:22px;border:0;border-radius:16px;background:var(--f4-bank-primary,#07875E);color:#fff;box-shadow:none}
 #v11Public .bank-public-schedule-copy{min-width:0}
 #v11Public .bank-public-schedule h2{margin:0 0 6px;color:#e4f5e8;font:500 14px/1.4 system-ui,sans-serif}
 #v11Public .bank-public-schedule-copy p{margin:0;color:#fff;font:700 clamp(22px,2.15vw,28px)/1.25 system-ui,sans-serif;letter-spacing:-.025em}
@@ -22,11 +29,12 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .bank-public-schedule-copy small{display:block;margin-top:5px;color:#fff;font:500 14px/1.45 system-ui,sans-serif}
 #v11Public .bank-public-schedule-copy small[hidden]{display:none}
 #v11Public .bank-public-schedule .f4-share-icon{margin:0;background:transparent;color:#fff;border-color:#ffffff55}
-#v11Public .bank-public-schedule .f4-public-hero-action{box-sizing:border-box;grid-column:1/-1;min-height:44px;padding:10px 14px;margin:0;border:0;border-radius:9px;background:var(--f4-color-yellow,#FFCF00);color:var(--f4-color-ink,#192B46);font:650 14px/1.4 system-ui,sans-serif;cursor:pointer}
+#v11Public .bank-public-schedule .f4-public-hero-action{box-sizing:border-box;grid-column:1/-1;min-height:44px;padding:10px 14px;margin:0;border:0;border-radius:9px;background:var(--f4-bank-gold,#FFCF00);color:var(--f4-color-ink,#192B46);font:650 14px/1.4 system-ui,sans-serif;cursor:pointer}
 #v11Public .bank-public-schedule .f4-public-hero-action:hover{background:var(--f4-color-yellow-hover,#FFDC35)}
 #v11Public .bank-public-schedule button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #v11Public .f4-impact-intro{margin:0;color:var(--f4-bank-muted,#496757);font:400 15px/1.45 system-ui,sans-serif}
-#v11Public .f4-public-period{margin-top:-8px;color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif}
+#v11Public .f4-public-intro-caption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#v11Public .f4-public-period{color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif;white-space:nowrap}
 #v11Public :is(.f4-public-stories,.f4-public-info,.f4-public-transparency){box-sizing:border-box;grid-column:1/-1;min-width:0;width:100%;scroll-margin-top:82px}
 #v11Public .f4-public-waste{box-sizing:border-box;min-width:0;margin:0;padding:0;border:0;background:transparent}
 #v11Public .f4-public-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:0 0 10px}
@@ -54,7 +62,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .f4-public-ranking-track{height:6px;border-radius:999px;background:#e8f1eb;overflow:hidden}
 #v11Public .f4-public-ranking-track span{display:block;height:100%;border-radius:999px}
 #v11Public .f4-public-text-action{display:inline-flex;align-items:center;align-self:start;min-height:36px;margin:4px 0 0;padding:0;border:0;background:transparent;color:var(--f4-bank-primary,#07875E);font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}
-#v11Public .f4-public-section-heading .f4-public-text-action{margin:0;min-height:32px}
+#v11Public .f4-public-section-heading .f4-public-text-action{margin:0;min-height:28px}
 /* Single fixed floating bubble: never participates in the card grid's height. */
 .f4-public-waste-bubble{
  box-sizing:border-box;position:fixed;z-index:400;
@@ -111,7 +119,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 /* Instagram-style public activity feed: no surrounding card, captions, or nested boxes. */
 #v11Public .f4-public-stories{
- margin:2px 0 0;padding:0;
+ margin:0;padding:0;
  border:0;border-radius:0;background:transparent;box-shadow:none
 }
 #v17Dokumentasi.v17-section{
@@ -308,7 +316,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .f4-public-introduction>.v17-public-metrics{
  box-sizing:border-box;grid-column:1/-1;display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
- align-items:center;min-width:0;width:100%;margin:0;padding:12px 0;
+ align-items:center;min-width:0;width:100%;margin:0;padding:11px 0;
  border:0;border-top:1px solid #dce5df;border-bottom:1px solid #dce5df;border-radius:0;background:#fff;box-shadow:none;
  color:var(--f4-bank-muted,#496757);font:400 12px/1.4 system-ui,sans-serif
 }

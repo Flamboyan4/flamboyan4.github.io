@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="f4-bank-auth-pending" data-f4-shell="bank" data-f4-release="20261209-bank-public-editorial-v2" data-f4-spa="1">
+<html lang="id" class="f4-bank-auth-pending" data-f4-shell="bank" data-f4-release="20261209-bank-public-editorial-v3" data-f4-spa="1">
 <head>
   <meta charset="utf-8">
 <style id="f4-startup-critical" data-f4-persistent="shell">
@@ -331,7 +331,7 @@ padding:0
     #v17Program .f4-bank-program-heading h2{margin:0;color:var(--f4-bank-ink,#153e32);font:650 18px/1.35 system-ui,sans-serif}
     #v17Program .f4-bank-program-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;counter-reset:program-step;width:100%;margin:0;padding:0}
     #v17Program .f4-bank-program-step{counter-increment:program-step;min-width:0;margin:0;padding:0;border:0;background:transparent}
-    #v17Program .f4-bank-program-step::before{content:counter(program-step);display:grid;place-items:center;width:28px;height:28px;margin:0 0 8px;border-radius:50%;background:#e5f3e8;color:#237D48;font-size:14px;font-weight:700}
+    #v17Program .f4-bank-program-step::before{content:counter(program-step);display:grid;place-items:center;width:28px;height:28px;margin:0 0 8px;border-radius:50%;background:var(--f4-bank-primary-soft,#EFFAF5);color:var(--f4-bank-primary,#07875E);font-size:14px;font-weight:700}
     #v17Program .f4-bank-program-step strong{display:block;margin:0;color:#214e37;font-size:15px;font-weight:650;line-height:1.35}
     #v17Program .f4-bank-program-step p{margin:4px 0 0;color:var(--f4-bank-muted,#496757);font-size:14px;line-height:1.5}
     .v17-feature{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px}
@@ -2232,7 +2232,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261209-bank-public-editorial-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261209-bank-public-editorial-v3"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <style id="f4-bank-member-search-style">
@@ -2327,17 +2327,17 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261209-bank-green-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261209-bank-green-v2">
 <link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261209-semantic-color-consistency-v1">
-<link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261209-bank-green-v2">
+<link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261209-bank-public-editorial-v3">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261209-payout-compact-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
 <script type="application/f4-source" data-f4-id="/portal-live/transaction-receipts.js" data-f4-src="/portal-live/transaction-receipts.js?v=20261209-color-system-v2" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-sale-sheet.js" data-f4-src="/portal-live/bank-sale-sheet.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-sale-report.js" data-f4-src="/portal-live/bank-sale-report.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-member-prices.js" data-f4-src="/portal-live/bank-member-prices.js?v=20261127-first-paint-v5"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261209-bank-public-editorial-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261202-share-repair-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261209-bank-public-editorial-v2" data-f4-defer></script>
-<link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261209-bank-public-editorial-v2">
+<script src="/portal-live/direct-shell.js?v=20261209-bank-public-editorial-v3"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261202-share-repair-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261209-bank-public-editorial-v3" data-f4-defer></script>
+<link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261209-bank-public-editorial-v3">
 <script type="application/f4-source" data-f4-id="/portal-live/bank-impact-summary.js" data-f4-src="/portal-live/bank-impact-summary.js?v=20261127-first-paint-v5" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261209-bank-public-editorial-v2" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261209-bank-public-editorial-v3" data-f4-defer></script>
 
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-5" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script src="/portal-live/portal-runtime.js?v=20261209-clean-url-release-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body>
