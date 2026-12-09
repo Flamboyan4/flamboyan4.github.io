@@ -9,7 +9,6 @@ function instagramLink(cls,url,label){const a=el('a',cls);a.href=url;a.target='_
 function instagramAction(url,preview){if(preview)return action('Kunjungi Instagram',null,true);const a=instagramLink('f4c-action',url,'Kunjungi Instagram');a.append(el('span','','Kunjungi Instagram'),icon('chevron'));return a}
 function stat(label,value,color=''){const x=el('div','f4c-stat '+color);x.append(el('span','',label),el('strong','',value));return x}
 function meter(label,value,target,color=''){const x=el('div','f4c-meter '+color),line=el('div','f4c-line');const pct=target>0&&value!==null?Math.min(100,Math.max(0,value/target*100)):null;const name=el('span','',label);name.title=label;line.append(name,el('strong','',pct===null?'—':Math.round(pct)+'%'));const track=el('div','f4c-track'),fill=el('span');fill.style.width=(pct??0)+'%';track.append(fill);x.append(line,track);return x}
-const wasteColors=['#009788','#43A047','#FFCF00','#09BCD3','#5969DA','#EB6A48','#8BC24A','#277FC6','#B452BA','#CA8B22','#22A97F','#D94880','#426CB8','#CE6B43','#799126','#368EAA','#C44256','#7B62B8'];
 const kg=v=>v===null?'—':v.toLocaleString('id-ID',{maximumFractionDigits:3})+' kg';
 function pair(body,entries){const grid=el('div','f4c-stats f4c-summary-pair');for(const [label,value] of entries)grid.append(stat(label,value));body.append(grid)}
 function summaryNote(value){const p=el('p','f4c-note',value);p.title=value;return p}
@@ -19,7 +18,7 @@ function bankComposition(summary){
  const label=weight===null?'Ringkasan belum tersedia':kg(weight)+' terkumpul',name=el('span','',label);name.title=label;line.append(name,el('strong','',summary?items.length+' jenis':'—'));
  const track=el('div','f4c-track f4c-composition'),sum=items.reduce((a,i)=>a+i.beratKg,0);
  track.setAttribute('role','img');track.setAttribute('aria-label',sum>0?items.map(i=>i.name+': '+kg(i.beratKg)).join(', '):'Belum ada komposisi setoran');
- if(sum>0){for(const [i,item] of items.entries()){const fill=el('span','f4c-segment');fill.style.flexGrow=String(item.beratKg);fill.style.backgroundColor=wasteColors[i%wasteColors.length];fill.title=item.name+': '+kg(item.beratKg);track.append(fill)}}
+ if(sum>0){for(const [i,item] of items.entries()){const fill=el('span','f4c-segment');fill.style.flexGrow=String(item.beratKg);fill.style.backgroundColor=window.F4WasteColor(item.name);fill.title=item.name+': '+kg(item.beratKg);track.append(fill)}}
  const max=items[0]?.beratKg,top=items.filter(i=>i.beratKg===max).map(i=>i.name),note=top.length?'Terbanyak: '+top.slice(0,2).join(' dan ')+(top.length>2?' dan lainnya':''):summary?'Belum ada setoran tercatat':'Ringkasan laporan belum tersedia';
  x.append(line,track,summaryNote(note));return x
 }

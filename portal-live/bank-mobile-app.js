@@ -8,8 +8,6 @@ window.F4PortalRuntime.define("/portal-live/bank-mobile-app.js",function(__f4){
 (()=>{
 "use strict";
 const $=id=>__f4.globals.document.getElementById(id);
-// One bright waste-type palette shared with the manager's chart.
-const F4_BANK_WASTE_PALETTE=__f4.globals.Object.freeze(["#009788","#43A047","#FFCF00","#09BCD3","#5969DA","#EB6A48","#8BC24A","#277FC6","#B452BA","#CA8B22","#22A97F","#D94880","#426CB8","#CE6B43","#799126","#368EAA","#C44256","#7B62B8"]);
 const el=(tag,cls,text)=>{
   const node=__f4.globals.document.createElement(tag);if(cls)node.className=cls;
   if(text!==__f4.globals.undefined)node.textContent=text;return node;
@@ -1150,12 +1148,11 @@ function renderLatestComposition(){
  donut.append(center);
  const detail=el("div","f4-bank-latest-categories");
  if(validBreakdown){
-  const palette=F4_BANK_WASTE_PALETTE;
   let start=0;
   const stops=[];
   for(const [index,[name,weight]] of items.entries()){
    const end=start+weight/knownTotal*100;
-   const color=palette[index%palette.length];
+   const color=__f4.window.F4WasteColor(name);
    stops.push(color+" "+start.toFixed(3)+"% "+end.toFixed(3)+"%");
    start=end;
    const row=el("div","f4-bank-latest-category");
@@ -1222,11 +1219,10 @@ function renderCategoryTotals(){
    "Rincian jenis sampah belum tersedia.":"Belum ada setoran tercatat."));return;
  }
  const panel=el("div","f4-bank-category-rows");
- const colors=F4_BANK_WASTE_PALETTE;
  const max=categories[0].weight||1;
  const limit=expanded?categories.length:4;
  for(const [index,item] of categories.slice(0,limit).entries()){
-  const color=colors[index%colors.length];
+  const color=__f4.window.F4WasteColor(item.name);
   const row=el("div","f4-bank-category-row");
   const top=el("div","f4-bank-category-row-top");
   const label=el("span","f4-bank-category-label");

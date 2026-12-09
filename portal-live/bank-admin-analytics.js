@@ -307,13 +307,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const totalTypes=categories.reduce((sum,entry)=>sum+entry.kg,0);
   const percent=kg=>totalTypes>0?kg/totalTypes*100:0;
   const fmtPct=value=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(value)+'%';
-  const palette=['#009788','#43A047','#FDC010','#09BCD3','#5969DA','#EB6A48',
-   '#8BC24A','#277FC6','#B452BA','#CA8B22','#22A97F','#D94880',
-   '#426CB8','#CE6B43','#799126','#368EAA','#C44256','#7B62B8'];
-  // Pemetaan berdasarkan ID katalog, tidak berganti ketika urutan peringkat berubah.
-  const allSorted=d.catalog.slice().sort((a,b)=>a.id.localeCompare(b.id));
-  const itemColor=new __f4.globals.Map(allSorted.map((entry,i)=>[entry.id,i<palette.length?palette[i]:
-   'hsl('+((i*137.508+17)%360).toFixed(1)+' 69% 43%)']));
+  const itemColor=new __f4.globals.Map(d.catalog.map(entry=>[entry.id,__f4.window.F4WasteColor(entry.name)]));
   const typeHead=add(node('div','f4-analisis-panel-head'),node('h3','','Jenis Sampah'));
   typeBox.append(typeHead);
   const layout=node('div','f4-analisis-type-layout');

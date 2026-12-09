@@ -229,7 +229,6 @@ __f4.expose("f4PublicInsightHome",()=>f4PublicInsightHome,value=>f4PublicInsight
 __f4.expose("f4PublicTrendMode",()=>f4PublicTrendMode,value=>f4PublicTrendMode=value);
 __f4.expose("f4PublicNum",()=>f4PublicNum,null);
 __f4.expose("f4PublicKg",()=>f4PublicKg,null);
-__f4.expose("f4PublicColors",()=>f4PublicColors,null);
 __f4.expose("f4PublicRenderInsights",()=>f4PublicRenderInsights,value=>f4PublicRenderInsights=value);
 __f4.expose("scheduleReadUntil",()=>scheduleReadUntil,value=>scheduleReadUntil=value);
 __f4.expose("refreshPublicSchedule",()=>refreshPublicSchedule,value=>refreshPublicSchedule=value);
@@ -333,7 +332,6 @@ __f4.expose("v27OldOpenEditor",()=>v27OldOpenEditor,null);
 __f4.expose("v27PrintNode",()=>v27PrintNode,value=>v27PrintNode=value);
 __f4.expose("v29Styles",()=>v29Styles,null);
 __f4.expose("v29Kop",()=>v29Kop,value=>v29Kop=value);
-__f4.expose("v31SetupScrollTop",()=>v31SetupScrollTop,value=>v31SetupScrollTop=value);
 __f4.expose("v29SetupAudit",()=>v29SetupAudit,value=>v29SetupAudit=value);
 __f4.expose("v29OldSetup",()=>v29OldSetup,null);
 __f4.expose("v29OldLoad",()=>v29OldLoad,null);
@@ -2561,7 +2559,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <p class="f4-impact-intro">Setorkan sampah, dapatkan manfaatnya bersama.</p>
             <div class="bank-public-links">
               <button id="f4PublicSeeProgress" type="button" class="f4-public-hero-action">Cara menyetor</button>
-              <button id="f4PublicSeeReport" type="button">Lihat laporan</button>
+              <button id="f4PublicSeeReport" type="button">Ringkasan setoran</button>
             </div>
           </div>
         </div>
@@ -2572,11 +2570,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         </section>
         <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah">Memuat ringkasan...</div>
         <div class="f4-public-participation">
-        <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
-          <div class="f4-public-section-heading"><div><h2 id="f4PublicWasteHeading">Jenis sampah diterima</h2><p>Ketuk kategori untuk melihat harga.</p></div><span id="f4PublicWasteCount" class="f4-public-count" aria-live="polite"></span></div>
-          <div id="f4PublicWasteList" class="f4-public-waste-list" aria-live="polite">Memuat jenis sampah...</div>
-          <p class="f4-public-waste-note">Harga acuan dapat berubah. Tabungan mengikuti hasil penjualan yang disahkan.</p>
-        </section>
         <section id="v17Program" class="f4-bank-program" aria-labelledby="f4BankProgramTitle">
           <div class="f4-bank-program-heading">
             <div><h2 id="f4BankProgramTitle">Cara menyetor</h2></div>
@@ -2591,6 +2584,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             <li class="f4-bank-program-step"><strong>Tabungan tercatat</strong><p>Hasil dibagi untuk warga dan kas program.</p></li>
           </ol>
           <p class="f4-public-program-note">Pantau tabungan dan ajukan pencairan di akun warga.</p>
+        </section>
+        <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
+          <div class="f4-public-section-heading"><div><h2 id="f4PublicWasteHeading">Jenis sampah diterima</h2><p>Ketuk kategori untuk melihat harga.</p></div><span id="f4PublicWasteCount" class="f4-public-count" aria-live="polite"></span></div>
+          <div id="f4PublicWasteList" class="f4-public-waste-list" aria-live="polite">Memuat jenis sampah...</div>
+          <p class="f4-public-waste-note">Harga acuan dapat berubah. Tabungan mengikuti hasil penjualan yang disahkan.</p>
         </section>
         </div>
         <section id="v17Transparansi" class="v17-section f4-public-transparency" aria-label="Tren dan jenis sampah yang disetor">
@@ -2645,7 +2643,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
     $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
-    $('f4PublicSeeProgress').onclick=()=>$('v17WasteTypes')?.scrollIntoView({behavior:'smooth',block:'start'});
+    $('f4PublicSeeProgress').onclick=()=>$('v17Program')?.scrollIntoView({behavior:'smooth',block:'start'});
     v17PublicAccount();
   }
   function v17PublicAccount(){
@@ -2993,7 +2991,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   let f4PublicInsightHome=null,f4PublicTrendMode='period';
   const f4PublicNum=n=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(__f4.globals.Math.max(0,(0,__f4.globals.Number)(n)||0));
   const f4PublicKg=n=>f4PublicNum(n)+' kg';
-  const f4PublicColors=['#5965DA','#D58C1B','#F7B916','#39A04D','#0EAD84','#B043BB','#91A49A','#149DD1','#F06E3B','#774CD1','#35B4B1','#C55A89'];
   function f4PublicRenderInsights(){
     const root=$('f4PubTrendBars'),donut=$('f4PubTypesDonut'),legend=$('f4PubTypesLegend');
     const totalLabel=$('f4PubTypesTotal'),note=$('f4PubTypesNote'),picker=$('f4PubTrendMode');
@@ -3024,9 +3021,20 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         });
     }
     root.replaceChildren();
+    root.classList.toggle('is-summary',rows.length>0&&rows.length<3);
+    $('f4PubTrendTitle').textContent=rows.length>=3?'Tren Setoran':'Ringkasan Setoran';
     if(!rows.length){
       root.classList.add('is-empty');root.textContent='Belum ada setoran untuk ditampilkan.';
       root.setAttribute('aria-label','Belum ada data perkembangan setoran.');
+    }else if(rows.length<3){
+      root.classList.remove('is-empty');
+      root.setAttribute('aria-label',rows.map(x=>x.full+': '+f4PublicKg(x.kg)).join('; '));
+      const wrap=__f4.globals.document.createElement('div');wrap.className='f4-public-trend-summary';
+      for(const row of rows){
+        const item=__f4.globals.document.createElement('div'),value=__f4.globals.document.createElement('strong'),date=__f4.globals.document.createElement('small');
+        value.textContent=f4PublicKg(row.kg);date.textContent=row.full;item.append(value,date);wrap.append(item);
+      }
+      const note=__f4.globals.document.createElement('p');note.textContent='Grafik tren tersedia setelah minimal 3 '+(f4PublicTrendMode==='month'?'bulan':'periode penimbangan')+'.';root.append(wrap,note);
     }else{
       root.classList.remove('is-empty');
       root.style.setProperty('--f4-bar-count',(0,__f4.globals.String)(rows.length));
@@ -3072,7 +3080,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }
     let offset=0;const descriptions=[];
     items.forEach((row,i)=>{
-      const color=f4PublicColors[i%f4PublicColors.length],kg=(0,__f4.globals.Number)(row.beratKg),percentage=kg/total*100;
+      const color=__f4.window.F4WasteColor(row.nama),kg=(0,__f4.globals.Number)(row.beratKg),percentage=kg/total*100;
       const length=kg/total*circ;
       ring(color,__f4.globals.Math.max(0,length-(items.length>1?2.2:0)),offset+0.85);
       offset+=length;
@@ -4681,19 +4689,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const address=__f4.globals.document.createElement('small');address.textContent='RT 001 RW 026 • Pesona Kahuripan 2 • Desa Cikahuripan, Klapanunggal, Kabupaten Bogor';
     words.append(name,address);kop.append(logo,words);return kop;
   }
-  function v31SetupScrollTop(){
-    if($('v31ScrollTop'))return;
-    const button=__f4.globals.document.createElement('button');button.id='v31ScrollTop';button.type='button';
-    button.setAttribute('aria-label','Kembali ke atas');button.title='Ke atas';button.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>';
-    button.onclick=()=>__f4.window.scrollTo({top:0,behavior:'smooth'});
-    $('v11Public')?.appendChild(button);
-    const refresh=()=>{
-      if($('v11Public')?.classList.contains('hidden'))return;
-      button.classList.toggle('v31-visible',__f4.window.scrollY>450);
-    };
-    __f4.window.addEventListener('scroll',refresh,{passive:true});refresh();
-  }
-  v31SetupScrollTop();
   function v29SetupAudit(){
     const report=$('pageLaporan'),type=$('v10ReportType');
     if(!report||!type||$('v29AuditFilter'))return;
@@ -5081,14 +5076,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
 
     const mixTitle=__f4.globals.document.createElement('h2');mixTitle.textContent='Komposisi jenis sampah';
     mix.append(mixTitle);
-    const colors={AL:'#ee8538',BR:'#4ba783',BE:'#6d87c8',BPK:'#8359b9',
-      BD:'#ffbc0b',DU:'#43b6b3',GA:'#8bbd38',GL:'#a17ad7',
-      GB:'#4084d8',KL:'#e6a146',KD:'#009e91'};
-    const fallback=['#0f9476','#e0a02e','#4786d8','#e27d45','#9c6ec4'];
     const items=(__f4.globals.Array.isArray(codes)?codes:[]).map((code,i)=>{
       const key=(0,__f4.globals.String)(code.kode||'');
       const kg=source.reduce((sum,row)=>sum+__f4.globals.Math.max(0,(0,__f4.globals.Number)(row['item_'+key])||0),0);
-      return {name:(0,__f4.globals.String)(code.nama||key),kg,color:colors[key]||fallback[i%fallback.length]};
+      return {name:(0,__f4.globals.String)(code.nama||key),kg,color:__f4.window.F4WasteColor(code.nama||key)};
     }).filter(item=>item.kg>0).sort((a,b)=>b.kg-a.kg);
     const visible=items.slice(0,5),remaining=items.slice(5);
     if(remaining.length)visible.push({name:'Lainnya',kg:remaining.reduce((sum,item)=>sum+item.kg,0),color:'#91a89d'});

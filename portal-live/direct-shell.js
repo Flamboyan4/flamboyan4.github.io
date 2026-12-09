@@ -1,6 +1,15 @@
 /* Flamboyan 4 — native navigation and shared Cloudflare session, no portal iframe. */
 (()=>{
 'use strict';
+// Shared waste-type colors: names are stable across aggregate and personal datasets.
+function f4WasteColor(name){
+ const key=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const known={kardus:'#009788',kd:'#009788',botolaquabodong:'#43A047',bd:'#43A047',gelasplastikbersih:'#FDC010',bpk:'#FDC010',aluminiumkaleng:'#09BCD3',al:'#09BCD3',gabruk:'#EB6A48',gb:'#EB6A48',besi:'#277FC6',be:'#277FC6',duplex:'#8BC24A',du:'#8BC24A',gelasplastikkotor:'#B452BA',gl:'#B452BA',kaleng:'#CA8B22',kl:'#CA8B22',botolberwarna:'#D94880',br:'#D94880',galon:'#368EAA',ga:'#368EAA'};
+ if(Object.hasOwn(known,key))return known[key];
+ let hash=0;for(const ch of key)hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;
+ return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
+}
+window.F4WasteColor=f4WasteColor;
 /* Touch-only selection guard for dynamic clickable cards. Does not cancel
    pointer/touch events, scroll, pinch zoom, typing, or normal text selection. */
 if(window.matchMedia('(pointer:coarse)').matches){
