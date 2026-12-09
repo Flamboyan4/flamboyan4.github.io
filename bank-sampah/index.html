@@ -403,7 +403,7 @@ padding:0
     /* v18 — tampilan HP satu kolom, menu drawer kiri, tanpa navigasi warisan. */
     html,body{box-sizing:border-box;min-width:0;max-width:100%}
     body.v17-dashboard #sideNav > :not(#v16Brand):not(#v16Navigation):not(#v15Footer):not(.f4-premium-sidebar-profile){display:none}
-    #sideNav #v16Navigation,#sideNav #v16NavList{display:flex;flex-direction:column;gap:4px}
+    #sideNav #v16Navigation,#sideNav #v16NavList{display:flex;flex-direction:column;gap:0}
     #dashboardView .mobile-nav{justify-content:flex-start;gap:12px}
     #v18MobileTitle{font-size:14px;color:#28563c;font-weight:800}
     .v18-hamburger{display:grid;place-items:center;width:43px;height:43px;padding:0;flex:none;border:1px solid #d8e6da;border-radius:10px;background:#eaf2e8;color:#285b40}
@@ -412,7 +412,7 @@ padding:0
     #v18PublicSide{position:sticky;top:0;height:100dvh;background:white;padding:17px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:0}
     #v18PublicSide .v17-public-logo{min-width:0;margin-bottom:17px;padding:8px 8px 17px;}
     @media(min-width:1024px){
-      #v18PublicSide{box-sizing:border-box;padding:0 10px 16px;overflow-x:hidden;scrollbar-width:none}
+      #v18PublicSide{box-sizing:border-box;padding:0 10px 14px;overflow-x:hidden;scrollbar-width:none}
       #v18PublicSide .v17-public-logo{box-sizing:border-box;display:flex;align-items:center;flex:none;height:56px;min-height:56px;margin:0 -10px var(--f4-side-brand-gap,8px);padding:0 14px}
       #v18PublicSide .v17-public-logo strong{font-size:14px;font-weight:800;color:var(--f4-nav,#087c6c)}
       #v18PublicSide .v17-public-logo small{color:#8793a7}
