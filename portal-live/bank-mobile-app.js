@@ -9,7 +9,7 @@ window.F4PortalRuntime.define("/portal-live/bank-mobile-app.js",function(__f4){
 "use strict";
 const $=id=>__f4.globals.document.getElementById(id);
 // One bright waste-type palette shared with the manager's chart.
-const F4_BANK_WASTE_PALETTE=__f4.globals.Object.freeze(["#009788","#43A047","#FDC010","#09BCD3","#5969DA","#EB6A48","#8BC24A","#277FC6","#B452BA","#CA8B22","#22A97F","#D94880","#426CB8","#CE6B43","#799126","#368EAA","#C44256","#7B62B8"]);
+const F4_BANK_WASTE_PALETTE=__f4.globals.Object.freeze(["#009788","#43A047","#FFCF00","#09BCD3","#5969DA","#EB6A48","#8BC24A","#277FC6","#B452BA","#CA8B22","#22A97F","#D94880","#426CB8","#CE6B43","#799126","#368EAA","#C44256","#7B62B8"]);
 const el=(tag,cls,text)=>{
   const node=__f4.globals.document.createElement(tag);if(cls)node.className=cls;
   if(text!==__f4.globals.undefined)node.textContent=text;return node;

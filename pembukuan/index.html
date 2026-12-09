@@ -6,13 +6,13 @@
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
 #f4-swap-fallback{display:none}
-html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
+html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
 html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
 html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}
 
 #f4-startup-screen{display:none}
 html[data-f4-starting]{background:#fff}
-html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
+html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
 html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
 html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#7035c9}
 html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#6650cc}
@@ -1835,7 +1835,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  #report-arisan-panel .report-card{border-color:#d3dfed;border-radius:5px}
  #report-arisan-panel td:nth-child(5){font-variant-numeric:tabular-nums}
 }
-</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-unslop-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-color-system-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 
 <style id="f4-bookkeeping-mobile-density-20261027">
 /* Operational forms: visual hierarchy and a single control language. */
@@ -1907,7 +1907,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261203-book-tabs-v11">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261205-input-tabs-v1">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261209-identity-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261209-color-system-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261203-book-tabs-v11">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -1915,7 +1915,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <script type="application/f4-source" data-f4-id="/portal-live/bookkeeping-extras.js" data-f4-src="/portal-live/bookkeeping-extras.js?v=20261202-share-repair-v1" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bookkeeping-kas-mobile.js" data-f4-src="/portal-live/bookkeeping-kas-mobile.js?v=20261127-first-paint-v5" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261208-down-only-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"></head>
 <body class="f4-direct-book">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-violet-100">

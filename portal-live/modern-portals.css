@@ -1,7 +1,7 @@
 /* Shared visual language for Bank Sampah and Superadmin; no changes to data or access. */
 @media screen {
 html:has(#v11Public),html:has(#f4-account-page){background:#fff}
-:root{--modern-ink:var(--f4-ui-ink,#23293c);--modern-muted:var(--f4-ui-muted,#586477);--modern-line:#e3ebee;--modern-green:#087f5b;--modern-purple:#6650cc}
+:root{--modern-ink:var(--f4-ui-ink,#23293c);--modern-muted:var(--f4-ui-muted,#586477);--modern-line:#e3ebee;--modern-green:var(--f4-color-green,#07875E);--modern-purple:#6650cc}
 body:has(#v11Public),body:has(#f4-account-page){color:var(--modern-ink);-webkit-font-smoothing:antialiased}
 body:has(#v11Public):not(.f4-bank-app-admin),body:has(#f4-account-page){background:#fff}
 body:has(#v11Public){--forest:#43a047;--leaf:#8bc24a;--sage:#e7f7d3;--cream:#fff;--ink:#173d2d;--muted:#556f62;--line:#e1ede5;--f4-nav:#087c6c;--f4-nav-tint:#e3f6f1}
@@ -66,7 +66,7 @@ body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#
 #f4-account-page .f4-project-preview-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.45}
 #f4-account-page .f4-project-preview-line strong{text-align:right;font-variant-numeric:tabular-nums}
 #f4-account-page .f4-project-preview-track{height:8px;border-radius:99px;background:#edf0f5;overflow:hidden}
-#f4-account-page .f4-project-preview-track span{display:block;height:100%;border-radius:99px;background:#5145cd}
+#f4-account-page .f4-project-preview-track span{display:block;height:100%;border-radius:99px;background:#2451B8}
 @media(max-width:700px){#f4-account-page .f4-project-field-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:340px){#f4-account-page .f4-project-field-options{grid-template-columns:minmax(0,1fr)}}
 #f4-account-page .sa-editor-title{font-size:var(--f4-type-subtitle,16px);line-height:1.4;font-weight:var(--f4-weight-semibold,600);margin:12px 0;color:var(--navy)}
@@ -338,7 +338,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
    background:#f5f1ff;border:1px solid #ded7f6;color:#6751b3
  }
  #v11Public table.f4-mobile-card-table .f4-card-detail-toggle{
-   background:#ecfaf3;border:1px solid #cde8d8;color:#087f5b
+   background:#ecfaf3;border:1px solid #cde8d8;color:#07875E
  }
  table.f4-mobile-card-table .f4-card-detail-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
  table.f4-mobile-card-table td.f4-card-expand{
@@ -411,7 +411,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   border-radius:10px
  }
  #dashboardView table.f4-mobile-card-table .f4-card-detail-toggle{
-  background:#ebf9f2;color:#087f5b;border-color:#d7efe2
+  background:#ebf9f2;color:#07875E;border-color:#d7efe2
  }
  #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record.f4-card-expanded>td.f4-card-title,
  #dashboardView table.f4-mobile-card-table>tbody>tr.f4-compact-record.f4-card-expanded>td.f4-card-title{

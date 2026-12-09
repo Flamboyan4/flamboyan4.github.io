@@ -5,13 +5,13 @@
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
 #f4-swap-fallback{display:none}
-html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
+html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
 html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
 html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}
 
 #f4-startup-screen{display:none}
 html[data-f4-starting]{background:#fff}
-html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
+html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
 html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
 html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#7035c9}
 html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#6650cc}
@@ -36,7 +36,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 .f4-obligation-grid[data-module="arisan"] td{padding-block:6px}
 .f4-obligation-grid[data-module="arisan"] td :is(input[type=date],select,.f4-control-trigger):not(.f4-modern-native-hidden){box-sizing:border-box;width:100%;min-width:0;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding:0 10px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy,#26344f);font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif}
 .f4-arisan-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
-.f4-arisan-actions .f4-arisan-action{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:8px;background:#fff;color:var(--blue,#5145cd)}
+.f4-arisan-actions .f4-arisan-action{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:8px;background:#fff;color:var(--blue,#2451B8)}
 .f4-arisan-actions .f4-arisan-action.f4-admin-danger{color:#b42318;background:#fff6f5;border-color:#f2d9d6}
 .f4-arisan-actions .f4-arisan-action[hidden]{display:none}
 .f4-arisan-actions .f4-arisan-action:disabled{opacity:.35;cursor:default}
@@ -451,8 +451,8 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
-</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-unslop-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261209-identity-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261203-desktop-width-v1">
+</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-color-system-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261203-desktop-width-v1">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -487,7 +487,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261208-down-only-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-identity-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261204-studio-binding-v17"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>

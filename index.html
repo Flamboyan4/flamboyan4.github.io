@@ -5,13 +5,13 @@
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
 #f4-swap-fallback{display:none}
-html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
+html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
 html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
 html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}
 
 #f4-startup-screen{display:none}
 html[data-f4-starting]{background:#fff}
-html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#5145cd;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
+html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
 html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
 html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#7035c9}
 html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#6650cc}
@@ -44,7 +44,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Flamboyan 4, portal warga: informasi lingkungan, pembukuan, dan Bank Sampah">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#5145CD">
+  <meta name="theme-color" content="#2451B8">
   <title>Flamboyan 4 | Portal Warga</title>
 <script id="f4-native-legacy-links">(()=>{
  const hash=decodeURIComponent(location.hash.slice(1)).toLowerCase();
@@ -72,20 +72,20 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261208-agenda-range-v6"></script>
 
   
-  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261209-unslop-v1"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-unslop-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261209-color-system-v1"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-color-system-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261203-desktop-width-v1">
-<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261209-unslop-v1"><link rel="stylesheet" href="/portal-live/agenda-calendar-export.css?v=20261208-calendar-v2">
+<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/agenda-calendar-export.css?v=20261208-calendar-v2">
 
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
-<link rel="stylesheet" href="/portal-live/community-home.css?v=20261208-home-latest-carousel-v2">
-<link rel="stylesheet" href="/portal-live/dokumentasi/media-theme.css?v=20261127-single-photo-v49">
-<link rel="stylesheet" href="/portal-live/dokumentasi/community-gallery.css?v=20261209-identity-v1">
+<link rel="stylesheet" href="/portal-live/community-home.css?v=20261209-color-system-v1">
+<link rel="stylesheet" href="/portal-live/dokumentasi/media-theme.css?v=20261209-color-system-v1">
+<link rel="stylesheet" href="/portal-live/dokumentasi/community-gallery.css?v=20261209-color-system-v1">
 
-<link rel="stylesheet" href="/portal-live/resident-finance-ui.css?v=20261204-studio-portal-v22">
+<link rel="stylesheet" href="/portal-live/resident-finance-ui.css?v=20261209-color-system-v1">
 
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261208-down-only-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-identity-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-color-system-v1"></head>
 
 <body class="f4-direct-portal bg-white text-[#20232D] flex flex-col min-h-screen w-full">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>

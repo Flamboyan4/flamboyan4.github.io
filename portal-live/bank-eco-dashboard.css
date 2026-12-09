@@ -12,7 +12,7 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primar
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary>.f4-eco-kpi::after{content:none}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .f4-eco-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--f4-bank-leaf,#43a047);color:#fff}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary>.f4-eco-kpi:nth-child(2) .f4-eco-icon{background:var(--f4-bank-teal,#009788)}
-body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary>.f4-eco-kpi:nth-child(3) .f4-eco-icon{background:var(--f4-bank-gold,#fdc010);color:#244637;--eco-img-filter:brightness(0) saturate(100%) invert(22%) sepia(24%) saturate(901%) hue-rotate(91deg) brightness(92%) contrast(92%)}
+body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary>.f4-eco-kpi:nth-child(3) .f4-eco-icon{background:var(--f4-bank-gold,#FFCF00);color:#244637;--eco-img-filter:brightness(0) saturate(100%) invert(22%) sepia(24%) saturate(901%) hue-rotate(91deg) brightness(92%) contrast(92%)}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary>.f4-eco-kpi:nth-child(4) .f4-eco-icon{background:var(--f4-bank-blue,#5969da);color:#fff;--eco-img-filter:brightness(0) invert(1)}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .f4-eco-icon :is(svg,img){display:block;width:21px;height:21px}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .f4-eco-icon img{filter:var(--eco-img-filter,brightness(0) invert(1))}
@@ -37,7 +37,7 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .f4-eco-ac
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .f4-eco-activity-arrow svg{width:19px;height:19px;stroke:currentColor;fill:none}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .v14-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin-bottom:15px;background:#fff;border:1px solid #e2e9e3;border-radius:18px}
 body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .v14-head h2{font-size:23px;color:#174b36}
-body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickAction{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;background:#ffc411;color:#174b36;border:0;border-radius:var(--f4-panel-radius,12px);font-weight:750}
+body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickAction{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;background:#FFCF00;color:#174b36;border:0;border-radius:var(--f4-panel-radius,12px);font-weight:750}
 @media(max-width:1150px){body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14Primary{gap:8px}

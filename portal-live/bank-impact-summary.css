@@ -36,8 +36,8 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  background:#fff;color:#08765f;font:600 14px/1.3 system-ui,sans-serif;
  text-align:center;white-space:normal;box-shadow:none;cursor:pointer
 }
-#v11Public .bank-public-links .f4-public-hero-action{background:#fdc010;color:#263a2b}
-#v11Public .bank-public-links .f4-public-hero-action:hover{background:#ffd14a}
+#v11Public .bank-public-links .f4-public-hero-action{background:var(--f4-color-yellow,#FFCF00);color:var(--f4-color-ink,#192B46)}
+#v11Public .bank-public-links .f4-public-hero-action:hover{background:var(--f4-color-yellow-hover,#FFDC35)}
 #v11Public .bank-public-links button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #v11Public .v17-public-main>.bank-public-schedule{
  box-sizing:border-box;grid-column:9/-1;display:grid;
@@ -207,7 +207,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v11Public #v17Program .f4-public-program-note{
  margin:16px 0 0;padding:10px 13px;
- border-left:3px solid #fdc010;border-radius:0 9px 9px 0;
+ border-left:3px solid #FFCF00;border-radius:0 9px 9px 0;
  background:#fff9e6;color:#385c44;font-size:11.5px;line-height:1.5
 }
 /* Instagram-style public activity feed: no surrounding card, captions, or nested boxes. */
@@ -543,7 +543,7 @@ body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar but
  background:var(--f4-bank-primary,#087c6c);border-color:var(--f4-bank-primary,#087c6c);color:#fff
 }
 body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar button:last-child{
- background:#ffc411;border-color:#ffc411;color:#174b36
+ background:#FFCF00;border-color:#FFCF00;color:#174b36
 }
 body.f4-bank-app-member #bank-member-info #v25ReportRoot .v25-report-toolbar button svg{
  flex:none;width:19px;height:19px

@@ -1,27 +1,27 @@
 /* Shared custom selectors and Sunday-first date/month/year pickers. */
 body .f4-modern-native-hidden{position:absolute;width:1px;height:1px;min-width:1px;min-height:1px;margin:0;padding:0;border:0;opacity:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);pointer-events:none}
-body .f4-control-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:var(--f4-space-2,8px);width:100%;min-width:0;max-width:100%;min-height:var(--f4-control-height,44px);padding:8px 12px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:500 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;cursor:pointer}
+body .f4-control-trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:var(--f4-space-2,8px);width:100%;min-width:0;max-width:100%;min-height:var(--f4-control-height,44px);padding:8px 12px;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:var(--f4-control-radius,10px);background:#fff;color:#26344f;font:500 var(--f4-input-font,14px)/1.35 system-ui,sans-serif;text-align:left;cursor:pointer}
 body .f4-control-trigger[hidden]{display:none}
 body .f4-control-trigger:disabled{opacity:.55;cursor:not-allowed}
  .f4-control-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;white-space:nowrap;text-align:left}
 .f4-control-trigger[data-f4-date-trigger] .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 body .f4-control-trigger[data-f4-placeholder] .f4-control-value{color:#64748b;font-weight:400}
-.f4-control-icon{display:grid;place-items:center;flex:none;color:var(--f4-nav,#5145cd)}
+.f4-control-icon{display:grid;place-items:center;flex:none;color:var(--f4-nav,#2451B8)}
 body .f4-control-overlay{position:fixed;inset:0;z-index:2147483500;display:block;padding:0;background:transparent;box-sizing:border-box}
 .f4-control-overlay *{box-sizing:border-box}
-body .f4-control-trigger:is([aria-expanded=true],:focus-visible){border-color:var(--f4-nav,#5145cd);outline:none;box-shadow:none}
+body .f4-control-trigger:is([aria-expanded=true],:focus-visible){border-color:var(--f4-nav,#2451B8);outline:none;box-shadow:none}
 body .f4-control-trigger[data-f4-select-trigger] .f4-control-icon svg{transition:transform .15s}
 body .f4-control-trigger[data-f4-select-trigger][aria-expanded=true] .f4-control-icon svg{transform:rotate(180deg)}
-body .f4-control-panel{position:fixed;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:10px;background:#fff;color:#26344f;box-shadow:0 4px 12px #23304b1c;font:14px/1.4 system-ui,sans-serif}
+body .f4-control-panel{position:fixed;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:10px;background:#fff;color:#26344f;box-shadow:0 4px 12px #23304b1c;font:14px/1.4 system-ui,sans-serif}
 body .f4-control-panel button{font-family:inherit;cursor:pointer}
 .f4-control-header{display:flex;align-items:center;justify-content:space-between;padding:12px}
 .f4-bank-picker-search-row{padding:9px 10px;border-bottom:1px solid #e9eaf0;flex:none}
-body .f4-control-search{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:9px;background:#fff;color:#26344f;font:var(--f4-input-font,14px)/1.3 system-ui,sans-serif}
+body .f4-control-search{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:var(--f4-control-height,44px);margin:0;padding:8px 12px;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:9px;background:#fff;color:#26344f;font:var(--f4-input-font,14px)/1.3 system-ui,sans-serif}
 .f4-control-resident-head{display:grid;grid-template-columns:minmax(0,1fr) 68px 17px;gap:10px;padding:8px 16px 5px;color:#657189;font-size:12px;font-weight:700;border-bottom:1px solid #e9eaf0}
 .f4-control-resident-head span:last-child{text-align:right}
 body .f4-control-list{display:grid;grid-auto-rows:max-content;align-content:start;gap:2px;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:5px 6px 7px}
 body .f4-control-choice{display:flex;min-width:0;height:auto;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;padding:7px 8px;border:0;border-radius:9px;background:transparent;color:#26344f;text-align:left;font:550 14px/1.35 system-ui,sans-serif;white-space:nowrap}
-body .f4-control-choice[aria-selected=true]{background:var(--f4-nav-tint,#edebfa);color:var(--f4-nav,#5145cd);font-weight:750}
+body .f4-control-choice[aria-selected=true]{background:var(--f4-nav-tint,#F2F6FF);color:var(--f4-nav,#2451B8);font-weight:750}
 body .f4-control-choice:disabled{opacity:.45;cursor:not-allowed}
 .f4-control-choice>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Pembukuan uses one popup typography and content-driven width. */
@@ -38,25 +38,25 @@ body .f4-book-resident-popover .f4-control-choice{min-height:42px}
 body .f4-book-resident-popover .f4-control-resident-head>span:nth-child(2){text-align:right}
 .f4-control-resident-row{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:10px;flex:1;min-width:0}
 .f4-control-resident-row span:last-child{text-align:right;color:inherit;white-space:nowrap;font-weight:650}
-.f4-control-check{display:grid;place-items:center;width:17px;flex:none;color:var(--f4-nav,#5145cd)}
+.f4-control-check{display:grid;place-items:center;width:17px;flex:none;color:var(--f4-nav,#2451B8)}
 .f4-control-empty{padding:14px;color:#64748b;text-align:center}
 body .f4-bank-calendar-popover{display:block;padding:10px;overflow:auto}
 body .f4-control-calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 7px;padding-bottom:6px;border-bottom:1px solid #edf0f5}
-body .f4-control-calendar-nav button{display:grid;place-items:center;flex:none;width:30px;height:30px;min-width:0;padding:0;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:8px;background:transparent;color:var(--f4-nav,#5145cd)}
+body .f4-control-calendar-nav button{display:grid;place-items:center;flex:none;width:30px;height:30px;min-width:0;padding:0;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:8px;background:transparent;color:var(--f4-nav,#2451B8)}
 body .f4-control-calendar-nav button.f4-control-calendar-title{width:auto;flex:1;border:0;font-weight:750;font-size:14px;color:#26344f}
 body .f4-control-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0}
 body .f4-control-calendar.f4-month-choice{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 body .f4-control-weekday{padding:5px 0;text-align:center;color:#68758a;font-weight:650;font-size:12px}
 body .f4-control-day{display:grid;place-items:center;width:100%;min-width:0;min-height:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#26344f;font:500 14px/1.2 system-ui,sans-serif}
 body .f4-control-calendar.f4-month-choice .f4-control-day{min-height:34px;height:34px;font-size:12px;padding:0 2px}
-body  .f4-control-day.selected{background:var(--f4-nav,#5145cd);color:#fff;font-weight:650}
+body  .f4-control-day.selected{background:var(--f4-nav,#2451B8);color:#fff;font-weight:650}
 body .f4-control-day:disabled{opacity:.3;cursor:not-allowed}
-body .f4-control-calendar-clear{display:block;width:100%;margin-top:7px;padding:8px 4px 2px;border:0;border-top:1px solid #edf0f5;background:transparent;color:var(--f4-nav,#5145cd);font-size:12px;font-weight:650;text-align:center}
+body .f4-control-calendar-clear{display:block;width:100%;margin-top:7px;padding:8px 4px 2px;border:0;border-top:1px solid #edf0f5;background:transparent;color:var(--f4-nav,#2451B8);font-size:12px;font-weight:650;text-align:center}
 
 body .f4-control-overlay[hidden]{display:none}
 .f4-control-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.f4-control-levels button{min-height:36px;padding:6px;border:1px solid var(--f4-nav-line,#dcd8f5);border-radius:8px;background:#fff;color:var(--f4-nav,#5145cd);font-weight:650}
-.f4-control-levels button[aria-pressed=true]{background:var(--f4-nav,#5145cd);color:white}
+.f4-control-levels button{min-height:36px;padding:6px;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:8px;background:#fff;color:var(--f4-nav,#2451B8);font-weight:650}
+.f4-control-levels button[aria-pressed=true]{background:var(--f4-nav,#2451B8);color:white}
 
 /* Desktop pointer preview is independent of the committed selection.
    Do not simulate hover on touch-only devices. */
@@ -64,38 +64,38 @@ body .f4-control-overlay[hidden]{display:none}
  body .f4-control-choice:not(:disabled):not([aria-selected=true]):hover,
  body .f4-control-day:not(:disabled):not(.selected):hover,
  body .f4-control-levels button:not(:disabled):not([aria-pressed=true]):hover{
-  background:var(--f4-nav-tint,#edebfa);color:var(--f4-nav,#5145cd)
+  background:var(--f4-nav-tint,#F2F6FF);color:var(--f4-nav,#2451B8)
  }
 }
 body :is(.f4-control-choice,.f4-control-day,.f4-control-calendar-nav button,.f4-control-levels button,.f4-control-calendar-clear):not(:disabled):focus-visible{
- outline:2px solid var(--f4-nav,#5145cd);outline-offset:-2px
+ outline:2px solid var(--f4-nav,#2451B8);outline-offset:-2px
 }
 
 /* The shared analog clock is modal, including inside an already-open form dialog. */
 body .f4-control-clock-overlay{display:flex;align-items:center;justify-content:center;padding:12px;background:#18203355;overflow:auto;overscroll-behavior:contain}
 body .f4-control-clock-panel{position:relative;flex:none;display:flex;width:min(350px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:0;background:#fff;box-shadow:0 14px 45px #22213e33;font:14px/1.4 system-ui,sans-serif}
 body .f4-control-clock-panel [hidden]{display:none}
-body .f4-control-clock-panel .f4-control-header{background:var(--f4-nav,#5145cd);color:#fff;padding:12px 18px 0}
+body .f4-control-clock-panel .f4-control-header{background:var(--f4-nav,#2451B8);color:#fff;padding:12px 18px 0}
 body .f4-control-clock-panel .f4-control-x{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#ffffff1f;color:white}
-body .f4-clock-display{display:flex;align-items:center;justify-content:center;gap:3px;padding:9px 14px 16px;background:var(--f4-nav,#5145cd);color:white}
+body .f4-clock-display{display:flex;align-items:center;justify-content:center;gap:3px;padding:9px 14px 16px;background:var(--f4-nav,#2451B8);color:white}
 body .f4-control-clock-panel .f4-clock-number{border:0;background:transparent;color:#ffffff9c;border-radius:8px;padding:3px 6px;font:500 clamp(40px,12vw,56px)/1.12 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body .f4-control-clock-panel .f4-clock-number[aria-pressed=true]{color:#fff;background:#ffffff17}
 body .f4-clock-colon{font:400 43px/1 system-ui,sans-serif;color:#ffffffbf}
 body .f4-control-clock-panel .f4-clock-hint{margin:13px 0 5px;text-align:center;color:#64748b;font-size:12px;font-weight:600}
-body .f4-clock-face{position:relative;align-self:center;width:min(264px,calc(100% - 36px),39dvh);aspect-ratio:1;flex:none;margin:7px auto 10px;border-radius:50%;background:var(--f4-nav-tint,#f0eef9);touch-action:none;user-select:none}
-body .f4-clock-hand{position:absolute;z-index:1;left:50%;bottom:50%;width:2px;border-radius:2px;background:var(--f4-nav,#5145cd);transform-origin:center bottom;pointer-events:none}
-body .f4-clock-center{position:absolute;z-index:2;left:50%;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:var(--f4-nav,#5145cd);pointer-events:none}
+body .f4-clock-face{position:relative;align-self:center;width:min(264px,calc(100% - 36px),39dvh);aspect-ratio:1;flex:none;margin:7px auto 10px;border-radius:50%;background:var(--f4-nav-tint,#F2F6FF);touch-action:none;user-select:none}
+body .f4-clock-hand{position:absolute;z-index:1;left:50%;bottom:50%;width:2px;border-radius:2px;background:var(--f4-nav,#2451B8);transform-origin:center bottom;pointer-events:none}
+body .f4-clock-center{position:absolute;z-index:2;left:50%;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:var(--f4-nav,#2451B8);pointer-events:none}
 body .f4-clock-numbers{position:absolute;inset:0}
 body .f4-control-clock-panel .f4-clock-tick{position:absolute;transform:translate(-50%,-50%);width:15%;height:15%;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#26344f;font:500 16px/1 system-ui,sans-serif;touch-action:none;font-variant-numeric:tabular-nums}
 body .f4-control-clock-panel .f4-clock-tick.is-inner{width:12%;height:12%;font-size:12px}
-body .f4-control-clock-panel .f4-clock-tick.is-selected{z-index:3;background:var(--f4-nav,#5145cd);color:#fff}
-body .f4-control-clock-panel .f4-clock-tick:focus-visible{outline:2px solid var(--f4-nav,#5145cd);outline-offset:1px}
+body .f4-control-clock-panel .f4-clock-tick.is-selected{z-index:3;background:var(--f4-nav,#2451B8);color:#fff}
+body .f4-control-clock-panel .f4-clock-tick:focus-visible{outline:2px solid var(--f4-nav,#2451B8);outline-offset:1px}
 body .f4-clock-manual{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px}
 body .f4-clock-manual-field{display:grid;gap:4px;font-size:12px;color:#64748b}
-body .f4-clock-input{width:100%;min-width:0;height:46px;border:1px solid #dcd8f5;border-radius:10px;text-align:center;background:#fff;color:#26344f;font:500 22px/1.2 system-ui,sans-serif}
+body .f4-clock-input{width:100%;min-width:0;height:46px;border:1px solid #DFE9FC;border-radius:10px;text-align:center;background:#fff;color:#26344f;font:500 22px/1.2 system-ui,sans-serif}
 body .f4-clock-error{margin:0 20px;color:#b52f4b;font-size:12px}
 body .f4-clock-footer{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:9px 14px 14px;flex:none}
-body .f4-control-clock-panel :is(.f4-clock-action,.f4-clock-mode,.f4-clock-apply){display:grid;place-items:center;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--f4-nav,#5145cd);font:650 13px/1.2 system-ui,sans-serif}
+body .f4-control-clock-panel :is(.f4-clock-action,.f4-clock-mode,.f4-clock-apply){display:grid;place-items:center;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--f4-nav,#2451B8);font:650 13px/1.2 system-ui,sans-serif}
 body .f4-control-clock-panel .f4-clock-mode{margin-right:auto;padding:8px}
 body .f4-clock-mode svg{width:20px;height:20px;display:block}
-body .f4-control-clock-panel .f4-clock-apply{background:var(--f4-nav,#5145cd);color:white;padding-inline:16px}
+body .f4-control-clock-panel .f4-clock-apply{background:var(--f4-nav,#2451B8);color:white;padding-inline:16px}

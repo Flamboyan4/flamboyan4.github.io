@@ -801,7 +801,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-payment-groups .bh-count span{font-size:11px;line-height:1.2;white-space:nowrap}
 @media(max-width:400px){.bh-payment-groups{gap:7px}.bh-arisan-group{padding-left:7px}.bh-counts{gap:3px}.bh-payment-groups .bh-count span{font-size:10px}}
 .bh-count{text-align:left;display:grid;gap:3px;min-width:0}.bh-count strong{font-size:29px;line-height:1.1;font-weight:750}.bh-count span{font-size:12px;color:#655e72}
-.bh-count.settled strong,#tab-home .income{color:#09815b}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:#c93a48}
+.bh-count.settled strong,#tab-home .income{color:var(--f4-color-green,#07875E)}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:var(--f4-color-red,#D43D32)}
 .bh-muted{font-size:12px;color:#776d87;line-height:1.45;margin-top:10px}
 .bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
 .bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#7035c9;color:white}.bh-context-secondary{background:white;color:#7035c9;border:1px solid #e6dcef}
@@ -809,7 +809,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-recent-row,.bh-task{width:100%;display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;text-align:left;padding:12px 0;border-bottom:1px solid #eee9f4;min-width:0}
 .bh-recent-row:last-child,.bh-task:last-child{border:0}
 .bh-recent-icon,.bh-task-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eee7fa;color:#7035c9}
-.bh-recent-icon.income{background:transparent;color:#07855c}.bh-recent-icon.expense{background:transparent;color:#b42335}
+.bh-recent-icon.income{background:transparent;color:#07875E}.bh-recent-icon.expense{background:transparent;color:#B92D25}
 .bh-recent-icon svg,.bh-task-icon svg{width:20px;height:20px}.bh-recent-row>span:nth-child(2),.bh-task>span:nth-child(2){min-width:0;color:#302147;font-size:13px;font-weight:600}
 .bh-recent-row>span:nth-child(2)>strong{display:block;font-size:13px;font-weight:650;overflow-wrap:anywhere}.bh-recent-row small,.bh-task small{display:block;font-size:11px;color:#766d83;font-weight:400;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
 .bh-recent-row>strong{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.bh-task>svg{width:16px;height:16px;color:#9b90aa}
@@ -817,7 +817,7 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-due{margin-top:17px;padding-top:14px;border-top:1px solid #eee9f4}
 .bh-due-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .bh-due-head h3{font-size:14px;font-weight:700;margin:0}
-.bh-due-total{text-align:right;min-width:0}.bh-due-total small{display:block;color:#776d87;font-size:11px}.bh-due-total strong{display:block;color:#c93a48;font-size:16px;font-weight:700}
+.bh-due-total{text-align:right;min-width:0}.bh-due-total small{display:block;color:#776d87;font-size:11px}.bh-due-total strong{display:block;color:#D43D32;font-size:16px;font-weight:700}
 .bh-due-list{min-width:0;font-size:13px;color:#776d87}
 .bh-due-list.is-expanded{max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .bh-due-list.is-expanded::-webkit-scrollbar{display:none}

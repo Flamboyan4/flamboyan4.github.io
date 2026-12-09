@@ -23,7 +23,7 @@ Instruksi pengguna paling baru dan spesifik mengalahkan acuan lama. Jangan mengh
 ## Prinsip utama (WAJIB)
 1. Premium = hierarki informasi yang jelas, proporsi visual yang seimbang, keterbacaan, layout nyaman, whitespace proporsional, konsistensi desain dan interaksi. Bukan banyak dekorasi, card, gradasi, atau mengecilkan teks.
 2. Simple = mengurangi beban membaca dan langkah tindakan, bukan memadatkan semua elemen, menyembunyikan data penting atau membuang fungsi.
-3. Background utama putih; warna cerah, hidup, segar, bukan kusam/pastel pucat/neon. Identitas Portal Utama biru keunguan; Bank Sampah hijau daun dan aksi utama kuning. Pembukuan tidak ditetapkan oranye; pertahankan identitas yang disetujui. Superadmin ikut standar visual bersama.
+3. Background utama putih; warna cerah, hidup, segar, bukan kusam/pastel pucat/neon. Identitas Portal Utama Flamboyan Blue (#2451B8); Bank Sampah hijau daun dan aksi utama kuning. Pembukuan tidak ditetapkan oranye; pertahankan identitas yang disetujui. Superadmin ikut standar visual bersama.
 4. Konsisten lintas portal, PC dan HP: ukuran konten, grid, margin, padding, judul, ikon, tombol, field, tabel, dialog, nav, state, dan pola tindakan. Konsistensi bukan menyamakan fungsi yang memang berbeda. Gunakan komponen dan token bersama yang benar-benar dimiliki source asli.
 5. Semua ikon UI menggunakan SVG yang tepat secara semantik; bukan emoji, huruf atau karakter sebagai pengganti ikon. Jangan ganti label dan tujuan menu tanpa diminta.
 6. Source asli; refactor akar masalah, jangan membuat website/halaman demo, duplikat portal, legacy tambahan, CSS bertumpuk atau !important. Pertahankan SPA, navbar dan menu bawah permanen, akses, transaksi, API/database serta URL asli.
@@ -52,3 +52,5 @@ F. Jika pengguna menyetujui standar baru atau mengoreksi standar lama, perbarui 
 Dalam chat: "Gunakan skill standar pengembangan Flamboyan 4 untuk [tugas]." Buka file ini dan referensi dari repository. Codex yang mendukung repo skills: $flamboyan-development-standards. Penyimpanan repo bukan instalasi skill global ChatGPT.
 
 Definition of done: perubahan nyata sesuai permintaan, tidak menimbulkan regresi desain/fungsi, mengikuti acceptance checklist di engineering-and-release.md, dan status penerapan dilaporkan sesuai bukti.
+
+Warna wajib: gunakan Flamboyan 4 Color System v1.0 pada referensi visual-design; keputusan warna 9 Desember 2026 menggantikan indigo Portal Utama.

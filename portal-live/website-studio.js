@@ -183,7 +183,7 @@ export async function mountStudio(root,{send}){
  function styleControls(model,{block=false}={}){
   const box=el('details',undefined,'f4-cms-style-controls');box.append(el('summary',block?'Gaya blok':'Gaya laman'));
   const fields=[['background','Warna latar','color','#ffffff'],['text','Warna teks','color','#26344f'],['radius','Sudut (px)','number',0,0,32],['padding','Padding (px)','number',16,0,48],['align','Perataan','choice','left']];
-  if(!block)fields.splice(2,0,['accent','Warna aksen','color','#5145cd'],['titleSize','Ukuran judul (px)','number',34,22,48]);
+  if(!block)fields.splice(2,0,['accent','Warna aksen','color','#2451B8'],['titleSize','Ukuran judul (px)','number',34,22,48]);
   for(const [key,label,type,fallback,min,max] of fields){
    const row=el('div',undefined,'f4-cms-style-row'),name=el('label',label);
    const val=model.style?.[key];

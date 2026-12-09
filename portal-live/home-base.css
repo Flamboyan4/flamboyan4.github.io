@@ -1,5 +1,5 @@
 /* Portal Utama: satu palet warna aksi, tanpa mengubah warna status. */
-:root{--f4-portal-card-radius:var(--f4-panel-radius,12px);--f4-portal-primary:var(--f4-studio-primary,#5145CD);--f4-portal-primary-hover:var(--f4-studio-primary,#4539B8);--f4-portal-primary-ink:var(--f4-studio-primary,#393099);--f4-portal-accent:#FFBA26;--f4-portal-soft:var(--f4-studio-tint,#EDEBFA);--f4-portal-soft-hover:var(--f4-studio-line,#DCD8F5);--f4-portal-line:var(--f4-studio-line,#DCD8F5);--f4-portal-line-hover:var(--f4-studio-line,#C3BDF0);--f4-portal-text:#20232D;--f4-portal-muted:#666975}
+:root{--f4-portal-card-radius:var(--f4-panel-radius,12px);--f4-portal-primary:var(--f4-studio-primary,var(--f4-color-blue,#2451B8));--f4-portal-primary-hover:var(--f4-color-blue-hover,#1C4094);--f4-portal-primary-ink:var(--f4-color-blue-active,#183575);--f4-portal-accent:var(--f4-color-yellow,#FFCF00);--f4-portal-soft:var(--f4-studio-tint,var(--f4-color-blue-soft,#F2F6FF));--f4-portal-soft-hover:var(--f4-studio-line,var(--f4-color-blue-line,#DFE9FC));--f4-portal-line:var(--f4-studio-line,#DFE9FC);--f4-portal-line-hover:var(--f4-studio-line,#BCCFF6);--f4-portal-text:var(--f4-color-ink,#192B46);--f4-portal-muted:#64748B}
 
 /* Former <style anonymous>; order preserved. */
 
@@ -54,7 +54,7 @@ body {background:#fff;color:var(--f4-portal-text)}
 #f4-public-cash[hidden]{display:none}
 #f4-public-cash{min-width:0;margin:0}
 #f4-public-cash h2{margin:0 0 10px;color:#28364d;font-size:var(--f4-type-panel,18px);font-weight:var(--f4-weight-bold,700);line-height:1.35}
-.f4-public-cash-card{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));align-items:center;gap:var(--f4-space-3,12px);padding:var(--f4-space-4,16px);border-radius:var(--f4-portal-card-radius);background:var(--f4-portal-primary,#5145cd);color:#fff}
+.f4-public-cash-card{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));align-items:center;gap:var(--f4-space-3,12px);padding:var(--f4-space-4,16px);border-radius:var(--f4-portal-card-radius);background:var(--f4-portal-primary,#2451B8);color:#fff}
 .f4-public-cash-card>div{min-width:0}
 .f4-public-cash-card small{display:block;color:#e6e2ff;font-size:12px;line-height:1.35}
 .f4-public-cash-card strong{display:block;font-weight:var(--f4-weight-bold,700);font-size:clamp(14px,2vw,20px);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
