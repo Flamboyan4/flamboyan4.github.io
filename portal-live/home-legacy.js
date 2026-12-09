@@ -2742,7 +2742,7 @@ function agendaDescriptionTime(description){
         const button=f4MobileEl('button','f4-mobile-event-summary');button.type='button';button.setAttribute('aria-expanded',expanded?'true':'false');
         const detail=f4MobileEl('div','f4-mobile-event-detail');detail.id='f4-mobile-detail-'+index;button.setAttribute('aria-controls',detail.id);detail.hidden=!expanded;
         const copy=f4MobileEl('span','f4-mobile-event-copy');
-        copy.append(f4MobileEl('span','f4-mobile-event-category',item.isBank?'Bank Sampah':item.isGorol?'Kerja Bakti':/arisan/i.test(item.judul||'')?'Arisan':'Kegiatan warga'),f4MobileEl('strong','',item.judul||'Kegiatan warga'),f4MobileEl('small','',formatTanggalKeuanganDisplay(selected)));
+        copy.append(f4MobileEl('span','f4-mobile-event-category',item.isBank?'Bank Sampah':item.isGorol?'Kerja Bakti':/arisan/i.test(item.judul||'')?'Arisan':'Kegiatan warga'),f4MobileEl('strong','',item.judul||'Kegiatan warga'),f4MobileEl('small','',f4MobileFormat(selected,{day:'numeric',month:'short',year:'numeric'})));
         const arrow=f4MobileEl('span','f4-mobile-event-arrow');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         button.append(f4MobileAgendaIcon(kind),copy,arrow);
         button.onclick=()=>{const open=detail.hidden;detail.hidden=!open;button.setAttribute('aria-expanded',open?'true':'false');if(open)f4MobileExpanded.add(key);else f4MobileExpanded.delete(key)};
