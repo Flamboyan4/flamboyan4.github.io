@@ -2617,8 +2617,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             </div>
             <div class="f4-public-deposit-filter" id="f4PublicDepositFilterWrap" hidden><select id="f4PublicDepositFilter" aria-label="Periode penimbangan"><option value="">Semua tanggal</option></select></div>
             <div id="f4PublicDepositStatus" class="f4-public-deposit-status" role="status">Memuat rekap setoran...</div>
-            <div class="f4-public-deposit-table-wrap" id="f4PublicDepositTableWrap" hidden>
-              <table class="f4-public-deposit-table"><thead><tr><th scope="col">No</th><th scope="col">Tanggal</th><th scope="col">Berat (kg)</th></tr></thead><tbody id="f4PublicDepositRows"></tbody><tfoot><tr><th colspan="2" scope="row">Total ditampilkan</th><td id="f4PublicDepositTotal">—</td></tr></tfoot></table>
+            <div class="f4-public-deposit-list-wrap" id="f4PublicDepositListWrap" hidden>
+              <ul id="f4PublicDepositRows" class="f4-public-deposit-list" aria-label="Berat sampah per tanggal"></ul>
+              <div class="f4-public-deposit-total" id="f4PublicDepositTotalWrap" hidden><span>Total periode</span><strong id="f4PublicDepositTotal">—</strong></div>
+              <button id="f4PublicDepositMore" type="button" class="f4-public-text-action" aria-expanded="false" aria-controls="f4PublicDepositRows" hidden>Lihat semua</button>
             </div>
             <p id="f4PublicDepositNote" class="f4-public-waste-note"></p>
           </section>
@@ -2650,7 +2652,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
     $('v17PublicAccount').onclick=v17PublicAccountClick;
     $('f4PublicRankingMore').onclick=()=>{f4PublicRankingExpanded=!f4PublicRankingExpanded;f4PublicRenderInsights();};
-    $('f4PublicDepositFilter').onchange=f4RenderPublicDeposits;
+    $('f4PublicDepositFilter').onchange=()=>{f4PublicDepositsExpanded=false;f4RenderPublicDeposits();};
+    $('f4PublicDepositMore').onclick=()=>{f4PublicDepositsExpanded=!f4PublicDepositsExpanded;f4RenderPublicDeposits();};
     $('f4PublicDownloadDeposits').onclick=f4DownloadPublicDeposits;
     const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
@@ -3005,7 +3008,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   let f4PublicInsightHome=null,f4PublicTrendMode='period';
   const f4PublicNum=n=>new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(__f4.globals.Math.max(0,(0,__f4.globals.Number)(n)||0));
   const f4PublicKg=n=>f4PublicNum(n)+' kg';
-  let f4PublicRankingExpanded=false;
+  let f4PublicRankingExpanded=false,f4PublicDepositsExpanded=false;
   function f4PublicDepositDates(){
     const rows=f4PublicInsightHome?.depositPeriods;
     if(!__f4.globals.Array.isArray(rows))return null;
@@ -3031,20 +3034,20 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     picker.value=(rows||[]).some(row=>row.tanggal===selected)?selected:'';
     const visible=f4PublicSelectedDeposits();
     $('f4PublicDepositFilterWrap').hidden=(rows||[]).length<=1;
-    $('f4PublicDepositTableWrap').hidden=!visible.length;
+    $('f4PublicDepositListWrap').hidden=!visible.length;
     $('f4PublicDownloadDeposits').disabled=!visible.length;
     status.hidden=!!visible.length;
     status.textContent=rows===null?'Rekap tanggal belum tersedia.':'Belum ada setoran tercatat.';
     body.replaceChildren();
-    for(const [index,row] of visible.entries()){
-      const tr=__f4.globals.document.createElement('tr');
-      for(const value of [index+1,f4PublicDepositDate(row.tanggal),f4PublicNum(row.beratKg)]){
-        const td=__f4.globals.document.createElement('td');td.textContent=value;tr.append(td);
-      }
-      body.append(tr);
+    for(const row of (f4PublicDepositsExpanded?visible:visible.slice(0,6))){
+      const line=__f4.globals.document.createElement('li'),date=__f4.globals.document.createElement('time'),weight=__f4.globals.document.createElement('strong');
+      date.dateTime=row.tanggal;date.textContent=f4PublicDepositDate(row.tanggal);weight.textContent=f4PublicKg(row.beratKg);
+      line.append(date,weight);body.append(line);
     }
-    $('f4PublicDepositTotal').textContent=f4PublicNum(visible.reduce((sum,row)=>sum+(0,__f4.globals.Number)(row.beratKg),0));
-    $('f4PublicDepositNote').textContent=visible.length?'Termasuk setoran belum terjual. Maksimal 18 tanggal penimbangan terbaru.':'';
+    $('f4PublicDepositTotalWrap').hidden=visible.length<=1;
+    $('f4PublicDepositTotal').textContent=f4PublicKg(visible.reduce((sum,row)=>sum+(0,__f4.globals.Number)(row.beratKg),0));
+    const more=$('f4PublicDepositMore');more.hidden=visible.length<=6;more.textContent=f4PublicDepositsExpanded?'Tampilkan 6 tanggal':'Lihat semua '+visible.length+' tanggal';more.setAttribute('aria-expanded',(0,__f4.globals.String)(f4PublicDepositsExpanded));
+    $('f4PublicDepositNote').textContent=visible.length?(rows.length>=18?'Termasuk setoran belum terjual · 18 tanggal terbaru.':'Termasuk setoran belum terjual.'):'';
   }
   function f4DownloadPublicDeposits(){
     const rows=f4PublicSelectedDeposits();if(!rows.length)return;

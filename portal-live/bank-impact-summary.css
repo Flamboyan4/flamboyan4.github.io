@@ -147,28 +147,31 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
  width:100%;min-width:0;margin:5px 0 0;padding:0;border:0;background:transparent
 }
-/* Three public thumbnails; all six remain available in the existing viewer. */
-#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo:nth-child(n+4){display:none}
+/* Use the six real photos already supplied by the shared feed (3 × 2).
+   For smaller collections, avoid empty cells by using a balanced fallback. */
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed:has(>.v17-feed-photo:nth-child(4):last-child),
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed:has(>.v17-feed-photo:nth-child(2):last-child),
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed:has(>.v17-feed-photo:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed:has(>.v17-feed-photo:nth-child(3):last-child)>.v17-feed-photo:first-child{grid-row:span 2;align-self:stretch;height:100%;aspect-ratio:auto}
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed:has(>.v17-feed-photo:only-child){grid-template-columns:minmax(0,1fr)}
+#v11Public #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo:only-child{aspect-ratio:2/1}
 /* Public aggregate report; original member charts retain their existing owner. */
 .f4-public-deposit-report{display:none}
 #v11Public .f4-public-deposit-report{display:block;min-width:0}
-#v11Public .f4-public-deposit-heading{align-items:flex-start}
+#v11Public .f4-public-deposit-heading{align-items:center}
 #v11Public .f4-public-deposit-actions{display:flex;align-items:center;gap:6px;flex:none}
 #v11Public .f4-public-icon-action{box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--f4-bank-primary,#07875E);cursor:pointer}
 #v11Public .f4-public-icon-action:disabled{opacity:.4;cursor:default}
 #v11Public .f4-public-icon-action:focus-visible{outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px}
 #v11Public .f4-public-deposit-filter{margin:0 0 10px}
 #v11Public .f4-public-deposit-filter select{box-sizing:border-box;width:auto;max-width:100%;min-height:40px;margin:0;padding:7px 12px;border:1px solid var(--f4-bank-line,#d7e4db);border-radius:9px;background:#fff;color:var(--f4-bank-ink,#153e32);font:500 14px/1.4 system-ui,sans-serif}
-#v11Public .f4-public-deposit-table-wrap{min-width:0;overflow:auto}
-#v11Public .f4-public-deposit-table{width:100%;border-collapse:collapse;font:400 14px/1.45 system-ui,sans-serif;color:var(--f4-bank-ink,#153e32);font-variant-numeric:tabular-nums}
-#v11Public .f4-public-deposit-table :is(th,td){padding:10px 12px;border:1px solid var(--f4-bank-line,#d7e4db);text-align:left}
-#v11Public .f4-public-deposit-table thead{background:var(--f4-bank-primary-soft,#EFFAF5)}
-#v11Public .f4-public-deposit-table :is(th,td):first-child{text-align:center}
-#v11Public .f4-public-deposit-table :is(th,td):last-child{text-align:right}
-#v11Public .f4-public-deposit-table tfoot th{text-align:left;font-weight:650}
-#v11Public .f4-public-deposit-table tfoot td{font-weight:650}
+#v11Public .f4-public-deposit-list-wrap{min-width:0}
+#v11Public .f4-public-deposit-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--f4-bank-line,#d7e4db)}
+#v11Public .f4-public-deposit-list>li,#v11Public .f4-public-deposit-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0;padding:14px 0;border-bottom:1px solid var(--f4-bank-line,#d7e4db);color:var(--f4-bank-ink,#153e32);font:500 15px/1.45 system-ui,sans-serif}
+#v11Public .f4-public-deposit-list strong,#v11Public .f4-public-deposit-total strong{flex:none;color:var(--f4-bank-primary,#07875E);font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+#v11Public .f4-public-deposit-total{font-weight:650}
 #v11Public .f4-public-deposit-status{padding:12px 0;color:var(--f4-bank-muted,#496757);font-size:14px}
-#v11Public :is(.f4-public-deposit-filter,.f4-public-deposit-table-wrap,.f4-public-deposit-status)[hidden]{display:none}
+#v11Public :is(.f4-public-deposit-filter,.f4-public-deposit-list-wrap,.f4-public-deposit-status,.f4-public-deposit-total)[hidden]{display:none}
 /* Shared weighing charts: the same DOM moves from public to member info. */
 #v17Transparansi.f4-public-transparency .f4-public-insights{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
