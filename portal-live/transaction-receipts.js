@@ -32,7 +32,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    '#f4-tx-receipt-dialog .f4-tx-top{flex:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;gap:10px}' +
    '#f4-tx-receipt-dialog .f4-tx-top strong{font-size:16px}' +
    '#f4-tx-receipt-dialog button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#334155;min-height:42px;padding:8px 12px;cursor:pointer}' +
-   '#f4-tx-receipt-dialog .f4-tx-image-wrap{overflow:auto;background:#f5f3ff;flex:1 1 auto;min-height:0;overflow-anchor:none;padding:14px;text-align:center}' +
+   '#f4-tx-receipt-dialog .f4-tx-image-wrap{overflow:auto;background:#F7F8FA;flex:1 1 auto;min-height:0;overflow-anchor:none;padding:14px;text-align:center}' +
    '#f4-tx-receipt-dialog img{display:block;width:min(100%,410px);height:auto;margin:0 auto;border-radius:7px}' +
    '#f4-tx-receipt-dialog .f4-tx-admin-actions{display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e6ecdf;background:#f9fbf8}' +
    '#f4-tx-receipt-dialog .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#fff7da;border-color:#e6dfb6;color:#174630;font-size:12px;font-weight:750}' +
