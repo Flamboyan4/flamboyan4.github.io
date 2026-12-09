@@ -5,7 +5,7 @@
 .f4-unpaid-overlay{position:fixed;inset:0;z-index:1250;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(22,18,37,.56)}
 .f4-unpaid-overlay[hidden]{display:none;pointer-events:none}
 .f4-unpaid-panel{position:relative;width:min(560px,100%);max-width:100%;max-height:min(700px,calc(100dvh - 40px));min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 18px 70px #192B4640}
-.f4-unpaid-list-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex:none;padding:17px 20px;border-bottom:1px solid #F7F9FC;background:#faf9ff}
+.f4-unpaid-list-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex:none;padding:17px 20px;border-bottom:1px solid #F7F9FC;background:#F7F8FA}
 .f4-unpaid-list-head strong{display:block;font-size:16px;font-weight:850;color:#192B46}
 .f4-unpaid-list-head small{display:block;color:#64748b;font-size:12px;margin-top:3px}
 .f4-unpaid-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #F2F6FF;border-radius:10px;background:#fff;color:#2451B8;cursor:pointer}
