@@ -595,17 +595,26 @@ function animatePageEntrance(){
  const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
  chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:i*42,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
 }
-// Superadmin's verified menu is rendered asynchronously after mounting.
-// Do not reveal an empty rail when the generic content wait finishes first.
-function waitForSuperadminSidebar(token){
- if(activePortalKey!=='superadmin'||!matchMedia('(min-width:1024px)').matches)return Promise.resolve();
- const start=performance.now();
+// Every destination must have its actual, authorized rail ready. A generic
+// data-loading timeout is not evidence that navigation has been painted.
+function waitForDestinationSidebar(token){
+ if(!matchMedia('(min-width:1024px)').matches)return Promise.resolve();
+ const started=performance.now(),key=activePortalKey;
+ let last=null,stableSince=0;
  return new Promise(resolve=>{
   const check=()=>{
-   const root=document.getElementById('f4-account-page'),side=document.getElementById('f4-sa-sidebar'),guard=document.getElementById('guard');
-   const ready=root&&!root.hidden&&side?.querySelector('[data-sa-group]')&&side.querySelector('.f4-premium-sidebar-toggle')&&(!session?.account||side.querySelector('.f4-premium-sidebar-profile:not([hidden])'));
-   const denied=guard&&!guard.hidden&&guard.querySelector('button');
-   if(token!==viewSequence||activePortalKey!=='superadmin'||ready||denied||performance.now()-start>=12000){resolve();return}
+   if(token!==viewSequence||key!==activePortalKey||!matchMedia('(min-width:1024px)').matches){resolve();return}
+   const side=visibleSidebar();
+   const expected=key==='bank'?(session?.account?'#sideNav.side':'#v18PublicSide'):key==='book'?'#side-drawer .drawer-panel':key==='superadmin'?'#f4-sa-sidebar':'#f4-direct-sidebar';
+   const items=side?.querySelectorAll(key==='bank'?(session?.account?'#v16NavList button':'[data-public-menu]'):key==='book'?'.drawer-item':key==='superadmin'?'[data-sa-group]':'[data-f4-panel]');
+   const painted=side?.matches(expected)&&!document.documentElement.classList.contains('f4-bank-auth-pending')&&side.querySelector('.f4-premium-sidebar-toggle')&&items?.length&&(!session?.account||side.id==='v18PublicSide'||side.querySelector('.f4-premium-sidebar-profile:not([hidden])'));
+   const visibleItems=painted?[...items].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0):[];
+   const signature=visibleItems.length?JSON.stringify([side.getBoundingClientRect().toJSON(),...visibleItems.map(n=>[n.getAttribute('aria-label'),n.getBoundingClientRect().toJSON()])]):null;
+   const now=performance.now();
+   if(signature&&signature===last){if(now-stableSince>=160){resolve();return}}
+   else{last=signature;stableSince=now}
+   const guard=document.getElementById('guard');
+   if((key==='superadmin'&&guard&&!guard.hidden&&guard.querySelector('button'))||now-started>=12000){resolve();return}
    setTimeout(check,40);
   };check();
  });
@@ -614,7 +623,7 @@ async function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  try{
   await Promise.resolve(window.F4PortalRuntime?.waitForView?.()).catch(()=>{});
-  if(animate)await waitForSuperadminSidebar(token);
+  if(animate)await waitForDestinationSidebar(token);
   if(token!==viewSequence)return;
   // Unmask the real destination before retiring the previous rail. Keep
   // its painted presentation over the new menu for two browser frames,
