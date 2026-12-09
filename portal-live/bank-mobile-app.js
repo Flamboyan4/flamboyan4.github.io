@@ -588,12 +588,14 @@ function mountSavings(){
  if(revised?.tagName==="H2")revised.textContent="Riwayat Setoran";
  if(!$("f4BankSavingsHero")){
   const hero=el("section","f4-bank-savings-hero");hero.id="f4BankSavingsHero";
-  hero.append(el("h2","f4-bank-savings-title","Tabungan saya"),el("small","","Saldo bisa dicairkan"));
+  hero.append(el("h2","f4-bank-savings-title","Tabungan saya"));
+  const balanceHead=el("div","f4-bank-savings-balance-head");
+  balanceHead.append(el("small","","Saldo bisa dicairkan"));
   const amountRow=el("div","f4-bank-savings-amount-row");
   const amount=el("strong","","—");amount.id="f4BankSavingsBalance";
   const eye=el("button","f4-bank-savings-eye");eye.type="button";eye.id="f4BankSavingsEye";
   eye.onclick=()=>{savingsHidden=!savingsHidden;syncSavingsBalance();renderPayoutCards()};
-  amountRow.append(amount,eye);hero.append(amountRow);
+  balanceHead.append(eye);amountRow.append(amount);hero.append(balanceHead,amountRow);
   const pending=el("div","f4-bank-savings-pending");
   pending.append(el("small","","Menunggu penjualan"),
    __f4.globals.Object.assign(el("b","","—"),{id:"f4BankSavingsPending"}));
