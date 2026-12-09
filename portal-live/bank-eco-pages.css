@@ -6,8 +6,8 @@
 /* One shared, lively palette for every Bank Sampah role; no page is treated as a fixed design. */
 body.f4-direct-bank,body.f4-embedded-bank,body.f4-bank-app-private{
  --f4-bank-leaf:#43a047;--f4-bank-teal:#087c6c;
- --f4-bank-primary:var(--f4-color-green,#07875E);--f4-bank-primary-dark:var(--f4-color-green-active,#07593F);--f4-bank-primary-bright:var(--f4-color-green-accent,#32B987);
- --f4-bank-primary-soft:var(--f4-color-green-soft,#EFFAF5);--f4-bank-primary-line:#CDEADF;
+ --f4-bank-primary:var(--f4-studio-primary,var(--f4-color-green,#07875E));--f4-bank-primary-dark:var(--f4-color-green-active,#07593F);--f4-bank-primary-bright:var(--f4-color-green-accent,#32B987);
+ --f4-bank-primary-soft:var(--f4-studio-tint,var(--f4-color-green-soft,#EFFAF5));--f4-bank-primary-line:var(--f4-studio-line,var(--f4-color-green-line,#CDEADF));
  --f4-bank-sky:#5969da;--f4-bank-gold:var(--f4-color-yellow,#FFCF00);
  --f4-bank-ink:#153e32;--f4-bank-muted:#496757;
  --f4-bank-line:#d7e4db;--f4-bank-surface:#fff;--f4-bank-canvas:#fff;
@@ -1603,7 +1603,7 @@ body.f4-bank-app-admin #dashboardView .f4-bank-admin-insight-chart .f4-bank-admi
   background:
    radial-gradient(circle 143px at 100% 4%,transparent 70%,#ffffff10 70.6%,#ffffff10 71.4%,transparent 72%),
    radial-gradient(circle 103px at 100% 4%,transparent 70%,#ffffff16 70.6%,#ffffff16 71.4%,transparent 72%),
-   #086b58
+   var(--f4-bank-primary,#07875E)
  }
  #dashboardView #pagePribadi .f4-bank-savings-title{display:none}
  #dashboardView #pagePribadi #f4BankSavingsHero .f4-bank-savings-balance-head>small{font-size:14px;line-height:1.3;letter-spacing:0;color:#e1f6ee;font-weight:500;text-align:left}

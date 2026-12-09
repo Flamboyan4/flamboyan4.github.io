@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="id" data-f4-shell="portal" data-f4-release="20261209-payout-compact-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="portal" data-f4-release="20261209-semantic-color-consistency-v1" data-f4-spa="1">
 <head>
   <meta charset="UTF-8">
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
 #f4-swap-fallback{display:none}
 html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
-html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
+html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#07875E}
 @media(max-width:1023px){html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}}
 
 #f4-startup-screen{display:none}
 html[data-f4-starting]{background:#fff}
 html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
-html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
+html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#07875E}
 html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#2451B8}
 html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#2451B8}
 #f4-startup-screen .f4-startup-group{display:grid;justify-items:center;gap:14px;max-width:300px}
@@ -72,9 +72,9 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <script type="application/f4-source" data-f4-id="/portal-live/portal-d1-bridge.js" data-f4-src="/portal-live/portal-d1-bridge.js?v=20261208-agenda-range-v6"></script>
 
   
-  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261209-color-system-v2"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-saran-tab-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+  <link rel="stylesheet" href="/portal-live/home-base.css?v=20261209-color-system-v2"><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-semantic-color-consistency-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261209-saran-tab-v1"><link rel="stylesheet" href="/portal-live/agenda-calendar-export.css?v=20261209-color-system-v2">
+<link rel="stylesheet" href="/portal-live/home-overrides.css?v=20261209-semantic-color-consistency-v1"><link rel="stylesheet" href="/portal-live/agenda-calendar-export.css?v=20261209-color-system-v2">
 
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -85,7 +85,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <link rel="stylesheet" href="/portal-live/resident-finance-ui.css?v=20261209-home-refine-v1">
 
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-home-refine-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-semantic-color-consistency-v1"></head>
 
 <body class="f4-direct-portal bg-white text-[#20232D] flex flex-col min-h-screen w-full">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
@@ -242,8 +242,8 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
             
             <div onclick="openModalKeuanganFiltered('pemasukan')" class="f4-cash-card-value cursor-pointer group">
               <div class="flex items-center justify-between">
-                <p id="pemasukan-bulan-ini" class="text-xl md:text-2xl font-bold text-emerald-600">—</p>
-                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 transition"></i>
+                <p id="pemasukan-bulan-ini" class="text-xl md:text-2xl font-bold text-[color:var(--f4-color-green)]">—</p>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[color:var(--f4-color-green)] transition"></i>
               </div>
             </div>
           </div>
@@ -270,8 +270,8 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
             
             <div onclick="openModalKeuanganFiltered('pengeluaran')" class="f4-cash-card-value cursor-pointer group">
               <div class="flex items-center justify-between">
-                <p id="pengeluaran-bulan-ini" class="text-xl md:text-2xl font-bold text-rose-600">—</p>
-                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-600 transition"></i>
+                <p id="pengeluaran-bulan-ini" class="text-xl md:text-2xl font-bold text-[color:var(--f4-color-red)]">—</p>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[color:var(--f4-color-red)] transition"></i>
               </div>
             </div>
           </div>
@@ -355,15 +355,15 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-[11px] text-slate-500 border-b border-slate-100 pb-2">
             <div class="flex items-center space-x-3">
               <div class="flex items-center space-x-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                <span class="font-medium text-amber-800">Kerja Bakti</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[color:var(--f4-color-yellow-active)] inline-block"></span>
+                <span>Kerja Bakti</span>
               </div>
               <div class="flex items-center space-x-1">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#2451B8] inline-block"></span>
                 <span>Kegiatan / Arisan</span>
               </div>
               <div class="flex items-center space-x-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[color:var(--f4-color-green)] inline-block"></span>
                 <span>Bank Sampah</span>
               </div>
             </div>
@@ -450,7 +450,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
                 <i data-lucide="shirt" class="w-4 h-4 text-[#2451B8] shrink-0"></i>
                 <h4 id="project-title-jersey" class="text-base font-bold text-slate-900">Pemesanan Jersey</h4>
               </div>
-              <span id="project-status-jersey" class="text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full">Tahap DP</span>
+              <span id="project-status-jersey" class="text-[10px] bg-[color:var(--f4-color-yellow-accent)] text-[color:var(--f4-color-yellow-ink)] font-semibold px-2 py-0.5 rounded-full">Tahap DP</span>
             </div>
 
             <div id="container-foto-jersey-single" class="relative group cursor-pointer bg-slate-100 rounded-lg overflow-hidden h-28 flex items-center justify-center mb-2.5" onclick="openGalleryGridModal(FOLDER_JERSEY_URL, 'Desain Jersey & Size Chart')">
@@ -464,11 +464,11 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
               </div>
               <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                 <p class="text-[9px] text-slate-500 font-medium">Lunas</p>
-                <p id="total-lunas-jersey" class="text-xs font-bold text-emerald-600 mt-0.5">0 Orang</p>
+                <p id="total-lunas-jersey" class="text-xs font-bold text-[color:var(--f4-color-green)] mt-0.5">0 Orang</p>
               </div>
               <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                 <p class="text-[9px] text-slate-500 font-medium">DP / Cicil</p>
-                <p id="total-dp-jersey" class="text-xs font-bold text-amber-600 mt-0.5">0 Orang</p>
+                <p id="total-dp-jersey" class="text-xs font-bold text-[color:var(--f4-color-yellow-ink)] mt-0.5">0 Orang</p>
               </div>
             </div>
 
@@ -519,11 +519,11 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
                 </div>
                 <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                   <p class="text-[9px] text-slate-400">Terkumpul</p>
-                  <p id="gapura-terkumpul" class="font-bold text-emerald-600 mt-0.5 text-[11px]">Rp 0</p>
+                  <p id="gapura-terkumpul" class="font-bold text-[color:var(--f4-color-green)] mt-0.5 text-[11px]">Rp 0</p>
                 </div>
                 <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                   <p class="text-[9px] text-slate-400">Sisa</p>
-                  <p id="gapura-kurang" class="font-bold text-rose-600 mt-0.5 text-[11px]">Rp 0</p>
+                  <p id="gapura-kurang" class="font-bold text-[color:var(--f4-color-red)] mt-0.5 text-[11px]">Rp 0</p>
                 </div>
               </div>
             </div>
@@ -535,10 +535,10 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
           <div>
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center space-x-1.5">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-emerald-600 shrink-0"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598M9.344 5.811l1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843M13.378 9.633l4.096 1.098 1.097-4.096"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[color:var(--f4-color-green)] shrink-0"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3M8.293 13.596 7.196 9.5 3.1 10.598M9.344 5.811l1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843M13.378 9.633l4.096 1.098 1.097-4.096"/></svg>
                 <h4 id="project-title-banksampah" class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition">Bank Sampah Lorong</h4>
               </div>
-              <span id="bs-status-badge" class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">Aktif</span>
+              <span id="bs-status-badge" class="text-[10px] bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] font-semibold px-2 py-0.5 rounded-full">Aktif</span>
             </div>
 
            <!-- Foto dimulai tepat setelah header, sejajar dengan kartu projek lain. -->
@@ -546,7 +546,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
               <img id="bs-step-img" src="/assets/banner-bank-sampah.jpg" alt="Banner Bank Sampah Flamboyan 4" class="block w-full h-full object-cover object-center">
             </div>
             <div class="flex justify-start mb-1.5">
-              <span id="bs-step-tag" class="inline-flex text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Bank Sampah</span>
+              <span id="bs-step-tag" class="inline-flex text-[10px] font-semibold bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] px-2 py-0.5 rounded-full">Bank Sampah</span>
             </div>
             <!-- Hanya judul perkembangan terbaru, maksimal dua baris. -->
             <p id="bs-step-title" class="text-[12px] font-bold text-slate-800 leading-snug line-clamp-2 mb-2">Memuat perkembangan…</p>
@@ -941,7 +941,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
                 <span>Kirim Saran</span>
             </button>
         </form>
-        <p id="saran-status" class="text-xs text-center text-emerald-600 font-semibold hidden">Terima kasih! Pesan Anda telah terkirim.</p>
+        <p id="saran-status" class="text-xs text-center text-[color:var(--f4-color-green)] font-semibold hidden">Terima kasih! Pesan Anda telah terkirim.</p>
       </div>
     </div>
   </div>
@@ -1023,9 +1023,9 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   
 
   <!-- SCRIPT KONTROL LOGIKA PORTAL -->
-  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261209-date-consistency-v2"></script>
+  <script type="application/f4-source" data-f4-id="/portal-live/home-legacy.js" data-f4-src="/portal-live/home-legacy.js?v=20261209-semantic-color-consistency-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/payment-footer.js" data-f4-src="/portal-live/payment-footer.js?v=20261127-desktop-payment-v54" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261209-color-system-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261209-date-consistency-v1"></script><script src="/portal-live/direct-shell.js?v=20261209-spa-focus-history-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261209-color-system-v2"></script>
+<script type="application/f4-source" data-f4-id="/index.html#inline-2" data-f4-src="/portal-live/portal-inline.js?v=20261209-color-system-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/portal-panels.js" data-f4-src="/portal-live/portal-panels.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/cash-date-picker.js" data-f4-src="/portal-live/cash-date-picker.js?v=20261209-date-consistency-v1"></script><script src="/portal-live/direct-shell.js?v=20261209-semantic-color-consistency-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/index.html#inline-3" data-f4-src="/portal-live/portal-inline.js?v=20261209-color-system-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/home-accessibility.js" data-f4-src="/portal-live/home-accessibility.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/media-viewer.js" data-f4-src="/portal-live/dokumentasi/media-viewer.js?v=20261202-profile-posts-v1" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/dokumentasi/community-gallery.js" data-f4-src="/portal-live/dokumentasi/community-gallery.js?v=20261208-album-only-toolbar-v1" data-f4-defer></script>

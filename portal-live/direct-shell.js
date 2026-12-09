@@ -1500,6 +1500,10 @@ function applyCmsDesign(design){
  for(const [key,[property,min,max]] of Object.entries(cmsDesignFields)){
   let val=values[key];
   // Migrate known obsolete built-in UI colours on read; preserve other custom Studio choices.
+  if(min==='color'&&typeof val==='string'&&scope==='bank'){
+   const retired={primary:['#087c6c'],tint:['#e3f6f1'],line:['#b9e7dc']};
+   if(retired[key]?.includes(val.toLowerCase()))val={primary:'#07875E',tint:'#EFFAF5',line:'#CDEADF'}[key];
+  }
   if(min==='color'&&typeof val==='string'&&scope!=='bank'){
    const old=val.toLowerCase();
    const retired={primary:['#5145cd','#4f46e5','#7035c9','#6650cc'],tint:['#edebfa','#eee7ff','#f1edff','#eef2ff'],line:['#dcd8f5','#e5dafa','#e4dff4','#e0e7ff']};

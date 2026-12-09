@@ -374,11 +374,11 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         
         textSpan.innerText = "Tersalin!";
         btn.classList.remove('bg-[#2451B8]', 'hover:bg-[#537ED7]');
-        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        btn.classList.add('bg-[color:var(--f4-color-green)]', 'hover:bg-emerald-500');
         
         (0,__f4.globals.setTimeout)(() => {
           textSpan.innerText = "Salin Norek";
-          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+          btn.classList.remove('bg-[color:var(--f4-color-green)]', 'hover:bg-emerald-500');
           btn.classList.add('bg-[#2451B8]', 'hover:bg-[#537ED7]');
         }, 2000);
       }).catch(err => {
@@ -720,10 +720,10 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
     let typeLabel = 'KEGIATAN WARGA';
 
     if(item.isBank){
-      badgeBg='bg-emerald-50 text-emerald-900 border-emerald-200';
+      badgeBg='bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] border-[color:var(--f4-color-green-line)]';
       typeLabel='BANK SAMPAH';
     } else if (isGorol) {
-      badgeBg = 'bg-amber-100 text-amber-900 border-amber-200';
+      badgeBg = 'bg-[color:var(--f4-color-yellow-accent)] text-[color:var(--f4-color-yellow-ink)] border-amber-200';
       typeLabel = 'GOROL / KERJA BAKTI';
     } else if (isArisan) {
       badgeBg = 'bg-[#DFE9FC] text-[#183575] border-[#DFE9FC]';
@@ -1303,11 +1303,11 @@ async function salinLinkAgenda(date) {
       let textJumlah = '';
 
       if (kategori.toLowerCase() === 'pemasukan') {
-        badgeKategori = `<span class="px-2.5 py-1 text-sm bg-emerald-100 text-emerald-800 rounded">Pemasukan</span>`;
-        textJumlah = `<span class="text-emerald-600 font-semibold">+ ${formatRupiah(jumlah)}</span>`;
+        badgeKategori = `<span class="px-2.5 py-1 text-sm bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] rounded">Pemasukan</span>`;
+        textJumlah = `<span class="text-[color:var(--f4-color-green)] font-semibold">+ ${formatRupiah(jumlah)}</span>`;
       } else {
-        badgeKategori = `<span class="px-2.5 py-1 text-sm bg-rose-100 text-rose-800 rounded">Pengeluaran</span>`;
-        textJumlah = `<span class="text-rose-600 font-semibold">- ${formatRupiah(jumlah)}</span>`;
+        badgeKategori = `<span class="px-2.5 py-1 text-sm bg-[color:var(--f4-color-red-soft)] text-[color:var(--f4-color-red-active)] rounded">Pengeluaran</span>`;
+        textJumlah = `<span class="text-[color:var(--f4-color-red)] font-semibold">- ${formatRupiah(jumlah)}</span>`;
       }
 
       return `
@@ -1360,9 +1360,9 @@ async function salinLinkAgenda(date) {
       const namaBlok = row[keys[1]] || '-';
       const statusRaw = (row[keys[2]] || '').toString().trim();
 
-      let statusBadge = `<span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-800 rounded">Belum</span>`;
+      let statusBadge = `<span class="px-2 py-0.5 text-xs bg-[color:var(--f4-color-yellow-accent)] text-[color:var(--f4-color-yellow-ink)] rounded">Belum</span>`;
       if (statusRaw.toLowerCase().includes('sudah') || statusRaw.toLowerCase().includes('selesai') || statusRaw.toLowerCase().includes('lunas')) {
-        statusBadge = `<span class="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-800 font-semibold rounded"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><path d="m5 12 4 4L19 6"/></svg> Sudah</span>`;
+        statusBadge = `<span class="px-2 py-0.5 text-xs bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] font-semibold rounded"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><path d="m5 12 4 4L19 6"/></svg> Sudah</span>`;
       }
 
       let rowBg = '';
@@ -1505,7 +1505,7 @@ async function salinLinkAgenda(date) {
       if (label) label.innerText = `Saldo ${monthNames[m.month]} ${m.year}`;
       if (value) {
         value.innerText = formatRupiah(saldoBulan);
-        value.classList.toggle('text-rose-300', saldoBulan < 0);
+        value.classList.toggle('text-[color:var(--f4-color-red-on-dark)]', saldoBulan < 0);
         value.classList.toggle('text-white', saldoBulan >= 0);
       }
     }
@@ -2153,10 +2153,10 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       let statusBadge = `<span class="px-2 py-0.5 text-xs bg-slate-100 text-slate-400 rounded">-</span>`;
 
       if (totalHarga > 0 && nominalMasuk >= totalHarga) {
-        statusBadge = `<span class="px-2 py-0.5 text-xs bg-emerald-100 text-emerald-800 font-semibold rounded">Lunas</span>`;
+        statusBadge = `<span class="px-2 py-0.5 text-xs bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)] font-semibold rounded">Lunas</span>`;
       } else if (nominalMasuk > 0 && totalHarga > 0) {
         const persen = __f4.globals.Math.min(99, __f4.globals.Math.round((nominalMasuk / totalHarga) * 100));
-        statusBadge = `<span class="px-2 py-0.5 text-xs bg-amber-100 text-amber-800 font-semibold rounded">DP ${persen}%</span>`;
+        statusBadge = `<span class="px-2 py-0.5 text-xs bg-[color:var(--f4-color-yellow-accent)] text-[color:var(--f4-color-yellow-ink)] font-semibold rounded">DP ${persen}%</span>`;
       }
 
       if (!f4CanReadKas()) statusBadge = '<span class="px-2 py-0.5 text-xs bg-slate-100 text-slate-600 rounded">Terdaftar</span>';
@@ -3233,8 +3233,8 @@ function agendaDescriptionTime(description){
     const f4ProjectType=(value)=>(0,__f4.globals.String)(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');
     const f4ProjectBadge=(value)=>{
       const st=(0,__f4.globals.String)(value||'').toLowerCase();
-      if(st.includes('selesai'))return 'bg-emerald-100 text-emerald-800';
-      if(st.includes('dana')||st.includes('dp')||st.includes('cicil'))return 'bg-amber-100 text-amber-800';
+      if(st.includes('selesai'))return 'bg-[color:var(--f4-color-green-soft)] text-[color:var(--f4-color-green-active)]';
+      if(st.includes('dana')||st.includes('dp')||st.includes('cicil'))return 'bg-[color:var(--f4-color-yellow-accent)] text-[color:var(--f4-color-yellow-ink)]';
       return 'bg-[#DFE9FC] text-[#183575]';
     };
     function f4ProjectCardEl(tag,cls,text){

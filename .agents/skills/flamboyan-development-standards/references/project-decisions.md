@@ -143,3 +143,7 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Pencairan anggota — 9 Desember 2026 (koreksi)
 - Tahap input nominal harus diupayakan terlihat utuh dalam satu viewport desktop, termasuk tombol Lanjutkan; padatkan whitespace, bukan font atau area sentuh keypad. Pilihan nominal cepat (10.000, 25.000, 50.000, Semua) tepat di tengah terhadap nominal/keypad, lebar mengikuti isi. Pada viewport kecil atau zoom besar tetap boleh scroll alami; jangan memotong isi. Pertahankan validasi saldo, status disabled dan alur konfirmasi.
+
+
+## Warna semantik Portal Utama dan Bank Sampah — 9 Desember 2026
+- Pemasukan/hasil positif/lunas memakai token Emerald Green #07875E; pengeluaran/koreksi negatif/sisa kekurangan memakai merah #D43D32; label status DP/Produksi memakai turunan kuning dengan teks gelap terbaca. Badge kategori memakai soft background dan turunan teks gelap sesuai warna semantik. Pada kartu berlatar biru, nilai negatif memakai merah terang yang cukup kontras. Legenda kalender: label netral seragam; titik kegiatan biru, kerja bakti kuning, bank sampah hijau. Bank Sampah: sidebar, profil, kartu saldo, quick actions, toggle aktif mengambil primer yang sama, termasuk jika Studio mengatur warna khusus; migrasikan nilai lama #087c6c hanya bila persis nilai default lama. Warna seri grafik dan logo tetap.
