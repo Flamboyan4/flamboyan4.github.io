@@ -1,13 +1,13 @@
 /* Pembukuan Flamboyan 4 — navigasi dan form operasional ringkas.
    Satu pemilik gaya untuk komponen f4-book-*, tanpa . */
 #group-nav-dataacuan .tabs-scroll{align-items:center}
-.f4-book-admin-tools{margin-top:8px;display:inline-block;color:#685b83;font-size:12px}
+.f4-book-admin-tools{margin-top:8px;display:inline-block;color:#475569;font-size:12px}
 .f4-book-admin-tools summary{cursor:pointer;font-weight:700;padding:5px 0}
 .f4-book-admin-tools[open] .f4-book-admin-link{display:block;margin-top:6px}
-.f4-book-admin-link{border-radius:9px;border:1px solid #ded3f8;padding:7px 11px;background:#fff;color:#5f35a7;font:700 12px/1.3 system-ui;cursor:pointer}
+.f4-book-admin-link{border-radius:9px;border:1px solid #DFE9FC;padding:7px 11px;background:#fff;color:#2451B8;font:700 12px/1.3 system-ui;cursor:pointer}
 .f4-book-legacy-controls{display:none}
 #tab-input .f4-book-period-controls{align-items:start}
-#tab-input .f4-book-period-controls .f4-book-period-title{grid-column:1/-1;display:block;font-size:13px;font-weight:800;color:#37265d;line-height:1.3}
+#tab-input .f4-book-period-controls .f4-book-period-title{grid-column:1/-1;display:block;font-size:13px;font-weight:800;color:#183575;line-height:1.3}
 #tab-input .f4-book-shortage>summary{cursor:pointer;list-style:none;align-items:center}
 #tab-input .f4-book-shortage>summary::-webkit-details-marker{display:none}
 #tab-input .f4-book-shortage>summary::after{content:"";display:inline-block;flex:none;width:17px;height:17px;margin-left:6px;background:#885d20;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .18s}
@@ -38,12 +38,12 @@ main > section.f4-book-workspace > .group-nav:not(.hidden){
 }
 main > section.f4-book-workspace > .tab-panel:not(.hidden){border-radius:0 0 17px 17px}
 main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-panel:not(.hidden){border-radius:17px}
-#book-context-nav{padding:12px 16px;border-bottom:1px solid #eee9f4;min-width:0}
+#book-context-nav{padding:12px 16px;border-bottom:1px solid #E2E8F0;min-width:0}
 #book-context-nav.hidden,#book-context-nav .hidden,#book-history-picker.hidden,.book-all-history-shortcut.hidden{display:none}
 .book-context-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.book-context-tabs>button[data-book-view]{border:0;border-radius:8px;padding:9px 12px;color:#655a77;font:600 13px/1.3 system-ui;white-space:nowrap}
-.book-context-tabs>button.active{color:#7035c9;background:#f0e8fb}
-.book-context-cta,.book-all-history-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#7035c9;border:1px solid #e7dff1;border-radius:9px;background:white;min-height:36px;padding:7px 10px;font:600 12px/1.25 system-ui;white-space:nowrap}
+.book-context-tabs>button[data-book-view]{border:0;border-radius:8px;padding:9px 12px;color:#475569;font:600 13px/1.3 system-ui;white-space:nowrap}
+.book-context-tabs>button.active{color:#2451B8;background:#F2F6FF}
+.book-context-cta,.book-all-history-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#2451B8;border:1px solid #E2E8F0;border-radius:9px;background:white;min-height:36px;padding:7px 10px;font:600 12px/1.25 system-ui;white-space:nowrap}
 .book-context-cta svg,.book-all-history-shortcut svg{width:17px;height:17px;flex:none}
 .book-context-tabs>.book-context-cta{margin-left:auto}
 .book-all-history-shortcut{margin-left:auto}
@@ -55,14 +55,14 @@ main > section.f4-book-workspace:not(:has(> .group-nav:not(.hidden))) > .tab-pan
 
 /* Pembukuan primary controls use the exact same portal token as the sidebar. */
 @media screen{
- body.f4-direct-book :is(main,.edit-modal) :is(.text-violet-500,.text-violet-600,.text-violet-700){color:var(--f4-nav,#7035c9)}
+ body.f4-direct-book :is(main,.edit-modal) :is(.text-violet-500,.text-violet-600,.text-violet-700){color:var(--f4-nav,#2451B8)}
 }
 body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600,
 body.f4-direct-book :is(main,.edit-modal) button:is(.loan-mode-btn,.denda-mode-btn,.kas-jenis-btn,.process-btn,.report-mode-btn,.history-btn).active,
-body.f4-direct-book main .book-primary{background:var(--f4-nav,#7035c9);border-color:var(--f4-nav,#7035c9);color:#fff;box-shadow:none;filter:none}
+body.f4-direct-book main .book-primary{background:var(--f4-nav,#2451B8);border-color:var(--f4-nav,#2451B8);color:#fff;box-shadow:none;filter:none}
 body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:hover,
-body.f4-direct-book main .book-primary:hover{background:var(--f4-nav,#7035c9);box-shadow:none}
-body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{background:#ded4ed;border-color:#ded4ed;color:#68577f;box-shadow:none;cursor:not-allowed}
+body.f4-direct-book main .book-primary:hover{background:var(--f4-nav,#2451B8);box-shadow:none}
+body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{background:#CBD5E1;border-color:#CBD5E1;color:#475569;box-shadow:none;cursor:not-allowed}
 
 /* PC: tabs are attached to the workspace's top edge, not a second toolbar. */
 .book-head-nav{display:none}
@@ -74,7 +74,7 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
  #book-head-input:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.9fr) 40px;gap:4px;align-items:center}
  #book-head-input>button[data-head-key]:is([data-head-key="denda"],[data-head-key="talangan"],[data-head-key="pinjaman"]){display:none}
  #book-head-input>button[data-head-key],.book-input-more>summary{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:40px;padding:8px 3px;border:0;border-radius:8px;background:transparent;color:var(--f4-ui-muted,#586477);font:600 clamp(11px,3.2vw,14px)/1.2 system-ui;white-space:nowrap;cursor:pointer}
- #book-head-input>button.active,.book-input-more.active>summary{background:var(--f4-nav,#7035c9);color:#fff}
+ #book-head-input>button.active,.book-input-more.active>summary{background:var(--f4-nav,#2451B8);color:#fff}
  .book-mobile-iuran-label{display:inline}
  #book-head-input>button[data-head-key="input"]{gap:0}
  .book-input-more{display:block;position:relative;min-width:0}
@@ -84,10 +84,10 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
  .book-input-more[open]>summary svg{transform:rotate(180deg)}
  .book-input-more-options{position:absolute;top:calc(100% + 4px);right:0;z-index:30;min-width:132px;padding:5px;background:#fff;border:1px solid var(--f4-ui-border,#dde3ea);border-radius:9px;box-shadow:0 8px 22px #27314c20}
  .book-input-more-options button{display:block;width:100%;text-align:left;padding:10px;border-radius:6px;color:var(--f4-ui-ink,#23293c);font:600 13px/1.2 system-ui}
- .book-input-more-options button.active{background:var(--f4-nav-tint,#f0e8fb);color:var(--f4-nav,#7035c9)}
- #book-head-input>.book-input-history{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--f4-ui-border,#dde3ea);border-radius:9px;background:#fff;color:var(--f4-nav,#7035c9)}
+ .book-input-more-options button.active{background:var(--f4-nav-tint,#F2F6FF);color:var(--f4-nav,#2451B8)}
+ #book-head-input>.book-input-history{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--f4-ui-border,#dde3ea);border-radius:9px;background:#fff;color:var(--f4-nav,#2451B8)}
  .book-input-history svg{width:21px;height:21px}
- #book-head-input :is(button,summary):focus-visible{outline:2px solid var(--f4-nav,#7035c9);outline-offset:-2px}
+ #book-head-input :is(button,summary):focus-visible{outline:2px solid var(--f4-nav,#2451B8);outline-offset:-2px}
 }
 @media screen and (max-width:360px){.book-mobile-iuran-label{display:none}}
 @media screen and (min-width:1024px){
@@ -98,10 +98,10 @@ body.f4-direct-book :is(main,.edit-modal) button.bg-violet-600:disabled{backgrou
  body.f4-direct-book main>#page-heading .book-head-nav:not(.hidden){display:flex;min-width:0;max-width:100%;margin-left:auto}
  .book-head-tabs:not(.hidden){display:flex;align-items:flex-end;justify-content:flex-end;gap:3px;min-width:0;flex-wrap:wrap}
  .book-head-tabs.hidden{display:none}
- .book-head-tabs>button{position:relative;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:9px 11px;border:1px solid var(--f4-nav,#7035c9);border-radius:9px 9px 0 0;background:var(--f4-nav,#7035c9);color:#fff;font:600 12px/1.2 system-ui;box-shadow:none}
+ .book-head-tabs>button{position:relative;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:9px 11px;border:1px solid var(--f4-nav,#2451B8);border-radius:9px 9px 0 0;background:var(--f4-nav,#2451B8);color:#fff;font:600 12px/1.2 system-ui;box-shadow:none}
  #book-head-input>.book-input-history{display:none}
- .book-head-tabs>button.active{z-index:2;background:#fff;color:var(--f4-nav,#7035c9);border-color:var(--f4-ui-border,#e7e0f1);border-bottom-color:#fff;margin-bottom:-1px;min-height:39px}
- .book-head-tabs>button:focus-visible{outline:2px solid var(--f4-nav,#7035c9);outline-offset:-3px}
+ .book-head-tabs>button.active{z-index:2;background:#fff;color:var(--f4-nav,#2451B8);border-color:var(--f4-ui-border,#E2E8F0);border-bottom-color:#fff;margin-bottom:-1px;min-height:39px}
+ .book-head-tabs>button:focus-visible{outline:2px solid var(--f4-nav,#2451B8);outline-offset:-3px}
  body.f4-direct-book main:has(.book-head-nav:not(.hidden))>.f4-book-workspace{border-top-right-radius:0}
  body.f4-direct-book main #book-context-nav{display:none}
  body.f4-direct-book main #group-nav-dataacuan>.tabs-scroll{display:none}

@@ -1,11 +1,11 @@
 /* Shared visual language for Bank Sampah and Superadmin; no changes to data or access. */
 @media screen {
 html:has(#v11Public),html:has(#f4-account-page){background:#fff}
-:root{--modern-ink:var(--f4-ui-ink,#23293c);--modern-muted:var(--f4-ui-muted,#586477);--modern-line:#e3ebee;--modern-green:var(--f4-color-green,#07875E);--modern-purple:#6650cc}
+:root{--modern-ink:var(--f4-ui-ink,#23293c);--modern-muted:var(--f4-ui-muted,#586477);--modern-line:#e3ebee;--modern-green:var(--f4-color-green,#07875E);--modern-purple:#2451B8}
 body:has(#v11Public),body:has(#f4-account-page){color:var(--modern-ink);-webkit-font-smoothing:antialiased}
 body:has(#v11Public):not(.f4-bank-app-admin),body:has(#f4-account-page){background:#fff}
 body:has(#v11Public){--forest:#43a047;--leaf:#8bc24a;--sage:#e7f7d3;--cream:#fff;--ink:#173d2d;--muted:#556f62;--line:#e1ede5;--f4-nav:#087c6c;--f4-nav-tint:#e3f6f1}
-body:has(#f4-account-page){--blue:#6650cc;--navy:#28334b;--tint:#f1edff;--edge:#e4e7ef;--muted:#69748b;--work-bg:#fff;--work-accent:#6650cc;--work-tint:#f1edff;--work-line:#e4e7ef;--work-text:#28334b}
+body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#e4e7ef;--muted:#69748b;--work-bg:#fff;--work-accent:#2451B8;--work-tint:#F2F6FF;--work-line:#e4e7ef;--work-text:#28334b}
 /* Semua submenu Superadmin memakai satu tone ungu; Portal Bank Sampah tetap hijau pada aplikasinya sendiri. */
 /* White content surfaces, colour reserved for icons, navigation and useful status. */
 #f4-account-page:not([hidden]),#f4-account-page>main,#v11Public,#v18PublicContent,#dashboardView,.shell,.content{background:#fff}
@@ -157,7 +157,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 #dashboardView .v14-kpi:before{content:'';display:block;width:34px;height:34px;border-radius:var(--f4-panel-radius,12px);margin-bottom:10px;background:#e3f8ef url('/assets/icons/bank.svg?v=lucide-recycle-20261027') center/20px no-repeat}
 #dashboardView .v14-kpi:nth-child(2):before{background-color:#e8f2ff;background-image:url('/assets/icons/user.svg')}
 #dashboardView .v14-kpi:nth-child(3):before{background-color:#fff1dc;background-image:url('/assets/icons/cash.svg')}
-#dashboardView .v14-kpi:nth-child(4):before{background-color:#f0eaff;background-image:url('/assets/icons/calendar.svg')}
+#dashboardView .v14-kpi:nth-child(4):before{background-color:#F7F9FC;background-image:url('/assets/icons/calendar.svg')}
 #dashboardView .v14-kpi strong{font-size:24px;letter-spacing:-.5px;color:#224539}
 #dashboardView .v14-extra small,#dashboardView .v14-kpi small{font-size:12px}
 
@@ -241,7 +241,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   font-weight:700;color:#277358
  }
  #f4-account-page table.f4-mobile-card-table .f4-card-detail-toggle{
-  background:#f8f7ff;color:#6553b7;border-color:#e6e1f7
+  background:#F7F9FC;color:#537ED7;border-color:#F2F6FF
  }
  table.f4-mobile-card-table td input,table.f4-mobile-card-table td select{
   min-width:0;max-width:100%;width:100%;box-sizing:border-box
@@ -269,7 +269,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 }
 #dashboardView .f4-bank-quick button{background:#effaf3;color:#117452;border:1px solid #d7ede0;
  border-radius:11px;min-height:38px;padding:9px 12px;font-size:12px;font-weight:750}
-#dashboardView .f4-bank-quick button:nth-child(2){background:#f5f1ff;color:#6850bc;border-color:#e8e1fd}
+#dashboardView .f4-bank-quick button:nth-child(2){background:#F7F9FC;color:#537ED7;border-color:#F2F6FF}
 #dashboardView .f4-trend{margin:16px 0 20px;padding:17px;border:1px solid #e1ebe5;border-radius:var(--f4-panel-radius,12px);background:#fff}
 #dashboardView .f4-trend h3{font-size:16px;letter-spacing:-.2px;color:#264c3d;margin:0 0 3px}
 #dashboardView .f4-trend p{font-size:12px;color:#708176;margin:0 0 16px}
@@ -335,7 +335,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
  #f4-account-page table.f4-mobile-card-table .f4-card-detail-toggle,
  #dashboardView table.f4-mobile-card-table .f4-card-detail-toggle{
-   background:#f5f1ff;border:1px solid #ded7f6;color:#6751b3
+   background:#F7F9FC;border:1px solid #F2F6FF;color:#537ED7
  }
  #v11Public table.f4-mobile-card-table .f4-card-detail-toggle{
    background:#ecfaf3;border:1px solid #cde8d8;color:#07875E
@@ -591,8 +591,8 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
  #f4-account-page .f4-compact-super-card>.f4-card-detail-toggle{
   display:grid;place-items:center;flex:none;
-  background:#f4f0ff;color:#6652b6;
-  border:1px solid #e6e0fa;border-radius:var(--f4-panel-radius,12px);padding:0
+  background:#F7F9FC;color:#537ED7;
+  border:1px solid #F2F6FF;border-radius:var(--f4-panel-radius,12px);padding:0
  ;margin-left:auto;
 
   grid-column:2;grid-row:1;order:unset;
@@ -775,15 +775,15 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  display:block;font-size:12px;font-weight:550;color:#748396;margin-top:4px
 }
 #f4-account-page .f4-jersey-group-total{
- font-weight:800;font-size:13px;color:#6454ad;white-space:nowrap
+ font-weight:800;font-size:13px;color:#537ED7;white-space:nowrap
 }
 #f4-account-page .f4-jersey-group-head::after{
  content:'';width:9px;height:9px;justify-self:center;
- border-right:2px solid #735fc2;border-bottom:2px solid #735fc2;transform:rotate(45deg);transition:transform .16s
+ border-right:2px solid #537ED7;border-bottom:2px solid #537ED7;transform:rotate(45deg);transition:transform .16s
 }
 #f4-account-page .f4-jersey-group[open]>.f4-jersey-group-head::after{transform:rotate(225deg)}
 #f4-account-page .f4-jersey-group[open]>.f4-jersey-group-head{
- background:#faf9ff;border-bottom:1px solid #ece8f8
+ background:#faf9ff;border-bottom:1px solid #E2E8F0
 }
 #f4-account-page .f4-jersey-group-body{
  display:grid;gap:9px;padding:13px;background:#fcfcff
@@ -804,8 +804,8 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  display:block;color:#8590a0;font-size:11px;margin-top:4px;line-height:1.5
 }
 #f4-account-page .f4-jersey-person-head::after{
- content:'';width:9px;height:9px;justify-self:center;border-right:2px solid #7160b6;
- border-bottom:2px solid #7160b6;transform:rotate(45deg);transition:transform .16s
+ content:'';width:9px;height:9px;justify-self:center;border-right:2px solid #537ED7;
+ border-bottom:2px solid #537ED7;transform:rotate(45deg);transition:transform .16s
 }
 #f4-account-page .f4-jersey-person[open]>.f4-jersey-person-head::after{transform:rotate(225deg)}
 #f4-account-page .f4-jersey-person-detail{
@@ -1222,10 +1222,10 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  border:1px solid #e0e5ee;background:#fcfdff;border-radius:12px;cursor:pointer;
  margin:0;min-width:0
 }
-.f4-jersey-print-choice:has(input:checked){border-color:#9f96ec;background:#f7f5ff}
+.f4-jersey-print-choice:has(input:checked){border-color:#BCCFF6;background:#F7F9FC}
 .f4-jersey-print-choice input{
  width:18px;height:18px;min-width:18px;margin:2px 0 0;
- accent-color:#6653ce;cursor:pointer
+ accent-color:#537ED7;cursor:pointer
 }
 .f4-jersey-print-choice>span{min-width:0}
 .f4-jersey-print-choice strong{display:block;font-size:14px;font-weight:800;color:#263752;line-height:1.4}
@@ -1236,7 +1236,7 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  white-space:normal;cursor:pointer
 }
 .f4-jersey-print-cancel{border:1px solid #dfe4ed;background:#fff;color:#52647c}
-.f4-jersey-print-submit{border:1px solid #6454cc;background:#6454cc;color:#fff}
+.f4-jersey-print-submit{border:1px solid #537ED7;background:#537ED7;color:#fff}
 @media(max-width:760px){
  .f4-jersey-print-dialog{padding:19px;border-radius:16px}
  .f4-jersey-print-actions{display:grid;grid-template-columns:1fr 1.4fr}
@@ -1315,7 +1315,7 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  #f4-account-page .f4-jersey-order-form{padding:0}
 }
 /* Newly saved Jersey order stays open and clearly marked in its group. */
-#f4-account-page .f4-jersey-person.f4-jersey-saved{border-color:#8176dc;box-shadow:0 0 0 2px rgba(129,118,220,.15)}
+#f4-account-page .f4-jersey-person.f4-jersey-saved{border-color:#8FADF0;box-shadow:0 0 0 2px rgba(129,118,220,.15)}
 
 /* Jersey operational reconciliation: small text-only summary, not oversized KPI cards. */
 #f4-account-page .f4-jersey-payment-snapshot{

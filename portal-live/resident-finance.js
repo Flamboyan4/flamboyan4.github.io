@@ -398,7 +398,7 @@ async function loadEnvironment(seq){
      hero.append(programPair(programMetric('Total tagihan',money(jersey.tagihan)),programMetric('Sisa tagihan',money(jersey.remaining),'is-out')));item.append(hero);
      const orders=el('div','rp-program-orders'),head=el('div','rp-program-meter-head');head.append(el('span','','Jumlah pesanan'),el('strong','',jersey.orders+' pesanan'));orders.append(head);
      const groups=el('div','rp-program-order-grid'),track=el('div','rp-program-segments');
-     for(const [key,label,color] of [['bapak','Bapak-bapak','#5145cd'],['ibu','Ibu-ibu','#16a36a'],['anak','Anak-anak','#09a6cf']]){
+     for(const [key,label,color] of [['bapak','Bapak-bapak','#2451B8'],['ibu','Ibu-ibu','#16a36a'],['anak','Anak-anak','#09a6cf']]){
       const metric=programMetric(label,String(jersey.groups[key]));const dot=el('span','rp-finance-dot');dot.style.backgroundColor=color;metric.prepend(dot);groups.append(metric);
       if(jersey.groups[key]){const seg=el('span');seg.style.flexGrow=String(jersey.groups[key]);seg.style.backgroundColor=color;seg.title=label+' '+jersey.groups[key];track.append(seg)}
      }

@@ -54,3 +54,5 @@ Dalam chat: "Gunakan skill standar pengembangan Flamboyan 4 untuk [tugas]." Buka
 Definition of done: perubahan nyata sesuai permintaan, tidak menimbulkan regresi desain/fungsi, mengikuti acceptance checklist di engineering-and-release.md, dan status penerapan dilaporkan sesuai bukti.
 
 Warna wajib: gunakan Flamboyan 4 Color System v1.0 pada referensi visual-design; keputusan warna 9 Desember 2026 menggantikan indigo Portal Utama.
+
+Koreksi 9 Desember 2026: konsistensi palet mencakup migrasi aksen ungu lama dari pemilik deklarasi dan konfigurasi Tailwind asli, bukan CSS override. Lihat keputusan terbaru pada standar visual.

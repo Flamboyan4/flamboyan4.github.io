@@ -1406,7 +1406,13 @@ function applyCmsDesign(design){
  const values={...(design?.global||{}),...(design?.[scope]||{})};
  const style=document.documentElement.style;
  for(const [key,[property,min,max]] of Object.entries(cmsDesignFields)){
-  const val=values[key];
+  let val=values[key];
+  // Migrate known obsolete built-in UI colours on read; preserve other custom Studio choices.
+  if(min==='color'&&typeof val==='string'&&scope!=='bank'){
+   const old=val.toLowerCase();
+   const retired={primary:['#5145cd','#4f46e5','#7035c9','#6650cc'],tint:['#edebfa','#eee7ff','#f1edff','#eef2ff'],line:['#dcd8f5','#e5dafa','#e4dff4','#e0e7ff']};
+   if(retired[key]?.includes(old))val={primary:'#2451B8',tint:'#F2F6FF',line:'#DFE9FC'}[key];
+  }
   const valid=min==='color'?typeof val==='string'&&/^#[0-9a-f]{6}$/i.test(val):Number.isInteger(val)&&val>=min&&val<=max;
   if(valid)style.setProperty(property,min==='color'?val:val+'px');
   else style.removeProperty(property);
@@ -1433,7 +1439,7 @@ window.F4LiveStudio={
   // An unpublished site is a valid state: use native defaults, not the draft.
   const published=snapshot.site??null;
   if(!cmsLiveAllowed())throw Error('Sesi tidak lagi memiliki akses.');
-  const module=await import('/portal-live/website-live-editor.js?v=20261209-color-system-v1');
+  const module=await import('/portal-live/website-live-editor.js?v=20261209-color-system-v2');
   if(!cmsLiveAllowed()||cmsLiveSession)throw Error('Sesi editor tidak tersedia.');
   const state={site:structuredClone(site),published,close:null};
   const bridge={

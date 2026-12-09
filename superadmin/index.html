@@ -13,8 +13,8 @@ html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):n
 html[data-f4-starting]{background:#fff}
 html[data-f4-starting] #f4-startup-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box;pointer-events:auto}
 html[data-f4-starting][data-f4-shell="bank"] #f4-startup-screen{color:#087c6c}
-html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#7035c9}
-html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#6650cc}
+html[data-f4-starting][data-f4-shell="book"] #f4-startup-screen{color:#2451B8}
+html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#2451B8}
 #f4-startup-screen .f4-startup-group{display:grid;justify-items:center;gap:14px;max-width:300px}
 #f4-startup-screen .f4-startup-spinner{display:block;width:72px;height:72px;object-fit:contain}
 #f4-startup-screen .f4-startup-message:not(.f4-startup-error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -85,7 +85,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 <title>Pusat Pengelolaan | Flamboyan 4</title>
 
 <style>
-:root{--blue:var(--f4-studio-primary,#6650cc);--navy:#28334b;--tint:var(--f4-studio-tint,#f1edff);--edge:var(--f4-studio-line,#e4e7ef);--muted:#69748b}
+:root{--blue:var(--f4-studio-primary,#2451B8);--navy:#28334b;--tint:var(--f4-studio-tint,#F2F6FF);--edge:var(--f4-studio-line,#e4e7ef);--muted:#69748b}
 body{--work-bg:#fff;--work-accent:var(--blue);--work-tint:var(--tint);--work-line:var(--edge);--work-text:var(--navy)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy);background:#fff}button,input,select,textarea{font:inherit}
 button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -314,7 +314,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page>main .sa-account-count{font-size:11px;white-space:nowrap;margin:0;color:var(--muted)}
 .sa-account-scroll{position:relative;max-height:none;overflow-x:auto;overflow-y:visible;background:#fff}
 .sa-account-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:650px;font-size:12px;table-layout:auto}
-.sa-account-grid th{text-align:left;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.02em;background:#f8f6fe;padding:9px 10px;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);position:static}
+.sa-account-grid th{text-align:left;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.02em;background:#F7F9FC;padding:9px 10px;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);position:static}
 .sa-account-grid th:last-child,.sa-account-grid td:last-child{text-align:right}
 .sa-account-grid td{padding:9px 10px;border-bottom:1px solid var(--edge);color:var(--navy);vertical-align:middle;position:static}
 .sa-account-grid tr:nth-child(even){background:#fdfcff}
@@ -322,7 +322,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-account-grid td small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 .sa-account-role{display:inline-block;background:var(--tint);color:var(--blue);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:750}
 .sa-account-role[data-role="admin"]{background:var(--tint);color:var(--blue)}
-.sa-account-role[data-role="superadmin"]{background:#efe9fd;color:var(--blue)}
+.sa-account-role[data-role="superadmin"]{background:#F7F9FC;color:var(--blue)}
 .sa-account-status{color:#087f5b;font-weight:750}
 .sa-account-status span[data-status="Nonaktif"]{color:#ad5454}
 .sa-account-status span[data-status="Belum aktif"]{color:#a37626}
@@ -339,7 +339,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 /* Master warga: tabel horizontal ringkas; tetap bisa digeser di HP. */
 .sa-resident-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--edge);border-radius:var(--f4-panel-radius,12px);background:white}
 .sa-resident-grid{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}
-.sa-resident-grid th{background:#f7f5ff;color:var(--blue);font-weight:750;text-align:left;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--edge)}
+.sa-resident-grid th{background:#F7F9FC;color:var(--blue);font-weight:750;text-align:left;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--edge)}
 .sa-resident-grid td{padding:10px 12px;border-bottom:1px solid var(--edge);color:var(--navy);vertical-align:middle}
 .sa-resident-grid tr:nth-child(even){background:#fdfcff}
 .sa-resident-grid td:last-child{text-align:right;width:88px}
@@ -348,7 +348,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 /* Shared compact tables; replace the two old overlapping table rule blocks. */
 .f4-obligation-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--edge);border-radius:12px;background:#fff}
 .f4-obligation-grid{border-collapse:collapse;min-width:760px;width:100%;font-size:12px}
-.f4-obligation-grid th{padding:9px 11px;text-align:left;background:#f7f5ff;color:var(--blue);border-bottom:1px solid var(--edge);white-space:nowrap}
+.f4-obligation-grid th{padding:9px 11px;text-align:left;background:#F7F9FC;color:var(--blue);border-bottom:1px solid var(--edge);white-space:nowrap}
 .f4-obligation-grid td{padding:8px 11px;border-bottom:1px solid var(--edge);color:var(--navy);vertical-align:middle}
 .f4-obligation-grid tr:nth-child(even){background:#fdfcff}
 .f4-obligation-grid td:nth-child(2){font-weight:700}
@@ -364,8 +364,8 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .f4-obligation-grid[data-module="obligations"] td:last-child{text-align:center}
 :is(.f4-obligation-grid,.sa-account-grid,.sa-resident-grid,.f4-cms-table) :is(th,td).f4-admin-row-no{box-sizing:border-box;width:38px;min-width:38px;max-width:44px;text-align:center;padding-inline:6px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted,#64748b)}
 .f4-obligation-row-actions{display:flex;justify-content:center;align-items:center;gap:5px;white-space:nowrap}
-.f4-obligation-icon-btn{display:inline-grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border:1px solid var(--edge);border-radius:8px;background:#f8f6fe;color:var(--blue);cursor:pointer}
-.f4-obligation-icon-btn:hover,.f4-obligation-icon-btn:focus-visible{background:#ede8ff;border-color:#bfb0ed}
+.f4-obligation-icon-btn{display:inline-grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border:1px solid var(--edge);border-radius:8px;background:#F7F9FC;color:var(--blue);cursor:pointer}
+.f4-obligation-icon-btn:hover,.f4-obligation-icon-btn:focus-visible{background:#F7F9FC;border-color:#BCCFF6}
 .f4-obligation-icon-danger{color:#ba5f59;background:#fff9f7;border-color:#ecd8d5}
 .f4-obligation-icon-danger:hover,.f4-obligation-icon-danger:focus-visible{background:#ffeae5;border-color:#e6b5b1}
 
@@ -424,7 +424,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 
 .sa-account-grid td:last-child{min-width:158px;white-space:nowrap}
 .sa-account-grid td:last-child button{margin:1px 2px;white-space:nowrap}
-#f4-account-page .sa-account-grid .sa-account-icon-action{box-sizing:border-box;display:inline-grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:8px;vertical-align:middle;background:#fff;border:1px solid var(--f4-nav-line,#dcd8f5)}
+#f4-account-page .sa-account-grid .sa-account-icon-action{box-sizing:border-box;display:inline-grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:8px;vertical-align:middle;background:#fff;border:1px solid var(--f4-nav-line,#DFE9FC)}
 #f4-account-page .sa-account-grid .sa-account-icon-action.sa-account-warning{background:#fff;border-color:#fecaca;color:#dc2626}
 #f4-account-page .sa-account-grid .sa-account-icon-action>svg{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){
@@ -451,8 +451,8 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
-</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-color-system-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261203-desktop-width-v1">
+</style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-color-system-v2"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261209-color-system-v2"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261209-color-system-v2">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -487,7 +487,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261203-compact-numbered-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261209-color-system-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261209-color-system-v2"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261209-color-system-v2"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><img class="f4-startup-spinner" src="/portal-live/flamboyan-loader.svg?v=20261127-iuran-resident-panel-v102" width="72" height="72" alt="" aria-hidden="true"><span class="f4-startup-refresh" aria-hidden="true"></span><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>
@@ -501,5 +501,5 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261208-agenda-duration-v7"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261207-auto-update-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261209-color-system-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script>
 <script src="/portal-live/portal-runtime.js?v=20261204-studio-type-v14"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body></html>

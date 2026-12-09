@@ -144,7 +144,7 @@
 #calendar-days-grid .f4-calendar-day{box-sizing:border-box;display:grid;grid-template-rows:20px 6px;align-content:center;justify-items:center;gap:4px;height:44px;min-width:0;padding:3px 2px;border:1px solid transparent;border-radius:8px;background:transparent;color:#334155;font-weight:400}
 #calendar-days-grid .f4-calendar-number{font-size:14px;font-weight:400;line-height:20px;font-variant-numeric:tabular-nums}
 #calendar-days-grid .f4-calendar-outside{background:transparent;color:#a0a9b7}
-#calendar-days-grid .f4-calendar-today{background:#eeebff;border-color:var(--f4-portal-primary,#2451B8);color:var(--f4-portal-primary,#2451B8)}
+#calendar-days-grid .f4-calendar-today{background:#F2F6FF;border-color:var(--f4-portal-primary,#2451B8);color:var(--f4-portal-primary,#2451B8)}
 #calendar-days-grid .f4-calendar-day[data-agenda-date]{cursor:pointer}
 #calendar-days-grid .f4-calendar-day[data-agenda-date]:focus-visible{outline:2px solid var(--f4-portal-primary,#2451B8);outline-offset:1px}
 #calendar-days-grid .f4-calendar-dots{display:flex;align-items:center;justify-content:center;gap:3px;height:6px}

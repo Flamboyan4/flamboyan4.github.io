@@ -56,7 +56,7 @@ body:not([data-preview-role]) #keuangan .f4-cash-mobile-actions,body[data-previe
   box-shadow:0 5px 16px rgba(34,39,91,.035);
 }
 #keuangan .f4-cash-summary>div:first-child {
-  justify-content:center;gap:7px;background:linear-gradient(125deg,#1C4094 0%,#6550dd 55%,#794ce5 100%);border-color:#2451B8;
+  justify-content:center;gap:7px;background:linear-gradient(125deg,#1C4094 0%,#2451B8 55%,#2451B8 100%);border-color:#2451B8;
 }
 #keuangan .f4-cash-summary .mt-4 {margin-top:8px}
 #keuangan #sisa-saldo{font-size:var(--f4-component-metricFont,1.875rem);line-height:1.2;text-align:var(--f4-component-metricAlign,inherit);overflow-wrap:anywhere}
@@ -129,7 +129,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
 .f4-cash-calendar {
   position:fixed;z-index:30001;width:326px;max-width:calc(100vw - 20px);
   box-sizing:border-box;padding:14px;
-  border:1px solid #dcd7f2;border-radius:16px;
+  border:1px solid #CBD5E1;border-radius:16px;
   background:#fff;color:#2b3652;box-shadow:0 16px 48px rgba(41,35,92,.19);
   font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;
 }
@@ -159,8 +159,8 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
 .f4-cash-calendar-nav>button:hover {background:var(--f4-portal-soft-hover,#DFE9FC)}
 .f4-cash-calendar-selects {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7px}
 .f4-cash-calendar-selects select {
-  min-width:0;height:33px;padding:5px 6px;border:1px solid #e1def1;
-  border-radius:8px;background:#fff;color:#493f91;font-size:12px;font-weight:750;
+  min-width:0;height:33px;padding:5px 6px;border:1px solid #E2E8F0;
+  border-radius:8px;background:#fff;color:#2451B8;font-size:12px;font-weight:750;
 }
 .f4-cash-calendar-weekdays,.f4-cash-calendar-days {
   display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;
@@ -184,13 +184,13 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
 }
 .f4-cash-calendar-footer {
   display:flex;justify-content:space-between;gap:8px;
-  margin-top:12px;padding-top:11px;border-top:1px solid #ebeaf3;
+  margin-top:12px;padding-top:11px;border-top:1px solid #E2E8F0;
 }
 .f4-cash-calendar-footer button {
   min-height:33px;padding:7px 11px;border-radius:9px;
   background:var(--f4-portal-soft,#F2F6FF);color:var(--f4-portal-primary-ink,#183575);font-size:12px;font-weight:750;
 }
-.f4-cash-calendar-footer button:last-child {background:#fff;border:1px solid #e1def1}
+.f4-cash-calendar-footer button:last-child {background:#fff;border:1px solid #E2E8F0}
 .f4-cash-calendar-footer button:hover {background:var(--f4-portal-soft-hover,#DFE9FC)}
 .f4-cash-calendar-backdrop {display:none}
 @media(max-width:767px){
@@ -207,7 +207,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   }
   .f4-cash-calendar-grip {
     display:block;width:42px;height:5px;margin:-10px auto 14px;
-    border-radius:99px;background:#d5d6e2;
+    border-radius:99px;background:#CBD5E1;
   }
   .f4-cash-calendar-header strong {font-size:17px}
   .f4-cash-calendar-day {min-height:42px;font-size:14px}

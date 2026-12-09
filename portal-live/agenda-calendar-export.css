@@ -1,21 +1,21 @@
 /* Shared calendar export and agenda media. */
 .f4-agenda-event-photo{display:block;width:100%;max-height:280px;object-fit:contain;background:#fff;border-radius:10px;margin:0 0 10px}
 .f4-agenda-photo-note{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
-.f4-agenda-export-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid #dddff0;border-radius:9px;background:#fff;color:#5143a5;font:600 13px/1.3 system-ui;white-space:nowrap;cursor:pointer}
+.f4-agenda-export-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid #dddff0;border-radius:9px;background:#fff;color:#2451B8;font:600 13px/1.3 system-ui;white-space:nowrap;cursor:pointer}
 .f4-agenda-export-trigger svg{width:18px;height:18px;flex:none}
-.f4-agenda-export{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1080px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid #e1e3ef;border-radius:16px;background:#fff;color:#292943;box-shadow:0 18px 60px #1d23402e;font:14px/1.4 system-ui}
+.f4-agenda-export{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1080px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid #e1e3ef;border-radius:16px;background:#fff;color:#192B46;box-shadow:0 18px 60px #1d23402e;font:14px/1.4 system-ui}
 .f4-agenda-export::backdrop{background:#18203375}
 .f4-agenda-export *{box-sizing:border-box}
 .f4-agenda-export-head,.f4-agenda-export-controls,.f4-agenda-export-select-head,.f4-agenda-export-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .f4-agenda-export-head{justify-content:space-between;margin:0 0 16px}
 .f4-agenda-export h2{margin:0;font-size:20px;font-weight:750}
-.f4-agenda-export button{width:auto;min-width:0;min-height:36px;padding:7px 11px;border:1px solid #dddff0;border-radius:8px;background:#fff;color:#5143a5;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:none}
+.f4-agenda-export button{width:auto;min-width:0;min-height:36px;padding:7px 11px;border:1px solid #dddff0;border-radius:8px;background:#fff;color:#2451B8;font:600 13px/1.3 system-ui;cursor:pointer;box-shadow:none}
 .f4-agenda-export button[hidden]{display:none}
 .f4-agenda-export button:disabled{opacity:.45;cursor:not-allowed}
 .f4-agenda-export .f4-agenda-export-close{display:grid;place-items:center;padding:7px;border:0}
 .f4-agenda-export-controls{margin:0 0 16px}
 .f4-agenda-export-nav{display:flex;align-items:center;gap:5px}
-.f4-agenda-export .f4-agenda-export-primary{background:#5143a5;border-color:#5143a5;color:#fff}
+.f4-agenda-export .f4-agenda-export-primary{background:#2451B8;border-color:#2451B8;color:#fff}
 .f4-agenda-export-nav strong{font-size:14px;text-align:center;min-width:128px}
 .f4-agenda-export-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:16px;align-items:start}
 .f4-agenda-export-choose,.f4-agenda-export-preview{min-width:0}
@@ -24,7 +24,7 @@
 .f4-agenda-export-select-head button{border:0;padding:4px;min-height:30px;font-size:12px}
 .f4-agenda-export-list{max-height:420px;overflow:auto}
 .f4-agenda-export-option{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8e9f0;padding:10px 2px;cursor:pointer}
-.f4-agenda-export-option input{appearance:auto;flex:0 0 17px;width:17px;height:17px;margin:0;accent-color:#5143a5}
+.f4-agenda-export-option input{appearance:auto;flex:0 0 17px;width:17px;height:17px;margin:0;accent-color:#2451B8}
 .f4-agenda-export-option span{min-width:0;display:grid;gap:3px}
 .f4-agenda-export-option strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
 .f4-agenda-export-option small,.f4-agenda-export-empty,.f4-agenda-export-status{font-size:13px;color:#64748b}

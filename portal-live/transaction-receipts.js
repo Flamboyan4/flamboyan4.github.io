@@ -38,7 +38,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    '#f4-tx-receipt-dialog .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#fff7da;border-color:#e6dfb6;color:#174630;font-size:12px;font-weight:750}' +
    '#f4-tx-receipt-dialog .f4-tx-actions{flex:none;display:flex;gap:9px;padding:12px 16px;justify-content:flex-end;border-top:1px solid #e5e7eb}' +
    '#f4-tx-receipt-dialog .f4-tx-actions button{flex:1}' +
-   '#f4-tx-receipt-dialog .f4-tx-primary{background:#5b21b6;color:#fff;border-color:#5b21b6}' +
+   '#f4-tx-receipt-dialog .f4-tx-primary{background:#2451B8;color:#fff;border-color:#2451B8}' +
    '#f4-tx-receipt-dialog[data-scope=bank] .f4-tx-primary{background:#157347;border-color:#157347}' +
    '#f4-tx-receipt-dialog button:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}';
   __f4.globals.document.head.appendChild(style);

@@ -1,8 +1,8 @@
 /* Pusat Keuangan: satu stylesheet untuk UI; dokumen cetak dibuat terpisah. */
 /* Follow the existing Superadmin accent (purple), rather than a second blue theme. */
 body:has(#f4-account-page){
- --tc-accent:var(--blue,#6650cc);
- --tc-soft:var(--tint,#f1edff);
+ --tc-accent:var(--blue,#2451B8);
+ --tc-soft:var(--tint,#F2F6FF);
  --tc-line:var(--edge,#e4e7ef);
  --tc-ink:var(--navy,#28334b);
  --tc-muted:var(--muted,#69748b);
@@ -88,7 +88,7 @@ body:has(#f4-account-page){
 .tc-report-caption h3{margin:0}
 .tc-report-caption span{font-size:11px;color:var(--tc-muted)}
 .tc-center #tc-view-laporan{gap:0;border:1px solid var(--tc-line);border-radius:var(--f4-panel-radius,12px);padding:0 16px;background:#fff}
-.tc-report-options{display:grid;gap:10px;align-content:start;min-width:0;padding:12px 0;border-bottom:1px solid #eee9f5}
+.tc-report-options{display:grid;gap:10px;align-content:start;min-width:0;padding:12px 0;border-bottom:1px solid #E2E8F0}
 .tc-report-options h3{font-size:14px;font-weight:800;color:var(--tc-ink)}
 .tc-report-options-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .tc-report-options .tc-report-options-head h3{margin:0;line-height:1.4}
@@ -109,7 +109,7 @@ body:has(#f4-account-page){
  .tc-report-actions{margin:0}
  .tc-report-actions>*{flex:1 1 135px}
 }
-.tc-center #tc-view-laporan .tc-history-panel{padding:12px 0 8px;border:0;border-top:1px solid #eee9f5;border-radius:0;background:transparent}
+.tc-center #tc-view-laporan .tc-history-panel{padding:12px 0 8px;border:0;border-top:1px solid #E2E8F0;border-radius:0;background:transparent}
 .tc-history-panel>h3{margin-bottom:10px}
 /* Laporan desktop tetap tabel; versi HP memiliki list transaksi sendiri. */
 .tc-mobile-history,.tc-opening-mobile{display:none}
@@ -193,7 +193,7 @@ body:has(#f4-account-page){
 .tc-review-meta{display:grid;gap:3px;min-width:0}
 .tc-review-meta strong{font-size:12px;color:#2d5369}
 .tc-review-meta span{font-size:11px;color:#607e8b;overflow-wrap:anywhere}
-.tc-review-meta small{display:inline-block;width:max-content;max-width:100%;font-size:10px;font-weight:700;color:#65518f}
+.tc-review-meta small{display:inline-block;width:max-content;max-width:100%;font-size:10px;font-weight:700;color:#2451B8}
 .tc-review-meta .tc-same-day{width:auto;color:#98531a}
 .tc-review-meta .tc-source-date{font-size:10px;color:#526b83}
 .tc-review-row select{width:100%;min-width:0;min-height:37px;border:1px solid #cadce8;border-radius:8px;font:500 var(--f4-input-font,14px) system-ui;background:#fff;color:#284b63;padding:7px}
@@ -264,17 +264,17 @@ body:has(#f4-account-page){
 .tc-date-trigger:focus-visible{outline:2px solid var(--tc-accent);outline-offset:2px}
 .tc-date-icon{width:17px;height:17px}
 .tc-date-overlay{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(26,20,50,.43);padding:12px}
-.tc-date-dialog{background:#fff;color:#30244b;border:1px solid #dfd5f4;border-radius:16px;padding:14px;width:min(340px,calc(100vw - 24px));box-shadow:0 15px 45px rgba(35,21,72,.2);max-height:calc(100dvh - 24px);overflow:auto}
+.tc-date-dialog{background:#fff;color:#192B46;border:1px solid #DFE9FC;border-radius:16px;padding:14px;width:min(340px,calc(100vw - 24px));box-shadow:0 15px 45px rgba(35,21,72,.2);max-height:calc(100dvh - 24px);overflow:auto}
 .tc-date-nav{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
 .tc-date-nav strong{font-size:16px;color:var(--tc-accent)}
-.tc-date-nav button,.tc-date-footer button{border:0;background:#f1ecfa;color:var(--tc-accent);border-radius:9px;cursor:pointer;font-weight:750;min-height:36px;padding:7px 12px}
+.tc-date-nav button,.tc-date-footer button{border:0;background:#F7F9FC;color:var(--tc-accent);border-radius:9px;cursor:pointer;font-weight:750;min-height:36px;padding:7px 12px}
 .tc-date-nav button{font-size:22px;min-width:38px}
 .tc-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.tc-date-week{color:#807790;font-size:11px;font-weight:750;text-align:center;padding:7px 0}
-.tc-date-day{min-width:0;min-height:38px;background:#fff;border:0;border-radius:9px;color:#352b47;font-size:14px;font-weight:650;cursor:pointer}
-.tc-date-day:hover,.tc-date-day:focus-visible{background:#eee7fa;outline:0}
+.tc-date-week{color:#64748B;font-size:11px;font-weight:750;text-align:center;padding:7px 0}
+.tc-date-day{min-width:0;min-height:38px;background:#fff;border:0;border-radius:9px;color:#192B46;font-size:14px;font-weight:650;cursor:pointer}
+.tc-date-day:hover,.tc-date-day:focus-visible{background:#F2F6FF;outline:0}
 .tc-date-day.selected{background:var(--tc-accent);color:#fff}
-.tc-date-footer{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #ede8f6}
+.tc-date-footer{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #E2E8F0}
 @media(max-width:760px){
  .tc-bulk-bar{padding:10px;gap:8px}
  .tc-bulk-intro{flex-basis:100%}
@@ -322,11 +322,11 @@ body:has(#f4-account-page){
  .tc-center .tc-overview .tc-stat span{display:none}
  .tc-center .tc-view-nav{
   scroll-margin-top:75px;grid-template-columns:repeat(3,minmax(0,1fr));
-  padding:3px;gap:3px;background:#f7f4fd;border:1px solid #ece6f8;border-radius:13px
+  padding:3px;gap:3px;background:#F7F9FC;border:1px solid #F2F6FF;border-radius:13px
  }
  .tc-center .tc-view-btn{
   min-height:42px;padding:7px 5px;border:0;border-radius:var(--f4-panel-radius,12px);gap:5px;
-  font-size:11.5px;color:#726d81
+  font-size:11.5px;color:#475569
  }
  .tc-center .tc-view-btn img{width:17px;height:17px}
  .tc-center .tc-view-btn.is-active{
@@ -345,7 +345,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-saldo .tc-ownership h3{font-size:14px}
  .tc-center #tc-view-saldo .tc-fund-balance-summary{min-height:48px;padding:10px 0}
  .tc-center #tc-view-saldo .tc-fund-manage{
-  border:0;border-top:1px solid #eee9f5;border-radius:0 0 16px 16px;background:transparent
+  border:0;border-top:1px solid #E2E8F0;border-radius:0 0 16px 16px;background:transparent
  }
  .tc-center #tc-view-saldo .tc-fund-manage>summary{
   min-height:43px;padding:12px 14px;font-size:12px;font-weight:750;color:var(--tc-accent)
@@ -357,7 +357,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-saldo .tc-balance-breakdown>div{
   padding:5px 6px;border-radius:0;background:transparent;gap:2px
  }
- .tc-center #tc-view-saldo .tc-balance-breakdown>div+div{border-left:1px solid #eee9f5}
+ .tc-center #tc-view-saldo .tc-balance-breakdown>div+div{border-left:1px solid #E2E8F0}
  /* Transactions: form and recent activity inside the same surface. */
  .tc-center #tc-view-transaksi .tc-transaksi-layout{
   display:grid;grid-template-columns:minmax(0,1fr);gap:0;
@@ -381,7 +381,7 @@ body:has(#f4-account-page){
  }
  .tc-center #tc-view-transaksi .tc-mutation-panel[open]>summary::after{transform:rotate(0)}
  .tc-center #tc-view-transaksi .tc-mutation-panel[open]>summary{
-  margin-bottom:11px;padding-bottom:9px;border-bottom:1px solid #eee9f5
+  margin-bottom:11px;padding-bottom:9px;border-bottom:1px solid #E2E8F0
  }
  .tc-center #tc-view-transaksi .tc-form{display:grid;gap:11px;min-width:0;margin:0}
  .tc-center #tc-view-transaksi .tc-form-grid{
@@ -397,13 +397,13 @@ body:has(#f4-account-page){
  }
  .tc-center #tc-view-transaksi .tc-form-grid>.tc-field{
   display:grid;gap:5px;min-width:0;
-  font-size:11px;line-height:1.2;font-weight:700;color:#7b7488
+  font-size:11px;line-height:1.2;font-weight:700;color:#475569
  }
  .tc-center #tc-view-transaksi .tc-form-grid>.tc-field[hidden]{display:none}
  .tc-center #tc-view-transaksi .tc-field :is(input,select){
   width:100%;min-width:0;height:43px;min-height:43px;
-  border:1px solid #e2dcea;border-radius:10px;background:#fff;
-  padding:0 10px;font-size:var(--f4-input-font,14px);font-weight:550;line-height:1.25;color:#332845
+  border:1px solid #CBD5E1;border-radius:10px;background:#fff;
+  padding:0 10px;font-size:var(--f4-input-font,14px);font-weight:550;line-height:1.25;color:#192B46
  }
  .tc-center #tc-view-transaksi .tc-field select{
   white-space:nowrap;text-overflow:ellipsis;overflow:hidden
@@ -411,15 +411,15 @@ body:has(#f4-account-page){
  .tc-center #tc-view-transaksi .tc-date-trigger{
   display:flex;align-items:center;justify-content:space-between;
   width:100%;min-width:0;height:43px;min-height:43px;gap:5px;
-  padding:0 9px;border:1px solid #e2dcea;border-radius:var(--f4-panel-radius,12px);
-  font-size:var(--f4-input-font,14px);font-weight:600;color:#332845;background:#fff
+  padding:0 9px;border:1px solid #CBD5E1;border-radius:var(--f4-panel-radius,12px);
+  font-size:var(--f4-input-font,14px);font-weight:600;color:#192B46;background:#fff
  }
  .tc-center #tc-view-transaksi .tc-date-trigger>span{
   display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
  }
  .tc-center #tc-view-transaksi .tc-date-icon{width:16px;height:16px;flex:none}
  .tc-center #tc-view-transaksi .tc-form-help{
-  margin:0;padding:0;font-size:11px;line-height:1.4;color:#766c82
+  margin:0;padding:0;font-size:11px;line-height:1.4;color:#475569
  }
  .tc-center #tc-view-transaksi .tc-form-help[hidden]{display:none}
  .tc-center #tc-view-transaksi .tc-form-grid>.tc-primary{
@@ -433,7 +433,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-transaksi .tc-form>.tc-status:empty{display:none}
 
  .tc-center #tc-view-transaksi .tc-recent{
-  padding:12px 14px 6px;border:0;border-top:1px solid #eee9f5;
+  padding:12px 14px 6px;border:0;border-top:1px solid #E2E8F0;
   border-radius:0 0 16px 16px;background:transparent
  }
  .tc-center #tc-view-transaksi .tc-recent .tc-section-head{margin-bottom:5px}
@@ -448,7 +448,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-transaksi .tc-recent-row small{font-size:11px;line-height:1.25}
  .tc-center #tc-view-transaksi .tc-recent-row b{font-size:12px;flex:none}
  .tc-center #tc-view-transaksi .tc-review-fold>summary{
-  border-radius:var(--f4-panel-radius,12px);padding:11px 13px;color:var(--tc-accent);background:#faf8ff
+  border-radius:var(--f4-panel-radius,12px);padding:11px 13px;color:var(--tc-accent);background:#F7F9FC
  }
  /* Laporan: one frame with archive control and a readable list. */
  .tc-center #tc-view-laporan{
@@ -458,7 +458,7 @@ body:has(#f4-account-page){
   display:grid;grid-template-columns:minmax(0,1fr);gap:0
  }
  .tc-center #tc-view-laporan .tc-report-top .tc-report-head{
-  min-height:55px;padding:12px 0;border:0;border-bottom:1px solid #eee9f5;border-radius:0
+  min-height:55px;padding:12px 0;border:0;border-bottom:1px solid #E2E8F0;border-radius:0
  }
  .tc-center #tc-view-laporan .tc-report-caption span{display:none}
  .tc-center #tc-view-laporan .tc-report-head h3{font-size:13px;margin:0}
@@ -479,7 +479,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-summary::-webkit-details-marker{display:none}
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-summary::after{
   content:"";position:absolute;right:3px;top:50%;
-  width:7px;height:7px;border-right:2px solid #7c5ab9;border-bottom:2px solid #7c5ab9;
+  width:7px;height:7px;border-right:2px solid #537ED7;border-bottom:2px solid #537ED7;
   transform:translateY(-65%) rotate(45deg);transition:transform .15s
  }
  .tc-center #tc-view-laporan .tc-opening-recap[open]>.tc-opening-summary::after{
@@ -492,19 +492,19 @@ body:has(#f4-account-page){
   color:#344057;font-size:12px;font-weight:800;line-height:1.25
  }
  .tc-center #tc-view-laporan .tc-opening-summary-copy small{
-  color:#8a829a;font-size:10.5px;font-weight:550;line-height:1.25
+  color:#64748B;font-size:10.5px;font-weight:550;line-height:1.25
  }
  .tc-center #tc-view-laporan .tc-opening-summary-total{
-  color:#302447;font-size:12px;white-space:nowrap;font-weight:850;
+  color:#192B46;font-size:12px;white-space:nowrap;font-weight:850;
   font-variant-numeric:tabular-nums;letter-spacing:-.02em
  }
  /* The title explicitly says "Saldo awal (arsip)", so extra explanation is unnecessary on phones. */
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-explain{display:none}
  .tc-center #tc-view-laporan .tc-opening-mobile{
-  margin-top:4px;padding-top:0;border-top:1px solid #f1ebf7
+  margin-top:4px;padding-top:0;border-top:1px solid #E2E8F0
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-item{
-  border-bottom:1px solid #f1ebf7
+  border-bottom:1px solid #E2E8F0
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-item:last-child{border-bottom:0}
  .tc-center #tc-view-laporan .tc-opening-mobile-summary{
@@ -515,31 +515,31 @@ body:has(#f4-account-page){
  .tc-center #tc-view-laporan .tc-opening-mobile-summary::-webkit-details-marker{display:none}
  .tc-center #tc-view-laporan .tc-opening-mobile-summary::after{
   content:"";position:absolute;right:2px;top:50%;
-  width:6px;height:6px;border-right:1.5px solid #8d80a2;border-bottom:1.5px solid #8d80a2;
+  width:6px;height:6px;border-right:1.5px solid #64748B;border-bottom:1.5px solid #64748B;
   transform:translateY(-65%) rotate(45deg);transition:transform .15s
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-item[open]>.tc-opening-mobile-summary::after{
   transform:translateY(-30%) rotate(225deg)
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-summary span{
-  min-width:0;color:#353049;font-size:12px;font-weight:720;overflow-wrap:anywhere
+  min-width:0;color:#183575;font-size:12px;font-weight:720;overflow-wrap:anywhere
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-summary strong{
-  flex:none;color:#302447;font-size:12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums
+  flex:none;color:#192B46;font-size:12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-split{
   display:grid;gap:0;margin:0 0 7px;padding:3px 8px;
-  border-top:1px solid #f6f2fb;background:#faf9fd;border-radius:7px
+  border-top:1px solid #F7F9FC;background:#faf9fd;border-radius:7px
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-item:not([open])>.tc-opening-mobile-split{display:none}
  .tc-center #tc-view-laporan .tc-opening-mobile-split>div{
   display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-split span{
-  color:#847a91;font-size:10.5px;font-weight:600
+  color:#64748B;font-size:10.5px;font-weight:600
  }
  .tc-center #tc-view-laporan .tc-opening-mobile-split strong{
-  color:#423750;font-size:10.5px;font-weight:750;font-variant-numeric:tabular-nums
+  color:#183575;font-size:10.5px;font-weight:750;font-variant-numeric:tabular-nums
  }
  .tc-center #tc-view-laporan .tc-history-panel{padding-bottom:4px}
  .tc-center #tc-view-laporan .tc-history-panel h3{font-size:13px;margin:0 0 3px}
@@ -547,7 +547,7 @@ body:has(#f4-account-page){
  .tc-center #tc-view-laporan .tc-history-table{display:none}
  .tc-center #tc-view-laporan .tc-mobile-history{display:block}
  .tc-center #tc-view-laporan .tc-mobile-history-item{
-  border-bottom:1px solid #eee9f5;background:transparent
+  border-bottom:1px solid #E2E8F0;background:transparent
  }
  .tc-center #tc-view-laporan .tc-mobile-history-item:last-child{border-bottom:0}
  .tc-center #tc-view-laporan .tc-mobile-history-item>summary{
@@ -576,15 +576,15 @@ body:has(#f4-account-page){
  }
  .tc-center #tc-view-laporan .tc-mobile-history-side b.is-income{color:#087b56}
  .tc-center #tc-view-laporan .tc-mobile-history-side b.is-expense{color:#be3843}
- .tc-center #tc-view-laporan .tc-mobile-history-caret{display:inline-flex;color:#8b68bd;transition:transform .15s}
+ .tc-center #tc-view-laporan .tc-mobile-history-caret{display:inline-flex;color:#537ED7;transition:transform .15s}
  .tc-center #tc-view-laporan .tc-mobile-history-caret svg{width:14px;height:14px}
  .tc-center #tc-view-laporan .tc-mobile-history-item[open] .tc-mobile-history-caret{transform:rotate(90deg)}
  .tc-center #tc-view-laporan .tc-mobile-history-detail{
-  display:grid;gap:0;padding:2px 0 10px;border-top:1px solid #f1ebf9
+  display:grid;gap:0;padding:2px 0 10px;border-top:1px solid #E2E8F0
  }
  .tc-center #tc-view-laporan .tc-mobile-history-detail>div{
   display:grid;grid-template-columns:75px minmax(0,1fr);gap:10px;align-items:start;
-  padding:7px 0;border-bottom:1px solid #f5f1fb;
+  padding:7px 0;border-bottom:1px solid #F7F9FC;
   font-size:11px;line-height:1.35
  }
  .tc-center #tc-view-laporan .tc-mobile-history-detail>div:last-child{border-bottom:0}

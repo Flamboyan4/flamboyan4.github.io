@@ -1,4 +1,4 @@
-:root{--bg:#f5f7fb;--ink:#18243b;--soft:#5d697b;--line:#e1e7ee;--card:#fff;--accent:#484dc5;--accent-dark:#232c71;--accent-soft:#eef0ff;--shadow:0 12px 34px #14284812}
+:root{--bg:#f5f7fb;--ink:#18243b;--soft:#5d697b;--line:#e1e7ee;--card:#fff;--accent:#537ED7;--accent-dark:#232c71;--accent-soft:#eef0ff;--shadow:0 12px 34px #14284812}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif}body.theme-bank{--accent:#14815a;--accent-dark:#074b3d;--accent-soft:#eaf8f1;--bg:#f4f9f6}body.theme-book{--accent:#bf5b18;--accent-dark:#78340b;--accent-soft:#fff1e5;--bg:#fff9f4}body.theme-account{--accent:#3a62b4;--accent-dark:#243a69;--accent-soft:#edf3ff}
 a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}[hidden]{display:none}
 .topbar{background:#14223c;color:#fff;position:sticky;top:0;z-index:15;border-bottom:1px solid #ffffff18}.top-inner{max-width:1180px;margin:auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 24px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:850;white-space:nowrap}.brand-mark{border-radius:10px;background:#4f78ee;padding:4px 10px}.nav{display:flex;gap:5px;flex-wrap:wrap}.nav a{padding:8px 11px;border-radius:9px;text-decoration:none;color:#dce4f5;font-weight:650;font-size:13px}.nav a:hover,.nav .current{background:#ffffff20;color:#fff}.account-state{font-size:12px;color:#d8e6f7;white-space:nowrap}
@@ -8,7 +8,7 @@ a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}button:di
 
 
 /* Tiga portal: sidebar tetap + utility icon, tanpa navbar atas klasik. */
-body.theme-home{--accent:#6068ac;--accent-dark:#464e89;--accent-soft:#eeeffb;--bg:#f6f7fb}
+body.theme-home{--accent:#6068ac;--accent-dark:#464e89;--accent-soft:#F7F9FC;--bg:#f6f7fb}
 body.theme-bank{--accent:#139464;--accent-dark:#0b674d;--accent-soft:#e5f6ef;--bg:#f2f8f4}
 body.theme-book{--accent:#dd702b;--accent-dark:#a74d1d;--accent-soft:#fff0e5;--bg:#fff8f4}
 body.theme-account{--accent:#5367b2;--accent-dark:#3b5098;--accent-soft:#eef1fc}
@@ -47,8 +47,8 @@ body:not(.theme-home) .app-body .hero{display:none}
 /* Banner slider Portal Utama: responsive, gambar siap dipasok dari API D1. */
 body.theme-home .app-body .hero.has-banner-slider{padding:0;overflow:hidden;border-radius:17px;max-width:1150px;background:linear-gradient(120deg,#4a518b,#666db1)}
 .banner-frame{width:100%;aspect-ratio:1600/500;min-height:240px;position:relative;overflow:hidden}.banner-track{display:flex;width:100%;height:100%;transition:transform .5s ease}
-.banner-slide{width:100%;flex:0 0 100%;position:relative;background:linear-gradient(120deg,#4b528e,#6569b1);display:flex;align-items:center;padding:32px clamp(30px,6vw,75px);color:#fff}
-.banner-slide:nth-child(2){background:linear-gradient(110deg,#455582,#5b70ac)}.banner-slide:nth-child(3){background:linear-gradient(110deg,#545184,#7770b3)}
+.banner-slide{width:100%;flex:0 0 100%;position:relative;background:linear-gradient(120deg,#4b528e,#537ED7);display:flex;align-items:center;padding:32px clamp(30px,6vw,75px);color:#fff}
+.banner-slide:nth-child(2){background:linear-gradient(110deg,#455582,#5b70ac)}.banner-slide:nth-child(3){background:linear-gradient(110deg,#475569,#537ED7)}
 .banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.banner-image+.banner-copy{background:#283660a8;padding:20px 24px;border-radius:13px;backdrop-filter:blur(3px)}
 .banner-copy{position:relative;z-index:1;max-width:720px}.banner-copy h1{font-size:clamp(26px,3.8vw,47px);line-height:1.13;margin:10px 0 12px}
 .banner-copy p{font-size:clamp(13px,1.4vw,16px);line-height:1.55;max-width:610px;margin:0;color:#ffffffee}
@@ -69,8 +69,8 @@ html,body{max-width:100%;overflow-x:clip}
 .app-body .split{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 .app-body .panel,.app-body .stat,.app-body .info-card,.app-body .split>*{min-width:0}
 .app-body .data-wrap{width:100%;min-width:0;max-width:100%;overflow-x:auto}
-body.theme-book{--accent:#7b39ea;--accent-dark:#4c289e;--accent-soft:#f2ebff;--bg:#faf8ff}
-body.theme-book .shell-mark{background:#7b39ea}
+body.theme-book{--accent:#537ED7;--accent-dark:#2451B8;--accent-soft:#F7F9FC;--bg:#F7F9FC}
+body.theme-book .shell-mark{background:#537ED7}
 @media(max-width:900px){.app-workspace{width:calc(100% - 210px);max-width:calc(100% - 210px);margin-left:210px}}
 @media(max-width:720px){.app-workspace{width:100%;max-width:100%;margin-left:0}.app-body .container{padding:0 13px}}
 
@@ -101,18 +101,18 @@ body.theme-home .app-body section[id]{scroll-margin-top:84px}
 .portal-comment-form .btn{display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:var(--f4-control-height,42px)}
 .portal-emoji{display:flex;gap:5px;flex-wrap:wrap}
 .portal-emoji button{border:0;background:white;border-radius:8px;padding:5px 7px;font-size:20px}
-.portal-emoji button:hover{background:#eaeafa}
+.portal-emoji button:hover{background:#F2F6FF}
 .portal-comment-list{max-height:370px;overflow-y:auto;display:grid;align-content:start;gap:10px}
 .portal-comment{padding:13px;border:1px solid var(--line);border-radius:11px;background:#f8fafd}
 .portal-comment p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
 .portal-comment-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .portal-comment-meta small{font-size:11px;color:var(--soft)}
 .portal-floating-actions{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:12px;z-index:60}
-.portal-floating-actions button{width:52px;height:52px;border:0;border-radius:50%;background:#524fcf;color:#fff;font-size:26px;box-shadow:0 8px 25px #1d2b5640;cursor:pointer}
+.portal-floating-actions button{width:52px;height:52px;border:0;border-radius:50%;background:#537ED7;color:#fff;font-size:26px;box-shadow:0 8px 25px #1d2b5640;cursor:pointer}
 #portal-scroll-top{background:#293650}
 .portal-suggestion-dialog{width:min(92vw,480px);border:0;border-radius:17px;padding:0;background:#fff;color:var(--ink);box-shadow:0 25px 70px #080c2840;max-height:90vh;overflow-y:auto}
 .portal-suggestion-dialog::backdrop{background:#0b1225a8;backdrop-filter:blur(3px)}
-.suggestion-heading{background:var(--f4-portal-primary,#4f46e5);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.suggestion-heading{background:var(--f4-portal-primary,#2451B8);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
 .suggestion-heading h2{font-size:18px;margin:0}.suggestion-heading button{font-size:24px;background:transparent;border:0;color:white}
 .portal-suggestion-dialog form{padding:20px;display:grid;gap:13px}
 .portal-suggestion-dialog .btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--f4-control-height,42px);justify-self:stretch}
@@ -160,43 +160,43 @@ body.theme-home .app-body section[id]{scroll-margin-top:84px}
 
 
 /* Portal utama: ungu-biru lebih berani, bukan pastel. */
-body.theme-home{--accent:#5041dd;--accent-dark:#3428a2;--accent-soft:#edeaff;--bg:#f4f5fb;--ink:#1a2240}
-body.theme-home .shell-mark{background:linear-gradient(135deg,var(--f4-portal-primary-hover,#4338ca),var(--f4-portal-primary,#4f46e5));color:#fff}
-body.theme-home .shell-side-link.current{background:#ebe9ff;color:#3930b5}
-body.theme-home .shell-side-link:hover{background:#f0efff;color:#3d34c5}
-body.theme-home .banner-frame{background:linear-gradient(130deg,#312e81,var(--f4-portal-primary,#4f46e5))}
-body.theme-home .banner-slide{background:linear-gradient(135deg,#3730a3,var(--f4-portal-primary,#4f46e5))}
+body.theme-home{--accent:#537ED7;--accent-dark:#2451B8;--accent-soft:#F7F9FC;--bg:#f4f5fb;--ink:#1a2240}
+body.theme-home .shell-mark{background:linear-gradient(135deg,var(--f4-portal-primary-hover,#537ED7),var(--f4-portal-primary,#2451B8));color:#fff}
+body.theme-home .shell-side-link.current{background:#F7F9FC;color:#2451B8}
+body.theme-home .shell-side-link:hover{background:#F7F9FC;color:#2451B8}
+body.theme-home .banner-frame{background:linear-gradient(130deg,#1C4094,var(--f4-portal-primary,#2451B8))}
+body.theme-home .banner-slide{background:linear-gradient(135deg,#2451B8,var(--f4-portal-primary,#2451B8))}
 body.theme-home .banner-dot[aria-current=true]{background:#fff}
-body.theme-home .stat em{color:#5140d6}
-body.theme-home .portal-floating-actions #portal-suggestion-open{background:#5542e8;display:grid;place-items:center}
+body.theme-home .stat em{color:#537ED7}
+body.theme-home .portal-floating-actions #portal-suggestion-open{background:#537ED7;display:grid;place-items:center}
 .portal-media-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--f4-grid-gap,16px)}
 .portal-media-preview{min-width:0}.portal-media-preview .panel-head h3{font-size:17px;margin:0}
 .media-header-link{background:var(--accent-soft);color:var(--accent);padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:800;font-size:12px}
-.portal-album-feature{min-height:210px;border-radius:12px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(125deg,#4943c9,#161d45);isolation:isolate}
+.portal-album-feature{min-height:210px;border-radius:12px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(125deg,#537ED7,#161d45);isolation:isolate}
 .portal-album-feature img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-2}
 .portal-album-feature::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#090f2eea,#161b4d00 80%);z-index:-1}
 .portal-album-feature-text{padding:16px}
 .portal-album-feature-text small{display:block;opacity:.82}.portal-album-feature-text strong{display:block;font-size:18px;line-height:1.4}
 .portal-inventory-preview{display:grid;gap:9px}
 .portal-inventory-row{display:flex;align-items:center;gap:10px;min-width:0;background:#f8f9fd;border:1px solid #edf0f7;border-radius:11px;padding:11px}
-.portal-inventory-icon{width:42px;height:42px;display:grid;place-items:center;background:#e7e9ff;border-radius:10px;color:#4335c5;font-size:24px;flex:none}
+.portal-inventory-icon{width:42px;height:42px;display:grid;place-items:center;background:#F7F9FC;border-radius:10px;color:#2451B8;font-size:24px;flex:none}
 .portal-inventory-copy{flex:1;min-width:0}.portal-inventory-copy strong,.portal-inventory-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.portal-inventory-qty{font-size:12px;white-space:nowrap;border-radius:99px;padding:4px 9px;background:#e9e7ff;color:#4637b6;font-weight:800}
+.portal-inventory-qty{font-size:12px;white-space:nowrap;border-radius:99px;padding:4px 9px;background:#F7F9FC;color:#2451B8;font-weight:800}
 .portal-calendar-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--f4-grid-gap,16px)}
 .portal-calendar-layout .panel{min-width:0}.portal-calendar-layout h3{font-size:19px;margin:0 0 10px}
 .portal-month-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .portal-month-controls{display:flex;align-items:center;gap:8px}
-.portal-month-controls button{border:0;background:#eeefff;color:#5040c5;border-radius:9px;padding:3px 12px;font-weight:800;min-height:32px}
+.portal-month-controls button{border:0;background:#F7F9FC;color:#537ED7;border-radius:9px;padding:3px 12px;font-weight:800;min-height:32px}
 .portal-calendar-weekdays,.portal-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .portal-calendar-weekdays{margin-top:15px;padding:9px 0;font-weight:800;color:#7d87a2;font-size:12px;text-align:center;border-top:1px solid var(--line)}
 .portal-day{min-height:56px;border:1px solid #e9ecf5;border-radius:9px;padding:5px;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:space-between}
-.portal-day.out{color:#c7ccda;background:#fafafe}.portal-day.today{background:#f0edff;border-color:#8173ed}
-.portal-day-num{font-size:13px}.portal-event-badge{border:0;background:#5540d8;color:#fff;font-size:10px;font-weight:850;border-radius:5px;line-height:1.3;padding:2px 4px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.portal-day.out{color:#c7ccda;background:#fafafe}.portal-day.today{background:#F7F9FC;border-color:#8FADF0}
+.portal-day-num{font-size:13px}.portal-event-badge{border:0;background:#537ED7;color:#fff;font-size:10px;font-weight:850;border-radius:5px;line-height:1.3;padding:2px 4px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .portal-event-badge.work{background:#ee961c}.portal-event-more{font-size:10px}
-.portal-calendar-selected{border-radius:10px;padding:12px;background:#f0edff;margin-top:12px;font-size:13px}
+.portal-calendar-selected{border-radius:10px;padding:12px;background:#F7F9FC;margin-top:12px;font-size:13px}
 .portal-upcoming-list{max-height:420px;overflow:auto;display:grid;gap:10px;}
 .portal-agenda-item{border:1px solid #e0e5f5;background:#fafbff;border-radius:11px;padding:12px;display:grid;gap:5px}
-.portal-agenda-item small{color:#5043d1;font-weight:800}.portal-agenda-item strong{line-height:1.4}.portal-agenda-item p{margin:0;font-size:12px;line-height:1.5}
+.portal-agenda-item small{color:#537ED7;font-weight:800}.portal-agenda-item strong{line-height:1.4}.portal-agenda-item p{margin:0;font-size:12px;line-height:1.5}
 @media(max-width:960px){.portal-calendar-layout,.portal-media-duo{grid-template-columns:1fr}}
 @media(max-width:560px){.portal-day{min-height:49px;padding:3px}.portal-event-badge{font-size:9px}.portal-calendar-layout .panel{padding:12px}.portal-month-head{flex-wrap:wrap}}
 
@@ -260,7 +260,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .portal-project-title-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px}
 .portal-project-title-row strong{font-size:15px;line-height:1.4}
 .portal-project-status{font-size:11px;color:#704e14;background:#fff1cb;border-radius:99px;padding:4px 8px;white-space:nowrap}
-.portal-project-cover{height:155px;position:relative;background:linear-gradient(135deg,#342f92,#7967d6);border-radius:11px;overflow:hidden;display:grid;place-items:center}
+.portal-project-cover{height:155px;position:relative;background:linear-gradient(135deg,#1C4094,#8FADF0);border-radius:11px;overflow:hidden;display:grid;place-items:center}
 .portal-project-cover.project-bank{background:linear-gradient(135deg,#15523d,#259a6c)}
 .portal-project-cover.project-gapura{background:linear-gradient(135deg,#645544,#ae8a6a)}
 .portal-project-cover.project-jersey{background:linear-gradient(135deg,#1e3151,#557aa4)}
@@ -278,7 +278,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .portal-inventory-icon{overflow:hidden}
 .portal-inventory-icon img{width:100%;height:100%;object-fit:cover}
 .portal-inventory-row.has-photo{cursor:pointer}
-.portal-inventory-row.has-photo:hover{border-color:#8375d9}
+.portal-inventory-row.has-photo:hover{border-color:#8FADF0}
 .banner-image-only .banner-image{object-fit:cover}
 .banner-click-surface{position:absolute;inset:0;z-index:2}
 .f4-album-dialog{border:0;border-radius:17px;padding:0;width:min(95vw,1024px);max-width:1024px;max-height:88vh;overflow:hidden}
@@ -303,17 +303,17 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .f4-media-video,.f4-media-frame{width:min(100%,1080px);height:85%;border:0}
 .f4-lightbox-arrow{justify-self:center;width:48px;height:48px;background:#21283b;color:#fff;font-size:32px;border:0;border-radius:50%}
 .f4-lightbox-foot{height:38px;display:flex;justify-content:center;align-items:center;gap:18px;background:#080b14;color:#dfe4f2;font-size:12px}
-.f4-media-original{color:#e7e3ff;text-decoration:none}
+.f4-media-original{color:#F2F6FF;text-decoration:none}
 .f4-agenda-dialog{border:0;border-radius:16px;padding:0;width:min(95vw,490px);box-shadow:0 20px 80px #0004}
 .f4-agenda-dialog::backdrop{background:#0a1426a7;backdrop-filter:blur(3px)}
-.f4-agenda-head{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;background:#ecebff}
+.f4-agenda-head{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;background:#F7F9FC}
 .f4-agenda-head h2{margin:0;font-size:17px}.f4-agenda-head button{font-size:27px;background:transparent;border:0}
-.f4-agenda-share{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;font-size:12px;border-bottom:1px solid #f0effa}
-.f4-agenda-share button{background:#5041dd;color:#fff;border:0;border-radius:9px;padding:9px 12px;font-weight:800}
+.f4-agenda-share{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;font-size:12px;border-bottom:1px solid #F7F9FC}
+.f4-agenda-share button{background:#537ED7;color:#fff;border:0;border-radius:9px;padding:9px 12px;font-weight:800}
 .f4-agenda-items{display:grid;gap:12px;padding:18px}
 .f4-agenda-event{display:grid;gap:6px;background:#ecf1ff;border-radius:12px;border:1px solid #d7e2fc;padding:14px}
 .f4-agenda-event.work{background:#fff3c5;border-color:#ffe39e}
-.f4-agenda-event small{font-size:11px;font-weight:850;color:#4135a7}
+.f4-agenda-event small{font-size:11px;font-weight:850;color:#2451B8}
 .f4-agenda-event.work small{color:#985b12}
 .f4-agenda-event strong{font-size:14px}.f4-agenda-event p{margin:0;font-size:13px}
 .f4-event-status{justify-self:start;border:1px solid #dee4f0;border-radius:8px;padding:4px;background:white;font-size:11px}
@@ -346,7 +346,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .portal-media-preview{display:flex;flex-direction:column;min-height:395px}
 #portal-documentation{flex:1;display:flex;min-height:0}
 .portal-album-feature{flex:1;min-height:310px;height:100%;display:block;position:relative}
-.portal-preview-visual{position:absolute;inset:0;background:linear-gradient(135deg,#315e67,#281c70)}
+.portal-preview-visual{position:absolute;inset:0;background:linear-gradient(135deg,#315e67,#183575)}
 .portal-preview-visual img{width:100%;height:100%;object-fit:cover;display:block}
 .portal-album-feature::before{}
 .portal-album-feature-text{z-index:2;position:absolute;bottom:0;left:0;right:0;padding:30px 18px 24px;
@@ -363,7 +363,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .portal-finance-card strong{font-size:clamp(20px,2vw,29px);line-height:1.25;letter-spacing:-.4px;color:#12875a}
 .portal-finance-card:nth-child(2) strong{color:#d64065}
 .portal-finance-sub{font-size:12px;color:#5b6683}
-.portal-finance-balance{background:linear-gradient(135deg,#312e81,var(--f4-portal-primary,#4f46e5));color:#fff}
+.portal-finance-balance{background:linear-gradient(135deg,#1C4094,var(--f4-portal-primary,#2451B8));color:#fff}
 .portal-finance-balance small,.portal-finance-balance strong,.portal-finance-balance .portal-finance-sub{color:#fff}
 .portal-finance-note{font-size:12px;margin:9px 0 0;color:var(--soft)}
 .portal-finance-dialog{width:min(94vw,1020px);max-height:90vh;border:0;border-radius:17px;padding:0;background:#fff;color:var(--ink);overflow:hidden}
@@ -371,7 +371,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 .portal-finance-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 21px;background:#f4f5ff;border-bottom:1px solid var(--line)}
 .portal-finance-dialog-head h2{font-size:18px;line-height:1.35;margin:0}
 .portal-finance-dialog-head small{font-size:12px;color:var(--soft)}
-.portal-finance-dialog-head button{border:0;background:#e5e7ff;border-radius:50%;height:36px;width:36px;font-size:24px;color:#35309e}
+.portal-finance-dialog-head button{border:0;background:#F2F6FF;border-radius:50%;height:36px;width:36px;font-size:24px;color:#2451B8}
 .portal-finance-filter{display:flex;align-items:center;flex-wrap:wrap;gap:13px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .portal-finance-filter label{font-weight:800}
 .portal-finance-filter select{padding:9px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
@@ -384,7 +384,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#554
 @media(max-width:850px){.portal-finance-grid{grid-template-columns:1fr}.portal-media-preview{min-height:320px}}
 
 /* Aset preview berada di depan background, tidak hilang akibat z-index lama. */
-.portal-album-feature .portal-preview-visual{position:absolute;inset:0;z-index:0;background:#222459}
+.portal-album-feature .portal-preview-visual{position:absolute;inset:0;z-index:0;background:#183575}
 .portal-album-feature .portal-preview-visual img{position:absolute;inset:0;width:100%;height:100%;z-index:0;object-fit:cover}
 .portal-album-feature::before{z-index:1;pointer-events:none}
 .portal-album-feature .portal-album-feature-text{z-index:2}

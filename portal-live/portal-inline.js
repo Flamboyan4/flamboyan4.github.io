@@ -2,7 +2,7 @@
 window.F4PortalRuntime.define("/index.html#inline-1",function(__f4){
 
 
-__f4.globals.tailwind.config = { theme: { extend: { borderRadius: { card: "var(--f4-portal-card-radius,12px)" }, colors: { indigo: {50:"#F7F6FC",100:"#EDEBFA",200:"#DCD8F5",300:"#C3BDF0",400:"#8E82DF",500:"#6558D6",600:"#5145CD",700:"#4539B8",800:"#393099",900:"#302873",950:"#211B50"} } } } };
+__f4.globals.tailwind.config = { theme: { extend: { borderRadius: { card: "var(--f4-portal-card-radius,12px)" }, colors: { indigo: {50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"}, purple: {50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"} } } } };
 });
 
 /* Original portal source; mount-scoped bindings and resource access. */
