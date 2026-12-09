@@ -2063,16 +2063,20 @@ body.f4-bank-app-admin #dashboardView .section :is(#setoranForm,#f4BankOwnDeposi
 }
 .f4-bs-calendar-footer button:disabled{opacity:.35;cursor:not-allowed}
 
-/* One owner for Setoran Warga metadata proportions. Keep stacked small phones. */
+/* Metadata uses its real field count: no empty member slot for Bank stock. */
 @media(min-width:601px){
- body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields{
+ body.f4-bank-app-admin #dashboardView .section #pageSetoran #setoranForm .f4-entry-top-fields{
   grid-template-columns:minmax(0,1fr) minmax(138px,.85fr)
  }
- body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields>.field{
+ body.f4-bank-app-admin #dashboardView .section #pageSetoran #setoranForm .f4-entry-top-fields>.field{
   grid-column:auto
  }
- body.f4-bank-app-admin #dashboardView .section #pageSetoran #f4BankOwnDepositForm .f4-entry-top-fields>.field{grid-column:2}
 }
+body.f4-bank-app-admin #dashboardView .section #pageSetoran #f4BankOwnDepositForm .f4-entry-top-fields{
+ grid-template-columns:minmax(0,1fr);width:min(100%,184px);order:-1;margin:0;min-width:0
+}
+body.f4-bank-app-admin #dashboardView .section #pageSetoran #f4BankOwnDepositForm .f4-entry-top-fields>.field{grid-column:1/-1}
+
 
 body.f4-bank-app-admin #dashboardView .section #saleForm .f4-sale-top-fields{
  column-gap:16px;row-gap:var(--bank-form-gap)
@@ -2207,7 +2211,23 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-sale-main,.f4-sale-side,.
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:var(--bank-form-gap);margin:0;padding:12px 14px;min-width:0
 }
-body.f4-bank-app-admin #dashboardView .section #f4BankOwnDepositForm .summary-box{grid-template-columns:minmax(0,1fr)}
+body.f4-bank-app-admin #dashboardView .section #f4BankOwnDepositForm .summary-box{grid-template-columns:minmax(0,1fr);gap:0}
+body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box>div{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;min-height:32px;min-width:0;flex-wrap:wrap
+}
+body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box>div+div{
+ border-top:1px solid #ecf1ee
+}
+body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box small{
+ font-size:14px;line-height:1.4;color:var(--f4-bank-muted,#496757);font-weight:650
+}
+body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box strong{
+ font-size:21px;line-height:1.25;color:var(--f4-bank-primary,#07875E);font-weight:750;text-align:right;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere
+}
+body.f4-bank-app-admin #dashboardView #pageSetoran :is(#previewKg,#f4BankOwnWeightTotal){
+ color:var(--f4-bank-primary,#07875E)
+}
 body.f4-bank-app-admin #dashboardView .section :is(.f4-sale-side,.f4-setoran-side)>button[type=submit]{
  justify-self:start;min-height:var(--bank-input-h);margin:2px 0 0;
  padding:10px 17px;border-radius:10px;font-size:13px
@@ -2329,7 +2349,7 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
   #pagePenjualan #saleForm .f4-sale-main) .f4-entry-goods-heading h3{
   font-size:18px;font-weight:750;color:#183a2c
  }
- body.f4-bank-app-admin #dashboardView :is(#setBarang,#saleItems){
+ body.f4-bank-app-admin #dashboardView :is(#setBarang,#saleItems,#f4BankOwnLines){
   order:1;margin:0;overflow:visible
  }
 
@@ -2347,22 +2367,6 @@ body.f4-bank-app-admin #dashboardView .section :is(.f4-bank-admin-cash-table,.ta
   display:grid;grid-template-columns:minmax(0,1fr);gap:0;
   box-sizing:border-box;min-width:0;max-width:100%;margin:0;padding:10px 14px;border:0;
   border-radius:var(--f4-panel-radius,12px);background:#f3f8f4;box-shadow:none
- }
- body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box>div{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;min-height:48px;min-width:0;flex-wrap:wrap
- }
- body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box>div+div{
-  border-top:1px solid #ecf1ee
- }
- body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box small{
-  font-size:14px;line-height:1.4;color:var(--f4-bank-muted,#496757);font-weight:650
- }
- body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.summary-box strong{
-  font-size:21px;line-height:1.25;color:var(--f4-bank-primary,#07875E);font-weight:750;text-align:right;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere
- }
- body.f4-bank-app-admin #dashboardView #pageSetoran :is(#previewKg,#f4BankOwnWeightTotal){
-  color:#43a047
  }
  body.f4-bank-app-admin #dashboardView #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-setoran-side>.field{
   box-sizing:border-box;display:grid;gap:10px;min-width:0;max-width:100%;margin:0;padding:8px 0;
@@ -3672,8 +3676,8 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
     added an extra 12px only to Setoran Warga, unlike Bank stock goods. */
  body.f4-bank-app-admin #dashboardView #pageSetoran #setBarang{margin:0}
 
- /* PC forms: only Penjualan uses full-width metadata.
-    Setoran Warga keeps member/date together inside the RIGHT column. */
+ /* PC forms: Penjualan uses full-width metadata; Warga keeps member/date on the right.
+    Bank stock places its single date above the item rows on the left, with the summary aligned on the right. */
  body.f4-bank-app-admin #dashboardView{
   --bank-input-h:44px;--bank-form-gap:12px
  }
@@ -3691,7 +3695,7 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
  body.f4-bank-app-admin #dashboardView .section #saleForm>.f4-entry-right>.f4-entry-top-fields{
   grid-column:1/-1;grid-row:1
  }
- body.f4-bank-app-admin #dashboardView .section :is(#setoranForm,#f4BankOwnDepositForm)>.f4-entry-right>.f4-entry-top-fields{
+ body.f4-bank-app-admin #dashboardView .section #setoranForm>.f4-entry-right>.f4-entry-top-fields{
   grid-column:2;grid-row:1;padding:12px 0 18px
  }
  body.f4-bank-app-admin #dashboardView .section #saleForm .f4-sale-top-fields>.field,
@@ -3704,11 +3708,17 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
   border-radius:0;background:transparent;box-shadow:none
  }
  body.f4-bank-app-admin #dashboardView .section #saleForm>.f4-sale-main{grid-row:2}
- body.f4-bank-app-admin #dashboardView .section :is(#setoranForm,#f4BankOwnDepositForm)>.f4-setoran-main{
+ body.f4-bank-app-admin #dashboardView .section #setoranForm>.f4-setoran-main{
   grid-row:1/span 2;gap:12px;padding:12px 12px 16px 0
  }
- body.f4-bank-app-admin #dashboardView .section :is(#saleForm,#setoranForm,#f4BankOwnDepositForm)>.f4-entry-right>:is(.f4-sale-side,.f4-setoran-side){
+ body.f4-bank-app-admin #dashboardView .section #f4BankOwnDepositForm>.f4-setoran-main{
+  grid-row:1;gap:12px;padding:12px 12px 16px 0
+ }
+ body.f4-bank-app-admin #dashboardView .section :is(#saleForm,#setoranForm)>.f4-entry-right>:is(.f4-sale-side,.f4-setoran-side){
   grid-column:2;grid-row:2;align-self:start;min-width:0;gap:14px
+ }
+ body.f4-bank-app-admin #dashboardView .section #f4BankOwnDepositForm>.f4-entry-right>.f4-setoran-side{
+  grid-column:2;grid-row:1;align-self:start;min-width:0;gap:14px;padding:12px 0 16px
  }
  body.f4-bank-app-admin #dashboardView .section #saleForm>.f4-entry-right>.f4-sale-side{
   box-sizing:border-box;padding:12px 0 16px;border:0;
