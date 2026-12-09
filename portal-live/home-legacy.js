@@ -3370,7 +3370,7 @@ function agendaDescriptionTime(description){
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261209-project-card-structure-v1'),import('/portal-live/project-card-renderer.js?v=20261209-project-card-structure-v1')]);
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261209-project-card-structure-v1'),import('/portal-live/project-card-renderer.js?v=20261209-project-card-alignment-v2')]);
         const preparedCards=await Promise.all(rows.map(async row=>{
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};

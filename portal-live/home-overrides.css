@@ -86,7 +86,7 @@
  #projek .f4-project-track>.f4-project-card[data-project-current="true"]{transform:scale(1);opacity:1}
  #projek .f4-project-track[data-project-single="true"]{--project-peek:0%}
  #projek .f4-project-track[data-project-single="true"]>.f4-project-card{transform:none;opacity:1}
- #projek .f4-project-card>div>div:first-child{flex-wrap:wrap;min-width:0}
+ #projek .f4-project-card:not(.f4c-card)>div>div:first-child{flex-wrap:wrap;min-width:0}
  #projek .f4-project-card h4{min-width:0;overflow-wrap:anywhere}
  #projek .f4-project-nav{inset:0;z-index:3}
  @media(max-width:360px){#projek .f4-project-track{--project-peek:10%}}
