@@ -25,3 +25,17 @@ export function readBankProgress(){
  })().finally(()=>{pending=null});
  return pending;
 }
+
+// The project card consumes public aggregate weight, not an individual statement.
+export async function readBankProjectSummary({includeFinance=false}={}){
+ const get=async(path,credentials='omit')=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500);try{const res=await fetch(API+path,{credentials,cache:'no-store',signal:ctrl.signal,headers:{Accept:'application/json'}});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(data.ok===false)throw Error('Data tidak tersedia');return data}finally{clearTimeout(timer)}};
+ const [publicResult,reportResult]=await Promise.allSettled([get('/api/v2/public/bank'),includeFinance?get('/api/v2/public/bank/report','include'):Promise.resolve(null)]);
+ if(publicResult.status!=='fulfilled'){const old=await readBankProgress();return {...old,summary:null}}
+ const data=publicResult.value,o=data.overview,report=reportResult.status==='fulfilled'?reportResult.value?.ringkasan:null;
+ const num=v=>v==null||v===''||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+ const items=Array.isArray(data.itemWeights)?data.itemWeights.map(x=>({name:String(x.name||'').trim(),beratKg:num(x.beratKg)})).filter(x=>x.name&&x.beratKg>0).sort((a,b)=>b.beratKg-a.beratKg||a.name.localeCompare(b.name,'id')):[];
+ const weightKg=num(o?.recordedWeightKg),confirmedKg=num(o?.weighedConfirmedKg),depositCount=num(o?.recordedDeposits);
+ const summary=o&&weightKg!==null&&depositCount!==null&&Array.isArray(data.itemWeights)?{weightKg,depositCount,items,pendingWeightKg:confirmedKg===null?null:Math.max(0,Math.round((weightKg-confirmedKg)*1000)/1000),pendingEstimateRp:includeFinance?num(report?.pendingEstimateRp):null}:null;
+ const progress=Array.isArray(data.progress)?data.progress:[];
+ return {progress,summary};
+}

@@ -1424,7 +1424,7 @@ function showForm(record){
   else if(active==='projects'&&['display_source','photo_source','finance_source','display_fields'].includes(key)){
    input=node('select');
    const options={
-    display_source:[['','Otomatis (sesuai modul)'],['summary','Ringkasan modul proyek'],['information','Informasi tanpa statistik'],['bank-progress','Perkembangan dari Bank Sampah']],
+    display_source:[['','Otomatis (sesuai modul)'],['summary','Ringkasan modul proyek'],['information','Informasi tanpa statistik'],['bank-progress','Ringkasan laporan Bank Sampah']],
     photo_source:[['','Otomatis'],['manual','Foto pilihan'],['latest','Foto perkembangan terbaru'],['none','Tanpa foto']],
     finance_source:[['','Otomatis (sesuai jenis)'],['none','Tanpa keuangan'],['category','Kategori kas Pembukuan'],['total','Saldo seluruh Kas Lorong']],
     display_fields:[['','Otomatis'],['latest,stage,status,next,count,date','Perkembangan lengkap'],['latest,stage,status','Judul, tahap, status'],['latest,count,date','Judul, jumlah, tanggal'],['orders,paid,received,remaining','Pesanan lengkap'],['orders,paid','Jumlah pesanan dan lunas'],['balance,target,remaining','Saldo, target, kekurangan'],['received,contributors,target,remaining','Penggalangan lengkap'],['balance','Saldo saja']]
@@ -1604,7 +1604,7 @@ function showForm(record){
    const selected=sources.find(s=>s.key===linked.value),instagram=connected&&linked.value===adapter?.instagramModule,needsRecord=sourceEnabled&&!!linked.value&&linked.value!=='project'&&!instagram;
    selectionRow.hidden=!needsRecord;selectionLabel.hidden=!needsRecord;selection.hidden=!needsRecord;selection.disabled=!needsRecord;
    if(sourceEnabled){
-    const choices=recordChoices(),items=[['',choices.length?'Pilih data yang dihubungkan':linked.value==='bank-sampah'&&!bankFailed?'Memuat perkembangan…':'Data belum tersedia'],...choices.map(x=>[x.value,x.label])];
+    const choices=recordChoices(),items=[['',choices.length?'Pilih data yang dihubungkan':linked.value==='bank-sampah'&&!bankFailed?'Memuat ringkasan laporan…':'Data belum tersedia'],...choices.map(x=>[x.value,x.label])];
     if(savedSelection&&savedModule===linked.value&&!items.some(([v])=>v===savedSelection))items.push([savedSelection,'Data tersimpan · belum tersedia']);
     setOptions(selection,items,instagram?'profile':savedModule===linked.value?savedSelection:'');
     if(linked.value==='project')persistedLink.value='project';else if(adapter)persistedLink.value=adapter.joinConnectedKey(linked.value,selection.value);
@@ -1644,10 +1644,10 @@ function showForm(record){
    if(!row.id&&portalData&&financeMode!=='category')row.ringkasan={jumlahPesanan:0,lunas:0,dp:0,totalTagihanRp:0,danaMasukRp:0,danaKeluarRp:0,jumlahKontributor:0};
    const key=[row.image_ref,row.photo_source,module].join('|');if(key!==coverKey){coverKey=key;cover=adapter.projectPhoto(row);const seq=++coverSeq;if(!cover&&row.photo_source!=='none')adapter.resolveProjectCover(row).then(url=>{if(seq!==coverSeq||!url)return;cover=url;drawPreview()}).catch(()=>{})}
    row._cover=cover;row._deferInstagramEmbed=linked.value===adapter.instagramModule&&targetField===targetField.ownerDocument.activeElement;
-   preview.replaceChildren(renderer.renderProjectCard(row,{bankData,portalData,fullCash:cashData?.data?.saldoRp??null,canMoney:financeMode!=='none',preview:true}));
+   preview.replaceChildren(renderer.renderProjectCard(row,{bankData,portalData,fullCash:cashData?.data?.saldoRp??null,canMoney:bank||financeMode!=='none',preview:true}));
    if(!ready)preview.append(node('p','Memuat sumber data…','f4-project-builder-caption'));
-   else if(bank&&!bankData)preview.append(node('p',bankFailed?'Data perkembangan belum tersedia.':'Memuat perkembangan…','f4-project-builder-caption'));
-   if(bank&&!bankData&&!bankTask&&!bankFailed)bankTask=import('/portal-live/bank-progress-source.js?v=20261202-isolated-v1').then(m=>m.readBankProgress()).then(d=>{bankData=d}).catch(()=>{bankFailed=true}).finally(()=>{bankTask=null;refreshKind();drawPreview()});
+   else if(bank&&!bankData)preview.append(node('p',bankFailed?'Ringkasan laporan belum tersedia.':'Memuat ringkasan laporan…','f4-project-builder-caption'));
+   if(bank&&!bankData&&!bankTask&&!bankFailed)bankTask=import('/portal-live/bank-progress-source.js?v=20261209-project-card-structure-v1').then(m=>m.readBankProjectSummary({includeFinance:true})).then(d=>{bankData=d}).catch(()=>{bankFailed=true}).finally(()=>{bankTask=null;refreshKind();drawPreview()});
   };
   linked.addEventListener('change',()=>{connectionTouched=true;savedModule=linked.value;savedSelection='';refreshKind();drawPreview()});
   selection.addEventListener('change',()=>{connectionTouched=true;savedModule=linked.value;savedSelection=selection.value;refreshKind();drawPreview()});
@@ -1657,7 +1657,7 @@ function showForm(record){
   form.addEventListener('submit',event=>{const connected=typeField.value==='portal',activity=typeField.value==='informasi';const instagram=connected&&linked.value===adapter?.instagramModule,profile=instagram?adapter.instagramProfile(targetField.value):null;if(profile)targetField.value=profile.url;const invalidConnection=instagram?!profile:(connected||activity)&&(!linked.value||(linked.value==='project'?connected&&!targetField.value.trim():!catalog().some(s=>s.key===linked.value)||!recordChoices().some(x=>x.value===selection.value)));if(!chosen||invalidConnection){event.preventDefault();event.stopImmediatePropagation();note.textContent=!chosen?'Pilih template kartu terlebih dahulu.':instagram?'Isi URL profil Instagram atau @username yang valid.':linked.value==='project'?'Isi tautan tujuan.':'Pilih modul dan data yang ingin dihubungkan.';picker.scrollIntoView({block:'nearest'})}},true);
   refreshKind();
   Promise.allSettled([
-   Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261209-home-refine-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
+   Promise.all([import('/portal-live/project-card-source.js?v=20261209-project-card-structure-v1'),import('/portal-live/project-card-renderer.js?v=20261209-project-card-structure-v1')]).then(([a,r])=>{adapter=a;renderer=r;restoreConnection();refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/public/portal').then(d=>{portalData=d;refreshKind();drawPreview()}),
    send('https://api.flamboyan4.web.id/api/v2/portal/cash-balance').then(d=>{cashData=d})
   ]).finally(()=>{ready=true;drawPreview()});

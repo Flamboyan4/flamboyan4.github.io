@@ -3370,7 +3370,7 @@ function agendaDescriptionTime(description){
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));
-        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261204-instagram-project-v1'),import('/portal-live/project-card-renderer.js?v=20261209-home-refine-v1')]);
+        const [adapter,renderer]=await Promise.all([import('/portal-live/project-card-source.js?v=20261209-project-card-structure-v1'),import('/portal-live/project-card-renderer.js?v=20261209-project-card-structure-v1')]);
         const preparedCards=await Promise.all(rows.map(async row=>{
           const module=adapter.projectModule(row);
           row={...row,_module:module,finance_source:adapter.projectFinance(row),_cover:adapter.projectPhoto(row)};
@@ -3380,13 +3380,13 @@ function agendaDescriptionTime(description){
           if(module==='bank-sampah'&&(!row.display_source||row.display_source==='auto'))row.display_source='bank-progress';
           if(module==='bank-sampah'&&(!row.linked_key||row.linked_key==='auto'))row.linked_key='bank-sampah';
           const wantsBank=row.display_source==='bank-progress';
-          if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261202-isolated-v1').then(m=>m.readBankProgress()).catch(()=>null);
+          if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261209-project-card-structure-v1').then(m=>m.readBankProjectSummary({includeFinance:f4CanReadKas()})).catch(()=>null);
           if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
           const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
           if(generation!==f4ProjectLoadGeneration)return;
-          const detailOptions={bankData,portalData:data,fullCash,onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},canMoney:f4CanReadKas()&&row.finance_source!=='none',onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
+          const detailOptions={bankData,portalData:data,fullCash,onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},canMoney:f4CanReadKas()&&(wantsBank||row.finance_source!=='none'),onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
           // Preserve unchanged cards, including their images, focus and event handlers.
-          const signature=JSON.stringify([row,bankData?.progress||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
+          const signature=JSON.stringify([row,bankData||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
           const old=previous.get(String(row.id||''));
           if(old&&old._f4ProjectSignature===signature)return old;
           const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;

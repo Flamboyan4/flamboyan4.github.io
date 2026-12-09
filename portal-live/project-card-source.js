@@ -104,7 +104,7 @@ const connectedCollections=[
  {key:'portal:inventory',dataset:'inventory',label:'Inventaris warga',url:'/inventaris/ringkasan/',count:'Jenis inventaris tersedia',name:'name'}
 ];
 export function connectedProjectSources(data,excludeId=''){
- const sources=[{key:'bank-sampah',label:'Bank Sampah · perkembangan',url:'/bank-sampah/progres/',kind:'bank'},{key:instagramModule,label:'Instagram · profil publik',kind:'external'}];
+ const sources=[{key:'bank-sampah',label:'Bank Sampah · ringkasan laporan',url:'/bank-sampah/',kind:'bank'},{key:instagramModule,label:'Instagram · profil publik',kind:'external'}];
  for(const item of connectedCollections)if(Array.isArray(data?.[item.dataset]))sources.push({...item,kind:'collection'});
  for(const p of Array.isArray(data?.projects)?data.projects:[]){
   if(!p?.id||!p.title||String(p.id)===String(excludeId)||p.project_kind==='portal'||p.active===false||String(p.active)==='0'||projectModule(p)==='bank-sampah')continue;
@@ -138,8 +138,8 @@ export function connectedRecordChoices(module,data,bankData,excludeId=''){
  const source=connectedModuleChoices(data,excludeId).find(s=>s.key===module);
  if(!source)return [];
  const rows=source.kind==='bank'?bankData?.progress:sourceCollection(data,source);
- if(!Array.isArray(rows))return [];
- const choices=[{value:'all',label:source.kind==='bank'?'Seluruh perkembangan (otomatis terbaru)':'Ringkasan seluruh data'}];
+ if(!Array.isArray(rows))return source.kind==='bank'&&bankData?.summary?[{value:'all',label:'Ringkasan seluruh Bank Sampah'}]:[];
+ const choices=[{value:'all',label:source.kind==='bank'?'Ringkasan seluruh Bank Sampah':'Ringkasan seluruh data'}];
  const seen=new Set();
  for(const item of rows){
   if(item?.id==null||String(item.id)===''||seen.has(String(item.id)))continue;
@@ -169,7 +169,7 @@ export function connectedProjectData(row,data,bankData){
  if(!found||!selection)return {unavailable:true,label:'Sumber data tidak tersedia'};
  if(found.kind==='bank'||found.kind==='collection'){
   const items=found.kind==='bank'?bankData?.progress:sourceCollection(data,found);
-  if(!Array.isArray(items))return {unavailable:true,label:'Sumber data belum tersedia'};
+  if(!Array.isArray(items)&&!(found.kind==='bank'&&selection==='all'&&bankData?.summary))return {unavailable:true,label:'Sumber data belum tersedia'};
   if(selection==='all')return {...found,aggregate:true,stats:found.kind==='bank'?[]:[[found.count,items.length]]};
   const item=items.find(x=>x?.id!=null&&'item:'+encodeURIComponent(String(x.id))===selection);
   if(!item)return {unavailable:true,label:'Data yang dipilih tidak tersedia'};
