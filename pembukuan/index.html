@@ -8,7 +8,7 @@
 #f4-swap-fallback{display:none}
 html[data-f4-swapping] #f4-swap-fallback{display:var(--f4-shell-fallback-display,grid);position:fixed;inset:0;z-index:2147483646;background:#fff;place-items:center;color:#2451B8;font:600 14px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
 html[data-f4-swapping][data-f4-shell="bank"] #f4-swap-fallback{color:#087c6c}
-html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}
+@media(max-width:1023px){html[data-f4-swapping] body>:not([data-f4-persistent]):not(#f4-direct-sidebar):not(#f4-direct-sideback):not(script):not(style):not(link){opacity:0;pointer-events:none}}
 
 #f4-startup-screen{display:none}
 html[data-f4-starting]{background:#fff}
@@ -1710,12 +1710,11 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 /* CSS owner consolidated from #f4-original-sidebar-consistency; prior cascade position preserved */
 
   @media(min-width:1024px){
-    body>#side-drawer .drawer-panel{background:#fff;border-radius:0;padding-bottom:14px;box-sizing:border-box}
+    body>#side-drawer .drawer-panel{background:#fff;border-radius:0;border-left:0;padding-bottom:14px;box-sizing:border-box}
     body>#side-drawer .drawer-panel>div:first-child{box-sizing:border-box;height:56px;min-height:56px;border:0;padding:0 14px;margin-bottom:var(--f4-side-brand-gap)}
     body>#side-drawer .f4-book-menu-label{box-sizing:border-box;height:20px;padding:4px 12px}
     body>#side-drawer .f4-book-menu-other{box-sizing:border-box;height:var(--f4-side-group-height);margin:var(--f4-side-group-margin) 0 0;padding:6px 12px 4px}
     body>#side-drawer .drawer-panel>div:first-child>.f4-book-brand{min-height:54px}
-    body>#side-drawer .drawer-panel>div:nth-child(3){padding:13px 12px}
 
   }
   
@@ -1835,7 +1834,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
  #report-arisan-panel .report-card{border-color:#d3dfed;border-radius:5px}
  #report-arisan-panel td:nth-child(5){font-variant-numeric:tabular-nums}
 }
-</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-unified-rail-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261209-rail-paint-v2"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 
 <style id="f4-bookkeeping-mobile-density-20261027">
 /* Operational forms: visual hierarchy and a single control language. */
@@ -3587,7 +3586,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261209-color-system-v2"></script>
-<script src="/portal-live/direct-shell.js?v=20261209-unified-rail-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
+<script src="/portal-live/direct-shell.js?v=20261209-rail-paint-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
   body .mdc-wrap{
