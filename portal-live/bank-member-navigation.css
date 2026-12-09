@@ -16,7 +16,7 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
   box-sizing:border-box;display:block;position:fixed;left:0;top:0;bottom:0;z-index:210;
   width:var(--f4-side-width,var(--f4-rail-width,226px));height:100dvh;min-height:0;max-height:100dvh;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-  margin:0;padding:0 10px 16px;border:0;
+  margin:0;padding:0 10px 14px;border:0;
   border-radius:0;background:#fff;box-shadow:none;transform:none;visibility:visible
  }
  body.f4-bank-app-member #dashboardView #sideNav #v16Brand.v16-brand{
@@ -83,7 +83,7 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  }
 }
 @media(min-width:1024px){
- body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){background:var(--f4-nav,#087c6c);color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--f4-nav,#087c6c) 22%,transparent)}
+ body.f4-bank-app-member #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current="page"]){background:var(--f4-nav,#087c6c);color:#fff;box-shadow:none}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-bank-app-member #dashboardView #sideNav.side #v16NavList .f4-bank-nav-divider{
   border-top-color:transparent;background:linear-gradient(var(--f4-nav-line),var(--f4-nav-line)) center calc(100% - 5px)/100% 1px no-repeat
  }
