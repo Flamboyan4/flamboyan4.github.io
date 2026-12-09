@@ -42,7 +42,7 @@ async function api(path,payload){
   if(!response.ok||body.ok===false)throw (0,__f4.globals.Error)(body.error||"Layanan belum tersedia ("+response.status+").");
   return body;
 }
-let role=null,screen="dashboard",historyMonth="latest",reportMonth="",reportRange=null,activePage=null;
+let role=null,screen="dashboard",historyMonth="latest",reportRange=null,activePage=null;
 const routeHistory=[];let returningFromBack=false;
 let homeSource=null,summaryExtra=null,memberSource=null,managerQueue=null;
 let primaryNode=null,extraNode=null;
@@ -757,33 +757,30 @@ function showHistory(){
  if(!host.childElementCount)host.append(el("p","f4-bank-empty",memberStatement?"Tidak ada transaksi pada pilihan ini.":"Memuat transaksi…"));
  statusFor(page);
 }
+function reportMonthBounds(from,to){
+ const [year,month]=to.split("-").map(__f4.globals.Number);
+ const last=new __f4.globals.Date(__f4.globals.Date.UTC(year,month,0)).getUTCDate();
+ return {from:from+"-01",to:to+"-"+(0,__f4.globals.String)(last).padStart(2,"0")};
+}
 function showReport(){
  const page=ensureScreen("bank-report","Laporan Tabungan");
- if(!$("f4BankReportMonth")){
+ if(!$("f4BankReportFrom")){
   const period=el("div","f4-bank-report-period");
-  const monthCell=el("label","","Bulan"),month=el("select");month.id="f4BankReportMonth";monthCell.append(month);
-  const yearCell=el("label","","Tahun"),year=el("select");year.id="f4BankReportYear";yearCell.append(year);
-  period.append(monthCell,yearCell);
-  const rangeButton=el("button","f4-bank-secondary-action");rangeButton.type="button";
-  rangeButton.id="f4BankReportRangeToggle";
-  rangeButton.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6"/></svg>';
-  rangeButton.setAttribute("aria-label","Atur periode tanggal");rangeButton.title="Atur periode tanggal";
-  rangeButton.onclick=()=>{
-   reportRange=reportRange?null:{from:reportMonth+"-01",to:today()};
-   if(reportRange&&reportRange.from>reportRange.to)reportRange.from=reportRange.to;
-   showReport();
+  const first=el("label","","Dari"),last=el("label","","Sampai");
+  const from=el("input"),to=el("input");
+  from.type=to.type="month";from.id="f4BankReportFrom";to.id="f4BankReportTo";
+  from.dataset.f4CompactMonth=to.dataset.f4CompactMonth="1";
+  from.setAttribute("aria-label","Bulan dan tahun awal");to.setAttribute("aria-label","Bulan dan tahun akhir");
+  const changeRange=changed=>{
+   if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(from.value)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(to.value))return;
+   let start=from.value,end=to.value;
+   if(start>end){if(changed===from)end=start;else start=end;}
+   reportRange=reportMonthBounds(start,end);showReport();
   };
-  const dateFields=el("div","f4-bank-report-range-fields");dateFields.id="f4BankReportRangeFields";
-  const from=el("input");from.type="date";from.id="f4BankReportFrom";from.setAttribute("aria-label","Dari tanggal");
-  const to=el("input");to.type="date";to.id="f4BankReportTo";to.setAttribute("aria-label","Sampai tanggal");
-  const changeRange=()=>{
-   if(from.value>to.value)return;
-   reportRange={from:from.value,to:to.value};showReport();
-  };
-  from.onchange=changeRange;to.onchange=changeRange;
-  const first=el("label","","Dari");first.append(from);const last=el("label","","Sampai");last.append(to);
-  dateFields.append(first,last);period.append(rangeButton,dateFields);
-
+  from.onchange=()=>changeRange(from);to.onchange=()=>changeRange(to);
+  first.append(from);last.append(to);
+  const separator=el("span","f4-bank-report-separator","s.d.");separator.setAttribute("aria-hidden","true");
+  period.append(first,separator,last);
   const summary=el("div","f4-bank-report-summary");summary.id="f4BankReportSummary";
   const actions=el("div","f4-bank-report-actions");
   const pdf=el("button","f4-bank-gold-action","Unduh PDF");pdf.type="button";
@@ -792,7 +789,7 @@ function showReport(){
    if(typeof __f4.window.f4BankMemberPrintReady==="function"&&!__f4.window.f4BankMemberPrintReady())return;
    if(typeof __f4.window.v12Print==="function")__f4.window.v12Print();
   };
-  const csv=el("button","f4-bank-secondary-action","Unduh CSV");csv.type="button";
+  const csv=el("button","f4-bank-secondary-action","Unduh CSV");csv.type="button";csv.id="f4BankMemberCsvAction";
   csv.onclick=()=>typeof __f4.window.v12CSV==="function"&&__f4.window.v12CSV();
   actions.append(pdf,csv);
   const title=el("h3","f4-bank-screen-subhead","Transaksi Periode");
@@ -803,30 +800,21 @@ function showReport(){
   page.append(el("p","f4-bank-screen-status","Memuat laporan..."),controls,log);
  }
  const all=historyLines();
- const periods=[...new __f4.globals.Set(all.map(x=>x.month).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
- if(!reportMonth||reportMonth==="all")reportMonth=periods[0]||today().slice(0,7);
- const [yearValue,monthValue]=reportMonth.split("-").map(__f4.globals.Number);
- const year=$("f4BankReportYear"),month=$("f4BankReportMonth");
- const years=[...new __f4.globals.Set([yearValue,...periods.map(x=>(0,__f4.globals.Number)(x.slice(0,4))),...__f4.globals.Array.from({length:21},(_,i)=>2026+i)])]
-  .filter(__f4.globals.Number.isFinite).sort((a,b)=>b-a);
- year.replaceChildren(...years.map(y=>{const op=new __f4.globals.Option((0,__f4.globals.String)(y),(0,__f4.globals.String)(y));op.selected=y===yearValue;return op;}));
- const names=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
- month.replaceChildren(...names.map((name,i)=>{const op=new __f4.globals.Option(name,(0,__f4.globals.String)(i+1).padStart(2,"0"));op.selected=i+1===monthValue;return op;}));
- year.onchange=()=>{reportMonth=year.value+"-"+month.value;showReport();};
- month.onchange=()=>{reportMonth=year.value+"-"+month.value;showReport();};
- __f4.window.f4BankReportPeriod=()=>reportRange?"":reportMonth;
- __f4.window.f4BankReportRange=()=>reportRange;
- const rangeInputs=$("f4BankReportRangeFields");
- rangeInputs.hidden=!reportRange;
- const periodToggle=$("f4BankReportRangeToggle");
- periodToggle.setAttribute("aria-label",reportRange?"Kembali ke periode bulanan":"Atur periode tanggal");
- periodToggle.title=reportRange?"Kembali ke periode bulanan":"Atur periode tanggal";
- periodToggle.setAttribute("aria-pressed",(0,__f4.globals.String)(!!reportRange));
- periodToggle.classList.toggle("is-range-active",!!reportRange);
- $("f4BankReportMonth").closest("label").hidden=!!reportRange;
- $("f4BankReportYear").closest("label").hidden=!!reportRange;
- if(reportRange){$("f4BankReportFrom").value=reportRange.from;$("f4BankReportTo").value=reportRange.to;}
- const inPeriod=date=>reportRange?date>=reportRange.from&&date<=reportRange.to:(0,__f4.globals.String)(date||"").startsWith(reportMonth);
+ const periods=[...new __f4.globals.Set(all.map(x=>x.month).filter(x=>/^\d{4}-(0[1-9]|1[0-2])$/.test(x)))].sort().reverse();
+ // Do not lock the default to the current month before the authorized data arrives.
+ if(!reportRange&&memberStatement){
+  const latest=periods[0]||today().slice(0,7);
+  reportRange=reportMonthBounds(latest,latest);
+ }
+ const fallback=today().slice(0,7),range=reportRange||reportMonthBounds(fallback,fallback);
+ const from=$("f4BankReportFrom"),to=$("f4BankReportTo");
+ for(const [field,value] of [[from,range.from.slice(0,7)],[to,range.to.slice(0,7)]]){
+  if(field.value!==value)field.value=value;
+  if(field.getAttribute("value")!==value)field.setAttribute("value",value);
+ }
+ __f4.window.f4BankReportPeriod=()=>"";
+ __f4.window.f4BankReportRange=()=>range;
+ const inPeriod=raw=>{const date=(0,__f4.globals.String)(raw||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=range.from&&date<=range.to;};
 
  const selected=ledger().filter(x=>inPeriod(x.iso));
  const transactions=all.filter(x=>inPeriod(x.iso));
@@ -839,7 +827,7 @@ function showReport(){
   ["Hasil jual sah",rupiah(credit)],["Pencairan / keluar",rupiah(debit)],["Transaksi",(0,__f4.globals.String)(transactions.filter(x=>x.kind!=="correction").length)]];
  const summary=$("f4BankReportSummary");summary.replaceChildren();
  for(const [label,value] of tiles){const box=el("div","f4-bank-report-tile");
-  box.append(el("small","",label),el("strong","",value));summary.append(box);}
+  box.append(el("small","",label),el("strong","",memberStatement?value:"—"));summary.append(box);}
  const list=$("f4BankReportList");list.replaceChildren();
  for(const entry of transactions){
   const node=el("article","f4-bank-report-transaction"),deposit=entry.kind==="deposit",out=entry.debit>0;
@@ -849,9 +837,11 @@ function showReport(){
   right.className=entry.kind==="correction"?"is-correction":out?"is-out":"is-in";
   node.append(left,right);list.append(node);
  }
- if(!transactions.length)list.append(el("p","f4-bank-empty","Belum ada transaksi di periode ini."));
+ if(!transactions.length)list.append(el("p","f4-bank-empty",memberStatement?"Belum ada transaksi di periode ini.":"Memuat data transaksi…"));
  const printAction=$("f4BankMemberPrintAction");
- if(printAction)printAction.disabled=typeof __f4.window.f4BankMemberPrintReady==="function"&&!__f4.window.f4BankMemberPrintReady();
+ const exportReady=!!memberStatement&&typeof __f4.window.f4BankMemberPrintReady==="function"&&__f4.window.f4BankMemberPrintReady();
+ if(printAction)printAction.disabled=!exportReady;
+ const csvAction=$("f4BankMemberCsvAction");if(csvAction)csvAction.disabled=!exportReady;
  statusFor(page);
 }
 function memberBuckets(){
@@ -3054,7 +3044,7 @@ function resetRoleSurface(){
   const page=$(id);if(page&&history?.contains(page)&&section)section.append(page);
  }
  __f4.globals.document.body.classList.remove("f4-bank-member-secondary");
- memberStatement=null;adminOverview=null;adminOverviewError='';memberSnapshotsLoaded=false;
+ memberStatement=null;reportRange=null;adminOverview=null;adminOverviewError='';memberSnapshotsLoaded=false;
  weighingRequestId++;weighingRequest=null;weighingWeekday=0;weighingLastFetched=0;weighingReady=false;
  requestNonce="";requestEnabled=false;memberSnapshotsLoaded=false;
  payoutGeneration++;payoutItems=[];payoutLoaded=false;payoutBusy=false;payoutFetch=null;payoutLastFetch=0;payoutStep="amount";payoutDraft=0;payoutSuccess=0;savingsHidden=true;historyKind="all";historyMonth="latest";historyFocusId="";payoutDismissed.clear();
