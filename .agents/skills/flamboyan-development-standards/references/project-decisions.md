@@ -139,3 +139,7 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Riwayat anggota Bank Sampah — 9 Desember 2026 (disetujui)
 - Acuan screenshot Claude: judul Riwayat transaksi dengan satu tombol Unduh statement di kanan, tab Semua/Setoran/Pencairan/Saldo masuk, Aktivitas dan dropdown periode, kelompok tanggal, daftar tanpa kartu dengan garis tipis, ikon kecil, judul/nominal 16 px dan keterangan/saldo/tanggal/tab/tombol 14 px di PC maupun HP, judul 24/22 px, Aktivitas 18 px. Koreksi negatif merah, pemasukan hijau, setoran berat dan estimasi terpisah. Rincian setoran dan resi via dialog PC/bottom sheet HP. Lebar maksimum 720 px di tengah konten PC, HP mengikuti gutter asli; sidebar/navbar dan dashboard lain tetap. Prinsip baru: konsistensi frame utama tidak memaksa lebar isi halaman sama; tampilan satu informasi harus mengikuti keterbacaan.
+
+
+## Pencairan anggota — 9 Desember 2026 (koreksi)
+- Tahap input nominal harus diupayakan terlihat utuh dalam satu viewport desktop, termasuk tombol Lanjutkan; padatkan whitespace, bukan font atau area sentuh keypad. Pilihan nominal cepat (10.000, 25.000, 50.000, Semua) tepat di tengah terhadap nominal/keypad, lebar mengikuti isi. Pada viewport kecil atau zoom besar tetap boleh scroll alami; jangan memotong isi. Pertahankan validasi saldo, status disabled dan alur konfirmasi.

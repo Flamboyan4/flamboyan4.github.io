@@ -181,9 +181,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
   padding:19px 20px
  }
  body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden){
-  width:100%;max-width:var(--f4-content-max);margin:0 auto;gap:16px
- }
- body.f4-bank-app-member #dashboardView #bank-payout.f4-bank-screen:not(.hidden){
+  width:100%;max-width:var(--f4-content-max);margin:0 auto;column-gap:16px;row-gap:10px;
   grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:start
  }
  body.f4-bank-app-member #dashboardView #bank-payout>:is(.f4-bank-screen-title,.f4-bank-screen-status,.f4-bank-payout-hero){
@@ -198,7 +196,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
   padding:14px 12px;border-radius:var(--f4-panel-radius,12px);gap:10px
  }
 }
-body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin:2px 0 8px}
+body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin:2px 0 2px}
 /* Member home progress: a single private weight chart, no duplicate metric tiles. */
 #dashboardView .f4-member-environment-preview{
  display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-width:0;
