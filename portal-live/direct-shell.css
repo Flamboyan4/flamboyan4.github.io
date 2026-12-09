@@ -118,7 +118,7 @@ body.f4-direct-bank #f4-direct-bar .f4-direct-identity strong{color:#153f2c}
  :is(#f4-direct-sidebar,#f4-sa-sidebar) button[aria-current=page]{color:var(--f4-nav);background:var(--f4-nav-tint)}
 @media (hover:hover) and (pointer:fine){ :is(#f4-direct-sidebar,#f4-sa-sidebar) :is(button,a):hover{color:var(--f4-nav);background:var(--f4-nav-tint)}}
  :is(#f4-direct-sideback,body>.f4-sa-mobile-backdrop){box-sizing:border-box;position:fixed;inset:var(--f4-shell-header,56px) 0 0;z-index:109;background:var(--f4-side-overlay);border:0;border-radius:0;width:100%;padding:0;touch-action:none}
-body.f4-direct-portal{box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px);min-height:100dvh}
+body.f4-direct-portal{--f4-side-active-shadow:none;box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px);min-height:100dvh}
 body.f4-direct-portal>main{max-width:var(--f4-content-max);margin:0 auto}
 body.f4-direct-bank{--f4-nav:var(--f4-studio-primary,#087c6c);--f4-nav-tint:var(--f4-studio-tint,#e3f6f1);--f4-nav-line:var(--f4-studio-line,#b9e7dc);
 padding-top:56px}
@@ -127,7 +127,7 @@ padding-top:56px}
 body.f4-direct-book>header{display:none}
 body.f4-direct-superadmin{--f4-nav:var(--f4-studio-primary,#2451B8);--f4-nav-tint:var(--f4-studio-tint,#F2F6FF);--f4-nav-line:var(--f4-studio-line,#DFE9FC);
 padding-top:0}
-body.f4-direct-simple{box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px)}
+body.f4-direct-simple{--f4-side-active-shadow:none;box-sizing:border-box;padding-top:56px;padding-left:var(--f4-portal-rail,226px)}
 /* Rapat used its own tall legacy navbar. The unified 56px bar now replaces it. */
 body.f4-direct-simple>header{display:none}
 /* Akses langsung kedua portal privat: satu halaman penolakan, tanpa bar/sidebar. */
