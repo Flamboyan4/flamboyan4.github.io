@@ -536,10 +536,10 @@ function holdSidebar(){
  for(let i=0;i<nodes.length;i++){
   const original=nodes[i],clone=clones[i],style=getComputedStyle(original);
   if(!clone.style)continue;
-  for(const prop of style){const value=style.getPropertyValue(prop);if(value)clone.style.setProperty(prop,value);}
+  for(let j=0;j<style.length;j++){const prop=style.item(j),value=style.getPropertyValue(prop);if(value)clone.style.setProperty(prop,value);}
   clone.style.setProperty('animation','none');clone.style.setProperty('transition','none');clone.style.setProperty('pointer-events','none');
   clone.removeAttribute('id');clone.removeAttribute('autofocus');clone.removeAttribute('data-f4-persistent');
-  for(const attr of [...clone.attributes])if(/^on/i.test(attr.name))clone.removeAttribute(attr.name);
+  for(const attr of [...clone.attributes])if(/^(?:on|data-)/i.test(attr.name))clone.removeAttribute(attr.name);
  }
  copy.inert=true;
  Object.assign(copy.style,{position:'absolute',inset:'0',width:'100%',height:'100%',minWidth:'0',maxWidth:'none',minHeight:'0',maxHeight:'none',margin:'0',transform:'none',translate:'none',boxSizing:'border-box'});
@@ -650,7 +650,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(replace||pop)location.replace(url);else location.assign(url);return true;
  }
  const viewToken=beginView();navigationPending=true;
- holdSidebar();
+ try{holdSidebar()}catch(error){clearSidebarHold();console.warn('Sidebar transition:',error)}
  document.documentElement.setAttribute('data-f4-swapping','');
  const accountId=session?.account?.id||null,requestedRole=role;
  const stillAllowed=()=>accountId===(session?.account?.id||null)&&requestedRole===role&&canAccessPortal(key);
