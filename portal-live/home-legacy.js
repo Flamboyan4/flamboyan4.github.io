@@ -3277,6 +3277,13 @@ function agendaDescriptionTime(description){
       const progress=__f4.globals.document.getElementById('gapura-progress-bar');
       if(progress)progress.style.width='0%';
     }
+    // Gapura uses only the already-public Kas Lorong aggregate, never transaction rows.
+    async function f4ProjectPublicCashBalance(){
+      const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/portal/cash-summary',{mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
+      const result=await response.json().catch(()=>null),balance=result?.data?.saldoRp;
+      if(!response.ok||result?.ok!==true||!__f4.globals.Number.isSafeInteger(balance))throw new __f4.globals.Error('Ringkasan Kas belum tersedia.');
+      return balance;
+    }
     async function f4ProjectFullCashBalance(){
       const base='https://api.flamboyan4.web.id';
       const options={mode:'cors',credentials:'include',cache:'no-store',headers:{Accept:'application/json'}};
@@ -3340,7 +3347,7 @@ function agendaDescriptionTime(description){
     }
     async function f4LoadProjectCardsSnapshot(){
       const generation=++f4ProjectLoadGeneration;
-      let fullCashPromise;
+      let fullCashPromise,publicGapuraCashPromise;
       const slider=__f4.globals.document.getElementById('slider-projek');
       if(!slider)return;
       const mobile=__f4.window.matchMedia('(max-width:767px)').matches;
@@ -3381,10 +3388,12 @@ function agendaDescriptionTime(description){
           if(module==='bank-sampah'&&(!row.linked_key||row.linked_key==='auto'))row.linked_key='bank-sampah';
           const wantsBank=row.display_source==='bank-progress';
           if(wantsBank&&!bankPromise)bankPromise=import('/portal-live/bank-progress-source.js?v=20261209-project-card-structure-v1').then(m=>m.readBankProjectSummary({includeFinance:f4CanReadKas()})).catch(()=>null);
-          if(row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
-          const bankData=wantsBank?await bankPromise:null,fullCash=row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
+          const publicGapura=module==='gapura'&&row.finance_source==='total'&&['kas','penggalangan'].includes(row.project_kind);
+          if(publicGapura&&!publicGapuraCashPromise)publicGapuraCashPromise=f4ProjectPublicCashBalance().catch(()=>null);
+          if(!publicGapura&&row.finance_source==='total'&&f4CanReadKas()&&!fullCashPromise)fullCashPromise=f4ProjectFullCashBalance().catch(()=>null);
+          const bankData=wantsBank?await bankPromise:null,fullCash=publicGapura?await publicGapuraCashPromise:row.finance_source==='total'&&f4CanReadKas()?await fullCashPromise:null;
           if(generation!==f4ProjectLoadGeneration)return;
-          const detailOptions={bankData,portalData:data,fullCash,onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},canMoney:f4CanReadKas()&&(wantsBank||row.finance_source!=='none'),onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
+          const detailOptions={bankData,portalData:data,fullCash,onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url},canMoney:publicGapura||(f4CanReadKas()&&(wantsBank||row.finance_source!=='none')),onGallery:row.image_ref&&extractFolderId(row.image_ref)?()=>openGalleryGridModal(row.image_ref,row.title):null};
           // Preserve unchanged cards, including their images, focus and event handlers.
           const signature=JSON.stringify([row,bankData||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
           const old=previous.get(String(row.id||''));

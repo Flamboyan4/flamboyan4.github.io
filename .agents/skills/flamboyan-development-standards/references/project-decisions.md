@@ -164,3 +164,7 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## Kartu Instagram: foto dahulu — 9 Desember 2026 (koreksi pemilik)
 - Foto feed di bagian atas, nama akun dan tautan profil di bawah, tombol Kunjungi Instagram tetap di bawah. Jangan tampilkan jumlah pengikut/posting atau biodata di atas foto. Karena embed resmi profil tidak menyediakan pemisahan DOM lintas origin, implementasi sementara menggunakan viewport crop pada embed yang sama (offset berdasarkan screenshot, bukan API media). Identitas akun bawah dirender dari username yang terkonfigurasi, tidak mengarang statistik. Crop perlu verifikasi nyata lintas ukuran/keadaan embed, dan foto manual tetap opsi; solusi feed native memerlukan koneksi API media berizin. Urutan projek dan struktur kartu lain tetap.
+
+
+## Ringkasan Gapura publik — 9 Desember 2026 (disetujui)
+- Kartu Gapura dengan sumber saldo seluruh Kas Lorong menampilkan dana terkumpul, persentase, target dan kekurangan pada pengunjung publik maupun login. Gunakan endpoint agregat publik `/api/v2/public/portal/cash-summary`, tanpa cookie, bukan endpoint jurnal privat. Jika gagal, tampilkan nominal tidak tersedia, bukan angka nol palsu. Pengecualian hanya untuk Gapura dengan sumber saldo total; akses keuangan projek lainnya, riwayat transaksi dan backend tetap.
