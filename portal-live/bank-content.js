@@ -1598,10 +1598,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const d=v12Data,root=$('v10Print');root.replaceChildren();
     const selected=typeof __f4.window.f4BankReportPeriod==='function'?(0,__f4.globals.String)(__f4.window.f4BankReportPeriod()||''):'';
     const range=typeof __f4.window.f4BankReportRange==='function'?__f4.window.f4BankReportRange():null;
-    const matchesPeriod=date=>range?date>=range.from&&date<=range.to:!selected||date.startsWith(selected);
+    const matchesPeriod=raw=>{const date=(0,__f4.globals.String)(raw||'').slice(0,10);return range?date>=range.from&&date<=range.to:!selected||date.startsWith(selected);};
     const periode=range?range.from+' s.d. '+range.to:(selected||'Semua');
     const mutasi=(d.mutasi||[]).filter(x=>matchesPeriod((0,__f4.globals.String)(x.tanggal||''))).sort(v12PrintOldestFirst);
-    const setoran=(d.setoran||[]).filter(x=>matchesPeriod((0,__f4.globals.String)(x.tanggal||''))).sort(v12PrintOldestFirst);
+    const setoran=(d.setoran||[]).filter(x=>!/batal/i.test((0,__f4.globals.String)(x.status||''))&&matchesPeriod(x.tanggal)).sort(v12PrintOldestFirst);
     root.appendChild(v29Kop());
     const title=__f4.globals.document.createElement('h1');title.textContent='LAPORAN TABUNGAN WARGA — FLAMBOYAN 4';root.appendChild(title);
     const identity=__f4.globals.document.createElement('p');identity.className='f4-member-print-meta';
@@ -1653,9 +1653,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(!v12Data)return;
     const d=v12Data,selected=typeof __f4.window.f4BankReportPeriod==='function'?(0,__f4.globals.String)(__f4.window.f4BankReportPeriod()||''):'',
     range=typeof __f4.window.f4BankReportRange==='function'?__f4.window.f4BankReportRange():null,
-    inPeriod=x=>range?(0,__f4.globals.String)(x.tanggal||'')>=range.from&&(0,__f4.globals.String)(x.tanggal||'')<=range.to:!selected||(0,__f4.globals.String)(x.tanggal||'').startsWith(selected),
+    inPeriod=x=>{const date=(0,__f4.globals.String)(x.tanggal||'').slice(0,10);return range?date>=range.from&&date<=range.to:!selected||date.startsWith(selected);},
     mutasi=d.mutasi.filter(inPeriod).sort(v12PrintOldestFirst),
-    setoran=d.setoran.filter(inPeriod).sort(v12PrintOldestFirst),
+    setoran=d.setoran.filter(x=>!/batal/i.test((0,__f4.globals.String)(x.status||''))&&inPeriod(x)).sort(v12PrintOldestFirst),
     matrix=v12MakeItemMatrix(d,setoran),rows=[
       ['LAPORAN TABUNGAN PRIBADI - FLAMBOYAN 4'],
       ['Nama',d.nama],['Rumah',d.rumah],['Dicetak',d.dibuatPada],['Periode',range?range.from+' s.d. '+range.to:selected||'Semua'],
