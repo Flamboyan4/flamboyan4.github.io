@@ -2553,31 +2553,29 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(pub.classList.contains('v17-public'))return;pub.classList.add('v17-public');
     pub.innerHTML=`<div class="v17-public-head"><div class="v17-public-logo"><img id="v17Logo" alt="Logo Flamboyan 4"><span><strong>Bank Sampah</strong><small>Flamboyan 4</small></span></div><nav class="v17-public-links" aria-label="Navigasi portal publik"><a href="?bagian=setoran" data-bank-section="v17Transparansi">Setoran</a><a href="?bagian=kegiatan" data-bank-section="v17Kegiatan">Kegiatan</a><a href="?bagian=informasi" data-bank-section="v17Informasi">Informasi</a></nav><button id="v17PublicAccount" class="v17-public-account" type="button" title="Akun atau masuk" aria-label="Akun atau masuk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
       <div class="v17-public-main">
-        <div class="v17-public-banner">
-          <div class="f4-public-hero-copy">
-            <h1>Sampah terpilah, jadi tabungan warga.</h1>
-            <p class="f4-impact-intro">Setorkan sampah, dapatkan manfaatnya bersama.</p>
-            <div class="bank-public-links">
-              <button id="f4PublicSeeProgress" type="button" class="f4-public-hero-action">Cara menyetor</button>
-              <button id="f4PublicSeeReport" type="button">Ringkasan setoran</button>
-            </div>
-          </div>
-        </div>
-        <section class="bank-public-schedule" aria-labelledby="bank-next-label">
-          <div class="bank-public-calendar" aria-hidden="true"><span id="bank-next-month">—</span><strong id="bank-next-number">—</strong></div>
-          <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-location" hidden></small></div>
+        <div class="f4-public-editorial">
+          <div class="f4-public-column">
+            <div class="f4-public-introduction">
+              <section class="bank-public-schedule" aria-labelledby="bank-next-label">
+          
+          <div class="bank-public-schedule-copy"><h2 id="bank-next-label">Penimbangan berikutnya</h2><p><strong id="bank-next-day">Memuat jadwal…</strong><span id="bank-next-date"></span></p><small id="bank-next-countdown" hidden></small><small id="bank-next-location" hidden></small></div>
           <button type="button" id="f4PublicShareSchedule" class="f4-share-icon" data-icon-only title="Bagikan jadwal penimbangan" aria-label="Bagikan jadwal penimbangan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="f4PublicLogin" class="f4-public-hero-action">Login untuk lihat tabungan</button></section>
+              <p class="f4-impact-intro">Sampah terpilah, jadi tabungan warga.</p>
+              <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah, keseluruhan kegiatan">Memuat ringkasan...</div>
+              <small class="f4-public-period">Keseluruhan kegiatan</small>
+            </div>
+            <section id="v17Kegiatan" class="f4-public-stories" aria-label="Foto kegiatan Bank Sampah terbaru">
+          <section id="v17Dokumentasi" class="v17-section"><div class="f4-public-section-heading"><h2>Foto penimbangan</h2><button id="f4PublicAllPhotos" type="button" class="f4-public-text-action">Lihat semua</button></div>
+            <div id="v17Albums" class="v17-photo-feed" aria-live="polite">Memuat foto terbaru...</div>
+          </section>
         </section>
-        <div id="v17PublicMetrics" class="v17-public-metrics" aria-label="Hasil bersama Bank Sampah">Memuat ringkasan...</div>
-        <div class="f4-public-participation">
-        <section id="v17Program" class="f4-bank-program" aria-labelledby="f4BankProgramTitle">
+            <section id="v17Program" class="f4-bank-program" aria-labelledby="f4BankProgramTitle">
           <div class="f4-bank-program-heading">
             <div><h2 id="f4BankProgramTitle">Cara menyetor</h2></div>
-            <span class="f4-bank-program-kicker">3 langkah</span>
+            
           </div>
-          <div class="f4-bank-program-illustration">
-            <img src="data:image/webp;base64,UklGRmQWAABXRUJQVlA4IFgWAAAwhQCdASpYAsgAPpVKoEulpCanpBMZ4PASiU3fCmcm5qh3P4v/pd3zHfvH9L58tx/xv04/Othy+p88f+D+/flL80f+F+tHux/U3/h9wz9gOmp9AHwO/Zv1iP+T6zP7n6g/9Z/4nWn+gB5dns3f2X/p+k7qvXn60z0Hw8a4uOJV6d7yQj13d3d3d3d3d3d3d3d3d3d3d3ZoDLlv15b5T0loZOoYHsX/98rKdpxpqNzEpSUmr5Ap90V77DNJLg+RnBeMlBXd3Z38fBSpDt88QcwGUvuYVkScTf0fxdoSmS+ApaypeS5a0jZ/oRQHg45l5euC9FB6IPdzOybSXx6RQOltZbV+pepXwanggeYgEFbeVgaVUGuLdAETkp3pxQCXm9zzco/r5E6jO7nTpI0Qo4G84R8unj0V9v/c8X/GhKNzKhT+4k5W7F+OjI31PSiXgB1oPzIxjXdNlrws8TXdYwGQap1X82BiTzcPtNHkgWw2EN8k8LhWf6yusug2rljjvd0jWF13S/hZz7t2bvGa4WOO0d+HJ4nq2q/1WXpQ354J2C+k45Sfehqg9YOD3GLdbIeTrTLAx6vgllBmoDrIDbpOEywFfeAUIxo2iinF1OAGJpLHx3fYvG/BldXG+UlpSOowGJ9cyhOSkVx9lio9nu26mcpMB4LcvYyefUmXZoN0ybkxdcAnSZb145v9Lsiw5Mm1XcCPfgOfuIcNMoaJ0XHncUQoBwhyuM5V+zjDUyiOj2EqWJAK4AVYZjU7+VFZ+Osms9guWcDfWlce6HcA4/aUspcm0LiXztrPkb2E5e4XLYJSDv8WSs3iBgbDt9LsuvcsWpIx6jAe6jClB9XN7hS5w/enyf14/WftXPfawAaGJyHM8PFIswYqKp72dn11zMNTuNsJyl/4i4tVP+XJf9mRIO3MSWlgLHO+7LjYwQnlDURJQtULXf/MGWfll8iOPgrxGvmNTkyr8hTPhGKUXJli+lIPm39ZYVlrgAUTmF5r33Lam8otbd0xjSctfZiyImue01pd62SzvivrtDOnj1GJXufdN5rhXxxK0SMuxNS3arXSLLkiEJeJYjCLWPWQl1uu46FGKK20dP7uPGM2c4PKdJVFfEJS9PkCDyT8bugvhnOx0led1IKIplQzHWqJSxPv/H0+BO6WEiPs3dMDiZrMU/HA1MSrJkDTDnO6hRv50/3aE3pZ1jxS9yNbaMjOvuCNLBi5NgG2b7iiIj2Pw2ZmaATSorZSZlYXBCCSa3pjTfREUnTF9K6XZs88abyauLVP0hClJnjqC2gbp2GF1PV+rRxTtyaVOLxiJkg8uZ0HW8yxIqWU2ogSY1Ha4TNlP+JbvgtjLe4WQ1E52mBJRzIIKs0yFuK8JN++SeAlbX7XePyXZzh2zPN8qcH6qYDGVVVVVVVVVVVVVVVVVVVVVVVVUAAA/vmbgAAAAAAAAAQmbByFhJfgRYBSxGZm7HGgGmk4FMvhi1BAVobB8f5iJhl/ftpzZs2Y66pThWHD5RwqO7QF+IeG93PNDjKTmY8gqtJOtgBHG+YCqEdA3Xq9ZlC5ZNEs+sFUhr0aNgbND8ILJYeNAzPN4UBdJi/cKtVld/zmuLxLCpyYrCc8TMMY7rODbSfocMY3AnVy6LQyq/Au8QvJn9aUZi/9BLP9VUHNWFl68Cth0zYORLNAArZ9DtN6FnVXAuwyU1e5If0YARWe30qVR3cYez2BK1kDB9P4rpvRWFgKFz6VSfWwTpqrG9ey9aT6Uq+Mv5NcC0b/TPhbd7qMdek6aO7Su3OlIx7eMsViC4gbDvdgXZaMjzkwmnDdkCVFCx8rbYkL8AYu2rDTbymzsPjdFOhtbv+7v5A4woJt/rvrkSBBGksFsy1hxEIObD7rqG7CjPR/U/kuQTZZ59WqAKcsmRKWLHULH8bkgvI9YokNfv4bNNi473j3t+nwCpMrBoOAXX4WMt9j8T8Kyr7phSdFap7EiV8DOJXKhW/Xkm8GTmZveRzBleQ/LqB1C/x3hm7GWP5+XJYBlydCXNRtpm2nQB11Y9YmizWvetrD8EATtMGaNbe0eQC/ExL/9V42Fw49zWynzO3+YfqtGCqz1KdD9lBJ1td/NPD34XKwOZTbuvoA8mjvvfRWEJ+Jd9p+roeruCPsJDzBdXcM+hLOlYCxyI10mfpbaQvebN9fb/sLwwgvQx5Bmvu1IPIONCOAAmmMf+BhgLzzTPI+cs2FqXKZa3eCh6W8AH/pUuM3CapI7jeMWUmOb184WpfaZ3vFgfRLDX16jgNmf25tNuHgJUOzapEq9gkLqGXA/8bvBW964C9FJimtNNuwX1WrFTf3+xA7y+pTjQN3D98IuuE+L3aLaCM3ECbBs1cDqz0mPtpNjmEgZYzcCSHyf8OWXDY3IkCf9F0u29hlWfoai6OzyKws3Y3vR5DwniRU3pIDbjhM47aVq06bvzgsSqJQJWOiIdnZCAU23Nvfl3/OLseEDo/SwyQ/TyqF78BA8kvcIiPjZHsD84pyI+q+1e/12yUxDoNtfWX7bMelveTl6DYxbAsLwy5aOD3h+ksE0Dex0PrANRoFZBiQs29NVEz/+R9BRck1xgk/Ho1TJDDjOuwC3cSQT2GSXbgiYLf+8sDGElVhSRhNuRNL7ngHY55WGYwsT0j4wAsf5edKXcXtM8/iysaAEYoW/Bc79wA11544D9d8voMCw9Dqio7I2z3kcPXPk/D4MuFc57atbDJYWSdSBD6LULQHUC5XV3reXqjFHSf/fR9Y4I8D8mi8L044B5P+ebehDZjR9hVx3acJ6/7+nzC8Rp8q5vkhnhTnVEU3tvh5RRySOUJN0hHNx3UMDDSf4fGzRuetdYe6FRU3PFwbtD0sJw20tu6Hh7teYsDdSQvzCcHaopLxJwVgXb+okYx/OXRNQ67COdk6igr4N0T0vJgDXBcn4JZBAuOrGQte5f+rd8uF8yWDspB8E/gFXopmCpunzR28kRKkSaIkPtZJ4drSo6XiWZEgiJtdzt3QcEJaVYksuWh+mX/RLA1/Gec++7LBEngQzx7Gr7PBmquwtvBLLXGAEdSRkhCmsaAuG7CDqu1TB/3Dc9f8EFpsEJFQfZniseV3CsriozCY/Xy3UnZpeRlQCT4JwXXK2Xxfvf8gxf/zZhFi1NjsaFFR7n+m3O8sT4IBPrvwpCtgssZom4fqkNDLXulR7Mu4wu2OVU/bb4CjiCn7rg6+Gx9rG83a1LXLEtdV4v6j6S9IfTpOI5D5Pj3CkPWo9klCUf9wFcF2fFSnlso8sJZs43V+/UgC0b4AhtOvYGWNfrLCYPw7Joq7l6W4YGuRzVn64JM5vVBaIDDUEufyOKOcDVuMUJK4KSDPcbVgy+hmIehbUd/mz2OoZSAQ/4D6B2rkQm0CgnIPqA3jJ4j4IbB/Vjl/4GPa06PRJrBui3j9MVnDoHZP+XJECB61jJeQQ2HP0bxfuppcdS6qdP7C9HL21IWvNr6iiRj1+fRt3NWA8uEUSXK+Oox6cbekW9QNsV49JcqYrG2HysAoK0LknJ3TpjbQu0oZX5bw/sBJc0kjIfqqa2rk6Rx0KceIQjuwqCTD1+QtkRjR/gLlzdNOwNwfn2gM6hHPrKeC4d2Abl2PqvV5IW+QpQwtv/EHVpIvSkPG1342yjCa2jNIa3Ur1Rq/L7ZCygm1q4fXTehdYemW8uWxaYpRPJ0Y/S464MWFSAxfPdDc9rEPV3YAhhruLbd5Aoz+cID117SJnryaTV8rcKCsb8K2RM/8mOXttYfgeBQ3+2fLdMhcgNh4FWxKKLIO46fyPs5Lc2ymhs35Ni3bAYr7B+PNxg0O/RUD1MMUqiGHb+gfx25EQo8wL2sQfswZTy837zpTNEnortT+ewJABxunHdi2iZt4tXQe+7PnJsfERbGoZY4Gatt0Cux+dfJjz+0oE5lBjedOADylxiElTLbbuErouU3XNGy7IoN90Xv7DzgZNiywxdKZsVEZ8CpQE5t/o+lbei9+VxzCHmFGO6/K3Cgz9qIS6LLEFNVzNpqczN6vJ9cMttqaFQC/xgbeKk/YQ7TXYB8jFgcE95LkcfjG+A0X0gNRrhm4Ln8SKfTnSx0dagGcRNr/pRRu/wn6yrxlavJXUnwFEl/u7lK7WI0N46HZn+xKeXevwR1oprWirfIRVWgJSkR9DWPMyM8iZ4jTHb8Ak2JPli2pkWUSii1FrELc0CEMUJKQWG6RCZU+9JNkHvbWFhfU/wkIT87YSocJqOhmArQFeUZnH2ZjKEOf4jZyr2x34zS/EHIa+avdRZKbQl9EuTTLwlE5mfah7Uxn89DyY39cSe6qZ2RgZZsG/bcSKZloI4pNTswzfTg3kVG0ZCV1pl3sKRh11UxNpda0d0RtBpHxviL+GdZ19eqM7gRX0fchVP5pYLYTkS2UZ/PcnAjyzSEQ2UnG9faj9GnSa9Z8r2zhJ/2RxsNCwGvQxorMzrK5y9Mh58sp36Gd4ZLeb1V1GL7v1wrH9NEAGU6IoON7JvrFnrw5aQqdYrGiZJD4Rz4pa3lM3OfQUGCyE3iYb4vlMVuTYhOn6QvZxWi//EugXh4TxmIKcVLWiDmNG+lvWWKEI+U8FAapn5A3+7/esq62tXCdS+cMBnlUlJAhue8KG4eDkmX3o8aDb7ftzufxJHkFJReIkN2SqSvnm66FEmmOuMtRQfwzXpqm7qZyfGhUVcMKRZ+mv/Ot6aoQ46BBHimQyfs04zb3Ve4wQzb8H9yzl7sgkWnxgKnJQOA5N+NqFgm+9dM25BgBJi8KaoM1KwQS6C8T/4X1J+ANDAyOMxQ22IBSM5OyEmcwCnQynAawFtad2nd6IXs27+p6zdm6brMaitLbZT6cBQoLr3Zd76xHsr/5OEh6D+qIMcGt0nraNkVIdnY1BPVETESLfBJVQQVM6QHd5tOORVk3vOSavmJVVIBQZk6UYkhIczp7m1ltex0cutEz1mWogq6YV+7clRnZjYoYNCXZIRPAzuJgYL6ZLG72RCBSYXGsZLdjtxD7Yt2J0tcDzwsIUolUoGftycybGMXuvBb6vf2VTmthuXpu0UdLyMLzAqK9YSaW5ZHwcmEWYc0ff1LA/VATkNkPQr5+ZBiycU5kOh7BbWGv3cKuWBoHEsI+OU3ikb1FbbRExKAsTUQ+s3L7eL/0M/jpT3GZOLBpFrQdlIgAS4Aq9VaWBkSkbEOx424nUKFGfBH0dAZrEgRh68UD/r5jTRRJorZKbLH9dN1AMH5fJvnk3YQbqLveUzsMtSOr/acPfP+LFtjF3ILOeuMAviBqgCWi7JiQOU1zi6mblTqD5Jqmk5tl+hlQpnqdp7uORAYBhnUDSCWrP7vNSKrKXICVQiv7/JliY7H1oJLSdCYkX/3yb5ThedGeJYHASPhnb1eESoFcXnBOheETM+qgey1FwdllCCeSarkV5n2jJF4UvnIAu6Dybd4SXpkgnTU4y8Ck1ckc38+HwK0tpYTcQ0/B7sSXqBmDXMJZ7y8O5h+So5eBtkF0/f9qSFoh/OQQP9ls/eMbiwpEb6EpC2dBupNH34cflhzhhAlg1edPMHSoYuWYg9wHF0FZGrg0rgNX4mIv0q6cXvhjhu/3tDTmcW5apU0+df4Ni2X45taqjHGLvxuvPP44YWmhXKKE0zO+GXT1Drku5s+eyD+pmbesuPu+/F2EQsVHgX7blWfW/OyTV72BydCUXqj8t2WvXj3anjcscLuX+3Zw8SEKVcJXtxc2TIsk3XuIz1eoVFUdxCS714Rj1bZQ9rI+e8OlkvStSeuX6LrMfQxK7JuL7vOv35Fo/LwYmlUIdff/BLTzWHw4SsncfjAwNCNyQSPEKzWL58MpK7iXl7GSq9ePBxfnt5tn8cuJ2kOH+3dVUtsV57g/x/UtezahUnv7DhyMDoLA0LYtKpZ+3Ff2pWE9t6ES8n1LY5RKdVFFn/GU2jiK6StTRn4rJj6oIoXgGKsYNXFz+dQXmJjKlT57eVCC5rA8Xd83lthY3gQCI79koxEtyQcx09dGPSpxNOEjuvXpxC9263p0UI+kO4/K7FpqnkMb/Xd4mgeKqD6qglRbDcP8ddUvet9rJ8lApD0iS9e2tA5VO2FuSxxqbLxnaPNoVahy+EuVzxXzbxLRlJEf9PjqQbC7n15SJAlqSL7LqPPhnsNvmQPat78fFEboh0hNmBYdv45HmDBVVhKTsEo4Bm0w2+DOgdeE8SEmJSqx4v2p3frpdg3UBXths68mU65/qSxlS9EjbVo6oalEprOUpDa14QNAyNS3cOzg28V8atPMN8y2Zum2NrBlDjf+xOWAprjzFLOonFTuTyAZNAUy8hHx26BRIPdovKmvnCKclzYo1m0dshV+A1PF59eu1gRQVxtcgFaE5XRbALLrB5OsLReypyROEnWP0HuvG/s6lVOmVBoLvOtq1rTb3Z6EsnW4kT73Ux0i+pxlQpD178YucHrACBTXPcn9Q8docF0CXz0MMIxHezRC1fwv1g3LSWHN3I1oDL3PTp2tU6kB0OS3778uBFfQh1O96klIjTG+1onJoLCMMJkQCcx/IaSeD2MISnJzTNpaHZIzILmIvLeAIsQ5ybBVgZEH+l13RWf60LYdG7NiGX2zKA0IHEIz4E/8kukTVJ9yKhFqqWLRG8oe9Zcp+3IkmO65MajfylGcapEYtxFnXI+o9Z4XY92NVrKAd7daAoyOQTDgzYcibcPS9AGKYA6O98Dgxd02wwa3Tsaqn3AuQJSNPXOamODy+qkyPqNZErQ2BE540eGMa/GittGMBcAhFzgFkSZGNTjg6Enay/iK/k/DdYU39/oLsFBRr/b7cfaYy/IiKOml3ZSqWUlt1eGvR3SlDChPY4Txnw5DHjRhinLi2EVHw7mj8ZgqZef9OifSCss9f9ayRv7FQaN4jnf0EBQhIaer4l7Xd/wtNJMUzHcWMDt7cn/R5QGCZMVBZGReEdKHH3IJ0f2w80jtSncuX84+8jXxJ6LOYaXLI0VGkloJVZ1OBbRmv+labnNkFDpMEMLSetUTWWxQDIGYwUn6UgebCDcaV68XM2OMNaNs8xkiq0p1kZFmLu0f5uyEUk5Q/FuFzhF69j6uQxzZDl5W+D5owcmM27XAQ6HcmLKK/cNXXfD4dRjtwOQQT+1hd3W3mUf/eZxOvSJBwde5TKVK4fd8NcWdjNOBlrgNci2QA1JtPOEIe9SwlZi15fVYYvGeKQMuHL5P44FAN+A8xqNPpV6JqPxD6pUrwgznHl6fMN0Is/XRmd0mbvQUGIXxBA80OweWhIeBVCHGrDkIB9oxLPhIYARjOJk1Bh7XY5HdLrXJ9oEc+KwuG1Fdeeb7qbaDEpTZa7ihAXcDNTC4HFA0ibXwrZRIp5dRNXKyf/yCBLB/jVOK1cPUdvqS1RSvamw6jBd2NwWDwOm2PHtfGQwXeFThCbHNFNJvS3UaAL9aMqEHsApU+t5Z/I5/OGR4aXqzm6y63682SFKV8Zt9hfxB/xkIwxTnVN+zd8oRr74tMeF4BIj4zLH1seZABfcfgneeFwiAS6ZfSRa8kFpvPx1wsJSf6cnLGgAQC+KVmx81E7x6BA2fUEfNN0Ty7gj6NjhXBMmXjDkf9nrqQyBFeIAAAAAAAAAAAAAAAA==" width="600" height="200" loading="lazy" decoding="async" alt="Ilustrasi tiga langkah: pilah sampah, timbang sampah, lalu hasilnya menjadi tabungan rupiah">
-          </div>
+          
           <ol class="f4-bank-program-flow">
             <li class="f4-bank-program-step"><strong>Pilah &amp; setor</strong><p>Bawa sampah terpilah saat penimbangan.</p></li>
             <li class="f4-bank-program-step"><strong>Timbang &amp; jual</strong><p>Pengurus mencatat berat dan mengesahkan hasil jual.</p></li>
@@ -2585,11 +2583,32 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
           </ol>
           <p class="f4-public-program-note">Pantau tabungan dan ajukan pencairan di akun warga.</p>
         </section>
-        <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
+          </div>
+          <div class="f4-public-column">
+            <section id="v17WasteTypes" class="f4-public-waste" aria-labelledby="f4PublicWasteHeading">
           <div class="f4-public-section-heading"><div><h2 id="f4PublicWasteHeading">Jenis sampah diterima</h2><p>Ketuk kategori untuk melihat harga.</p></div><span id="f4PublicWasteCount" class="f4-public-count" aria-live="polite"></span></div>
           <div id="f4PublicWasteList" class="f4-public-waste-list" aria-live="polite">Memuat jenis sampah...</div>
           <p class="f4-public-waste-note">Harga acuan dapat berubah. Tabungan mengikuti hasil penjualan yang disahkan.</p>
         </section>
+            <section class="f4-public-ranking" aria-labelledby="f4PublicRankingTitle">
+              <div class="f4-public-section-heading"><h2 id="f4PublicRankingTitle">Paling banyak disetor</h2></div>
+              <div id="f4PublicRanking" aria-live="polite">Memuat jenis sampah...</div>
+              <p id="f4PublicRankingNote" class="f4-public-waste-note"></p>
+              <button id="f4PublicSeeReport" type="button" class="f4-public-text-action">Lihat laporan setoran</button>
+            </section>
+            <section id="v17Informasi" class="f4-public-info" aria-label="Progres program">
+              <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
+          <div class="f4-dev-grid">
+            <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
+              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button type="button" id="f4PublicShareProgress" class="f4-share-icon" data-icon-only title="Bagikan progres program" aria-label="Bagikan progres program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+              <div id="f4DevStepTrack" class="f4-dev-step-track" aria-label="Tahapan kegiatan"></div>
+              <div class="f4-dev-timeline-head"><strong>Kegiatan terbaru</strong><button id="f4DevShowAll" class="f4-dev-show-more" type="button" hidden>Lihat semua</button></div>
+              <ol id="v17Timeline" class="f4-dev-timeline"><li class="f4-dev-empty-activity">Memuat kegiatan...</li></ol>
+            </section>
+          </div>
+        </section>
+            </section>
+          </div>
         </div>
         <section id="v17Transparansi" class="v17-section f4-public-transparency" aria-label="Tren dan jenis sampah yang disetor">
           <div class="f4-public-insights">
@@ -2613,27 +2632,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             </section>
           </div>
         </section>
-        <section id="v17Kegiatan" class="f4-public-stories" aria-label="Enam foto kegiatan Bank Sampah terbaru">
-          <section id="v17Dokumentasi" class="v17-section">
-            <div id="v17Albums" class="v17-photo-feed" aria-live="polite">Memuat foto terbaru...</div>
-          </section>
-        </section>
-        <section id="v17Informasi" class="f4-public-info" aria-label="Progres program dan inventaris">
-            <div class="f4-public-more-content">
-                    <section id="v17Perkembangan" class="v17-section f4-dev" aria-label="Tahapan kegiatan program">
-          <div class="f4-dev-grid">
-            <section class="f4-dev-activity-card" aria-labelledby="f4DevActivityTitle">
-              <div class="f4-dev-head"><h3 id="f4DevActivityTitle">Progres program</h3><small id="f4DevStepCount" class="f4-dev-head-note"></small><button type="button" id="f4PublicShareProgress" class="f4-share-icon" data-icon-only title="Bagikan progres program" aria-label="Bagikan progres program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-              <div id="f4DevStepTrack" class="f4-dev-step-track" aria-label="Tahapan kegiatan"></div>
-              <div class="f4-dev-timeline-head"><strong>Kegiatan terbaru</strong><button id="f4DevShowAll" class="f4-dev-show-more" type="button" hidden>Lihat semua</button></div>
-              <ol id="v17Timeline" class="f4-dev-timeline"><li class="f4-dev-empty-activity">Memuat kegiatan...</li></ol>
-            </section>
-          </div>
-        </section>
-
-              <section id="v17Inventaris" class="v17-section"><h2>Inventaris kegiatan</h2><div id="v17Inventory" class="v17-inventory">Memuat inventaris...</div></section>
-            </div>
-        </section>
+        <section id="v17Inventaris" class="v17-section"><h2>Inventaris kegiatan</h2><div id="v17Inventory" class="v17-inventory">Memuat inventaris...</div></section>
       </div>`;
     $('v17Logo').src=v17Logo;
     $('v17Logo').addEventListener('error',()=>{$('v17Logo').replaceWith(__f4.globals.Object.assign(__f4.globals.document.createElement('img'),{src:'/assets/icons/bank.svg',alt:'Bank Sampah'}));},{once:true});
@@ -2643,10 +2642,12 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
     $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
-    $('f4PublicSeeProgress').onclick=()=>$('v17Program')?.scrollIntoView({behavior:'smooth',block:'start'});
+    $('f4PublicLogin').onclick=v17PublicAccountClick;
+    $('f4PublicAllPhotos').onclick=()=>v22OpenDocs();
     v17PublicAccount();
   }
   function v17PublicAccount(){
+    const heroLogin=$('f4PublicLogin');if(heroLogin)heroLogin.textContent=token&&profile?'Kembali ke akun saya':'Login untuk lihat tabungan';
     const btn=$('v17PublicAccount');if(!btn)return;btn.replaceChildren();
     if(token&&profile){
       btn.title='Kembali ke akun saya';btn.setAttribute('aria-label','Kembali ke akun saya');
@@ -2805,8 +2806,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       button.setAttribute('aria-controls','f4PublicWasteBubble');
       button.setAttribute('aria-haspopup','dialog');
       button.setAttribute('aria-expanded','false');
-      const picture=__f4.globals.document.createElement('span');picture.className='f4-public-waste-picture';
-      picture.append(v17PublicWasteIcon(category));
       const title=__f4.globals.document.createElement('strong');title.textContent=category;
       const meta=__f4.globals.document.createElement('span');meta.className='f4-public-waste-category-meta';
       const amount=__f4.globals.document.createElement('small');amount.textContent=goodsInCategory.length+' jenis';
@@ -2814,7 +2813,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');
       arrow.setAttribute('stroke-width','2');arrow.setAttribute('stroke-linecap','round');arrow.setAttribute('stroke-linejoin','round');
       arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m9 18 6-6-6-6"/>';
-      meta.append(amount,arrow);button.append(picture,title,meta);
+      meta.append(amount,arrow);button.append(title,meta);
       button.onclick=()=>v17OpenWasteBubble(button,category,goodsInCategory);
       tile.append(button);root.append(tile);
     }
@@ -3055,6 +3054,23 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const kinds=__f4.globals.Array.isArray(f4PublicInsightHome?.itemWeights)?f4PublicInsightHome.itemWeights:null;
     const items=(kinds||[]).filter(x=>(0,__f4.globals.Number)(x.beratKg)>0).slice()
       .sort((a,b)=>(0,__f4.globals.Number)(b.beratKg)-(0,__f4.globals.Number)(a.beratKg)||(0,__f4.globals.String)(a.nama).localeCompare((0,__f4.globals.String)(b.nama),'id'));
+    const ranking=$('f4PublicRanking'),rankingNote=$('f4PublicRankingNote');
+    if(ranking&&rankingNote){
+      ranking.replaceChildren();
+      const top=items.slice(0,4);
+      if(!top.length)ranking.textContent=kinds?'Belum ada setoran.':'Rincian jenis sampah belum tersedia.';
+      for(const row of top){
+        const line=__f4.globals.document.createElement('div');line.className='f4-public-ranking-row';
+        const head=__f4.globals.document.createElement('div');head.className='f4-public-ranking-head';
+        const name=__f4.globals.document.createElement('span');name.textContent=row.nama||'Sampah';
+        const amount=__f4.globals.document.createElement('strong');amount.textContent=f4PublicKg(row.beratKg);
+        head.append(name,amount);
+        const track=__f4.globals.document.createElement('div');track.className='f4-public-ranking-track';
+        const fill=__f4.globals.document.createElement('span');fill.style.width=(row.beratKg/items[0].beratKg*100)+'%';fill.style.backgroundColor=__f4.window.F4WasteColor(row.nama);
+        track.append(fill);line.append(head,track);ranking.append(line);
+      }
+      rankingNote.textContent=top.length?'Dari '+items.length+' jenis yang sudah disetor.':'';
+    }
     const total=items.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.beratKg),0);
     const svgNS='http://www.w3.org/2000/svg',r=65,stroke=24,circ=2*__f4.globals.Math.PI*r;
     donut.replaceChildren();legend.replaceChildren();
@@ -3115,15 +3131,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(!rule.ok||!__f4.globals.Number.isFinite(date.getTime()))throw (0,__f4.globals.Error)();
       $('bank-next-day').textContent=date.toLocaleDateString('id-ID',{weekday:'long',timeZone:'Asia/Jakarta'});
       $('bank-next-date').textContent=', '+date.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
-      $('bank-next-month').textContent=date.toLocaleDateString('id-ID',{month:'short',timeZone:'Asia/Jakarta'}).toUpperCase();
-      $('bank-next-number').textContent=date.toLocaleDateString('id-ID',{day:'2-digit',timeZone:'Asia/Jakarta'});
+      const today=new __f4.globals.Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new __f4.globals.Date());
+      const get=type=>today.find(part=>part.type===type)?.value;
+      const current=__f4.globals.Date.UTC(+get('year'),+get('month')-1,+get('day'));
+      const target=__f4.globals.Date.parse(rule.nextOccurrence+'T00:00:00Z');
+      const days=__f4.globals.Math.round((target-current)/86400000);
+      const countdown=$('bank-next-countdown');if(countdown){countdown.hidden=!__f4.globals.Number.isFinite(days)||days<0;countdown.textContent=days===0?'Hari ini':days===1?'Besok':days+' hari lagi';}
       const location=$('bank-next-location');
       const place=(0,__f4.globals.String)(rule.lokasi||rule.location||'').trim();
       if(location){location.hidden=!place;location.textContent=place?'Lokasi: '+place:'';}
     }catch{
       $('bank-next-day').textContent='Jadwal belum tersedia';
       $('bank-next-date').textContent='';
-      $('bank-next-month').textContent='—';$('bank-next-number').textContent='—';
+      const countdown=$('bank-next-countdown');if(countdown){countdown.textContent='';countdown.hidden=true;}
       const location=$('bank-next-location');if(location){location.textContent='';location.hidden=true;}
     }
   }
