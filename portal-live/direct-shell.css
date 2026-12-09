@@ -536,7 +536,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-bank #v11Public #v18PublicSide .v17-public-logo,
  body.f4-direct-bank #dashboardView #sideNav .v16-brand,
  body.f4-direct-book > #side-drawer .f4-book-brand,
- body.f4-direct-superadmin #f4-account-page > aside .f4-sa-brand{white-space:nowrap;overflow:hidden}
+ body.f4-direct-superadmin #f4-account-page > aside .f4-direct-brand{white-space:nowrap;overflow:hidden}
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #v11Public #v18PublicSide :is(.v17-public-logo>span,#v19PublicAccountText),
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-bank #dashboardView #sideNav.side .v16-brand :is(strong,small),
  html:not([data-f4-sidebar-mode="expanded"]) body.f4-direct-book > #side-drawer .f4-book-brand-copy,
@@ -576,7 +576,7 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-direct-bank #v11Public #v18PublicSide button:is(.active,[aria-current=page]),
  body.f4-direct-bank #dashboardView #sideNav #v16NavList>.v16-item:is(.active,[aria-current=page]),
  body.f4-direct-book #side-drawer .f4-book-menu-list .drawer-item.active{
-  background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:var(--f4-side-active-shadow,0 3px 8px color-mix(in srgb,var(--f4-nav) 22%,transparent))
+  background:var(--f4-nav);color:#fff;border-color:transparent;box-shadow:none
  }
  body :is(#f4-direct-sidebar,#f4-sa-sidebar,#v18PublicSide,#sideNav.side,#side-drawer) .f4-premium-sidebar-profile{
   box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;width:100%;min-width:0;height:48px;min-height:48px;
