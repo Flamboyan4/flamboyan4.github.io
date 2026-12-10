@@ -1986,13 +1986,32 @@ function f4RtModernRemark(row,d,values){
  const master=reportKeteranganRt(row),notes=[];
  const year=Number(d?.tahun),month=BULAN.indexOf(d?.namaBulan)>0?BULAN.indexOf(d.namaBulan):Number(d?.bulan);
  const first=year>=2020&&month>=1&&month<=12?String(year)+'-'+String(month).padStart(2,'0'):'';
- for(const [type,title,items,total] of [['bulanan','Bulanan',row.rincianBulanan,values.slice(0,4).reduce((a,b)=>a+b,0)],['kebersihan','Kebersihan',row.rincianKebersihan,values[4]]]){
+ const keys=items=>[...new Set((Array.isArray(items)?items:[]).filter(x=>Number(x.nominalRp)>0).map(x=>String(x.periode||'').slice(0,7)).filter(x=>/^\d{4}-(0[1-9]|1[0-2])$/.test(x)))].sort();
+ const compact=months=>{
+   const a=[...new Set(months)].sort();
+   if(!a.length)return '';
+   const serial=k=>Number(k.slice(0,4))*12+Number(k.slice(5,7));
+   const groups=[];
+   for(const k of a){const last=groups.at(-1);if(last&&serial(k)===serial(last.at(-1))+1)last.push(k);else groups.push([k]);}
+   return groups.map(g=>{
+     const label=k=>BULAN[Number(k.slice(5,7))].slice(0,3)+(Number(k.slice(0,4))===year?'':' '+k.slice(0,4));
+     return g.length===1?label(g[0]):label(g[0])+'–'+label(g.at(-1));
+   }).join(', ');
+ };
+ const bul=keys(row.rincianBulanan),keb=keys(row.rincianKebersihan);
+ const common=first?bul.filter(k=>k<first&&keb.includes(k)):[];
+ if(common.length){
+   const paid=bul.includes(first)&&keb.includes(first)?[...common,first]:common;
+   notes.push((paid.includes(first)?'Iuran ':'+Iuran ')+compact(paid));
+ }
+ const extraBul=first?bul.filter(k=>k<first&&!common.includes(k)):[];
+ const extraKeb=first?keb.filter(k=>k<first&&!common.includes(k)):[];
+ if(extraBul.length)notes.push('+Bulanan '+compact(extraBul));
+ if(extraKeb.length)notes.push('+Kebersihan '+compact(extraKeb));
+ const bulTotal=values.slice(0,4).reduce((a,b)=>a+b,0),bulPrior=f4RtPriorInfo(row,'bulanan',d);
+ for(const [type,title,total] of [['bulanan','Bulanan',bulTotal],['kebersihan','Kebersihan',values[4]]]){
    const prior=f4RtPriorInfo(row,type,d);
-   const late=first?f4RtShortMonths((items||[]).filter(x=>Number(x.nominalRp)>0&&String(x.periode||'')<first).map(x=>String(x.periode||'')),year):'';
-   if(late)notes.push(title+' '+late);
-   // Fully prepaid with no new receipt already has its own short label.
-   const bulPrior=f4RtPriorInfo(row,'bulanan',d);
-   const alreadyShown=type==='kebersihan'&&total===0&&prior.partial&&bulPrior.all&&values.slice(0,4).every(v=>v===0)&&prior.months===bulPrior.months;
+   const alreadyShown=type==='kebersihan'&&total===0&&prior.partial&&bulPrior.all&&bulTotal===0&&prior.months===bulPrior.months;
    if(prior.hasPrior&&(!prior.all||total>0)&&!alreadyShown)notes.push(title+' dibayar '+prior.months);
    if(total>0&&prior.partial)notes.push(title+' kurang bayar');
  }
