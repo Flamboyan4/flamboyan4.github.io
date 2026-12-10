@@ -202,7 +202,7 @@ function pdfBlob(pages,wmm,hmm){
 
 async function renderRtVector(s,d){
  const reportPaper=s.report;
- const W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt,enc=new TextEncoder();
+ const W=210*pt,H=297*pt,M=Math.min(reportPaper.margin,18)*pt,topMargin=reportPaper.margin*pt,bottomMargin=Math.min(reportPaper.margin,18)*pt,BW=W-2*M,headerX=reportPaper.headerSide*pt,headerTop=reportPaper.headerTop*pt,enc=new TextEncoder();
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
  const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
  const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
@@ -243,11 +243,16 @@ async function renderRtVector(s,d){
  const parts=[...c.childNodes].map(n=>n.nodeType===1&&n.matches('.muted,.rt-alert,.rt-prepaid,.rt-paid-note')?' '+n.textContent+' ':n.textContent).join('');
  return {l,r,bold,bg,align,lines:wrap(parts,r-l-4,fs,bold),ink:kind==='head'?'#312e81':cl.contains('rt-prior-partial')?'#704900':'#172033'}});
  if(i!==count)throw Error('Jumlah kolom tidak sesuai.');
- return {cells,fs,height:Math.max(13,Math.max(...cells.map(c=>c.lines.length))*fs*1.16+3.5)}}
+ return {cells,fs,height:Math.max(14,Math.max(...cells.map(c=>c.lines.length))*fs*1.18+4)}}
  const hr=[...table.tHead.rows],br=[...table.tBodies].flatMap(t=>[...t.rows]),fr=[...table.tFoot?.rows||[]];
- let fs=8.1;const build=()=>({head:hr.map(r=>modelRow(r,'head',fs)),body:br.map(r=>modelRow(r,'body',fs)),foot:fr.map(r=>modelRow(r,'foot',fs))});
+ let fs=10;const build=()=>({head:hr.map(r=>modelRow(r,'head',fs)),body:br.map(r=>modelRow(r,'body',fs)),foot:fr.map(r=>modelRow(r,'foot',fs))});
  let model=build();const height=m=>[...m.head,...m.body,...m.foot].reduce((n,r)=>n+r.height,0);
- while(fs>7.1&&height(model)>H-2*M-65){fs=Math.max(7.1,fs-.2);model=build()}
+ // Choose the largest legible size that fits; long reports paginate rather than becoming microscopic.
+ const titleHeight=33,approvalWidth=Math.max(125,measure(reportPaper.approval,9,true)+16);
+ const notesForFit=noteItems.map(item=>({lines:wrap(item.text,BW-approvalWidth,8.5,false),mark:item.mark}));
+ const notesHeight=notesForFit.reduce((sum,g)=>sum+g.lines.length*10.5,0)+Math.max(0,notesForFit.length-1)*3;
+ const tailHeight=Math.max(25,notesHeight)+10;
+ while(fs>8.5&&height(model)>H-topMargin-bottomMargin-titleHeight-tailHeight){fs=Math.max(8.5,Math.round((fs-.25)*100)/100);model=build()}
  const pages=[];let pg,y;
  function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
  pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
@@ -255,24 +260,22 @@ async function renderRtVector(s,d){
  function rect(x,t,w,h,ink){pg.pdf.push(rgb(ink)+' rg '+fmt(x)+' '+fmt(H-t-h)+' '+fmt(w)+' '+fmt(h)+' re f');pg.svg.push('<rect x="'+fmt(x)+'" y="'+fmt(t)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" fill="'+ink+'"/>')}
  function line(x1,t1,x2,t2,width=.3,ink='#000000'){pg.pdf.push(rgb(ink)+' RG '+fmt(width)+' w '+fmt(x1)+' '+fmt(H-t1)+' m '+fmt(x2)+' '+fmt(H-t2)+' l S');pg.svg.push('<path d="M'+fmt(x1)+' '+fmt(t1)+'L'+fmt(x2)+' '+fmt(t2)+'" stroke="'+ink+'" stroke-width="'+width+'" fill="none"/>')}
  // Paint fills and text first, then draw each shared grid edge exactly once.
- function draw(r){for(const c of r.cells){if(c.bg)rect(c.l,y,c.r-c.l,r.height,c.bg);let t=y+(r.height-c.lines.length*r.fs*1.16)/2;const x=c.align==='right'?c.r-2:c.align==='center'?(c.l+c.r)/2:c.l+2;for(const l of c.lines){text(l,x,t,r.fs,c.bold,c.ink,c.align);t+=r.fs*1.16}}
+ function draw(r){for(const c of r.cells){if(c.bg)rect(c.l,y,c.r-c.l,r.height,c.bg);let t=y+(r.height-c.lines.length*r.fs*1.18)/2;const x=c.align==='right'?c.r-2:c.align==='center'?(c.l+c.r)/2:c.l+2;for(const l of c.lines){text(l,x,t,r.fs,c.bold,c.ink,c.align);t+=r.fs*1.18}}
  pg.edges.push([M,y,W-M,y]);for(const c of r.cells)pg.edges.push([c.l,y,c.l,y+r.height]);pg.edges.push([W-M,y,W-M,y+r.height]);y+=r.height;pg.edges.push([M,y,W-M,y])}
  function start(){pg={pdf:[],svg:[],edges:[]};pages.push(pg);
  // Letterhead occupies its own header band, outside the normal body margins.
  const hy=headerTop;
  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-hy-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
  text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
- y=M;text(title,W/2,y,11,true,'#172033','center');y+=14;text(period,W/2,y,8,false,'#475569','center');y+=15;model.head.forEach(draw)}
+ y=topMargin;text(title,W/2,y,12,true,'#172033','center');y+=16;text(period,W/2,y,9,false,'#475569','center');y+=17;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
- const noteGroups=noteItems.map(item=>({lines:wrap(item.text,BW-Math.max(112,measure(reportPaper.approval,8,true)+14),7.4,false),mark:item.mark}));
- const noteHeight=noteGroups.reduce((sum,g)=>sum+g.lines.length*9,0)+Math.max(0,noteGroups.length-1)*3;
- const tail=Math.max(24,noteHeight)+8;
+ const noteGroups=notesForFit,tail=tailHeight;
  const footH=model.foot.reduce((n,r)=>n+r.height,0);
- start();for(let i=0;i<model.body.length;i++){const r=model.body[i],last=i===model.body.length-1;if(y+r.height+(last?footH+tail:0)>H-M){flush();start()}if(y+r.height>H-M)throw Error('Baris laporan terlalu tinggi.');draw(r)}
- if(y+footH+tail>H-M){flush();start()}for(const r of model.foot)draw(r);flush();y+=8;
+ start();for(let i=0;i<model.body.length;i++){const r=model.body[i],last=i===model.body.length-1;if(y+r.height+(last?footH+tail:0)>H-bottomMargin){flush();start()}if(y+r.height>H-bottomMargin)throw Error('Baris laporan terlalu tinggi.');draw(r)}
+ if(y+footH+tail>H-bottomMargin){flush();start()}for(const r of model.foot)draw(r);flush();y+=10;
  const approvalY=y;
- for(const [i,g] of noteGroups.entries()){if(i)y+=3;for(const t of g.lines){const mark=g.mark;if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),7.4,false);rect(xx,y,measure(mark,7.4,false),9,'#fde68a')}text(t,M,y,7.4,false,'#334155');y+=9}}
- text('Mengetahui,',W-M,approvalY,8,true,'#172033','right');text(reportPaper.approval,W-M,approvalY+10,8,true,'#172033','right');
+ for(const [i,g] of noteGroups.entries()){if(i)y+=3;for(const t of g.lines){const mark=g.mark;if(mark&&t.includes(mark)){const at=t.indexOf(mark),xx=M+measure(t.slice(0,at),8.5,false);rect(xx,y,measure(mark,8.5,false),10.5,'#fde68a')}text(t,M,y,8.5,false,'#334155');y+=10.5}}
+ text('Mengetahui,',W-M,approvalY,9,true,'#172033','right');text(reportPaper.approval,W-M,approvalY+12,9,true,'#172033','right');
  finishReportVector(s,pages,W,H,logo);
 }
 
