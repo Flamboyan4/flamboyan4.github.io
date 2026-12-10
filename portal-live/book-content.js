@@ -976,7 +976,7 @@ function renderIuranQuickSummary(data){
   const active=activeDate.toISOString().slice(0,7);
   const title=box.querySelector('.iuran-quick-title');
   if(title)title.textContent=period?.level==='month'&&period.from===active&&period.to===active?'Penerimaan Bulan Ini':'Penerimaan Periode';
-  const total=doc.getElementById('iq-total');if(total)total.textContent=v?rupiah(v.received):'—';
+  put('iq-total',v?.received);
   for(const [key,id] of [['rt','iq-rt'],['cleaning','iq-cleaning'],['kas','iq-kas'],['arisan','iq-arisan']])put(id,v?.totals[key]);
   for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,v?.walletTotals[w]);
   for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals.other;
