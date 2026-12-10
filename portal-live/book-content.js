@@ -953,6 +953,48 @@ function f4CashReceiptComparison(period,bounds,oldServer,current){
   if(before!==Number(oldServer.totals.cash)||after!==current.walletTotals.cash)return null;
   return {before,after,delta:after-before,changes};
 }
+// Review only: same payer, receipt date, method and amount are not proof of duplication.
+function f4SimilarIuranReceipts(rows,bounds){
+  const groups=new Map();
+  for(const row of rows||[]){
+    if(row.status!=='AKTIF'||!row.idWarga||!row.idPembayaran||!f4IuranReceiptMatches(row,bounds))continue;
+    const date=String(row.tanggalIso||row.tanggal||'').slice(0,10),amount=Number(row.totalDiterima);
+    const method=String(row.metode||'').trim().toLowerCase();
+    if(!Number.isSafeInteger(amount)||amount<=0||!method)continue;
+    const normalized=/cash|tunai/.test(method)?'cash':method;
+    const key=JSON.stringify([String(row.idWarga),date,normalized,amount]);
+    if(!groups.has(key))groups.set(key,new Map());
+    groups.get(key).set(String(row.idPembayaran),row);
+  }
+  return [...groups.values()].filter(g=>g.size>1).map(g=>[...g.values()]);
+}
+function f4RenderSimilarIuran(box,bounds){
+  const doc=__f4.globals.document,review=doc.getElementById('iq-similar-review'),list=doc.getElementById('iq-similar-list');
+  if(!review||!list)return;
+  const groups=bounds?f4SimilarIuranReceipts(DATA.riwayat,bounds):[];
+  review.hidden=!groups.length;
+  list.replaceChildren();
+  const heading=review.querySelector('summary');
+  heading.textContent='Periksa transaksi serupa ('+groups.reduce((n,g)=>n+g.length,0)+')';
+  if(!groups.length){review.open=false;return;}
+  for(const group of groups){
+    for(const row of group){
+      const li=doc.createElement('li'),copy=doc.createElement('span'),name=doc.createElement('strong'),meta=doc.createElement('small'),period=doc.createElement('small'),id=doc.createElement('small'),value=doc.createElement('b');
+      name.textContent=row.nama||'—';value.textContent=rupiah(row.totalDiterima);
+      meta.textContent=[row.tanggalIso||row.tanggal,row.metode,[row.blok,row.noRumah].filter(Boolean).join('/')].filter(Boolean).join(' · ');
+      period.textContent='Iuran: '+((row.periode||[]).join(', ')||'Periode tidak tersedia');
+      id.textContent='ID: '+String(row.idPembayaran).slice(-12);id.title=String(row.idPembayaran);
+      copy.append(name,meta,period,id);
+      if(row.canCancel&&!row.locked){
+        const action=doc.createElement('button');action.type='button';action.className='action-icon amber';action.textContent='Batalkan';action.setAttribute('aria-label','Batalkan transaksi '+row.idPembayaran);
+        action.style.width='auto';action.style.paddingInline='8px';
+        action.onclick=()=>void batalkanPembayaran(String(row.idPembayaran),'Koreksi pembayaran ganda terkonfirmasi');
+        copy.append(action);
+      }else{const info=doc.createElement('small');info.textContent='Terkunci / tidak dapat dibatalkan langsung';copy.append(info);}
+      li.append(copy,value);list.append(li);
+    }
+  }
+}
 function renderIuranQuickSummary(data){
   const doc=__f4.globals.document,box=doc.getElementById('iuran-quick-summary');if(!box)return;
   if(data)IURAN_QUICK_DATA=data;
@@ -1007,6 +1049,7 @@ function renderIuranQuickSummary(data){
       }
     }else{const li=doc.createElement('li');li.textContent=audit?'Tidak ada selisih dasar periode.':'Pembanding belum terverifikasi; jangan gunakan untuk koreksi kas.';compareRows.append(li);}
   }
+  f4RenderSimilarIuran(box,bounds);
   const warning=doc.getElementById('iq-selisih-card');if(warning)warning.hidden=!v?.unallocated;
   put('iq-selisih',v?.unallocated);
   const note=doc.getElementById('iq-data-note');if(note){
@@ -1154,8 +1197,8 @@ async function simpanEdit(ev){
     tutupEdit();await loadRiwayat(true);riwayatMsg('Perubahan berhasil disimpan.','success');
   }catch(e){editMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
 }
-async function batalkanPembayaran(id){
-  const x=DATA.riwayat.find(r=>r.idPembayaran===id);if(!x||!x.canCancel){riwayatMsg('Transaksi ini tidak dapat dibatalkan.','error');return}if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(`Batalkan pembayaran ${x.nama} untuk ${(x.periode||[]).join(', ')}?\n\nData tidak dihapus permanen dan tetap tersimpan sebagai riwayat BATAL.`))return;try{riwayatMsg('Membatalkan transaksi...');const r=await jsonp(APPS_SCRIPT_URL,{action:'batalkanpembayaran',idPembayaran:id,alasan:'Dibatalkan dari web',t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membatalkan.');try{await jsonp(BATCH_SCRIPT_URL,{action:'batalkanpelunasantalangan',idPembayaran:id,alasan:'Pembayaran iuran dibatalkan',t:__f4.globals.Date.now()})}catch(te){__f4.globals.console.warn('Reverse talangan:',te)}await loadRiwayat(true);renderRiwayat();riwayatMsg(r.message||'Pembayaran dibatalkan.','success')}catch(e){riwayatMsg(e.message||(0,__f4.globals.String)(e),'error')}
+async function batalkanPembayaran(id,reason='Dibatalkan dari web'){
+  const x=DATA.riwayat.find(r=>r.idPembayaran===id);if(!x||!x.canCancel){riwayatMsg('Transaksi ini tidak dapat dibatalkan.','error');return}if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(`Batalkan pembayaran ${x.nama}?\n${x.tanggalIso||x.tanggal} · ${x.metode} · ${rupiah(x.totalDiterima)}\nIuran: ${(x.periode||[]).join(', ')||'Tidak tersedia'}\nID: ${x.idPembayaran}\n\nPastikan ini transaksi yang salah. Data dan jurnal terkait akan dibatalkan, bukan dihapus.`))return;try{riwayatMsg('Membatalkan transaksi...');const r=await jsonp(APPS_SCRIPT_URL,{action:'batalkanpembayaran',idPembayaran:id,alasan:reason,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membatalkan.');try{await jsonp(BATCH_SCRIPT_URL,{action:'batalkanpelunasantalangan',idPembayaran:id,alasan:'Pembayaran iuran dibatalkan',t:__f4.globals.Date.now()})}catch(te){__f4.globals.console.warn('Reverse talangan:',te)}await loadRiwayat(true);renderRiwayat();riwayatMsg(r.message||'Pembayaran dibatalkan.','success')}catch(e){riwayatMsg(e.message||(0,__f4.globals.String)(e),'error')}
 }
 
 async function hapusPembayaran(id){
