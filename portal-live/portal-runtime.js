@@ -11,7 +11,7 @@ const keyOf=p=>routes[canonical(p)]||'';
 const release=document.documentElement.dataset.f4Release;
  // Shell compatibility and content freshness are separate. Revalidate portal HTML
  // on every cross-portal navigation; an old cached manifest must not select old JS.
- const contentRevision='20261210-auto-refresh-v1';
+ const contentRevision='20261210-refresh-recovery-v1';
  const factoryKey=(id,src)=>new URL(src,location.origin).href+'\n'+id;
 const permanentBody=n=>n.nodeType===1&&(n.hasAttribute('data-f4-persistent')||n.matches('#f4-direct-bar,#f4-direct-dock,#f4-direct-dialog,#f4-direct-gate,#f4-session-notice,#f4-unified-account,.f4-tag-inbox'));
 const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
@@ -157,14 +157,6 @@ function scopeFor(key){
  };
  return api;
 }
-// Snapshot the declared asset revisions before SPA factories alter the live DOM.
-let mountedAssetStamp=null;
-function assetStamp(doc){
- const specs=[...doc.querySelectorAll('script[type="application/f4-source"][data-f4-src]')].filter(n=>!n.closest('noscript,template')).map(n=>['source',n.getAttribute('data-f4-id'),n.getAttribute('data-f4-src'),n.hasAttribute('data-f4-defer')]);
- const styles=[...doc.querySelectorAll('link[rel="stylesheet"][href]')].filter(n=>!n.closest('noscript,template')&&!n.hasAttribute('data-f4-persistent')&&/^\/portal-live\//.test(n.getAttribute('href')||'')).map(n=>['css',n.getAttribute('href')]);
- const shellScripts=[...doc.querySelectorAll('script[src]')].filter(n=>!n.closest('noscript,template')&&/^\/portal-live\/(?:direct-shell|portal-runtime)\.js(?:\?|$)/.test(n.getAttribute('src')||'')).map(n=>['shell',n.getAttribute('src')]);
- return JSON.stringify([...specs,...styles,...shellScripts]);
-}
 function scriptSpecs(doc){return [...doc.querySelectorAll('script[type="application/f4-source"]')].filter(n=>!n.closest('noscript')).map(n=>({id:n.dataset.f4Id,src:n.dataset.f4Src,defer:n.hasAttribute('data-f4-defer'),external:n.hasAttribute('data-f4-external')}))}
 function ordered(specs){return [...specs.filter(x=>!x.defer),...specs.filter(x=>x.defer)]}
 function loadScript(url){
@@ -239,7 +231,7 @@ async function prepare(key,target){
  try{response=await nativeFetch(u.href,{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Portal tidak dapat dimuat.');html=await response.text()}finally{clearTimeout(timeout)}
  const parsed=new DOMParser().parseFromString(html,'text/html');
  if(parsed.documentElement.dataset.f4Release!==release||parsed.documentElement.dataset.f4Spa!=='1'){const error=Error('Versi portal belum sama.');error.code='F4_RELEASE_MISMATCH';throw error;}
- const specs=scriptSpecs(parsed),nextAssetStamp=assetStamp(parsed);if(!specs.length)throw Error('Konten portal tidak tersedia.');
+ const specs=scriptSpecs(parsed);if(!specs.length)throw Error('Konten portal tidak tersedia.');
  const preparedStyles=[];
  // Preserve the destination's actual HTML cascade, not the origin portal's order.
  const sharedAnchor=[...document.head.querySelectorAll('style,link[rel="stylesheet"]')].find(isShellStylesheet);
@@ -300,7 +292,6 @@ async function prepare(key,target){
    if(link.tagName==='STYLE'||link.sheet)finish();
   }));
   await Promise.all(bodyReady);
-  mountedAssetStamp=nextAssetStamp;
   window.F4PortalNavigation.activate(key);
   scope=scopeFor(key);active=scope;mounted=makeMounted(key,scope);
   await runScripts(specs,scope);
@@ -311,7 +302,6 @@ async function boot(){
  if(booted)return;booted=true;
  const key=keyOf(location.pathname);if(!key)return;
  const nav=window.F4PortalNavigation;if(!nav){window.F4Startup?.fail();throw Error('Kerangka aplikasi tidak ditemukan.');}
- mountedAssetStamp=assetStamp(document);
  pinShellStyles();pinHeadStyleOrder();markPermanent();
  const specs=scriptSpecs(document),scope=scopeFor(key);active=scope;
  const contentError=document.createElement('p');contentError.hidden=true;contentError.setAttribute('role','alert');contentError.dataset.f4Persistent='boot-error';document.body.append(contentError);
@@ -334,6 +324,6 @@ async function boot(){
   window.F4Startup?.fail();throw e;
  }
 }
-window.F4PortalRuntime={assetStamp,get mountedAssetStamp(){return mountedAssetStamp},ready:()=>!!active?.ready(),waitForView:()=>active?.waitForView()||Promise.resolve(),define(id,factory){const source=document.currentScript?.src;if(typeof id!=='string'||typeof factory!=='function'||!source)throw Error('Definisi portal tidak valid.');factories.set(factoryKey(id,source),factory)},boot};
+window.F4PortalRuntime={ready:()=>!!active?.ready(),waitForView:()=>active?.waitForView()||Promise.resolve(),define(id,factory){const source=document.currentScript?.src;if(typeof id!=='string'||typeof factory!=='function'||!source)throw Error('Definisi portal tidak valid.');factories.set(factoryKey(id,source),factory)},boot};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot().catch(e=>console.error('Portal:',e)),{once:true});else boot().catch(e=>console.error('Portal:',e));
 })();
