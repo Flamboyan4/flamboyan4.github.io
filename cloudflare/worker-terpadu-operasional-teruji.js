@@ -6289,20 +6289,22 @@ __name(createIuranPayment, "createIuranPayment");
 
 function f4BatchType(x){return ['kas_lorong','denda_gorol'].includes(x)?x:null}
 function f4BatchStage(x){return ['setoran_rt','arisan','susulan'].includes(x)?x:null}
-async function f4BatchSources(db,type,year,month,ids){
+async function f4BatchSources(db,type,year,month,ids,queue=false,asOf=''){
  const params=[], placeholders=ids&&ids.length?' AND S.id IN ('+ids.map(()=>'?').join(',')+')':'';
  let sql;
  if(type==='kas_lorong'){
-  sql="SELECT a.id AS id,a.amount_rp AS amount,p.id AS payment_id,p.paid_on AS date,p.payment_method AS method,"+
+  sql="SELECT a.id AS id,a.amount_rp AS amount,p.id AS payment_id,p.paid_on AS date,p.payment_method AS method,a.period_year AS source_year,a.period_month AS source_month,"+
   " COALESCE(bp.display_name,'') AS name,COALESCE(h.house_code,'') AS house,"+
   " (SELECT COUNT(*) FROM bookkeeping_kas_batch_items bi WHERE bi.category='kas_lorong' AND bi.source_id=a.id AND bi.status='aktif') AS posted,"+
   " (SELECT COUNT(*) FROM bookkeeping_allocation_details old WHERE old.allocation_id=a.id) AS previousPosting"+
   " FROM bookkeeping_payment_allocations a JOIN bookkeeping_payments p ON p.id=a.payment_id"+
   " LEFT JOIN bookkeeping_payers bp ON bp.id=p.payer_id LEFT JOIN households h ON h.id=COALESCE(p.household_id,bp.household_id)"+
-  " WHERE a.status='aktif' AND p.status='aktif' AND a.contribution_type='KAS_LORONG' AND a.period_year=? AND a.period_month=? AND a.amount_rp>0"+
+  " WHERE a.status='aktif' AND p.status='aktif' AND a.contribution_type='KAS_LORONG' AND a.amount_rp>0"+
+  (queue?" AND p.paid_on<=?":" AND a.period_year=? AND a.period_month=?")+
+  (queue&&!ids?" AND NOT EXISTS (SELECT 1 FROM bookkeeping_kas_batch_items bi WHERE bi.category='kas_lorong' AND bi.source_id=a.id AND bi.status='aktif')":"")+
   " AND p.id LIKE 'pay-%' AND NOT EXISTS (SELECT 1 FROM bookkeeping_allocation_details old WHERE old.allocation_id=a.id)"+
   (ids&&ids.length?' AND a.id IN ('+ids.map(()=>'?').join(',')+')':'')+" ORDER BY p.paid_on,a.id LIMIT 500";
-  params.push(year,month,...(ids||[]));
+  params.push(...(queue?[asOf]:[year,month]),...(ids||[]));
  }else{
   sql="SELECT c.id AS id,c.debit_rp AS amount,c.occurred_on AS date,c.payment_method AS method,"+
   " COALESCE(bp.display_name,'') AS name,COALESCE(h.house_code,'') AS house,"+
@@ -6310,15 +6312,34 @@ async function f4BatchSources(db,type,year,month,ids){
   " FROM bookkeeping_cash_transactions c LEFT JOIN bookkeeping_payers bp ON bp.id=c.payer_id LEFT JOIN households h ON h.id=bp.household_id"+
   " WHERE c.status='aktif' AND c.debit_rp>0 AND c.credit_rp=0 AND"+
   " c.transaction_type='denda_menunggu_buku'"+
-  " AND substr(c.occurred_on,1,7)=?"+(ids&&ids.length?' AND c.id IN ('+ids.map(()=>'?').join(',')+')':'')+" ORDER BY c.occurred_on,c.id LIMIT 500";
-  params.push(String(year)+'-'+String(month).padStart(2,'0'),...(ids||[]));
+  (queue?" AND c.occurred_on<=?":" AND substr(c.occurred_on,1,7)=?")+
+  (queue&&!ids?" AND NOT EXISTS (SELECT 1 FROM bookkeeping_kas_batch_items bi WHERE bi.category='denda_gorol' AND bi.source_id=c.id AND bi.status='aktif')":"")+
+  (ids&&ids.length?' AND c.id IN ('+ids.map(()=>'?').join(',')+')':'')+" ORDER BY c.occurred_on,c.id LIMIT 500";
+  params.push(queue?asOf:String(year)+'-'+String(month).padStart(2,'0'),...(ids||[]));
  }
  return (await db.prepare(sql).bind(...params).all()).results||[];
 }
 async function f4BatchRead(db,request){
  const q=new URL(request.url).searchParams,type=f4BatchType(q.get('category')||'kas_lorong');
- const year=Number(q.get('year')),month=Number(q.get('month'));
+ const year=Number(q.get('year')),month=Number(q.get('month')),scope=q.get('scope')||'';
  if(!type||!Number.isInteger(year)||year<2020||year>2100||!Number.isInteger(month)||month<1||month>12)return safeError('Pilih jenis dan bulan yang valid.',400);
+ const period=String(year)+'-'+String(month).padStart(2,'0');
+ const groupMap=x=>({idBatch:x.id,category:x.category,tanggalPembukuan:x.booked_on,keterangan:x.description,jumlahPembayaran:x.item_count,nominal:x.amount_rp,tahap:x.stage,status:x.status});
+ if(scope==='history'){
+  const groups=await db.prepare("SELECT id,category,stage,booked_on,description,amount_rp,item_count,status FROM bookkeeping_kas_batches WHERE substr(booked_on,1,7)=? ORDER BY booked_on DESC,created_at DESC LIMIT 500").bind(period).all();
+  if((groups.results||[]).length>=500)return safeError('Riwayat batch mencapai batas 500.',409);
+  return json({ok:true,data:{scope:'history',batches:(groups.results||[]).map(groupMap)}});
+ }
+ if(scope==='queue'){
+  const asOf=String(q.get('asOf')||'');
+  if(!validDateOnly(asOf)||asOf.slice(0,7)!==period)return safeError('Tanggal penerimaan tidak valid.',400);
+  const [data,done]=await Promise.all([f4BatchSources(db,type,year,month,null,true,asOf),
+   db.prepare("SELECT COALESCE(SUM(item_count),0) AS qty,COALESCE(SUM(amount_rp),0) AS amount FROM bookkeeping_kas_batches WHERE category=? AND status='aktif' AND substr(booked_on,1,7)=? AND booked_on<=?").bind(type,period,asOf).first()]);
+  if(data.length>=500)return safeError('Antrean mencapai batas 500 pembayaran. Hubungi pengelola untuk audit.',409);
+  const pending=data.filter(x=>!x.posted&&(type!=='kas_lorong'||(/^pay-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(String(x.payment_id||''))&&Number(x.previousPosting||0)===0)));
+  const map=x=>{const house=String(x.house||'').split('/');return {idAlokasi:x.id,nama:x.name||'Nama belum terhubung',blok:house[0]||'',noRumah:house.slice(1).join('/'),tanggalBayar:x.date,bulanIuran:x.source_month||null,tahunIuran:x.source_year||null,qtyKasLorong:1,nominalKasLorong:Number(x.amount),metode:x.method||'—'}};
+  return json({ok:true,data:{scope:'queue',belum:pending.map(map),sudah:[],batches:[],ringkasan:{qtyBelum:pending.length,nominalBelum:pending.reduce((n,x)=>n+Number(x.amount||0),0),qtySudah:Number(done?.qty||0),nominalSudah:Number(done?.amount||0)}}});
+ }
  const [data,groups]=await Promise.all([f4BatchSources(db,type,year,month),
   db.prepare("SELECT id,stage,booked_on,description,amount_rp,item_count,status FROM bookkeeping_kas_batches WHERE category=? AND period_year=? AND period_month=? ORDER BY booked_on DESC,created_at DESC LIMIT 120").bind(type,year,month).all()]);
  if(data.length>=500)return safeError('Batas 500 pembayaran tercapai, pisahkan bulan atau audit data.',409);
@@ -6339,14 +6360,15 @@ async function f4BatchCreate(request,env,who){
  if(env.FINANCE_WRITE_ENABLED!=='true')return safeError('Pembukuan belum aktif.',503);
  let p;try{p=await requestJson(request)}catch{return safeError('Permintaan tidak valid.',400)}
  const type=f4BatchType(p?.category),stage=f4BatchStage(p?.stage),year=Number(p?.year),month=Number(p?.month);
- const date=String(p?.bookedOn||''),description=String(p?.description||'').trim(),ids=p?.sourceIds,key=String(p?.requestKey||'');
+ const date=String(p?.bookedOn||''),description=String(p?.description||'').trim(),ids=p?.sourceIds,key=String(p?.requestKey||''),queue=p?.scope==='queue';
  if(!type||!stage||!Number.isInteger(year)||year<2020||year>2100||!Number.isInteger(month)||month<1||month>12||
   !validDateOnly(date)||description.length<4||description.length>250||!Array.isArray(ids)||!ids.length||ids.length>200||
   !validRequestKey(key)||ids.some(x=>typeof x!=='string'||!x||x.length>200)||new Set(ids).size!==ids.length)
   return safeError('Periksa periode, tanggal, tahapan, keterangan dan transaksi terpilih.',400);
  if((type==='kas_lorong'&&env.IURAN_WRITE_ENABLED!=='true')||(type==='denda_gorol'&&env.DENDA_PINJAMAN_WRITE_ENABLED!=='true'))
   return safeError('Modul keuangan belum diaktifkan.',503);
- const hash=await tokenHash(JSON.stringify({type,stage,year,month,date,description,ids:[...ids].sort()})),db=env.DB;
+ if(queue&&(year!==Number(date.slice(0,4))||month!==Number(date.slice(5,7))))return safeError('Periode batch harus sesuai tanggal pembukuan.',400);
+ const hash=await tokenHash(JSON.stringify({type,stage,year,month,date,description,ids:[...ids].sort(),...(queue?{scope:'queue'}:{})})),db=env.DB;
  const previous=await db.prepare('SELECT id,payload_hash,amount_rp,status FROM bookkeeping_kas_batches WHERE request_key=?').bind(key).first();
  if(previous)return previous.payload_hash===hash?json({ok:true,idBatch:previous.id,nominal:previous.amount_rp,status:previous.status,duplikat:true}):safeError('Kunci transaksi telah digunakan untuk data berbeda.',409);
  const years=[...new Set([year,Number(date.slice(0,4))])],slots=years.map(()=>'?').join(',');
@@ -6354,7 +6376,7 @@ async function f4BatchCreate(request,env,who){
   db.prepare('SELECT id FROM bookkeeping_year_archives WHERE fiscal_year IN ('+slots+") AND status IN ('closed','ditutup','terkunci','final') LIMIT 1").bind(...years).first(),
   db.prepare('SELECT fiscal_year FROM fiscal_closings WHERE fiscal_year IN ('+slots+') LIMIT 1').bind(...years).first()]);
  if(archived||closed)return safeError('Periode atau tahun buku sudah ditutup.',409);
- const sources=await f4BatchSources(db,type,year,month,ids);
+ const sources=await f4BatchSources(db,type,year,month,ids,queue,date);
  if(sources.length!==ids.length||sources.some(x=>x.posted||Number(x.amount)<=0||!Number.isSafeInteger(Number(x.amount))||x.date>date))
   return safeError('Pembayaran sudah dibukukan atau tanggal pembukuan lebih awal dari penerimaan.',409);
  if(type==='kas_lorong'&&sources.some(x=>
