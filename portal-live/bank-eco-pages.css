@@ -3790,7 +3790,18 @@ body.f4-bank-app-admin #dashboardView #pageMaster>.toolbar h2{
  height:40px;min-height:40px;margin:0;padding:7px 10px;border:1px solid #d7e5dc;
  border-radius:10px;background:#fff;color:#244f39;font-size:12px
 }
-#pageMaster .f4-bank-weighing-form .f4-bank-weighing-preview{display:none}
+#pageMaster .f4-bank-weighing-form .f4-bank-weighing-preview,
+#pageMaster .f4-bank-weighing-form .f4-bank-weighing-note{
+ grid-column:1/-1;margin:0;color:#496757;font-size:12px;line-height:1.4
+}
+#pageMaster .f4-bank-weighing-form :is(.f4-bank-weighing-section-title,.f4-bank-weighing-full,.f4-bank-weighing-changes){grid-column:1/-1}
+#pageMaster .f4-bank-weighing-section-title{font-size:13px;color:#153e32}
+#pageMaster .f4-bank-weighing-exceptions{margin:0 14px 13px;border-top:1px solid #cde7d8;padding-top:10px}
+#pageMaster .f4-bank-weighing-exceptions[hidden],#pageMaster .f4-bank-weighing-changes[hidden]{display:none}
+#pageMaster .f4-bank-weighing-exceptions>summary{font-weight:700;font-size:13px;color:#07593F;cursor:pointer}
+#pageMaster .f4-bank-weighing-exceptions>.f4-bank-weighing-form{margin:10px 0 0;padding:0;border:0}
+#pageMaster .f4-bank-weighing-changes{display:grid;gap:5px;font-size:12px;color:#355d47}
+#pageMaster .f4-bank-weighing-changes small{font-size:12px;line-height:1.4}
 #pageMaster .f4-bank-weighing-form .f4-bank-weighing-status{
  grid-column:1/-1;margin:0;color:#627c69;font-size:11px;line-height:1.4
 }

@@ -896,7 +896,7 @@ function weighingNextDate(){
  const current=new __f4.globals.Date(now);
  const day=(0,__f4.globals.Number)(weighingWeekday);
  const frequency=weighingRule.frequency||"weekly";
- if(frequency!=="weekly"){
+ if(weighingRule.supportsExceptions||frequency!=="weekly"){
   const supplied=weighingRule.nextOccurrence;
   if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(supplied||"")){
    const date=new __f4.globals.Date(supplied+"T00:00:00Z");
@@ -928,7 +928,7 @@ function updateWeighingCard(){
   weighingRule.frequency==="monthly"?"Setiap bulan":"Setiap "+name;
  card.setAttribute("aria-label","Lihat jadwal penimbangan. "+(next.days==null?next.label:weighingCountdown(next.days)+", "+next.label));
  const modal=$("f4BankWeighingDialog");
- if(modal?.open){modal.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+name:next.label;
+ if(modal?.open){modal.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+next.label:next.label;
   modal.querySelector(".f4-bank-schedule-cycle").textContent=detail?.textContent||"";}
 }
 function loadWeighingDay(){
@@ -945,7 +945,7 @@ function loadWeighingDay(){
    throw (0,__f4.globals.Error)("Jadwal belum tersedia");
   if(seq!==weighingRequestId||role!=="member")return;
   weighingWeekday=result.weekday;weighingReady=true;
-  weighingRule={frequency:result.frequency||"weekly",nextOccurrence:result.nextOccurrence||result.next_occurrence||"",anchorDate:result.anchorDate||"",dayOfMonth:result.dayOfMonth||null};
+  weighingRule={supportsExceptions:result.supportsExceptions===true,frequency:result.frequency||"weekly",nextOccurrence:result.nextOccurrence||result.next_occurrence||"",anchorDate:result.anchorDate||"",dayOfMonth:result.dayOfMonth||null};
   weighingLastFetched=__f4.globals.Date.now();updateWeighingCard();
  }).catch(()=>{}).finally(()=>{if(seq===weighingRequestId)weighingRequest=null;});
 }
@@ -971,7 +971,7 @@ function openWeighingSchedule(){
   __f4.globals.document.body.append(dialog);
  }
  const next=weighingNextDate();
- dialog.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+weighingDayNames[weighingWeekday]:next.label;
+ dialog.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+next.label:next.label;
  dialog.querySelector(".f4-bank-schedule-cycle").textContent=
   weighingRule.frequency==="biweekly"?"Setiap 2 minggu":weighingRule.frequency==="monthly"?"Setiap bulan":"Setiap "+weighingDayNames[weighingWeekday];
  if(!dialog.open)dialog.showModal();
@@ -1991,7 +1991,7 @@ function adminInsightScheduleDraw(){
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(next);
  const observed=valid?new __f4.globals.Date(next+"T12:00:00Z"):null;
  let target=observed&&__f4.globals.Number.isFinite(observed.getTime())?observed:null;
- if(!target&&freq==="weekly"){
+ if(!target&&freq==="weekly"&&!d.supportsExceptions){
   const t=new __f4.globals.Date(today()+"T12:00:00Z");
   t.setUTCDate(t.getUTCDate()+((0,__f4.globals.Number)(d.weekday)-t.getUTCDay()+7)%7);
   target=t;

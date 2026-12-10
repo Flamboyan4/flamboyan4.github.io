@@ -2592,7 +2592,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     }
     __f4.cleanup(()=>{if(f4AgendaExportDialog?.open)f4AgendaExportDialog.close();});
     // Bank Sampah uses the exact same published D1 schedule as its own portal.
-    let f4BaseAgenda=[],f4BankAgenda=[],f4AgendaReady=false,f4BankAgendaBusy=false,f4BankAgendaCheckedAt=0;
+    let f4BaseAgenda=[],f4BankAgenda=[],f4AgendaReady=false,f4BankAgendaBusy=false,f4BankAgendaCheckedAt=0,f4BankScheduleSuppressed=new Set();
     const f4AgendaToday=()=>new __f4.globals.Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new __f4.globals.Date()).reduce((parts,p)=>{parts[p.type]=p.value;return parts;},{}); 
     function f4AgendaTodayKey(){const p=f4AgendaToday();return p.year+'-'+p.month+'-'+p.day;}
     function f4ScheduleDate(value){
@@ -2601,6 +2601,10 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       return __f4.globals.Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?date:null;
     }
     function f4BankScheduleRows(rule){
+      if(rule?.ok&&Array.isArray(rule.occurrences)){
+        const format=new __f4.globals.Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+        return rule.occurrences.filter(d=>f4ScheduleDate(d)).map(iso=>({tanggalStr:format.format(f4ScheduleDate(iso)),parsedDate:iso,judul:'Penimbangan Bank Sampah',deskripsi:'Jadwal penimbangan rutin dari Portal Bank Sampah.',location:String(rule.location||rule.lokasi||'').trim()||'Bank Sampah A6/08',time:String(rule.event_time||rule.time||'').trim()||'09:00',status:'Direncanakan',isBank:true,isGorol:false,source:'bank-weighing'}));
+      }
       const first=f4ScheduleDate(rule?.nextOccurrence);
       if(!rule?.ok||!first)return [];
       const rows=[],limit=new __f4.globals.Date(first);
@@ -2642,7 +2646,7 @@ function agendaDescriptionTime(description){
     function f4UpdateUnifiedAgenda(){
       const today=f4AgendaTodayKey();
       const isBank=item=>item.isBank||/penimbangan.*(?:bank\s*sampah|sampah)|bank\s*sampah.*penimbangan/i.test(item.judul||'');
-      const base=f4BaseAgenda.map(item=>{
+      const base=f4BaseAgenda.filter(item=>!isBank(item)||!f4BankScheduleSuppressed.has(item.parsedDate)).map(item=>{
         const time=agendaKnown(item.time)||agendaDescriptionTime(item.deskripsi);
         if(isBank(item))return {...item,isBank:true,time:time||'09:00',location:agendaKnown(item.location)||'Bank Sampah A6/08'};
         if(/\barisan\b/i.test(item.judul||'')&&(item.host_name||agendaHostLocation('',item.deskripsi)))return {...item,isArisan:true,time:time||'19:00',location:agendaKnown(item.location)||agendaHostLocation(item.host_name,item.deskripsi)};
@@ -2670,7 +2674,8 @@ function agendaDescriptionTime(description){
         if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
         const rule=await response.json();
         const rows=f4BankScheduleRows(rule);
-        if(!rows.length)throw (0,__f4.globals.Error)('Jadwal penimbangan tidak valid');
+        if(!rule?.ok||(!rows.length&&!Array.isArray(rule.occurrences)))throw (0,__f4.globals.Error)('Jadwal penimbangan tidak valid');
+        f4BankScheduleSuppressed=new Set((rule.exceptions||[]).filter(e=>e.action!=='add'&&!rule.occurrences?.includes(e.originalDate)).map(e=>e.originalDate));
         f4BankAgenda=rows;f4BankAgendaCheckedAt=__f4.globals.Date.now();
         if(f4AgendaReady)f4UpdateUnifiedAgenda();
       }catch(error){__f4.globals.console.warn('Jadwal Bank Sampah belum tersedia:',error.message);}

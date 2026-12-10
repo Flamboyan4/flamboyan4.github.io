@@ -3229,12 +3229,11 @@ async function f4ContentShareData(env,kind,key){
  const rows=await list(db,"SELECT title,description,status,location FROM portal_agenda WHERE visibility='publik' AND substr(starts_on,1,10)=? ORDER BY sort_order,id LIMIT 10",[date]);
  rows.push(...await list(db,"SELECT title,description,'Agenda warga' AS status,location FROM f4_resident_agenda WHERE visibility='publik' AND starts_on=? ORDER BY id LIMIT 10",[date]).catch(()=>[]));
  const rule=await readBankWeighingDay(db).catch(()=>null);
- if(rule?.ok&&f4ContentDate(rule.nextOccurrence)&&date>=rule.nextOccurrence){
-  const first=new Date(rule.nextOccurrence+"T00:00:00Z"),target=new Date(date+"T00:00:00Z"),days=(target-first)/86400000;
-  const months=(target.getUTCFullYear()-first.getUTCFullYear())*12+target.getUTCMonth()-first.getUTCMonth();
-  const last=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate();
-  const scheduled=months<=6&&(rule.frequency==="weekly"?days%7===0:rule.frequency==="biweekly"?days%14===0:rule.frequency==="monthly"&&target.getUTCDate()===Math.min(Number(rule.dayOfMonth)||1,last));
-  if(scheduled&&!rows.some(x=>/penimbangan|bank\s*sampah/i.test(x.title||"")))rows.push({title:"Penimbangan Bank Sampah",description:"Jadwal penimbangan rutin",location:rule.lokasi||rule.location||""});
+ if(rule?.ok){
+  const scheduled=rule.occurrences.includes(date);
+  const suppressed=rule.exceptions.some(e=>e.action!=="add"&&e.originalDate===date)&&!scheduled;
+  if(suppressed)for(let i=rows.length-1;i>=0;i--)if(/penimbangan.*(?:bank\s*sampah|sampah)|bank\s*sampah.*penimbangan/i.test(rows[i].title||""))rows.splice(i,1);
+  if(scheduled&&!rows.some(x=>/penimbangan|bank\s*sampah/i.test(x.title||"")))rows.push({title:"Penimbangan Bank Sampah",description:"Jadwal penimbangan",location:"Bank Sampah A6/08"});
  }
  if(!rows.length)return null;
  const dest=new URL("/",base);dest.searchParams.set("event",date);
@@ -7171,6 +7170,7 @@ var rupiah = /* @__PURE__ */ __name((v) => Number.isSafeInteger(v) && v >= 0 && 
 // Recurrence policy is stored in app_settings: no new table or financial data changes.
 const BANK_WEIGHING_DAY_KEY="BANK_WEIGHING_WEEKDAY";
 const BANK_WEIGHING_RULE_KEY="BANK_WEIGHING_RULE_V2";
+const BANK_WEIGHING_EXCEPTION_PREFIX="BANK_WEIGHING_EXCEPTION_V1:";
 const BANK_WEEKDAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 function bankScheduleDate(value){
  if(typeof value!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value))return null;
@@ -7204,10 +7204,20 @@ function bankScheduleOccurrence(rule,on){
  return date.toISOString().slice(0,10);
 }
 __name(bankScheduleOccurrence,"bankScheduleOccurrence");
+function bankScheduleAdd(value,days){const d=bankScheduleDate(value);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function bankScheduleActual(rule,exceptions,from,until){
+ const regular=[];let date=bankScheduleOccurrence(rule,from);
+ for(let i=0;date&&date<=until&&i<400;i++){regular.push(date);date=bankScheduleOccurrence(rule,bankScheduleAdd(date,1))}
+ const changes=new Map(exceptions.filter(e=>e.action!=="add").map(e=>[e.originalDate,e]));
+ const dates=new Set(regular.filter(d=>!changes.has(d)));
+ for(const e of exceptions)if(e.action!=="cancel"&&e.date>=from&&e.date<=until)dates.add(e.date);
+ return {regular,actual:[...dates].sort()};
+}
 async function readBankWeighingDay(db){
- const [legacy,stored]=await Promise.all([
+ const [legacy,stored,exceptionRows]=await Promise.all([
   one(db,"SELECT setting_value FROM app_settings WHERE setting_key=?",[BANK_WEIGHING_DAY_KEY]),
-  one(db,"SELECT setting_value FROM app_settings WHERE setting_key=?",[BANK_WEIGHING_RULE_KEY])
+  one(db,"SELECT setting_value FROM app_settings WHERE setting_key=?",[BANK_WEIGHING_RULE_KEY]),
+  list(db,"SELECT setting_key,setting_value FROM app_settings WHERE substr(setting_key,1,?)=?",[BANK_WEIGHING_EXCEPTION_PREFIX.length,BANK_WEIGHING_EXCEPTION_PREFIX])
  ]);
  const day=Number(legacy?.setting_value??0);
  const oldWeekday=Number.isInteger(day)&&day>=0&&day<=6?day:0;
@@ -7228,15 +7238,21 @@ async function readBankWeighingDay(db){
    }
   }catch{}
  }
- return {ok:true,schemaVersion:2,supportsRecurrence:true,...rule,
+ const today=bankScheduleToday(),until=bankScheduleAdd(today,366);
+ const exceptions=[];
+ for(const row of exceptionRows){try{const e=JSON.parse(row.setting_value);if(["move","cancel","add"].includes(e.action)&&bankScheduleDate(e.originalDate)&&(e.action==="cancel"||bankScheduleDate(e.date))&&(e.originalDate>=today||e.date>=today))exceptions.push({action:e.action,originalDate:e.originalDate,date:e.action==="cancel"?null:e.date});}catch{}}
+ exceptions.sort((a,b)=>a.originalDate.localeCompare(b.originalDate)||a.action.localeCompare(b.action));
+ const {regular,actual}=bankScheduleActual(rule,exceptions,today,until);
+ return {ok:true,schemaVersion:3,supportsRecurrence:true,supportsExceptions:true,...rule,
   dayName:BANK_WEEKDAYS[rule.weekday],timezone:"Asia/Jakarta",
-  nextOccurrence:bankScheduleOccurrence(rule)};
+  nextRoutineOccurrence:regular[0]||null,nextOccurrence:actual[0]||null,occurrences:actual,routineOccurrences:regular,exceptions,scheduleThrough:until};
 }
 __name(readBankWeighingDay,"readBankWeighingDay");
 async function bankWeighingDayUpdate(request,env,who){
  const denied=requireRole(who,["superadmin"]);if(denied)return denied;
  if(request.method!=="POST")return safeError("Metode tidak diizinkan.",405);
  let body;try{body=await requestJson(request)}catch{return safeError("Jadwal penimbangan tidak valid.",400)}
+ if(body.action!==undefined)return bankWeighingExceptionUpdate(body,env,who);
  const frequency=body.frequency??"weekly";
  if(!["weekly","biweekly","monthly"].includes(frequency))return safeError("Frekuensi jadwal tidak valid.",400);
  const weekday=Number(body.weekday);
@@ -7270,10 +7286,33 @@ async function bankWeighingDayUpdate(request,env,who){
     .bind("audit:"+id,who.id,BANK_WEIGHING_RULE_KEY,"Perubahan jadwal rutin penimbangan",JSON.stringify({previous:current,rule}))
   ]);
  }catch{return safeError("Gagal menyimpan jadwal penimbangan.",500)}
- return json({ok:true,schemaVersion:2,supportsRecurrence:true,...rule,
-  dayName:BANK_WEEKDAYS[weekday],timezone:"Asia/Jakarta",nextOccurrence:bankScheduleOccurrence(rule)});
+ return json(await readBankWeighingDay(env.DB));
 }
 __name(bankWeighingDayUpdate,"bankWeighingDayUpdate");
+async function bankWeighingExceptionUpdate(body,env,who){
+ const action=body.action;if(!["move","cancel","add","restore"].includes(action))return safeError("Tindakan jadwal tidak valid.",400);
+ const current=await readBankWeighingDay(env.DB),today=bankScheduleToday(),until=current.scheduleThrough;
+ const original=body.originalDate,date=body.date;
+ const extra=action==="add"||(action==="restore"&&body.kind==="add");
+ const source=extra?(action==="add"?date:original):original;
+ if(!bankScheduleDate(source)||source>until)return safeError("Tanggal jadwal tidak valid.",400);
+ const existing=current.exceptions.find(e=>e.originalDate===source&&(e.action==="add")===extra);
+ if(action==="restore"&&!existing)return safeError("Perubahan jadwal tidak ditemukan.",404);
+ if(action!=="restore"&&source<today&&!existing)return safeError("Jadwal yang telah lewat tidak dapat diubah.",400);
+ if(action!=="restore"&&!extra&&!existing&&!current.routineOccurrences.includes(source))return safeError("Pilih tanggal dari jadwal rutin.",400);
+ if(action==="move"||action==="add"){
+  if(!bankScheduleDate(date)||date<today||date>until||(action==="move"&&date===source))return safeError("Pilih tanggal baru yang valid dan berbeda.",400);
+  const others=current.exceptions.filter(e=>e!==existing);
+  if(action==="move")others.push({action:"cancel",originalDate:source,date:null});
+  const occupied=bankScheduleActual(current,others,today,until).actual;
+  if(occupied.includes(date))return safeError("Sudah ada jadwal penimbangan pada tanggal tersebut.",409);
+ }
+ const key=BANK_WEIGHING_EXCEPTION_PREFIX+(extra?"add:":"routine:")+source;
+ const value=action==="restore"?null:{action,originalDate:source,date:action==="cancel"?null:date};
+ const write=value?env.DB.prepare("INSERT INTO app_settings(setting_key,setting_value,description,updated_at,updated_by) VALUES(?,?,?,CURRENT_TIMESTAMP,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,description=excluded.description,updated_at=CURRENT_TIMESTAMP,updated_by=excluded.updated_by").bind(key,JSON.stringify(value),"Pengecualian jadwal penimbangan Bank Sampah",who.id):env.DB.prepare("DELETE FROM app_settings WHERE setting_key=?").bind(key);
+ try{await env.DB.batch([write,env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?,'banksampah','ubah_jadwal_penimbangan','app_settings',?,?,?)").bind("audit:"+crypto.randomUUID(),who.id,key,"Perubahan satu kegiatan penimbangan",JSON.stringify({previous:existing||null,value}))]);}catch{return safeError("Gagal menyimpan perubahan jadwal.",500)}
+ return json(await readBankWeighingDay(env.DB));
+}
 // BANK_WEEKLY_WEIGHING_END
 
 // BANK_V3_POLICY_START
