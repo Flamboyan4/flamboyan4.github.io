@@ -813,7 +813,7 @@ window.F4PortalNavigation={
  document.addEventListener('change',markDirty,true);
  // Check the deployed HTML, not repository HEAD: publishing and CDN propagation
  // must finish before a browser is asked to load the new release.
- let checkingRelease=false,releasePending=false,lastReleaseCheck=0,lastInteraction=Date.now(),autoReloading=false;
+ let checkingRelease=false,releasePending=false,lastReleaseCheck=0,lastInteraction=Date.now(),autoReloading=false,assetCandidate=null;
  const autoDirty=new WeakSet();
  function noteEdit(e){
   lastInteraction=Date.now();
@@ -827,7 +827,11 @@ window.F4PortalNavigation={
    const response=await fetch(path,{cache:'no-cache',credentials:'omit',signal:ctrl.signal,headers:{Accept:'text/html'}});
    if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
    const html=await response.text();if(!html.includes('data-f4-release='))return;
-   return html.match(/data-f4-release=["']([^"']+)["']/)?.[1]||null;
+   const version=html.match(/data-f4-release=["']([^"']+)["']/)?.[1]||null;
+   if(!version)return null;
+   const runtime=window.F4PortalRuntime;
+   const stamp=typeof runtime?.assetStamp==='function'?runtime.assetStamp(new DOMParser().parseFromString(html,'text/html')):null;
+   return {version,stamp};
   }catch{}finally{clearTimeout(timer)}
  }
  // A release is ready only when the root and current SPA route advertise
@@ -840,8 +844,18 @@ window.F4PortalNavigation={
   checkingRelease=true;lastReleaseCheck=Date.now();
   const key=activePortalKey;
   try{
-   const releases=await Promise.all([...new Set(['/',paths[key]||'/'])].map(readRelease));
-   if(key===activePortalKey&&coherentRelease(releases,shellRelease))releasePending=true;
+   const reads=await Promise.all([...new Set(['/',paths[key]||'/'])].map(readRelease));
+   if(key!==activePortalKey){assetCandidate=null;return;}
+   const releases=reads.map(r=>r?.version);
+   if(coherentRelease(releases,shellRelease)){releasePending=true;assetCandidate=null;}
+   else if(releases.every(v=>v===shellRelease)){
+    const runtime=window.F4PortalRuntime,loaded=runtime?.mountedAssetStamp,served=reads.at(-1)?.stamp;
+    if(loaded&&served&&loaded!==served){
+     const candidate=JSON.stringify([key,loaded,served]);
+     if(assetCandidate===candidate)releasePending=true;
+     else assetCandidate=candidate;
+    }else assetCandidate=null;
+   }else assetCandidate=null;
   }finally{checkingRelease=false}
   void applyRelease();
  }
