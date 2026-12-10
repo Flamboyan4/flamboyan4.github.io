@@ -45,6 +45,7 @@ __f4.expose("updateRiwayatPeriodControls",()=>updateRiwayatPeriodControls,value=
 __f4.expose("monthKeyFromLabel",()=>monthKeyFromLabel,value=>monthKeyFromLabel=value);
 __f4.expose("paymentMonthKeys",()=>paymentMonthKeys,value=>paymentMonthKeys=value);
 __f4.expose("matchRiwayatPeriod",()=>matchRiwayatPeriod,value=>matchRiwayatPeriod=value);
+__f4.expose("f4IuranReceiptMatches",()=>f4IuranReceiptMatches);
 __f4.expose("iuranQuickPeriodLabel",()=>iuranQuickPeriodLabel,value=>iuranQuickPeriodLabel=value);
 __f4.expose("f4IuranPeriodDisplay",()=>f4IuranPeriodDisplay,value=>f4IuranPeriodDisplay=value);
 __f4.expose("IURAN_QUICK_DATA",()=>IURAN_QUICK_DATA,value=>IURAN_QUICK_DATA=value);
@@ -862,51 +863,107 @@ function iqCountHtml(c){
   const partial=s>0?`<span class="mitem" title="Sebagian"><i data-lucide="circle-dot"></i>${s}</span>`:'';
   return `<span class="iq-count-desktop"><span>${paid}</span><span>${b} belum</span></span><span class="iq-count-mobile"><span class="iq-count-mobile-line"><span class="mitem" title="Sudah bayar"><i data-lucide="circle-check"></i>${l}</span>${partial}</span><span class="iq-count-mobile-line"><span class="mitem" title="Belum bayar"><i data-lucide="circle"></i>${b}</span></span></span>`;
 }
-function f4RebuildQuickSummaryFromPaymentAllocations(server){
-  const rows=(DATA.riwayat||[]).filter(x=>x.status==='AKTIF');
-  const period=__f4.window.UPR?.state?.('history-iuran');
-  if(!period||!server?.totals)return null;
-  const parts={rt:0,cleaning:0,kas:0,arisan:0,total:0};
-  const kinds={IURAN_BULANAN:'rt',KEBERSIHAN:'cleaning',KAS_LORONG:'kas',ARISAN:'arisan'};
-  const expected=Number(server.totals.totalMasuk);
-  if(!Number.isSafeInteger(expected)||expected<0)return null;
-  let found=0;
-  for(const row of rows){
-    for(const a of Array.isArray(row.alokasi)?row.alokasi:[]){
-      if(String(a.status||'aktif').toLowerCase()!=='aktif')continue;
-      const kind=kinds[String(a.jenis||'').toUpperCase()];if(!kind)continue;
-      const amount=Number(a.nominal??a.jumlahRp);
-      if(!Number.isSafeInteger(amount)||amount<0)return null;
-      const year=Number(a.tahun),month=Number(a.bulan),periodKey=String(year)+'-'+String(month).padStart(2,'0');
-      if(!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)return null;
-      const qualifies=period.level==='date'?matchRiwayatPeriod(row):
-        period.level==='year'?year>=Number(period.from)&&year<=Number(period.to||period.from):
-        periodKey>=String(period.from)&&periodKey<=String(period.to||period.from);
-      if(!qualifies)continue;
-      found++;parts.total+=amount;parts[kind]+=amount;
-    }
+// Receipt dates and obligation periods are distinct. Only the former drive the receipt recap.
+let f4IuranReceiptMode='cycle';
+function f4IuranReceiptBounds(period,mode=f4IuranReceiptMode){
+  if(!period)return null;
+  const from=String(period.from||''),to=String(period.to||from),month=/^20\d\d-(0[1-9]|1[0-2])$/;
+  const prev=value=>{const y=+value.slice(0,4),m=+value.slice(5,7);return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0')};
+  const last=value=>String(new __f4.globals.Date(__f4.globals.Date.UTC(+value.slice(0,4),+value.slice(5,7),0)).getUTCDate()).padStart(2,'0');
+  let lo,hi;
+  if(period.level==='date'){
+    if(!/^20\d\d-\d\d-\d\d$/.test(from)||!/^20\d\d-\d\d-\d\d$/.test(to))return null;
+    lo=from;hi=to;
+  }else{
+    const x=period.level==='year'?from+'-01':from,y=period.level==='year'?to+'-12':to;
+    if(!month.test(x)||!month.test(y))return null;
+    lo=mode==='cycle'?prev(x)+'-21':x+'-01';
+    hi=mode==='cycle'?y+'-20':y+'-'+last(y);
   }
-  if((!found&&expected!==0)||parts.total!==expected)return null;
-  return {...server,totals:{...server.totals,setoranRT:parts.rt,kebersihan:parts.cleaning,kasLorong:parts.kas,arisan:parts.arisan,selisih:expected-parts.rt-parts.cleaning-parts.kas-parts.arisan},source:'verified-period-allocations'};
+  return lo<=hi?{from:lo,to:hi}:null;
+}
+function f4IuranReceiptMatches(row,bounds=f4IuranReceiptBounds(__f4.window.UPR?.state?.('history-iuran'))){
+  const date=String(row?.tanggalIso||row?.tanggal||'').slice(0,10);
+  return !!bounds&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=bounds.from&&date<=bounds.to;
+}
+function f4RebuildQuickSummaryFromPaymentAllocations(server){
+  const bounds=f4IuranReceiptBounds(__f4.window.UPR?.state?.('history-iuran')),t=server?.totals;
+  if(!bounds||!t||server.receiptFrom!==bounds.from||server.receiptTo!==bounds.to)return null;
+  const wallets=['cash','qris','mandiri','other'],kinds=['rt','cleaning','kas','arisan','other','unallocated'];
+  const matrix=Object.fromEntries(kinds.map(k=>[k,Object.fromEntries(wallets.map(w=>[w,0]))]));
+  const category={IURAN_BULANAN:'rt',KEBERSIHAN:'cleaning',KAS_LORONG:'kas',ARISAN:'arisan'};
+  const walletTotals=Object.fromEntries(wallets.map(w=>[w,0])),allocationWallets={...walletTotals};
+  const all=DATA.riwayat||[];
+  // The history endpoint has a 1000-payment cap. Fail closed if it cannot cover the range.
+  if(all.length>=1000&&String(all[all.length-1]?.tanggalIso||all[all.length-1]?.tanggal||'').slice(0,10)>=bounds.from)return null;
+  let allocated=0,received=0,count=0;
+  for(const row of all){
+    if(row.status!=='AKTIF'||!f4IuranReceiptMatches(row,bounds))continue;
+    const method=String(row.metode||'').toLowerCase(),w=method.includes('cash')||method.includes('tunai')?'cash':method.includes('qris')||method==='qr'?'qris':method.includes('mandiri')?'mandiri':'other';
+    const amount=Number(row.totalDiterima);
+    if(!Number.isSafeInteger(amount)||amount<0||!Array.isArray(row.alokasi))return null;
+    let split=0;
+    for(const item of row.alokasi){
+      if(String(item.status||'aktif').toLowerCase()!=='aktif')continue;
+      const value=Number(item.nominal??item.jumlahRp);
+      if(!Number.isSafeInteger(value)||value<0)return null;
+      const k=category[String(item.jenis||'').trim().toUpperCase()]||'other';
+      matrix[k][w]+=value;split+=value;
+    }
+    if(split>amount)return null;
+    matrix.unallocated[w]+=amount-split;walletTotals[w]+=amount;allocationWallets[w]+=split;
+    allocated+=split;received+=amount;count++;
+  }
+  const sum=k=>wallets.reduce((n,w)=>n+matrix[k][w],0);
+  // Compare with a fresh, date-filtered server allocation sum before displaying a reconciliation.
+  if(allocated!==Number(t.totalMasuk)||wallets.slice(0,3).some(w=>allocationWallets[w]!==Number(t[w]))||
+     sum('rt')+sum('cleaning')!==Number(t.setoranRT)||sum('kas')!==Number(t.kasLorong)||sum('arisan')!==Number(t.arisan))return null;
+  return {matrix,walletTotals,received,count,unallocated:sum('unallocated'),other:sum('other'),
+    totals:{rt:sum('rt'),cleaning:sum('cleaning'),kas:sum('kas'),arisan:sum('arisan')}};
 }
 function renderIuranQuickSummary(data){
-  const box=__f4.globals.document.getElementById('iuran-quick-summary');if(!box)return;
+  const doc=__f4.globals.document,box=doc.getElementById('iuran-quick-summary');if(!box)return;
   if(data)IURAN_QUICK_DATA=data;
-  const d=IURAN_QUICK_DATA,t=d?.totals,verified=t?f4RebuildQuickSummaryFromPaymentAllocations(d):null,v=verified?.totals;
-  const put=(id,value)=>{const e=__f4.globals.document.getElementById(id);if(e)e.textContent=value!==null&&value!==undefined&&Number.isFinite(Number(value))?rupiah(Number(value)):'—'};
-  put('iq-rt',v?.setoranRT);put('iq-cleaning',v?.kebersihan);
-  put('iq-kas',v?.kasLorong??t?.kasLorong);put('iq-arisan',v?.arisan??t?.arisan);
-  put('iq-cash',t?.cash);put('iq-qris',t?.qris);put('iq-mandiri',t?.mandiri);
-  const p=__f4.globals.document.getElementById('iuran-quick-period');if(p)p.textContent=f4IuranPeriodDisplay(d?.labelPeriode||iuranQuickPeriodLabel());
-  const diff=Number(v?.selisih??t?.selisih),sc=__f4.globals.document.getElementById('iq-selisih-card');
-  if(sc)sc.hidden=!Number.isFinite(diff)||Math.abs(diff)<.5;
-  put('iq-selisih',diff);
-  const note=__f4.globals.document.getElementById('iq-data-note');
-  if(note){note.hidden=!!v;note.textContent=t?'Rincian RT dan Kebersihan belum dapat diverifikasi.':'Ringkasan periode belum tersedia.'}
+  const period=__f4.window.UPR?.state?.('history-iuran'),bounds=f4IuranReceiptBounds(period),v=f4RebuildQuickSummaryFromPaymentAllocations(IURAN_QUICK_DATA);
+  const put=(id,value)=>{const e=doc.getElementById(id);if(e)e.textContent=value===null||value===undefined?'—':rupiah(value)};
+  const num=value=>value===null||value===undefined?'—':Number(value).toLocaleString('id-ID');
+  const short=value=>{const d=new __f4.globals.Date(value+'T12:00:00+07:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})};
+  const p=doc.getElementById('iuran-quick-period');if(p)p.textContent=bounds?short(bounds.from)+' – '+short(bounds.to):'Pilih periode';
+  const modes=doc.getElementById('iq-receipt-modes');if(modes)modes.hidden=period?.level==='date';
+  for(const btn of box.querySelectorAll('[data-receipt-mode]')){
+    btn.setAttribute('aria-pressed',String(btn.dataset.receiptMode===f4IuranReceiptMode));
+    btn.onclick=()=>{const next=btn.dataset.receiptMode;if(next===f4IuranReceiptMode)return;f4IuranReceiptMode=next;IURAN_QUICK_DATA=null;renderRiwayat();void loadIuranQuickSummary();};
+  }
+  put('iq-total',v?.received);
+  for(const [key,id] of [['rt','iq-rt'],['cleaning','iq-cleaning'],['kas','iq-kas'],['arisan','iq-arisan']])put(id,v?.totals[key]);
+  for(const w of ['cash','qris','mandiri','other']){
+    const e=doc.getElementById('iq-'+w);if(e)e.textContent=num(v?.walletTotals[w]);
+  }
+  for(const cell of box.querySelectorAll('[data-iq-kind][data-iq-wallet]')){
+    cell.textContent=num(v?.matrix[cell.dataset.iqKind]?.[cell.dataset.iqWallet]);
+  }
+  for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals.other;
+  for(const e of box.querySelectorAll('[data-iq-extra-kind]'))e.hidden=!v?.[e.dataset.iqExtraKind];
+  const warning=doc.getElementById('iq-selisih-card');if(warning)warning.hidden=!v?.unallocated;
+  put('iq-selisih',v?.unallocated);
+  const note=doc.getElementById('iq-data-note');if(note){
+    note.hidden=!!v;note.textContent=IURAN_QUICK_DATA?'Rekap belum cocok dengan data server. Muat ulang riwayat sebelum dipakai.': 'Memuat atau memeriksa penerimaan…';
+  }
 }
 async function loadIuranQuickSummary(){
-  const req=++IURAN_QUICK_REQ;
-  try{const prm=__f4.window.UPR?.params?__f4.window.UPR.params('history-iuran'):{};const r=await jsonp(APPS_SCRIPT_URL,{action:'iuranquicksummary',...prm,t:__f4.globals.Date.now()});if(req!==IURAN_QUICK_REQ)return;if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal');renderIuranQuickSummary(r.data||null)}catch(e){if(req!==IURAN_QUICK_REQ)return;IURAN_QUICK_DATA=null;renderIuranQuickSummary()}
+  const req=++IURAN_QUICK_REQ,bounds=f4IuranReceiptBounds(__f4.window.UPR?.state?.('history-iuran'));
+  IURAN_QUICK_DATA=null;renderIuranQuickSummary();
+  if(!bounds)return;
+  try{
+    const r=await jsonp(APPS_SCRIPT_URL,{action:'iuranquicksummary',periodLevel:'date',periodFrom:bounds.from,periodTo:bounds.to,t:__f4.globals.Date.now()});
+    if(req!==IURAN_QUICK_REQ)return;
+    if(!r||r.status!=='success'||!r.data?.totals)throw new __f4.globals.Error(r?.message||'Rekap tidak tersedia');
+    renderIuranQuickSummary({...r.data,receiptFrom:bounds.from,receiptTo:bounds.to});
+  }catch(e){
+    if(req!==IURAN_QUICK_REQ)return;
+    IURAN_QUICK_DATA=null;renderIuranQuickSummary();
+    const note=__f4.globals.document.getElementById('iq-data-note');if(note)note.textContent='Gagal memuat rekap penerimaan. Muat ulang riwayat.';
+  }
 }
 
 function normRiwayatSearch(v){

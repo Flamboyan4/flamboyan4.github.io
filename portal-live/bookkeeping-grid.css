@@ -352,13 +352,24 @@
  /* Operational allocation summary: four funds, three receipt methods. */
  #tab-riwayat #iuran-quick-summary{width:100%;max-width:100%;padding:12px 14px;border-radius:12px;border:1px solid #E2E8F0;background:#fff}
  #tab-riwayat #iuran-quick-summary .iuran-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
- #iuran-quick-summary .iq-allocation-row,#iuran-quick-summary .iq-method-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
- #iuran-quick-summary .iq-method-row{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #E2E8F0;margin-top:8px;padding-top:8px}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div{display:grid;gap:3px;min-width:0;padding:2px 8px}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div+div{border-left:1px solid #E2E8F0}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) span{font-size:12px;line-height:1.2;color:#475569;font-weight:550}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) strong{font-size:clamp(13px,1.4vw,19px);line-height:1.3;font-weight:700;color:#192B46;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
- #iuran-quick-summary .iq-allocation-row strong{color:#2451B8}
+ #iuran-quick-summary .iq-receipt-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:10px 0;padding:3px;border-radius:9px;background:#F1F4F8}
+ #iuran-quick-summary .iq-receipt-modes[hidden]{display:none}
+ #iuran-quick-summary .iq-receipt-modes button{min-height:36px;padding:6px;border:0;border-radius:7px;background:transparent;color:#475569;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer}
+ #iuran-quick-summary .iq-receipt-modes button[aria-pressed=true]{background:#2451B8;color:white}
+ #iuran-quick-summary .iq-receipt-modes button:focus-visible{outline:2px solid #2451B8;outline-offset:2px}
+ #iuran-quick-summary .iq-receipt-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0;color:#192B46;font-size:14px;font-weight:600}
+ #iuran-quick-summary .iq-receipt-total strong{color:#2451B8;font-size:21px;font-variant-numeric:tabular-nums}
+ #iuran-quick-summary .iq-receipt-table-wrap{min-width:0;overflow-x:auto}
+ #iuran-quick-summary .iq-receipt-table{border-collapse:collapse;width:100%;table-layout:fixed;font:500 13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#192B46}
+ #iuran-quick-summary .iq-receipt-table:has(th[data-iq-other-wallet]:not([hidden])){min-width:400px}
+ #iuran-quick-summary .iq-receipt-table :is(th,td){padding:9px 4px;border-bottom:1px solid #E2E8F0;text-align:right;vertical-align:middle;white-space:nowrap}
+ #iuran-quick-summary .iq-receipt-table th:first-child{width:32%;text-align:left;white-space:normal}
+ #iuran-quick-summary .iq-receipt-table thead th{font-size:12px;color:#475569;font-weight:650}
+ #iuran-quick-summary .iq-receipt-table tbody th{font-weight:650}
+ #iuran-quick-summary .iq-receipt-table tbody th small{display:block;color:#2451B8;font-size:11px;font-weight:600;margin-top:2px}
+ #iuran-quick-summary .iq-receipt-table tfoot{font-weight:750;color:#2451B8}
+ #iuran-quick-summary .iq-receipt-table [hidden]{display:none}
+ #iuran-quick-summary .iq-receipt-caption{margin:8px 0 0;color:#64748B;font-size:12px;line-height:1.4}
  #iuran-quick-summary .iq-warning{margin:8px 0 0;color:#a34a13;font-size:12px;line-height:1.35}
  #iuran-quick-summary .iq-warning[hidden]{display:none}
  #tab-riwayat .mhistory-cards,#tab-riwayat .mhistory-entry{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
@@ -516,8 +527,8 @@
  }
  #tab-riwayat #iuran-quick-summary .iuran-quick-head{margin-bottom:1px;gap:6px}
  #tab-riwayat #iuran-quick-summary .iuran-quick-title{font-size:13px;line-height:1.25;font-weight:800}
- /* Periode sudah terlihat pada kalender, jangan ditulis dua kali. */
- #tab-riwayat #iuran-quick-summary .iuran-quick-period{display:none}
+ /* Tanggal penerimaan bisa berbeda dari bulan kalender yang dipilih. */
+ #tab-riwayat #iuran-quick-summary .iuran-quick-period{display:block;font-size:11px;line-height:1.35}
  #tab-riwayat #iuran-quick-summary #f4-book-unpaid-toggle{
   display:inline-flex;align-items:center;gap:5px;min-height:31px;
   padding:4px 2px;border:0;border-radius:7px;background:transparent;
@@ -527,9 +538,9 @@
  #tab-riwayat #iuran-quick-summary #f4-book-unpaid-toggle:focus-visible{
   outline:2px solid #2451B8;outline-offset:2px
  }
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row)>div{padding:2px 4px;gap:3px}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) span{font-size:11px}
- #iuran-quick-summary :is(.iq-allocation-row,.iq-method-row) strong{font-size:clamp(12px,3.55vw,16px);line-height:1.25}
+ #iuran-quick-summary .iq-receipt-table{font-size:12px}
+ #iuran-quick-summary .iq-receipt-table :is(th,td){padding:8px 3px}
+ #iuran-quick-summary .iq-receipt-table thead th{font-size:11px}
  #tab-riwayat .f4-book-filter-picker:not(.hidden),#tab-laporan .f4-book-filter-picker{grid-template-columns:minmax(0,1fr);gap:5px}
  #tab-riwayat #history-iuran-panel .mhistory-entry>summary{min-height:46px;padding:6px 2px;gap:6px}
  #tab-riwayat #history-iuran-panel .mhistory-primary{line-height:1.2}
