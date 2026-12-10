@@ -108,7 +108,7 @@ export function drawCalendar(canvas,range,selected,logo=null){
    const descLines=description?measure(description,32,400,contentW):[];
    const locLines=measure(e.location||'Lokasi menyusul',32,600,contentW-42);
    const time=agendaTimeLabel(e.time),numeric=/^\d{2}\.\d{2} WIB$/.test(time);
-   const timeLines=numeric?[time.slice(0,5),'WIB']:measure(time,27,650,timeW-20);
+   const timeLines=numeric?[time.slice(0,5)]:measure(time,27,650,timeW-20);
    const textHeight=titleLines.length*46+(descLines.length?8+descLines.length*39:0)+10+locLines.length*39;
    return {...e,titleLines,descLines,locLines,timeLines,numeric,height:Math.max(126,32+textHeight,36+timeLines.length*36)};
   });
@@ -144,10 +144,26 @@ export function drawCalendar(canvas,range,selected,logo=null){
   let ey=y+p+g.headingH+16;
   for(const e of g.entries){
    rounded(cardX,ey,cardW,e.height,14,'#fff',line);
-   const timeH=Math.max(94,e.numeric?110:e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
+   const timeH=e.numeric?68:Math.max(68,e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
    rounded(timeX,ty,timeW,timeH,12,tint);
    c.textAlign='center';
-   if(e.numeric){text(e.timeLines[0],timeX+timeW/2,ty+49,48,750);text('WIB',timeX+timeW/2,ty+86,29,650)}
+   if(e.numeric){
+    const value=e.timeLines[0],unit='WIB',gap=7;
+    let valueSize=38,unitSize=23;
+    font(valueSize,750);let vw=c.measureText(value).width;
+    font(unitSize,650);let uw=c.measureText(unit).width;
+    const available=timeW-20;
+    if(vw+gap+uw>available){
+     const scale=(available-gap)/(vw+uw);
+     valueSize=Math.floor(valueSize*scale);unitSize=Math.floor(unitSize*scale);
+     font(valueSize,750);vw=c.measureText(value).width;
+     font(unitSize,650);uw=c.measureText(unit).width;
+    }
+    font(valueSize,750);const metrics=c.measureText(value);
+    const baseline=ty+timeH/2+((metrics.actualBoundingBoxAscent||valueSize*.75)-(metrics.actualBoundingBoxDescent||0))/2;
+    const left=timeX+(timeW-vw-gap-uw)/2;
+    c.textAlign='left';text(value,left,baseline,valueSize,750);text(unit,left+vw+gap,baseline,unitSize,650);
+   }
    else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650))}
    c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16);
    let cy=ey+16;
