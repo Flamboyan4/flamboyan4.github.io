@@ -144,7 +144,7 @@ export function drawCalendar(canvas,range,selected,logo=null){
   let ey=y+p+g.headingH+16;
   for(const e of g.entries){
    rounded(cardX,ey,cardW,e.height,14,'#fff',line);
-   const timeH=e.numeric?68:Math.max(68,e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
+   const timeH=e.numeric?96:Math.max(68,e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
    rounded(timeX,ty,timeW,timeH,12,tint);
    c.textAlign='center';
    if(e.numeric){
@@ -160,9 +160,10 @@ export function drawCalendar(canvas,range,selected,logo=null){
      font(unitSize,650);uw=c.measureText(unit).width;
     }
     font(valueSize,750);const metrics=c.measureText(value);
-    const baseline=ty+timeH/2+((metrics.actualBoundingBoxAscent||valueSize*.75)-(metrics.actualBoundingBoxDescent||0))/2;
+    const baseline=ty+32+((metrics.actualBoundingBoxAscent||valueSize*.75)-(metrics.actualBoundingBoxDescent||0))/2;
     const left=timeX+(timeW-vw-gap-uw)/2;
     c.textAlign='left';text(value,left,baseline,valueSize,750);text(unit,left+vw+gap,baseline,unitSize,650);
+    c.textAlign='center';text('s.d. selesai',timeX+timeW/2,ty+77,24,500,muted);
    }
    else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650))}
    c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16);
