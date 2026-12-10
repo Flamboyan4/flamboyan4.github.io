@@ -52,7 +52,7 @@
    '#bh-fines','#bh-loans','#bh-advances','#v17PublicMetrics',
    '#v17Inventory','#v17Albums','#v22DocList','#f4-project-empty',
    '#kas-tbody-belum td[colspan]','#kas-tbody-batch td[colspan]',
-   '#admin-state>p','#startup>p','[data-f4-placeholder]'
+   '#admin-state','#startup','#admin-state>p','#startup>p','[data-f4-placeholder]'
  ].join(',');
  const loadingText=/^(?:Memuat|Memeriksa)(?:\s+[^\n]{1,120})?(?:…|\.{3})$/i;
  const eligible=node=>node instanceof Element&&node.matches(placeholderSelector)&&!node.closest('button,input,select,textarea,nav,header,[contenteditable],#f4-startup-screen,#f4-route-loading')&&node.childElementCount===0;

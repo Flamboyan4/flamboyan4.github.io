@@ -11,7 +11,7 @@ const keyOf=p=>routes[canonical(p)]||'';
 const release=document.documentElement.dataset.f4Release;
  // Shell compatibility and content freshness are separate. Revalidate portal HTML
  // on every cross-portal navigation; an old cached manifest must not select old JS.
- const contentRevision='20261210-auto-refresh-v1';
+ const contentRevision='20261210-progressive-v1';
  const factoryKey=(id,src)=>new URL(src,location.origin).href+'\n'+id;
 const permanentBody=n=>n.nodeType===1&&(n.hasAttribute('data-f4-persistent')||n.matches('#f4-direct-bar,#f4-direct-dock,#f4-direct-dialog,#f4-direct-gate,#f4-session-notice,#f4-unified-account,.f4-tag-inbox'));
 const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications|loading-state)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
