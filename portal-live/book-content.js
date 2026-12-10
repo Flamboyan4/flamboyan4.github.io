@@ -1151,74 +1151,80 @@ let KAS_DATA={belum:[],sudah:[],batches:[],ringkasan:{}};
 let KAS_LOADED=false;
 function f4ChangeKasSource(){
  KAS_LOADED=false;
- const type=__f4.globals.document.getElementById('kas-jenis-sumber')?.value||'kas_lorong';
+ const type=f4KasCategory();
  const text=__f4.globals.document.getElementById('kas-source-hint');
- if(text)text.textContent=type==='denda_gorol'
-  ?'Denda yang siap dibukukan.'
-  :'Kas Lorong yang siap dibukukan.';
- const title=__f4.globals.document.querySelector('#tab-kas .kas-batch-card .font-black');
- if(title)title.textContent=type==='denda_gorol'?'Buat Batch Denda Gorol':'Buat Batch Kas Lorong';
- const ket=__f4.globals.document.getElementById('kas-keterangan');if(ket){ket.dataset.edited='';ket.value=''}
+ if(text)text.textContent=type==='denda_gorol'?'Semua denda diterima yang belum dibukukan.':'Semua penerimaan kas yang belum dibukukan, lintas bulan iuran.';
+ const title=__f4.globals.document.querySelector('#tab-kas .kas-batch-card h3');
+ if(title)title.textContent=type==='denda_gorol'?'Bukukan Denda Gorol':'Bukukan Kas Lorong';
  loadPembukuanKas();
 }
 function f4KasCategory(){return __f4.globals.document.getElementById('kas-jenis-sumber')?.value||'kas_lorong'}
-function initKasUi(){
-  const now=new __f4.globals.Date();
-  const opts=BULAN.slice(1).map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');
-  const a=__f4.globals.document.getElementById('kas-bulan-iuran'),b=__f4.globals.document.getElementById('kas-bulan-buku');
-  if(a){a.innerHTML=opts;a.value=now.getMonth()+1}
-  if(b){b.innerHTML=opts;b.value=now.getMonth()+1}
-  const y=__f4.globals.document.getElementById('kas-tahun-iuran'),yb=__f4.globals.document.getElementById('kas-tahun-buku'),d=__f4.globals.document.getElementById('kas-tanggal-buku');
-  if(y)y.value=now.getFullYear();if(yb)yb.value=now.getFullYear();if(d)d.value=now.toISOString().slice(0,10);
-  const ket=__f4.globals.document.getElementById('kas-keterangan');if(ket)ket.addEventListener('input',()=>ket.dataset.edited='1');
+function f4KasToday(){
+ const now=new __f4.globals.Date();
+ return new __f4.globals.Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(x=>['year','month','day'].includes(x.type)).reduce((out,x)=>(out[x.type]=x.value,out),{}) 
 }
+function f4KasTodayISO(){const d=f4KasToday();return d.year+'-'+d.month+'-'+d.day}
+function initKasUi(){
+ const d=__f4.globals.document.getElementById('kas-tanggal-buku');
+ if(d){d.value=f4KasTodayISO();d.max=d.value}
+}
+let F4_KAS_READ_SEQ=0;
 function kasMsg(t,type='info'){
   const e=__f4.globals.document.getElementById('kas-status');if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='mb-4 rounded-xl border px-4 py-3 text-sm';
   if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-[#F7F8FA]','border-[#E2E8F0]','text-violet-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden');
 }
 async function loadPembukuanKas(){
+  const run=++F4_KAS_READ_SEQ;KAS_LOADED=false;
+  KAS_DATA={belum:[],sudah:[],batches:[],ringkasan:{}};renderPembukuanKas();
   try{
     kasMsg('Memuat Pembukuan Kas...');
-    const bulan=__f4.globals.document.getElementById('kas-bulan-iuran').value,tahun=__f4.globals.document.getElementById('kas-tahun-iuran').value;
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'datapembukuankas',category:f4KasCategory(),bulan,tahun,t:__f4.globals.Date.now()});
-    if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal memuat Pembukuan Kas.');
-    KAS_DATA=r.data||{belum:[],sudah:[],batches:[],ringkasan:{}};KAS_LOADED=true;renderPembukuanKas();
+    const asOf=f4KasTodayISO(),tahun=asOf.slice(0,4),bulan=asOf.slice(5,7);
+    const r=await jsonp(BATCH_SCRIPT_URL,{action:'datapembukuankas',category:f4KasCategory(),scope:'queue',asOf,bulan,tahun,t:__f4.globals.Date.now()});
+    if(run!==F4_KAS_READ_SEQ)return;
+    if(!r||r.status!=='success'||r.data?.scope!=='queue')throw new __f4.globals.Error(r?.message||'Layanan antrean kas belum aktif.');
+    KAS_DATA=r.data;KAS_LOADED=true;renderPembukuanKas();
     __f4.globals.F4Loading.success('kas-status');
-  }catch(e){kasMsg(e.message||(0,__f4.globals.String)(e),'error')}
+  }catch(e){if(run===F4_KAS_READ_SEQ)kasMsg(e.message||(0,__f4.globals.String)(e),'error')}
 }
 function renderPembukuanKas(){
   const r=KAS_DATA.ringkasan||{};
   __f4.globals.document.getElementById('kas-count-belum').textContent=r.qtyBelum||0;__f4.globals.document.getElementById('kas-nominal-belum').textContent=rupiah(r.nominalBelum||0);__f4.globals.document.getElementById('kas-count-sudah').textContent=r.qtySudah||0;__f4.globals.document.getElementById('kas-nominal-sudah').textContent=rupiah(r.nominalSudah||0);
-  __f4.globals.document.getElementById('kas-tbody-belum').innerHTML=(KAS_DATA.belum||[]).map(x=>`<tr class="hover:bg-[#F7F8FA]/30"><td class="p-3 text-center"><input type="checkbox" class="kas-check w-4 h-4 accent-violet-600" value="${x.idAlokasi}" data-nominal="${(0,__f4.globals.Number)(x.nominalKasLorong)||0}"  onchange="updateKasTerpilih()"></td><td class="p-3"><div class="font-bold">${esc(x.nama||'-')}</div><div class="text-xs text-slate-400">${esc(x.blok||'')}/${esc(x.noRumah||'')}</div></td><td class="p-3">${histDate(x.tanggalBayar)}<small class="block text-slate-500">${esc(x.metode||'-')}</small></td><td class="p-3 text-right font-black">${rupiah(x.nominalKasLorong||0)}<small class="block font-normal text-slate-500">${x.qtyKasLorong||0}x</small></td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-slate-400">Tidak ada transaksi yang belum dibukukan.</td></tr>';
-  __f4.globals.document.getElementById('kas-tbody-batch').innerHTML=newestFirst(KAS_DATA.batches,'tanggalPembukuan').map(x=>`<tr class="hover:bg-[#F7F8FA]/30"><td class="p-3">${histDate(x.tanggalPembukuan)}</td><td class="p-3"><div class="font-bold">${f4KasCategory()==='denda_gorol'?'Denda Gorol':'Kas Lorong'}</div>${f4SystemIdDetails(x.idBatch)}</td><td class="p-3">${esc(f4BatchReadableNote(x.keterangan||'-',f4KasCategory(),x.jumlahPembayaran,x.tanggalPembukuan))} ${x.status==='dibatalkan'?'• Dibatalkan':''}</td><td class="p-3 text-center">${x.jumlahPembayaran||0}</td><td class="p-3 text-right font-black">${rupiah(x.nominal||0)}</td><td class="p-3 text-right">${x.status==='dibatalkan'?'-':`<div class="action-icons">${actionIcon('circle-x','Batal',`batalkanBatchKas('${x.idBatch}')`,'red')}</div>`}</td></tr>`).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada batch pada periode ini.</td></tr>';
+  __f4.globals.document.getElementById('kas-tbody-belum').innerHTML=(KAS_DATA.belum||[]).map(x=>`<tr class="hover:bg-[#F7F8FA]/30"><td class="p-3 text-center"><input type="checkbox" class="kas-check w-4 h-4 accent-violet-600" value="${x.idAlokasi}" data-nominal="${(0,__f4.globals.Number)(x.nominalKasLorong)||0}"  onchange="updateKasTerpilih()"></td><td class="p-3"><div class="font-bold">${esc(x.nama||'-')}</div><div class="text-xs text-slate-400">${esc(x.blok||'')}/${esc(x.noRumah||'')}</div></td><td class="p-3">${histDate(x.tanggalBayar)}<small class="block text-slate-500">${esc(x.metode||'-')}</small></td><td class="p-3 text-right font-black">${rupiah(x.nominalKasLorong||0)}<small class="block font-normal text-slate-500">${x.bulanIuran?esc((BULAN[x.bulanIuran]||'').slice(0,3)+' '+x.tahunIuran):''}</small></td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-slate-400">'+(KAS_LOADED?'Tidak ada transaksi yang belum dibukukan.':'Memuat antrean penerimaan…')+'</td></tr>';
+
   refreshHistoryIcons();
   updateKasTerpilih();
+}
+function f4RenderBatchHistory(batches){
+  __f4.globals.document.getElementById('kas-tbody-batch').innerHTML=newestFirst(batches,'tanggalPembukuan').map(x=>`<tr class="hover:bg-[#F7F8FA]/30"><td class="p-3">${histDate(x.tanggalPembukuan)}</td><td class="p-3"><div class="font-bold">${x.category==='denda_gorol'?'Denda Gorol':'Kas Lorong'}</div>${f4SystemIdDetails(x.idBatch)}</td><td class="p-3">${esc(f4BatchReadableNote(x.keterangan||'-',x.category||'kas_lorong',x.jumlahPembayaran,x.tanggalPembukuan))} ${x.status==='dibatalkan'?'• Dibatalkan':''}</td><td class="p-3 text-center">${x.jumlahPembayaran||0}</td><td class="p-3 text-right font-black">${rupiah(x.nominal||0)}</td><td class="p-3 text-right">${x.status==='dibatalkan'?'-':`<div class="action-icons">${actionIcon('circle-x','Batal',`batalkanBatchKas('${x.idBatch}')`,'red')}</div>`}</td></tr>`).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada batch pada periode ini.</td></tr>';
+ refreshHistoryIcons();
 }
 function pilihSemuaKas(){const a=[...__f4.globals.document.querySelectorAll('.kas-check:not(:disabled)')],all=a.length&&a.every(x=>x.checked);a.forEach(x=>x.checked=!all);updateKasTerpilih()}
 function updateKasTerpilih(){
  const selected=[...__f4.globals.document.querySelectorAll('.kas-check:checked')];
  __f4.globals.document.getElementById('kas-terpilih-count').textContent=selected.length;
  __f4.globals.document.getElementById('kas-terpilih-total').textContent=rupiah(selected.reduce((s,x)=>s+((0,__f4.globals.Number)(x.dataset.nominal)||0),0));
- const input=__f4.globals.document.getElementById('kas-keterangan');
- if(input&&!input.dataset.edited){
-  const month=__f4.globals.document.getElementById('kas-bulan-iuran'),name=month.options[month.selectedIndex]?.text||'';
-  const fine=f4KasCategory()==='denda_gorol';
-  const stage=__f4.globals.document.getElementById('kas-tahap-buku')?.value||'susulan';
-  const label={setoran_rt:'Setoran RT',arisan:'Arisan',susulan:'Susulan'}[stage]||'Susulan';
-  const year=__f4.globals.document.getElementById('kas-tahun-iuran')?.value||'';
-  const unit=selected.length===1?'warga':'warga';
-  input.value=selected.length?(fine
-    ?`Denda Gorol ${name} ${year} • ${selected.length} ${unit}`
-    :`Kas ${name} ${year} • ${label} • ${selected.length} ${unit}`):'';
- }
 }
 async function buatBatchKas(){
-  const ids=[...__f4.globals.document.querySelectorAll('.kas-check:checked')].map(x=>x.value);if(!ids.length){kasMsg('Pilih minimal satu transaksi Kas Lorong.','error');return}
-  const btn=__f4.globals.document.getElementById('kas-btn-buat');btn.disabled=true;btn.classList.add('opacity-60');
-  try{kasMsg('Membuat batch...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'buatbatchkas',category:f4KasCategory(),stage:__f4.globals.document.getElementById('kas-tahap-buku').value,
-  bulanSumber:__f4.globals.document.getElementById('kas-bulan-iuran').value,tahunSumber:__f4.globals.document.getElementById('kas-tahun-iuran').value,idAlokasi:ids.join(','),tanggalPembukuan:__f4.globals.document.getElementById('kas-tanggal-buku').value,bulanPembukuan:__f4.globals.document.getElementById('kas-bulan-buku').value,tahunPembukuan:__f4.globals.document.getElementById('kas-tahun-buku').value,keterangan:__f4.globals.document.getElementById('kas-keterangan').value,t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membuat batch.');kasMsg(`Batch berhasil dibukukan: ${rupiah(r.nominal||0)}. Rincian warga tetap tersimpan.`,'success');__f4.globals.document.getElementById('kas-keterangan').dataset.edited='';await loadPembukuanKas();await loadRiwayat(true)}catch(e){kasMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
+ if(!KAS_LOADED){kasMsg('Antrean belum siap.','error');return}
+ const selected=[...__f4.globals.document.querySelectorAll('.kas-check:checked')],ids=selected.map(x=>x.value);
+ if(!ids.length){kasMsg('Pilih minimal satu transaksi.','error');return}
+ if(ids.length>200){kasMsg('Maksimal 200 transaksi dalam satu batch.','error');return}
+ const date=__f4.globals.document.getElementById('kas-tanggal-buku').value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>f4KasTodayISO()){kasMsg('Tanggal pembukuan tidak valid.','error');return}
+ const source=KAS_DATA.belum.filter(x=>ids.includes(x.idAlokasi));
+ if(source.length!==ids.length||source.some(x=>x.tanggalBayar>date)){kasMsg('Tanggal pembukuan tidak boleh sebelum tanggal penerimaan.','error');return}
+ const year=date.slice(0,4),month=Number(date.slice(5,7)),stage=__f4.globals.document.getElementById('kas-tahap-buku').value,category=f4KasCategory();
+ const label={setoran_rt:'Setoran RT',arisan:'Arisan',susulan:'Susulan'}[stage]||'Susulan';
+ const desc=(category==='denda_gorol'?'Denda Gorol':'Kas')+' '+BULAN[month]+' '+year+' • '+label+' • '+ids.length+' alokasi';
+ const btn=__f4.globals.document.getElementById('kas-btn-buat');if(btn.disabled)return;btn.disabled=true;btn.classList.add('opacity-60');
+ try{
+  kasMsg('Membuat batch...');
+  const r=await jsonp(BATCH_SCRIPT_URL,{action:'buatbatchkas',scope:'queue',category,stage,bulanSumber:month,tahunSumber:year,idAlokasi:ids.join(','),tanggalPembukuan:date,bulanPembukuan:month,tahunPembukuan:year,keterangan:desc,t:__f4.globals.Date.now()});
+  if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membuat batch.');
+  await loadPembukuanKas();await loadRiwayat(true);kasMsg('Batch berhasil dibukukan: '+rupiah(r.nominal||0)+'. Rincian warga tetap tersimpan.','success');
+ }catch(e){kasMsg(e.message||(0,__f4.globals.String)(e),'error')}finally{btn.disabled=false;btn.classList.remove('opacity-60')}
 }
-async function batalkanBatchKas(id){if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(`Batalkan batch ${id}?\n\nTransaksi akan kembali ke status BELUM.`))return;try{kasMsg('Membatalkan batch...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'batalkanbatchkas',idBatch:id,alasan:'Batch dibatalkan pengurus lewat portal',t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membatalkan batch.');kasMsg(r.message||'Batch dibatalkan.','success');await loadPembukuanKas();await loadRiwayat(true)}catch(e){kasMsg(e.message||(0,__f4.globals.String)(e),'error')}}
+async function batalkanBatchKas(id){if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(`Batalkan batch ${id}?\n\nTransaksi akan kembali ke status BELUM.`))return;try{kasMsg('Membatalkan batch...');const r=await jsonp(BATCH_SCRIPT_URL,{action:'batalkanbatchkas',idBatch:id,alasan:'Batch dibatalkan pengurus lewat portal',t:__f4.globals.Date.now()});if(!r||r.status!=='success')throw new __f4.globals.Error(r?.message||'Gagal membatalkan batch.');kasMsg(r.message||'Batch dibatalkan.','success');await loadPembukuanKas();await muatRiwayatBatch();await loadRiwayat(true)}catch(e){kasMsg(e.message||(0,__f4.globals.String)(e),'error')}}
 
 
 
@@ -2555,8 +2561,8 @@ function pilihMenu(n,period=null){
   }
   if(n==='transaksi'){initTransaksiKasUi();if(period?.cashKind==='Pengeluaran')setJenisKas('Pengeluaran');bookSyncContext(n,historyType,bookHistoryScope);}
   if(n==='kas'){
-   if(selectedPeriod){__f4.globals.document.getElementById('kas-bulan-iuran').value=month;__f4.globals.document.getElementById('kas-tahun-iuran').value=year;__f4.globals.document.getElementById('kas-jenis-sumber').value='kas_lorong';f4ChangeKasSource();}
-   else if(!KAS_LOADED)loadPembukuanKas();else renderPembukuanKas();
+   if(selectedPeriod)__f4.globals.document.getElementById('kas-jenis-sumber').value='kas_lorong';
+   f4ChangeKasSource();
   }
   if(n==='pinjaman'){initPinjamanUi();loadPinjaman(true)}
   if(n==='talangan'){initTalanganUi();loadTalangan(true)}
@@ -2605,10 +2611,13 @@ function initHistoryBatchFilters(){
 async function muatRiwayatBatch(){
   const m=__f4.globals.document.getElementById('hist-batch-bulan'),y=__f4.globals.document.getElementById('hist-batch-tahun');
   if(!m||!y)return;
-  const kasM=__f4.globals.document.getElementById('kas-bulan-iuran'),kasY=__f4.globals.document.getElementById('kas-tahun-iuran');
-  if(kasM)kasM.value=m.value;if(kasY)kasY.value=y.value;
-  await loadPembukuanKas();
-  renderPembukuanKas();
+  const tbody=__f4.globals.document.getElementById('kas-tbody-batch');
+  tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center">Memuat riwayat…</td></tr>';
+  try{
+   const r=await jsonp(BATCH_SCRIPT_URL,{action:'datapembukuankas',scope:'history',category:'kas_lorong',bulan:m.value,tahun:y.value,t:__f4.globals.Date.now()});
+   if(r?.status!=='success'||r.data?.scope!=='history')throw new __f4.globals.Error(r?.message||'Riwayat batch belum tersedia.');
+   f4RenderBatchHistory(r.data.batches||[]);
+  }catch(e){tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-red-700">'+esc(e.message||'Gagal memuat riwayat.')+'</td></tr>'}
 }
 
 function renderRumah(){const q=(__f4.globals.document.getElementById('cari-rumah')?.value||'').toLowerCase();const a=DATA.rumah.filter(r=>[r.blok,r.noRumah,r.namaPemilik,r.statusRumah,r.tipeUnit,r.keterangan].join(' ').toLowerCase().includes(q));__f4.globals.document.getElementById('tbody-rumah').innerHTML=a.map(r=>`<tr class="hover:bg-[#F7F8FA]/40"><td class="p-3 text-center text-slate-400">${r.noUrut||'-'}</td><td class="p-3 font-bold">${r.blok||'-'}</td><td class="p-3 font-bold">${r.noRumah||'-'}</td><td class="p-3">${r.statusRumah||'-'}</td><td class="p-3">${r.tipeUnit||'-'}</td><td class="p-3">${r.namaPemilik||'-'}</td><td class="p-3 text-slate-500">${r.keterangan||'-'}</td></tr>`).join('')||'<tr><td colspan="7" class="p-5 text-center text-slate-400">Tidak ada data.</td></tr>'}
