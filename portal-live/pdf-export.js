@@ -232,6 +232,24 @@ async function renderRtVector(s,d){
  const count=[...table.tHead.rows[0].cells].reduce((n,c)=>n+c.colSpan,0);
  const weights=modern&&count===9?[4,16,8,17,10.5,10.5,10,11.5,12.5]:[...table.querySelectorAll('colgroup col')].map(c=>parseFloat(c.style.width)||1);
  if(weights.length!==count)throw Error('Kolom laporan tidak sesuai.');
+ // Reserve sufficient width for the bold totals at the largest report font.
+ if(modern&&count===9){
+  const sum=weights.reduce((a,b)=>a+b,0),fixed=weights.map(w=>BW*w/sum);
+  const required=Array(count).fill(0);
+  for(const row of [...table.tHead.rows,...table.tFoot?.rows||[]]){
+   let col=0;
+   for(const cell of row.cells){
+    if(col>=4&&cell.colSpan===1)required[col]=Math.max(required[col],measure(norm(cell.textContent),10,true)+6);
+    col+=cell.colSpan;
+   }
+  }
+  const numeric=fixed.slice(4).map((w,i)=>Math.max(w,required[i+4]));
+  const remaining=BW-numeric.reduce((a,b)=>a+b,0),labelWeight=weights.slice(0,4).reduce((a,b)=>a+b,0);
+  if(remaining>=BW*.30){
+   for(let i=0;i<4;i++)weights[i]=remaining*weights[i]/labelWeight;
+   for(let i=4;i<count;i++)weights[i]=numeric[i-4];
+  }
+ }
  const weightSum=weights.reduce((a,b)=>a+b,0),xs=[M];for(const v of weights)xs.push(xs.at(-1)+BW*v/weightSum);
  function measure(t,fs,bold){ctx.font=(bold?'bold ':'')+fs+'px Arial';return ctx.measureText(t).width}
  function wrap(t,w,fs,bold){const out=[];let line='';for(const word of norm(t).split(' ')){if(!word)continue;const test=line?line+' '+word:word;if(measure(test,fs,bold)<=w){line=test;continue}if(line){out.push(line);line=''}for(const ch of word){if(line&&measure(line+ch,fs,bold)>w){out.push(line);line=''}line+=ch}}if(line)out.push(line);return out.length?out:['']}
