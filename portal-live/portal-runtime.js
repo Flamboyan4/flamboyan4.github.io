@@ -11,7 +11,7 @@ const keyOf=p=>routes[canonical(p)]||'';
 const release=document.documentElement.dataset.f4Release;
  // Shell compatibility and content freshness are separate. Revalidate portal HTML
  // on every cross-portal navigation; an old cached manifest must not select old JS.
- const contentRevision='20261210-refresh-recovery-v1';
+ const contentRevision='20261210-navigation-repair-v1';
  const factoryKey=(id,src)=>new URL(src,location.origin).href+'\n'+id;
 const permanentBody=n=>n.nodeType===1&&(n.hasAttribute('data-f4-persistent')||n.matches('#f4-direct-bar,#f4-direct-dock,#f4-direct-dialog,#f4-direct-gate,#f4-session-notice,#f4-unified-account,.f4-tag-inbox'));
 const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
@@ -257,11 +257,10 @@ async function prepare(key,target){
   insert();
  })));
  try{
-  // Download Bank styles and scripts concurrently, keeping execution order.
-  if(key==='portal'||key==='bank'){
-   const results=await Promise.allSettled([prepareScripts(specs),prepareStyles()]);
-   const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
-  }else{await prepareScripts(specs);await prepareStyles()}
+  // Factory registration and stylesheet downloads are independent.
+  // Preserve their activation order at mount, not their network download order.
+  const results=await Promise.allSettled([prepareScripts(specs),prepareStyles()]);
+  const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
  }catch(e){for(const {link} of preparedStyles)link.remove();throw e}
  let scope=null,mounted=null;
  return {async mount(){

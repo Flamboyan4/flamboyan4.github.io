@@ -626,7 +626,7 @@ function waitForDestinationSidebar(token){
    if(signature&&signature===last){if(now-stableSince>=160){resolve();return}}
    else{last=signature;stableSince=now}
    const guard=document.getElementById('guard');
-   if((key==='superadmin'&&guard&&!guard.hidden&&guard.querySelector('button'))||now-started>=12000){resolve();return}
+   if((key==='superadmin'&&guard&&!guard.hidden&&guard.querySelector('button'))||now-started>=600){resolve();return}
    setTimeout(check,40);
   };check();
  });
@@ -635,15 +635,20 @@ async function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  try{
   await Promise.resolve(window.F4PortalRuntime?.waitForView?.()).catch(()=>{});
-  if(animate)await waitForDestinationSidebar(token);
   if(token!==viewSequence)return;
-  // Unmask the real destination before retiring the previous rail. Keep
-  // its painted presentation over the new menu for two browser frames,
-  // so the destination's first layout/style paint is never a blank rail.
+  // The content is mounted and authorized. Sidebar stabilization must not
+  // hold the entire content overlay or the navigation lock.
   document.documentElement.removeAttribute('data-f4-swapping');
+  routeLoading.hidden=true;
   await afterPaint();
  }finally{
-  if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}
+  if(token===viewSequence){
+   document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;
+   // Keep the old rail only as a short visual bridge. Do not await it.
+   if(animate&&sidebarHold)void waitForDestinationSidebar(token).finally(()=>{if(token===viewSequence)clearSidebarHold()});
+   else clearSidebarHold();
+   residentTools.refresh();if(animate)animatePageEntrance();
+  }
  }
 }
 function canAccessPortal(key){
@@ -729,7 +734,17 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   if(error?.code==='F4_RELEASE_MISMATCH'&&(!current.canLeave||await current.canLeave())&&stillAllowed()){
    const fresh=new URL(target.href);fresh.searchParams.delete('f4ui');fresh.searchParams.delete('f4content');fresh.searchParams.set('f4recover',String(Date.now()));location.replace(fresh.href);return false;
   }
-  if(!detached){if(pop)restoreActiveUrl();showSessionNotice('Portal belum dapat dimuat.','Coba Lagi',()=>{void navigatePortal(target.href,{replace})});return false;}
+  if(!detached){
+   // Use a normal document navigation only after SPA preparation has failed.
+   // Recheck account and unfinished writes; never bounce to the old portal
+   // just because a stylesheet or script failed to preload.
+   if(stillAllowed()&&(!current.canLeave||await current.canLeave())){
+    const fresh=new URL(target.href);fresh.searchParams.delete('f4ui');fresh.searchParams.delete('f4content');
+    if(replace||pop)location.replace(fresh.href);else location.assign(fresh.href);
+    return false;
+   }
+   if(pop)restoreActiveUrl();showSessionNotice('Portal belum dapat dimuat.','Coba Lagi',()=>{void navigatePortal(target.href,{replace})});return false;
+  }
   // A hard reload is only an error recovery after the old content has been disposed.
   location.replace(shellUrl(canAccessPortal(key)?target.href:'/'));return false;
  }finally{try{await endView(viewToken,entered)}finally{navigationPending=false}}
