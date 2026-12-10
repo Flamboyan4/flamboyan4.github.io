@@ -3275,11 +3275,10 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const changed=(key,data)=>{const signature=JSON.stringify(data);if(bankPublicSignatures[key]===signature)return false;bankPublicSignatures[key]=signature;return true;};
     // Independent public resources must not block each other: chart errors should
     // never leave inventory stuck on "Memuat inventaris..." or hide valid albums.
-    const settle=(task,paint)=>Promise.resolve(task).then(value=>({status:'fulfilled',value}),reason=>({status:'rejected',reason})).then(result=>{
-      if(chartSerial!==v17PublicLoadSerial)return;
-      return paint(result);
-    }).catch(error=>__f4.globals.console.error('Bank Sampah: render bagian publik gagal',error));
-    const homeTask=settle(call('bsV11PublicHome'),homeResult=>{
+    const [homeResult,albumResult,chartResult]=await __f4.globals.Promise.allSettled([
+      call('bsV11PublicHome'),call('bsV22AlbumIndexPublik'),call('bsV17GrafikPublik')
+    ]);
+    if(chartSerial!==v17PublicLoadSerial)return;
     if(homeResult.status==='fulfilled'&&changed('home',homeResult.value)){
       const home=homeResult.value;
       f4PublicInsightHome=home;
@@ -3306,10 +3305,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(inv)inv.textContent='Gagal memuat inventaris. Coba buka kembali halaman.';
       __f4.globals.console.error('Bank Sampah: data publik dan inventaris gagal dimuat',homeResult.reason);
     }
-
-      if(homeResult.status==='fulfilled')f4PublicRenderInsights();
-    });
-    const albumTask=settle(call('bsV22AlbumIndexPublik'),async albumResult=>{
     if(albumResult.status==='fulfilled'&&changed('albums',albumResult.value)){
       const albums=albumResult.value;
       await v21RenderAlbumCover(albums);
@@ -3319,9 +3314,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(covers)covers.textContent='Gagal memuat album dokumentasi.';
       __f4.globals.console.error('Bank Sampah: album gagal dimuat',albumResult.reason);
     }
+    const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
+    const shareView={setoran:'setoran',informasi:'informasi',kegiatan:'kegiatan',dokumentasi:'kegiatan'}[shareSection];
 
-    });
-    const chartTask=settle(call('bsV17GrafikPublik'),chartResult=>{
     v17BindPublicChart();
     const chartChanged=chartResult.status==='fulfilled'&&changed('chart',chartResult.value);
     if(chartChanged){
@@ -3336,17 +3331,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       __f4.globals.console.error('Bank Sampah: grafik publik gagal dimuat',chartResult.reason);
     }
     if(!background||chartChanged)v17RenderPublicChart();
-    if(!background||chartChanged)f4PublicRenderInsights();
-
-    });
-    const shareSection=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('bagian');
-    const shareView={setoran:'setoran',informasi:'informasi',kegiatan:'kegiatan',dokumentasi:'kegiatan'}[shareSection];
-
-
-    if(!background)v17PublicAccount();
-    await Promise.allSettled([homeTask,albumTask,chartTask]);
-    if(chartSerial!==v17PublicLoadSerial)return;
+    if(!background||chartChanged||homeResult.status==='fulfilled')f4PublicRenderInsights();
     if(shareView&&!$('v11Public')?.classList.contains('hidden')&&!$('v11Public').dataset.shareSectionOpened){$('v11Public').dataset.shareSectionOpened='1';v19SetPublicView(shareView);}
+    if(!background)v17PublicAccount();
   }
   // Rekap harian dan nominal hanya dimuat untuk akun aktif.
   __f4.window.f4BankLoadPrivateChart=()=>{

@@ -1168,34 +1168,27 @@ function initKasUi(){
  const d=__f4.globals.document.getElementById('kas-tanggal-buku');
  if(d){d.value=f4KasTodayISO();d.max=d.value}
 }
-let F4_KAS_READ_SEQ=0,F4_KAS_CATEGORY='',F4_KAS_HAS_DATA=false;
+let F4_KAS_READ_SEQ=0;
 function kasMsg(t,type='info'){
   const e=__f4.globals.document.getElementById('kas-status');if(!e)return;if(type==='info'&&/^Memuat /i.test(t)){__f4.globals.F4Loading.begin(e,t);return}if(type==='error'&&e.dataset.f4State==='loading')__f4.globals.F4Loading.error(e,t);e.dataset.f4State='notice';e.className='mb-4 rounded-xl border px-4 py-3 text-sm';
   if(type==='error')e.classList.add('bg-red-50','border-red-200','text-red-700');else if(type==='success')e.classList.add('bg-[#F7F8FA]','border-[#E2E8F0]','text-violet-700');else e.classList.add('bg-slate-50','border-slate-200','text-slate-600');e.textContent=t;e.hidden=false;e.classList.remove('hidden');
 }
 async function loadPembukuanKas(){
-  const run=++F4_KAS_READ_SEQ,category=f4KasCategory();KAS_LOADED=false;
-  if(F4_KAS_CATEGORY!==category){F4_KAS_HAS_DATA=false;KAS_DATA={belum:[],sudah:[],batches:[],ringkasan:{}};}
-  F4_KAS_CATEGORY=category;
-  const summary=__f4.globals.document.querySelector('#tab-kas .kas-summary');
-  __f4.globals.F4Loading.section?.(summary,!F4_KAS_HAS_DATA);
-  if(!F4_KAS_HAS_DATA)renderPembukuanKas();
+  const run=++F4_KAS_READ_SEQ;KAS_LOADED=false;
+  KAS_DATA={belum:[],sudah:[],batches:[],ringkasan:{}};renderPembukuanKas();
   try{
     kasMsg('Memuat Pembukuan Kas...');
     const asOf=f4KasTodayISO(),tahun=asOf.slice(0,4),bulan=asOf.slice(5,7);
-    const r=await jsonp(BATCH_SCRIPT_URL,{action:'datapembukuankas',category,scope:'queue',asOf,bulan,tahun,t:__f4.globals.Date.now()});
+    const r=await jsonp(BATCH_SCRIPT_URL,{action:'datapembukuankas',category:f4KasCategory(),scope:'queue',asOf,bulan,tahun,t:__f4.globals.Date.now()});
     if(run!==F4_KAS_READ_SEQ)return;
     if(!r||r.status!=='success'||r.data?.scope!=='queue')throw new __f4.globals.Error(r?.message||'Layanan antrean kas belum aktif.');
-    KAS_DATA=r.data;KAS_LOADED=true;F4_KAS_HAS_DATA=true;renderPembukuanKas();
+    KAS_DATA=r.data;KAS_LOADED=true;renderPembukuanKas();
     __f4.globals.F4Loading.success('kas-status');
-  }catch(e){if(run===F4_KAS_READ_SEQ){kasMsg(e.message||(0,__f4.globals.String)(e),'error');if(!F4_KAS_HAS_DATA)__f4.globals.document.getElementById('kas-tbody-belum').innerHTML='<tr><td colspan="4" class="p-6 text-center text-slate-500">Antrean belum dapat dimuat.</td></tr>';}}
-  finally{if(run===F4_KAS_READ_SEQ)__f4.globals.F4Loading.section?.(summary,false)}
+  }catch(e){if(run===F4_KAS_READ_SEQ)kasMsg(e.message||(0,__f4.globals.String)(e),'error')}
 }
 function renderPembukuanKas(){
   const r=KAS_DATA.ringkasan||{};
-  for(const [id,k,money] of [['kas-count-belum','qtyBelum',false],['kas-nominal-belum','nominalBelum',true],['kas-count-sudah','qtySudah',false],['kas-nominal-sudah','nominalSudah',true]]){
-   const n=__f4.globals.document.getElementById(id);n.setAttribute('data-f4-skeleton-value','');n.textContent=F4_KAS_HAS_DATA&&Number.isFinite(Number(r[k]))?(money?rupiah(r[k]):String(r[k])):'—';
-  }
+  __f4.globals.document.getElementById('kas-count-belum').textContent=r.qtyBelum||0;__f4.globals.document.getElementById('kas-nominal-belum').textContent=rupiah(r.nominalBelum||0);__f4.globals.document.getElementById('kas-count-sudah').textContent=r.qtySudah||0;__f4.globals.document.getElementById('kas-nominal-sudah').textContent=rupiah(r.nominalSudah||0);
   __f4.globals.document.getElementById('kas-tbody-belum').innerHTML=(KAS_DATA.belum||[]).map(x=>`<tr class="hover:bg-[#F7F8FA]/30"><td class="p-3 text-center"><input type="checkbox" class="kas-check w-4 h-4 accent-violet-600" value="${x.idAlokasi}" data-nominal="${(0,__f4.globals.Number)(x.nominalKasLorong)||0}"  onchange="updateKasTerpilih()"></td><td class="p-3"><div class="font-bold">${esc(x.nama||'-')}</div><div class="text-xs text-slate-400">${esc(x.blok||'')}/${esc(x.noRumah||'')}</div></td><td class="p-3">${histDate(x.tanggalBayar)}<small class="block text-slate-500">${esc(x.metode||'-')}</small></td><td class="p-3 text-right font-black">${rupiah(x.nominalKasLorong||0)}<small class="block font-normal text-slate-500">${x.bulanIuran?esc((BULAN[x.bulanIuran]||'').slice(0,3)+' '+x.tahunIuran):''}</small></td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-slate-400">'+(KAS_LOADED?'Tidak ada transaksi yang belum dibukukan.':'Memuat antrean penerimaan…')+'</td></tr>';
 
   refreshHistoryIcons();

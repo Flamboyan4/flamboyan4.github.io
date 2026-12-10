@@ -44,12 +44,5 @@
      throw ex;
    }
  }
- // Explicit region state for numeric cards, charts and tables. Callers own
- // the data and must provide the correct empty/error state on completion.
- function section(target,loading){
-   const node=find(target);if(!node)return;
-   if(loading){node.setAttribute('aria-busy','true');node.setAttribute('data-f4-section-loading','')}
-   else{node.removeAttribute('aria-busy');node.removeAttribute('data-f4-section-loading')}
- }
- window.F4Loading=Object.freeze({begin,success,empty,error,run,section});
+ window.F4Loading=Object.freeze({begin,success,empty,error,run});
 })();

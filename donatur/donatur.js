@@ -33,9 +33,7 @@ function show(section){
  for(const id of ['startup','signin','denied','dashboard'])$(id).hidden=id!==section;
  $('logout').hidden=section!=='dashboard';
 }
-let dashboardData=null,renderedTabs=new Set();
 function tab(page){
- if(dashboardData&&!renderedTabs.has(page))renderTab(page);
  for(const button of document.querySelectorAll('[data-page]'))
   button.setAttribute('aria-current',button.dataset.page===page?'page':'false');
  for(const key of ['program','transaction','update','report'])
@@ -135,26 +133,16 @@ function renderReport(data){
  renderTable($('report-table'),data.transactions,true);
  if(data.historyPartial)boxes.append(node('p','Perhatian: rincian di halaman dibatasi 500 baris. Mintalah laporan lengkap kepada pengurus.','muted'));
 }
-function renderTab(page){
- if(!dashboardData||renderedTabs.has(page))return;
- const data=dashboardData;
- if(page==='program')renderPrograms(data);
- else if(page==='transaction')renderTable($('transactions'),data.transactions);
- else if(page==='update')renderUpdates(data);
- else if(page==='report')renderReport(data);
- else return;
- renderedTabs.add(page);
-}
 function render(data){
- dashboardData=data;renderedTabs.clear();
  $('company-name').textContent=data.donor.name;
  $('amount-received').textContent=rupiah(data.summary.receivedRp);
  $('amount-spent').textContent=rupiah(data.summary.spentRp);
  $('amount-remaining').textContent=rupiah(data.summary.remainingRp);
  $('program-count').textContent=String(data.summary.programCount||0);
- // Render only the active program tab. Other tabs use the same authorized
- // dashboard snapshot when opened, and the printable report is prepared on demand.
- renderTab('program');
+ renderPrograms(data);
+ renderTable($('transactions'),data.transactions);
+ renderUpdates(data);
+ renderReport(data);
  $('partial-warning').hidden=!data.historyPartial;
  for(const id of ['print-header','print-report']){
   const button=$(id);button.disabled=!!data.historyPartial;
@@ -163,7 +151,6 @@ function render(data){
  tab('program');show('dashboard');
 }
 async function load(){
- dashboardData=null;renderedTabs.clear();
  show('startup');
  try{render(await api('/api/donor/dashboard'))}
  catch(e){
@@ -221,8 +208,6 @@ $('logout').addEventListener('click',async()=>{
 });
 for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',()=>tab(button.dataset.page));
 const print=()=>{
- if(!dashboardData||dashboardData.historyPartial)return;
- renderTab('report');
  document.body.classList.add('printing-report');
  const clear=()=>document.body.classList.remove('printing-report');
  window.addEventListener('afterprint',clear,{once:true});

@@ -932,27 +932,14 @@ async function loadParts(data,k,stamp,{skipCache=false,verifyManifest=false}={})
  let {keep,missing}=planSync(data.parts,cached);
  const wanted=new Map(data.parts.map(p=>[p.part,p.revision]));
  const found=new Map(keep.map(r=>[r.part,r]));
- const batches=[];
- for(let i=0;i<missing.length;i+=12)batches.push(missing.slice(i,i+12));
- // Fetch at most three independent encrypted batches concurrently.
- // Do not expose an incomplete ledger or commit data from mixed versions.
- for(let i=0;i<batches.length;i+=3){
-  if(stamp!==epoch||owner!==expected)throw Error("Sesi akun berubah.");
-  const wave=batches.slice(i,i+3);
-  const responses=await Promise.all(wave.map(batch=>request(endpoint+"?parts="+encodeURIComponent(batch.join(",")))));
-  for(const [index,response] of responses.entries()){
-   const batch=wave[index];
-   assertSession(response,expected,stamp);validState(response);if(response.generation!==data.generation||response.version!==data.version)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
-   if(!Array.isArray(response.records)||response.records.length!==batch.length)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
-   for(const r of response.records){if(!batch.includes(r.part)||r.revision!==wanted.get(r.part)||found.has(r.part))throw Error("Data berubah saat sinkronisasi. Muat ulang.");found.set(r.part,r)}
-  }
+ for(let i=0;i<missing.length;i+=12){
+  const batch=missing.slice(i,i+12),response=await request(endpoint+"?parts="+encodeURIComponent(batch.join(",")));
+  assertSession(response,expected,stamp);validState(response);if(response.generation!==data.generation||response.version!==data.version)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
+  if(!Array.isArray(response.records)||response.records.length!==batch.length)throw Error("Data berubah saat sinkronisasi. Muat ulang.");
+  for(const r of response.records){if(!batch.includes(r.part)||r.revision!==wanted.get(r.part)||found.has(r.part))throw Error("Data berubah saat sinkronisasi. Muat ulang.");found.set(r.part,r)}
  }
- const parts=new Map(),encrypted=[...found];
- for(let i=0;i<encrypted.length;i+=12){
-  if(stamp!==epoch||owner!==expected)throw Error("Sesi akun berubah.");
-  const decoded=await Promise.all(encrypted.slice(i,i+12).map(async ([part,record])=>[part,await openPart(k,expected,record)]));
-  for(const [part,value] of decoded)parts.set(part,value);
- }
+ const parts=new Map();
+ for(const [part,record] of found)parts.set(part,await openPart(k,expected,record));
  const next=combineParts(parts);summarize(next,localDate().slice(0,7));
  if(verifyManifest){const latest=await request(endpoint);assertSession(latest,expected,stamp);if(latest.generation!==data.generation||latest.version!==data.version||!manifestEqual(data.parts,latest.parts))throw Error("Data berubah saat sinkronisasi. Coba lagi.");}
  if(stamp!==epoch||owner!==expected)throw Error("Sesi akun berubah.");
