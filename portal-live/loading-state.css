@@ -1,14 +1,28 @@
-/* Shared staging status appearance. Text dimensions of existing components
-   stay unchanged. No fullscreen loaders and no fixed-duration hiding. */
+/* Request-bound progress and section skeletons, shared by all portals.
+   Placeholder text stays in the accessibility tree and retains its layout. */
 [data-f4-state="loading"]:not([hidden])::before{
- content:"";display:inline-block;vertical-align:-.1em;
- width:.72em;height:.72em;margin-right:.55em;
- border:2px solid currentColor;border-right-color:transparent;
- border-radius:50%;animation:f4-request-spin .75s linear infinite;
+ content:"";display:inline-block;vertical-align:.02em;
+ width:1.8em;height:.65em;margin-right:.55em;border-radius:4px;
+ background:linear-gradient(100deg,#e8edf3 20%,#fafbfc 50%,#e8edf3 80%);background-size:240% 100%;animation:f4-shimmer 1.3s linear infinite;
 }
 [data-f4-state="success"]{display:none;margin:0;padding:0}
 [data-f4-state="error"]:not([hidden]){color:#a32432}
-@keyframes f4-request-spin{to{transform:rotate(360deg)}}
+[data-f4-placeholder="shimmer"]:not([hidden]){
+ position:relative;color:transparent;
+}
+[data-f4-placeholder="shimmer"]:not([hidden])::after,
+[data-f4-section-loading] [data-f4-skeleton-value]::after{
+ content:"";position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);height:.85em;width:min(100%,14rem);border-radius:5px;
+ background:linear-gradient(100deg,#e8edf3 20%,#fafbfc 50%,#e8edf3 80%);background-size:240% 100%;animation:f4-shimmer 1.3s linear infinite;pointer-events:none;
+}
+td[data-f4-placeholder="shimmer"]::after{inset-inline-start:50%;transform:translate(-50%,-50%)}
+[data-f4-section-loading] [data-f4-skeleton-value]{position:relative;color:transparent}
+[data-f4-section-loading] [data-f4-skeleton-value]::after{width:min(100%,7em)}
+@keyframes f4-shimmer{from{background-position:100% 0}to{background-position:-140% 0}}
 @media(prefers-reduced-motion:reduce){
- [data-f4-state="loading"]::before{animation:none}
+ [data-f4-state="loading"]::before,[data-f4-placeholder="shimmer"]::after,[data-f4-section-loading] [data-f4-skeleton-value]::after{animation:none}
+}
+@media print{
+ [data-f4-placeholder="shimmer"],[data-f4-section-loading] [data-f4-skeleton-value]{color:inherit}
+ [data-f4-placeholder="shimmer"]::after,[data-f4-section-loading] [data-f4-skeleton-value]::after,[data-f4-state="loading"]::before{display:none}
 }
