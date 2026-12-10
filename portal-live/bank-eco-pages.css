@@ -3660,71 +3660,21 @@ body.f4-bank-app-admin #dashboardView #pageMaster>.toolbar h2{
  padding:8px;border:1px solid #d7e8de;border-radius:11px;background:#fff;color:#167150
 }
 #pageMaster .f4-master-refresh svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none}
-#pageMaster .f4-bank-policy-card{
- display:block;min-width:0;margin:0;padding:0;
- border:1px solid #ebdfb7;border-left:3px solid #e1ac27;
- border-radius:var(--f4-panel-radius,12px);background:#fffaf0;box-shadow:none
-}
-#pageMaster .f4-bank-policy-card[hidden]{display:none}
-#pageMaster .f4-bank-policy-card:not([open])>:not(summary){display:none}
-#pageMaster .f4-bank-policy-summary{
- display:grid;grid-template-columns:minmax(0,1fr) 20px;
- grid-template-rows:auto auto;align-items:center;column-gap:9px;row-gap:4px;
- min-width:0;padding:12px 14px;cursor:pointer;list-style:none;
- color:#194d36;font-size:12.5px;line-height:1.35;font-weight:800
-}
-#pageMaster .f4-bank-policy-summary::-webkit-details-marker{display:none}
-#pageMaster .f4-bank-policy-summary>strong{
- grid-column:1;grid-row:1;margin:0;min-width:0;
- font-size:13.5px;font-weight:800;color:#204d38
-}
-#pageMaster .f4-bank-policy-current{
- display:block;grid-column:1;grid-row:2;min-width:0;margin:0;
- color:#527b64;font-size:12px;line-height:1.4;font-weight:750;
- text-align:left;overflow-wrap:anywhere
-}
-#pageMaster .f4-bank-settings-chevron{
- display:grid;grid-column:2;grid-row:1/3;place-items:center;
- width:18px;height:18px;flex:none;margin:0;align-self:center;
- color:#31815f;transition:transform .16s ease
-}
-#pageMaster .f4-bank-settings-chevron svg{
- display:block;width:17px;height:17px;stroke:currentColor;fill:none
-}
-#pageMaster .f4-bank-policy-card[open] .f4-bank-settings-chevron{transform:rotate(90deg)}
-#pageMaster .f4-bank-policy-desc{
- margin:0 14px 11px;color:#7a8d7e;font-size:11px;line-height:1.45
-}
-#pageMaster .f4-bank-policy-form{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- align-items:end;gap:10px;margin:0 14px 13px;padding-top:12px;
- border-top:1px solid #e8efe9
-}
-#pageMaster .f4-bank-policy-form>label{
- display:grid;gap:5px;min-width:0;margin:0;color:#355d47;font-size:11px;font-weight:700
-}
-#pageMaster .f4-bank-policy-form>label[hidden]{display:none}
-#pageMaster .f4-bank-policy-form>label:nth-child(3){grid-column:1/-1}
-#pageMaster .f4-bank-policy-form>label :is(input,select){
- box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;
- margin:0;padding:7px 10px;border:1px solid #d7e5dc;border-radius:10px;
- background:#fff;color:#244f39;font-size:12px
-}
-#pageMaster .f4-bank-policy-form>.f4-bank-gold-action{
- display:inline-flex;align-items:center;justify-content:center;
- grid-column:1/-1;justify-self:start;min-height:37px;min-width:0;margin:0;padding:9px 13px;
- border:1px solid var(--f4-bank-primary,#07875E);border-radius:10px;background:var(--f4-bank-primary,#07875E);color:#fff;
- font-size:11.5px;font-weight:800;line-height:1.2
-}
-#pageMaster .f4-bank-policy-status:not(:empty){
- margin:0 14px 13px;color:#176c47;font-size:11px;line-height:1.4
-}
-@media(max-width:640px){
- #pageMaster .f4-bank-policy-form{grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:12px}
- #pageMaster .f4-bank-policy-summary{padding:12px}
- #pageMaster .f4-bank-policy-desc{margin-inline:12px}
- #pageMaster .f4-bank-policy-status:not(:empty){margin-inline:12px}
-}
+/* Bagi hasil uses the same white settings surface and editor as weighing. */
+#pageMaster .f4-bank-policy-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pageMaster .f4-bank-policy-current{display:grid;gap:10px}
+#pageMaster .f4-bank-policy-shares,#pageMaster .f4-bank-policy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#pageMaster .f4-bank-policy-share{display:grid;gap:3px;min-width:0}
+#pageMaster .f4-bank-policy-share small{font-size:12px;font-weight:500;color:#496757}
+#pageMaster .f4-bank-policy-share strong{font-size:26px;line-height:1.15;font-weight:750;color:#07593F;font-variant-numeric:tabular-nums}
+#pageMaster .f4-bank-policy-share:last-child{text-align:right}
+#pageMaster .f4-bank-policy-share:last-child strong{color:#153e32}
+#pageMaster .f4-bank-policy-bar{height:7px;border-radius:8px;background:#FFCF00;overflow:hidden}
+#pageMaster .f4-bank-policy-bar span{display:block;height:100%;background:#07875E}
+#pageMaster .f4-bank-policy-fixed{font-size:16px;font-weight:700;color:#07593F}
+#pageMaster .f4-bank-policy-calculated{display:grid;gap:5px;font-size:12px;font-weight:650;color:#355d47;min-width:0}
+#pageMaster .f4-bank-policy-calculated output{display:flex;align-items:center;min-height:40px;padding:8px 10px;border-radius:8px;background:#EFFAF5;font-size:13px;color:#07593F;box-sizing:border-box}
+#pageMaster .f4-bank-policy-card>.f4-bank-weighing-status:not(:empty){margin-top:10px}
 
 /* Penjualan kolektif dan katalog harga anggota — pemilik tunggal komponen. */
 #pagePenjualan .f4-sale-top-fields>.f4-bank-sheet-tools{

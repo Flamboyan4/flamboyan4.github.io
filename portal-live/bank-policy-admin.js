@@ -20,63 +20,83 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
  function init(){
   const page=$("pageMaster");
   if(!page||page.classList.contains("hidden")||$("f4BankPolicyCard"))return;
-  // Permission is verified by the API before showing the policy editor.
-  const card=el("details","f4-bank-policy-card");card.id="f4BankPolicyCard";card.hidden=true;
-  const head=el("summary","f4-bank-policy-summary");
-  const title=el("strong","","Aturan bagi hasil");
-  const current=el("span","f4-bank-policy-current","Memuat aturan...");current.id="f4BankPolicyCurrent";
-  const arrow=el("span","f4-bank-settings-chevron");arrow.setAttribute("aria-hidden","true");
-  arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
-  head.append(title,current,arrow);
-  const desc=el("p","f4-bank-policy-desc","Perubahan hanya untuk transaksi berikutnya.");
-  const form=el("form","f4-bank-policy-form");
+  // Reuse the schedule card's compact overview and single, opt-in editor.
+  const card=el("section","f4-bank-policy-card f4-bank-weighing-editor");card.id="f4BankPolicyCard";card.hidden=true;
+  const overview=el("div","f4-bank-weighing-overview");
+  const header=el("div","f4-bank-policy-head");
+  const title=el("h3","f4-bank-weighing-title","Aturan bagi hasil");
+  const edit=el("button","f4-bank-weighing-link","Ubah");edit.type="button";edit.setAttribute("aria-expanded","false");
+  header.append(title,edit);
+  const current=el("div","f4-bank-policy-current");current.id="f4BankPolicyCurrent";
+  const shares=el("div","f4-bank-policy-shares"),citizen=el("div","f4-bank-policy-share"),bank=el("div","f4-bank-policy-share");
+  const citizenValue=el("strong","","—"),bankValue=el("strong","","—");
+  citizen.append(el("small","","Warga"),citizenValue);bank.append(el("small","","Bank Sampah"),bankValue);shares.append(citizen,bank);
+  const bar=el("div","f4-bank-policy-bar"),portion=el("span");bar.setAttribute("aria-hidden","true");bar.append(portion);
+  const fixed=el("strong","f4-bank-policy-fixed","Harga beli tetap per jenis");fixed.hidden=true;
+  current.append(shares,bar,fixed);
+  const pending=el("small","f4-bank-weighing-note");pending.hidden=true;
+  overview.append(header,current,pending);
+  const form=el("form","f4-bank-weighing-form");form.hidden=true;
   const method=el("select");method.name="method";method.required=true;
   method.add(new __f4.globals.Option("Bagi hasil persentase","percentage"));
   method.add(new __f4.globals.Option("Harga beli tetap per jenis","fixed_buy_price"));
-  const effective=el("input");effective.type="date";effective.min=today();effective.value=today();effective.name="effectiveFrom";effective.required=true;
-  const pct=el("input");pct.type="number";pct.min="1";pct.max="99";pct.step="1";pct.value="50";pct.name="wargaPercent";pct.required=true;
+  const effective=el("input");effective.type="date";effective.name="effectiveFrom";effective.required=true;
+  const pct=el("input");pct.type="number";pct.min="1";pct.max="99";pct.step="1";pct.name="wargaPercent";pct.required=true; pct.inputMode="numeric";
   const group=(name,input)=>{const label=el("label");label.append(el("span","",name),input);return label};
-  const pctLabel=group("Hak warga (%)",pct);
-  const change=()=>{pctLabel.hidden=method.value!=="percentage";pct.required=method.value==="percentage"};
-  method.onchange=change;change();
-  form.append(group("Metode",method),group("Berlaku mulai",effective),pctLabel);
-  const submit=el("button","f4-bank-gold-action","Simpan aturan");
-  submit.type="submit";form.append(submit);
-  const message=el("p","f4-bank-policy-status","");message.id="f4BankPolicyStatus";message.setAttribute("role","status");
-  card.append(head,desc,form,message);
+  const pctLabel=group("Warga (%)",pct),shareFields=el("div","f4-bank-policy-fields"),bankPreview=el("div","f4-bank-policy-calculated"),bankPct=el("output");
+  bankPreview.append(el("span","","Bank Sampah (%)"),bankPct);shareFields.append(pctLabel,bankPreview);
+  const desc=el("p","f4-bank-weighing-note","Hanya berlaku untuk penjualan baru. Data lama tetap.");
+  const actions=el("div","f4-bank-weighing-actions"),submit=el("button","f4-bank-weighing-primary","Simpan"),cancel=el("button","f4-bank-weighing-link","Batal");
+  submit.type="submit";cancel.type="button";actions.append(submit,cancel);
+  const message=el("p","f4-bank-weighing-status");message.id="f4BankPolicyStatus";message.setAttribute("role","status");
+  form.append(group("Metode",method),shareFields,group("Berlaku mulai",effective),desc,actions);
+  card.append(overview,form,message);
   const settings=$("f4MasterSettings");if(settings)settings.append(card);else page.append(card);
+  let active=null;
+  const change=()=>{
+   const isPercent=method.value==="percentage";shareFields.hidden=!isPercent;pct.required=isPercent;pct.disabled=!isPercent;
+   const v=pct.valueAsNumber;bankPct.textContent=Number.isInteger(v)&&v>=1&&v<=99?String(100-v):"—";
+  };
+  method.onchange=change;pct.oninput=change;
+  function toggle(open){
+   if(loading)return;
+   form.hidden=!open;edit.setAttribute("aria-expanded",String(open));
+   edit.textContent=open?"Tutup":"Ubah";
+   if(open&&active){method.value=active.method||"percentage";pct.value=String(active.wargaPercent??50);effective.min=today();effective.value=today();change();}
+   message.textContent="";
+  }
+  edit.onclick=()=>toggle(form.hidden);cancel.onclick=()=>toggle(false);
+  const render=data=>{
+   active=data.current||{};const isPercent=active.method!=="fixed_buy_price",v=Number(active.wargaPercent??50);
+   shares.hidden=bar.hidden=!isPercent;fixed.hidden=isPercent;
+   citizenValue.textContent=v+"%";bankValue.textContent=(100-v)+"%";portion.style.width=Math.max(0,Math.min(100,v))+"%";
+   const future=(data.versions||[]).filter(x=>x.effectiveFrom>today()).sort((a,b)=>a.effectiveFrom.localeCompare(b.effectiveFrom));
+   pending.hidden=!future.length;
+   if(future.length){const next=future[0],date=new __f4.globals.Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new __f4.globals.Date(next.effectiveFrom+"T00:00:00Z"));
+    pending.textContent="Mulai "+date+": "+(next.method==="fixed_buy_price"?"harga beli tetap":next.wargaPercent+"% warga · "+(100-next.wargaPercent)+"% bank")+(future.length>1?" (+"+(future.length-1)+" aturan)":"");}
+  };
+  async function load(){
+   const data=await fetchPolicy();
+   if(!card.isConnected||page.classList.contains("hidden")||data.canEdit!==true){card.remove();return false;}
+   render(data);card.hidden=false;return true;
+  }
   form.onsubmit=async event=>{
-   event.preventDefault();if(loading)return;
+   event.preventDefault();if(loading||form.hidden)return;
+   const payload={method:method.value,effectiveFrom:effective.value,wargaPercent:method.value==="percentage"?pct.valueAsNumber:50};
    if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Aturan baru berlaku untuk penjualan yang disiapkan setelah tanggal efektif. Data sah lama tidak berubah. Simpan?"))return;
-   const payload={method:method.value,effectiveFrom:effective.value,wargaPercent:method.value==="percentage"?(0,__f4.globals.Number)(pct.value):50};
-   loading=true;submit.disabled=true;message.textContent="Menyimpan versi kebijakan...";
+   if(loading||!card.isConnected)return;
+   loading=true;submit.disabled=edit.disabled=cancel.disabled=true;message.textContent="Menyimpan aturan…";
+   let committed=false;
    try{
     const r=await (0,__f4.globals.fetch)(endpoint,{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json"},body:__f4.globals.JSON.stringify(payload)});
     const result=await r.json().catch(()=>({}));
     if(!r.ok||result.ok===false)throw (0,__f4.globals.Error)(result.error||"Tidak dapat menyimpan");
-    message.textContent=result.duplicate?"Tanggal aturan ini sudah tercatat.":"Versi aturan baru tersimpan. Setoran dan penjualan lama tidak dihitung ulang.";
-    await load();
-   }catch(e){message.textContent=e.message||"Gagal menyimpan aturan."}
-   finally{loading=false;submit.disabled=false}
+    committed=true;
+    if(await load()){form.hidden=true;edit.textContent="Ubah";edit.setAttribute("aria-expanded","false");message.textContent=result.duplicate?"Aturan sudah tercatat.":"Aturan tersimpan.";}
+   }catch(e){message.textContent=committed?"Aturan tersimpan. Muat ulang untuk memperbarui ringkasan.":e.message||"Gagal menyimpan aturan."}
+   finally{loading=false;submit.disabled=edit.disabled=cancel.disabled=false}
   };
-  const load=async()=>{
-   try{
-    const data=await fetchPolicy(),active=data.current||{};
-    if(!card.isConnected||page.classList.contains("hidden")){card.remove();return;}
-    if(data.canEdit!==true){card.remove();return;}
-    card.hidden=false;
-    form.hidden=false;
-    desc.textContent="Perubahan hanya berlaku untuk penjualan berikutnya. Data lama tetap.";
-    current.textContent=active.method==="fixed_buy_price"?"Harga beli tetap":(active.wargaPercent??50)+"% warga · "+(100-(active.wargaPercent??50))+"% bank";
-    if(!form.dataset.initialized){
-     method.value=active.method||"percentage";pct.value=(0,__f4.globals.String)(active.wargaPercent??50);change();form.dataset.initialized="1";
-    }
-   }catch(e){
-    // No privileged controls may leak through the Admin interface on API failure.
-    card.remove();
-   }
-  };
-  load();
+  load().catch(()=>card.remove());
  }
 
  function initWeighing(){
