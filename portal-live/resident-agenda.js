@@ -91,7 +91,7 @@ async function load(){
     exportDialog=m.openAgendaCalendar({events:all,anchor:selected||(month===today().slice(0,7)?today():month+'-01'),host:root,eventsForRange:range=>{const result=all.slice();for(const mon of new Set([range.first.slice(0,7),range.last.slice(0,7)]))for(const e of bankDates(rule,mon))if(!result.some(x=>x.date===e.date&&x.kind==='bank'))result.push(e);return result;}});}
     catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Kalender kegiatan belum dapat dibuat.');}},'f4-agenda-export-trigger');shareCalendar.append(agendaIcon('share'),el('span','','Bagikan kalender'));actions.append(shareCalendar);}
   if(selected){if(rows.some(e=>agendaOnDate(e,selected)&&e.kind!=='private')){const share=btn('',async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(api.agendaCode(selected),'Agenda Warga Flamboyan 4')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek agenda belum tersedia.')}},'rp-agenda-share');share.append(agendaIcon('share'));share.setAttribute('aria-label','Bagikan agenda');actions.append(share)}actions.append(btn('Semua',()=>{selected='';paint()},'rp-agenda-today'))}h.append(actions);list.append(h);
-  if(!loaded){list.append(el('p','rp-empty','Memuat jadwal…'));return}
+  if(!loaded&&!rows.length){list.append(el('p','rp-empty','Memuat jadwal…'));return}
   const show=rows.filter(e=>!selected||agendaOnDate(e,selected)).sort((a,b)=>a.date.localeCompare(b.date)||agendaMinute(a.time)-agendaMinute(b.time));
   if(!show.length){list.append(el('p','rp-agenda-empty','Tidak ada kegiatan tercatat.'));return}
   let previous='';
@@ -133,7 +133,17 @@ async function load(){
   const {dialog,close}=modal('Hapus agenda?');const copy=el('p','rp-agenda-delete-copy','Hapus “'+event.title+'”? Agenda ini tidak dapat dikembalikan.');const error=el('p','rp-agenda-error');error.setAttribute('role','alert');error.hidden=true;
   const actions=el('div','rp-agenda-event-actions');const cancel=btn('Batal',()=>dialog.close(),'rp-button'),confirm=btn('Hapus',async()=>{if(busy||!stillCurrent())return;busy=true;confirm.disabled=true;cancel.disabled=true;close.disabled=true;try{await write({action:'delete',id:event.id});if(!stillCurrent())return;ownEvents=ownEvents.filter(x=>x.id!==event.id);events=events.filter(x=>x.id!==event.id);paint();dialog.close()}catch(e){if(stillCurrent()){error.textContent=e.message;error.hidden=false}}finally{if(stillCurrent()){busy=false;confirm.disabled=false;cancel.disabled=false;close.disabled=false}}},'rp-agenda-submit rp-agenda-delete');actions.append(cancel,confirm);dialog.append(copy,error,actions);dialog.showModal();
  }
- paint();const result=await Promise.allSettled([read('/api/v2/public/portal'),read('/api/public/bank/weighing-schedule'),read(agendaPath)]);if(!stillCurrent())return;loaded=true;if(result[0].status==='fulfilled')events=merge(result[0].value);if(result[1].status==='fulfilled')rule=result[1].value;if(result[2].status==='fulfilled'){ownEvents=(result[2].value.data||[]).map(x=>residentEvent(x,true));ownReady=true;add.disabled=false}else{ownNotice.hidden=false;ownNotice.textContent='Agenda pribadi belum tersedia. Muat ulang untuk mencoba kembali.'}paint();if(result.slice(0,2).some(r=>r.status==='rejected'))root.append(el('p','rp-empty','Sebagian jadwal belum dapat dimuat. Tarik layar untuk memperbarui.'));
+ paint();
+ const progressive=(request,apply)=>request.then(data=>{if(stillCurrent()){apply(data);paint()}}); 
+ const result=await Promise.allSettled([
+  progressive(read('/api/v2/public/portal'),data=>{events=merge(data)}),
+  progressive(read('/api/public/bank/weighing-schedule'),data=>{rule=data}),
+  progressive(read(agendaPath),data=>{ownEvents=(data.data||[]).map(x=>residentEvent(x,true));ownReady=true;add.disabled=false})
+ ]);
+ if(!stillCurrent())return;
+ loaded=true;
+ if(result[2].status==='rejected'){ownNotice.hidden=false;ownNotice.textContent='Agenda pribadi belum tersedia. Muat ulang untuk mencoba kembali.'}
+ paint();if(result.slice(0,2).some(r=>r.status==='rejected'))root.append(el('p','rp-empty','Sebagian jadwal belum dapat dimuat. Tarik layar untuk memperbarui.'));
 }
 
 });
