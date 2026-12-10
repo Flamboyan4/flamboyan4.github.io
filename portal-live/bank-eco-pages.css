@@ -1944,7 +1944,8 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 #dashboardView .f4-bank-manager-requests{display:grid;gap:12px;min-width:0;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .f4-bank-mobile-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .f4-bank-mobile-section-head h3{font-size:16px;font-weight:850;line-height:1.3;margin:0;color:#1b4c3a}
-#dashboardView .f4-bank-refresh-button{min-height:35px;padding:7px 12px;font-size:11px;font-weight:750;border:1px solid #d6e6dd;border-radius:10px;background:#fff;color:var(--f4-bank-primary,#07875E)}
+#dashboardView .f4-bank-read-retry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;font-size:12px;line-height:1.4;color:#496757}
+#dashboardView .f4-bank-read-retry button{min-height:34px;width:auto;padding:6px 10px;flex:none}
 .f4-bank-manager-request-list{display:grid;gap:0;min-width:0}
 .f4-bank-manager-request{display:grid;gap:10px;min-width:0;padding:14px 0;border:0;border-bottom:1px solid #e0ebe5;border-radius:0;background:transparent}
 .f4-bank-manager-request-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2373,18 +2374,6 @@ body.f4-bank-app-admin #sideNav .f4-bank-desktop-nav-link>.f4-bank-alert-badge{
  display:flex;align-items:center;gap:8px
 }
 #dashboardView #bank-admin-history #f4BankAdminHistoryTabs{display:none}
-#dashboardView #bank-admin-history .f4-bank-admin-history-refresh{
- box-sizing:border-box;display:grid;place-items:center;flex:0 0 36px;
- width:36px;height:36px;min-width:36px;min-height:36px;
- margin:0;padding:0;border:1px solid #cfe3d6;border-radius:var(--f4-panel-radius,12px);
- background:#f6fbf7;color:#146b4c;box-shadow:none;cursor:pointer
-}
-#dashboardView #bank-admin-history .f4-bank-admin-history-refresh svg{
- display:block;width:18px;height:18px;stroke:currentColor;fill:none
-}
-#dashboardView #bank-admin-history .f4-bank-admin-history-refresh:focus-visible{
- outline:2px solid var(--f4-bank-primary,#07875E);outline-offset:2px
-}
 .f4-bank-admin-history-tabs{display:flex;gap:7px}
 body.f4-bank-app-admin #dashboardView .section .f4-bank-admin-history-tabs[hidden]{display:none}
 .f4-bank-admin-history-tab{
@@ -3654,12 +3643,6 @@ body.f4-bank-app-admin #dashboardView #pageMaster>.toolbar{
 body.f4-bank-app-admin #dashboardView #pageMaster>.toolbar h2{
  margin:0;font-size:21px;color:var(--f4-bank-ink,#153e32);line-height:1.25
 }
-#pageMaster .f4-master-refresh{
- box-sizing:border-box;display:grid;place-items:center;flex:none;
- width:38px;height:38px;min-width:38px;min-height:38px;
- padding:8px;border:1px solid #d7e8de;border-radius:11px;background:#fff;color:#167150
-}
-#pageMaster .f4-master-refresh svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none}
 /* Bagi hasil uses the same white settings surface and editor as weighing. */
 #pageMaster .f4-bank-policy-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #pageMaster .f4-bank-policy-current{display:grid;gap:10px}

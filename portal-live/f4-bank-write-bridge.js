@@ -247,6 +247,16 @@ async function cancelConfirmedBatch(_token,p){
 }
 
 const methods={authAdminProvisionBatch:provisionMemberBatch,authAdminResetDefault:provisionSingleMember,bsV27BatalkanPengesahan:cancelConfirmedBatch,bsV22SetKategoriAlbum:updateAlbumCategory,bsV24UbahProgress:updateBankProgress,bsV20TambahMedia:saveMediaLink,bsV10CatatBiaya:saveExpense,bsV11TambahInventaris:saveInventory,bsV32EditSetoran:editDeposit,bsV6BatalkanSetoran:cancelDeposit,bsV7BatalkanPenjualan:cancelSale,bsV5BuatSetoran:depositDraft,bsV5SimpanTarif:savePrice,bsV11TambahProgress:saveProgress,bsV22TambahAlbum:saveAlbum,bsV6SimpanPenjualan:saleDraft,bsV6PratinjauRekonsiliasi:recon,bsV8BatchSiap:recon,bsV8SahkanBatch:confirm,bsV9RiwayatPencairan:payoutHistory,bsV9CairkanTabungan:payout,bsV9PostingKasPenjualan:postingStatus};
-__f4.window.__f4BankDemoCall=(name,args=[])=>__f4.globals.Object.hasOwn(methods,name)?methods[name](...args):previous(name,args);
+const readMethods=new Set(['bsV6PratinjauRekonsiliasi','bsV8BatchSiap','bsV9RiwayatPencairan','bsV9PostingKasPenjualan']);
+__f4.window.__f4BankDemoCall=(name,args=[])=>{
+ if(!__f4.globals.Object.hasOwn(methods,name))return previous(name,args);
+ const result=methods[name](...args);
+ if(readMethods.has(name))return result;
+ return Promise.resolve(result).then(value=>{
+  // Notify only after the server has acknowledged a mutation; never on a read.
+  (0,__f4.globals.setTimeout)(()=>__f4.window.dispatchEvent(new __f4.globals.Event('f4-bank-data-changed')),350);
+  return value;
+ });
+};
 })();
 });

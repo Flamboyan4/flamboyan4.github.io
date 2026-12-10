@@ -816,7 +816,7 @@ function refreshStatementDialog(){
  dialog.querySelector(".f4-bank-report-period").hidden=statementMode!=="custom";
  for(const button of dialog.querySelectorAll("[data-statement-period]"))button.setAttribute("aria-pressed",String(button.dataset.statementPeriod===statementMode));
  const status=dialog.querySelector(".f4-bank-statement-status");
- status.textContent=!ready?"Data tabungan belum siap. Muat ulang jika diperlukan.":range===undefined?"Pilih rentang bulan yang valid.":"";
+ status.textContent=!ready?"Data tabungan belum tersedia. Coba lagi jika diperlukan.":range===undefined?"Pilih rentang bulan yang valid.":"";
  dialog.querySelector("[data-statement-retry]").hidden=ready;
  $("f4BankMemberPrintAction").disabled=!ready||range===undefined;
 }
@@ -852,7 +852,7 @@ function openMemberStatement(fromHistory=false){
   from.onchange=()=>change(from);to.onchange=()=>change(to);first.append(from);last.append(to);
   const separator=el("span","f4-bank-report-separator","s.d.");separator.setAttribute("aria-hidden","true");period.append(first,separator,last);
   const status=el("p","f4-bank-statement-status");status.setAttribute("role","status");
-  const retry=el("button","f4-bank-statement-retry","Muat ulang data");retry.type="button";retry.dataset.statementRetry="1";
+  const retry=el("button","f4-bank-statement-retry","Coba lagi");retry.type="button";retry.dataset.statementRetry="1";
   retry.onclick=async()=>{retry.disabled=true;try{await __f4.window.v12Load?.()}finally{retry.disabled=false;refreshStatementDialog()}};
   const pdf=el("button","f4-bank-statement-preview");pdf.type="button";pdf.id="f4BankMemberPrintAction";pdf.append(savingsStatIcon("print"),el("span","","Pratinjau PDF"));
   pdf.onclick=()=>{refreshStatementDialog();if(pdf.disabled||roleType()!=="member")return;dialog.close();__f4.window.v12Print();};
@@ -867,6 +867,7 @@ function openMemberStatement(fromHistory=false){
  __f4.window.f4BankReportPeriod=()=>"";
  __f4.window.f4BankReportRange=()=>reportRange;
  if(!dialog.open)dialog.showModal();refreshStatementDialog();
+ if(!memberStatement||!__f4.window.f4BankMemberPrintReady?.())Promise.resolve(__f4.window.v12Load?.()).finally(refreshStatementDialog);
 }
 function memberBuckets(){
  // Each point is ONE genuine deposit. Never combine transactions in a bar.
@@ -1570,8 +1571,7 @@ function managerRequestsPanel(){
   const section=el("section","f4-bank-manager-requests");section.id="f4BankManagerRequests";
   const head=el("div","f4-bank-mobile-section-head");
   head.append(el("h3","","Pengajuan Anggota"));
-  const refresh=el("button","f4-bank-refresh-button","Muat ulang");refresh.type="button";refresh.onclick=loadManagerRequests;
-  head.append(refresh);
+
   const content=el("div","f4-bank-manager-request-list","Buka menu Pencairan untuk memuat pengajuan.");content.id="f4BankManagerRequestList";
   section.append(head,content);main.append(section);
  }
@@ -1606,13 +1606,20 @@ function managerRequestsPanel(){
   savings.querySelector(".f4-savings-utility")?.prepend(go);
  }
 }
+let managerReadSerial=0,managerReadSignature="",managerReadHost=null;
 async function loadManagerRequests(){
  managerRequestsPanel();
- const host=$("f4BankManagerRequestList");if(!host)return;host.textContent="Memuat pengajuan...";
+ const host=$("f4BankManagerRequestList");if(!host)return;
+ const serial=++managerReadSerial,generation=payoutGeneration;
+ if(managerReadHost!==host){managerReadHost=host;managerReadSignature="";}
+ if(!managerReadSignature)host.textContent="Memuat pengajuan...";
  try{
-  const response=await api("/api/admin/bank/payout-requests");host.replaceChildren();
-  const items=alertRows(response);
-  __f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));
+  const response=await api("/api/admin/bank/payout-requests");
+  if(serial!==managerReadSerial||generation!==payoutGeneration||roleType()!=="admin"||!host.isConnected)return;
+  const items=alertRows(response),signature=JSON.stringify(items);
+  host.querySelector(':scope > [data-bank-read-retry]')?.remove();
+  if(managerReadSignature===signature)return;
+  managerReadSignature=signature;host.replaceChildren();
   for(const item of items){
    const card=el("article","f4-bank-manager-request");
    const top=el("div","f4-bank-manager-request-head");
@@ -1635,7 +1642,12 @@ async function loadManagerRequests(){
    host.append(card);
   }
   if(!host.childElementCount)host.append(el("p","f4-bank-empty","Belum ada pengajuan pencairan."));
- }catch(error){host.textContent="Pengajuan belum dapat dimuat: "+error.message;}
+ }catch(error){
+  if(serial!==managerReadSerial||generation!==payoutGeneration||roleType()!=="admin"||!host.isConnected)return;
+  host.querySelector(':scope > [data-bank-read-retry]')?.remove();if(!managerReadSignature)host.replaceChildren();
+  const notice=el("div","f4-bank-read-retry");notice.dataset.bankReadRetry="1";notice.setAttribute("role","status");
+  const retry=el("button","secondary","Coba lagi");retry.type="button";retry.onclick=()=>loadManagerRequests();notice.append(el("span","",managerReadSignature?"Data terakhir ditampilkan. Gagal memperbarui pengajuan.":"Pengajuan belum dapat dimuat."),retry);host.append(notice);
+ }
 }
 async function reviewRequest(item,action){
  let note="";
@@ -1643,7 +1655,7 @@ async function reviewRequest(item,action){
   note=(await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
   if(note.length<5)return;
  }else if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
- try{await api("/api/admin/bank/payout-requests/review",{id:item.id,action,note});await loadManagerRequests();}
+ try{await api("/api/admin/bank/payout-requests/review",{id:item.id,action,note});await loadManagerRequests();__f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));}
  catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))(error.message);}
 }
 async function paidRequest(item){
@@ -1651,6 +1663,7 @@ async function paidRequest(item){
  try{
   await api("/api/admin/bank/payout-requests/paid",{id:item.id,paidOn:today()});
   await loadManagerRequests();
+  __f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));
   if(typeof __f4.window.v9Load==="function")__f4.window.v9Load();
  }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
 }
@@ -2517,19 +2530,6 @@ function showAdminHistory(selected="setoran"){
   button.setAttribute("aria-selected",(0,__f4.globals.String)(active));
   button.tabIndex=active?0:-1;
  });
- let refresh=$("f4BankAdminHistoryRefresh");
- if(!refresh){
-  refresh=el("button","f4-bank-admin-history-refresh");
-  refresh.id="f4BankAdminHistoryRefresh";refresh.type="button";
-  refresh.setAttribute("aria-label","Muat ulang riwayat setoran dan penjualan");
-  refresh.title="Muat ulang kedua riwayat";
-  refresh.innerHTML='<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.35 5.65"/><path d="M20 4v7h-7"/></svg>';
-  refresh.onclick=()=>{
-   __f4.window.loadRiwayatV7?.();
-   __f4.window.loadRiwayatJual?.();
-  };
- }
- if(refresh.parentElement!==controls)controls.append(refresh);
  let grid=$("f4BankAdminHistoryGrid");
  if(!grid){
   grid=el("div","f4-bank-admin-history-grid");
@@ -3024,6 +3024,7 @@ function handleRoute(route,old,args){
  return result;
 }
 function resetRoleSurface(){
+ managerReadSerial++;managerReadSignature="";managerReadHost=null;bankAutoGeneration++;bankAutoLast=0;
  closeHistoryDetail();$("f4BankHistoryDetail")?.remove();$("bank-history")?.remove();
  closeMemberStatement();$("f4BankStatementDialog")?.remove();
  resetMemberAward();
@@ -3272,6 +3273,44 @@ function acceptMemberStatement(event){
  loadMemberAward();
 }
 
+let bankAutoLast=0,bankAutoPending=null,bankAutoGeneration=0;
+function bankAutoBlocked(){
+ const doc=__f4.globals.document,active=doc.activeElement;
+ // No background render during editing, confirmations, or expanded item actions.
+ if(doc.hidden||!__f4.globals.navigator.onLine)return true;
+ if(active?.matches?.("input,select,textarea,[contenteditable=true]"))return true;
+ if(doc.querySelector("dialog[open],#v21Lightbox:not(.hidden),#v21GalleryModal:not(.hidden)"))return true;
+ for(const x of doc.querySelectorAll('#pageMaster form:not([hidden]),#pageMaster details[open],#pageAdmin details[open],#bank-admin-history details[open],#v24EditOverlay:not(.hidden)')){
+  if(x.getClientRects().length)return true;
+ }
+ return false;
+}
+function bankAutoRead(force=false){
+ if(bankAutoPending||bankAutoBlocked())return;
+ const type=roleType(),now=__f4.globals.Date.now();
+ if(!force&&now-bankAutoLast<30000)return;
+ const generation=bankAutoGeneration,route=screen;
+ const jobs=[],run=(fn,...args)=>{if(typeof fn==="function")jobs.push(()=>fn(...args))};
+ // Only refresh read-only surfaces. Operational forms never reload in the background.
+ if(type==="member"){
+  if(["dashboard","pribadi","bank-history"].includes(route))run(__f4.window.v12Load);
+  if(["dashboard","pribadi","bank-history","bank-payout"].includes(route)){
+   run(requestsMember);run(loadWeighingDay);run(updateWeighingCard);
+   if(route==="dashboard"){run(loadMemberPublicMini);run(loadMemberAward);}
+  }
+ }else if(type==="admin"){
+  if(route==="dashboard"){run(__f4.window.f4BankRefreshOverview);run(adminInsightFetch);}
+  else if(route==="master"){run(__f4.window.loadMaster);run(__f4.window.f4BankRefreshSettings);}
+  else if(route==="admin")run(__f4.window.loadAccounts);
+  else if(["bank-admin-history","bank-admin-sale-history"].includes(route)){run(__f4.window.loadRiwayatV7);run(__f4.window.loadRiwayatJual);}
+  else if(route==="bank-payout-admin")run(loadManagerRequests);
+ }else if($("v11Public")&&!$("v11Public").classList.contains("hidden"))run(__f4.window.v17LoadPublic,true);
+ if(!jobs.length)return;
+ bankAutoLast=now;
+ const pending=Promise.allSettled(jobs.map(fn=>Promise.resolve().then(()=>{if(generation===bankAutoGeneration&&route===screen&&type===roleType()&&!bankAutoBlocked())return fn()}))).finally(()=>{if(bankAutoPending===pending)bankAutoPending=null;});
+ bankAutoPending=pending;return pending;
+}
+
 function init(){
  if(ready)return;ready=true;
  // A single CSS-fixed dock keeps the same size while Android bars collapse.
@@ -3302,14 +3341,11 @@ function init(){
  __f4.window.addEventListener("f4-bank-member-statement",acceptMemberStatement);
  __f4.window.addEventListener("f4-bank-admin-overview",updateAdminOverview);
  __f4.window.addEventListener("f4-bank-admin-overview-error",event=>{if(roleType()!=="admin")return;adminOverview=null;adminOverviewError=(0,__f4.globals.String)(event.detail||"Data tidak tersedia");updateDashboard();});
- __f4.window.addEventListener("f4-bank-data-changed",()=>{
-  
-  if(roleType()==="admin"&&$("f4BankAdminInsights"))adminInsightFetch(true);
-  if(roleType()==="member"){loadMemberPublicMini(true);loadMemberAward(true);requestsMember(true);}
- });
- __f4.window.addEventListener("focus",()=>{if(roleType()==="member"){loadMemberPublicMini();loadMemberAward();updateWeighingCard();loadWeighingDay();requestsMember();}});
- __f4.globals.document.addEventListener("visibilitychange",()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();}}});
- (0,__f4.globals.setInterval)(()=>{if(!__f4.globals.document.hidden){if(roleType()==="member"){updateWeighingCard();loadWeighingDay();requestsMember();}}},45000);
+ __f4.window.addEventListener("f4-bank-data-changed",()=>{bankAutoLast=0;bankAutoRead(true);});
+ __f4.window.addEventListener("focus",()=>bankAutoRead());
+ __f4.globals.document.addEventListener("visibilitychange",()=>{if(!__f4.globals.document.hidden)bankAutoRead();});
+ __f4.window.addEventListener("online",()=>{bankAutoLast=0;bankAutoRead(true);});
+ (0,__f4.globals.setInterval)(()=>bankAutoRead(),45000);
  __f4.window.addEventListener("scroll",syncSavingsNavbar,{passive:true});
  __f4.globals.document.addEventListener("scroll",event=>{if(event.target===__f4.window.F4ShellScroll?.element())syncSavingsNavbar()},{capture:true,passive:true});
  __f4.window.addEventListener("resize",syncSavingsNavbar,{passive:true});

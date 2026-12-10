@@ -48,14 +48,17 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   return result;
  }
  let cache,loadedAt=0,publicPending=null;
+ let publicCacheGeneration=0;
+ __f4.window.addEventListener('f4-bank-data-changed',()=>{publicCacheGeneration++;cache=null;loadedAt=0;publicPending=null;});
  const publicData=async()=>{
   if(cache&&__f4.globals.Date.now()-loadedAt<15000)return cache;
   if(publicPending)return publicPending;
-  publicPending=get('/api/v2/public/bank').then(result=>{
+  const generation=publicCacheGeneration;
+  const request=get('/api/v2/public/bank').then(result=>{
    if(__f4.globals.Array.isArray(result.catalog))result.catalog=result.catalog.map(item=>({...item,category:itemCategory(item.name,item.category)}));
-   cache=result;loadedAt=__f4.globals.Date.now();return result;
-  }).finally(()=>{publicPending=null});
-  return publicPending;
+   if(generation===publicCacheGeneration){cache=result;loadedAt=__f4.globals.Date.now();}return result;
+  }).finally(()=>{if(publicPending===request)publicPending=null});
+  publicPending=request;return request;
  };
  // Deduplicate simultaneous private reads only within the current scoped
  // session. A one-use access response is consumed by the statement loader.

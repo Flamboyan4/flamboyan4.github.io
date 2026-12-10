@@ -10,7 +10,8 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
  const el=(tag,cls,text)=>{const x=__f4.globals.document.createElement(tag);if(cls)x.className=cls;if(text!==__f4.globals.undefined)x.textContent=text;return x};
  const endpoint="https://api.flamboyan4.web.id/api/admin/bank/policy";
  const today=()=>new __f4.globals.Date(__f4.globals.Date.now()+7*3600000).toISOString().slice(0,10);
- let loading=false;
+ let loading=false,policyRefresh=null,weighRefresh=null;
+ __f4.window.f4BankRefreshSettings=()=>Promise.allSettled([policyRefresh?.(),weighRefresh?.()]);
  async function fetchPolicy(){
   const r=await (0,__f4.globals.fetch)(endpoint,{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});
   const d=await r.json().catch(()=>({}));
@@ -78,7 +79,8 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
   async function load(){
    const data=await fetchPolicy();
    if(!card.isConnected||page.classList.contains("hidden")||data.canEdit!==true){card.remove();return false;}
-   render(data);card.hidden=false;return true;
+   if(!loading&&!form.hidden)return true;
+   render(data);card.hidden=false;if(!loading)message.textContent='';return true;
   }
   form.onsubmit=async event=>{
    event.preventDefault();if(loading||form.hidden)return;
@@ -96,6 +98,7 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
    }catch(e){message.textContent=committed?"Aturan tersimpan. Muat ulang untuk memperbarui ringkasan.":e.message||"Gagal menyimpan aturan."}
    finally{loading=false;submit.disabled=edit.disabled=cancel.disabled=false}
   };
+  policyRefresh=async()=>{if(!card.isConnected||!form.hidden||loading)return;try{await load()}catch{message.textContent='Data terakhir ditampilkan. Gagal memperbarui aturan.';const retry=el('button','f4-bank-weighing-link','Coba lagi');retry.type='button';retry.onclick=policyRefresh;message.append(retry)}};
   load().catch(()=>card.remove());
  }
 
@@ -238,14 +241,16 @@ window.F4PortalRuntime.define("/portal-live/bank-policy-admin.js",function(__f4)
    catch(e){exceptionStatus.textContent=e.message||"Gagal menyimpan.";}
    finally{busy=false;changeDate.disabled=!loaded?.supportsExceptions;editRoutine.disabled=false;refreshException();}
   };
-  (async()=>{
+  const loadSchedule=async()=>{
    try{
     const privileges=await fetchPolicy();if(privileges.canEdit!==true){card.remove();return;}
     const response=await (0,__f4.globals.fetch)(endpoint+"/api/public/bank/weighing-schedule",{credentials:"include",cache:"no-store"});
     const data=await response.json().catch(()=>({}));if(!response.ok||data.ok===false)throw Error(data.error||"Gagal memuat jadwal.");
-    if(!card.isConnected)return;card.hidden=false;render(data);
-   }catch(e){card.hidden=false;next.textContent="Jadwal belum tersedia";routineValue.textContent=e.message||"Muat ulang halaman";}
-  })();
+    if(!card.isConnected||busy||!form.hidden||!exceptionForm.hidden)return;card.hidden=false;card.querySelector('[data-bank-read-retry]')?.remove();render(data);
+   }catch(e){if(!card.isConnected)return;card.hidden=false;if(!loaded){next.textContent='Jadwal belum tersedia';routineValue.textContent='Gagal memuat jadwal.';}const old=card.querySelector('[data-bank-read-retry]');old?.remove();const row=el('div','f4-bank-read-retry');row.dataset.bankReadRetry='1';row.append(el('span','',loaded?'Data terakhir ditampilkan.':'Gagal memuat jadwal.'),button('Coba lagi'));row.lastChild.onclick=loadSchedule;card.append(row);}
+  };
+  weighRefresh=async()=>{if(card.isConnected&&!busy&&form.hidden&&exceptionForm.hidden){await loadSchedule();}};
+  loadSchedule();
  }
 
  function bind(){
