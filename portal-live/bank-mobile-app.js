@@ -925,7 +925,7 @@ function updateWeighingCard(){
  }
  const detail=card.querySelector(".f4-bank-weigh-copy > span:last-child");
  if(detail)detail.textContent=!weighingReady?"":weighingRule.frequency==="biweekly"?"Setiap 2 minggu":
-  weighingRule.frequency==="monthly"?"Setiap bulan":"Setiap "+name;
+  weighingRule.frequency==="monthly"?(weighingRule.weekOfMonth?("Minggu "+({1:"pertama",2:"kedua",3:"ketiga",4:"keempat","-1":"terakhir"}[weighingRule.weekOfMonth])+" setiap bulan"):"Setiap bulan"):"Setiap "+name;
  card.setAttribute("aria-label","Lihat jadwal penimbangan. "+(next.days==null?next.label:weighingCountdown(next.days)+", "+next.label));
  const modal=$("f4BankWeighingDialog");
  if(modal?.open){modal.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+next.label:next.label;
@@ -945,7 +945,7 @@ function loadWeighingDay(){
    throw (0,__f4.globals.Error)("Jadwal belum tersedia");
   if(seq!==weighingRequestId||role!=="member")return;
   weighingWeekday=result.weekday;weighingReady=true;
-  weighingRule={supportsExceptions:result.supportsExceptions===true,frequency:result.frequency||"weekly",nextOccurrence:result.nextOccurrence||result.next_occurrence||"",anchorDate:result.anchorDate||"",dayOfMonth:result.dayOfMonth||null};
+  weighingRule={supportsExceptions:result.supportsExceptions===true,frequency:result.frequency||"weekly",nextOccurrence:result.nextOccurrence||result.next_occurrence||"",anchorDate:result.anchorDate||"",dayOfMonth:result.dayOfMonth||null,weekOfMonth:result.weekOfMonth||null};
   weighingLastFetched=__f4.globals.Date.now();updateWeighingCard();
  }).catch(()=>{}).finally(()=>{if(seq===weighingRequestId)weighingRequest=null;});
 }
@@ -973,7 +973,7 @@ function openWeighingSchedule(){
  const next=weighingNextDate();
  dialog.querySelector(".f4-bank-schedule-date").textContent=next.days===0?"Hari ini • "+next.label:next.label;
  dialog.querySelector(".f4-bank-schedule-cycle").textContent=
-  weighingRule.frequency==="biweekly"?"Setiap 2 minggu":weighingRule.frequency==="monthly"?"Setiap bulan":"Setiap "+weighingDayNames[weighingWeekday];
+  weighingRule.frequency==="biweekly"?"Setiap 2 minggu":weighingRule.frequency==="monthly"?(weighingRule.weekOfMonth?("Minggu "+({1:"pertama",2:"kedua",3:"ketiga",4:"keempat","-1":"terakhir"}[weighingRule.weekOfMonth])+" setiap bulan"):"Setiap bulan"):"Setiap "+weighingDayNames[weighingWeekday];
  if(!dialog.open)dialog.showModal();
  loadWeighingDay();
 }
@@ -2002,7 +2002,7 @@ function adminInsightScheduleDraw(){
  }else day.textContent="Tanggal berikutnya belum tersedia";
  setDate(target);
  cycle.textContent=freq==="weekly"?"Setiap "+label:
-  freq==="biweekly"?"Setiap 2 minggu":freq==="monthly"?"Setiap bulan":"Jadwal: "+label;
+  freq==="biweekly"?"Setiap 2 minggu":freq==="monthly"?(d.weekOfMonth?"Minggu "+({1:"pertama",2:"kedua",3:"ketiga",4:"keempat","-1":"terakhir"}[d.weekOfMonth])+" setiap bulan":"Setiap bulan"):"Jadwal: "+label;
 }
 function adminInsightStagesDraw(){
  const host=$("f4BankAdminStageOverview");if(!host)return;

@@ -7193,9 +7193,16 @@ function bankScheduleOccurrence(rule,on){
   const intervals=Math.max(0,Math.ceil(elapsed/14));
   date=new Date(start.getTime()+intervals*14*86400000);
  }else if(rule.frequency==="monthly"){
-  const desired=Number(rule.dayOfMonth);
-  if(!Number.isSafeInteger(desired)||desired<1||desired>31)return null;
-  const occurrence=(year,month)=>new Date(Date.UTC(year,month,Math.min(desired,new Date(Date.UTC(year,month+1,0)).getUTCDate())));
+  const ordinal=rule.weekOfMonth,desired=Number(rule.dayOfMonth);
+  if(![1,2,3,4,-1].includes(ordinal)&&(!Number.isSafeInteger(desired)||desired<1||desired>31))return null;
+  const occurrence=(year,month)=>{
+   if([1,2,3,4,-1].includes(ordinal)){
+    const first=new Date(Date.UTC(year,month,1)),last=new Date(Date.UTC(year,month+1,0));
+    const weekday=rule.weekday;
+    return ordinal===-1?new Date(Date.UTC(year,month,last.getUTCDate()-(last.getUTCDay()-weekday+7)%7)):new Date(Date.UTC(year,month,1+(weekday-first.getUTCDay()+7)%7+7*(ordinal-1)));
+   }
+   return new Date(Date.UTC(year,month,Math.min(desired,new Date(Date.UTC(year,month+1,0)).getUTCDate())));
+  };
   date=occurrence(now.getUTCFullYear(),now.getUTCMonth());
   if(date<now)date=occurrence(now.getUTCFullYear(),now.getUTCMonth()+1);
  }else{
@@ -7231,9 +7238,11 @@ async function readBankWeighingDay(db){
      const next={frequency:value.frequency,weekday};
      if(next.frequency==="biweekly"&&bankScheduleDate(value.anchorDate))
       next.anchorDate=value.anchorDate;
+     else if(next.frequency==="monthly"&&[1,2,3,4,-1].includes(value.weekOfMonth)&&weekday===0)
+      next.weekOfMonth=value.weekOfMonth;
      else if(next.frequency==="monthly"&&Number.isInteger(value.dayOfMonth)&&value.dayOfMonth>=1&&value.dayOfMonth<=31)
       next.dayOfMonth=value.dayOfMonth;
-     if(next.frequency==="weekly"||next.anchorDate||next.dayOfMonth)rule=next;
+     if(next.frequency==="weekly"||next.anchorDate||next.dayOfMonth||next.weekOfMonth)rule=next;
     }
    }
   }catch{}
@@ -7243,7 +7252,7 @@ async function readBankWeighingDay(db){
  for(const row of exceptionRows){try{const e=JSON.parse(row.setting_value);if(["move","cancel","add"].includes(e.action)&&bankScheduleDate(e.originalDate)&&(e.action==="cancel"||bankScheduleDate(e.date))&&(e.originalDate>=today||e.date>=today))exceptions.push({action:e.action,originalDate:e.originalDate,date:e.action==="cancel"?null:e.date});}catch{}}
  exceptions.sort((a,b)=>a.originalDate.localeCompare(b.originalDate)||a.action.localeCompare(b.action));
  const {regular,actual}=bankScheduleActual(rule,exceptions,today,until);
- return {ok:true,schemaVersion:3,supportsRecurrence:true,supportsExceptions:true,...rule,
+ return {ok:true,schemaVersion:4,supportsRecurrence:true,supportsExceptions:true,supportsMonthlyWeekday:true,...rule,
   dayName:BANK_WEEKDAYS[rule.weekday],timezone:"Asia/Jakarta",
   nextRoutineOccurrence:regular[0]||null,nextOccurrence:actual[0]||null,occurrences:actual,routineOccurrences:regular,exceptions,scheduleThrough:until};
 }
@@ -7265,14 +7274,18 @@ async function bankWeighingDayUpdate(request,env,who){
   if(bankScheduleDate(body.anchorDate).getUTCDay()!==weekday)
    return safeError("Hari penimbangan dan tanggal pertama harus sama.",400);
  }else if(frequency==="monthly"){
-  if(!Number.isSafeInteger(body.dayOfMonth)||body.dayOfMonth<1||body.dayOfMonth>31)
-   return safeError("Tanggal bulanan harus antara 1 dan 31.",400);
-  rule.dayOfMonth=body.dayOfMonth;
+  if(body.weekOfMonth!==undefined){
+   if(weekday!==0||![1,2,3,4,-1].includes(body.weekOfMonth))return safeError("Pilih Minggu pertama, kedua, ketiga, keempat, atau terakhir.",400);
+   rule.weekOfMonth=body.weekOfMonth;
+  }else{
+   if(!Number.isSafeInteger(body.dayOfMonth)||body.dayOfMonth<1||body.dayOfMonth>31)return safeError("Pilih urutan Minggu dalam bulan.",400);
+   rule.dayOfMonth=body.dayOfMonth;
+  }
  }
  const current=await readBankWeighingDay(env.DB);
  const unchanged=current.frequency===rule.frequency&&current.weekday===rule.weekday&&
   (rule.frequency!=="biweekly"||current.anchorDate===rule.anchorDate)&&
-  (rule.frequency!=="monthly"||current.dayOfMonth===rule.dayOfMonth);
+  (rule.frequency!=="monthly"||(current.dayOfMonth===rule.dayOfMonth&&current.weekOfMonth===rule.weekOfMonth));
  if(unchanged)return json({...current,unchanged:true});
  const id="bank-weighing:"+crypto.randomUUID();
  const statement=(key,value,description)=>env.DB.prepare(
