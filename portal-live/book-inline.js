@@ -476,7 +476,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-9",function(__f4){
   function activeYearForTab(tab){
     if(tab==='input')return nYear(__f4.globals.document.getElementById('inp-tahun')?.value)||dateYear(__f4.globals.document.getElementById('inp-tanggal')?.value);
     if(tab==='transaksi')return dateYear(__f4.globals.document.getElementById('trx-tanggal')?.value);
-    if(tab==='kas')return nYear(__f4.globals.document.getElementById('kas-tahun-buku')?.value)||nYear(__f4.globals.document.getElementById('kas-tahun-iuran')?.value);
+    if(tab==='kas')return dateYear(__f4.globals.document.getElementById('kas-tanggal-buku')?.value);
     if(tab==='talangan')return nYear(__f4.globals.document.getElementById('tal-tahun')?.value)||dateYear(__f4.globals.document.getElementById('tal-tanggal')?.value);
     if(tab==='denda'){const bayar=!__f4.globals.document.getElementById('denda-panel-bayar')?.classList.contains('hidden');return dateYear(__f4.globals.document.getElementById(bayar?'bayar-denda-tanggal':'denda-tanggal')?.value)}
     if(tab==='pinjaman'){const bayar=!__f4.globals.document.getElementById('loan-form-bayar')?.classList.contains('hidden');return dateYear(__f4.globals.document.getElementById(bayar?'payloan-tanggal':'loan-tanggal')?.value)}
