@@ -110,30 +110,27 @@ export function groupSelectedAgenda(range,selected){
 }
 export function drawCalendar(canvas,range,selected,logo=null){
  const W=1200,M=30,bodyM=64,C=W-2*bodyM,blue=calendarBlue.primary,ink='#192B46',muted='#526278';
- const dateW=176,dateGap=32,x=bodyM+dateW+dateGap,contentW=W-bodyM-x,groupGap=32,rowGap=20;
+ const p=20,rowGap=12,groupGap=32,cardX=bodyM,cardW=C,timeW=220,timeX=cardX+p,x=timeX+timeW+36,contentW=cardX+cardW-p-x;
  const c=canvas.getContext('2d'),groups=groupSelectedAgenda(range,selected);
  const font=(size,weight=400)=>c.font=weight+' '+size+'px system-ui, sans-serif';
  const measure=(value,size,weight,width)=>{font(size,weight);return wrap(c,value,width)};
+ const dateLabel=g=>g.endDate>g.date?fmt(g.date,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}):fmt(g.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
  const prepared=groups.map(g=>{
-  const multi=g.endDate>g.date;
-  const dateLines=multi?[
-   ...measure(fmt(g.date,{day:'numeric',month:'short',year:'numeric'}),27,700,dateW-24),
-   's.d.',
-   ...measure(fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}),27,700,dateW-24)
-  ]:[];
-  const dateH=multi?Math.max(154,30+dateLines.length*34):158;
+  const multi=g.endDate>g.date,heading=multi?measure(dateLabel(g),33,700,C-32):[];
   const entries=g.events.map(e=>{
-   const desc=calendarDescription(e),time=agendaTimeLabel(e.time),numeric=/^\d{2}\.\d{2} WIB$/.test(time);
-   const timeLines=measure(numeric?time+'  ·  s.d. selesai':time,29,650,contentW-34);
+   const description=calendarDescription(e);
    const titleLines=measure(e.title,38,750,contentW);
-   const descLines=desc?measure(desc,32,400,contentW):[];
-   const locLines=measure(e.location||'Lokasi menyusul',31,600,contentW-39);
-   const height=timeLines.length*37+8+titleLines.length*47+(descLines.length?6+descLines.length*39:0)+8+locLines.length*38;
-   return {...e,timeLines,titleLines,descLines,locLines,height};
+   const descLines=description?measure(description,32,400,contentW):[];
+   const locLines=measure(e.location||'Lokasi menyusul',32,600,contentW-42);
+   const time=agendaTimeLabel(e.time),numeric=/^\d{2}\.\d{2} WIB$/.test(time);
+   const timeLines=numeric?[time.slice(0,5)]:measure(time,27,650,timeW-20);
+   const textHeight=titleLines.length*46+(descLines.length?7+descLines.length*39:0)+9+locLines.length*39;
+   return {...e,titleLines,descLines,locLines,timeLines,numeric,height:Math.max(148,40+textHeight,48+timeLines.length*36)};
   });
-  return {...g,multi,dateLines,dateH,entries,height:Math.max(dateH,entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*rowGap)};
+  const headingH=multi?Math.max(72,heading.length*42+24):76;
+  return {...g,multi,heading,headingH,entries,height:headingH+14+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*rowGap};
  });
- const head=160,foot=100,H=head+Math.max(100,prepared.reduce((sum,g)=>sum+g.height,0)+Math.max(0,prepared.length-1)*groupGap)+foot;
+ const head=160,foot=100,H=head+Math.max(100,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*groupGap)+foot;
  if(H>16000)throw Error('Terlalu banyak agenda. Kurangi pilihan kegiatan.');
  canvas.width=W;canvas.height=H;c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#fff';c.fillRect(0,0,W,H);
  const rounded=(xx,yy,w,h,r,fill,stroke,sw=1.5)=>{
@@ -152,41 +149,59 @@ export function drawCalendar(canvas,range,selected,logo=null){
  font(31,700);const periodW=c.measureText(period).width+44;
  rounded(W-M-periodW,34,periodW,58,20,blue);
  c.textAlign='center';text(period,W-M-periodW/2,73,31,700,'#fff');c.textAlign='left';
-
- const clock=(xx,yy,color)=>{
-  c.save();c.translate(xx,yy);c.strokeStyle=color;c.lineWidth=2.6;c.lineCap='round';c.beginPath();c.arc(12,12,10,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(12,5.5);c.lineTo(12,12);c.lineTo(17,15);c.stroke();c.restore();
- };
  let y=head;
  if(!prepared.length)text('Belum ada kegiatan yang dipilih.',bodyM,y+52,32,500,muted);
  for(const g of prepared){
-  // Editorial date column: one date tile per day, unboxed event details on the right.
-  rounded(bodyM,y,dateW,g.dateH,18,blue);
-  c.textAlign='center';
-  const center=bodyM+dateW/2;
+  // A compact calendar tab leads each day; the largest numerals belong to the event time.
   if(g.multi){
-   let dy=y+(g.dateH-g.dateLines.length*34)/2+26;
-   for(const line of g.dateLines){text(line,center,dy,27,700,'#fff');dy+=34}
+   rounded(bodyM,y,C,g.headingH,13,calendarBlue.soft);
+   g.heading.forEach((t,i)=>text(t,bodyM+16,y+40+i*42,33,700,calendarBlue.dark));
   }else{
-   text(fmt(g.date,{weekday:'long'}),center,y+35,27,650,'#fff');
-   text(fmt(g.date,{day:'2-digit'}),center,y+105,66,750,'#fff');
-   text(fmt(g.date,{month:'short',year:'numeric'}),center,y+138,25,550,'#fff');
+   rounded(bodyM,y,76,76,14,blue);
+   c.textAlign='center';text(fmt(g.date,{day:'2-digit'}),bodyM+38,y+53,42,750,'#fff');c.textAlign='left';
+   const dx=bodyM+94;
+   text(fmt(g.date,{weekday:'long'}),dx,y+32,34,750,calendarBlue.dark);
+   const month=fmt(g.date,{month:'long',year:'numeric'});
+   text(month,dx,y+65,27,500,muted);
+   font(34,750);const dayW=c.measureText(fmt(g.date,{weekday:'long'})).width;
+   font(27,500);const monthW=c.measureText(month).width;
+   const lineStart=dx+Math.max(dayW,monthW)+26;
+   if(lineStart<W-bodyM)rule(lineStart,y+38,W-bodyM,y+38,calendarBlue.line);
   }
-  c.textAlign='left';
-  let ey=y;
+  let ey=y+g.headingH+14;
   for(const e of g.entries){
    const palette=e.kind==='bank'?calendarGreen:calendarBlue;
-   clock(x,ey+4,palette.primary);
-   let cy=ey;
-   for(const line of e.timeLines){text(line,x+34,cy+27,29,650,palette.dark);cy+=37}
-   cy+=8;
-   for(const line of e.titleLines){text(line,x,cy+37,38,750,e.kind==='bank'?palette.dark:ink);cy+=47}
-   if(e.descLines.length){cy+=6;for(const line of e.descLines){text(line,x,cy+31,32,400,muted);cy+=39}}
-   cy+=8;pin(x,cy+2,palette.primary);
-   for(const line of e.locLines){text(line,x+39,cy+30,31,600,palette.dark);cy+=38}
-   ey+=e.height;
-   if(e!==g.entries[g.entries.length-1]){rule(x,ey+rowGap/2,W-bodyM,ey+rowGap/2,calendarBlue.line);ey+=rowGap}
+   rounded(cardX,ey,cardW,e.height,17,'#fff',palette.line,2);
+   const timeH=e.numeric?112:Math.max(72,e.timeLines.length*36+24),ty=ey+(e.height-timeH)/2;
+   rounded(timeX,ty,timeW,timeH,12,palette.soft);
+   c.textAlign='center';
+   if(e.numeric){
+    const value=e.timeLines[0],unit='WIB',gap=7;
+    let valueSize=46,unitSize=23;
+    font(valueSize,750);let vw=c.measureText(value).width;
+    font(unitSize,650);let uw=c.measureText(unit).width;
+    const available=timeW-20;
+    if(vw+gap+uw>available){
+     const scale=(available-gap)/(vw+uw);
+     valueSize=Math.floor(valueSize*scale);unitSize=Math.floor(unitSize*scale);
+     font(valueSize,750);vw=c.measureText(value).width;
+     font(unitSize,650);uw=c.measureText(unit).width;
+    }
+    font(valueSize,750);const metrics=c.measureText(value);
+    const baseline=ty+40+((metrics.actualBoundingBoxAscent||valueSize*.75)-(metrics.actualBoundingBoxDescent||0))/2;
+    const left=timeX+(timeW-vw-gap-uw)/2;
+    c.textAlign='left';text(value,left,baseline,valueSize,750,palette.dark);text(unit,left+vw+gap,baseline,unitSize,650,palette.dark);
+    c.textAlign='center';text('s.d. selesai',timeX+timeW/2,ty+91,25,500,palette.dark);
+   }
+   else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650,palette.dark))}
+   c.textAlign='left';rule(timeX+timeW+18,ey+20,timeX+timeW+18,ey+e.height-20,palette.line);
+   let cy=ey+(e.height-(e.titleLines.length*46+(e.descLines.length?7+e.descLines.length*39:0)+9+e.locLines.length*39))/2;
+   for(const t of e.titleLines){text(t,x,cy+36,38,750,e.kind==='bank'?palette.dark:ink);cy+=46}
+   if(e.descLines.length){cy+=7;for(const t of e.descLines){text(t,x,cy+31,32,400,muted);cy+=39}}
+   cy+=9;pin(x,cy+3,palette.primary);
+   for(const t of e.locLines){text(t,x+42,cy+31,32,600,palette.dark);cy+=39}
+   ey+=e.height+rowGap;
   }
-  if(g!==prepared[prepared.length-1])rule(bodyM,y+g.height+groupGap/2,W-bodyM,y+g.height+groupGap/2,calendarBlue.line);
   y+=g.height+groupGap;
  }
  text('flamboyan4.web.id',bodyM,H-42,25,500,muted);
