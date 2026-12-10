@@ -342,7 +342,10 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
  async function kasBatchData(p){
   const query=new __f4.globals.URLSearchParams({category:(0,__f4.globals.String)(p.category||'kas_lorong'),
     month:(0,__f4.globals.String)(p.bulan||''),year:(0,__f4.globals.String)(p.tahun||'')});
+  if(p.scope)query.set('scope',p.scope);
+  if(p.asOf)query.set('asOf',p.asOf);
   const result=await read('/api/bookkeeping/kas-batches?'+query);
+  if(p.scope&&result.data?.scope!==p.scope)throw (0,__f4.globals.Error)('Pembaruan layanan Batch Kas belum aktif. Tidak ada data yang diubah.');
   return successful({data:result.data});
  }
  const exact={
