@@ -190,35 +190,12 @@ async function send(url,options={}){
 }
 
 // Dialog HTML milik website, tidak menggunakan window.confirm() yang dapat diblokir browser.
-let f4ConfirmOpen=false;
-function f4ContentDialog(title,description,acceptLabel='Ya, Hapus',danger=true,hasCancel=true){
- return new __f4.globals.Promise(resolve=>{
-  if(f4ConfirmOpen){resolve(false);return}
-  f4ConfirmOpen=true;
-  const shade=__f4.globals.document.createElement('div');shade.id='f4-superadmin-confirm';
-  const panel=__f4.globals.document.createElement('section');panel.className='f4-sa-confirm-panel';
-  panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');
-  panel.setAttribute('aria-labelledby','f4-sa-confirm-title');panel.setAttribute('aria-describedby','f4-sa-confirm-description');
-  const h=__f4.globals.document.createElement('h2');h.id='f4-sa-confirm-title';h.textContent=title;
-  const p=__f4.globals.document.createElement('p');p.id='f4-sa-confirm-description';p.textContent=description;
-  const actions=__f4.globals.document.createElement('div');actions.className='f4-sa-confirm-actions';
-  const cancel=__f4.globals.document.createElement('button');cancel.type='button';cancel.className='f4-sa-confirm-cancel';cancel.textContent='Batal';
-  const accept=__f4.globals.document.createElement('button');accept.type='button';accept.className=danger?'f4-sa-confirm-delete':'f4-sa-confirm-accept';accept.textContent=acceptLabel;
-  const previous=__f4.globals.document.activeElement;
-  function finish(result){
-   __f4.globals.document.removeEventListener('keydown',keyHandler,true);
-   shade.remove();f4ConfirmOpen=false;
-   if(previous?.isConnected&&typeof previous.focus==='function')previous.focus();
-   resolve(result);
-  }
-  function keyHandler(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}}
-  cancel.onclick=()=>finish(false);accept.onclick=()=>finish(true);
-  shade.onclick=e=>{if(e.target===shade)finish(false)};
-  if(hasCancel)actions.append(cancel);actions.append(accept);
-  panel.append(h,p,actions);shade.append(panel);__f4.globals.document.body.append(shade);
-  __f4.globals.document.addEventListener('keydown',keyHandler,true);
-  (hasCancel?cancel:accept).focus();
- });
+// One shared confirmation component for account, treasury and content actions.
+async function f4ContentDialog(title,description,acceptLabel='Ya, Hapus',danger=true,hasCancel=true){
+ const dialog=__f4.window.f4UiDialog;
+ if(!dialog)return false;
+ if(!hasCancel){await dialog.alert(description,{title,okText:acceptLabel,danger});return true}
+ return dialog.confirm(description,{title,okText:acceptLabel,danger});
 }
 function isLegacyJerseyProject(record){
  return (0,__f4.globals.String)(record?.linked_key||'')==='jersey'||(!record?.linked_key&&/^(pemesanan\s*)?jersey$/i.test((0,__f4.globals.String)(record?.title||'').trim()));
@@ -2214,7 +2191,7 @@ async function openUnifiedDocumentation(kind){
  mount.append(node('p','Memuat dokumentasi…','f4-admin-note'));
  const current=()=>serial===requestSerial&&mount.isConnected;
  try{
-  const mod=await import('/portal-live/superadmin-documentation.js?v=20261203-compact-numbered-v1');
+  const mod=await import('/portal-live/superadmin-documentation.js?v=20261210-sa-audit-v1');
   if(!current())return;
   await mod.mountDocumentation(mount,{send,base,bankApi,bankScoped,bankFolderLink,current,
    initialPortal:kind==='bank_albums'?'bank-sampah':'',

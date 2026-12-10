@@ -1,0 +1,77 @@
+name: F4 Superadmin Audit Regression
+on:
+  push:
+    branches: [main]
+    paths: ['superadmin/index.html','portal-live/superadmin-content.js','portal-live/superadmin-editor.js','portal-live/ui-dialog.js','portal-live/treasury-center.js','.github/workflows/f4-superadmin-audit-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Test actual dialog and schedule source with isolated data
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const read=p=>readFileSync(p,'utf8');
+          for(const p of ['ui-dialog.js','superadmin-content.js','superadmin-editor.js','treasury-center.js'])new Function(read('portal-live/'+p));
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          const page=await browser.newPage();
+          try{
+            await page.route('**/*',r=>r.abort());
+            await page.setContent('<main><button id="origin">Open</button></main>');
+            await page.evaluate(source=>{
+              const globals=new Proxy(window,{get:(t,p)=>p==='location'?{pathname:'/superadmin/'}:Reflect.get(t,p,t)});
+              window.F4PortalRuntime={define:(id,factory)=>factory({window,globals,cleanup(){}})};
+              (new Function(source))();
+              document.querySelector('#origin').onclick=()=>{window.result='pending';window.f4UiDialog.confirm('Test').then(x=>window.result=x)};
+            },read('portal-live/ui-dialog.js'));
+            for(const width of [390,1366]){
+              await page.setViewportSize({width,height:800});
+              await page.locator('#origin').click();
+              const cancel=page.getByRole('button',{name:'Batal'});
+              await cancel.waitFor();
+              assert.equal(await cancel.evaluate(n=>n===document.activeElement),true);
+              assert.equal(await page.locator('.f4-ui-dialog-accept').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(36, 81, 184)');
+              await page.keyboard.press('Enter');
+              await page.waitForFunction(()=>window.result===false);
+              await page.locator('#origin').click();
+              await page.getByRole('button',{name:'Oke'}).click();
+              await page.waitForFunction(()=>window.result===true);
+            }
+            await page.evaluate(()=>{window.result='pending';window.f4UiDialog.confirm('Destructive',{danger:true}).then(x=>window.result=x)});
+            assert.equal(await page.locator('.f4-ui-dialog-accept').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(212, 61, 50)');
+            await page.keyboard.press('Escape');await page.waitForFunction(()=>window.result===false);
+            const source=read('portal-live/superadmin-content.js');
+            const start=source.indexOf('function bankWeighingPage(){'),end=source.indexOf('function openEditor(',start);
+            assert.ok(start>=0&&end>start);
+            await page.evaluate(source=>{
+              const main=document.querySelector('main');
+              const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+              const title=()=>main.replaceChildren(),section=name=>{const n=el('section');n.append(el('h3',name));main.append(n);return n};
+              const button=(label,fn,cls)=>{const n=el('button',label,cls);n.type='button';n.onclick=fn;return n};
+              const fixture={frequency:'monthly',weekday:0,weekOfMonth:2,supportsMonthlyWeekday:true,supportsExceptions:true,routineOccurrences:['2027-01-10'],nextOccurrence:'2027-01-10',exceptions:[],scheduleThrough:'2027-12-31'};
+              window.writes=[];
+              const globals=new Proxy(window,{get:(t,p)=>p==='fetch'?async (url,options)=>{const body=JSON.parse(options.body);window.writes.push(body);return {ok:true,json:async()=>({...fixture,...body})}}:Reflect.get(t,p,t)});
+              const scoped={window:{f4UiDialog:{confirm:async()=>true}},globals};
+              new Function('__f4','main','title','section','el','button','get','safe','API',source+';bankWeighingPage()')(scoped,main,title,section,el,button,async()=>fixture,e=>e.message,'https://invalid.example');
+            },source.slice(start,end));
+            await page.waitForFunction(()=>document.querySelector('#saBankWeighingWeek')?.value==='2');
+            assert.equal(await page.locator('#saBankWeighingDay').evaluate(n=>n.parentElement.hidden),true);
+            await page.locator('#saBankWeighingWeek').selectOption('3');
+            await page.getByRole('button',{name:'Simpan jadwal rutin'}).click();
+            await page.waitForFunction(()=>window.writes.length===1);
+            assert.deepEqual(await page.evaluate(()=>window.writes[0]),{frequency:'monthly',weekday:0,weekOfMonth:3});
+            console.log('Dialog keyboard, semantic colors, monthly weekday payload: PASS');
+          }finally{await browser.close()}
+          JS

@@ -863,7 +863,7 @@ function render(data){
  const panel=el("div",__f4.globals.undefined,"tc-center");
  main.append(panel);
  panel.append(heading("Pusat Keuangan","Saldo dan transaksi semua program"));
- const refresh=()=>fetchData().then(render);
+ const refresh=async()=>{const next=await fetchData();if(main.contains(panel))render(next)};
  if(!data.confirmed){
   buildOpeningGrid(panel,data,refresh);
   if(data.openingCount){
@@ -1109,17 +1109,21 @@ function render(data){
  switchView(views.some(x=>x.id===activeView)?activeView:"saldo",false);
 }
 async function open(){
- main.replaceChildren(heading("Pusat Keuangan","Memuat saldo…"));
- try{render(await fetchData())}
- catch(e){main.append(el("p",e.message,"tc-status"))}
+ const loading=heading("Pusat Keuangan","Memuat saldo…");
+ main.replaceChildren(loading);
+ try{const data=await fetchData();if(main.contains(loading))render(data)}
+ catch(e){if(main.contains(loading))main.append(el("p",e.message,"tc-status"))}
 }
 // Baca ulang sumber tanpa menulis saldo. Jangan mengganti form yang sedang diedit.
 let polling=false;
 (0,__f4.globals.setInterval)(async()=>{
  if(polling||!__f4.globals.document.querySelector(".tc-center")||__f4.globals.document.hidden||!current?.confirmed)return;
+ const initialCenter=main.querySelector(".tc-center");
+ if(!initialCenter)return;
  polling=true;
  try{
   const latest=await fetchData();
+  if(!main.contains(initialCenter))return;
   const before=(current.sources||[]).map(x=>x.type+":"+x.id).sort().join("|");
   const after=(latest.sources||[]).map(x=>x.type+":"+x.id).sort().join("|");
   if(before!==after){
@@ -1127,7 +1131,7 @@ let polling=false;
    if(center&&!center.querySelector(".tc-new-source")){
     const alert=el("div",__f4.globals.undefined,"tc-new-source");
     alert.append(el("span","Ada perubahan transaksi yang perlu diperiksa."));
-    const button=el("button","Lihat","tc-secondary");button.type="button";button.onclick=()=>render(latest);
+    const button=el("button","Lihat","tc-secondary");button.type="button";button.onclick=()=>{if(main.contains(initialCenter))void open()};
     alert.append(button);center.insertBefore(alert,center.children[1]||null);
    }
   }

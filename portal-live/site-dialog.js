@@ -8,13 +8,13 @@ function style(){
  dialog.f4-site-dialog::backdrop{background:#17203380}
  dialog.f4-site-dialog *{box-sizing:border-box}
  dialog.f4-site-dialog h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#243047;font-size:20px;line-height:1.35}
- dialog.f4-site-dialog h2 svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--f4-dialog-accent,#5145cd);stroke-width:1.8}
+ dialog.f4-site-dialog h2 svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--f4-dialog-accent,#2451B8);stroke-width:1.8}
  dialog.f4-site-dialog p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:#475569}
  dialog.f4-site-dialog input{box-sizing:border-box;display:block;width:100%;min-width:0;height:44px;padding:10px 12px;margin:0 0 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#243047;font:15px system-ui}
  dialog.f4-site-dialog footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
- dialog.f4-site-dialog button{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:var(--f4-dialog-accent,#5145cd);color:#fff;font:650 14px system-ui;cursor:pointer}
+ dialog.f4-site-dialog button{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:var(--f4-dialog-accent,#2451B8);color:#fff;font:650 14px system-ui;cursor:pointer}
  dialog.f4-site-dialog button.f4-site-cancel{background:#f1f5f9;color:#334155}
- dialog.f4-site-dialog button:focus-visible,dialog.f4-site-dialog input:focus-visible{outline:2px solid var(--f4-dialog-accent,#5145cd);outline-offset:2px}
+ dialog.f4-site-dialog button:focus-visible,dialog.f4-site-dialog input:focus-visible{outline:2px solid var(--f4-dialog-accent,#2451B8);outline-offset:2px}
  @media(max-width:600px){dialog.f4-site-dialog{inset:auto 0 0;margin:0;width:100%;max-width:100%;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;max-height:85dvh}dialog.f4-site-dialog footer button{flex:1}}
  `;document.head.append(s);
 }
@@ -22,7 +22,7 @@ function show(kind,message,initial,options){
  return new Promise(resolve=>{
   style();const d=document.createElement('dialog');d.className='f4-site-dialog';
   d.setAttribute('aria-labelledby','f4-site-dialog-title');d.setAttribute('aria-describedby','f4-site-dialog-message');
-  d.style.setProperty('--f4-dialog-accent',/^#[0-9a-f]{6}$/i.test(options.accent||'')?options.accent:location.pathname.startsWith('/bank-sampah')?'#087c6c':'#5145cd');
+  d.style.setProperty('--f4-dialog-accent',/^#[0-9a-f]{6}$/i.test(options.accent||'')?options.accent:location.pathname.startsWith('/bank-sampah')?'#087c6c':'#2451B8');
   const title=document.createElement('h2');title.id='f4-site-dialog-title';
   title.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></svg>';
   title.append(document.createTextNode(options.title||(kind==='confirm'?'Konfirmasi':kind==='prompt'?'Isi keterangan':kind==='copy'?'Salin tautan':'Pemberitahuan')));

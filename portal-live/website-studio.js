@@ -31,7 +31,7 @@ const select=(label,value,choices,change)=>{
  const n=el('select');n.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option',t);o.value=v;n.append(o)}n.value=value;n.onchange=()=>change(n.value);return n;
 };
 const check=(label,value,change)=>{const l=el('label',undefined,'f4-cms-check');const n=el('input');n.type='checkbox';n.checked=!!value;n.onchange=()=>change(n.checked);l.append(n,document.createTextNode(label));return l};
-const confirm=async message=>(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog(message);
+const confirm=async message=>(await import('/portal-live/site-dialog.js?v=20261210-sa-dialog-v1')).confirmDialog(message);
 export async function mountStudio(root,{send}){
  let entries=[],siteDefault=null,tab='pages',editing=null,value=null,dirty=false,busy=false,phone=false,versionRows=[],query='',sequence=0;
  
@@ -273,7 +273,7 @@ export async function mountStudio(root,{send}){
  function reportEditor(){
   const wrap=el('div',undefined,'f4-studio-workspace'),fields=el('section',undefined,'f4-studio-inspector'),info=el('section',undefined,'f4-studio-canvas');
   wrap.append(fields,info);body.append(wrap);
-  const defaults={brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6'};
+  const defaults={brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#2451B8'};
   const write=(key,v)=>{value.report||={};if(v===null||v==='')delete value.report[key];else value.report[key]=v;dirty=true;status('Perubahan belum disimpan.')};
   fields.append(el('h3','Kop & tanda tangan'),input('Nama pada kop',value.report?.brand||'',v=>write('brand',v),{max:48}),input('Alamat pada kop',value.report?.address||'',v=>write('address',v),{max:70}),input('Nama penandatangan',value.report?.approval||'',v=>write('approval',v),{max:32}));
   const color=el('input');color.type='color';color.setAttribute('aria-label','Warna garis kop');color.value=value.report?.accent||defaults.accent;color.oninput=()=>write('accent',color.value);

@@ -21,7 +21,7 @@ style.textContent=`
 .f4-ui-dialog-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .f4-ui-dialog-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;
  border-radius:13px;background:#eaf8f0;color:#087f5b}
-.f4-ui-dialog[data-portal=superadmin] .f4-ui-dialog-icon{background:#f2edff;color:#6a50bd}
+.f4-ui-dialog[data-portal=superadmin] .f4-ui-dialog-icon{background:var(--f4-color-blue-soft,#F2F6FF);color:var(--f4-color-blue,#2451B8)}
 .f4-ui-dialog-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .f4-ui-dialog h2{margin:0;font-size:19px;line-height:1.35;font-weight:750;color:#213b36}
 .f4-ui-dialog p{margin:12px 0 20px;white-space:pre-line;overflow-wrap:anywhere;
@@ -33,8 +33,8 @@ style.textContent=`
  border-radius:11px;font-size:13px;font-weight:700;cursor:pointer}
 .f4-ui-dialog-cancel{background:#f5f7f7;color:#4b625c}
 .f4-ui-dialog-accept{background:#087f5b;border-color:#087f5b;color:white}
-.f4-ui-dialog[data-portal=superadmin] .f4-ui-dialog-accept{background:#6753bb;border-color:#6753bb}
-.f4-ui-dialog[data-danger=true] .f4-ui-dialog-accept{background:#bd4646;border-color:#bd4646}
+.f4-ui-dialog[data-portal=superadmin] .f4-ui-dialog-accept{background:var(--f4-color-blue,#2451B8);border-color:var(--f4-color-blue,#2451B8)}
+.f4-ui-dialog[data-danger=true] .f4-ui-dialog-accept{background:var(--f4-color-red,#D43D32);border-color:var(--f4-color-red,#D43D32)}
 .f4-ui-dialog button:focus-visible,.f4-ui-dialog input:focus-visible{outline:3px solid #99d6c0;outline-offset:2px}
 @media(max-width:500px){.f4-ui-dialog{padding:14px}.f4-ui-dialog-panel{padding:20px;border-radius:17px}.f4-ui-dialog-footer button{flex:1}}
 
@@ -50,7 +50,8 @@ style.textContent=`
 @media(prefers-reduced-motion:reduce){.f4-ui-dialog-panel{animation:none}}
 `;
 __f4.globals.document.head.append(style);
-let queue=__f4.globals.Promise.resolve();
+let queue=__f4.globals.Promise.resolve(),alive=true,cancelOpen=null;
+__f4.cleanup?.(()=>{alive=false;cancelOpen?.()});
 function openDialog({kind,message,title,danger=false,initial='',okText}){
  return new __f4.globals.Promise(resolve=>{
   const portal=__f4.globals.location.pathname.startsWith('/superadmin')?'superadmin':'bank';
@@ -79,15 +80,22 @@ function openDialog({kind,message,title,danger=false,initial='',okText}){
   const footer=__f4.globals.document.createElement('div');footer.className='f4-ui-dialog-footer';
   let done=false;const last=__f4.globals.document.activeElement;
   const close=value=>{
-   if(done)return;done=true;
+   if(done)return;done=true;cancelOpen=null;
    __f4.globals.document.removeEventListener('keydown',onKey,true);
    overlay.remove();if(last?.isConnected)last.focus({preventScroll:true});
    resolve(value);
   };
   const onKey=e=>{
-   if(e.key==='Escape'){e.preventDefault();close(kind==='confirm'?false:null);}
-   if(e.key==='Enter'&&kind!=='alert'&&(!field||e.target===field)){
-    e.preventDefault();close(kind==='confirm'?true:field.value);
+   if(!overlay.isConnected)return;
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(kind==='confirm'?false:null);return}
+   if(e.key==='Tab'){
+    const items=[...panel.querySelectorAll('input,button')].filter(n=>!n.disabled);
+    const first=items[0],last=items.at(-1),focused=__f4.globals.document.activeElement;
+    if(e.shiftKey&&(focused===first||!panel.contains(focused))){e.preventDefault();last?.focus()}
+    else if(!e.shiftKey&&(focused===last||!panel.contains(focused))){e.preventDefault();first?.focus()}
+   }
+   if(e.key==='Enter'&&kind==='prompt'&&e.target===field){
+    e.preventDefault();close(field.value);
    }
   };
   if(kind!=='alert'){
@@ -99,13 +107,14 @@ function openDialog({kind,message,title,danger=false,initial='',okText}){
   accept.onclick=()=>close(kind==='confirm'?true:kind==='prompt'?field.value:__f4.globals.undefined);
   footer.append(accept);panel.append(footer);overlay.append(panel);
   overlay.onclick=e=>{if(e.target===overlay)close(kind==='confirm'?false:null)};
+  cancelOpen=()=>close(kind==='confirm'?false:null);
   __f4.globals.document.body.append(overlay);
   __f4.globals.document.addEventListener('keydown',onKey,true);
-  (field||accept).focus({preventScroll:true});
+  (field||(kind==='confirm'?footer.firstElementChild:accept)).focus({preventScroll:true});
  });
 }
 function enqueue(options){
- const p=queue.then(()=>openDialog(options));queue=p.then(()=>{},()=>{});
+ const p=queue.then(()=>alive?openDialog(options):options.kind==='confirm'?false:null);queue=p.then(()=>{},()=>{});
  return p;
 }
 __f4.window.f4UiDialog={

@@ -260,7 +260,7 @@ async function websiteStudio(){
  const mount=el('section',__f4.globals.undefined,'f4-cms');main.append(mount);
  mount.append(el('p','Memuat Website Studio…','f4-admin-note'));
  try{
-  const mod=await import('/portal-live/website-studio.js?v=20261204-studio-binding-v17');
+  const mod=await import('/portal-live/website-studio.js?v=20261210-sa-dialog-v1');
   if(!mount.isConnected)return;
   await mod.mountStudio(mount,{send:async(url,options={})=>{
    const response=await (0,__f4.globals.fetch)(url,{credentials:'include',cache:'no-store',...options});
@@ -269,111 +269,87 @@ async function websiteStudio(){
  }catch(e){if(mount.isConnected)mount.replaceChildren(el('p','Website Studio belum tersedia: '+safe(e),'f4-admin-note'),button('Coba lagi',websiteStudio,'sa-action'))}
 }
 function bankWeighingPage(){
- title('Jadwal Penimbangan','Atur frekuensi dan tanggal penimbangan Bank Sampah.');
- const panel=section('Jadwal Rutin');
- const form=el('form',__f4.globals.undefined,'sa-weighing-form');
- const weekdays=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
- const row=(name,id,control)=>{
-  const label=el('label',name,'sa-weighing-label');label.htmlFor=id;
-  control.id=id;
-  const field=el('div',__f4.globals.undefined,'sa-weighing-field');field.append(label,control);
-  return field;
- };
- const frequency=el('select');frequency.required=true;
- [['weekly','Setiap minggu'],['biweekly','Setiap 2 minggu'],['monthly','Setiap bulan']].forEach(([value,name])=>frequency.add(new __f4.globals.Option(name,value)));
- const weekday=el('select');weekday.required=true;
- weekdays.forEach((name,i)=>weekday.add(new __f4.globals.Option(name,(0,__f4.globals.String)(i))));
+ title('Jadwal Penimbangan');
+ const panel=section('Jadwal rutin'),form=el('form',undefined,'sa-weighing-form');
+ const field=(label,id,control)=>{const wrap=el('div',undefined,'sa-weighing-field');const lab=el('label',label,'sa-weighing-label');lab.htmlFor=id;control.id=id;wrap.append(lab,control);return wrap};
+ const select=(pairs)=>{const n=el('select');for(const [value,label] of pairs)n.add(new __f4.globals.Option(label,String(value)));return n};
+ const frequency=select([['monthly','Setiap bulan'],['weekly','Setiap minggu'],['biweekly','Setiap 2 minggu']]);
+ const weekday=select(['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].map((label,i)=>[i,label]));
+ const ordinal=select([[1,'Minggu pertama'],[2,'Minggu kedua'],[3,'Minggu ketiga'],[4,'Minggu keempat'],[-1,'Minggu terakhir']]);
  const anchor=el('input');anchor.type='date';
- const monthly=el('select');for(let i=1;i<=31;i++)monthly.add(new __f4.globals.Option('Tanggal '+i,(0,__f4.globals.String)(i)));
- const frequencyField=row('Frekuensi','saBankWeighingFrequency',frequency);
- const weekdayField=row('Hari penimbangan','saBankWeighingDay',weekday);
- const anchorField=row('Tanggal penimbangan pertama','saBankWeighingAnchor',anchor);
- const monthField=row('Tanggal setiap bulan','saBankWeighingMonthDate',monthly);
- const preview=el('p','', 'sa-weighing-preview');
- const status=el('p','Memuat jadwal…','sa-weighing-status');
- status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const actions=el('div',__f4.globals.undefined,'sa-weighing-actions');
- const save=el('button','Simpan','sa-action sa-action-primary');save.type='submit';save.disabled=true;
- actions.append(save);
- form.append(frequencyField,weekdayField,anchorField,monthField,preview,actions,status);
- panel.append(form);
- let loaded=false,waiting=false,serverVersion=0;
+ const fDay=field('Hari penimbangan','saBankWeighingDay',weekday),fWeek=field('Urutan Minggu','saBankWeighingWeek',ordinal),fAnchor=field('Tanggal pertama','saBankWeighingAnchor',anchor);
+ const preview=el('p','','sa-weighing-preview'),status=el('p','Memuat jadwal…','sa-weighing-status');
+ status.setAttribute('role','status');
+ const save=el('button','Simpan jadwal rutin','sa-action sa-action-primary');save.type='submit';save.disabled=true;
+ const actions=el('div',undefined,'sa-weighing-actions');actions.append(save);
+ form.append(field('Frekuensi','saBankWeighingFrequency',frequency),fDay,fWeek,fAnchor,preview,actions,status);panel.append(form);
+ const upcoming=section('Jadwal terdekat'),next=el('p','Memuat…','sa-weighing-preview'),change=el('div',undefined,'sa-weighing-actions'),exceptions=el('div',undefined,'sa-list');
+ upcoming.append(next,change,exceptions);
  const today=()=>new __f4.globals.Date(__f4.globals.Date.now()+7*3600000).toISOString().slice(0,10);
- const dateAt=value=>{
-  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value||''))return null;
-  const date=new __f4.globals.Date(value+'T00:00:00Z');
-  return __f4.globals.Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?date:null;
- };
- const format=date=>new __f4.globals.Intl.DateTimeFormat('id-ID',{
-  weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'
- }).format(date);
- function nextOccurrence(){
-  const now=dateAt(today());let date=new __f4.globals.Date(now);
-  if(frequency.value==='weekly'){
-   date.setUTCDate(date.getUTCDate()+((0,__f4.globals.Number)(weekday.value)-date.getUTCDay()+7)%7);
-  }else if(frequency.value==='biweekly'){
-   const base=dateAt(anchor.value);if(!base)return null;
-   const cycles=__f4.globals.Math.max(0,__f4.globals.Math.ceil((now-base)/86400000/14));
-   date=new __f4.globals.Date(base.getTime()+cycles*14*86400000);
-  }else{
-   const n=(0,__f4.globals.Number)(monthly.value),year=date.getUTCFullYear(),month=date.getUTCMonth();
-   const occurrence=(y,m)=>new __f4.globals.Date(__f4.globals.Date.UTC(y,m,__f4.globals.Math.min(n,new __f4.globals.Date(__f4.globals.Date.UTC(y,m+1,0)).getUTCDate())));
-   date=occurrence(year,month);
-   if(date<now)date=occurrence(year,month+1);
+ const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&Number.isFinite(Date.parse(v+'T00:00:00Z'));
+ const fmt=v=>validDate(v)?new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):'Belum tersedia';
+ let data=null,busy=false;
+ const mounted=()=>main.contains(panel);
+ function sync(){
+  fDay.hidden=frequency.value!=='weekly';fWeek.hidden=frequency.value!=='monthly';fAnchor.hidden=frequency.value!=='biweekly';
+  save.disabled=busy||!data||data.supportsMonthlyWeekday!==true||(frequency.value==='biweekly'&&!validDate(anchor.value));
+  for(const n of [frequency,weekday,ordinal,anchor])n.disabled=busy||!data;
+  preview.textContent=data?.dayOfMonth&&!data.weekOfMonth&&data.frequency==='monthly'?'Jadwal lama memakai tanggal '+data.dayOfMonth+'. Pilih urutan Minggu sebelum menyimpan.':'Perubahan jadwal rutin berlaku untuk kejadian berikutnya.';
+  for(const n of change.querySelectorAll('button'))n.disabled=busy||!data?.supportsExceptions;
+  for(const n of exceptions.querySelectorAll('button'))n.disabled=busy||!data?.supportsExceptions;
+ }
+ async function write(payload){
+  if(busy||!data||!mounted())return;
+  busy=true;sync();status.textContent='Menyimpan…';
+  try{
+   const res=await (0,__f4.globals.fetch)(API+'/api/superadmin/bank/weighing-schedule',{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const result=await res.json();if(!res.ok||result.ok===false||result.supportsMonthlyWeekday!==true)throw Error(result.error||'Server belum mengonfirmasi perubahan.');
+   if(mounted()){data=result;paint();status.textContent='Jadwal tersimpan.'}
+  }catch(error){if(mounted())status.textContent='Gagal menyimpan: '+safe(error)}
+  finally{busy=false;if(mounted())sync()}
+ }
+ async function confirmChange(message,payload){
+  if(busy||!mounted())return;
+  if(await __f4.window.f4UiDialog.confirm(message)&&mounted())await write(payload);
+ }
+ async function moveDate(original){
+  if(busy||!mounted())return;
+  const dialog=el('dialog',undefined,'f4-project-detail-dialog'),form=el('form',undefined,'sa-weighing-form');
+  const heading=el('h3','Ubah satu jadwal'),date=el('input');date.type='date';date.required=true;date.min=today();date.max=data.scheduleThrough;date.value=original;
+  const footer=el('div',undefined,'sa-weighing-actions'),cancel=button('Batal',()=>dialog.close(),'sa-action'),submit=el('button','Simpan','sa-action sa-action-primary');submit.type='submit';
+  footer.append(cancel,submit);form.append(heading,field('Tanggal pengganti','saWeighingExceptionDate',date),footer);dialog.append(form);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity()||date.value===original)return;const newDate=date.value;dialog.close();void confirmChange('Pindahkan jadwal '+fmt(original)+' ke '+fmt(newDate)+'? Jadwal rutin tidak berubah.',{action:'move',originalDate:original,date:newDate})};
+  __f4.globals.document.body.append(dialog);dialog.showModal();
+ }
+ function paint(){
+  frequency.value=data.frequency||'monthly';weekday.value=String(data.weekday??0);ordinal.value=String(data.weekOfMonth||1);anchor.value=data.anchorDate||today();
+  next.textContent=fmt(data.nextOccurrence);
+  change.replaceChildren();exceptions.replaceChildren();
+  const original=data.routineOccurrences?.[0];
+  if(original){
+   const existing=data.exceptions?.find(e=>e.originalDate===original&&e.action!=='add');
+   if(!existing){
+    change.append(button('Ubah tanggal',()=>moveDate(original),'sa-action'),button('Batalkan jadwal',()=>confirmChange('Batalkan penimbangan '+fmt(original)+' saja?',{action:'cancel',originalDate:original}),'sa-action sa-account-warning'));
+   }
   }
-  return date;
+  for(const item of data.exceptions||[]){
+   const row=el('div',undefined,'sa-item'),copy=el('div');
+   copy.append(el('strong',item.action==='cancel'?'Dibatalkan':item.action==='move'?'Dipindahkan':'Tambahan'),el('small',fmt(item.originalDate)+(item.action==='move'?' → '+fmt(item.date):'')));
+   row.append(copy,button('Pulihkan',()=>confirmChange('Pulihkan perubahan jadwal ini?',{action:'restore',originalDate:item.originalDate,kind:item.action}),'sa-action'));exceptions.append(row);
+  }
+  sync();
  }
- function update(){
-  weekdayField.hidden=frequency.value==='monthly'||frequency.value==='biweekly';
-  anchorField.hidden=frequency.value!=='biweekly';
-  monthField.hidden=frequency.value!=='monthly';
-  if(frequency.value==='biweekly'&&dateAt(anchor.value))
-   weekday.value=(0,__f4.globals.String)(dateAt(anchor.value).getUTCDay());
-  const next=nextOccurrence();
-  preview.textContent=next?'Penimbangan berikutnya: '+format(next):'Pilih tanggal penimbangan pertama.';
-  const valid=!!next&&(frequency.value!=='biweekly'||!!dateAt(anchor.value));
-  save.disabled=waiting||!loaded||!valid;
- }
- frequency.onchange=update;weekday.onchange=update;anchor.onchange=update;monthly.onchange=update;
- async function load(){
-  waiting=true;update();
-  try{
-   const data=await get('/api/public/bank/weighing-schedule');
-   if(!__f4.globals.Number.isInteger(data.weekday)||data.weekday<0||data.weekday>6)
-    throw (0,__f4.globals.Error)('Jadwal dari server tidak valid.');
-   serverVersion=(0,__f4.globals.Number)(data.schemaVersion)||1;
-   frequency.value=['weekly','biweekly','monthly'].includes(data.frequency)?data.frequency:'weekly';
-   weekday.value=(0,__f4.globals.String)(data.weekday);
-   anchor.value=dateAt(data.anchorDate)?data.anchorDate:today();
-   monthly.value=(0,__f4.globals.String)(data.dayOfMonth>=1&&data.dayOfMonth<=31?data.dayOfMonth:1);
-   loaded=true;
-   status.textContent=serverVersion>=2?'Jadwal aktif telah dimuat.':'Layanan jadwal sedang diperbarui.';
-  }catch(error){loaded=false;status.textContent='Gagal memuat jadwal: '+safe(error);}
-  finally{waiting=false;update();}
- }
- form.onsubmit=async event=>{
-  event.preventDefault();if(save.disabled||waiting)return;
-  const rule={frequency:frequency.value,weekday:(0,__f4.globals.Number)(weekday.value)};
-  if(rule.frequency==='biweekly')rule.anchorDate=anchor.value;
-  if(rule.frequency==='monthly')rule.dayOfMonth=(0,__f4.globals.Number)(monthly.value);
-  waiting=true;update();status.textContent='Menyimpan jadwal…';
-  try{
-   const res=await (0,__f4.globals.fetch)(API+'/api/superadmin/bank/weighing-schedule',{
-    method:'POST',credentials:'include',cache:'no-store',
-    headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(rule)
-   });
-   const data=await res.json().catch(()=>({}));
-   if(!res.ok||data.ok===false)throw (0,__f4.globals.Error)(data.error||'HTTP '+res.status);
-   if(data.frequency!==rule.frequency||
-      (rule.frequency==='biweekly'&&data.anchorDate!==rule.anchorDate)||
-      (rule.frequency==='monthly'&&(0,__f4.globals.Number)(data.dayOfMonth)!==rule.dayOfMonth))
-    throw (0,__f4.globals.Error)('Server belum mengonfirmasi pola jadwal yang dipilih.');
-   status.textContent='Jadwal tersimpan. '+preview.textContent;
-   loaded=true;serverVersion=(0,__f4.globals.Number)(data.schemaVersion)||serverVersion;
-  }catch(error){status.textContent='Gagal menyimpan: '+safe(error);}
-  finally{waiting=false;update();}
+ form.oninput=sync;form.onchange=sync;
+ form.onsubmit=e=>{
+  e.preventDefault();if(save.disabled||busy)return;
+  const payload={frequency:frequency.value,weekday:frequency.value==='monthly'?0:frequency.value==='biweekly'?new Date(anchor.value+'T00:00:00Z').getUTCDay():Number(weekday.value)};
+  if(payload.frequency==='monthly')payload.weekOfMonth=Number(ordinal.value);
+  if(payload.frequency==='biweekly')payload.anchorDate=anchor.value;
+  void confirmChange('Simpan perubahan jadwal rutin?',payload);
  };
- load();
+ sync();
+ get('/api/public/bank/weighing-schedule').then(result=>{if(!mounted())return;data=result;paint();status.textContent=result.supportsMonthlyWeekday===true?'':'Layanan jadwal baru belum tersedia.'}).catch(e=>{if(mounted())status.textContent='Gagal memuat jadwal: '+safe(e)});
 }
 
 function openEditor(kind){
@@ -514,7 +490,7 @@ async function manageAccount(a,action){
  const old=accountName(a),house=accountHouse(a),username=accountUser(a);
  const shade=el('div',__f4.globals.undefined,'sa-account-shade'),panel=el('section',__f4.globals.undefined,'sa-account-modal');
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
- const heading=el('h3',action==='edit'?'Edit nama warga':action==='deactivate'?'Nonaktifkan akun':'Pergantian penghuni');
+ const heading=el('h3',action==='edit'?'Edit nama warga':action==='deactivate'?'Nonaktifkan akun':'Pergantian penghuni');heading.id='sa-account-dialog-title';panel.setAttribute('aria-labelledby',heading.id);
  const subtitle=el('p',old+' · '+house+' · '+username,'sa-account-subtitle');
  const msg=el('p',action==='handover'?'Penghuni lama tetap tercatat dalam riwayat keuangan dan tabungan. Penghuni baru mendapat ID serta akun terpisah.':action==='deactivate'?'Akun dinonaktifkan tanpa menghapus transaksi dan riwayatnya.':'Hanya untuk koreksi nama pemilik yang sama. Jika orangnya berubah, pilih Ganti penghuni.','sa-account-info');
  const form=el('form');
@@ -530,12 +506,17 @@ async function manageAccount(a,action){
  }
  const feedback=el('p','','sa-account-feedback');feedback.setAttribute('role','status');
  const buttons=el('div',__f4.globals.undefined,'sa-account-modal-actions');
- const cancel=button('Batal',()=>shade.remove(),'sa-account-reset');
- const save=button(action==='handover'?'Ganti penghuni':action==='deactivate'?'Ya, Nonaktifkan':'Simpan',()=>{},'sa-action sa-action-primary');
+ let saving=false,completed=false;
+ const last=__f4.globals.document.activeElement;
+ const close=()=>{if(saving)return;__f4.globals.document.removeEventListener('keydown',onKey,true);shade.remove();if(last?.isConnected)last.focus({preventScroll:true});if(completed&&group==='accounts')accountsPage()};
+ const onKey=e=>{if(!shade.isConnected)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const focusable=[...panel.querySelectorAll('input,button')].filter(n=>!n.disabled&&!n.hidden);if(!focusable.length){e.preventDefault();return}const first=focusable[0],last=focusable.at(-1),focus=__f4.globals.document.activeElement;if(e.shiftKey&&(focus===first||!panel.contains(focus))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(focus===last||!panel.contains(focus))){e.preventDefault();first.focus()}}};
+ __f4.globals.document.addEventListener('keydown',onKey,true);
+ const cancel=button('Batal',close,'sa-account-reset');
+ const save=button(action==='handover'?'Ganti penghuni':action==='deactivate'?'Ya, Nonaktifkan':'Simpan',()=>{},action==='deactivate'?'sa-action f4-admin-danger':'sa-action sa-action-primary');
  save.type='submit';buttons.append(cancel,save);form.append(feedback,buttons);panel.append(heading,subtitle,msg,form);shade.append(panel);__f4.globals.document.body.append(shade);
- shade.onclick=e=>{if(e.target===shade)shade.remove()};
+ shade.onclick=e=>{if(e.target===shade)close()};
  form.onsubmit=async e=>{
-  e.preventDefault();save.disabled=true;feedback.textContent='Memproses perubahan…';
+  e.preventDefault();if(saving||completed)return;saving=true;save.disabled=true;cancel.disabled=true;feedback.textContent='Memproses perubahan…';
   const payload={action,accountId:a.id};
   if(name)payload.name=name.value.trim();
   if(user){payload.username=user.value.trim().toLowerCase();payload.confirmation='GANTI PENGHUNI'}
@@ -545,11 +526,12 @@ async function manageAccount(a,action){
    const data=await r.json().catch(()=>({}));if(!r.ok||data.ok===false)throw (0,__f4.globals.Error)(data.error||'HTTP '+r.status);
    feedback.textContent=action==='handover'?'Selesai. Username baru: '+data.username+' · Password awal: '+data.passwordAwal+'. Berikan secara pribadi.':
     action==='deactivate'?'Akun lama nonaktif; riwayatnya tetap disimpan.':'Nama berhasil diperbarui.';
-   save.disabled=false;save.textContent='Tutup';
-   form.onsubmit=e=>{e.preventDefault();shade.remove();accountsPage()};
-  }catch(error){feedback.textContent='Gagal: '+error.message;save.disabled=false}
+   completed=true;save.textContent='Tutup';cancel.hidden=true;
+   form.onsubmit=e=>{e.preventDefault();close()};
+  }catch(error){feedback.textContent='Gagal: '+error.message}
+  finally{saving=false;save.disabled=false;cancel.disabled=false}
  };
- if(name)name.focus();else save.focus();
+ if(name)name.focus();else cancel.focus();
 }
 async function accountRequest(a,operation){
  const id=(0,__f4.globals.String)(a?.id||'');
@@ -566,12 +548,13 @@ async function accountRequest(a,operation){
 }
 async function accountSingleAction(a,operation,control){
  const activation=operation==='activate',username=accountUser(a);
- if(!await __f4.window.f4UiDialog.confirm((activation?'Aktifkan akun ':'Reset password akun ')+username+'? Password awal akan menjadi 1234'+(activation?'.':', dan semua sesi lama akan dikeluarkan.') ))return;
- control.disabled=true;
+ if(control.disabled)return;control.disabled=true;
+ if(!await __f4.window.f4UiDialog.confirm((activation?'Aktifkan akun ':'Reset password akun ')+username+'? Password awal akan menjadi 1234'+(activation?'.':', dan semua sesi lama akan dikeluarkan.'),{danger:!activation})){control.disabled=false;return}
+ if(!control.isConnected){control.disabled=false;return}
  try{
   const result=await accountRequest(a,operation);
   await __f4.window.f4UiDialog.alert((activation?'Akun aktif.':'Password direset.')+'\nUsername: '+(result.username||username)+'\nPassword awal: '+(result.passwordAwal||'1234')+'\nSampaikan secara pribadi kepada warga.');
-  accountsPage();
+  if(group==='accounts'&&control.isConnected)accountsPage();
  }catch(e){await __f4.window.f4UiDialog.alert('Perubahan akun gagal: '+safe(e));control.disabled=false}
 }
 function accountsPage(){
@@ -584,14 +567,15 @@ function accountsPage(){
  const prepare=button('Siapkan semua akun',async()=>{
   const pending=accounts.filter(a=>a.role==='anggota'&&a.perluAktivasi===true);
   if(!pending.length)return;
-  if(!await __f4.window.f4UiDialog.confirm('Aktifkan '+pending.length+' akun anggota yang belum aktif? Password awal setiap akun: 1234. Akun yang sudah aktif tidak berubah.'))return;
-  prepare.disabled=true;
+  if(prepare.disabled)return;prepare.disabled=true;
+  if(!await __f4.window.f4UiDialog.confirm('Aktifkan '+pending.length+' akun anggota yang belum aktif? Password awal setiap akun: 1234. Akun yang sudah aktif tidak berubah.')){prepare.disabled=false;return}
+  if(!prepare.isConnected)return;
   let made=0;
   try{
    for(const a of pending){await accountRequest(a,'activate');made++}
    await __f4.window.f4UiDialog.alert(made+' akun berhasil diaktifkan. Berikan username dan password awal 1234 langsung kepada warga.');
   }catch(error){await __f4.window.f4UiDialog.alert(made+' akun berhasil diaktifkan sebelum proses berhenti: '+safe(error))}
-  accountsPage();
+  if(group==='accounts'&&prepare.isConnected)accountsPage();
  },'sa-action sa-action-primary');
  prepare.disabled=true;prepare.title='Memeriksa akun yang belum aktif';
  actions.append(prepare);
@@ -632,10 +616,11 @@ function accountsPage(){
  thead.append(tr);table.append(thead);
  const tbody=el('tbody');tbody.id='sa-accounts';table.append(tbody);scroll.append(table);listWrap.append(scroll);
  panel.append(listWrap);main.append(panel);
+ accounts=[];input.disabled=true;filter.disabled=true;statusFilter.disabled=true;
  const serial=++accountRequestSerial;
  get('/api/superadmin/accounts/preview').then(data=>{
   if(serial!==accountRequestSerial||!main.contains(panel))return;
-  accounts=rows(data);
+  accounts=rows(data);input.disabled=false;filter.disabled=false;statusFilter.disabled=false;
   const counts=new __f4.globals.Map();
   for(const account of accounts){
    const state=accountStatus(account);
@@ -726,44 +711,33 @@ function paintAccounts(){
 async function catalogPage(){
  title('Harga Sampah');
  const info=notice('');const loadingToken=__f4.globals.F4Loading.begin(info,'Memuat daftar jenis dan harga…');
- const wrap=el('div',__f4.globals.undefined,'f4-obligation-scroll');
- const table=el('table',__f4.globals.undefined,'f4-obligation-grid');table.dataset.module='bankcatalog';
+ const wrap=el('div',undefined,'f4-obligation-scroll');
+ const table=el('table',undefined,'f4-obligation-grid');table.dataset.module='bankcatalog';
  const head=el('thead'),tr=el('tr');
- for(const label of ['No','Jenis barang','Harga/kg','Sumber data','Status'])tr.append(el('th',label,label==='No'?'f4-admin-row-no':''));
+ for(const label of ['No','Jenis barang','Harga/kg','Status'])tr.append(el('th',label,label==='No'?'f4-admin-row-no':''));
  head.append(tr);table.append(head);
  const body=el('tbody');table.append(body);wrap.append(table);main.append(wrap);
- // Referensi harga yang pernah diberikan pengelola. Ini bukan transaksi maupun record D1.
- const reference=[['Besi',5000],['Baja Ringan',4000],['Kardus',2000],['Duplex',700],['Gabruk','1500–1700'],
-  ['Aluminium Kaleng',25000],['Kaleng',2500],['Gelas Plastik Bersih',4000],
-  ['Botol/Gelas Plastik Kotor',2000],['Botol Aqua Bodong',4500],['Galon',3000]];
- const norm=x=>(0,__f4.globals.String)(x||'').toLocaleLowerCase('id-ID').replace(/[^a-z0-9]/g,'');
- const money=n=>typeof n==='number'?'Rp '+n.toLocaleString('id-ID'):'Rp '+n+' (kisaran)';
- const priceOf=x=>{for(const key of ['harga_lapak','harga','harga_per_kg','harga_lapak_rp','price_per_kg_rp','price_rp','price_per_kg','price','unit_price_rp','buy_price_rp'])if(x[key]!=null&&x[key]!=='')return x[key];return null;};
- const draw=(saved,problem='')=>{
+ const priceOf=x=>{for(const key of ['harga_lapak','harga','harga_per_kg','harga_lapak_rp','price_per_kg_rp','price_rp','price_per_kg','price','unit_price_rp','buy_price_rp'])if(x[key]!=null&&x[key]!=='')return x[key];return null};
+ const money=n=>n!=null&&String(n).trim()!==''&&Number.isFinite(Number(n))?'Rp '+Number(n).toLocaleString('id-ID'):'—';
+ const render=saved=>{
   body.replaceChildren();
-  const actual=new __f4.globals.Map(saved.map(x=>[norm(value(x,['nama','nama_barang','jenis','name','item_name'])),x]));
-  const all=reference.map(([name,price])=>({name,price,item:actual.get(norm(name))}));
-  for(const x of saved)if(!reference.some(([name])=>norm(name)===norm(value(x,['nama','nama_barang','jenis','name','item_name']))))
-    all.push({name:value(x,['nama','nama_barang','jenis','name','item_name'])||'Jenis tanpa nama',price:null,item:x});
-  for(const x of all){
-   const row=el('tr');
-   const current=x.item&&priceOf(x.item);
-   row.append(el('td',(0,__f4.globals.String)(body.rows.length+1),'f4-admin-row-no'),el('td',x.name),el('td',current==null?(x.price==null?'—':money(x.price)):money((0,__f4.globals.Number)(current)||current)),
-    el('td',x.item?'Data aktif':'Harga lama'),el('td',x.item?'Tercatat':'Belum tercatat'));
+  for(const x of saved){
+   const current=priceOf(x),row=el('tr');
+   const inactive=x.active===0||x.active===false||x.active==='0'||x.aktif===0||x.aktif===false||x.aktif==='0'||/nonaktif|inactive|arsip/i.test(String(x.status||''));
+   row.append(el('td',String(body.rows.length+1),'f4-admin-row-no'),el('td',value(x,['nama','nama_barang','jenis','name','item_name'])||'Jenis tanpa nama'),el('td',money(current)),el('td',inactive?'Nonaktif':current==null?'Harga belum tersedia':'Tercatat'));
    body.append(row);
   }
-  const missing=all.filter(x=>!x.item).length;
-  if(problem)__f4.globals.F4Loading.error(info,'Daftar harga belum dapat dibaca: '+problem,loadingToken);
-  else if(missing)__f4.globals.F4Loading.empty(info,missing+' jenis acuan belum tersedia.',loadingToken);
-  else __f4.globals.F4Loading.success(info,loadingToken);
  };
  try{
   const d=await get('/api/v2/admin/bank/catalog');
   if(active!=='bankcatalog'||!main.contains(info))return;
-  draw(rows(d));
- }catch(e){if(active==='bankcatalog'&&main.contains(info))draw([],safe(e))}
- main.append(el('p','Harga lama hanya untuk perbandingan. Ubah harga melalui pengelolaan Bank Sampah.','sa-warn'));
+  const saved=rows(d);render(saved);
+  if(saved.length)__f4.globals.F4Loading.success(info,loadingToken);
+  else __f4.globals.F4Loading.empty(info,'Belum ada jenis sampah tercatat.',loadingToken);
+  main.append(el('p','Harga berdasarkan data tercatat. Pengaturan harga tersedia di pengelolaan Bank Sampah.','f4-admin-note'));
+ }catch(e){if(active==='bankcatalog'&&main.contains(info))__f4.globals.F4Loading.error(info,'Daftar harga belum dapat dibaca: '+safe(e),loadingToken)}
 }
+
 function wargaForm(mode,row={}){
  if(role!=='superadmin')return;
  const isHouse=mode.endsWith('house'),isNew=mode.startsWith('add_');
@@ -813,6 +787,7 @@ function wargaForm(mode,row={}){
    if(!response.ok||result.ok===false)throw (0,__f4.globals.Error)(result.error||'HTTP '+response.status);
    if(!form.isConnected||active!=='residents')return;
    popup.close(true);await openWarga();
+   if(active!=='residents'||!main.querySelector('.sa-resident-controls'))return;
    const message=el('p','Data berhasil disimpan.','sa-chip');main.insertBefore(message,main.children[1]||null);
   }catch(e){note.textContent='Gagal menyimpan: '+safe(e)}
   finally{save.disabled=false;delete form.dataset.f4Saving}
@@ -861,7 +836,8 @@ async function openWarga(){
   if(!count){const tr=el('tr'),td=el('td','Belum ada data yang cocok.');td.colSpan=7;tr.append(td);body.append(tr)}
   table.append(body);wrap.append(table);list.append(wrap);
  };search.oninput=render;
- try{residentRows=rows(await get('/api/v2/admin/residents'));render();if(residentRows.length)__f4.globals.F4Loading.success(info,loadToken);else __f4.globals.F4Loading.empty(info,'Belum ada data warga/rumah.',loadToken);}
+ residentRows=[];search.disabled=true;houseButton.disabled=true;residentButton.disabled=true;
+ try{const result=await get('/api/v2/admin/residents');if(!main.contains(list)||active!=='residents')return;residentRows=rows(result);search.disabled=false;houseButton.disabled=false;residentButton.disabled=false;render();if(residentRows.length)__f4.globals.F4Loading.success(info,loadToken);else __f4.globals.F4Loading.empty(info,'Belum ada data warga/rumah.',loadToken);}
  catch(e){__f4.globals.F4Loading.error(info,'Tidak dapat memuat data acuan: '+safe(e),loadToken)}
 }
 function auditPage(){
@@ -919,8 +895,8 @@ function auditPage(){
  const access=make('div','sa-audit-status-list');accessPanel.append(access);
  const servicePanel=panel(right,'Koneksi modul','database','Pemeriksaan akses baca');
  const services=make('div','sa-audit-status-list');servicePanel.append(services);
- const log=panel(root,'Audit & Cadangan','archive');
- const empty=make('div','sa-audit-empty');empty.append(icon('archive'),make('div','sa-audit-secondary','Riwayat audit dan status cadangan belum tersedia.'));log.append(empty);
+ const log=panel(root,'Audit & Cadangan','archive','Belum terhubung ke layanan riwayat audit dan cadangan.');
+ const empty=make('div','sa-audit-empty');empty.append(icon('archive'),make('div','sa-audit-secondary','Status belum terverifikasi. Tidak ada klaim cadangan berhasil.'));log.append(empty);
  const reasons={redirect_blocked:'Pengalihan API diblokir',authentication:'Autentikasi ditolak',permission:'Izin analitik ditolak',dataset_access:'Dataset tidak tersedia untuk akun/paket',dataset_limit:'Batas dataset',rate_limit:'Batas permintaan API',service:'Layanan Cloudflare bermasalah',query:'Query GraphQL tidak diterima',account_response:'Respons akun tidak sesuai',response_shape:'Format metrik tidak sesuai',timeout:'Waktu tunggu habis',connection:'Koneksi gagal',upstream:'API mengembalikan kesalahan'};
  const metricState=m=>m?.status==='no_data'?'Belum ada data':reasons[m?.reason]||'Belum tersedia';
  const statusLabels={ready:'Terhubung',unbound:'Belum dipasang',schema_missing:'Skema belum tersedia',unavailable:'Perlu diperiksa',enabled:'Aktif',disabled:'Nonaktif',configured:'Dikonfigurasi',not_configured:'Belum dikonfigurasi',loading:'Memeriksa…'};
