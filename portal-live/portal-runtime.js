@@ -14,7 +14,7 @@ const release=document.documentElement.dataset.f4Release;
  const contentRevision='20261210-auto-refresh-v1';
  const factoryKey=(id,src)=>new URL(src,location.origin).href+'\n'+id;
 const permanentBody=n=>n.nodeType===1&&(n.hasAttribute('data-f4-persistent')||n.matches('#f4-direct-bar,#f4-direct-dock,#f4-direct-dialog,#f4-direct-gate,#f4-session-notice,#f4-unified-account,.f4-tag-inbox'));
-const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
+const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications|loading-state)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
 const abortError=()=>new DOMException('Konten portal telah ditutup.','AbortError');
 window.addEventListener('unhandledrejection',e=>{if(e.reason?.name==='AbortError'&&e.reason?.message==='Konten portal telah ditutup.')e.preventDefault()});
 let active=null,booted=false,headStylesEnd=null;
@@ -265,11 +265,9 @@ async function prepare(key,target){
   insert();
  })));
  try{
-  // Download Bank styles and scripts concurrently, keeping execution order.
-  if(key==='portal'||key==='bank'){
-   const results=await Promise.allSettled([prepareScripts(specs),prepareStyles()]);
-   const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
-  }else{await prepareScripts(specs);await prepareStyles()}
+  // Fetch independent assets concurrently on every portal; factories still run in order.
+  const results=await Promise.allSettled([prepareScripts(specs),prepareStyles()]);
+  const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
  }catch(e){for(const {link} of preparedStyles)link.remove();throw e}
  let scope=null,mounted=null;
  return {async mount(){
@@ -318,14 +316,12 @@ async function boot(){
  for(const k of Object.values(routes))nav.register(k,{prepare:target=>prepare(k,target)},k===key?{mounted:makeMounted(key,scope)}:undefined);
  try{
   await prepareScripts(specs);await runScripts(specs,scope);nav.contentReady();contentError.remove();
-  // The first paint is held until all original factories and styles are installed.
-  // Allow the first session response to start its authorized view before revealing.
+  // Keep the authentication boundary, but do not gate the first paint on data reads.
+  // Each authorized view owns its loading and error states.
   let sessionTimer;
   try{await Promise.race([nav.initialSession||Promise.resolve(),new Promise(resolve=>{sessionTimer=setTimeout(resolve,4500)})])}
   catch(e){console.warn('Sesi awal:',e)}finally{clearTimeout(sessionTimer)}
-  await scope.waitForView();
-  // Two frames give generated utility styles and icon/layout mutations a paint opportunity.
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  // Data requests continue independently after the authorized shell is ready.
   window.F4Startup?.finish();
   nav.animatePageEntrance?.();
  }catch(e){
