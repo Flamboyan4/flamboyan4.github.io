@@ -11,7 +11,7 @@ const keyOf=p=>routes[canonical(p)]||'';
 const release=document.documentElement.dataset.f4Release;
  // Shell compatibility and content freshness are separate. Revalidate portal HTML
  // on every cross-portal navigation; an old cached manifest must not select old JS.
- const contentRevision='20261210-progressive-v1';
+ const contentRevision='20261210-light-loading-v2';
  const factoryKey=(id,src)=>new URL(src,location.origin).href+'\n'+id;
 const permanentBody=n=>n.nodeType===1&&(n.hasAttribute('data-f4-persistent')||n.matches('#f4-direct-bar,#f4-direct-dock,#f4-direct-dialog,#f4-direct-gate,#f4-session-notice,#f4-unified-account,.f4-tag-inbox'));
 const permanentStyle=n=>n.hasAttribute('data-f4-persistent')||n.matches('#f4-search-reload-layout')||/\/(?:direct-shell|unified-account|gallery-tag-notifications|loading-state)\.css(?:\?|$)/.test(n.getAttribute('href')||'');
@@ -323,7 +323,6 @@ async function boot(){
   catch(e){console.warn('Sesi awal:',e)}finally{clearTimeout(sessionTimer)}
   // Data requests continue independently after the authorized shell is ready.
   window.F4Startup?.finish();
-  nav.animatePageEntrance?.();
  }catch(e){
   contentError.hidden=false;contentError.textContent='Konten portal tidak dapat dimuat. Muat ulang halaman. '+e.message;
   const retry=document.querySelector('#f4-startup-screen button');if(retry)retry.onclick=()=>{if(!scope.canLeave())return;const u=new URL(location.href);u.searchParams.delete('f4ui');u.searchParams.delete('f4content');u.searchParams.set('f4recover',String(Date.now()));location.replace(u.href)};

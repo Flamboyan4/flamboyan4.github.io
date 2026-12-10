@@ -641,7 +641,7 @@ async function endView(token,animate=false){
   routeLoading.hidden=true;
   await afterPaint();
  }finally{
-  if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}
+  if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();}
  }
 }
 function canAccessPortal(key){
@@ -828,7 +828,7 @@ window.F4PortalNavigation={
    const version=html.match(/data-f4-release=["']([^"']+)["']/)?.[1]||null;
    if(!version)return null;
    const runtime=window.F4PortalRuntime;
-   const stamp=typeof runtime?.assetStamp==='function'?runtime.assetStamp(new DOMParser().parseFromString(html,'text/html')):null;
+   const stamp=path===(paths[activePortalKey]||'/')&&typeof runtime?.assetStamp==='function'?runtime.assetStamp(new DOMParser().parseFromString(html,'text/html')):null;
    return {version,stamp};
   }catch{}finally{clearTimeout(timer)}
  }
@@ -872,7 +872,7 @@ window.F4PortalNavigation={
  window.addEventListener('focus',resumeReleaseCheck);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeReleaseCheck()});
  window.addEventListener('online',()=>{void checkRelease()});
- setTimeout(()=>void checkRelease(),1000);
+ setTimeout(()=>void checkRelease(),15000);
  document.addEventListener('touchstart',e=>{
   reset();
   if(e.touches.length!==1||blocked())return;
