@@ -1,0 +1,64 @@
+name: F4 Cold Load Diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/f4-cold-load-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Measure production cold and warm startup without credentials
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {existsSync} from 'node:fs';
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          const origin='https://flamboyan4.web.id';
+          const clean=url=>{try{const u=new URL(url);return u.origin+u.pathname}catch{return String(url).slice(0,150)}};
+          const round=n=>Math.round(n||0);
+          async function sample(path){
+            const context=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'reduce'});
+            const page=await context.newPage(), failures=[], errors=[], pending=new Map();
+            page.on('request',r=>pending.set(r,performance.now()));
+            page.on('requestfinished',r=>pending.delete(r));
+            page.on('requestfailed',r=>{pending.delete(r);failures.push({url:clean(r.url()),reason:r.failure()?.errorText})});
+            page.on('pageerror',e=>errors.push(e.message.slice(0,250)));
+            async function measure(label,action,wait){
+              const start=performance.now();let failure=null;
+              failures.length=0;errors.length=0;
+              try{await action();await wait()}catch(e){failure=String(e).slice(0,300)}
+              const elapsed=round(performance.now()-start);
+              const data=await page.evaluate(()=>({
+                release:document.documentElement.dataset.f4Release,
+                starting:document.documentElement.hasAttribute('data-f4-starting'),
+                swapping:document.documentElement.hasAttribute('data-f4-swapping'),
+                ready:!!window.F4PortalRuntime?.ready?.(),
+                route:window.F4PortalNavigation?.current?.(),
+                pathname:location.pathname,
+                navigation:performance.getEntriesByType('navigation').map(x=>({ttfb:Math.round(x.responseStart),dom:Math.round(x.domContentLoadedEventEnd)})),
+                resources:performance.getEntriesByType('resource').map(x=>({url:x.name.split('?')[0],type:x.initiatorType,start:Math.round(x.startTime),duration:Math.round(x.duration),end:Math.round(x.responseEnd),bytes:x.transferSize})).sort((a,b)=>b.duration-a.duration).slice(0,18)
+              })).catch(()=>({}));
+              console.log('F4_TIMING '+JSON.stringify({label,path,elapsed,failure,...data,failures,errors,pending:[...pending].map(([r,t])=>({url:clean(r.url()),age:round(performance.now()-t)})).sort((a,b)=>b.age-a.age).slice(0,12)}));
+            }
+            const ready=()=>page.waitForFunction(()=>window.F4PortalRuntime?.ready?.()&&!document.documentElement.hasAttribute('data-f4-starting'),null,{timeout:45000});
+            try{
+              await measure('cold',()=>page.goto(origin+path,{waitUntil:'commit',timeout:45000}),ready);
+              if(path==='/'){
+                for(const [label,target,key] of [['first-bank','/bank-sampah/','bank'],['return-home','/','portal'],['warm-bank','/bank-sampah/','bank']]){
+                  await measure(label,async()=>{await page.evaluate(target=>{void window.F4PortalNavigation.go(target)},target)},()=>page.waitForFunction(key=>window.F4PortalNavigation?.current?.()===key&&!document.documentElement.hasAttribute('data-f4-swapping')&&document.querySelector('#f4-route-loading')?.hidden,key,{timeout:45000}));
+                }
+              }
+            }finally{await context.close()}
+          }
+          try{await Promise.all([sample('/'),sample('/bank-sampah/')])}finally{await browser.close()}
+          JS
