@@ -151,7 +151,7 @@ async function createKasGroup(p){
     !__f4.globals.Number.isInteger(month)||month<1||month>12||!__f4.globals.Number.isInteger(year)||year<2020||year>2100||
     !ids.length||!dateOK(date)||desc.length<4)throw (0,__f4.globals.Error)('Pilih transaksi, tahapan, tanggal, dan keterangan pembukuan.');
  const r=await postOnce('kas-group-'+category,'/api/bookkeeping/kas-batches',{
-  tanggal:date,category,stage,year,month,bookedOn:date,description:desc,sourceIds:ids
+  tanggal:date,category,stage,year,month,bookedOn:date,description:desc,sourceIds:ids,...(p.scope==='queue'?{scope:'queue'}:{})
  });
  return {status:'success',idBatch:r.idBatch,nominal:(0,__f4.globals.Number)(r.nominal||0),
   message:'Batch gabungan berhasil disimpan tanpa menggandakan uang kas.',duplikat:!!r.duplikat};
