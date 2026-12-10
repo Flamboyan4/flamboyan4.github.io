@@ -605,7 +605,7 @@ function animatePageEntrance(){
   return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
  });
  const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
- chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:i*42,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
+ chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:0,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
 }
 // Every destination must have its actual, authorized rail ready. A generic
 // data-loading timeout is not evidence that navigation has been painted.
@@ -634,13 +634,11 @@ function waitForDestinationSidebar(token){
 async function endView(token,animate=false){
  if(token===null||token!==viewSequence)return;
  try{
-  await Promise.resolve(window.F4PortalRuntime?.waitForView?.()).catch(()=>{});
-  if(animate)await waitForDestinationSidebar(token);
   if(token!==viewSequence)return;
-  // Unmask the real destination before retiring the previous rail. Keep
-  // its painted presentation over the new menu for two browser frames,
-  // so the destination's first layout/style paint is never a blank rail.
+  // Destination DOM and role guard are ready. Independent reads must not
+  // delay paint; only retain the old rail until the new shell has painted.
   document.documentElement.removeAttribute('data-f4-swapping');
+  routeLoading.hidden=true;
   await afterPaint();
  }finally{
   if(token===viewSequence){document.documentElement.removeAttribute('data-f4-swapping');routeLoading.hidden=true;clearSidebarHold();residentTools.refresh();if(animate)animatePageEntrance()}
