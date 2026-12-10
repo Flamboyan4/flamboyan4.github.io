@@ -79,6 +79,22 @@ function wrap(c,text,max){
   line=line?line+' '+part:part;
  }if(line)out.push(line);return out;
 }
+/* Use the official Flamboyan semantic palette from direct-shell.css. */
+const calendarBlue={primary:'#2451B8',dark:'#183575',accent:'#537ED7',soft:'#F2F6FF',line:'#DFE9FC'};
+const calendarGreen={primary:'#07875E',dark:'#07593F',accent:'#32B987',soft:'#EFFAF5',line:'#CDEADF'};
+function calendarDescription(e){
+ const description=String(e.description||'');
+ if(e.kind==='bank'&&/^Jadwal penimbangan rutin(?: dari Portal Bank Sampah)?\.?$/i.test(description))return '';
+ if(!/\barisan\b/i.test(e.title||''))return description;
+ // Hide a host label only when it repeats the actual venue; preserve other notes.
+ const normalize=s=>String(s||'').toLowerCase().replace(/\b(?:kediaman|rumah|bapak|bpk|pak|ibu|bu)\b/g,'').replace(/[^a-z0-9]/g,'');
+ const venue=normalize(e.location);
+ return description.split(/\s*[•·\r\n]+\s*/).filter(part=>{
+  const host=part.match(/^\s*Tuan rumah\s*:\s*(.+?)\s*$/i)?.[1];
+  const name=normalize(host);
+  return !name||!venue||!venue.includes(name);
+ }).join(' · ').trim();
+}
 /* One palette and one alignment grid. The output is an agenda, not a full month grid. */
 function agendaEnd(e){return valid(e.endDate)&&e.endDate>e.date?e.endDate:e.date}
 function agendaOverlaps(e,range){return valid(e.date)&&e.date<=range.last&&agendaEnd(e)>=range.first}
@@ -93,7 +109,7 @@ export function groupSelectedAgenda(range,selected){
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([key,events])=>({date:key.split('|')[0],endDate:key.split('|')[1],events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
 }
 export function drawCalendar(canvas,range,selected,logo=null){
- const W=1200,M=30,C=W-2*M,blue='#0B5DA0',ink='#172B4D',muted='#354357',line='#B6C7D6',tint='#E0EFFA';
+ const W=1200,M=30,C=W-2*M,blue=calendarBlue.primary,ink='#192B46',muted='#526278';
  const p=20,rowGap=14,groupGap=22,cardX=M+p,cardW=C-2*p,timeW=192,timeX=cardX+18,x=timeX+timeW+42,contentW=cardX+cardW-20-x;
  const c=canvas.getContext('2d'),groups=groupSelectedAgenda(range,selected);
  const font=(size,weight=400)=>c.font=weight+' '+size+'px system-ui, sans-serif';
@@ -102,8 +118,7 @@ export function drawCalendar(canvas,range,selected,logo=null){
  const prepared=groups.map(g=>{
   const heading=measure(dateLabel(g),35,700,C-2*p-44);
   const entries=g.events.map(e=>{
-   // Suppress only the automatically generated internal source note, not user descriptions.
-   const description=e.kind==='bank'&&/^Jadwal penimbangan rutin(?: dari Portal Bank Sampah)?\.?$/i.test(e.description)?'':e.description;
+   const description=calendarDescription(e);
    const titleLines=measure(e.title,38,750,contentW);
    const descLines=description?measure(description,32,400,contentW):[];
    const locLines=measure(e.location||'Lokasi menyusul',32,600,contentW-42);
@@ -122,9 +137,9 @@ export function drawCalendar(canvas,range,selected,logo=null){
   c.beginPath();c.roundRect(xx,yy,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}
  };
  const text=(value,xx,yy,size,weight,color=ink)=>{font(size,weight);c.fillStyle=color;c.fillText(value,xx,yy)};
- const rule=(xx,yy,xx2,yy2)=>{c.strokeStyle=line;c.lineWidth=1.5;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx2,yy2);c.stroke()};
- const pin=(xx,yy)=>{
-  c.save();c.translate(xx,yy);c.scale(1.25,1.25);c.fillStyle=blue;c.beginPath();c.moveTo(12,25);c.bezierCurveTo(8,19,2,14,2,9);c.bezierCurveTo(2,-4,22,-4,22,9);c.bezierCurveTo(22,14,16,19,12,25);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(12,9,3.5,0,Math.PI*2);c.fill();c.restore();
+ const rule=(xx,yy,xx2,yy2,color)=>{c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx2,yy2);c.stroke()};
+ const pin=(xx,yy,color)=>{
+  c.save();c.translate(xx,yy);c.scale(1.25,1.25);c.fillStyle=color;c.beginPath();c.moveTo(12,25);c.bezierCurveTo(8,19,2,14,2,9);c.bezierCurveTo(2,-4,22,-4,22,9);c.bezierCurveTo(22,14,16,19,12,25);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(12,9,3.5,0,Math.PI*2);c.fill();c.restore();
  };
  const brandX=M+(logo?96:0);
  if(logo)c.drawImage(logo,M,25,80,80);
@@ -143,9 +158,10 @@ export function drawCalendar(canvas,range,selected,logo=null){
   g.heading.forEach((t,i)=>text(t,cardX+22,y+p+40+i*43,35,700,'#fff'));
   let ey=y+p+g.headingH+16;
   for(const e of g.entries){
-   rounded(cardX,ey,cardW,e.height,14,'#fff',line);
+   const palette=e.kind==='bank'?calendarGreen:calendarBlue;
+   rounded(cardX,ey,cardW,e.height,14,'#fff',palette.accent);
    const timeH=e.numeric?96:Math.max(68,e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
-   rounded(timeX,ty,timeW,timeH,12,tint);
+   rounded(timeX,ty,timeW,timeH,12,palette.soft);
    c.textAlign='center';
    if(e.numeric){
     const value=e.timeLines[0],unit='WIB',gap=7;
@@ -162,16 +178,16 @@ export function drawCalendar(canvas,range,selected,logo=null){
     font(valueSize,750);const metrics=c.measureText(value);
     const baseline=ty+32+((metrics.actualBoundingBoxAscent||valueSize*.75)-(metrics.actualBoundingBoxDescent||0))/2;
     const left=timeX+(timeW-vw-gap-uw)/2;
-    c.textAlign='left';text(value,left,baseline,valueSize,750);text(unit,left+vw+gap,baseline,unitSize,650);
-    c.textAlign='center';text('s.d. selesai',timeX+timeW/2,ty+77,24,500,muted);
+    c.textAlign='left';text(value,left,baseline,valueSize,750,palette.dark);text(unit,left+vw+gap,baseline,unitSize,650,palette.dark);
+    c.textAlign='center';text('s.d. selesai',timeX+timeW/2,ty+77,24,500,palette.dark);
    }
-   else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650))}
-   c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16);
+   else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650,palette.dark))}
+   c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16,palette.line);
    let cy=ey+16;
-   for(const t of e.titleLines){text(t,x,cy+36,38,750);cy+=46}
+   for(const t of e.titleLines){text(t,x,cy+36,38,750,e.kind==='bank'?palette.dark:ink);cy+=46}
    if(e.descLines.length){cy+=8;for(const t of e.descLines){text(t,x,cy+31,32,400,muted);cy+=39}}
-   cy+=10;pin(x,cy+3);
-   for(const t of e.locLines){text(t,x+42,cy+31,32,600,ink);cy+=39}
+   cy+=10;pin(x,cy+3,palette.primary);
+   for(const t of e.locLines){text(t,x+42,cy+31,32,600,palette.dark);cy+=39}
    ey+=e.height+rowGap;
   }
   y+=g.height+groupGap;
