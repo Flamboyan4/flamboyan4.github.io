@@ -351,33 +351,40 @@
  }
  /* Operational allocation summary: four funds, three receipt methods. */
  #tab-riwayat #iuran-quick-summary{width:100%;max-width:100%;padding:10px 12px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;box-sizing:border-box;container-type:inline-size}
- #tab-riwayat #iuran-quick-summary .iuran-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
- #iuran-quick-summary .iq-head-copy{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;min-width:0}
- #iuran-quick-summary #iq-receipt-range{color:#64748B;font-size:12px;line-height:1.25;white-space:nowrap}
+ #tab-riwayat #iuran-quick-summary .iuran-quick-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 12px;margin-bottom:8px}
+ #iuran-quick-summary .iuran-quick-title{grid-column:1;grid-row:1;white-space:nowrap}
+ #iuran-quick-summary #iq-receipt-range{grid-column:2;grid-row:1;color:#64748B;font-size:12px;line-height:1.25;white-space:nowrap}
+ #iuran-quick-summary .iq-header-total{grid-column:3;grid-row:1;justify-self:end;color:#2451B8;font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+ #iuran-quick-summary .iuran-quick-head>:is(.iuran-quick-note,#f4-book-unpaid-toggle){grid-column:4;grid-row:1;justify-self:end}
  #iuran-quick-summary .iq-recap-grid{border:1px solid #DCE3EC;border-radius:8px;overflow:hidden;background:#fff;min-width:0}
- #iuran-quick-summary .iq-amount-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
- #iuran-quick-summary .iq-pos-grid{border-top:1px solid #DCE3EC}
- #iuran-quick-summary .iq-amount{display:grid;align-content:center;gap:3px;min-width:0;min-height:47px;padding:6px 8px;box-sizing:border-box;line-height:1.2}
+ #iuran-quick-summary .iq-amount-grid{display:grid;min-width:0}
+ #iuran-quick-summary .iq-method-grid{grid-template-columns:repeat(3,minmax(0,1fr));background:#F7F9FC}
+ #iuran-quick-summary .iq-pos-grid{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #B8C6D6}
+ #iuran-quick-summary .iq-amount{display:grid;align-content:center;gap:3px;min-width:0;padding:6px 9px;box-sizing:border-box;line-height:1.2}
  #iuran-quick-summary .iq-amount-grid>.iq-amount+.iq-amount{border-left:1px solid #DCE3EC}
  #iuran-quick-summary .iq-amount[hidden]{display:none}
  #iuran-quick-summary .iq-amount span{color:#526278;font-size:12px;font-weight:600;white-space:nowrap}
  #iuran-quick-summary .iq-amount strong{color:#192B46;font-size:15px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
- #iuran-quick-summary .iq-total-cell{background:#F2F6FF}
- #iuran-quick-summary .iq-total-cell span,#iuran-quick-summary .iq-total-cell strong{color:#2451B8}
  #iuran-quick-summary .iq-extra-wallet{border-top:1px solid #DCE3EC;grid-template-columns:1fr auto;align-items:center}
  @container (min-width:760px){
-  #iuran-quick-summary .iq-amount{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:43px;padding:8px 12px}
+  #iuran-quick-summary .iq-amount{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px}
   #iuran-quick-summary .iq-amount strong{font-size:16px;text-align:right}
  }
+ @container (max-width:759px){
+  #tab-riwayat #iuran-quick-summary .iuran-quick-head{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
+  #iuran-quick-summary .iq-header-total{grid-column:2;grid-row:1;font-size:16px}
+  #iuran-quick-summary #iq-receipt-range{grid-column:1;grid-row:2;font-size:11px}
+  #iuran-quick-summary .iuran-quick-head>:is(.iuran-quick-note,#f4-book-unpaid-toggle){grid-column:2;grid-row:2}
+ }
  @container (max-width:559px){
-  #iuran-quick-summary .iq-head-copy{display:grid;gap:3px}
-  #iuran-quick-summary .iq-amount-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #iuran-quick-summary .iq-amount-grid>.iq-amount:nth-child(3){border-left:0}
-  #iuran-quick-summary .iq-amount-grid>.iq-amount:nth-child(n+3){border-top:1px solid #DCE3EC}
-  #iuran-quick-summary .iq-pos-grid{border-top-color:#B8C6D6}
-  #iuran-quick-summary .iq-amount{min-height:43px;padding:5px 9px;gap:2px}
-  #iuran-quick-summary .iq-amount span{font-size:12px}
-  #iuran-quick-summary .iq-amount strong{font-size:15px}
+  #iuran-quick-summary .iq-amount{padding:5px 3px;gap:3px;text-align:center}
+  #iuran-quick-summary .iq-amount span{font-size:11px;letter-spacing:-.15px}
+  #iuran-quick-summary .iq-amount strong{font-size:14px;letter-spacing:-.35px}
+ }
+ @container (max-width:319px){
+  #iuran-quick-summary .iq-pos-grid .iq-amount{padding-inline:2px}
+  #iuran-quick-summary .iq-pos-grid .iq-amount span{font-size:10.5px;letter-spacing:-.3px}
+  #iuran-quick-summary .iq-pos-grid .iq-amount strong{font-size:13px;letter-spacing:-.4px}
  }
  #iuran-quick-summary .iq-wallet-transactions{margin:0 0 8px;padding:0;border:0;background:transparent}
  #iuran-quick-summary .iq-wallet-transactions>summary{color:#2451B8;font-size:13px;font-weight:600;cursor:pointer;padding:7px 0}

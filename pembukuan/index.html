@@ -1906,7 +1906,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261209-neutral-surface-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261210-book-recap-mobile-v7">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261210-book-recap-two-rows-v8">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261209-neutral-surface-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2609,9 +2609,9 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <div id="riwayat-status" class="hidden mb-3 rounded-xl border px-4 py-3 text-sm"></div>
 
       <section id="iuran-quick-summary" class="iuran-quick-summary mb-3" aria-label="Rekap penerimaan iuran">
-        <div class="iuran-quick-head"><div class="iq-head-copy"><div class="iuran-quick-title">Penerimaan Bulan Ini</div><span id="iq-receipt-range">—</span></div><span class="iuran-quick-note"></span></div>
+        <div class="iuran-quick-head"><div class="iuran-quick-title">Penerimaan Bulan Ini</div><div class="iq-header-total">Rp <strong id="iq-total">—</strong></div><span id="iq-receipt-range">—</span><span class="iuran-quick-note"></span></div>
         <div class="iq-recap-grid" aria-label="Penerimaan iuran, nominal dalam rupiah">
-          <div class="iq-amount-grid iq-method-grid" aria-label="Total dan metode pembayaran"><div class="iq-amount iq-total-cell"><span>Total masuk</span><strong id="iq-total">—</strong></div><div class="iq-amount"><span>Cash</span><strong id="iq-cash">—</strong></div><div class="iq-amount"><span>QRIS</span><strong id="iq-qris">—</strong></div><div class="iq-amount"><span>Mandiri</span><strong id="iq-mandiri">—</strong></div></div>
+          <div class="iq-amount-grid iq-method-grid" aria-label="Dompet penerimaan"><div class="iq-amount"><span>Cash</span><strong id="iq-cash">—</strong></div><div class="iq-amount"><span>QRIS</span><strong id="iq-qris">—</strong></div><div class="iq-amount"><span>Mandiri</span><strong id="iq-mandiri">—</strong></div></div>
           <div class="iq-amount-grid iq-pos-grid" aria-label="Pos penerimaan"><div class="iq-amount"><span>Setoran RT</span><strong id="iq-rt">—</strong></div><div class="iq-amount"><span>Kebersihan</span><strong id="iq-cleaning">—</strong></div><div class="iq-amount"><span>Kas Lorong</span><strong id="iq-kas">—</strong></div><div class="iq-amount"><span>Arisan</span><strong id="iq-arisan">—</strong></div></div>
           <div class="iq-amount iq-extra-wallet" hidden data-iq-other-wallet><span>Metode lainnya</span><strong id="iq-other">—</strong></div>
         </div>
