@@ -922,6 +922,37 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
   return {matrix,walletTotals,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
     totals:{rt:sum('rt'),cleaning:sum('cleaning'),kas:sum('kas'),arisan:sum('arisan')}};
 }
+// Compare actual cash receipts with the former obligation-month allocation basis.
+function f4CashReceiptComparison(period,bounds,oldServer,current){
+  if(!current||!oldServer?.totals||!period||period.level==='date')return null;
+  const calendar=f4IuranReceiptBounds(period,'calendar');if(!calendar)return null;
+  const lo=calendar.from.slice(0,7),hi=calendar.to.slice(0,7);
+  const all=DATA.riwayat||[];
+  // Old obligation-month amounts can have been received before the selected dates.
+  // A capped history is insufficient to prove all earlier prepayments.
+  if(all.length>=1000)return null;
+  let before=0,after=0;const changes=[];
+  for(const row of all){
+    if(row.status!=='AKTIF'||!/(cash|tunai)/i.test(String(row.metode||'')))continue;
+    const date=String(row.tanggalIso||row.tanggal||'').slice(0,10);
+    if(!Array.isArray(row.alokasi))return null;
+    let oldAmount=0;const months=new Set();
+    for(const item of row.alokasi){
+      if(String(item.status||'aktif').toLowerCase()!=='aktif')continue;
+      const value=Number(item.nominal??item.jumlahRp),year=Number(item.tahun),month=Number(item.bulan);
+      if(!Number.isSafeInteger(value)||value<0||!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)return null;
+      const key=year+'-'+String(month).padStart(2,'0');
+      if(value)months.add(key);
+      if(key>=lo&&key<=hi)oldAmount+=value;
+    }
+    const newAmount=f4IuranReceiptMatches(row,bounds)?Number(row.totalDiterima):0;
+    if(!Number.isSafeInteger(newAmount)||newAmount<0)return null;
+    before+=oldAmount;after+=newAmount;
+    if(newAmount!==oldAmount)changes.push({date,name:row.nama||'—',oldAmount,newAmount,delta:newAmount-oldAmount,months:[...months].sort().join(', ')});
+  }
+  if(before!==Number(oldServer.totals.cash)||after!==current.walletTotals.cash)return null;
+  return {before,after,delta:after-before,changes};
+}
 function renderIuranQuickSummary(data){
   const doc=__f4.globals.document,box=doc.getElementById('iuran-quick-summary');if(!box)return;
   if(data)IURAN_QUICK_DATA=data;
@@ -958,6 +989,24 @@ function renderIuranQuickSummary(data){
     const count=box.querySelector('[data-iq-count="'+wallet+'"]');if(count)count.textContent='Cek transaksi ('+rows.length+')';
     if(!rows.length){const li=doc.createElement('li');li.textContent=v?'Tidak ada penerimaan.':'Data belum terverifikasi.';list.append(li);}
   }
+  const compare=doc.getElementById('iq-cash-comparison'),compareRows=doc.getElementById('iq-cash-differences');
+  if(compare&&compareRows){
+    compare.hidden=period?.level==='date';
+    const audit=f4CashReceiptComparison(period,bounds,IURAN_QUICK_DATA?.oldBasis,v);
+    put('iq-cash-before',audit?.before);put('iq-cash-after',audit?.after);
+    const delta=doc.getElementById('iq-cash-delta');
+    if(delta)delta.textContent=audit?(audit.delta>0?'+':audit.delta<0?'−':'')+money(Math.abs(audit.delta)):'—';
+    compareRows.replaceChildren();
+    if(audit?.changes.length){
+      for(const row of audit.changes){
+        const li=doc.createElement('li'),copy=doc.createElement('span'),name=doc.createElement('strong'),info=doc.createElement('small'),amount=doc.createElement('b');
+        name.textContent=row.name;
+        info.textContent=(row.date?short(row.date,true):'Tanggal tidak tersedia')+' · '+money(row.oldAmount)+' → '+money(row.newAmount)+(row.months?' · Iuran '+row.months:'');
+        amount.textContent=(row.delta>0?'+':'−')+money(Math.abs(row.delta));
+        copy.append(name,info);li.append(copy,amount);compareRows.append(li);
+      }
+    }else{const li=doc.createElement('li');li.textContent=audit?'Tidak ada selisih dasar periode.':'Pembanding belum terverifikasi; jangan gunakan untuk koreksi kas.';compareRows.append(li);}
+  }
   const warning=doc.getElementById('iq-selisih-card');if(warning)warning.hidden=!v?.unallocated;
   put('iq-selisih',v?.unallocated);
   const note=doc.getElementById('iq-data-note');if(note){
@@ -970,10 +1019,14 @@ async function loadIuranQuickSummary(){
   IURAN_QUICK_DATA=null;renderIuranQuickSummary();
   if(!bounds)return;
   try{
-    const r=await jsonp(APPS_SCRIPT_URL,{action:'iuranquicksummary',periodLevel:'date',periodFrom:bounds.from,periodTo:bounds.to,t:__f4.globals.Date.now()});
+    const period=__f4.window.UPR?.state?.('history-iuran'),stamp=__f4.globals.Date.now();
+    const [r,old]=await __f4.globals.Promise.all([
+      jsonp(APPS_SCRIPT_URL,{action:'iuranquicksummary',periodLevel:'date',periodFrom:bounds.from,periodTo:bounds.to,t:stamp}),
+      period&&period.level!=='date'?jsonp(APPS_SCRIPT_URL,{action:'iuranquicksummary',periodLevel:period.level,periodFrom:period.from,periodTo:period.to,t:stamp}).catch(()=>null):null
+    ]);
     if(req!==IURAN_QUICK_REQ)return;
     if(!r||r.status!=='success'||!r.data?.totals)throw new __f4.globals.Error(r?.message||'Rekap tidak tersedia');
-    renderIuranQuickSummary({...r.data,receiptFrom:bounds.from,receiptTo:bounds.to});
+    renderIuranQuickSummary({...r.data,receiptFrom:bounds.from,receiptTo:bounds.to,oldBasis:old?.status==='success'?old.data:null});
   }catch(e){
     if(req!==IURAN_QUICK_REQ)return;
     IURAN_QUICK_DATA=null;renderIuranQuickSummary();
