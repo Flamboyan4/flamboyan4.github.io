@@ -34,6 +34,7 @@ let current=null;
 let activeView="saldo";
 let reviewOpen=null;
 let manageOpen=null;
+let entryOpen=null;
 function showTreasuryNotice(message){
  // Notifikasi hanya pada tindakan pengesahan, tidak tersimpan dan tidak ditampilkan ulang.
  __f4.globals.document.querySelectorAll(".tc-flash").forEach(node=>node.remove());
@@ -431,8 +432,10 @@ function buildReportOptions(target,data){
 
 function buildForm(target,data,refresh){
  const funds=data.catalog.funds.filter(f=>f.active!==false);
- const shell=el("section",__f4.globals.undefined,"tc-panel tc-mutation-panel tc-no-print");
- shell.append(el("h3","Catat transaksi","tc-entry-title"));
+ const shell=el("details",__f4.globals.undefined,"tc-panel tc-mutation-panel tc-no-print");
+ shell.open=entryOpen===null?false:entryOpen;
+ shell.addEventListener("toggle",()=>{entryOpen=shell.open});
+ shell.append(el("summary","Catat mutasi / transaksi manual"));
  const form=el("form",__f4.globals.undefined,"tc-form");
  const action=select([{id:"",name:"Pilih jenis transaksi…"},{id:"incoming",name:"Pemasukan"},{id:"outgoing",name:"Pengeluaran"},{id:"move",name:"Pindah tempat uang"},{id:"allocation",name:"Pindah antarpos"}]);
  action.required=true;
@@ -463,10 +466,6 @@ function buildForm(target,data,refresh){
  }
  function refreshFields(){
   const kind=action.value;
-  originFund.querySelector("span").textContent=kind==="outgoing"||kind==="move"?"Pos dana":"Pos asal";
-  originLoc.querySelector("span").textContent=kind==="outgoing"?"Tempat uang":"Tempat asal";
-  destinationFund.querySelector("span").textContent=kind==="incoming"?"Pos dana":"Pos tujuan";
-  destinationLoc.querySelector("span").textContent=kind==="incoming"?"Tempat uang":"Tempat tujuan";
   originFund.hidden=!kind||kind==="incoming";
   originLoc.hidden=!kind||kind==="incoming";
   destinationFund.hidden=!kind||kind==="outgoing"||kind==="move";
@@ -518,7 +517,7 @@ function buildSources(target,data,refresh){
    return fresh>0&&total>central&&fresh<=total-central;
  }).map(([fund])=>fund));
  const visibleSources=sources.filter(x=>x.type!=="bank"||!bankApprovalFunds.has(x.fund));
- const label=el("h3","Daftar Dana Menunggu");
+ const label=el("h3","Dana dari portal");
  const reload=el("button","Muat Ulang","tc-secondary");reload.type="button";
  reload.onclick=async()=>{reload.disabled=true;try{await refresh()}catch(e){reload.disabled=false}};
  top.append(label,reload);section.append(top);
@@ -548,13 +547,13 @@ function buildSources(target,data,refresh){
   // Transaksi pada tanggal pembukaan wajib diperiksa sendiri.
   if(src.type!=="bank"&&src.id&&src.fund&&__f4.globals.Number.isFinite((0,__f4.globals.Number)(src.amountRp))&&(0,__f4.globals.Number)(src.amountRp)!==0&&!sameDay){
    bulkCandidates.push({
-    fundId:src.fund,pick,nominal:__f4.globals.Math.abs((0,__f4.globals.Number)(src.amountRp)),
+    fundId:src.fund,pick,nominal:(0,__f4.globals.Number)(src.amountRp),
     note:src.sourceLabel,
     payload:()=>({action:"link",sourceType:src.type,sourceId:src.id,
      expectedAmountRp:src.amountRp,expectedFundId:src.fund,location:pick.value})
    });
   }
-  const save=el("button","Periksa & Sahkan","tc-primary");save.type="button";
+  const save=el("button","Sahkan","tc-primary");save.type="button";
   save.onclick=async()=>{
    if(!pick.value){status.textContent="Pilih tempat uang yang benar dahulu.";pick.focus();return}
    const question="Sahkan "+rp(__f4.globals.Math.abs(src.amountRp))+" dari "+src.sourceLabel+
@@ -654,84 +653,62 @@ function buildSources(target,data,refresh){
   }
   section.append(hidden);
  }
- // Satu aksi pengesahan untuk beberapa dana yang sudah diperiksa bersama.
- // Tidak ada transaksi yang disahkan otomatis saat halaman dimuat.
+ // One approval for ready sources only. Unknown locations remain pending.
+ // Source amounts, identity, and server-side reconciliation are unchanged.
  if(bulkCandidates.length>=2){
-  const bar=el("div",__f4.globals.undefined,"tc-bulk-bar");
-  const intro=el("div",__f4.globals.undefined,"tc-bulk-intro");
-  intro.append(el("strong","Sahkan Bersama ("+bulkCandidates.length+")"),
-   el("small","Pilih lokasi uang dan periksa nominal sebelum mengesahkan."));
-  const group=el("div",__f4.globals.undefined,"tc-bulk-actions");
-  const where=select([
-   {id:"",name:"Tempat untuk semua…"},
-   {id:"cash",name:"Cash masing-masing pos"},
-   {id:"qris",name:"QRIS"},
-   {id:"mandiri",name:"Mandiri"}
-  ]);
-  where.setAttribute("aria-label","Tempat penyimpanan semua dana");
-  where.onchange=()=>{
-   if(!where.value)return;
-   const invalid=bulkCandidates.filter(x=>{
-    const fund=funds.get(x.fundId);
-    const dest=where.value==="cash"?fund?.cash:where.value;
-    return !dest||![...x.pick.options].some(o=>o.value===dest);
-   });
-   if(invalid.length){
-    status.textContent="Lokasi tersebut tidak tersedia untuk "+invalid.length+" pos. Pilih tempat satu per satu.";
-    where.value="";return;
-   }
-   for(const x of bulkCandidates){
-    x.pick.value=where.value==="cash"?funds.get(x.fundId).cash:where.value;
-   }
-   status.textContent="";
+  const bar=el("div",undefined,"tc-bulk-bar");
+  const intro=el("div",undefined,"tc-bulk-intro");
+  const headline=el("strong",""),hint=el("small","");
+  intro.append(headline,hint);
+  const group=el("div",undefined,"tc-bulk-actions");
+  const approve=el("button","Sahkan yang siap","tc-primary");approve.type="button";
+  const unsafe=warnings.length>0||(data.bankCoverageWarnings||[]).length>0||data.sourcePartial;
+  const ready=()=>bulkCandidates.filter(x=>x.pick.value&&[...x.pick.options].some(o=>o.value===x.pick.value&&o.value));
+  const moneySummary=entries=>{
+   const incoming=entries.reduce((sum,x)=>sum+Math.max(0,x.nominal),0);
+   const outgoing=entries.reduce((sum,x)=>sum+Math.max(0,-x.nominal),0);
+   return [incoming?"Masuk "+rp(incoming):"",outgoing?"Keluar "+rp(outgoing):""].filter(Boolean).join(" · ");
   };
-  const approve=el("button","Sahkan "+bulkCandidates.length+" Dana","tc-primary");
-  approve.type="button";
-  const unsafe=warnings.length||(data.bankCoverageWarnings||[]).length||data.sourcePartial;
-  if(unsafe){
-   approve.disabled=true;
-   approve.title="Ada peringatan atau daftar belum lengkap. Periksa satu per satu.";
-   intro.append(el("small","Perlu audit data sebelum pengesahan bersama.","tc-source-warning"));
+  let submitting=false,stale=false;
+  function sync(){
+   const entries=ready(),count=entries.length,waiting=bulkCandidates.length-count;
+   headline.textContent=count+" dana siap diperiksa";
+   hint.textContent=unsafe?"Ada peringatan data. Periksa masing-masing dana.": [moneySummary(entries),waiting?waiting+" belum dipilih tempatnya":"",count?"Pastikan lokasi uang benar.":""].filter(Boolean).join(" · ");
+   approve.textContent=count?"Sahkan "+count+" dana":"Sahkan yang siap";
+   approve.disabled=!!unsafe||submitting||stale||!count;
   }
-  let submitting=false;
+  for(const x of bulkCandidates)x.pick.addEventListener("change",sync);
   approve.onclick=async()=>{
    if(submitting||approve.disabled)return;
-   const missing=bulkCandidates.filter(x=>!x.pick.value);
-   if(missing.length){
-    status.textContent="Pilih tempat uang untuk "+missing.length+" dana dahulu.";
-    where.focus();return;
-   }
-   const count=bulkCandidates.length;
-   const total=bulkCandidates.reduce((sum,x)=>sum+x.nominal,0);
-   const summary=bulkCandidates.map(x=>
-    "• "+x.note+" — "+rp(x.nominal)+" ("+
-    ([...x.pick.options].find(o=>o.value===x.pick.value)?.textContent||x.pick.value)+")"
-   ).join("\n");
-   if(!await askConfirm("Sahkan "+count+" dana dengan total "+rp(total)+"?\n\n"+
-     summary+"\n\nPastikan uang sudah diterima dan belum pernah dihitung. "+
-     "Masing-masing tetap memiliki jejak transaksi."))return;
-   submitting=true;approve.disabled=true;where.disabled=true;
+   const entries=ready();
+   if(!entries.length)return;
+   const snapshot=entries.map(x=>({payload:x.payload(),note:x.note,nominal:x.nominal,where:[...x.pick.options].find(o=>o.value===x.pick.value)?.textContent||x.pick.value}));
+   const controls=[...section.querySelectorAll("button,select,input")].map(n=>[n,n.disabled]);
+   submitting=true;sync();
+   for(const [n] of controls)n.disabled=true;
+   const unlock=()=>{for(const [n,disabled] of controls)if(n.isConnected)n.disabled=disabled;submitting=false;sync()};
+   const summary=snapshot.map(x=>"• "+x.note+" — "+(x.nominal<0?"Keluar ":"Masuk ")+rp(Math.abs(x.nominal))+" ("+x.where+")").join("\n");
+   let confirmed=false;
+   try{confirmed=await askConfirm("Sahkan "+snapshot.length+" dana yang siap?\n"+moneySummary(snapshot)+"\n\n"+summary+"\n\nPastikan uang sudah diterima/dikeluarkan dan belum pernah dihitung.")}catch(e){status.textContent=e.message}
+   if(!confirmed||!section.isConnected){unlock();return}
    let completed=0,error=null;
-   for(const entry of bulkCandidates){
-    status.textContent="Mengesahkan "+(completed+1)+"/"+count+"…";
-    try{await post(entry.payload());completed++}
-    catch(e){error=e;break}
+   for(const entry of snapshot){
+    status.textContent="Mengesahkan "+(completed+1)+"/"+snapshot.length+"…";
+    try{await post(entry.payload);completed++}catch(e){error=e;break}
    }
-   if(completed){
-    try{await refresh()}
-    catch(e){error=error||e}
-   }
+   stale=true;
+   try{await refresh()}catch(e){error=error||e}
    if(error){
-    const message="Berhasil "+completed+" dari "+count+
-     " dana; sisanya belum disahkan. Periksa saldo dan muat ulang sebelum mencoba lagi. "+
-     (error.message||(0,__f4.globals.String)(error));
-    if(completed)showMessage(message);
-    else status.textContent=message;
-    if(!completed){submitting=false;approve.disabled=false;where.disabled=false}
-   }else showTreasuryNotice(count+" dana berhasil disahkan, masing-masing tercatat terpisah.");
+    const message="Berhasil "+completed+" dari "+snapshot.length+" dana. Periksa hasil terbaru sebelum mencoba lagi. "+(error.message||String(error));
+    if(section.isConnected)status.textContent=message;else if(main.querySelector(".tc-center"))showMessage(message);
+   }else if(section.isConnected){status.textContent=completed+" dana tersimpan."}
+   else if(main.querySelector(".tc-center"))showTreasuryNotice(completed+" dana berhasil disahkan.");
+   if(stale&&section.isConnected){for(const [n] of controls)n.disabled=true;reload.disabled=false;return}
+   unlock();
   };
-  group.append(where,approve);bar.append(intro,group);
+  group.append(approve);bar.append(intro,group);
   section.insertBefore(bar,section.querySelector(".tc-bank-reconcile")||list);
+  sync();
  }
  section.append(status);target.append(section);
 }
@@ -881,11 +858,12 @@ function render(data){
  const mandiri=balances.filter(x=>x.location_id==="mandiri").reduce((n,x)=>n+(0,__f4.globals.Number)(x.amount_rp||0),0);
  const catalog=data.catalog.funds||[];
  const metrics=el("div",__f4.globals.undefined,"tc-overview");
- const total=card("Total dana",rp(data.totalRp),"");total.classList.add("tc-total-funds");metrics.append(total);
- const places=el("div",__f4.globals.undefined,"tc-place-balances");
- places.setAttribute("aria-label","Saldo menurut tempat uang");
- places.append(card("Cash",rp(cash),""),card("QRIS",rp(qris),""),card("Mandiri",rp(mandiri),""));
- metrics.append(places);
+ metrics.append(
+  card("Total Dana",rp(data.totalRp),"Seluruh program"),
+  card("Cash",rp(cash),"Uang tunai"),
+  card("QRIS",rp(qris),"Belum cair"),
+  card("Mandiri",rp(mandiri),"Di rekening")
+ );
  const reviewCount=pendingTreasuryCount(data);
  const reviewWarnings=(data.sourceWarnings||[]).length+(data.bankCoverageWarnings||[]).length;
  const hasReview=reviewCount>0||reviewWarnings>0;
@@ -893,7 +871,7 @@ function render(data){
  const views=[
   {id:"saldo",name:"Saldo",icon:"cash.svg"},
   {id:"transaksi",name:"Transaksi",icon:"pay.svg"},
-  {id:"laporan",name:"Riwayat",icon:"book.svg"}
+  {id:"laporan",name:"Laporan",icon:"book.svg"}
  ];
  const nav=el("div",__f4.globals.undefined,"tc-view-nav");
  nav.setAttribute("role","tablist");
@@ -950,13 +928,6 @@ function render(data){
  // Saldo: daftar ringkas, rincian hanya saat satu pos dibuka.
  const saldo=viewPanels.saldo;
  saldo.append(metrics);
- if(hasReview){
-  const pending=el("button",undefined,"tc-review-alert");pending.type="button";
-  const copy=el("span");copy.append(el("strong",reviewCount>0?reviewCount+" dana perlu diperiksa":"Ada perubahan dana yang perlu diperiksa"));
-  pending.append(copy,tcSvgIcon("chevron-right"));
-  pending.onclick=()=>{switchView("transaksi",false);const fold=viewPanels.transaksi.querySelector(".tc-review-fold");if(fold){fold.open=true;fold.querySelector("summary")?.focus({preventScroll:true});fold.scrollIntoView({block:"nearest"})}};
-  saldo.append(pending);
- }
  const saldoGrid=el("div",__f4.globals.undefined,"tc-saldo-layout");
  saldo.append(saldoGrid);
  const ownership=el("section",__f4.globals.undefined,"tc-panel tc-ownership");
@@ -968,17 +939,20 @@ function render(data){
   const ownCash=amount(balances,f.id,f.cash),ownQris=amount(balances,f.id,"qris");
   const ownBank=amount(balances,f.id,"mandiri");
   return {f,cash:ownCash,qris:ownQris,mandiri:ownBank,total:ownCash+ownQris+ownBank};
- }).filter(x=>x.cash!==0||x.qris!==0||x.mandiri!==0||(x.f.kind==="custom"&&x.f.active!==false));
+ }).filter(x=>x.total!==0||(x.f.kind==="custom"&&x.f.active!==false));
  for(const x of rows){
-  const item=el("div",undefined,"tc-fund-balance");
-  const summary=el("div",undefined,"tc-fund-balance-summary");
-  const label=el("span",undefined,"tc-balance-name");
+  const item=el("details",__f4.globals.undefined,"tc-fund-balance");
+  const summary=el("summary",__f4.globals.undefined,"tc-fund-balance-summary");
+  const label=el("span",__f4.globals.undefined,"tc-balance-name");
   label.append(el("strong",x.f.name));
   if(x.f.active===false)label.append(el("small","Arsip"));
-  const right=el("span",undefined,"tc-balance-total");
+  const right=el("span",__f4.globals.undefined,"tc-balance-total");
   right.append(el("strong",rp(x.total)));
+  const caret=el("span",__f4.globals.undefined,"tc-balance-caret");caret.setAttribute("aria-hidden","true");
+  caret.append(tcSvgIcon('chevron-right'));
+  right.append(caret);
   summary.append(label,right);item.append(summary);
-  const split=el("div",undefined,"tc-balance-breakdown");
+  const split=el("div",__f4.globals.undefined,"tc-balance-breakdown");
   for(const [name,value] of [["Cash",x.cash],["QRIS",x.qris],["Mandiri",x.mandiri]]){
    const sub=el("div");sub.append(el("span",name),el("strong",rp(value)));split.append(sub);
   }
@@ -990,20 +964,21 @@ function render(data){
  // Transaksi: satu tempat untuk pencatatan dan pemeriksaan dana.
  const transaksi=viewPanels.transaksi;
  const transaksiGrid=el("div",__f4.globals.undefined,"tc-transaksi-layout");
- // Periksa dana only when requested; entry stays directly accessible.
- let reviewFold=null;
+ // Pemeriksaan dana didahulukan; form pencatatan dan riwayat berada di bawahnya.
  if(hasReview||(data.excludedSources||[]).length||(data.bankSourceBalances||[]).some(x=>(0,__f4.globals.Number)(x.amountRp)!==0)){
   const fold=el("details",__f4.globals.undefined,"tc-review-fold");
-  fold.open=reviewOpen===true;reviewFold=fold;
+  fold.open=reviewOpen===null?hasReview:reviewOpen;
   const summary=el("summary",__f4.globals.undefined);
   const title=el("strong",reviewCount>0?"Periksa Dana ("+reviewCount+")":"Pemeriksaan Dana");
-  const info=el("span","","tc-review-hint");info.hidden=true;
+  const info=el("span",hasReview?"Ada dana yang perlu diperiksa · Klik untuk melihat":"Lihat catatan pemeriksaan","tc-review-hint");
   summary.append(title,info);fold.append(summary);
   fold.addEventListener("toggle",()=>{
    reviewOpen=fold.open;
+   info.textContent=fold.open?"Ketuk judul untuk menutup":
+    hasReview?"Ada dana yang perlu diperiksa · Klik untuk melihat":"Lihat catatan pemeriksaan";
   });
   buildSources(fold,data,refresh);
-
+  transaksi.append(fold);
  }else reviewOpen=null;
  transaksi.append(transaksiGrid);
  buildForm(transaksiGrid,data,refresh);
@@ -1027,7 +1002,6 @@ function render(data){
   }
  }else recent.append(el("p","Belum ada transaksi setelah saldo awal.","tc-muted"));
  transaksiGrid.append(recent);
- if(reviewFold)transaksi.append(reviewFold);
 
  // Pengelolaan pos di bawah daftar saldo, dibuka sesuai kebutuhan.
  const fundManage=el("details",__f4.globals.undefined,"tc-fund-manage");
@@ -1041,11 +1015,9 @@ function render(data){
  const laporan=viewPanels.laporan;
  const reportTop=el("div",__f4.globals.undefined,"tc-report-top");
  laporan.append(reportTop);
- const downloads=el("details",undefined,"tc-report-downloads");
- downloads.append(el("summary","Unduh laporan"));
- buildReportOptions(downloads,data);reportTop.append(downloads);
+ buildReportOptions(reportTop,data);
  const history=el("section",__f4.globals.undefined,"tc-panel tc-history-panel");
- history.append(el("h3","Riwayat transaksi"));
+ history.append(el("h3","Riwayat Transaksi"));
  const opening=openingSummary(data);
  const opened=el("details",__f4.globals.undefined,"tc-opening-recap");
  const openingTitle=el("summary",__f4.globals.undefined,"tc-opening-summary");
@@ -1078,7 +1050,7 @@ function render(data){
  reportTop.append(opened);
  const historyRows=entries.map(x=>[formatDate(x.date),x.kindName,x.from,x.to,rp(x.amount),x.note]);
  if(historyRows.length){
-  simpleTable(history,["No","Tanggal","Jenis","Dari","Ke","Nominal","Keterangan"],historyRows.map((row,i)=>[String(i+1),...row]),"tc-history-table");
+  simpleTable(history,["Tanggal","Jenis","Dari","Ke","Nominal","Keterangan"],historyRows,"tc-history-table");
   const mobileHistory=el("div",__f4.globals.undefined,"tc-mobile-history");
   mobileHistory.setAttribute("aria-label","Daftar riwayat transaksi");
   for(const x of entries){
