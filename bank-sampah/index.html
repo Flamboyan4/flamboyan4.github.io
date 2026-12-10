@@ -725,7 +725,7 @@ z-index:48
       .v22-edit-row{flex-wrap:wrap}.v22-edit-row select{width:100%}
     }
   /* v23 canonical owner: akun warga + harga barang, ringan pada HP dan PC. */
-#pageAdmin .v23-accounts,#pageMaster .f4-master-list{
+#pageAdmin .v23-accounts{
  min-width:0;margin:0;background:#fff;border:1px solid #e1ebe4;border-radius:16px;overflow:hidden
 }
 #pageAdmin .v23-account-tools,#pageMaster .f4-master-tools{
@@ -749,7 +749,7 @@ z-index:48
  background:#edf6ea;border-radius:999px;color:#3e6f4e;
  font-size:11px;line-height:1.2;font-weight:750
 }
-#pageAdmin #v23AccountRows,#pageMaster .f4-master-rows{min-width:0;padding:0 14px}
+#pageAdmin #v23AccountRows{min-width:0;padding:0 14px}
 #pageAdmin .v23-account-row,#pageMaster .f4-master-row{
  min-width:0;margin:0;padding:0;background:#fff;
  border:0;border-bottom:1px solid #e9f0ea;border-radius:0;box-shadow:none
@@ -764,7 +764,7 @@ z-index:48
 #pageAdmin .v23-account-identity,#pageMaster .f4-master-identity{
  display:grid;gap:3px;min-width:0;flex:1
 }
-#pageAdmin .v23-account-identity strong,#pageMaster .f4-master-identity strong{
+#pageAdmin .v23-account-identity strong{
  display:block;color:#1f4834;font-size:13.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere
 }
 #pageAdmin .v23-account-identity small,#pageMaster .f4-master-identity small{
@@ -779,15 +779,15 @@ z-index:48
 }
 #pageAdmin .v23-account-row[data-active="false"] .v23-account-state{color:#9e7730}
 #pageAdmin .v23-account-row[data-active="false"] .v23-account-state::before{background:#d9a135}
-#pageAdmin .v23-account-chevron,#pageMaster .f4-master-chevron{
+#pageAdmin .v23-account-chevron{
  width:17px;height:17px;flex:none;stroke:#528568;transition:transform .16s
 }
 #pageAdmin .v23-account-row[open] .v23-account-chevron,#pageMaster .f4-master-row[open] .f4-master-chevron{transform:rotate(90deg)}
-#pageAdmin .v23-account-detail,#pageMaster .f4-master-detail{
+#pageAdmin .v23-account-detail{
  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
  padding:10px 3px 14px 49px;border-top:1px dashed #e0ebe3
 }
-#pageAdmin .v23-account-meta,#pageMaster .f4-master-meta{
+#pageAdmin .v23-account-meta{
  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;min-width:0
 }
 #pageAdmin .v23-account-meta>span,#pageMaster .f4-master-meta>span{
@@ -828,53 +828,35 @@ z-index:48
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap
  }
 }
-#pageMaster .f4-master-summary{
- display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;
- padding:7px 1px;list-style:none;cursor:pointer
-}
-#pageMaster .f4-master-group{padding:0;min-width:0}
-#pageMaster .f4-master-group+.f4-master-group{border-top:1px solid #e3ece5}
+/* Harga barang: grouped price catalog, all prices visible; individual details on demand. */
+#pageMaster .f4-master-list{container-type:inline-size;min-width:0;margin:0;background:#fff;border:1px solid #e1ebe4;border-radius:13px;overflow:hidden}
+#pageMaster .f4-master-rows{min-width:0;padding:14px;column-gap:18px}
+#pageMaster .f4-master-group{min-width:0;break-inside:avoid;padding:0;margin:0 0 14px}
+#pageMaster .f4-master-group:last-child{margin-bottom:0}
 #pageMaster .f4-master-group-heading{
- display:flex;align-items:center;justify-content:space-between;
- gap:9px;min-width:0;min-height:48px;padding:10px 4px;
- list-style:none;cursor:pointer
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;
+ padding:8px 10px;background:#EFFAF5;border-radius:8px;min-height:36px
 }
-#pageMaster .f4-master-group-heading::-webkit-details-marker{display:none}
-#pageMaster .f4-master-group-heading::marker{content:""}
-#pageMaster .f4-master-group-heading:focus-visible{outline:2px solid var(--f4-bank-primary,#087c6c);outline-offset:-2px;border-radius:7px}
-#pageMaster .f4-master-group-meta{
- display:inline-flex;align-items:center;gap:9px;flex:none
+#pageMaster .f4-master-group-heading h3{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:700;line-height:1.3;color:#07593F;min-width:0}
+#pageMaster .f4-master-category-icon{width:18px;height:18px;flex:none;display:block;color:#07875E}
+#pageMaster .f4-master-group-meta{display:flex;align-items:center;flex:none}
+#pageMaster .f4-master-group-count{font-size:11px;line-height:1.3;color:#496757;white-space:nowrap;font-weight:500}
+#pageMaster .f4-master-group-list{min-width:0;padding:0 3px}
+#pageMaster .f4-master-summary{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0;padding:9px 2px;list-style:none;cursor:pointer}
+#pageMaster .f4-master-summary::marker{content:""}
+#pageMaster .f4-master-summary:focus-visible{outline:2px solid #07875E;outline-offset:-2px;border-radius:6px}
+#pageMaster .f4-master-identity strong{font-size:13px;font-weight:600;line-height:1.4;color:#153e32}
+#pageMaster .f4-master-amount{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;flex:none;min-width:0}
+#pageMaster .f4-master-amount strong{font-size:14px;font-weight:700;line-height:1.3;color:#07593F;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pageMaster .f4-master-amount small{font-size:10px;color:#496757;white-space:nowrap}
+#pageMaster .f4-master-row[data-priced="false"] .f4-master-amount strong{font-size:11px;color:#8B671C}
+#pageMaster .f4-master-chevron{width:15px;height:15px;flex:none;stroke:#528568;transition:transform .16s}
+#pageMaster .f4-master-detail{display:grid;justify-content:stretch;gap:10px;padding:10px 2px 12px;border-top:1px solid #E5EEE8}
+#pageMaster .f4-master-meta{display:flex;flex-wrap:wrap;gap:8px 14px}
+#pageMaster .f4-master-detail>button{justify-self:start}
+@container (min-width:540px){
+ #pageMaster .f4-master-rows:has(>.f4-master-group:nth-child(2)){columns:2}
 }
-#pageMaster .f4-master-group-chevron{
- width:17px;height:17px;flex:none;stroke:#528568;transition:transform .16s
-}
-#pageMaster .f4-master-group[open]>.f4-master-group-heading .f4-master-group-chevron{transform:rotate(90deg)}
-#pageMaster .f4-master-group[open]>.f4-master-group-heading{border-bottom:1px solid #e6eee8}
-#pageMaster .f4-master-group-heading h3{
- display:flex;align-items:center;gap:8px;margin:0;color:#185d42;
- font-size:13px;line-height:1.3;font-weight:850
-}
-#pageMaster .f4-master-group-heading h3::before{
- content:"";width:7px;height:7px;border-radius:50%;background:var(--f4-bank-primary,#087c6c);flex:none
-}
-#pageMaster .f4-master-group:nth-child(2) .f4-master-group-heading h3::before{background:#287ab0}
-#pageMaster .f4-master-group:nth-child(3) .f4-master-group-heading h3::before{background:#43a047}
-#pageMaster .f4-master-group:nth-child(4) .f4-master-group-heading h3::before{background:#e2ab22}
-#pageMaster .f4-master-group-heading span{
- color:#698578;font-size:10.5px;font-weight:700;white-space:nowrap
-}
-#pageMaster .f4-master-group-list{min-width:0;padding:2px 4px 6px 16px}
-#pageMaster .f4-master-group-list .f4-master-row:last-child{border-bottom:0}
-#pageMaster .f4-master-amount{
- display:grid;justify-items:end;gap:0;flex:none;min-width:0
-}
-#pageMaster .f4-master-amount strong{
- font-size:13px;color:#168359;font-weight:850;
- line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap
-}
-#pageMaster .f4-master-amount small{font-size:10px;color:#7d9084}
-#pageMaster .f4-master-row[data-priced="false"] .f4-master-amount strong{color:#a47829;font-size:11.5px}
-#pageMaster .f4-master-detail{padding-left:3px}
 #pageMaster>.pill-note{
  display:flex;align-items:center;min-height:0;margin:0 0 8px;padding:0;
  border:0;border-radius:0;background:transparent;color:#75877b;
@@ -916,10 +898,11 @@ body.f4-bank-app-admin #dashboardView #pageAdmin .f4-bank-admin-actions svg{
  body.f4-bank-app-admin #dashboardView #pageAdmin>.toolbar{align-items:center;gap:9px;flex-wrap:nowrap}
  body.f4-bank-app-admin #dashboardView #pageAdmin .f4-bank-admin-actions{width:auto;justify-content:flex-end}
  #pageAdmin .v23-account-tools,#pageMaster .f4-master-tools{padding:10px;gap:8px}
- #pageAdmin #v23AccountRows,#pageMaster .f4-master-rows{padding:0 11px}
+ #pageAdmin #v23AccountRows{padding:0 11px}
+ #pageMaster .f4-master-rows{padding:12px 11px}
  #pageAdmin .v23-account-detail{padding-left:1px}
- #pageAdmin .v23-account-summary,#pageMaster .f4-master-summary{gap:8px}
- #pageAdmin .v23-account-identity strong,#pageMaster .f4-master-identity strong{font-size:13px}
+ #pageAdmin .v23-account-summary{gap:8px}
+ #pageAdmin .v23-account-identity strong{font-size:13px}
  #pageAdmin .v23-account-detail>button,#pageMaster .f4-master-detail>button{width:auto}
 }
 
@@ -2241,7 +2224,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261127-first-paint-v5"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261209-bank-public-gallery-layout-v5"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261210-master-catalog-v1"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261128-bank-profile-sidebar-v138"></script>
 <style id="f4-bank-member-search-style">

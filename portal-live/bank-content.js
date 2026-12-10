@@ -439,9 +439,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
       const count=__f4.globals.document.createElement('span');count.id='f4MasterCount';
       const list=__f4.globals.document.createElement('div');list.className='f4-master-rows';
       const normalize=x=>(0,__f4.globals.String)(x||'').toLocaleLowerCase('id-ID').trim();
-      // Open only categories deliberately selected by the user.
-      // Search can expand matching categories temporarily without altering this choice.
-      const expandedCategories=new __f4.globals.Set();
+      // Prices are visible immediately; only the individual item's secondary details expand.
       function draw(){
         const query=normalize(search.value);
         const rows=data.filter(b=>!query||[b.nama,b.kode,b.kelompok].some(v=>normalize(v).includes(query)));
@@ -461,25 +459,17 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
           const category=categoryOf(b.kelompok);
           let group=grouped.get(category);
           if(!group){
-            const section=__f4.globals.document.createElement('details');section.className='f4-master-group';
+            const section=__f4.globals.document.createElement('section');section.className='f4-master-group';
             section.dataset.category=category;
-            section.open=(0,__f4.globals.Boolean)(query)||expandedCategories.has(category);
-            const head=__f4.globals.document.createElement('summary');head.className='f4-master-group-heading';
-            head.setAttribute('aria-label','Lihat jenis sampah kategori '+category);
+            const head=__f4.globals.document.createElement('div');head.className='f4-master-group-heading';
             const label=__f4.globals.document.createElement('h3');label.textContent=category;
             const meta=__f4.globals.document.createElement('span');meta.className='f4-master-group-meta';
             const number=__f4.globals.document.createElement('span');number.className='f4-master-group-count';
-            const arrow=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
-            arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('fill','none');
-            arrow.setAttribute('stroke-width','2');arrow.setAttribute('stroke-linecap','round');
-            arrow.setAttribute('stroke-linejoin','round');arrow.setAttribute('aria-hidden','true');
-            arrow.classList.add('f4-master-group-chevron');
-            arrow.innerHTML='<path d="m9 5 7 7-7 7"/>';
-            meta.append(number,arrow);head.append(label,meta);
-            head.addEventListener('click',()=>{
-              if(section.open)expandedCategories.delete(category);
-              else expandedCategories.add(category);
-            });
+            const symbol=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+            symbol.setAttribute('viewBox','0 0 24 24');symbol.setAttribute('fill','none');symbol.setAttribute('stroke','currentColor');symbol.setAttribute('stroke-width','1.8');symbol.setAttribute('stroke-linecap','round');symbol.setAttribute('stroke-linejoin','round');symbol.setAttribute('aria-hidden','true');symbol.classList.add('f4-master-category-icon');
+            const paths={Kertas:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8m-8 4h6"/>',Plastik:'<path d="M10 2h4v4l3 4v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-4zM10 4h4M7 13h10M7 17h10"/>',Logam:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 7h14M5 17h14M9 11h6m-6 3h6"/>',Campuran:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>'};
+            symbol.innerHTML=paths[category]||paths.Campuran;
+            label.prepend(symbol);meta.append(number);head.append(label,meta);
             const body=__f4.globals.document.createElement('div');body.className='f4-master-group-list';
             section.append(head,body);
             group={section,body,number,count:0};grouped.set(category,group);
@@ -492,15 +482,15 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
           const name=__f4.globals.document.createElement('strong');name.textContent=b.nama||'Barang';
           identity.append(name);
           const price=__f4.globals.document.createElement('span');price.className='f4-master-amount';
-          const value=__f4.globals.document.createElement('strong');value.textContent=(0,__f4.globals.Number)(b.tarif)>0?rupiah(b.tarif)+'/kg':'Belum ada tarif';
-          price.append(value);
+          const value=__f4.globals.document.createElement('strong');value.textContent=(0,__f4.globals.Number)(b.tarif)>0?rupiah(b.tarif):'Belum ada tarif';
+          price.append(value);if((0,__f4.globals.Number)(b.tarif)>0){const unit=__f4.globals.document.createElement('small');unit.textContent='/kg';price.append(unit);}
           const arrow=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
           arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('fill','none');arrow.setAttribute('stroke-width','2');
           arrow.setAttribute('stroke-linecap','round');arrow.setAttribute('aria-hidden','true');arrow.classList.add('f4-master-chevron');arrow.innerHTML='<path d="m9 5 7 7-7 7"/>';
           summary.append(identity,price,arrow);
           const detail=__f4.globals.document.createElement('div');detail.className='f4-master-detail';
           const meta=__f4.globals.document.createElement('div');meta.className='f4-master-meta';
-          const line=(label,value)=>{const box=__f4.globals.document.createElement('span'),small=__f4.globals.document.createElement('small');small.textContent=label;const bold=__f4.globals.document.createElement('strong');bold.textContent=(0,__f4.globals.String)(value||'—');box.append(small,bold);return box};
+          const line=(label,value)=>{const box=__f4.globals.document.createElement('span'),small=__f4.globals.document.createElement('small');small.textContent=label;const bold=__f4.globals.document.createElement('strong');bold.textContent=(0,__f4.globals.String)(value??'—');box.append(small,bold);return box};
           meta.append(line('Harga lapak',rupiah(b.acuan)+'/kg'),line('Kode',b.kode),line('Status',b.status));
           const button=__f4.globals.document.createElement('button');button.type='button';button.textContent='Atur tarif';button.onclick=()=>editTarif(b);
           detail.append(meta,button);item.append(summary,detail);group.body.append(item);
