@@ -265,7 +265,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
     grid-column:1/-1;
     display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:minmax(124px,auto);
     gap:16px;align-items:stretch;justify-items:stretch;
-    box-sizing:border-box;height:auto;min-height:0;width:calc(100% + 26px);max-width:none;margin-inline:-13px;padding-inline:13px;scroll-padding-inline:13px;
+    box-sizing:border-box;height:auto;min-height:0;width:calc(100% + 2 * var(--f4-home-inset,16px));max-width:none;margin-inline:calc(-1 * var(--f4-home-inset,16px));padding-inline:var(--f4-home-inset,16px);scroll-padding-inline:var(--f4-home-inset,16px);
     overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
   }
   #keuangan .f4-cash-summary::-webkit-scrollbar {display:none}
@@ -320,7 +320,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   #keuangan .f4-cash-summary #total-pengeluaran-all {font-size:11px}
   /* Mobile: the original journal becomes a compact recent-activity list. */
   body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {
-    display:flex;height:auto;max-height:none;margin-top:10px;border:0;border-radius:0;box-shadow:none;
+    display:flex;height:auto;max-height:none;margin-top:10px;padding-inline:4px;box-sizing:border-box;border:0;border-radius:0;box-shadow:none;
   }
   #keuangan .f4-cash-overview #f4-private-transactions>div.overflow-x-auto {overflow:visible;flex:none}
   #keuangan .f4-cash-overview #f4-private-transactions table,

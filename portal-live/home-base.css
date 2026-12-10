@@ -39,7 +39,16 @@ body {background:#fff;color:var(--f4-portal-text)}
 #f4-portal-home-main>section{min-width:0;margin-block:0}
 /* Agenda and Arisan belong to one activity group. Hidden sections take no space. */
 #f4-portal-home-main>#arisan{margin-top:0}
-#banner-slider-container {border-radius:var(--f4-portal-card-radius)}
+/* Banner geometry belongs to the slider, not generated utility styles. */
+#banner-slider-container {position:relative;width:100%;aspect-ratio:1600/500;overflow:hidden;border-radius:var(--f4-portal-card-radius)}
+#banner-track{display:flex;flex-flow:row nowrap;width:100%;height:100%;max-width:100%;transition:transform .5s ease-out}
+#banner-track>a{display:block;position:relative;overflow:hidden;width:100%;min-width:100%;max-width:100%;height:100%;flex:0 0 100%}
+#banner-track img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center}
+#banner-dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;z-index:10}
+#btn-banner-prev,#btn-banner-next{position:absolute;top:50%;transform:translateY(-50%);z-index:10}
+#btn-banner-prev{left:8px}
+#btn-banner-next{right:8px}
+@media(min-width:640px){#banner-dots{bottom:12px}#btn-banner-prev{left:16px}#btn-banner-next{right:16px}}
 /* Public cash summary: totals only; private journal remains a separate section. */
 #f4-public-cash[hidden]{display:none}
 #f4-public-cash{min-width:0;margin:0}
@@ -91,13 +100,11 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 
 @media(max-width:1023px){
  /* The shared shell owns viewport and scrolling. */
- #f4-portal-home-main{--f4-home-inset:var(--f4-space-3,12px);box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;--f4-home-section-gap:var(--f4-space-4,16px)}
+ #f4-portal-home-main{--f4-home-inset:var(--f4-space-4,16px);box-sizing:border-box;padding:8px var(--f4-home-inset) 24px;max-width:100%;min-width:0;--f4-home-section-gap:var(--f4-space-6,32px)}
  body>main>section{min-width:0;margin-bottom:0}
  /* Pakai rasio banner sumber 1600:500 agar visual tidak terpotong kiri/kanan. */
- #banner-slider-container{aspect-ratio:1600/500;min-height:0;max-height:none}
- #banner-track{width:100%;height:100%;max-width:100%}
- #banner-track>a{width:100%;min-width:100%;max-width:100%;flex:0 0 100%}
- #banner-track img{display:block;object-fit:contain;object-position:center;width:100%;height:100%;max-width:100%;transform:none}
+ #banner-slider-container{min-height:0;max-height:none}
+ #banner-track img{object-fit:contain;transform:none}
 
 
 
@@ -114,7 +121,7 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
  #banner-slider-container{box-sizing:border-box;width:calc(100% + 2 * var(--f4-home-inset,13px));max-width:none;margin-inline:calc(-1 * var(--f4-home-inset,13px));border:0;border-radius:0;box-shadow:none}
 }
 @media(max-width:380px){
- #f4-portal-home-main{--f4-home-inset:10px}
+ #f4-portal-home-main{--f4-home-inset:14px}
 
 
 }
