@@ -73,7 +73,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   overflow:hidden;border-radius:var(--f4-portal-card-radius,12px);box-shadow:0 5px 16px rgba(34,39,91,.035);
 }
 #keuangan .f4-cash-overview #f4-private-transactions>div.overflow-x-auto {
-  min-width:0;min-height:0;flex:1;overflow-x:auto;overflow-y:auto;scrollbar-width:thin;
+  min-width:0;min-height:0;flex:1;overflow-x:auto;overflow-y:auto;
 }
 #keuangan .f4-cash-overview #f4-private-transactions table {
   min-width:600px;table-layout:fixed;font-size:12px;
@@ -572,7 +572,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
 #keuangan .f4-resident-history-pane .f4-user-list-heading {display:none}
 #keuangan .f4-resident-history-pane .f4-user-entries {
   min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  scrollbar-width:thin;scrollbar-color:#cbd0e5 transparent;
+  
 }
 #keuangan .f4-resident-history-pane .f4-user-row {padding:9px 11px;gap:6px}
 #keuangan .f4-resident-history-pane .f4-user-row-content>strong {font-size:11px}

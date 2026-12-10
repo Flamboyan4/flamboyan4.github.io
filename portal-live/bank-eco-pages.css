@@ -3339,8 +3339,7 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
  }
  #dashboardView #f4MemberContent #v14Recent{
   max-height:184px;overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;scrollbar-width:thin
- }
+  overscroll-behavior:contain;}
 }
 #dashboardView #f4MemberContent #v14Recent .f4-member-recent{
  display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,40%);align-items:center;
