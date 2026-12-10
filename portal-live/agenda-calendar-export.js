@@ -109,14 +109,14 @@ export function groupSelectedAgenda(range,selected){
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([key,events])=>({date:key.split('|')[0],endDate:key.split('|')[1],events:events.slice().sort((a,b)=>agendaMinute(a.time)-agendaMinute(b.time))}));
 }
 export function drawCalendar(canvas,range,selected,logo=null){
- const W=1200,M=30,C=W-2*M,blue=calendarBlue.primary,ink='#192B46',muted='#526278';
- const p=20,rowGap=14,groupGap=22,cardX=M+p,cardW=C-2*p,timeW=192,timeX=cardX+18,x=timeX+timeW+42,contentW=cardX+cardW-20-x;
+ const W=1200,M=30,bodyM=64,C=W-2*bodyM,blue=calendarBlue.primary,ink='#192B46',muted='#526278';
+ const p=26,rowGap=0,groupGap=28,cardX=bodyM+p,cardW=C-2*p,timeW=192,timeX=cardX,x=timeX+timeW+28,contentW=cardX+cardW-x;
  const c=canvas.getContext('2d'),groups=groupSelectedAgenda(range,selected);
  const font=(size,weight=400)=>c.font=weight+' '+size+'px system-ui, sans-serif';
  const measure=(value,size,weight,width)=>{font(size,weight);return wrap(c,value,width)};
  const dateLabel=g=>g.endDate>g.date?fmt(g.date,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(g.endDate,{day:'numeric',month:'short',year:'numeric'}):fmt(g.date,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
  const prepared=groups.map(g=>{
-  const heading=measure(dateLabel(g),35,700,C-2*p-44);
+  const heading=measure(dateLabel(g),35,750,C-2*p-20);
   const entries=g.events.map(e=>{
    const description=calendarDescription(e);
    const titleLines=measure(e.title,38,750,contentW);
@@ -124,13 +124,13 @@ export function drawCalendar(canvas,range,selected,logo=null){
    const locLines=measure(e.location||'Lokasi menyusul',32,600,contentW-42);
    const time=agendaTimeLabel(e.time),numeric=/^\d{2}\.\d{2} WIB$/.test(time);
    const timeLines=numeric?[time.slice(0,5)]:measure(time,27,650,timeW-20);
-   const textHeight=titleLines.length*46+(descLines.length?8+descLines.length*39:0)+10+locLines.length*39;
-   return {...e,titleLines,descLines,locLines,timeLines,numeric,height:Math.max(126,32+textHeight,36+timeLines.length*36)};
+   const textHeight=titleLines.length*46+(descLines.length?7+descLines.length*39:0)+9+locLines.length*39;
+   return {...e,titleLines,descLines,locLines,timeLines,numeric,height:Math.max(144,48+textHeight,48+timeLines.length*36)};
   });
-  const headingH=heading.length*43+20;
-  return {...g,heading,headingH,entries,height:p+headingH+16+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*rowGap+p};
+  const headingH=heading.length*43+30;
+  return {...g,heading,headingH,entries,height:headingH+entries.reduce((sum,e)=>sum+e.height,0)+Math.max(0,entries.length-1)*rowGap};
  });
- const head=146,foot=60,H=head+Math.max(100,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*groupGap)+foot;
+ const head=160,foot=100,H=head+Math.max(100,prepared.reduce((s,g)=>s+g.height,0)+Math.max(0,prepared.length-1)*groupGap)+foot;
  if(H>16000)throw Error('Terlalu banyak agenda. Kurangi pilihan kegiatan.');
  canvas.width=W;canvas.height=H;c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#fff';c.fillRect(0,0,W,H);
  const rounded=(xx,yy,w,h,r,fill,stroke,sw=1.5)=>{
@@ -150,16 +150,18 @@ export function drawCalendar(canvas,range,selected,logo=null){
  rounded(W-M-periodW,34,periodW,58,20,blue);
  c.textAlign='center';text(period,W-M-periodW/2,73,31,700,'#fff');c.textAlign='left';
  let y=head;
- if(!prepared.length)text('Belum ada kegiatan yang dipilih.',M+p,y+52,32,500,muted);
+ if(!prepared.length)text('Belum ada kegiatan yang dipilih.',bodyM,y+52,32,500,muted);
  for(const g of prepared){
-  rounded(M,y,C,g.height,19,'#fff',blue,2.5);
-  font(35,700);const labelW=Math.min(C-2*p,Math.max(...g.heading.map(t=>c.measureText(t).width))+44);
-  rounded(cardX,y+p,labelW,g.headingH,12,blue);
-  g.heading.forEach((t,i)=>text(t,cardX+22,y+p+40+i*43,35,700,'#fff'));
-  let ey=y+p+g.headingH+16;
+  // One day panel, not a frame nested around every event. Keep the header separate from the export masthead.
+  rounded(bodyM,y,C,g.height,22,'#fff',calendarBlue.line,2);
+  c.beginPath();c.roundRect(bodyM+1,y+1,C-2,g.headingH-1,[21,21,0,0]);c.fillStyle=calendarBlue.soft;c.fill();
+  rounded(cardX,y+16,6,g.headingH-32,3,blue);
+  g.heading.forEach((t,i)=>text(t,cardX+20,y+44+i*43,35,750,calendarBlue.dark));
+  rule(bodyM+1,y+g.headingH,bodyM+C-1,y+g.headingH,calendarBlue.line);
+  let ey=y+g.headingH;
   for(const e of g.entries){
    const palette=e.kind==='bank'?calendarGreen:calendarBlue;
-   rounded(cardX,ey,cardW,e.height,14,'#fff',palette.accent);
+   if(ey>y+g.headingH)rule(cardX,ey,cardX+cardW,ey,calendarBlue.line);
    const timeH=e.numeric?96:Math.max(68,e.timeLines.length*36+18),ty=ey+(e.height-timeH)/2;
    rounded(timeX,ty,timeW,timeH,12,palette.soft);
    c.textAlign='center';
@@ -182,17 +184,17 @@ export function drawCalendar(canvas,range,selected,logo=null){
     c.textAlign='center';text('s.d. selesai',timeX+timeW/2,ty+77,24,500,palette.dark);
    }
    else{const first=ty+(timeH-e.timeLines.length*36)/2+29;e.timeLines.forEach((t,i)=>text(t,timeX+timeW/2,first+i*36,27,650,palette.dark))}
-   c.textAlign='left';rule(timeX+timeW+20,ey+16,timeX+timeW+20,ey+e.height-16,palette.line);
-   let cy=ey+16;
+   c.textAlign='left';
+   let cy=ey+(e.height-(e.titleLines.length*46+(e.descLines.length?7+e.descLines.length*39:0)+9+e.locLines.length*39))/2;
    for(const t of e.titleLines){text(t,x,cy+36,38,750,e.kind==='bank'?palette.dark:ink);cy+=46}
-   if(e.descLines.length){cy+=8;for(const t of e.descLines){text(t,x,cy+31,32,400,muted);cy+=39}}
-   cy+=10;pin(x,cy+3,palette.primary);
+   if(e.descLines.length){cy+=7;for(const t of e.descLines){text(t,x,cy+31,32,400,muted);cy+=39}}
+   cy+=9;pin(x,cy+3,palette.primary);
    for(const t of e.locLines){text(t,x+42,cy+31,32,600,palette.dark);cy+=39}
    ey+=e.height+rowGap;
   }
   y+=g.height+groupGap;
  }
- text('flamboyan4.web.id',M,H-21,25,500,muted);
+ text('flamboyan4.web.id',bodyM,H-42,25,500,muted);
  return canvas;
 }
 let active=null;
