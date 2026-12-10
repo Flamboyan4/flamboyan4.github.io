@@ -2071,8 +2071,9 @@ function f4RtSettlement(d){
   const rows=sortedReportRtRows(d);
   const modern=f4RtIsModern(d);
   const complete=d?.ringkasan?.kebersihanLengkap===true;
-  const counted=rows.reduce((sum,x)=>sum+Number(x.nominalBulanan||0)+Number(complete?x.nominalKebersihanRt||0:modern?0:x.nominalKebersihan||0),0);
-  const vendor=complete?rows.reduce((sum,x)=>sum+Number(x.nominalKebersihanVendor||0),0):0;
+  // Sejak Desember 2026, catatan penyerahan mengikuti kolom penerimaan: empat iuran RT dan seluruh kebersihan melalui Humas.
+  const counted=rows.reduce((sum,x)=>sum+Number(x.nominalBulanan||0)+Number(modern?0:complete?x.nominalKebersihanRt||0:x.nominalKebersihan||0),0);
+  const vendor=complete?rows.reduce((sum,x)=>sum+Number((modern?x.nominalKebersihan:x.nominalKebersihanVendor)||0),0):0;
   const bruto=complete||modern?counted:Math.max(0,Number(d?.ringkasan?.totalSetoran??counted)||0);
   const humas=bruto>=F4_RT_POTONGAN_HUMAS?F4_RT_POTONGAN_HUMAS:0;
   return {bruto,humas,neto:bruto-humas,vendor,complete,modern};
