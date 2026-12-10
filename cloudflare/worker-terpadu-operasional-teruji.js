@@ -4385,6 +4385,47 @@ async function f4MemberPortalFinance(db, memberId, kind) {
 }
 __name(f4MemberPortalFinance,"f4MemberPortalFinance");
 
+// Read-only RT funding projection; never creates a payment or cash journal.
+const F4_RT_ADVANCE_KINDS=["IURAN_BULANAN","KEBERSIHAN"];
+function f4RtAdvanceParts(amount,due,prior,linked,snapshot){
+ const valid=x=>Number.isSafeInteger(x)&&x>=0;
+ if(!valid(amount)||!amount)return null;
+ const parts=Object.fromEntries(F4_RT_ADVANCE_KINDS.map(k=>[k,snapshot?snapshot[k]:Math.max(0,due[k]-prior[k])]));
+ if(F4_RT_ADVANCE_KINDS.some(k=>!valid(parts[k])||!valid(linked[k])||linked[k]>parts[k])||
+    F4_RT_ADVANCE_KINDS.reduce((sum,k)=>sum+parts[k],0)!==amount)return null;
+ return parts;
+}
+async function f4RtAdvanceProjection(db,receiptFrom,receiptTo,from,to,monthlyRt){
+ const advances=await db.prepare("SELECT a.id,a.payer_id,a.advanced_on,a.description,a.amount_rp,p.display_name,h.house_code,s.setting_value AS snapshot FROM bookkeeping_advances a JOIN bookkeeping_payers p ON p.id=a.payer_id LEFT JOIN households h ON h.id=p.household_id LEFT JOIN app_settings s ON s.setting_key='RT_ADVANCE_PARTS_V1:'||a.id WHERE a.status IN ('aktif','lunas') AND a.description LIKE '[Periode %' AND (?='' OR a.advanced_on<=?) ORDER BY a.advanced_on,a.id").bind(receiptTo,receiptTo).all();
+ const replacements=[],excluded=new Set(),seen=new Set(),tariff=await getIuranTariffs(db);
+ const inWindow=date=>(!receiptFrom||date>=receiptFrom)&&(!receiptTo||date<=receiptTo);
+ for(const a of advances.results||[]){
+  const m=String(a.description||"").match(/^\[Periode (20\d\d)-(0[1-9]|1[0-2])\]/);
+  if(!m||!validDateOnly(a.advanced_on)){if(inWindow(a.advanced_on))throw Error("Data pendanaan setoran belum lengkap. Periksa riwayat.");continue;}
+  const period=m[1]+"-"+m[2],year=Number(m[1]),month=Number(m[2]);
+  const paid=await db.prepare("SELECT a.id,a.payment_id,a.contribution_type,a.amount_rp,p.paid_on,EXISTS(SELECT 1 FROM bookkeeping_advance_repayments r WHERE r.advance_id=? AND r.status='aktif' AND r.request_key='iuran_'||p.id) AS linked FROM bookkeeping_payment_allocations a JOIN bookkeeping_payments p ON p.id=a.payment_id WHERE a.payer_id=? AND a.period_year=? AND a.period_month=? AND a.contribution_type IN ('IURAN_BULANAN','KEBERSIHAN') AND a.status='aktif' AND p.status='aktif'").bind(a.id,a.payer_id,year,month).all();
+  const lines=paid.results||[];
+  if(!(inWindow(a.advanced_on)||lines.some(x=>x.linked&&inWindow(x.paid_on))||(monthlyRt&&(!from||period>=from.slice(0,7))&&(!to||period<=to.slice(0,7)))))continue;
+  const key=a.payer_id+"|"+period;
+  if(seen.has(key))throw Error("Pendanaan setoran bertumpuk untuk satu periode. Periksa riwayat.");
+  seen.add(key);
+  const totals=filter=>Object.fromEntries(F4_RT_ADVANCE_KINDS.map(k=>[k,lines.filter(x=>x.contribution_type===k&&filter(x)).reduce((n,x)=>n+Number(x.amount_rp),0)]));
+  const linked=totals(x=>x.linked),prior=totals(x=>!x.linked&&x.paid_on<=a.advanced_on);
+  let snapshot=null;
+  if(a.snapshot){try{snapshot=JSON.parse(a.snapshot)}catch{throw Error("Rincian pendanaan setoran tidak valid.");}}
+  if(!snapshot&&linked.IURAN_BULANAN+linked.KEBERSIHAN===Number(a.amount_rp))snapshot=linked;
+  const obligation=snapshot?null:await f4PeriodObligation(db,a.payer_id,year,month);
+  const due=obligation?f4IuranAmounts(obligation,tariff,period+"-01"):{};
+  const parts=f4RtAdvanceParts(Number(a.amount_rp),due,prior,linked,snapshot);
+  if(!parts)throw Error("Rincian komponen setoran belum dapat dicocokkan. Periksa riwayat.");
+  if(lines.some(x=>!x.linked&&x.paid_on>a.advanced_on&&Number(x.amount_rp)>0&&parts[x.contribution_type]>0))
+   throw Error("Ada pembayaran tambahan pada komponen yang telah didanai. Periksa riwayat agar setoran tidak ganda.");
+  for(const x of lines)if(x.linked)excluded.add(x.id);
+  for(const kind of F4_RT_ADVANCE_KINDS)if(parts[kind]>0)replacements.push({id:"rt-funding:"+a.id+":"+kind,payment_id:a.id,payer_id:a.payer_id,display_name:a.display_name,house_code:a.house_code,payment_method:"",period_year:year,period_month:month,contribution_type:kind,line_rp:parts[kind],amount_rp:parts[kind],paid_on:a.advanced_on});
+ }
+ return {replacements,excluded};
+}
+
 async function f4ContributionReport(db, request) {
   const params = new URL(request.url).searchParams, kind = params.get("kind") || "", level = params.get("level") || "month";
   if (!["rt", "arisan"].includes(kind)) return safeError("Jenis laporan tidak tersedia.", 400);
@@ -4422,15 +4463,22 @@ async function f4ContributionReport(db, request) {
   // and are absent for newer Worker payments; joining them causes missing November
   // RT/Arisan results and can double-count older months.
   const found = await db.prepare(`SELECT a.id,p.id AS payment_id,bp.id AS payer_id,bp.display_name,
-  h.house_code,p.payment_method,a.period_year,a.period_month,a.contribution_type,a.amount_rp AS line_rp
+  h.house_code,p.payment_method,p.paid_on,a.period_year,a.period_month,a.contribution_type,a.amount_rp AS line_rp
   FROM bookkeeping_payment_allocations a
   JOIN bookkeeping_payments p ON p.id=a.payment_id
   JOIN bookkeeping_payers bp ON bp.id=p.payer_id
   LEFT JOIN households h ON h.id=COALESCE(bp.household_id,p.household_id)
   WHERE ${where.join(" AND ")}
   ORDER BY h.house_code,bp.display_name,a.period_year,a.period_month,a.id`).bind(...bind).all();
+  let rtFunding=null;
+  if(kind==="rt"){
+    try{rtFunding=await f4RtAdvanceProjection(db,receiptFrom,receiptTo,from,to,monthlyRt);}
+    catch(error){return safeError(error.message||"Rincian setoran belum dapat diverifikasi.",409);}
+  }
+  const receiptRows=(found.results||[]).filter(x=>!rtFunding?.excluded.has(x.id));
+  if(rtFunding)receiptRows.push(...rtFunding.replacements.filter(x=>(!receiptFrom||x.paid_on>=receiptFrom)&&(!receiptTo||x.paid_on<=receiptTo)));
   const byPayer = /* @__PURE__ */ new Map();
-  for (const x of found.results || []) {
+  for (const x of receiptRows) {
     const payer = x.payer_id;
     if (!byPayer.has(payer)) {
       const split = String(x.house_code || "").split("/");
@@ -4507,7 +4555,7 @@ async function f4ContributionReport(db, request) {
     const allocationsByPayer = new Map();
     if (dueMonths.length) {
       const paid = await db.prepare(
-        "SELECT p.payer_id,a.period_year,a.period_month,a.contribution_type," +
+        "SELECT a.id,p.payer_id,a.period_year,a.period_month,a.contribution_type," +
         "a.amount_rp,p.paid_on FROM bookkeeping_payment_allocations a " +
         "JOIN bookkeeping_payments p ON p.id=a.payment_id " +
         "WHERE a.status='aktif' AND p.status='aktif' " +
@@ -4517,7 +4565,9 @@ async function f4ContributionReport(db, request) {
       ).bind(...(monthlyRt && receiptTo ?
         [dueMonths[0], dueMonths.at(-1), receiptTo] :
         [dueMonths[0], dueMonths.at(-1)])).all();
-      for (const a of paid.results || []) {
+      const covered=(paid.results||[]).filter(a=>!rtFunding.excluded.has(a.id));
+      covered.push(...rtFunding.replacements.filter(a=>{const key=f4IuranMonth(a.period_year,a.period_month).slice(0,7);return key>=dueMonths[0]&&key<=dueMonths.at(-1)&&(!monthlyRt||!receiptTo||a.paid_on<=receiptTo)}));
+      for (const a of covered) {
         const id = String(a.payer_id),category = String(a.contribution_type || "").toUpperCase();
         if (category !== "IURAN_BULANAN" && category !== "KEBERSIHAN") continue;
         const monthKey = String(a.period_year).padStart(4, "0") + "-" + String(a.period_month).padStart(2, "0");
@@ -5465,7 +5515,7 @@ async function talanganHash(kind, p) {
   return tokenHash(JSON.stringify(kind === "advance-create" ? { kind, tanggal: p.tanggal, payerId: p.payerId || null, ditanggungOleh: p.ditanggungOleh.trim(), keterangan: p.keterangan.trim(), jumlahRp: p.jumlahRp } : { kind, advanceId: p.advanceId, tanggal: p.tanggal, jumlahRp: p.jumlahRp, catatan: p.catatan.trim() }));
 }
 __name(talanganHash, "talanganHash");
-async function newAdvanceD1(request, env) {
+async function newAdvanceD1(request, env, who) {
   if (env.FINANCE_WRITE_ENABLED !== "true" || env.TALANGAN_WRITE_ENABLED !== "true") return safeError("Penulisan Talangan D1 belum diaktifkan.", 503);
   let p;
   try {
@@ -5485,12 +5535,27 @@ async function newAdvanceD1(request, env) {
   const replay = await talanganReplay(env.DB, requestKey, "advance-create", hash);
   if (replay) return replay;
   const id = "adv_" + crypto.randomUUID();
+  const periodMatch=keterangan.match(/^\[Periode (20\d\d)-(0[1-9]|1[0-2])\]/);
+  const funding=[];
+  if(periodMatch&&payerId){
+    const year=Number(periodMatch[1]),month=Number(periodMatch[2]);
+    const obligation=await f4PeriodObligation(env.DB,payerId,year,month);
+    if(!obligation)return safeError("Kewajiban periode tidak tersedia.",409);
+    const due=f4IuranAmounts(obligation,await getIuranTariffs(env.DB),f4IuranMonth(year,month));
+    const paid=await env.DB.prepare("SELECT a.contribution_type,SUM(a.amount_rp) AS total FROM bookkeeping_payment_allocations a JOIN bookkeeping_payments p ON p.id=a.payment_id WHERE a.payer_id=? AND a.period_year=? AND a.period_month=? AND a.status='aktif' AND p.status='aktif' GROUP BY a.contribution_type").bind(payerId,year,month).all();
+    const prior=Object.fromEntries(F4_RT_ADVANCE_KINDS.map(k=>[k,Number((paid.results||[]).find(x=>x.contribution_type===k)?.total||0)]));
+    const zero={IURAN_BULANAN:0,KEBERSIHAN:0};
+    const parts=f4RtAdvanceParts(jumlahRp,due,prior,zero,null);
+    if(!parts)return safeError("Nominal tidak cocok dengan sisa komponen iuran.",409);
+    funding.push(env.DB.prepare("INSERT INTO app_settings(setting_key,setting_value,description,updated_at,updated_by) VALUES(?,?,?,CURRENT_TIMESTAMP,?)").bind("RT_ADVANCE_PARTS_V1:"+id,JSON.stringify(parts),"Rincian komponen pendanaan setoran",who.id));
+  }
   try {
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO bookkeeping_advance_request_ledger(request_key,operation,payload_hash,result_id) VALUES(?,?,?,?)`).bind(requestKey, "advance-create", hash, id),
       env.DB.prepare(`INSERT INTO bookkeeping_advances
        (id,advanced_on,payer_id,advanced_by,description,amount_rp,reimbursed_rp,status,request_key,due_on)
-       VALUES(?,?,?,?,?,?,0,'aktif',?,?)`).bind(id, tanggal, payerId || null, ditanggungOleh.trim(), keterangan.trim(), jumlahRp, requestKey, dueAfter14Days(tanggal))
+       VALUES(?,?,?,?,?,?,0,'aktif',?,?)`).bind(id, tanggal, payerId || null, ditanggungOleh.trim(), keterangan.trim(), jumlahRp, requestKey, dueAfter14Days(tanggal)),
+      ...funding
     ]);
   } catch (_) {
     const winner = await talanganReplay(env.DB, requestKey, "advance-create", hash);
@@ -6110,8 +6175,7 @@ async function createIuranPayment(request, env, who) {
     // Only the full outstanding RT/Kebersihan portion for this exact month
     // can settle the matching advance; never use Arisan or Kas Lorong funds.
     if(!Number.isSafeInteger(talanganRepayRp)||talanganRepayRp<=0||
-       iuranCovered!==talanganRepayRp||
-       (required.IURAN_BULANAN+required.KEBERSIHAN)!==Number(activeAdvance.amount_rp))
+       iuranCovered!==talanganRepayRp||!required)
       return safeError("Periode atau nilai pelunasan Talangan tidak cocok dengan Iuran/Kebersihan. Transaksi ditolak.",409);
     if(env.TALANGAN_WRITE_ENABLED!=="true")return safeError("Pelunasan Talangan belum aktif.",503);
   }
@@ -9132,7 +9196,7 @@ async function handle(request, env) {
   if (path === "/api/bookkeeping/talangan" && request.method === "POST") {
     const denied = requireRole(who, ["superadmin"]);
     if (denied) return denied;
-    return newAdvanceD1(request, env);
+    return newAdvanceD1(request, env, who);
   }
   if (path === "/api/bookkeeping/talangan/repay" && request.method === "POST") {
     const denied = requireRole(who, ["superadmin"]);

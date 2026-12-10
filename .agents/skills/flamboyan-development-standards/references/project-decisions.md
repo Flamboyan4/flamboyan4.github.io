@@ -179,3 +179,5 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 ## 10 Desember 2026 — scrollbar global (WAJIB)
 Semua area scroll pada website, horizontal maupun vertikal, desktop maupun HP, tidak menampilkan batang scrollbar. Scroll tetap berfungsi melalui wheel, trackpad, swipe, keyboard dan fokus. Berlaku juga untuk tabel, modal, bottom sheet, sidebar, dropdown dan carousel; jangan mengembalikan scrollbar tipis/berwarna.
+
+- Pembukuan 10 Desember 2026 — Laporan Setoran RT: talangan iuran yang sudah dicatat sebagai pendanaan setoran masuk sesuai siklus tanggal talangan, dengan komponen Iuran Bulanan/Kebersihan yang terverifikasi. Tidak ada label, catatan internal, kolom atau penanda khusus talangan pada laporan maupun cetak. Penggantian yang terkait tidak dihitung kembali sebagai setoran RT; jangan mengubah status kewajiban warga atau jurnal kas hanya untuk memenuhi laporan. Komponen historis yang tidak cocok harus diperiksa, tidak boleh ditebak.
