@@ -292,15 +292,15 @@ background:rgba(255,255,255,.76);transition:background .18s ease,box-shadow .18s
 @media(max-width:1023px){
  /* Mobile app frame: the document never scrolls. Three sibling regions own
     the top bar, the existing page content root, and the bottom navigation.
-    No visualViewport offsets, fixed-to-scrolling-document geometry or reflow loop. */
+    The fixed frame is the single positioning owner; viewport correction is event-driven. */
  html[data-f4-shell]{box-sizing:border-box;width:100%;height:100%;min-height:0;max-width:100%;overflow:hidden;overscroll-behavior:none;overflow:clip}
  html[data-f4-shell] body:not(.f4-denied){
   --f4-shell-header:56px;--f4-dock-height:60px;--f4-dock-safe:0px;--f4-shell-footer:0px;
-  box-sizing:border-box;position:fixed;inset:0 0 auto;display:block;width:100%;height:100%;height:var(--f4-shell-viewport,100dvh);min-width:0;min-height:0;max-width:100%;max-height:var(--f4-shell-viewport,100dvh);
+  box-sizing:border-box;position:fixed;inset:var(--f4-shell-offset-top,0px) 0 auto;display:block;width:100%;height:100%;height:var(--f4-shell-viewport,100dvh);min-width:0;min-height:0;max-width:100%;max-height:var(--f4-shell-viewport,100dvh);
   margin:0;padding:0;overflow:hidden;overflow:clip;overscroll-behavior:none
  }
  html[data-f4-shell] body.f4-shared-dock:has(#f4-direct-dock:not([hidden])){--f4-shell-footer:calc(var(--f4-dock-height) + var(--f4-dock-safe))}
- #f4-shell-top,#f4-shell-bottom{display:block;position:fixed;left:0;right:0;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:0;border:0;pointer-events:none;transform:none}
+ #f4-shell-top,#f4-shell-bottom{display:block;position:absolute;left:0;right:0;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:0;border:0;pointer-events:none;transform:none}
  #f4-shell-top{top:0;height:var(--f4-shell-header,56px);z-index:200}
  #f4-shell-bottom{bottom:0;height:var(--f4-shell-footer,0px);z-index:55}
  html[data-f4-shell] body:not(.f4-denied)>:is(main,.shell,#f4-account-page):not([hidden]){

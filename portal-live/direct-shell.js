@@ -227,18 +227,20 @@ function openLogin(){dialog.hidden=false;closeAccountMenu();updateLoginViewport(
 function closeLogin(){dialog.hidden=true;dialog.style.removeProperty('--f4-login-visible-height');dialog.style.removeProperty('--f4-login-visible-top');}
 function updateLoginViewport(){if(dialog.hidden)return;const v=window.visualViewport;if(!v||v.scale!==1)return;dialog.style.setProperty('--f4-login-visible-height',Math.round(v.height)+'px');dialog.style.setProperty('--f4-login-visible-top',Math.round(v.offsetTop)+'px');}
 window.visualViewport?.addEventListener('resize',updateLoginViewport,{passive:true});window.visualViewport?.addEventListener('scroll',updateLoginViewport,{passive:true});
-// Permanent shell viewport rule survives SPA attribute replacement.
-if(/Firefox\//i.test(navigator.userAgent)&&/Android/i.test(navigator.userAgent)){
- const viewportStyle=document.createElement('style');viewportStyle.dataset.f4Persistent='shell';viewportStyle.id='f4-gecko-viewport';document.head.append(viewportStyle);
- const mobile=matchMedia('(max-width:1023px)');let frame=0,lastHeight=0;
+// Permanent Android shell viewport rule survives SPA attribute replacement.
+if(/Android/i.test(navigator.userAgent)&&window.visualViewport){
+ const viewportStyle=document.createElement('style');viewportStyle.dataset.f4Persistent='shell';viewportStyle.id='f4-android-viewport';document.head.append(viewportStyle);
+ const mobile=matchMedia('(max-width:1023px)');let frame=0,lastHeight=0,lastTop=0;
  function updateShell(){
   frame=0;const v=window.visualViewport;
-  if(!mobile.matches){lastHeight=0;viewportStyle.textContent='';return}
+  if(!mobile.matches){lastHeight=0;lastTop=0;viewportStyle.textContent='';return}
   if(!v||Math.abs(v.scale-1)>.01)return;
   const editing=document.activeElement?.matches('input:not([type=button]):not([type=submit]),textarea,[contenteditable=true]');
   if(window.innerHeight-v.height>160||(editing&&lastHeight&&lastHeight-v.height>160))return;
-  const h=Math.round(v.height);if(h<200||h===lastHeight)return;lastHeight=h;
-  viewportStyle.textContent='html[data-f4-shell]{--f4-shell-viewport:'+h+'px}';
+  const h=Math.round(v.height),top=Math.max(0,Math.round(v.offsetTop));
+  if(h<200||(h===lastHeight&&top===lastTop))return;
+  lastHeight=h;lastTop=top;
+  viewportStyle.textContent='html[data-f4-shell]{--f4-shell-viewport:'+h+'px;--f4-shell-offset-top:'+top+'px}';
  }
  const queue=()=>{if(!frame)frame=requestAnimationFrame(updateShell)};
  window.visualViewport?.addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue,{passive:true});document.addEventListener('focusout',queue);document.addEventListener('f4:portal-changed',queue);queue();
