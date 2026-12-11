@@ -483,6 +483,7 @@ function viewList(){
  editing=false;
  header(def.label,active==='obligations'?'Perubahan berlaku pada pembayaran yang belum dicatat. Riwayat pembayaran tetap.':'Pilih Edit untuk memperbarui data tanpa mengubah transaksi warga.');
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'+(active==='obligations'?' f4-obligation-toolbar':''));
+ if(def.section==='portal')tools.dataset.portalToolbar=active;
  if(active==='projects'||active==='banners')tools.dataset.publicationToolbar=active;
  const search=node('input');search.placeholder=({projects:'Cari projek',banners:'Cari banner',agenda:'Cari kegiatan',arisan:'Cari tuan rumah',jersey:'Cari pemesan',documentation:'Cari dokumentasi',inventory:'Cari inventaris',meetings:'Cari hasil rapat'}[active]||'Cari data');search.value=filter;search.oninput=()=>{filter=search.value;populate();};
  tools.append(search);
@@ -874,6 +875,41 @@ function mountAgendaInline(tr,record,action){
  sync();
 }
 
+// Keep the existing mobile inline controls; desktop starts in a readable
+// state and opens the existing validated editor only when requested.
+function mountScheduleDesktopRead(tr,record,action,kind){
+ const agenda=kind==='agenda';
+ const value=(v)=>String(v??'').trim()||'—';
+ const date=(v)=>agendaRangeText(String(v||'').slice(0,10),'');
+ const values=agenda?[
+  [2,agendaRangeText(String(record.starts_on||'').slice(0,10),String(record.ends_on||'').slice(0,10))],
+  [3,value(record.event_time).replace(/^(\d\d:\d\d):\d\d$/,'$1')],
+  [4,value(record.location)],[5,value(record.status)]
+ ]:[[3,date(record.period_on)],[4,value(record.status)]];
+ for(const [index,text] of values){
+  const cell=tr.cells[index],inline=node('div',undefined,'f4-schedule-inline');
+  inline.append(...cell.childNodes);cell.append(inline);
+  const read=node('span',text,'f4-schedule-read');
+  if(index===(agenda?5:4))read.dataset.state=String(record.status||'');
+  cell.append(read);
+ }
+ const inline=node('div',undefined,'f4-schedule-inline');
+ inline.append(...action.childNodes);action.append(inline);
+ const controls=node('div',undefined,'f4-schedule-read f4-schedule-read-actions');
+ function icon(label,path,handler,danger=false){
+  const b=btn(label,handler,'f4-pub-action'+(danger?' is-danger':''));
+  b.title=label;b.setAttribute('aria-label',label);b.setAttribute('data-f4-keep-label','');
+  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);b.replaceChildren(svg);return b;
+ }
+ const edit=icon(agenda?'Edit kegiatan':'Edit jadwal arisan','M4 20l4-1 12-12-4-4L4 15zM14 5l5 5',()=>{
+  if(agenda)agendaInlineDrafts.delete(String(record.id));else arisanInlineDrafts.delete(String(record.id));
+  showForm(record);
+ });
+ const del=icon(agenda?'Hapus kegiatan':'Hapus jadwal arisan','M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 10v7m4-7v7',()=>removeContentRecord(record,kind,del),true);
+ controls.append(edit,del);action.append(controls);
+}
 function populate(){
  const list=__f4.globals.document.getElementById('f4-admin-list');if(!list)return;
  list.replaceChildren();
@@ -936,6 +972,7 @@ function populate(){
      if(obligationActive(x))controls.append(f4ObligationActionIcon('hapus',()=>removeObligation(x)));
      action.append(controls);
    }else action.append(def.section==='portal'?deletionActions(x):btn('Edit',()=>showForm(x)));
+   if(active==='arisan'||active==='agenda')mountScheduleDesktopRead(tr,x,action,active);
    tr.append(action);body.append(tr);
   }
   if(!rows.length){const tr=node('tr'),td=node('td','Tidak ada data yang cocok.');td.colSpan=fields.length+2;tr.append(td);body.append(tr)}
@@ -2015,6 +2052,8 @@ function showForm(record){
    const refreshed=await fetchData(formKind);
    if(usePopup&&(!form.isConnected||formSerial!==requestSerial||active!==formKind))return;
    records=refreshed;
+   if(record&&active==='arisan')arisanInlineDrafts.delete(String(record.id));
+   if(record&&active==='agenda')agendaInlineDrafts.delete(String(record.id));
    if(active==='obligations'){
      const latest=records.find(x=>(0,__f4.globals.String)(x.payer_id)===(0,__f4.globals.String)(obj.payer_id));
      if(!latest||OBLIGATION_KEYS.some(key=>(0,__f4.globals.Number)(latest[key])!==(0,__f4.globals.Number)(obj[key]))||
