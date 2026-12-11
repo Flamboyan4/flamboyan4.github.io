@@ -633,14 +633,17 @@ function populatePublications(rows,list){
 function jerseyDesktopTable(members){
  const scroll=node('div',undefined,'f4-jersey-desktop-table');
  const table=node('table',undefined,'f4-jersey-table'),head=node('thead'),tr=node('tr'),body=node('tbody');
- for(const label of ['No','Pemesan','Pesanan','Punggung','Harga','Diterima','Status / metode','Aksi']){const th=node('th',label);th.scope='col';tr.append(th)}
+ for(const label of ['No','Pemesan','Pesanan','Punggung','Pembayaran','Status / metode','Aksi']){const th=node('th',label);th.scope='col';tr.append(th)}
  head.append(tr);table.append(head);
  const pair=(primary,secondary)=>{const td=node('td');td.append(node('strong',primary||'—'));if(secondary)td.append(node('small',secondary));return td};
  for(const [i,x] of members.entries()){
   const row=node('tr'),back=jerseyBackParts(x),exact=paidJerseyExact(x),price=Number(x.nominal_rp)||0;
   if(String(x.id)===String(lastSavedJerseyId))row.classList.add('f4-jersey-desktop-saved');
   const paid=exact===null?'Belum dicatat':jerseyRp(exact);
-  row.append(node('td',String(x.sort_order??i+1)),pair(x.resident||'Nama belum tercatat',''),pair(jerseyPackageLabel(x.package_type),[x.size?'Ukuran '+x.size:'',x.sleeves?'Lengan '+x.sleeves:''].filter(Boolean).join(' · ')),pair(back.name,back.number?'No. '+back.number:''),node('td',jerseyRp(price),'f4-jersey-money'),pair(paid,exact!==null&&exact>price?'Titipan '+jerseyRp(exact-price):''),pair(x.payment_status||'Belum bayar',plainJerseyMethod(x.method)));
+  const payment=node('td',undefined,'f4-jersey-payment-cell');
+  payment.append(node('small','Harga '+jerseyRp(price)),node('strong',exact===null?paid:'Terima '+paid));
+  if(exact!==null&&exact>price)payment.append(node('small','Titipan '+jerseyRp(exact-price)));
+  row.append(node('td',String(x.sort_order??i+1)),pair(x.resident||'Nama belum tercatat',''),pair(jerseyPackageLabel(x.package_type),[x.size?'Ukuran '+x.size:'',x.sleeves?'Lengan '+x.sleeves:''].filter(Boolean).join(' · ')),pair(back.name,back.number?'No. '+back.number:''),payment,pair(x.payment_status||'Belum bayar',plainJerseyMethod(x.method)));
   const action=node('td'),controls=node('div',undefined,'f4-jersey-row-actions');
   const makeAction=(label,danger,handler)=>{
    const b=node('button',undefined,'f4-jersey-row-button'+(danger?' is-danger':''));b.type='button';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('data-f4-keep-label','');
@@ -651,7 +654,7 @@ function jerseyDesktopTable(members){
   controls.append(makeAction('Edit pesanan '+(x.resident||''),false,()=>showForm(x)),makeAction('Hapus pesanan '+(x.resident||''),true,b=>removeContentRecord(x,'jersey',b)));
   action.append(controls);row.append(action);body.append(row);
  }
- if(!members.length){const row=node('tr'),cell=node('td','Belum ada pesanan.');cell.colSpan=8;row.append(cell);body.append(row)}
+ if(!members.length){const row=node('tr'),cell=node('td','Belum ada pesanan.');cell.colSpan=7;row.append(cell);body.append(row)}
  table.append(body);scroll.append(table);return scroll;
 }
 function populateJersey(rows,list,query){
