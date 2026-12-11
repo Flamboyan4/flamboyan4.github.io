@@ -351,6 +351,32 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 @media (hover:hover) and (pointer:fine){#f4-account-page .sa-module-nav button:hover{background:var(--tint)}}
 #f4-account-page .sa-module-nav button.is-active{background:var(--tint);color:var(--blue)}
 #f4-account-page .sa-module-nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Publication workspace: desktop navigation and working area are independent
+   of the mobile stacked layout. The frame is deliberately bounded. */
+@media(min-width:1024px){
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"]){
+  display:grid;grid-template-columns:minmax(0,880px);justify-content:center;align-content:start;align-items:start
+ }
+ #f4-account-page .f4-admin-controls[data-publication-toolbar]{flex-wrap:nowrap;margin:0 0 12px}
+ #f4-account-page .f4-admin-controls[data-publication-toolbar]>input{flex:0 1 260px;min-width:110px}
+ #f4-account-page .f4-admin-controls[data-publication-toolbar]>[data-publication-count]{order:-1;flex:1 0 auto;min-width:0}
+ .f4-publication-table th{padding:10px 12px}
+ .f4-publication-table td{padding:10px 12px}
+ .f4-publication-table :is(th,td):first-child{width:40px}
+ .f4-publication-table th:last-child{padding-right:12px}
+}
+@media(min-width:1200px){
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"]){
+  grid-template-columns:136px minmax(0,800px);column-gap:24px
+ }
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"])>:is(.f4-work-heading,.sa-tabbar){grid-column:1/-1}
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"])>.sa-module-nav{
+  grid-column:1;grid-row:3/span 2;display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0;
+  padding:0 12px 0 0;border-right:1px solid var(--edge)
+ }
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"])>.sa-module-nav button{text-align:left;padding:9px 12px;min-height:40px;white-space:normal}
+ #f4-account-page>main:has(>.sa-tabbar[data-group="content"]+.sa-module-nav[aria-label="Pilih fitur Publikasi"])>:not(.f4-work-heading,.sa-tabbar,.sa-module-nav){grid-column:2;min-width:0}
+}
 #f4-account-page .sa-overview-grid{grid-template-columns:repeat(var(--f4-component-columns,3),minmax(0,1fr));margin:0;gap:var(--f4-component-gap,12px)}
 #f4-account-page .sa-overview-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}
 #f4-account-page .sa-overview-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#236547;font-weight:650}
