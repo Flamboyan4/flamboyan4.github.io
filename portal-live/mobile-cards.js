@@ -99,7 +99,9 @@ function toggle(container,after){
 }
 function enrichTable(table){
  // Pusat Keuangan punya layout responsif tersendiri; jangan ubah tabel laporan menjadi kartu ganda.
- if(table.closest('.tc-center')||table.matches('.f4-publication-table,.f4-jersey-table'))return;
+ if(table.closest('.tc-center')||table.matches('.f4-jersey-table'))return;
+ const superadmin=!!table.closest('#f4-account-page');
+ const schedule=superadmin&&table.matches('[data-module="agenda"],[data-module="arisan"]');
  // Saldo Anggota punya tiga kolom ringkas, bukan kartu transaksi yang dapat diperluas.
  // Hindari enhancer global agar 33 saldo tidak menjadi kartu tinggi yang bertabrakan.
  if(table.closest('#v9List'))return;
@@ -108,7 +110,7 @@ function enrichTable(table){
  // Jangan disulap jadi kartu yang menyembunyikan berat tiap barang.
  if(table.dataset.reportKind==='setoran')return;
  // Do not collapse tabular data-entry forms or editable controls.
- if(table.querySelector('input:not([type=hidden]),select,textarea'))return;
+ if(!schedule&&table.querySelector('input:not([type=hidden]),select,textarea'))return;
  table.classList.add('f4-mobile-card-table');
  const headers=[...table.querySelectorAll(':scope > thead > tr:first-child > th')].map(n=>n.textContent.trim());
  const rows=table.tBodies[0]?.rows||[];
@@ -137,6 +139,10 @@ function enrichTable(table){
    row.classList.add('f4-card-no-detail');
    if(actionIndex>=0)cells[actionIndex].classList.add('f4-card-inline-actions');
    return;
+  }
+  if(superadmin){
+   const title=__f4.globals.document.createElement('div');title.className='sa-record-title-copy';
+   title.append(...cells[first].childNodes);cells[first].append(title);
   }
   cells[first].append(toggle(row));
   row.onclick=e=>{
