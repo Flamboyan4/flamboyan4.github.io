@@ -2,7 +2,7 @@ name: F4 Superadmin Content Layout
 on:
   push:
     branches: [main]
-    paths: ['portal-live/superadmin-editor.js','superadmin/index.html','.github/workflows/f4-superadmin-content-layout.yml']
+    paths: ['portal-live/superadmin-editor.js','portal-live/mobile-cards.js','portal-live/modern-portals.css','superadmin/index.html','.github/workflows/f4-superadmin-content-layout.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,14 +24,15 @@ jobs:
           import assert from 'node:assert/strict';
           const source=readFileSync('portal-live/superadmin-editor.js','utf8');
           new Function(source);
-          const html=readFileSync('superadmin/index.html','utf8');
+          const html=readFileSync('superadmin/index.html','utf8').replace(/<noscript\b[\s\S]*?<\/noscript>/gi,'');
+          const enhancer=readFileSync('portal-live/mobile-cards.js','utf8');
           const css=[...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n')+'\n'+readFileSync('portal-live/modern-portals.css','utf8');
           const helpers=source.slice(source.indexOf('const JERSEY_PAY_TAG='),source.indexOf('const categories='));
           const renderers=source.slice(source.indexOf('function publicationBannerImage('),source.indexOf('// Inline arisan edits'));
           assert.ok(helpers.length>100&&renderers.length>100);
           const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
           try{
-            for(const width of [390,1366]){
+            for(const width of [320,390,430,1366]){
               const page=await browser.newPage({viewport:{width,height:850}});
               await page.route('**/*',r=>r.request().url()==='https://fixture.invalid/'?r.fulfill({contentType:'text/html',body:'<!doctype html><html><body class="f4-direct-superadmin role-superadmin"><div id="f4-account-page"><aside></aside><main><div id="f4-admin-list" class="f4-admin-list"></div></main></div></body></html>'}):r.abort());
               await page.goto('https://fixture.invalid/');
@@ -45,13 +46,17 @@ jobs:
                 window.ui=run({globals},node,deletionActions,list);
                 window.ui.publications('projects',[{title:'Projek 1',active:1},{title:'Projek 2',active:0}]);
               },{helpers,renderers});
+              await page.evaluate(()=>{window.F4PortalRuntime={define:(_id,factory)=>factory({globals:window,window})}});
+              await page.addScriptTag({content:enhancer});
               const pub=page.locator('.f4-publication-table');
+              await pub.locator('tbody tr[data-f4-card-enhanced]').first().waitFor();
               await pub.waitFor({state:'visible'});
               const rows=pub.locator('tbody tr');
               assert.equal(await rows.count(),2);
               const a=await rows.nth(0).boundingBox(),b=await rows.nth(1).boundingBox();
               assert.ok(a&&b);
-              assert.ok(a.height<=(width>1000?56:100));
+              assert.ok(a.height<=56,'one-line record height');
+              if(width<761){assert.equal(await rows.first().locator('.f4-card-action').getAttribute('data-label'),null);assert.equal(await rows.first().locator('.f4-card-title').textContent(),'Projek 1')}
               assert.ok(b.y>=a.y+a.height-1);
               assert.ok(Math.abs(a.height-b.height)<=2);
               assert.equal(await pub.locator('img').count(),0);
@@ -68,7 +73,7 @@ jobs:
               if(width>=1000){const row=table.locator('tbody tr').first();const buttons=row.locator('.f4-jersey-row-button');const first=await buttons.nth(0).boundingBox(),second=await buttons.nth(1).boundingBox();assert.ok(Math.abs(first.y-second.y)<2);assert.ok(second.x>=first.x+first.width-1);assert.ok((await row.boundingBox()).height<82)}
               assert.match(await table.textContent(),/Belum dicatat/);
               assert.equal(await page.locator('.f4-jersey-group-body').first().isVisible(),false);
-              if(width<1000){await page.locator('.f4-jersey-group-head').first().click();assert.equal(await page.locator('.f4-jersey-group-body').first().isVisible(),true);assert.equal(await table.isVisible(),false)}
+              if(width<1000){await page.locator('.f4-jersey-group-head').first().click();assert.equal(await page.locator('.f4-jersey-group-body').first().isVisible(),true);assert.equal(await table.isVisible(),false);const person=page.locator('.f4-jersey-person').first();await person.locator('summary button').first().waitFor();assert.equal(await person.locator('summary button').count(),2);assert.ok((await person.locator('summary').boundingBox()).height<=56);assert.equal(await person.locator('.f4-jersey-person-detail').isVisible(),false)}
               console.log('PASS '+width+'px publication table, jersey presentation and unknown-payment preservation');
               await page.close();
             }
