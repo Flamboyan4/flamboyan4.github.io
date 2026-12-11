@@ -209,7 +209,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   white-space:normal;overflow-wrap:anywhere;
   font-size:13px;color:inherit;
  }
- table.f4-mobile-card-table>tbody>tr>td[data-label]:before{
+ table.f4-mobile-card-table>tbody>tr>td.f4-card-secondary[data-label]:before{
   content:attr(data-label);display:block;font-size:10.5px;
   font-weight:650;letter-spacing:.01em;line-height:1.3;
   color:#77838d;margin-bottom:4px;text-transform:none;white-space:normal;
@@ -363,7 +363,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page table.f4-mobile-card-table>tbody{gap:0}
  #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record{
   display:grid;grid-template-columns:minmax(0,1fr);gap:0;
-  padding:3px 2px;min-height:46px;align-content:center;box-shadow:none;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:#fff
+  padding:4px 0;min-height:52px;align-content:center;box-shadow:none;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:#fff
  }
  /* The collapsed and expanded states share one header row. Only secondary fields collapse. */
  #f4-account-page table.f4-mobile-card-table>tbody>tr.sa-record-has-actions.f4-compact-record{grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;align-items:center}
@@ -373,14 +373,14 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page table.f4-mobile-card-table tr.sa-record-has-actions .f4-card-detail-toggle{position:absolute;inset:0;display:block;width:100%;min-width:0;max-width:none;height:100%;min-height:0;max-height:none;border:0;background:transparent;padding:0;border-radius:4px}
  #f4-account-page table.f4-mobile-card-table tr.sa-record-has-actions .f4-card-detail-toggle svg{visibility:hidden}
  #f4-account-page table.f4-mobile-card-table tr.sa-record-has-actions td.f4-card-action :is(.f4-admin-action-set,.f4-pub-actions,.f4-doc-actions,.f4-schedule-read-actions,.f4-obligation-row-actions){display:flex;flex-wrap:nowrap;gap:0;align-items:center;justify-content:flex-end;margin:0;padding:0;min-width:0}
- #f4-account-page table.f4-mobile-card-table .sa-record-title-copy{display:block;flex:1 1 0;min-width:0;max-width:100%;line-height:1.4;font-size:14px}
+ #f4-account-page table.f4-mobile-card-table .sa-record-title-copy{display:block;flex:1 1 0;min-width:0;max-width:100%;line-height:1.4;font-size:14px;font-weight:600;color:var(--navy)}
  #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy,
  #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy :is(strong,span,.f4-pub-title){
   white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0
  }
  #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy small{display:none}
  #f4-account-page table.f4-mobile-card-table .sa-record-title-copy :is(.f4-pub-copy,.f4-doc-details){min-width:0;max-width:100%;flex:1 1 0}
- #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy .f4-doc-media-name img{width:30px;height:30px}
+ #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy .f4-doc-media-name img{width:34px;height:34px;border-radius:6px}
  #f4-account-page table.f4-mobile-card-table .sa-record-title-copy .f4-doc-details{display:block}
  #f4-account-page table.f4-mobile-card-table .sa-record-title-copy .f4-doc-details strong{display:block}
  #f4-account-page table.f4-mobile-card-table tr:not(.f4-card-expanded) .sa-record-title-copy .f4-pub-identity{max-width:100%;overflow:hidden}
@@ -398,7 +398,10 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #v11Public table.f4-mobile-card-table>tbody>tr.f4-compact-record:not(.f4-card-expanded)>td:not(.f4-card-title){
   display:none;visibility:hidden
  }
- #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record>td.f4-card-title,
+ #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record>td.f4-card-title{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;min-width:0;
+  padding:0;border:0;font-size:14px;font-weight:600;color:var(--navy);cursor:pointer
+ }
  #dashboardView table.f4-mobile-card-table>tbody>tr.f4-compact-record>td.f4-card-title,
  #v11Public table.f4-mobile-card-table>tbody>tr.f4-compact-record>td.f4-card-title{
   display:flex;align-items:center;justify-content:space-between;
@@ -595,7 +598,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 
   display:grid;grid-template-columns:minmax(0,1fr) 36px;
   align-items:center;gap:8px;
-  min-width:0;overflow:hidden;padding:14px
+  min-width:0;overflow:hidden;padding:4px 0;min-height:52px;border:0;border-bottom:1px solid var(--edge);border-radius:0;margin:0;box-shadow:none
  }
  #f4-account-page .f4-compact-super-card>div:first-child{
 
@@ -720,7 +723,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-compact-super-card.f4-card-no-detail{
   display:grid;grid-template-columns:minmax(0,1fr) auto;
   align-items:center;column-gap:10px;row-gap:0;
-  width:100%;min-width:0;padding:12px 14px;overflow:hidden
+  width:100%;min-width:0;padding:4px 0;overflow:hidden
  }
  #f4-account-page .f4-compact-super-card.f4-card-no-detail>div:first-child{
   grid-column:1;grid-row:1;width:auto;max-width:100%;
@@ -848,7 +851,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record.f4-compact-super-card.f4-card-no-detail{
   display:grid;grid-template-columns:minmax(0,1fr) max-content;
   align-items:center;justify-content:stretch;gap:9px;
-  padding:7px 10px;min-height:54px;
+  padding:4px 0;min-height:52px;
   flex-wrap:nowrap;overflow:hidden
  }
  #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record>div:first-child,
@@ -878,7 +881,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-jersey-group-total{font-size:12px}
  #f4-account-page .f4-jersey-group-body{padding:0 10px;gap:0}
  #f4-account-page .f4-jersey-person{border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent}
- #f4-account-page .f4-jersey-person-head{padding:3px 2px;min-height:46px;grid-template-columns:minmax(0,1fr) max-content;gap:6px}
+ #f4-account-page .f4-jersey-person-head{padding:4px 0;min-height:52px;grid-template-columns:minmax(0,1fr) max-content;gap:6px}
  #f4-account-page .f4-jersey-person-head::after{display:none}
  #f4-account-page .f4-jersey-person-head>.f4-admin-action-set{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin:0;padding:0}
  #f4-account-page .f4-jersey-person-identity strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
