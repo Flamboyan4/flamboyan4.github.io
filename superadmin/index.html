@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261211-persistent-rail-v2">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261211-local-navigation-v3">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -324,15 +324,18 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  background:white;color:var(--blue);border-bottom-color:var(--blue);box-shadow:none
 }
 #f4-account-page .sa-tabbar button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@keyframes f4SaContentIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-#f4-account-page>main>.sa-section,
-#f4-account-page>main>.sa-grid,
-#f4-account-page>main>.sa-controls,
-#f4-account-page>main>.f4-admin-controls,
-#f4-account-page>main>.f4-admin-list,
-#f4-account-page>main>.f4-admin-editor,
-#f4-account-page>main>.f4-work-section{
- animation:f4SaContentIn .18s ease-out both
+/* Internal views use request-bound loading instead of repeated entrance fades. */
+#f4-account-page>main>.f4-admin-note[data-f4-state="loading"]:not([hidden]){
+ margin:0 0 12px;min-height:26px;color:var(--muted)
+}
+#f4-account-page>main:has(>.sa-desktop-module-nav)>.f4-admin-note[data-f4-state="loading"]:not([hidden])::after{
+ content:"";display:block;width:min(100%,780px);height:144px;margin-top:16px;border-radius:8px;
+ background:linear-gradient(100deg,#f2f5f8 25%,#fafbfc 45%,#f2f5f8 65%);background-size:220% 100%;
+ animation:f4SaRequestShimmer 1.4s ease-in-out infinite
+}
+@keyframes f4SaRequestShimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){
+ #f4-account-page>main>.f4-admin-note[data-f4-state="loading"]::after{animation:none}
 }
 @media(max-width:760px){
  #f4-account-page .sa-tabbar{position:static;margin:0 0 6px;padding:0}
@@ -632,7 +635,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261211-treasury-desktop-v4"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261211-persistent-rail-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261211-local-navigation-v3"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-persistent-rail-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
