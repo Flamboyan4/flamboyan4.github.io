@@ -614,7 +614,13 @@ function populatePublications(rows,list){
   for(const button of actions.querySelectorAll('button')){
    const label=button.textContent.trim();
    if(!/^(Edit|Hapus|Arsipkan)$/.test(label)){
-    button.className='f4-pub-module';button.setAttribute('data-f4-keep-label','');continue;
+    button.className='f4-pub-module';button.setAttribute('data-f4-keep-label','');
+    button.title=label;button.setAttribute('aria-label',label);
+    const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');
+    p.setAttribute('d','M4 4h16v16H4zM4 10h16M10 10v10');svg.append(p);
+    button.replaceChildren(svg,node('span',label,'f4-pub-module-label'));continue;
    }
    const danger=label!=='Edit';
    button.className='f4-pub-action'+(danger?' is-danger':'');
