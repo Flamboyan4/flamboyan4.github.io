@@ -121,8 +121,9 @@ function enrichTable(table){
   }
   const cells=[...row.cells];
   if(cells.length<2||cells.some(td=>td.colSpan>1))continue;
-  const titleIndex=headers.findIndex(h=>/^(nama warga|nama kegiatan|nama|judul(?: dokumentasi| rapat)?|nama barang|jenis barang|anggota|warga|nama tuan rumah|jenis|barang|lapak|album|foto\s*\/\s*video|laporan|pemesan)$/i.test(h));
-  let first=titleIndex>=0?titleIndex:0;
+  const explicitTitle=cells.findIndex(td=>td.matches('.f4-pub-name')||td.querySelector('.f4-doc-details,.f4-doc-media-name'));
+  const titleIndex=headers.findIndex(h=>/^(nama(?: warga| kegiatan| projek| proyek| banner| barang| tuan rumah)?|judul(?: dokumentasi| rapat)?|jenis barang|anggota|warga|barang|lapak|album|foto\s*\/\s*video|laporan|pemesan)$/i.test(h));
+  let first=explicitTitle>=0?explicitTitle:titleIndex>=0?titleIndex:0;
   if(/^(?:no\.?|nomor|id|kode)(?:\s|$)/i.test(headers[first]||'')){
    const n=headers.findIndex((h,i)=>i!==first&&!/^(?:no\.?|nomor|id|kode|aksi)(?:\s|$)/i.test(h));if(n>=0)first=n;
   }
