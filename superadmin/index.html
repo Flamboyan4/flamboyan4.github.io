@@ -415,7 +415,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  #f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(6){width:104px}
  #f4-account-page .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(3){width:84px}
  #f4-account-page .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(4){width:124px;min-width:0}
- #f4-account-page .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(5){width:auto;min-width:0}
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(5){width:112px;min-width:0}
  #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) :is(th,td):last-child{width:90px;min-width:0;text-align:right}
 }
 
@@ -533,6 +533,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .f4-obligation-grid:not([data-module="obligations"]) td:last-child{min-width:150px;width:150px}
 @media(max-width:720px){.f4-admin-action-set{gap:5px}.f4-admin-action-set button{padding:8px 10px}}
 /* Agenda uses compact inline controls, retaining the detail form for other fields. */
+@media(max-width:1023px){
 #f4-account-page .f4-obligation-grid[data-module="agenda"]{table-layout:fixed;min-width:820px;width:100%}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td){box-sizing:border-box;padding:7px 6px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(1){width:36px}
@@ -541,6 +542,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(5){width:24%;min-width:190px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(6){width:136px}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td):last-child{width:88px;min-width:88px;text-align:center}
+}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td:nth-child(2){overflow-wrap:anywhere}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td :is(input,select,.f4-control-trigger):not(.f4-modern-native-hidden){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding:0 7px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy,#26344f);font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] .f4-control-trigger{gap:4px}
@@ -630,7 +632,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261211-treasury-desktop-v4"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261210-sa-audit-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261211-desktop-workspace-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-desktop-workspace-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
