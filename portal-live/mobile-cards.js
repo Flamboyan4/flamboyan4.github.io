@@ -75,6 +75,10 @@ function iconify(button){
  const text=__f4.globals.document.createElement('span');text.className='f4-action-label';text.textContent=label;
  button.replaceChildren(wrap,text);
  button.classList.add('f4-icon-action');
+ if(button.closest('#f4-account-page')&&button.closest('.f4-admin-action-set,td')&&['edit','delete','archive','view','external','settings','reset','activate','deactivate','handover'].includes(type)){
+  button.classList.add('f4-sa-row-icon');
+  if(['delete','archive','deactivate'].includes(type))button.classList.add('is-danger');
+ }
  button.setAttribute('aria-label',label);button.title=label;
 }
 function toggle(container,after){
