@@ -200,7 +200,16 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
  .f4-pub-copy{display:block}
  .f4-pub-title{display:block}
  .f4-publication-table .f4-pub-actions{flex-wrap:nowrap;justify-content:flex-end}
-
+ /* First paint uses the same one-line layout before the shared detail enhancer mounts. */
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table),#f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody{display:block;width:100%;min-width:0}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:6px;padding:3px 2px;min-height:46px;border-bottom:1px solid var(--edge)}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody td{display:none;border:0;padding:0;min-width:0}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody :is(.f4-pub-name,.f4-pub-action-cell,.f4-pub-empty){display:block}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) .f4-pub-name{overflow:hidden}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) .f4-pub-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) .f4-pub-copy small{display:none}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) .f4-pub-empty{grid-column:1/-1}
 }
 .f4-jersey-desktop-table{display:none;width:100%;min-width:0;max-width:100%;overflow-x:auto;direction:ltr}
 .f4-jersey-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:620px;font-size:13px;text-align:left}
@@ -527,11 +536,11 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 var(--sa-row-action-size);
  width:var(--sa-row-action-size);min-width:var(--sa-row-action-size);max-width:var(--sa-row-action-size);
  height:var(--sa-row-action-size);min-height:var(--sa-row-action-size);max-height:var(--sa-row-action-size);
- padding:0;margin:0;border:1px solid var(--edge);border-radius:8px;background:#fff;color:var(--blue);
+ padding:0;margin:0;border:1px solid var(--sa-row-action-border,var(--edge));border-radius:8px;background:var(--sa-row-action-bg,#fff);color:var(--blue);
  line-height:1;vertical-align:middle;text-decoration:none;cursor:pointer
 }
 #f4-account-page :is(.f4-pub-action,.f4-jersey-row-button,.f4-arisan-action,.f4-obligation-icon-btn,.sa-account-icon-action,.f4-doc-icon-action,.f4-sa-row-icon):is(.is-danger,.f4-admin-danger,.f4-obligation-icon-danger,.sa-account-warning):not([hidden]){
- color:var(--sa-action-danger);background:var(--sa-action-danger-bg);border-color:var(--sa-action-danger-border)
+ color:var(--sa-action-danger);background:var(--sa-row-danger-bg,var(--sa-action-danger-bg));border-color:var(--sa-row-danger-border,var(--sa-action-danger-border))
 }
 #f4-account-page :is(.f4-pub-action,.f4-jersey-row-button,.f4-arisan-action,.f4-obligation-icon-btn,.sa-account-icon-action,.f4-doc-icon-action,.f4-sa-row-icon) svg{
  display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
@@ -539,7 +548,12 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .f4-sa-row-icon .f4-action-symbol{display:grid;place-items:center}
 #f4-account-page .f4-sa-row-icon .f4-action-label{display:none}
 #f4-account-page :is(.f4-pub-action,.f4-jersey-row-button,.f4-arisan-action,.f4-obligation-icon-btn,.sa-account-icon-action,.f4-doc-icon-action,.f4-sa-row-icon):disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:760px){#f4-account-page{--sa-row-action-size:36px}}
+@media(max-width:760px){
+ #f4-account-page{--sa-row-action-size:36px}
+ #f4-account-page :is(td.f4-card-action,.f4-pub-action-cell,.f4-jersey-person-head,.f4-admin-item .f4-admin-action-set){
+  --sa-row-action-border:transparent;--sa-row-action-bg:transparent;--sa-row-danger-bg:transparent;--sa-row-danger-border:transparent
+ }
+}
 .f4-obligation-grid:not([data-module="obligations"]) td:last-child{min-width:150px;width:150px}
 @media(max-width:720px){.f4-admin-action-set{gap:5px}.f4-admin-action-set button{padding:8px 10px}}
 /* Agenda uses compact inline controls, retaining the detail form for other fields. */
@@ -591,7 +605,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261211-mobile-frame-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261211-inline-actions-v4"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261211-treasury-desktop-v4">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261211-mobile-flat-v5"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261211-treasury-desktop-v4">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
