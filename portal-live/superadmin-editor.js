@@ -483,6 +483,7 @@ function viewList(){
  editing=false;
  header(def.label,active==='obligations'?'Perubahan berlaku pada pembayaran yang belum dicatat. Riwayat pembayaran tetap.':'Pilih Edit untuk memperbarui data tanpa mengubah transaksi warga.');
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'+(active==='obligations'?' f4-obligation-toolbar':''));
+ if(active==='projects'||active==='banners')tools.dataset.publicationToolbar=active;
  const search=node('input');search.placeholder=({projects:'Cari projek',banners:'Cari banner',agenda:'Cari kegiatan',arisan:'Cari tuan rumah',jersey:'Cari pemesan',documentation:'Cari dokumentasi',inventory:'Cari inventaris',meetings:'Cari hasil rapat'}[active]||'Cari data');search.value=filter;search.oninput=()=>{filter=search.value;populate();};
  tools.append(search);
  if(active==='arisan'){
@@ -504,7 +505,8 @@ function viewList(){
  const summary=active==='obligations'
    ?obligationCount+' aktif · '+(records.length-obligationCount)+' tanpa kewajiban'
    :active==='arisan'?arisanRowsFor(arisanRoundSelection).length+' data':records.length+' data';
- const info=node('p',summary,'f4-admin-note');main.append(info);
+ const info=node('p',summary,'f4-admin-note');
+ if(active==='projects'||active==='banners'){info.dataset.publicationCount='';info.textContent=records.length+' '+(active==='projects'?'projek':'banner');tools.insertBefore(info,tools.children[1]||null)}else main.append(info);
  if(active==='jersey'){
   const t=jerseyPaymentSummary(records);
   const panel=node('section',__f4.globals.undefined,'f4-jersey-payment-snapshot');
@@ -545,9 +547,39 @@ function viewList(){
  const container=node('div',__f4.globals.undefined,'f4-admin-list');container.id='f4-admin-list';container.dataset.editorModule=active;main.append(container);
  populate();
 }
-// Publication administration: one row per record, not a public-facing project card.
+// Publication administration: same cover sources as the public portal.
+function publicationBannerImage(raw){
+ const value=String(raw||'').trim();
+ if(!value)return '';
+ try{
+  const u=new URL(value,location.origin);
+  if(u.origin===location.origin&&u.pathname.startsWith('/assets/'))return u.href;
+  if(u.protocol!=='https:')return '';
+  if(['drive.google.com','lh3.googleusercontent.com'].includes(u.hostname)){
+   const id=u.pathname.match(/\/d\/([A-Za-z0-9_-]+)/)?.[1]||u.searchParams.get('id');
+   const mirrors={'1nOxXTLBEFCCYFD_t29ldzIDxpeJFWlZm':'/assets/banner-jersey.jpg','1B6TIRYqGoNFN7tr78e-yhssvDK71cRRZ':'/assets/banner-gapura.jpg','1DoYOS0C1Evu43mwJEnpohcos-Kj0a0-L':'/assets/banner-bank-sampah.jpg'};
+   if(id&&/^[A-Za-z0-9_-]+$/.test(id))return mirrors[id]||'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id);
+   return '';
+  }
+  return u.href;
+ }catch{return ''}
+}
+function publicationProjectImage(row){
+ return import('/portal-live/project-card-source.js?v=20261209-project-card-structure-v1').then(adapter=>adapter.projectPhoto(row)||adapter.resolveProjectCover(row)).catch(()=>'');
+}
+function mountPublicationCover(cell,row,isProject){
+ if(isProject&&row.photo_source==='none')return;
+ const task=isProject?publicationProjectImage(row):Promise.resolve(publicationBannerImage(row.image_ref));
+ task.then(src=>{
+  if(!src||!cell.isConnected)return;
+  const img=node('img',undefined,'f4-pub-cover');img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';
+  img.onload=()=>{if(cell.isConnected)cell.prepend(img)};
+  img.onerror=()=>img.remove();img.src=src;
+ }).catch(()=>{});
+}
 function populatePublications(rows,list){
  const isProject=active==='projects';
+ const count=list.parentElement?.querySelector('[data-publication-count]');if(count)count.textContent=rows.length+' '+(isProject?'projek':'banner');
  const scroll=node('div',undefined,'f4-publication-scroll');
  const table=node('table',undefined,'f4-publication-table');table.dataset.kind=active;
  table.setAttribute('aria-label',isProject?'Daftar projek':'Daftar banner');
@@ -558,12 +590,17 @@ function populatePublications(rows,list){
  head.append(header);table.append(head);
  for(const [index,x] of rows.entries()){
   const tr=node('tr');
-  const title=node('td',x.title||'Tanpa judul','f4-pub-name');
+  const title=node('td',undefined,'f4-pub-name');
+  const identity=node('div',undefined,'f4-pub-identity');
+  const name=node('span',x.title||'Tanpa judul','f4-pub-title');
+  const text=node('div',undefined,'f4-pub-copy');text.append(name);
+  if(!isProject&&x.sort_order!=null&&String(x.sort_order).trim()!=='')text.append(node('small','Urutan '+x.sort_order));
+  identity.append(text);title.append(identity);mountPublicationCover(identity,x,isProject);
   const state=x.active==null||x.active===''?'Belum diketahui':Number(x.active)===0?'Nonaktif':'Aktif';
   const status=node('td',state,'f4-pub-status');status.dataset.state=state;
   tr.append(node('td',String(index+1),'f4-pub-no'),title);
   if(isProject){
-   const kind=({portal:'Portal',penggalangan:'Penggalangan dana',pesanan:'Pemesanan',kegiatan:'Kegiatan',fundraising:'Penggalangan dana'}[x.project_kind]||'Projek');
+   const kind=({portal:'Portal',penggalangan:'Penggalangan dana',pesanan:'Pemesanan',kegiatan:'Kegiatan',fundraising:'Penggalangan dana',kas:'Dana / kas',informasi:'Informasi'}[x.project_kind]||'Projek');
    tr.append(node('td',kind,'f4-pub-kind'));
   }
   tr.append(status);
