@@ -5,13 +5,45 @@ const source=readFileSync('portal-live/superadmin-editor.js','utf8'),start=sourc
 assert.ok(start>=0&&end>start);
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 try{
+ // Exercise the actual mobile enhancer and production styles, not a hand-built mock layout.
+ const html=readFileSync('superadmin/index.html','utf8').replace(/<noscript\b[\s\S]*?<\/noscript>/gi,'');
+ const mobileStyles=[...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n')+'\n'+readFileSync('portal-live/modern-portals.css','utf8')+'\n'+readFileSync('portal-live/superadmin-documentation.css','utf8');
+ const enhancer=readFileSync('portal-live/mobile-cards.js','utf8');
+ for(const width of [320,390,430,1366]){
+  const check=await browser.newPage({viewport:{width,height:800}});
+  await check.setContent('<style>'+mobileStyles+'</style><div id="f4-account-page" style="display:block;min-height:0"><main style="display:block;max-width:780px;margin:auto;padding:12px;overflow:visible"><div class="f4-publication-scroll"><table class="f4-publication-table" data-kind="projects"><thead><tr><th>No</th><th>Nama projek</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead><tbody><tr><td class="f4-pub-no">1</td><td class="f4-pub-name"><div class="f4-pub-identity"><div class="f4-pub-copy"><span class="f4-pub-title">Taman Baca Masyarakat dengan nama panjang</span><small>Subjudul</small></div></div></td><td>Portal</td><td>Aktif</td><td class="f4-pub-action-cell"><span class="f4-admin-action-set"><button type="button" class="f4-admin-btn">Edit</button><button type="button" class="f4-admin-btn f4-admin-danger">Arsipkan</button></span></td></tr></tbody></table></div></main></div>');
+  await check.evaluate(()=>{window.F4PortalRuntime={define:(_id,factory)=>factory({globals:window,window})};window.edits=0;document.querySelector('tbody button').onclick=()=>window.edits++});
+  await check.addScriptTag({content:enhancer});
+  await check.locator('tbody tr[data-f4-card-enhanced]').waitFor();
+  const row=check.locator('tbody tr').first(),title=row.locator('.f4-card-title'),actions=row.locator('.f4-card-action');
+  assert.equal(await actions.getAttribute('data-label'),null,'no action column caption on any viewport');
+  assert.equal(await title.getAttribute('data-label'),null,'no duplicate title caption');
+  if(width<761){
+   const geometry=await row.evaluate(tr=>{
+    const action=tr.querySelector('.f4-card-action'),t=tr.querySelector('.f4-card-title'),buttons=[...action.querySelectorAll('button')].map(b=>b.getBoundingClientRect().toJSON()),r=tr.getBoundingClientRect(),a=action.getBoundingClientRect(),b=t.getBoundingClientRect(),name=t.querySelector('.f4-pub-title');
+    return {height:r.height,caption:getComputedStyle(action,'::before').content,buttons,actionY:a.top+a.height/2,titleY:b.top+b.height/2,right:a.right,rowRight:r.right,nameWhiteSpace:getComputedStyle(name).whiteSpace,detailsVisible:getComputedStyle(tr.querySelector('.f4-card-secondary')).display};
+   });
+   assert.ok(['none','normal','""'].includes(geometry.caption),'no generated action caption');
+   assert.ok(geometry.height<=56,'collapsed record must fit one line');
+   assert.ok(Math.abs(geometry.actionY-geometry.titleY)<2,'title and action on same line');
+   assert.ok(geometry.buttons.every(b=>b.width>=39&&b.height>=39),'action touch targets remain available');
+   assert.ok(Math.abs(geometry.buttons[0].y-geometry.buttons[1].y)<2,'actions must not wrap');
+   assert.ok(geometry.right<=geometry.rowRight+1,'actions must fit viewport');
+   assert.equal(geometry.nameWhiteSpace,'nowrap');
+   assert.equal(geometry.detailsVisible,'none');
+   await actions.getByRole('button',{name:'Edit'}).click();assert.equal(await check.evaluate(()=>window.edits),1);
+   await title.locator('.f4-card-detail-toggle').click();assert.equal(await row.locator('.f4-card-secondary').first().isVisible(),true);
+   assert.equal(await actions.getByRole('button',{name:'Edit'}).isVisible(),true);
+  }
+  console.log('SUPERADMIN_RESOURCE_LIST_OK '+width+'px');await check.close();
+ }
  const page=await browser.newPage({viewport:{width:1366,height:800}});
  const admin=readFileSync('superadmin/index.html','utf8'),styles=[...admin.replace(/<noscript\b[\s\S]*?<\/noscript>/gi,'').matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
  // Simulate SPA head replacement: permanent startup CSS belongs to the original portal.
  const startup=admin.match(/<style id="f4-startup-critical"[^>]*>([\s\S]*?)<\/style>/)?.[1]||'';
  assert.ok(!startup.includes('.f4-arisan-action'),'admin action styles must not live in the persistent shell');
  const components=admin.match(/<style id="f4-superadmin-component-styles">([\s\S]*?)<\/style>/)?.[1]||'';
- assert.ok(components.includes('.f4-arisan-action svg')&&components.includes('.f4-meeting-shade'),'SPA must load component styles');
+ assert.ok(components.includes('.f4-arisan-actions')&&components.includes('.f4-meeting-shade')&&styles.includes('.f4-arisan-action,.f4-obligation-icon-btn')&&styles.includes('stroke:currentColor'),'SPA must load component and shared SVG action styles');
  const modern=readFileSync('portal-live/modern-portals.css','utf8'),native=readFileSync('portal-live/portal-native-controls.css','utf8');
  await page.setContent('<style>'+styles.replace(startup,'')+'\n'+modern+'\n'+native+'</style><main id="f4-account-page"><div style="width:1008px;max-width:100%"><p class="f4-admin-note">2 data</p><div class="f4-obligation-scroll"><table class="f4-obligation-grid" data-module="agenda"><thead><tr>'+['No','Nama kegiatan','Tanggal','Jam (WIB)','Lokasi','Status','Aksi'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody></tbody></table></div></div></main>');
  await page.locator('#f4-account-page').evaluate(e=>{e.style.display='block';e.style.width='1008px';e.style.minHeight='0'});
