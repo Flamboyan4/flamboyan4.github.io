@@ -75,7 +75,7 @@ function iconify(button){
  const text=__f4.globals.document.createElement('span');text.className='f4-action-label';text.textContent=label;
  button.replaceChildren(wrap,text);
  button.classList.add('f4-icon-action');
- if(button.closest('#f4-account-page')&&button.closest('.f4-admin-action-set,td')&&['edit','delete','archive','view','external','settings','reset','activate','deactivate','handover'].includes(type)){
+ if(button.closest('#f4-account-page')&&button.closest('.f4-admin-action-set,td,.f4-admin-item')&&['edit','delete','archive','view','external','settings','reset','activate','deactivate','handover'].includes(type)){
   button.classList.add('f4-sa-row-icon');
   if(['delete','archive','deactivate'].includes(type))button.classList.add('is-danger');
  }
@@ -132,6 +132,7 @@ function enrichTable(table){
    td.classList.add('f4-card-secondary');
   });
   row.dataset.f4CardEnhanced='1';row.classList.add('f4-compact-record');
+  if(superadmin&&actionIndex>=0)row.classList.add('sa-record-has-actions');
   const details=cells.some((cell,i)=>i!==first&&i!==actionIndex&&
    ((0,__f4.globals.String)(cell.textContent||'').trim().replace(/[—\s-]/g,'').length>0||
     cell.querySelector('a,button,img')));
@@ -208,6 +209,7 @@ function enrichSuperItem(item){
   link.replaceChildren(symbol,caption);
   link.classList.add('f4-icon-action');link.title=label;link.setAttribute('aria-label',label);
  }
+ if(item.querySelector(':scope > .f4-admin-action-set'))item.classList.add('sa-record-has-actions');
  if(!hasDetail){
    item.classList.add('f4-card-no-detail');
    return; // Title + action only: no pointless expansion arrow.
