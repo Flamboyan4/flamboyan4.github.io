@@ -28,7 +28,7 @@ jobs:
           const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
           const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
           try{
-            for(const width of [390,1366]){
+            for(const width of [390,1024,1366]){
               const page=await browser.newPage({viewport:{width,height:850}});
               await page.route('**/*',r=>r.request().url()==='https://fixture.invalid/'?r.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="f4-account-page"><main></main></div></body></html>'}):r.abort());
               await page.goto('https://fixture.invalid/');
@@ -56,11 +56,20 @@ jobs:
               },source);
               await page.locator('#tc-view-saldo').waitFor({state:'visible'});
               assert.equal(await page.locator('.tc-view-nav').count(),0);
-              assert.ok((await page.locator('.tc-center').boundingBox()).width<=Math.min(800,width));
+              const frame=await page.locator('.tc-center').boundingBox();
+              const positions=await page.locator('#tc-view-saldo .tc-saldo-layout').boundingBox();
+              const recent=await page.locator('#tc-view-saldo .tc-recent').boundingBox();
+              assert.ok(frame.width<=Math.min(1008,width));
+              if(frame.width>=780){assert.ok(recent.x>=positions.x+positions.width-1);assert.ok(Math.abs(recent.y-positions.y)<=2)}
+              else assert.ok(recent.y>=positions.y+positions.height-1);
               assert.equal(await page.locator('#tc-view-review').isVisible(),false);
               await page.getByRole('button',{name:'Catat manual',exact:true}).click();
               assert.equal(await page.locator('#tc-view-transaksi .tc-form').isVisible(),true);
-              assert.ok((await page.locator('.tc-center').boundingBox()).width<=Math.min(620,width));
+              const formBox=await page.locator('#tc-view-transaksi .tc-mutation-panel').boundingBox();
+              const context=page.locator('#tc-view-transaksi .tc-entry-context');
+              assert.equal(await context.isVisible(),frame.width>=780);
+              if(frame.width>=780){const contextBox=await context.boundingBox();assert.ok(contextBox.x>=formBox.x+formBox.width-1);assert.ok(Math.abs(contextBox.y-formBox.y)<=2);assert.match(await context.innerText(),/Kas Lorong/)}
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
               const dateBox=await page.locator('#tc-view-transaksi .tc-date-trigger').boundingBox();
               const nominalBox=await page.locator('#tc-view-transaksi .tc-amount-field input').boundingBox();
               assert.ok(Math.abs(dateBox.y+dateBox.height-nominalBox.y-nominalBox.height)<=2);

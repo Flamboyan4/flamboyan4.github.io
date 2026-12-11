@@ -457,6 +457,26 @@ function buildForm(target,data,refresh){
  const status=el("p","","tc-status");status.setAttribute("role","status");
  const save=el("button","Simpan","tc-primary");save.type="submit";
  grid.append(save);form.append(status);shell.append(form);target.append(shell);
+ const context=el("aside",undefined,"tc-panel tc-entry-context");
+ context.setAttribute("aria-label","Referensi saldo untuk transaksi");
+ const contextTitle=el("h3","Posisi dana");
+ const contextIntro=el("p","Saldo saat ini sebelum transaksi baru.","tc-context-intro");
+ const contextRows=el("div",undefined,"tc-context-rows");
+ context.append(contextTitle,contextIntro,contextRows);target.append(context);
+ function renderContext(){
+  const kind=action.value;
+  const ids=kind==="incoming"?[toFund.value]:kind==="allocation"?[fromFund.value,toFund.value]:kind?[fromFund.value]:[];
+  const selected=ids.length?funds.filter(f=>ids.includes(f.id)):funds.filter(f=>(data.balances||[]).some(b=>b.fund_id===f.id&&Number(b.amount_rp)!==0));
+  contextRows.replaceChildren();
+  for(const f of selected){
+   const item=el("section",undefined,"tc-context-fund");
+   const cash=amount(data.balances||[],f.id,f.cash),qris=amount(data.balances||[],f.id,"qris"),bank=amount(data.balances||[],f.id,"mandiri");
+   const head=el("div",undefined,"tc-context-total");head.append(el("strong",f.name),el("b",rp(cash+qris+bank)));item.append(head);
+   for(const [name,value] of [["Cash",cash],["QRIS",qris],["Mandiri",bank]]){const row=el("div",undefined,"tc-context-line");row.append(el("span",name),el("strong",rp(value)));item.append(row)}
+   contextRows.append(item);
+  }
+  if(!selected.length)contextRows.append(el("p","Belum ada saldo pada pos dana.","tc-muted"));
+ }
  function locChoices(box,fund){
   const previous=box.value;box.replaceChildren();
   fields(data.catalog,fund).forEach(o=>{const opt=el("option",o.name);opt.value=o.id;box.append(opt)});
@@ -485,6 +505,7 @@ function buildForm(target,data,refresh){
    const alternate=[...toLoc.options].find(x=>x.value!==fromLoc.value);
    if(alternate)toLoc.value=alternate.value;
   }
+  renderContext();
  }
  action.onchange=refreshFields;fromFund.onchange=refreshFields;toFund.onchange=refreshFields;fromLoc.onchange=()=>{
   if(action.value==="move"&&toLoc.value===fromLoc.value)refreshFields();
