@@ -35,6 +35,43 @@ try{
    await title.locator('.f4-card-detail-toggle').click();assert.equal(await row.locator('.f4-card-secondary').first().isVisible(),true);
    assert.equal(await actions.getByRole('button',{name:'Edit'}).isVisible(),true);
   }
+  // Check other real column shapes and action counts, including hidden inline schedule inputs.
+  if(width<761){
+   const variants=[
+    {key:'banners',head:['No','Nama banner','Status','Aksi'],cells:['1','Banner kegiatan warga','Aktif'],title:1,actions:['Edit','Hapus']},
+    {key:'agenda',head:['No','Nama kegiatan','Tanggal','Jam (WIB)','Lokasi','Status','Aksi'],cells:['1','Rencana kerja bakti warga','<div class="f4-schedule-inline"><input type="date"></div><span class="f4-schedule-read">11/12/2026</span>','19:00','Lorong','Direncanakan'],title:1,actions:['Edit','Hapus']},
+    {key:'arisan',head:['No','Nama tuan rumah','No. rumah','Jadwal','Status','Aksi'],cells:['1','Nama tuan rumah arisan','A5/41','<div class="f4-schedule-inline"><input type="date"></div><span class="f4-schedule-read">11/12/2026</span>','Belum'],title:1,actions:['Edit','Hapus']},
+    {key:'meetings',head:['No','Judul rapat','Tanggal','Ringkasan','Dokumen','Aksi'],cells:['1','Rapat koordinasi lingkungan','11/12/2026','Ringkasan','Dokumen'],title:1,actions:['Edit','Hapus']},
+    {key:'inventory',head:['No','Nama barang','Jumlah','Unit','Kategori','Kondisi','Aksi'],cells:['1','Perlengkapan kebersihan','2','Unit','Peralatan','Baik'],title:1,actions:['Edit','Hapus']},
+    {key:'documentation',head:['No','Album','Tanggal','Kategori','Portal','Pengunggah','Media','Akses','Aksi'],cells:['1','<div class="f4-doc-details"><strong>Album kerja bakti warga</strong><small>Album warga</small></div>','11/12/2026','Kegiatan','Portal Utama','Pengelola','3','Publik'],title:1,actions:['Lihat rincian','Edit','Hapus']},
+    {key:'documentation-media',head:['No','Foto / Video','Album','Tanggal','Kategori','Portal','Pengunggah','Status','Aksi'],cells:['1','<div class="f4-doc-media-name"><div class="f4-doc-details"><strong>Foto lingkungan</strong><small>Foto</small></div></div>','Album','11/12/2026','Kegiatan','Portal','Pengelola','Aktif'],title:1,actions:['Lihat rincian','Edit','Nonaktifkan','Hapus']},
+    {key:'residents',head:['No','Nama warga','Nomor rumah','Status tinggal / rumah','Keterangan rumah','Kontak pemilik','Aksi'],cells:['1','Nama warga pengujian','A5/41','Tetap','—','—'],title:1,actions:['Edit','Hapus']},
+    {key:'accounts',head:['No','Nama warga','Rumah','Username','Peran','Status','Aksi'],cells:['1','Nama pemilik akun','A5/41','akun','Warga','Aktif'],title:1,actions:['Edit','Reset password','Nonaktifkan']},
+    {key:'obligations',head:['No','Nama warga','Rumah','Iuran bulanan','Kebersihan','Kas lorong','Arisan','Aksi'],cells:['1','Nama warga pengujian','A5/41','30000','20000','10000','60000'],title:1,actions:['Edit','Hapus']}
+   ];
+   for(const v of variants){
+    await check.evaluate(v=>{
+     const main=document.querySelector('#f4-account-page main');
+     const wrap=document.createElement('div');wrap.className=v.key==='accounts'?'sa-account-scroll':v.key==='residents'?'sa-resident-scroll':'f4-obligation-scroll';
+     const table=document.createElement('table');table.className=v.key==='accounts'?'sa-account-grid':v.key==='residents'?'sa-resident-grid':'f4-obligation-grid'+(v.key.startsWith('documentation')?' f4-doc-grid':'');table.dataset.module=v.key;
+     table.innerHTML='<thead><tr>'+v.head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr>'+v.cells.map(c=>'<td>'+c+'</td>').join('')+'<td><span class="f4-admin-action-set">'+v.actions.map(a=>'<button type="button" class="f4-admin-btn">'+a+'</button>').join('')+'</span></td></tr></tbody>';
+     wrap.append(table);main.replaceChildren(wrap);
+    },v);
+    const record=check.locator('tbody tr[data-f4-card-enhanced]');await record.waitFor();
+    const g=await record.evaluate(tr=>{
+     const a=tr.querySelector('.f4-card-action'),t=tr.querySelector('.f4-card-title'),r=tr.getBoundingClientRect(),b=t.getBoundingClientRect();
+     return {h:r.height,title:t.textContent,caption:getComputedStyle(a,'::before').content,titleCaption:getComputedStyle(t,'::before').content,labels:[a.getAttribute('data-label'),t.getAttribute('data-label')],titleWidth:b.width,titleY:b.top+b.height/2,rects:[...a.querySelectorAll('button')].map(x=>x.getBoundingClientRect().toJSON()),right:r.right,scroll:document.documentElement.scrollWidth};
+    });
+    assert.equal(g.title.replace(/Album warga|Foto$/,'').trim(),v.cells[v.title].replace(/<[^>]+>/g,'').replace(/Album warga|Foto$/,'').trim(),v.key+' correct title');
+    assert.deepEqual(g.labels,[null,null],v.key+' no duplicate labels');
+    assert.ok(['none','normal','""'].includes(g.caption),v.key+' no action caption');
+    assert.ok(g.h<=56,v.key+' row height '+g.h);
+    assert.ok(g.titleWidth>=60,v.key+' usable title width');
+    assert.ok(g.rects.length===v.actions.length&&g.rects.every(b=>b.width>=39&&b.height>=39&&Math.abs(b.top+b.height/2-g.titleY)<2&&b.right<=g.right+1),v.key+' all actions visible on same line');
+    assert.ok(g.scroll<=width+1,v.key+' no viewport overflow');
+    console.log('SUPERADMIN_LIST_VARIANT_OK '+v.key+' '+width+'px');
+   }
+  }
   console.log('SUPERADMIN_RESOURCE_LIST_OK '+width+'px');await check.close();
  }
  const page=await browser.newPage({viewport:{width:1366,height:800}});
