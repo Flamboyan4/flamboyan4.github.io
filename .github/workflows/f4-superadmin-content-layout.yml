@@ -40,11 +40,11 @@ jobs:
               await page.evaluate(({helpers,renderers})=>{
                 const globals=new Proxy(window,{get:(t,p)=>Reflect.get(t,p,t)});
                 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
-                const deletionActions=()=>{const wrap=node('span',undefined,'f4-admin-action-set');wrap.append(node('button','Edit'),node('button','Hapus'));return wrap};
+                const deletionActions=record=>{const wrap=node('span',undefined,'f4-admin-action-set');wrap.append(node('button','Edit'));if(record.project_kind==='pesanan'){const manage=node('button','Kelola Pesanan');manage.onclick=()=>window.managed=(window.managed||0)+1;wrap.append(manage)}wrap.append(node('button','Hapus'));return wrap};
                 const list=document.querySelector('#f4-admin-list');
                 const run=new Function('__f4','node','deletionActions','list',helpers+'\nlet active="projects",lastSavedJerseyId=null;\n'+renderers+'\nreturn {publications:(kind,rows)=>{active=kind;list.dataset.editorModule=kind;list.replaceChildren();populatePublications(rows,list)},bannerImage:publicationBannerImage,jersey:rows=>{list.dataset.editorModule="jersey";list.replaceChildren();populateJersey(rows,list,"")}}');
                 window.ui=run({globals},node,deletionActions,list);
-                window.ui.publications('projects',[{title:'Projek 1',active:1},{title:'Projek 2',active:0}]);
+                window.ui.publications('projects',[{title:'Projek 1',active:1,project_kind:'pesanan'},{title:'Projek 2',active:0}]);
               },{helpers,renderers});
               await page.evaluate(()=>{window.F4PortalRuntime={define:(_id,factory)=>factory({globals:window,window})}});
               await page.addScriptTag({content:enhancer});
@@ -66,6 +66,10 @@ jobs:
               const buttons=rows.first().locator('.f4-pub-action');
               const p=await buttons.nth(0).boundingBox(),q=await buttons.nth(1).boundingBox();
               assert.ok(p&&q&&Math.abs(p.y-q.y)<2&&q.x>=p.x+p.width-1);
+              const manage=rows.first().getByRole('button',{name:'Kelola Pesanan'});const m=await manage.boundingBox();assert.ok(m&&Math.abs(m.y-p.y)<2&&m.x>=p.x+p.width-1&&q.x>=m.x+m.width-1);
+              assert.equal(await manage.locator('svg').isVisible(),width<761);
+              assert.equal(await manage.locator('.f4-pub-module-label').isVisible(),width>=761);
+              if(width<761){assert.ok(m.width>=39&&m.width<=41);assert.ok(q.x+q.width<=width);await manage.click();assert.equal(await page.evaluate(()=>window.managed),1)}
               await page.evaluate(()=>window.ui.jersey([{id:'a',group_key:'bapak',resident:'Pemesan A',sort_order:1,package_type:'set',size:'L',back_name:'A',back_number:'29',nominal_rp:120000,method:'Cash [F4BAYAR:120000]',payment_status:'Lunas'},{id:'b',group_key:'bapak',resident:'Pemesan B',sort_order:2,nominal_rp:90000,payment_status:'Lunas'}]));
               const table=page.locator('.f4-jersey-desktop-table').first();
               assert.equal(await table.isVisible(),width>=1000);
