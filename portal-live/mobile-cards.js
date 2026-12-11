@@ -116,9 +116,11 @@ function enrichTable(table){
   if(row.dataset.f4CardEnhanced)continue;
   const cells=[...row.cells];
   if(cells.length<2||cells.some(td=>td.colSpan>1))continue;
-  const titleIndex=headers.findIndex(h=>/^(nama warga|nama kegiatan|nama|judul|nama barang|jenis barang|anggota|warga|nama tuan rumah|jenis|barang|lapak)$/i.test(h));
+  const titleIndex=headers.findIndex(h=>/^(nama warga|nama kegiatan|nama|judul(?: dokumentasi| rapat)?|nama barang|jenis barang|anggota|warga|nama tuan rumah|jenis|barang|lapak|album|foto\s*\/\s*video|laporan|pemesan)$/i.test(h));
   let first=titleIndex>=0?titleIndex:0;
-  if(/^id\b|^kode\b/i.test(headers[first]||'')){const n=headers.findIndex((h,i)=>i!==first&&!/id|kode/i.test(h));if(n>=0)first=n;}
+  if(/^(?:no\.?|nomor|id|kode)(?:\s|$)/i.test(headers[first]||'')){
+   const n=headers.findIndex((h,i)=>i!==first&&!/^(?:no\.?|nomor|id|kode|aksi)(?:\s|$)/i.test(h));if(n>=0)first=n;
+  }
   const last=cells.length-1;
   const actionIndex=/^(aksi|tindakan|actions?)$/i.test(headers[last]||'')?last:-1;
   cells.forEach((td,i)=>{
