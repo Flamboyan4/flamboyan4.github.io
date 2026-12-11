@@ -243,14 +243,17 @@ async function removeContentRecord(record,kind,button){
 }
 function header(label,description){
  adminFormPopup?.close(true);
- __f4.window.f4SuperadminRememberTabScroll?.();
- main.replaceChildren();
  const def=types[active];
  const category=def?.section==='bank'?'Bank Sampah':def?.section==='portal'?'Portal Utama':'Data & Aturan';
- const h=node('header',__f4.globals.undefined,'f4-work-heading');
- h.append(node('h2',category));
- main.append(h);
- __f4.window.f4SuperadminRenderTabs?.();
+ if(typeof __f4.window.f4SuperadminResetWorkspace==='function'){
+  __f4.window.f4SuperadminResetWorkspace(category);
+ }else{
+  __f4.window.f4SuperadminRememberTabScroll?.();
+  main.replaceChildren();
+  const h=node('header',__f4.globals.undefined,'f4-work-heading');
+  h.append(node('h2',category));main.append(h);
+  __f4.window.f4SuperadminRenderTabs?.();
+ }
  if(editing&&/^(Tambah|Edit)\b/.test(label))main.append(node('h3',label.replace('Project Card','Projek').replace('Banner Slider','Banner'),'sa-editor-title'));
  // Nama modul sudah ditampilkan oleh tab aktif; jangan ulangi
  // judul dan deskripsi di bawah navigasi pada semua editor Superadmin.
