@@ -115,7 +115,10 @@ function enrichTable(table){
  const headers=[...table.querySelectorAll(':scope > thead > tr:first-child > th')].map(n=>n.textContent.trim());
  const rows=table.tBodies[0]?.rows||[];
  for(const row of rows){
-  if(row.dataset.f4CardEnhanced)continue;
+  if(row.dataset.f4CardEnhanced){
+   for(const td of row.querySelectorAll(':scope > td.f4-card-title,:scope > td.f4-card-action'))td.removeAttribute('data-label');
+   continue;
+  }
   const cells=[...row.cells];
   if(cells.length<2||cells.some(td=>td.colSpan>1))continue;
   const titleIndex=headers.findIndex(h=>/^(nama warga|nama kegiatan|nama|judul(?: dokumentasi| rapat)?|nama barang|jenis barang|anggota|warga|nama tuan rumah|jenis|barang|lapak|album|foto\s*\/\s*video|laporan|pemesan)$/i.test(h));
@@ -126,9 +129,10 @@ function enrichTable(table){
   const last=cells.length-1;
   const actionIndex=/^(aksi|tindakan|actions?)$/i.test(headers[last]||'')?last:-1;
   cells.forEach((td,i)=>{
+   // Only expanded detail fields have captions; a title or action is not a detail field.
+   if(i===first){td.removeAttribute('data-label');td.classList.add('f4-card-title');return;}
+   if(i===actionIndex){td.removeAttribute('data-label');td.classList.add('f4-card-action');td.querySelectorAll('button').forEach(iconify);return;}
    if(!td.dataset.label)td.dataset.label=headers[i]||'Rincian';
-   if(i===first){td.classList.add('f4-card-title');return;}
-   if(i===actionIndex){td.classList.add('f4-card-action');td.querySelectorAll('button').forEach(iconify);return;}
    td.classList.add('f4-card-secondary');
   });
   row.dataset.f4CardEnhanced='1';row.classList.add('f4-compact-record');
