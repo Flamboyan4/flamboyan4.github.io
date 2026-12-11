@@ -56,9 +56,15 @@ jobs:
               },source);
               await page.locator('#tc-view-saldo').waitFor({state:'visible'});
               assert.equal(await page.locator('.tc-view-nav').count(),0);
+              assert.ok((await page.locator('.tc-center').boundingBox()).width<=Math.min(800,width));
               assert.equal(await page.locator('#tc-view-review').isVisible(),false);
               await page.getByRole('button',{name:'Catat manual',exact:true}).click();
               assert.equal(await page.locator('#tc-view-transaksi .tc-form').isVisible(),true);
+              assert.ok((await page.locator('.tc-center').boundingBox()).width<=Math.min(620,width));
+              const dateBox=await page.locator('#tc-view-transaksi .tc-date-trigger').boundingBox();
+              const nominalBox=await page.locator('#tc-view-transaksi .tc-amount-field input').boundingBox();
+              assert.ok(Math.abs(dateBox.y+dateBox.height-nominalBox.y-nominalBox.height)<=2);
+              assert.equal(await page.locator('#tc-view-transaksi .tc-date-field>span').isVisible(),false);
               assert.equal(await page.locator('#tc-view-transaksi .tc-mutation-panel summary').count(),0);
               await page.getByRole('button',{name:'Kembali ke Pusat Keuangan'}).click();
               await page.getByRole('button',{name:'Periksa 3 dana',exact:true}).click();

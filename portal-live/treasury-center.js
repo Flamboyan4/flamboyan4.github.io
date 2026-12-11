@@ -441,10 +441,13 @@ function buildForm(target,data,refresh){
  const note=el("input");note.maxLength=240;note.minLength=4;note.required=true;note.placeholder="Keterangan singkat";
  const originFund=field("Pos asal",fromFund,"tc-origin-fund"),destinationFund=field("Pos tujuan",toFund,"tc-destination-fund");
  const originLoc=field("Tempat asal",fromLoc,"tc-origin-location"),destinationLoc=field("Tempat tujuan",toLoc,"tc-destination-location");
+ const dateField=field("Tanggal",dateCtl.element,"tc-date-field");
+ dateField.querySelector("span").hidden=true;
+ dateCtl.trigger.setAttribute("aria-label","Tanggal transaksi");
  const grid=el("div",__f4.globals.undefined,"tc-form-grid");
  append(grid,
   field("Jenis transaksi",action,"tc-kind-field"),
-  field("Tanggal",dateCtl.element,"tc-date-field"),
+  dateField,
   field("Nominal (Rp)",value,"tc-amount-field"),
   originFund,originLoc,destinationFund,destinationLoc,
   field("Keterangan",note,"tc-wide tc-note-field"));
@@ -900,6 +903,7 @@ function render(data){
   // Never abandon an in-flight write. Existing server idempotency is retained.
   if(panel.querySelector('[data-tc-saving="1"]'))return;
   activeView=id;
+  panel.dataset.tcView=id;
   for(const view of views){
    const selected=view.id===id;
    viewPanels[view.id].hidden=!selected;viewPanels[view.id].inert=!selected;
