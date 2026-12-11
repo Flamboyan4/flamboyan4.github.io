@@ -95,7 +95,7 @@ function toggle(container,after){
 }
 function enrichTable(table){
  // Pusat Keuangan punya layout responsif tersendiri; jangan ubah tabel laporan menjadi kartu ganda.
- if(table.closest('.tc-center'))return;
+ if(table.closest('.tc-center')||table.matches('.f4-publication-table,.f4-jersey-table'))return;
  // Saldo Anggota punya tiga kolom ringkas, bukan kartu transaksi yang dapat diperluas.
  // Hindari enhancer global agar 33 saldo tidak menjadi kartu tinggi yang bertabrakan.
  if(table.closest('#v9List'))return;
