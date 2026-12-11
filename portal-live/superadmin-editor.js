@@ -692,7 +692,9 @@ function populateJersey(rows,list,query){
    const sub=[x.package_type?jerseyPackageLabel(x.package_type):'',x.size?'Ukuran '+x.size:'',x.payment_status||'Belum bayar',
     paidJerseyExact(x)!==null?'Diterima '+jerseyRp(paid):''].filter(__f4.globals.Boolean).join(' • ');
    if(sub)text.append(node('small',sub));
-   head.append(text);item.append(head);
+   const actions=deletionActions(x,'jersey');
+   actions.addEventListener('click',event=>{event.stopPropagation();event.preventDefault()});
+   head.append(text,actions);item.append(head);
    const body=node('div',__f4.globals.undefined,'f4-jersey-person-detail');
    const back=jerseyBackParts(x);
    const fields=[['Nomor urut',x.sort_order],['Pesanan',jerseyPackageLabel(x.package_type)],['Lengan',x.sleeves],
@@ -707,7 +709,6 @@ function populateJersey(rows,list,query){
     line.append(node('small',caption),node('span',raw===__f4.globals.undefined||raw===null||(0,__f4.globals.String)(raw).trim()===''?'—':(0,__f4.globals.String)(raw)));
     body.append(line);
    }
-   body.append(deletionActions(x,'jersey'));
    item.append(body);content.append(item);
   }
   group.append(jerseyDesktopTable(members),content);wrap.append(group);
