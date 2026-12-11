@@ -203,7 +203,7 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
  /* First paint uses the same one-line layout before the shared detail enhancer mounts. */
  #f4-account-page .f4-publication-table:not(.f4-mobile-card-table),#f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody{display:block;width:100%;min-width:0}
  #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:6px;padding:3px 2px;min-height:46px;border-bottom:1px solid var(--edge)}
+ #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;column-gap:6px;padding:4px 0;min-height:52px;border-bottom:1px solid var(--edge)}
  #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody td{display:none;border:0;padding:0;min-width:0}
  #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) tbody :is(.f4-pub-name,.f4-pub-action-cell,.f4-pub-empty){display:block}
  #f4-account-page .f4-publication-table:not(.f4-mobile-card-table) .f4-pub-name{overflow:hidden}
@@ -527,7 +527,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  .f4-obligation-toolbar button{flex:0 1 auto}
 }
 .f4-admin-action-set{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
-#f4-account-page button.f4-admin-danger{background:var(--sa-action-danger-bg);color:var(--sa-action-danger);border-color:var(--sa-action-danger-border)}
+#f4-account-page button.f4-admin-danger{background:var(--sa-row-danger-bg,var(--sa-action-danger-bg));color:var(--sa-action-danger);border-color:var(--sa-row-danger-border,var(--sa-action-danger-border))}
 #f4-account-page button.f4-admin-danger:is(:hover,:focus-visible){background:#fbe4e2;color:#882820}
 .f4-admin-danger:disabled{opacity:.55;cursor:wait}
 /* Single standard for compact record actions across Superadmin modules. */
@@ -549,7 +549,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .f4-sa-row-icon .f4-action-label{display:none}
 #f4-account-page :is(.f4-pub-action,.f4-jersey-row-button,.f4-arisan-action,.f4-obligation-icon-btn,.sa-account-icon-action,.f4-doc-icon-action,.f4-sa-row-icon):disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:760px){
- #f4-account-page{--sa-row-action-size:36px}
+ #f4-account-page{--sa-row-action-size:40px}
  #f4-account-page :is(td.f4-card-action,.f4-pub-action-cell,.f4-jersey-person-head,.f4-admin-item .f4-admin-action-set){
   --sa-row-action-border:transparent;--sa-row-action-bg:transparent;--sa-row-danger-bg:transparent;--sa-row-danger-border:transparent
  }
@@ -605,7 +605,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261211-mobile-frame-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261211-mobile-flat-v5"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261211-treasury-desktop-v4">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261211-premium-list-v6"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261211-treasury-desktop-v4">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -657,5 +657,5 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-inline-actions-v4"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-inline-actions-v4" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v6" data-f4-defer></script>
 <script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body></html>
