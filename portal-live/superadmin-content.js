@@ -75,16 +75,24 @@ const moduleGroups={
 let role='public',group='overview',active='',accounts=[],accountSearch='',residentRows=[],personalLinked=false;
 const el=(tag,text,cls)=>{const v=__f4.globals.document.createElement(tag);if(text!==__f4.globals.undefined)v.textContent=(0,__f4.globals.String)(text);if(cls)v.className=cls;return v};
 const button=(label,on,cls)=>{const short={'Siapkan semua akun':'Aktifkan semua','Simpan Perubahan':'Simpan','Periksa ulang koneksi':'Cek ulang','Periksa layanan':'Cek layanan','Kembali ke Portal Utama':'Kembali'}[label]||label;const b=el('button',short,cls);b.type='button';b.onclick=on;if(short!==label){b.title=label;b.setAttribute('aria-label',label)}return b};
-const title=(name,desc)=>{
+// A module switch replaces only the working content, never the desktop rail.
+function resetModuleWorkspace(name,desc){
  rememberTabScroll();
- main.replaceChildren();
- const category=group==='content'?'Portal Utama':group==='bank'?'Bank Sampah':group==='masters'?'Data & Aturan':'';
  const moduleName=submenu[group]?.find(([key])=>key===active)?.[1];
- const h=el('header',__f4.globals.undefined,'f4-work-heading');
- h.append(el('h2',category||name));
+ const rail=main.querySelector(':scope > .sa-desktop-module-nav');
+ const keep=!!moduleName&&rail?.dataset.group===group;
+ const persistent=keep?new Set([rail,main.querySelector(':scope > .f4-work-heading'),main.querySelector(':scope > .sa-desktop-module-heading')]):new Set();
+ for(const child of [...main.children])if(!persistent.has(child))child.remove();
+ const category=moduleName?groups.find(([key])=>key===group)?.[1]:'';
+ let h=main.querySelector(':scope > .f4-work-heading');
+ if(!h){h=el('header',__f4.globals.undefined,'f4-work-heading');h.append(el('h2',category||name));main.prepend(h)}
+ else if(h.querySelector('h2')?.textContent!==(category||name))h.querySelector('h2').textContent=category||name;
  if(!moduleName&&name==='Memuat Modul'&&desc)h.append(el('p',desc));
- main.append(h);
  renderTabs();
+}
+__f4.window.f4SuperadminResetWorkspace=resetModuleWorkspace;
+const title=(name,desc)=>{
+ resetModuleWorkspace(name,desc);
  // The active submenu tab already names the module. Do not repeat
  // its title/description beneath the tab navigation.
 };
@@ -157,8 +165,9 @@ function renderTabs(){
  if(!current||!active||!current.some(([key])=>key===active))return;
  main.querySelector('.sa-tabbar')?.remove();
  main.querySelector('.sa-module-nav')?.remove();
- main.querySelector('.sa-desktop-module-nav')?.remove();
- main.querySelector('.sa-desktop-module-heading')?.remove();
+ const existingDesktop=main.querySelector(':scope > .sa-desktop-module-nav');
+ const existingHeading=main.querySelector(':scope > .sa-desktop-module-heading');
+ if(existingDesktop&&existingDesktop.dataset.group!==group){existingDesktop.remove();existingHeading?.remove()}
  const grouped=moduleGroups[group];
  const activeGroup=grouped?.find(item=>item.items.includes(active));
  const options=grouped
@@ -207,23 +216,38 @@ function renderTabs(){
   }
   tabs.after(moduleNav);
  }
- if(group==='content'&&grouped){
-  const desktop=el('nav',__f4.globals.undefined,'sa-desktop-module-nav');
-  desktop.setAttribute('aria-label','Pengelolaan Portal Utama');
-  for(const section of grouped){
-   const part=el('section',__f4.globals.undefined,'sa-desktop-module-group');
-   part.append(el('h3',section.label));
-   for(const key of section.items){
-    const entry=current.find(([id])=>id===key);if(!entry)continue;
-    const item=button(entry[1],()=>openEditor(key),key===active?'is-active':'');
-    if(key===active)item.setAttribute('aria-current','page');
-    part.append(item);
+ // All multi-module Superadmin areas share the desktop navigation component.
+ if(current.length>1){
+  const desktopGroups=grouped||(group==='masters'?[
+   {label:'Data Warga',items:['residents']},
+   {label:'Iuran & Aturan',items:['obligations','tariffs','settings']}
+  ]:[{label:'Pengelolaan',items:current.map(([key])=>key)}]);
+  let desktop=main.querySelector(':scope > .sa-desktop-module-nav');
+  let heading=main.querySelector(':scope > .sa-desktop-module-heading');
+  if(!desktop){
+   desktop=el('nav',__f4.globals.undefined,'sa-desktop-module-nav');
+   desktop.dataset.group=group;
+   desktop.setAttribute('aria-label','Pengelolaan '+(groups.find(([key])=>key===group)?.[1]||''));
+   for(const section of desktopGroups){
+    const part=el('section',__f4.globals.undefined,'sa-desktop-module-group');
+    part.append(el('h3',section.label));
+    for(const key of section.items){
+     const entry=current.find(([id])=>id===key);if(!entry)continue;
+     const item=button(entry[1],()=>openEditor(key));item.dataset.moduleKey=key;
+     part.append(item);
+    }
+    desktop.append(part);
    }
-   desktop.append(part);
+   (main.querySelector('.sa-module-nav')||tabs).after(desktop);
   }
-  const heading=el('div',__f4.globals.undefined,'sa-desktop-module-heading');
-  heading.append(el('h3',current.find(([id])=>id===active)?.[1]||'Pengelolaan'));
-  (main.querySelector('.sa-module-nav')||tabs).after(desktop,heading);
+  for(const item of desktop.querySelectorAll('button[data-module-key]')){
+   const selected=item.dataset.moduleKey===active;
+   item.classList.toggle('is-active',selected);
+   if(selected)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+  }
+  if(!heading){heading=el('div',__f4.globals.undefined,'sa-desktop-module-heading');heading.append(el('h3',''));desktop.after(heading)}
+  const label=current.find(([id])=>id===active)?.[1]||'Pengelolaan';
+  if(heading.firstElementChild.textContent!==label)heading.firstElementChild.textContent=label;
  }
 }
 __f4.window.f4SuperadminRenderTabs=renderTabs;
@@ -388,7 +412,7 @@ function openEditor(kind){
  else if(typeof __f4.window.openSuperadminEditor==='function')__f4.window.openSuperadminEditor(kind);
  else title('Memuat Modul','Editor sedang disiapkan…');
  if(switched){
-  const smooth=(0,__f4.globals.matchMedia)('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  const smooth=!saMobile()||(0,__f4.globals.matchMedia)('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   main.scrollTo?.({top:0,behavior:smooth});
  }
  f4SaRememberRoute();
