@@ -483,7 +483,7 @@ function viewList(){
  editing=false;
  header(def.label,active==='obligations'?'Perubahan berlaku pada pembayaran yang belum dicatat. Riwayat pembayaran tetap.':'Pilih Edit untuk memperbarui data tanpa mengubah transaksi warga.');
  const tools=node('div',__f4.globals.undefined,'f4-admin-controls'+(active==='obligations'?' f4-obligation-toolbar':''));
- const search=node('input');search.placeholder='Cari data';search.value=filter;search.oninput=()=>{filter=search.value;populate();};
+ const search=node('input');search.placeholder=({projects:'Cari projek',banners:'Cari banner',agenda:'Cari kegiatan',arisan:'Cari tuan rumah',jersey:'Cari pemesan',documentation:'Cari dokumentasi',inventory:'Cari inventaris',meetings:'Cari hasil rapat'}[active]||'Cari data');search.value=filter;search.oninput=()=>{filter=search.value;populate();};
  tools.append(search);
  if(active==='arisan'){
   const groups=arisanRounds(),pick=node('select');pick.setAttribute('aria-label','Putaran arisan');pick.dataset.f4FormControl='1';
@@ -542,8 +542,64 @@ function viewList(){
   }
   main.append(panel);
  }
- const container=node('div',__f4.globals.undefined,'f4-admin-list');container.id='f4-admin-list';main.append(container);
+ const container=node('div',__f4.globals.undefined,'f4-admin-list');container.id='f4-admin-list';container.dataset.editorModule=active;main.append(container);
  populate();
+}
+function publicationImage(raw){
+ const value=String(raw||'').trim();
+ if(!value)return '';
+ try{
+  const url=new __f4.globals.URL(value,__f4.globals.location.origin);
+  if(url.protocol!=='https:'&&url.origin!==__f4.globals.location.origin)return '';
+  if(url.hostname==='drive.google.com'){
+   const id=url.pathname.match(/\/file\/d\/([\w-]+)/)?.[1]||url.searchParams.get('id');
+   return id&&/^[\w-]+$/.test(id)?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w640':'';
+  }
+  return ['https:','http:'].includes(url.protocol)?url.href:'';
+ }catch{return ''}
+}
+function populatePublications(rows,list){
+ const grid=node('div',undefined,'f4-publication-grid');grid.dataset.kind=active;
+ for(const x of rows){
+  const item=node('article',undefined,'f4-publication-card');
+  const media=node('div',undefined,'f4-publication-media');
+  const src=x.photo_source==='none'?'':publicationImage(x.image_ref);
+  const fallback=node('span','Pratinjau tidak tersedia','f4-publication-no-image');
+  media.append(fallback);
+  if(src){
+   const img=node('img');img.alt='';img.loading='lazy';img.decoding='async';
+   img.onload=()=>{if(img.isConnected){fallback.hidden=true;img.dataset.loaded='1'}};
+   img.onerror=()=>{img.remove();fallback.hidden=false};
+   img.src=src;media.append(img);
+  }
+  const copy=node('div',undefined,'f4-publication-copy');
+  const top=node('div',undefined,'f4-publication-meta');
+  const kind=active==='projects'?({portal:'Portal',penggalangan:'Penggalangan dana',pesanan:'Pemesanan',kegiatan:'Kegiatan'}[x.project_kind]||'Projek'):'Banner';
+  top.append(node('span',kind),node('span',x.active==null||x.active===''?'Status belum tersedia':Number(x.active)===0?'Nonaktif':'Aktif'));
+  copy.append(top,node('strong',x.title||'Tanpa judul'));
+  if(active==='projects'&&x.description)copy.append(node('p',x.description));
+  if(active==='banners'&&x.target_url){const dest=node('small',x.target_url);dest.title=x.target_url;copy.append(dest)}
+  const actions=deletionActions(x,active);
+  item.append(media,copy,actions);grid.append(item);
+ }
+ if(!rows.length)grid.append(node('p','Tidak ada data yang cocok.','f4-admin-note'));
+ list.append(grid);
+}
+function jerseyDesktopTable(members){
+ const scroll=node('div',undefined,'f4-jersey-desktop-table');
+ const table=node('table',undefined,'f4-jersey-table'),head=node('thead'),tr=node('tr'),body=node('tbody');
+ for(const label of ['No','Pemesan','Pesanan','Punggung','Harga','Diterima','Status / metode','Aksi']){const th=node('th',label);th.scope='col';tr.append(th)}
+ head.append(tr);table.append(head);
+ const pair=(primary,secondary)=>{const td=node('td');td.append(node('strong',primary||'—'));if(secondary)td.append(node('small',secondary));return td};
+ for(const [i,x] of members.entries()){
+  const row=node('tr'),back=jerseyBackParts(x),exact=paidJerseyExact(x),price=Number(x.nominal_rp)||0;
+  if(String(x.id)===String(lastSavedJerseyId))row.classList.add('f4-jersey-desktop-saved');
+  const paid=exact===null?'Belum dicatat':jerseyRp(exact);
+  row.append(node('td',String(x.sort_order??i+1)),pair(x.resident||'Nama belum tercatat',''),pair(jerseyPackageLabel(x.package_type),[x.size?'Ukuran '+x.size:'',x.sleeves?'Lengan '+x.sleeves:''].filter(Boolean).join(' · ')),pair(back.name,back.number?'No. '+back.number:''),node('td',jerseyRp(price),'f4-jersey-money'),pair(paid,exact!==null&&exact>price?'Titipan '+jerseyRp(exact-price):''),pair(x.payment_status||'Belum bayar',plainJerseyMethod(x.method)));
+  const action=node('td');action.append(deletionActions(x,'jersey'));row.append(action);body.append(row);
+ }
+ if(!members.length){const row=node('tr'),cell=node('td','Belum ada pesanan.');cell.colSpan=8;row.append(cell);body.append(row)}
+ table.append(body);scroll.append(table);return scroll;
 }
 function populateJersey(rows,list,query){
  const groups=[['bapak','Bapak-bapak'],['ibu','Ibu-ibu'],['anak','Anak-anak']];
@@ -561,7 +617,7 @@ function populateJersey(rows,list,query){
   const members=rows.filter(row=>groupOf(row.group_key)===key).sort((a,b)=>(0,__f4.globals.Number)(a.sort_order||0)-(0,__f4.globals.Number)(b.sort_order||0)||
     (0,__f4.globals.String)(a.resident||'').localeCompare((0,__f4.globals.String)(b.resident||''),'id'));
   const group=node('details',__f4.globals.undefined,'f4-jersey-group');
-  group.open=!!query||members.some(x=>(0,__f4.globals.String)(x.id)===(0,__f4.globals.String)(lastSavedJerseyId));
+  group.open=(0,__f4.globals.matchMedia)('(min-width: 1000px)').matches||!!query||members.some(x=>(0,__f4.globals.String)(x.id)===(0,__f4.globals.String)(lastSavedJerseyId));
   const summary=node('summary',__f4.globals.undefined,'f4-jersey-group-head');
   const left=node('span',__f4.globals.undefined,'f4-jersey-group-title');
   left.append(node('strong',label),node('small',members.length+' pesanan'));
@@ -598,7 +654,7 @@ function populateJersey(rows,list,query){
    body.append(deletionActions(x,'jersey'));
    item.append(body);content.append(item);
   }
-  group.append(content);wrap.append(group);
+  group.append(jerseyDesktopTable(members),content);wrap.append(group);
  }
  const recognized=rows.filter(row=>groups.some(([key])=>groupOf(row.group_key)===key));
  if(recognized.length!==rows.length){
@@ -610,7 +666,7 @@ function populateJersey(rows,list,query){
    const line=node('article',__f4.globals.undefined,'f4-jersey-person f4-jersey-ungrouped');
    line.append(node('strong',x.resident||'Nama warga belum tercatat'),deletionActions(x,'jersey'));body.append(line);
   }
-  other.append(body);wrap.append(other);
+  other.open=(0,__f4.globals.matchMedia)('(min-width: 1000px)').matches||!!query;other.append(jerseyDesktopTable(missing),body);wrap.append(other);
  }
  list.append(wrap);
 }
@@ -717,6 +773,7 @@ function mountAgendaInline(tr,record,action){
    for(const option of [...new Set([...agendaStatuses,original.status].filter(Boolean))])field.append(new __f4.globals.Option(option,option));
   }else{field.type=key==='location'?'text':key==='event_time'?'time':'date';if(key==='location')field.maxLength=500}
   field.value=draft.values[key];field.placeholder=captions[key];field.dataset.f4FieldLabel=captions[key];field.dataset.f4FormControl='1';
+  if(key==='location')field.title=field.value;
   field.setAttribute('aria-label',captions[key]+' '+record.title);fields[key]=field;
   if(key==='ends_on'){field.hidden=true;continue}
   const cell=tr.cells[i+(i>1?1:2)];cell.replaceChildren(field);
@@ -748,7 +805,7 @@ function mountAgendaInline(tr,record,action){
   for(const field of Object.values(fields))field.disabled=locked;
   note.textContent=draft.message||(changed?invalid:'');
  }
- for(const key of keys){const field=fields[key];const change=()=>{draft.values[key]=field.value;if(key==='starts_on'&&!multi){draft.values.ends_on=original.ends_on&&original.ends_on===original.starts_on?field.value:'';fields.ends_on.value=draft.values.ends_on;}draft.message='';sync()};field.addEventListener('input',change);field.addEventListener('change',change)}
+ for(const key of keys){const field=fields[key];const change=()=>{draft.values[key]=field.value;if(key==='location')field.title=field.value;if(key==='starts_on'&&!multi){draft.values.ends_on=original.ends_on&&original.ends_on===original.starts_on?field.value:'';fields.ends_on.value=draft.values.ends_on;}draft.message='';sync()};field.addEventListener('input',change);field.addEventListener('change',change)}
  async function persist(){
   if(save.disabled||serial!==requestSerial||active!=='agenda'||!inContext())return;
   const values=Object.fromEntries(keys.filter(k=>draft.values[k]!==original[k]).map(k=>[k,draft.values[k].trim()]));
@@ -775,6 +832,7 @@ function populate(){
  const def=types[active];
  const rows=records.filter(x=>(active!=='arisan'||arisanRoundOf(x.id)===arisanRoundSelection)&&(active!=='obligations'||showZeroObligations||obligationActive(x))&&(!query||__f4.globals.JSON.stringify(x).toLowerCase().includes(query)));
  if(active==='jersey'){populateJersey(rows,list,query);return;}
+ if(active==='projects'||active==='banners'){populatePublications(rows,list);return;}
  if(['arisan','agenda','documentation','inventory','meetings','obligations'].includes(active)){
   const fields={
    arisan:[['host_name','Nama tuan rumah'],['house_arisan','No. rumah'],['period_on','Jadwal'],['status','Status']],
@@ -1937,7 +1995,7 @@ function showForm(record){
     }
    }
    if(active==='jersey'){
-    main.querySelector('.f4-jersey-saved')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    [...main.querySelectorAll('.f4-jersey-desktop-saved,.f4-jersey-saved')].find(n=>n.getClientRects().length)?.scrollIntoView({behavior:'smooth',block:'nearest'});
     lastSavedJerseyId=null;
    }
   }catch(err){notice.textContent='Gagal menyimpan: '+err.message}
