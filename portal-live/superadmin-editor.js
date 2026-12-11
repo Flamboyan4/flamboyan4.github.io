@@ -2343,7 +2343,7 @@ async function openUnifiedDocumentation(kind){
  mount.append(node('p','Memuat dokumentasi…','f4-admin-note'));
  const current=()=>serial===requestSerial&&mount.isConnected;
  try{
-  const mod=await import('/portal-live/superadmin-documentation.js?v=20261210-sa-audit-v1');
+  const mod=await import('/portal-live/superadmin-documentation.js?v=20261211-action-standard-v1');
   if(!current())return;
   await mod.mountDocumentation(mount,{send,base,bankApi,bankScoped,bankFolderLink,current,
    initialPortal:kind==='bank_albums'?'bank-sampah':'',
