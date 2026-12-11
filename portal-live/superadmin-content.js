@@ -157,6 +157,8 @@ function renderTabs(){
  if(!current||!active||!current.some(([key])=>key===active))return;
  main.querySelector('.sa-tabbar')?.remove();
  main.querySelector('.sa-module-nav')?.remove();
+ main.querySelector('.sa-desktop-module-nav')?.remove();
+ main.querySelector('.sa-desktop-module-heading')?.remove();
  const grouped=moduleGroups[group];
  const activeGroup=grouped?.find(item=>item.items.includes(active));
  const options=grouped
@@ -204,6 +206,24 @@ function renderTabs(){
    moduleNav.append(item);
   }
   tabs.after(moduleNav);
+ }
+ if(group==='content'&&grouped){
+  const desktop=el('nav',__f4.globals.undefined,'sa-desktop-module-nav');
+  desktop.setAttribute('aria-label','Pengelolaan Portal Utama');
+  for(const section of grouped){
+   const part=el('section',__f4.globals.undefined,'sa-desktop-module-group');
+   part.append(el('h3',section.label));
+   for(const key of section.items){
+    const entry=current.find(([id])=>id===key);if(!entry)continue;
+    const item=button(entry[1],()=>openEditor(key),key===active?'is-active':'');
+    if(key===active)item.setAttribute('aria-current','page');
+    part.append(item);
+   }
+   desktop.append(part);
+  }
+  const heading=el('div',__f4.globals.undefined,'sa-desktop-module-heading');
+  heading.append(el('h3',current.find(([id])=>id===active)?.[1]||'Pengelolaan'));
+  (main.querySelector('.sa-module-nav')||tabs).after(desktop,heading);
  }
 }
 __f4.window.f4SuperadminRenderTabs=renderTabs;
