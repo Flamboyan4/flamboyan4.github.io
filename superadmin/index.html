@@ -551,15 +551,35 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .f4-obligation-grid:not([data-module="obligations"]) td:last-child{min-width:150px;width:150px}
 @media(max-width:720px){.f4-admin-action-set{gap:5px}.f4-admin-action-set button{padding:8px 10px}}
 /* Agenda uses compact inline controls, retaining the detail form for other fields. */
+/* Phone and tablet schedule records use the same readable values and editor,
+   with a stacked layout rather than the desktop table dimensions. */
 @media(max-width:1023px){
-#f4-account-page .f4-obligation-grid[data-module="agenda"]{table-layout:fixed;min-width:820px;width:100%}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td){box-sizing:border-box;padding:7px 6px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(1){width:36px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(3){width:158px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(4){width:88px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(5){width:24%;min-width:190px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] th:nth-child(6){width:136px}
-#f4-account-page .f4-obligation-grid[data-module="agenda"] :is(th,td):last-child{width:88px;min-width:88px;text-align:center}
+ #f4-account-page [data-editor-module="agenda"] .f4-obligation-scroll,
+ #f4-account-page [data-editor-module="arisan"] .f4-obligation-scroll{border:0;background:transparent;overflow:visible}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]){display:block;width:100%;min-width:0;max-width:100%;table-layout:auto;border:0;background:transparent}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody{display:grid;gap:8px;min-width:0}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr{
+  display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:5px 8px;align-items:center;
+  border:1px solid var(--edge);border-radius:10px;background:#fff;padding:10px;min-width:0
+ }
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td{
+  display:block;min-width:0;max-width:100%;width:auto;padding:0;border:0;background:transparent;
+  text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:13px;font-weight:400
+ }
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td:first-child{grid-column:1;grid-row:1;text-align:center;color:var(--muted);font-size:12px}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td:nth-child(2){grid-column:2;grid-row:1;font-size:14px;font-weight:700}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td:nth-child(n+3):not(:last-child){grid-column:2;color:var(--muted)}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td:last-child:not(:only-child){grid-column:3;grid-row:1/span 3;align-self:center}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) tbody tr>td:only-child{grid-column:1/-1;text-align:center}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-inline{display:none}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read{display:block;white-space:normal;line-height:1.35}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read[data-state="Sudah"],
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read[data-state="Selesai"]{color:var(--f4-color-green,#07875e);font-weight:600}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read[data-state="Direncanakan"],
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read[data-state="Berlangsung"]{color:var(--blue);font-weight:600}
+ #f4-account-page .f4-obligation-grid:is([data-module="agenda"],[data-module="arisan"]) .f4-schedule-read[data-state="Batal"]{color:var(--sa-action-danger)}
 }
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td:nth-child(2){overflow-wrap:anywhere}
 #f4-account-page .f4-obligation-grid[data-module="agenda"] td :is(input,select,.f4-control-trigger):not(.f4-modern-native-hidden){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding:0 7px;border:1px solid var(--edge,#e2e6ef);border-radius:var(--f4-control-radius,10px);background:#fff;color:var(--navy,#26344f);font:400 var(--f4-input-font,14px)/1.35 system-ui,sans-serif}
@@ -652,5 +672,5 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-action-standard-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-action-standard-v1" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-mobile-title-v2" data-f4-defer></script>
 <script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body></html>
