@@ -411,7 +411,9 @@ function openEditor(kind){
  else title('Memuat Modul','Editor sedang disiapkan…');
  if(switched){
   const smooth=!saMobile()||(0,__f4.globals.matchMedia)('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-  main.scrollTo?.({top:0,behavior:smooth});
+  const scroll=__f4.globals.F4ShellScroll;
+  if(scroll)scroll.scrollTo({top:0,left:0,behavior:smooth});
+  else main.scrollTo?.({top:0,left:0,behavior:smooth});
  }
  f4SaRememberRoute();
 
