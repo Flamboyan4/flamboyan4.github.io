@@ -1,0 +1,85 @@
+name: F4 Treasury Direct Workflow
+on:
+  push:
+    branches: [main]
+    paths: ['portal-live/treasury-center.js','portal-live/treasury-center.css','superadmin/index.html','.github/workflows/f4-treasury-direct-workflow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Test actual treasury source with isolated fixtures
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright-core';
+          import {readFileSync,existsSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const source=readFileSync('portal-live/treasury-center.js','utf8');
+          new Function(source);
+          const css=readFileSync('portal-live/treasury-center.css','utf8');
+          const executablePath=['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
+          const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+          try{
+            for(const width of [390,1366]){
+              const page=await browser.newPage({viewport:{width,height:850}});
+              await page.route('**/*',r=>r.request().url()==='https://fixture.invalid/'?r.fulfill({contentType:'text/html',body:'<!doctype html><html><body><div id="f4-account-page"><main></main></div></body></html>'}):r.abort());
+              await page.goto('https://fixture.invalid/');
+              await page.addStyleTag({content:'[hidden]{display:none} body{font:14px system-ui;margin:12px} main{min-width:0}'+css});
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.evaluate(source=>{
+                const fixture={confirmed:true,confirmedOn:'2026-12-01',openingDate:'2026-12-01',totalRp:300000,openingBalances:[],balances:[{fund_id:'kas',location_id:'cash:kas',amount_rp:300000}],catalog:{funds:[{id:'kas',name:'Kas Lorong',cash:'cash:kas',active:true}],locations:[{id:'cash:kas',name:'Cash'},{id:'qris',name:'QRIS'},{id:'mandiri',name:'Mandiri'}],customFunds:[]},history:[],riwayatLengkap:true,sourceWarnings:[],bankCoverageWarnings:[],bankSourceBalances:[],bankPendingCounts:[],excludedSources:[],sourcePartial:false,sources:[
+                  {id:'one',type:'book',fund:'kas',sourceLabel:'Pembukuan',date:'2026-12-04',amountRp:120000,suggestedLocation:'cash:kas',note:'Iuran'},
+                  {id:'two',type:'book',fund:'kas',sourceLabel:'Pembukuan',date:'2026-12-05',amountRp:-20000,suggestedLocation:'cash:kas',note:'Belanja'},
+                  {id:'three',type:'receipt',fund:'kas',sourceLabel:'Projek',date:'2026-12-06',amountRp:45000,suggestedLocation:'',note:'Dana projek'}]};
+                window.writes=[];window.confirmations=[];
+                window.f4UiDialog={confirm:async msg=>{window.confirmations.push(msg);return true},alert:async()=>{},prompt:async()=>null};
+                const globals=new Proxy(window,{get:(t,p)=>{
+                  if(p==='fetch')return async(url,options)=>{
+                    if(options?.method==='POST'){
+                      const payload=JSON.parse(options.body);window.writes.push(payload);
+                      if(payload.action==='link')fixture.sources=fixture.sources.filter(x=>x.id!==payload.sourceId);
+                    }
+                    return {ok:true,json:async()=>structuredClone(fixture)};
+                  };
+                  return Reflect.get(t,p,t);
+                }});
+                window.F4PortalRuntime={define:(id,factory)=>factory({window,globals})};
+                new Function(source)();void window.f4OpenTreasuryCenter();
+              },source);
+              await page.locator('#tc-view-saldo').waitFor({state:'visible'});
+              assert.equal(await page.locator('.tc-view-nav').count(),0);
+              assert.equal(await page.locator('#tc-view-review').isVisible(),false);
+              await page.getByRole('button',{name:'Catat manual',exact:true}).click();
+              assert.equal(await page.locator('#tc-view-transaksi .tc-form').isVisible(),true);
+              assert.equal(await page.locator('#tc-view-transaksi .tc-mutation-panel summary').count(),0);
+              await page.getByRole('button',{name:'Kembali ke Pusat Keuangan'}).click();
+              await page.getByRole('button',{name:'Periksa 3 dana',exact:true}).click();
+              await page.locator('#tc-view-review').waitFor({state:'visible'});
+              assert.equal(await page.locator('#tc-view-review .tc-review-fold').count(),0);
+              await page.getByRole('button',{name:'Sahkan 2 dana',exact:true}).click();
+              await page.waitForFunction(()=>window.writes.length===2);
+              await page.getByRole('heading',{name:'Periksa dana',exact:true}).waitFor();
+              await page.waitForFunction(()=>document.querySelector('#tc-view-review .tc-bulk-intro strong')?.textContent==='0 dana siap diperiksa');
+              assert.deepEqual(await page.evaluate(()=>window.writes.map(x=>x.sourceId)),['one','two']);
+              assert.equal(await page.evaluate(()=>window.confirmations.length),1);
+              await page.locator('#tc-view-review .tc-review-row select').selectOption('mandiri');
+              await page.getByRole('button',{name:'Sahkan 1 dana',exact:true}).click();
+              await page.locator('#tc-view-saldo').waitFor({state:'visible'});
+              assert.equal(await page.evaluate(()=>window.writes.length),3);
+              await page.getByRole('button',{name:'Riwayat & laporan',exact:true}).click();
+              await page.locator('#tc-view-laporan').waitFor({state:'visible'});
+              assert.equal(await page.getByRole('button',{name:'Unduh PDF'}).isVisible(),true);
+              assert.deepEqual(errors,[]);
+              console.log('PASS '+width+'px: direct entry, one confirmation for ready sources, pending source preserved, return to dashboard, report reachable');
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
