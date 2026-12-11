@@ -214,16 +214,21 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
  .f4-pub-identity{gap:7px}
  .f4-publication-table .f4-pub-empty{grid-column:1/-1}
 }
-.f4-jersey-desktop-table{display:none;min-width:0;max-width:100%;overflow-x:auto}
-.f4-jersey-table{width:100%;border-collapse:collapse;min-width:880px;font-size:13px;text-align:left}
-.f4-jersey-table th{background:#F7F9FC;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap;padding:10px 9px;text-align:left}
-.f4-jersey-table td{border-top:1px solid var(--edge);padding:7px 9px;vertical-align:middle;color:var(--navy);overflow-wrap:anywhere}
+.f4-jersey-desktop-table{display:none;width:100%;min-width:0;max-width:100%;overflow-x:auto;direction:ltr}
+.f4-jersey-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:620px;font-size:13px;text-align:left}
+.f4-jersey-table th{background:#F7F9FC;color:var(--muted);font-size:12px;font-weight:650;white-space:normal;padding:10px 8px;text-align:left}
+.f4-jersey-table td{border-top:1px solid var(--edge);padding:9px 8px;vertical-align:middle;color:var(--navy);overflow-wrap:anywhere}
 .f4-jersey-table td strong{display:block;font-size:13px;font-weight:650;line-height:1.4}
 .f4-jersey-table td small{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px}
-.f4-jersey-table :is(th,td):first-child{width:36px;text-align:center}
-.f4-jersey-table .f4-jersey-money{white-space:nowrap;font-variant-numeric:tabular-nums}
-.f4-jersey-table td:nth-child(6){font-variant-numeric:tabular-nums}
-.f4-jersey-table :is(th,td):last-child{width:90px;min-width:90px;text-align:center}
+.f4-jersey-table :is(th,td):first-child{width:34px;text-align:center;padding-inline:3px}
+.f4-jersey-table th:nth-child(3){width:22%}
+.f4-jersey-table th:nth-child(4){width:12%}
+.f4-jersey-table th:nth-child(5){width:19%}
+.f4-jersey-table th:nth-child(6){width:15%}
+.f4-jersey-table .f4-jersey-payment-cell{font-variant-numeric:tabular-nums}
+.f4-jersey-table .f4-jersey-payment-cell small:first-child{margin-top:0}
+.f4-jersey-table .f4-jersey-payment-cell strong{margin-top:3px}
+.f4-jersey-table :is(th,td):last-child{width:86px;text-align:center;padding-inline:5px}
 .f4-jersey-row-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px}
 #f4-account-page .f4-jersey-row-button{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;border:1px solid var(--edge);border-radius:8px;background:#fff;color:var(--blue);padding:0;cursor:pointer}
 #f4-account-page .f4-jersey-row-button.is-danger{color:var(--f4-color-red,#D43D32);background:#FFF4F2;border-color:#F1D5D1}
@@ -636,7 +641,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261211-treasury-desktop-v4"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261211-local-navigation-v3"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-persistent-rail-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-jersey-fit-v3"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-content-table-v3" data-f4-defer></script>
