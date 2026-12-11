@@ -31,9 +31,8 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 @media(hover:hover) and (pointer:fine){#f4-account-page .sa-card:hover{border-color:var(--blue)}}
 #f4-account-page .f4-admin-controls{padding:0;margin:8px 0;gap:8px;border:0;border-radius:0;background:#fff;min-width:0}
 #f4-account-page .f4-admin-controls input{background:#fafbfc;border-color:var(--edge);font-size:14px}
-#f4-account-page .f4-admin-btn:not(.f4-arisan-action),#f4-account-page .sa-action{background:#fff;border:1px solid var(--edge);color:var(--blue);font-size:13px;min-height:var(--f4-control-height,42px);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1.3}
-#f4-account-page .f4-admin-primary{background:var(--blue);border-color:var(--blue);color:white;min-height:42px}
-#f4-account-page .f4-admin-controls>.f4-admin-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+#f4-account-page :is(.f4-admin-btn,.sa-action):not(.f4-arisan-action,.f4-doc-icon-action,.f4-sa-row-icon,.f4-admin-primary,.sa-action-primary,.f4-admin-danger){background:#fff;border:1px solid var(--edge);color:var(--blue);font-size:13px;min-height:var(--f4-control-height,42px);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1.3}
+#f4-account-page :is(.f4-admin-primary,.sa-action-primary){display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);border:1px solid var(--blue);color:#fff;min-height:var(--f4-control-height,42px);font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
 #f4-account-page .f4-admin-fields label{font-size:13px;color:var(--modern-ink)}
 #f4-account-page .f4-admin-fields input,#f4-account-page .f4-admin-fields select,#f4-account-page .f4-admin-fields textarea{border-color:#dce3e9;border-radius:10px;min-height:var(--f4-control-height,42px);font-size:var(--f4-input-font,14px)}
 #f4-account-page .f4-admin-fields :is(input,select,textarea):focus{outline:2px solid var(--blue);outline-offset:2px}
@@ -73,7 +72,7 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 #f4-account-page .f4-obligation-grid th{background:#f8fafc;color:#647382;font-size:12px;text-transform:none;padding:11px 10px}
 #f4-account-page .f4-obligation-grid td{padding:12px 10px;font-size:13px;border-color:#edf0f3}
 #f4-account-page .f4-obligation-grid tbody tr:hover{background:#fafbfe}
-#f4-account-page .f4-admin-action-set{gap:6px;flex-wrap:wrap}
+#f4-account-page .f4-admin-action-set{flex-wrap:wrap}
 #f4-account-page .f4-admin-item strong{font-size:14px}#f4-account-page .f4-admin-item small{font-size:12px;margin-top:5px}
 
 #f4-account-page .sa-work-menu{margin-top:var(--f4-space-5,24px)}
@@ -311,7 +310,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
    min-height:0;margin:0;padding:7px 0 0
  }
  table.f4-mobile-card-table td.f4-card-action::before{display:none}
- #f4-account-page table.f4-mobile-card-table .f4-icon-action,
+ #f4-account-page table.f4-mobile-card-table .f4-icon-action:not(.f4-sa-row-icon),
  #dashboardView table.f4-mobile-card-table .f4-icon-action,
  #v11Public table.f4-mobile-card-table .f4-icon-action,
  #f4-account-page table.f4-mobile-card-table .f4-card-detail-toggle,
@@ -456,8 +455,8 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
  #dashboardView .f4-compact-bank-card .f4-nested-detail-action{display:none}
  /* One unified compact icon shape for contextual actions. */
- #f4-account-page .f4-compact-super-card .f4-icon-action,
- #f4-account-page .f4-admin-action-set .f4-icon-action,
+ #f4-account-page .f4-compact-super-card .f4-icon-action:not(.f4-sa-row-icon),
+ #f4-account-page .f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon),
  #dashboardView .f4-compact-bank-card .f4-icon-action,
  #dashboardView .toolbar .f4-icon-action,
  #dashboardView #v9Sync.f4-icon-action,
@@ -468,11 +467,11 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   padding:0;margin:0;line-height:1;
   white-space:nowrap;border-radius:11px
  }
- #f4-account-page .f4-icon-action .f4-action-label,
+ #f4-account-page .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
  #dashboardView .f4-icon-action .f4-action-label{display:none}
- #f4-account-page .f4-icon-action .f4-action-symbol,
+ #f4-account-page .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
  #dashboardView .f4-icon-action .f4-action-symbol{display:grid;place-items:center}
- #f4-account-page .f4-icon-action .f4-action-symbol svg,
+ #f4-account-page .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol svg,
  #dashboardView .f4-icon-action .f4-action-symbol svg{width:19px;height:19px;display:block}
  #dashboardView .v14-head button.f4-icon-action{min-width:40px}
  #dashboardView #v9Sync.f4-icon-action{width:40px;max-width:40px;display:inline-flex}
@@ -486,9 +485,9 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-compact-super-card>.f4-card-detail-toggle,
  #dashboardView .f4-compact-bank-card .f4-card-detail-toggle,
  table.f4-mobile-card-table tr.f4-compact-record .f4-card-detail-toggle{display:none}
- #f4-account-page .f4-icon-action .f4-action-symbol,
+ #f4-account-page .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
  #dashboardView .f4-icon-action .f4-action-symbol{display:none}
- #f4-account-page .f4-icon-action .f4-action-label,
+ #f4-account-page .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
  #dashboardView .f4-icon-action .f4-action-label{display:inline}
 }
 
@@ -512,34 +511,34 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   padding:0;border-radius:11px
  }
  #dashboardView .card .f4-icon-action:not(form button),
- #f4-account-page .f4-compact-super-card .f4-icon-action{
+ #f4-account-page .f4-compact-super-card .f4-icon-action:not(.f4-sa-row-icon){
   display:inline-flex;align-items:center;justify-content:center;
   width:40px;min-width:40px;max-width:40px;
   height:40px;min-height:40px;max-height:40px;
   padding:0;border-radius:11px;white-space:nowrap
  }
  #dashboardView .card .f4-icon-action .f4-action-label,
- #f4-account-page .f4-compact-super-card .f4-icon-action .f4-action-label{display:none}
+ #f4-account-page .f4-compact-super-card .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:none}
  #dashboardView .card .f4-icon-action .f4-action-symbol,
- #f4-account-page .f4-compact-super-card .f4-icon-action .f4-action-symbol{display:grid;place-items:center}
+ #f4-account-page .f4-compact-super-card .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:grid;place-items:center}
  #f4-account-page .f4-compact-super-card .f4-card-detail-toggle svg{width:19px;height:19px}
 }
 
 @media screen and (max-width:760px){
- #f4-account-page .sa-controls button.f4-icon-action,
- #f4-account-page .sa-account-actions button.f4-icon-action,
- #f4-account-page .f4-admin-controls button.f4-icon-action{
+ #f4-account-page .sa-controls button.f4-icon-action:not(.f4-sa-row-icon),
+ #f4-account-page .sa-account-actions button.f4-icon-action:not(.f4-sa-row-icon),
+ #f4-account-page .f4-admin-controls button.f4-icon-action:not(.f4-sa-row-icon){
   display:inline-flex;align-items:center;justify-content:center;
   width:40px;min-width:40px;max-width:40px;
   height:40px;min-height:40px;max-height:40px;
   flex:0 0 40px;padding:0;border-radius:11px
  }
- #f4-account-page .sa-controls .f4-icon-action .f4-action-label,
- #f4-account-page .sa-account-actions .f4-icon-action .f4-action-label,
- #f4-account-page .f4-admin-controls .f4-icon-action .f4-action-label{display:none}
- #f4-account-page .sa-controls .f4-icon-action .f4-action-symbol,
- #f4-account-page .sa-account-actions .f4-icon-action .f4-action-symbol,
- #f4-account-page .f4-admin-controls .f4-icon-action .f4-action-symbol{display:grid;place-items:center}
+ #f4-account-page .sa-controls .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
+ #f4-account-page .sa-account-actions .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
+ #f4-account-page .f4-admin-controls .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:none}
+ #f4-account-page .sa-controls .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
+ #f4-account-page .sa-account-actions .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
+ #f4-account-page .f4-admin-controls .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:grid;place-items:center}
  #f4-account-page .sa-resident-controls{grid-template-columns:repeat(2,minmax(0,1fr));
   border:0;padding:0;background:#fff;
  ;
@@ -551,17 +550,17 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 
   flex:1 1 100%;max-width:100%;min-width:0
  }
- #f4-account-page .sa-resident-controls button.f4-icon-action{
+ #f4-account-page .sa-resident-controls button.f4-icon-action:not(.f4-sa-row-icon){
   flex:0 0 40px;width:40px;min-width:40px;max-width:40px
  }
 }
 @media screen and (min-width:761px),print{
- #f4-account-page .sa-controls button.f4-icon-action .f4-action-symbol,
- #f4-account-page .sa-account-actions button.f4-icon-action .f4-action-symbol,
- #f4-account-page .f4-admin-controls button.f4-icon-action .f4-action-symbol{display:none}
- #f4-account-page .sa-controls button.f4-icon-action .f4-action-label,
- #f4-account-page .sa-account-actions button.f4-icon-action .f4-action-label,
- #f4-account-page .f4-admin-controls button.f4-icon-action .f4-action-label{display:inline}
+ #f4-account-page .sa-controls button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
+ #f4-account-page .sa-account-actions button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol,
+ #f4-account-page .f4-admin-controls button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:none}
+ #f4-account-page .sa-controls button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
+ #f4-account-page .sa-account-actions button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-label,
+ #f4-account-page .f4-admin-controls button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:inline}
 }
 
 /* 2026-10-27: no-detail cards and documentation text/action collision fix. */
@@ -717,18 +716,18 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   justify-content:flex-end;align-items:center;
   gap:5px;border:0;padding:0;margin:0
  }
- #f4-account-page .f4-compact-super-card.f4-card-no-detail .f4-admin-action-set .f4-icon-action{
+ #f4-account-page .f4-compact-super-card.f4-card-no-detail .f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon){
   flex:0 0 38px;display:inline-grid;place-items:center;
   width:38px;min-width:38px;max-width:38px;
   height:38px;min-height:38px;max-height:38px;
   padding:0;overflow:hidden;border-radius:10px;
   white-space:nowrap;font-size:0
  }
- #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action{
+ #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action:not(.f4-sa-row-icon){
   padding:0;min-width:38px;text-decoration:none
  }
- #f4-account-page .f4-compact-super-card .f4-admin-action-set .f4-icon-action .f4-action-label{display:none}
- #f4-account-page .f4-compact-super-card .f4-admin-action-set .f4-icon-action .f4-action-symbol{display:grid;place-items:center}
+ #f4-account-page .f4-compact-super-card .f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:none}
+ #f4-account-page .f4-compact-super-card .f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:grid;place-items:center}
  #f4-account-page .f4-compact-super-card.f4-card-no-detail>div:first-child small{display:none}
  #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record.f4-card-no-detail{
   grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px
@@ -745,8 +744,8 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
 }
 @media screen and (min-width:761px){
- #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action .f4-action-symbol{display:none}
- #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action .f4-action-label{display:inline}
+ #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:none}
+ #f4-account-page .f4-compact-super-card .f4-admin-action-set a.f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:inline}
 }
 
 /* Oct 27 — true one-line name / actions + two-stage Jersey accordion. */
@@ -852,7 +851,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   margin:0;padding:0;border:0;
   gap:6px;flex-wrap:nowrap;white-space:nowrap
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record>.f4-admin-action-set .f4-icon-action{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-inline-record>.f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon){
   flex:0 0 39px;width:39px;max-width:39px;
   min-width:39px;height:39px;min-height:39px;max-height:39px
  }
@@ -862,12 +861,12 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-jersey-group-body{padding:10px}
  #f4-account-page .f4-jersey-person-head{padding:13px 12px}
  #f4-account-page .f4-jersey-person-detail{padding:13px 12px;gap:12px 9px}
- #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action{
+ #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon){
   display:inline-grid;place-items:center;width:40px;min-width:40px;
   max-width:40px;height:40px;min-height:40px;padding:0
  }
- #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action .f4-action-label{display:none}
- #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action .f4-action-symbol{display:grid;place-items:center}
+ #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:none}
+ #f4-account-page .f4-jersey-person-detail>.f4-admin-action-set .f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:grid;place-items:center}
 }
 
 /* 2026-10-27: No-detail Superadmin records: one real row, two columns.
@@ -888,16 +887,16 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
    max-width:100%;flex:0 0 auto;white-space:nowrap
  }
  
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action .f4-action-label{display:none}
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action .f4-action-symbol{display:grid;place-items:center}
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-label{display:none}
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon) .f4-action-symbol{display:grid;place-items:center}
 }
 
 
 /* 2026-10-27: exact center for title-only Superadmin edit actions (mobile).
    Override legacy button flex-basis:100%, which previously shifted pictograms. */
 @media screen and (max-width:760px){
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action,
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>.f4-admin-action-set button.f4-icon-action{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon),
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>.f4-admin-action-set button.f4-icon-action:not(.f4-sa-row-icon){
   display:inline-grid;place-items:center;
   justify-self:end;align-self:center;
   flex:0 0 40px;box-sizing:border-box;
@@ -906,18 +905,18 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   padding:0;margin:0;border-radius:11px;
   font-size:0;line-height:1;text-align:center
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action>.f4-action-symbol{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action:not(.f4-sa-row-icon)>.f4-action-symbol{
   display:grid;place-items:center;
   width:100%;height:100%;
   padding:0;margin:0;
   position:static;transform:none
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action>.f4-action-symbol svg{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action:not(.f4-sa-row-icon)>.f4-action-symbol svg{
   display:block;width:20px;height:20px;
   max-width:20px;max-height:20px;
   padding:0;margin:0;position:static;transform:none
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action>.f4-action-label{display:none}
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail button.f4-icon-action:not(.f4-sa-row-icon)>.f4-action-label{display:none}
 }
 
 /* Compact Bank Sampah financial summaries: 2 columns on phone,
@@ -1016,7 +1015,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 /* Consistent visual center of Edit icons: independent of inherited line-height
    and the legacy flex icon wrappers. */
 @media screen and (max-width:760px){
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action{place-items:center;;
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon){place-items:center;;
 
   position:relative;display:block;overflow:hidden;
   width:42px;min-width:42px;max-width:42px;
@@ -1024,12 +1023,12 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   flex:0 0 42px;box-sizing:border-box;padding:0;
   margin:0;line-height:0;text-align:center
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action>.f4-action-symbol{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon)>.f4-action-symbol{
   position:absolute;top:50%;left:50%;
   width:20px;height:20px;margin:0;padding:0;
   transform:translate(-50%,-50%);display:grid;place-items:center
  }
- #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action>.f4-action-symbol svg{
+ #f4-account-page .f4-admin-list>.f4-admin-item.f4-card-no-detail>button.f4-icon-action:not(.f4-sa-row-icon)>.f4-action-symbol svg{
   display:block;position:static;transform:none;
   width:20px;height:20px;max-width:20px;max-height:20px;
   margin:0;padding:0
