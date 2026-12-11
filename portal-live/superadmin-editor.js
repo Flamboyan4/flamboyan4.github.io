@@ -564,20 +564,19 @@ function populatePublications(rows,list){
   const item=node('article',undefined,'f4-publication-card');
   const media=node('div',undefined,'f4-publication-media');
   const src=x.photo_source==='none'?'':publicationImage(x.image_ref);
-  const fallback=node('span','Pratinjau tidak tersedia','f4-publication-no-image');
-  media.append(fallback);
+  media.hidden=true;
   if(src){
-   const img=node('img');img.alt='';img.loading='lazy';img.decoding='async';
-   img.onload=()=>{if(img.isConnected){fallback.hidden=true;img.dataset.loaded='1'}};
-   img.onerror=()=>{img.remove();fallback.hidden=false};
-   img.src=src;media.append(img);
+   const img=node('img');img.alt='';img.decoding='async';
+   img.onload=()=>{media.hidden=false;item.classList.add('has-cover')};
+   img.onerror=()=>{media.remove();item.classList.remove('has-cover')};
+   media.append(img);img.src=src;
   }
   const copy=node('div',undefined,'f4-publication-copy');
   const top=node('div',undefined,'f4-publication-meta');
   const kind=active==='projects'?({portal:'Portal',penggalangan:'Penggalangan dana',pesanan:'Pemesanan',kegiatan:'Kegiatan'}[x.project_kind]||'Projek'):'Banner';
   top.append(node('span',kind),node('span',x.active==null||x.active===''?'Status belum tersedia':Number(x.active)===0?'Nonaktif':'Aktif'));
-  copy.append(top,node('strong',x.title||'Tanpa judul'));
-  if(active==='projects'&&x.description)copy.append(node('p',x.description));
+  copy.append(node('strong',x.title||'Tanpa judul'),top);
+  if(active==='projects'&&x.description&&!/^(aktif|nonaktif)$/i.test(String(x.description).trim()))copy.append(node('p',x.description));
   if(active==='banners'&&x.target_url){const dest=node('small',x.target_url);dest.title=x.target_url;copy.append(dest)}
   const actions=deletionActions(x,active);
   item.append(media,copy,actions);grid.append(item);
@@ -596,7 +595,15 @@ function jerseyDesktopTable(members){
   if(String(x.id)===String(lastSavedJerseyId))row.classList.add('f4-jersey-desktop-saved');
   const paid=exact===null?'Belum dicatat':jerseyRp(exact);
   row.append(node('td',String(x.sort_order??i+1)),pair(x.resident||'Nama belum tercatat',''),pair(jerseyPackageLabel(x.package_type),[x.size?'Ukuran '+x.size:'',x.sleeves?'Lengan '+x.sleeves:''].filter(Boolean).join(' · ')),pair(back.name,back.number?'No. '+back.number:''),node('td',jerseyRp(price),'f4-jersey-money'),pair(paid,exact!==null&&exact>price?'Titipan '+jerseyRp(exact-price):''),pair(x.payment_status||'Belum bayar',plainJerseyMethod(x.method)));
-  const action=node('td');action.append(deletionActions(x,'jersey'));row.append(action);body.append(row);
+  const action=node('td'),controls=node('div',undefined,'f4-jersey-row-actions');
+  const makeAction=(label,danger,handler)=>{
+   const b=node('button',undefined,'f4-jersey-row-button'+(danger?' is-danger':''));b.type='button';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('data-f4-keep-label','');
+   const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+   for(const d of danger?['M3 6h18','M8 6V4h8v2','M5 6l1 14h12l1-14','M10 10v6','M14 10v6']:['M12 20h9','M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4 10.5-10.5z']){const p=__f4.globals.document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p)}
+   b.append(svg);b.onclick=()=>handler(b);return b;
+  };
+  controls.append(makeAction('Edit pesanan '+(x.resident||''),false,()=>showForm(x)),makeAction('Hapus pesanan '+(x.resident||''),true,b=>removeContentRecord(x,'jersey',b)));
+  action.append(controls);row.append(action);body.append(row);
  }
  if(!members.length){const row=node('tr'),cell=node('td','Belum ada pesanan.');cell.colSpan=8;row.append(cell);body.append(row)}
  table.append(body);scroll.append(table);return scroll;

@@ -47,6 +47,8 @@ jobs:
               },{helpers,renderers});
               const cards=page.locator('.f4-publication-card');
               assert.equal(await cards.count(),2);
+              assert.equal(await cards.first().locator('.f4-publication-media').isVisible(),false);
+              assert.ok((await cards.first().boundingBox()).height<170);
               const a=await cards.nth(0).boundingBox(),b=await cards.nth(1).boundingBox();
               if(width>1000){assert.ok(b.x>=a.x+a.width-1);assert.ok(Math.abs(a.y-b.y)<2)}
               else assert.ok(b.y>=a.y+a.height-1);
@@ -55,6 +57,7 @@ jobs:
               const table=page.locator('.f4-jersey-desktop-table').first();
               assert.equal(await table.isVisible(),width>=1000);
               assert.equal(await table.locator('tbody tr').count(),2);
+              if(width>=1000){const row=table.locator('tbody tr').first();const buttons=row.locator('.f4-jersey-row-button');const first=await buttons.nth(0).boundingBox(),second=await buttons.nth(1).boundingBox();assert.ok(Math.abs(first.y-second.y)<2);assert.ok(second.x>=first.x+first.width-1);assert.ok((await row.boundingBox()).height<82)}
               assert.match(await table.textContent(),/Belum dicatat/);
               assert.equal(await page.locator('.f4-jersey-group-body').first().isVisible(),false);
               if(width<1000){await page.locator('.f4-jersey-group-head').first().click();assert.equal(await page.locator('.f4-jersey-group-body').first().isVisible(),true);assert.equal(await table.isVisible(),false)}
