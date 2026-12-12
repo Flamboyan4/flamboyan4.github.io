@@ -11,6 +11,7 @@ on:
       - cloudflare/migrations/20261105_jersey_back_fields.sql
       - cloudflare/migrations/20261113_donatur_pendanaan.sql
       - cloudflare/migrations/20261208_portal_agenda_time.sql
+      - cloudflare/migrations/20261212_advance_cash_recognition.sql
       - .github/workflows/f4-finance-guarded-deploy.yml
       - .github/scripts/f4_api_release.py
       - .github/scripts/test_f4_private_binding.py
@@ -204,6 +205,14 @@ jobs:
           if not {"progress_id","photo_url","updated_at"}.issubset({v.get("name") for v in columns}):
               raise RuntimeError("New Bank Sampah media table missing required columns")
           print("D1_ADDITIVE_BANK_PHOTO_SCHEMA_OK=1")
+          # Add only a read-only recognition view; never modify historical journals.
+          advance_sql=pathlib.Path("cloudflare/migrations/20261212_advance_cash_recognition.sql").read_text()
+          advance_normalized="\n".join(line for line in advance_sql.splitlines() if not line.lstrip().startswith("--")).strip()
+          if not advance_normalized.startswith("CREATE VIEW IF NOT EXISTS bookkeeping_cash_transactions_effective AS") or advance_normalized.count(";")!=1:
+              raise RuntimeError("Unexpected advance recognition SQL")
+          d1query(advance_sql)
+          d1query("SELECT id FROM bookkeeping_cash_transactions_effective LIMIT 1")
+          print("D1_ADVANCE_CASH_RECOGNITION_OK=1")
           # Jersey order type: one nullable column, no historical prices or payments changed.
           jersey_sql=pathlib.Path("cloudflare/migrations/20261105_jersey_package_type.sql").read_text().strip()
           if jersey_sql!="ALTER TABLE portal_jersey_orders ADD COLUMN package_type TEXT;":
