@@ -93,9 +93,9 @@ __name(publicPortal, "publicPortal");
 // Login-only cash report: read only, from the authoritative active D1 cash journal.
 // No superadmin reports are exposed; only date, cash category and amounts as in the
 // signed-in Kas Lingkungan report.
-// Public-facing batch labels are derived from the booked period and distinct
-// resident/household identities, not the number of allocation rows. The journal
-// note, stage, allocation links, and amounts remain untouched.
+// Cash uses the booked period; fines use the original assessed event period.
+// Count distinct resident/household identities, never allocation rows.
+// Journal dates, amounts, stages and links remain unchanged.
 async function f4CashDisplayLabels(db,rows){
  const labels=new Map();
  const ids=new Set(rows.filter(x=>x.transaction_type==="batch_kas_lorong"||x.transaction_type==="batch_denda_gorol").map(x=>x.id));
@@ -109,6 +109,8 @@ async function f4CashDisplayLabels(db,rows){
       COALESCE('h:'||p.household_id,'h:'||kp.household_id,'p:'||p.payer_id)
       ELSE COALESCE('h:'||fp.household_id,'p:'||f.payer_id) END) AS residents,
     COUNT(*) AS items,
+    GROUP_CONCAT(DISTINCT CASE WHEN b.category='denda_gorol' THEN substr(fine.event_on,1,7) END) AS fine_periods,
+    SUM(CASE WHEN b.category='denda_gorol' AND (fine.id IS NULL OR fine.event_on IS NULL OR strftime('%Y-%m',fine.event_on) IS NULL) THEN 1 ELSE 0 END) AS unknown_periods,
     SUM(CASE WHEN (b.category='kas_lorong' AND COALESCE(p.household_id,kp.household_id,p.payer_id) IS NULL)
       OR (b.category='denda_gorol' AND COALESCE(fp.household_id,f.payer_id) IS NULL) THEN 1 ELSE 0 END) AS unknown
     FROM bookkeeping_kas_batches b JOIN bookkeeping_kas_batch_items i ON i.batch_id=b.id
@@ -117,20 +119,36 @@ async function f4CashDisplayLabels(db,rows){
     LEFT JOIN bookkeeping_payers kp ON kp.id=p.payer_id
     LEFT JOIN bookkeeping_cash_transactions f ON b.category='denda_gorol' AND f.id=i.source_id
     LEFT JOIN bookkeeping_payers fp ON fp.id=f.payer_id
+    LEFT JOIN bookkeeping_fine_payments paid ON b.category='denda_gorol' AND paid.cash_transaction_id=i.source_id
+    LEFT JOIN bookkeeping_fines fine ON fine.id=paid.fine_id
     WHERE b.cash_transaction_id IN (${chunk.map(()=>'?').join(',')})
     GROUP BY b.cash_transaction_id,b.category,b.period_year,b.period_month`).bind(...chunk).all();
   for(const b of result.results||[]){
    const title=b.category==="denda_gorol"?"Denda Gorol":"Kas";
    const month=months[Number(b.period_month)],year=Number(b.period_year);
-   if(!month||!Number.isInteger(year))continue;
+   let period="";
+   if(b.category==="denda_gorol"){
+    const keys=[...new Set(String(b.fine_periods||"").split(",").filter(Boolean))].sort();
+    if(keys.length&&Number(b.unknown_periods)===0&&keys.every(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k))){
+     const byYear=new Map();
+     for(const key of keys){
+      const [y,m]=key.split("-");
+      if(!byYear.has(y))byYear.set(y,[]);
+      byYear.get(y).push(months[Number(m)]);
+     }
+     period=[...byYear].map(([y,names])=>names.join(", ")+" "+y).join("; ");
+    }
+   }else if(month&&Number.isInteger(year))period=month+" "+year;
    const count=Number(b.residents);
-   labels.set(b.cash_transaction_id,title+" "+month+" "+year+(Number(b.unknown)===0&&count>0?" - "+count+" Warga":""));
+   labels.set(b.cash_transaction_id,title+(period?" "+period:"")+(Number(b.unknown)===0&&count>0?" - "+count+" Warga":""));
   }
  }
  return labels;
 }
 function f4CashDisplayNote(row,labels){
  if(labels.has(row.id))return labels.get(row.id);
+ // Never substitute a batch's payment month for an unverified fine period.
+ if(row.transaction_type==="batch_denda_gorol")return "Denda Gorol";
  const note=String(row.note||row.category||"").trim();
  // Historical human-readable titles: normalize only recognized batch-style labels.
  const legacy=note.match(/^(Kas|Denda Gorol)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})\s*(?:[•–—-]\s*)+(?:(?:Setoran RT|Arisan|Susulan)\s*[•–—-]\s*)?(\d+)\s*(warga|orang|pembayaran|alokasi)\s*$/i);
@@ -6553,11 +6571,13 @@ async function f4BatchRead(db,request){
  const year=Number(q.get('year')),month=Number(q.get('month')),scope=q.get('scope')||'';
  if(!type||!Number.isInteger(year)||year<2020||year>2100||!Number.isInteger(month)||month<1||month>12)return safeError('Pilih jenis dan bulan yang valid.',400);
  const period=String(year)+'-'+String(month).padStart(2,'0');
- const groupMap=x=>({idBatch:x.id,category:x.category,tanggalPembukuan:x.booked_on,keterangan:x.description,jumlahPembayaran:x.item_count,nominal:x.amount_rp,tahap:x.stage,status:x.status});
+ const groupMap=(x,labels)=>({idBatch:x.id,category:x.category,tanggalPembukuan:x.booked_on,keterangan:f4CashDisplayNote({id:x.cash_transaction_id,transaction_type:x.category==='denda_gorol'?'batch_denda_gorol':'batch_kas_lorong',note:x.description},labels),jumlahPembayaran:x.item_count,nominal:x.amount_rp,tahap:x.stage,status:x.status});
+ const groupLabels=groups=>f4CashDisplayLabels(db,groups.map(x=>({id:x.cash_transaction_id,transaction_type:x.category==='denda_gorol'?'batch_denda_gorol':'batch_kas_lorong'})));
  if(scope==='history'){
-  const groups=await db.prepare("SELECT id,category,stage,booked_on,description,amount_rp,item_count,status FROM bookkeeping_kas_batches WHERE substr(booked_on,1,7)=? ORDER BY booked_on DESC,created_at DESC LIMIT 500").bind(period).all();
+  const groups=await db.prepare("SELECT id,category,stage,booked_on,description,amount_rp,item_count,status,cash_transaction_id FROM bookkeeping_kas_batches WHERE substr(booked_on,1,7)=? ORDER BY booked_on DESC,created_at DESC LIMIT 500").bind(period).all();
   if((groups.results||[]).length>=500)return safeError('Riwayat batch mencapai batas 500.',409);
-  return json({ok:true,data:{scope:'history',batches:(groups.results||[]).map(groupMap)}});
+  const labels=await groupLabels(groups.results||[]);
+  return json({ok:true,data:{scope:'history',batches:(groups.results||[]).map(x=>groupMap(x,labels))}});
  }
  if(scope==='queue'){
   const asOf=String(q.get('asOf')||'');
@@ -6570,7 +6590,7 @@ async function f4BatchRead(db,request){
   return json({ok:true,data:{scope:'queue',belum:pending.map(map),sudah:[],batches:[],ringkasan:{qtyBelum:pending.length,nominalBelum:pending.reduce((n,x)=>n+Number(x.amount||0),0),qtySudah:Number(done?.qty||0),nominalSudah:Number(done?.amount||0)}}});
  }
  const [data,groups]=await Promise.all([f4BatchSources(db,type,year,month),
-  db.prepare("SELECT id,stage,booked_on,description,amount_rp,item_count,status FROM bookkeeping_kas_batches WHERE category=? AND period_year=? AND period_month=? ORDER BY booked_on DESC,created_at DESC LIMIT 120").bind(type,year,month).all()]);
+  db.prepare("SELECT id,category,stage,booked_on,description,amount_rp,item_count,status,cash_transaction_id FROM bookkeeping_kas_batches WHERE category=? AND period_year=? AND period_month=? ORDER BY booked_on DESC,created_at DESC LIMIT 120").bind(type,year,month).all()]);
  if(data.length>=500)return safeError('Batas 500 pembayaran tercapai, pisahkan bulan atau audit data.',409);
  // Riwayat bulk CSV sudah dibukukan dan dikunci sejak migrasi. Jangan ikutkan
  // sebagai antrean batch atau hitung di ringkasan batch, tetapi tetap simpan
@@ -6581,8 +6601,9 @@ async function f4BatchRead(db,request){
  const map=x=>{const house=String(x.house||'').split('/');return {idAlokasi:x.id,nama:x.name||'Nama belum terhubung',blok:house[0]||'',noRumah:house.slice(1).join('/'),tanggalBayar:x.date,qtyKasLorong:1,nominalKasLorong:Number(x.amount),metode:x.method||'—'}};
  const pending=visible.filter(x=>!x.posted),posted=visible.filter(x=>x.posted);
  const sum=a=>a.reduce((v,x)=>v+Number(x.amount||0),0);
+ const labels=await groupLabels(groups.results||[]);
  return json({ok:true,data:{belum:pending.map(map),sudah:posted.map(map),
-  batches:(groups.results||[]).map(x=>({idBatch:x.id,tanggalPembukuan:x.booked_on,keterangan:x.description,jumlahPembayaran:x.item_count,nominal:x.amount_rp,tahap:x.stage,status:x.status})),
+  batches:(groups.results||[]).map(x=>groupMap(x,labels)),
   ringkasan:{qtyBelum:pending.length,nominalBelum:sum(pending),qtySudah:posted.length,nominalSudah:sum(posted)}}});
 }
 async function f4BatchCreate(request,env,who){

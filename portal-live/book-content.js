@@ -1454,6 +1454,7 @@ function f4BatchReadableNote(raw,kind='',count=0,date=''){
         const [,kind,month,year,count,unit]=normalized;
         return (/^kas$/i.test(kind)?'Kas':'Denda Gorol')+' '+month+' '+year+(/^(warga|orang)$/i.test(unit)?' - '+count+' Warga':'');
       }
+  if(/^Denda Gorol\b/i.test(note)&&/ - \d+ Warga$/.test(note))return note;
   const isFine=kind==='denda_gorol'||/^Denda Gorol\b/i.test(note);
   const month=(0,__f4.globals.String)(note.match(/^Denda Gorol\s+([A-Za-z]+)(?:\s+(20\d{2}))?/i)?.[1]||'');
   const num=(0,__f4.globals.Number)(count)||(0,__f4.globals.Number)([...note.matchAll(/\b(\d+)\s*(?:pembayaran|warga|orang)\b/gi)].at(-1)?.[1]||0);

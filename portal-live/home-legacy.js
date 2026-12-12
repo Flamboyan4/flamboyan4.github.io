@@ -1770,6 +1770,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         const [,kind,month,year,count,unit]=normalized;
         return (/^kas$/i.test(kind)?'Kas':'Denda Gorol')+' '+month+' '+year+(/^(warga|orang)$/i.test(unit)?' - '+count+' Warga':'');
       }
+      if(/^Denda Gorol\b/i.test(note)&&/ - \d+ Warga$/.test(note))return note;
       const isFine=/^Denda Gorol\b/i.test(note);
       if(isFine){
         const parts=note.match(/^Denda Gorol\s+([A-Za-z]+)(?:\s+(20\d{2}))?/i);
