@@ -917,7 +917,18 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
   // Compare with a fresh, date-filtered server allocation sum before displaying a reconciliation.
   if(allocated!==Number(t.totalMasuk)||wallets.slice(0,3).some(w=>allocationWallets[w]!==Number(t[w]))||
      sum('rt')+sum('cleaning')!==Number(t.setoranRT)||sum('kas')!==Number(t.kasLorong)||sum('arisan')!==Number(t.arisan))return null;
-  return {matrix,walletTotals,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
+  // Reconcile original receipts first; then shift only the verified booked portion.
+  // The receipt's original method and the total/category amounts never change.
+  const transfer=server.bookedWalletTransfer;
+  const validTransfer=transfer&&['qris','mandiri'].every(w=>Number.isSafeInteger(transfer[w])&&transfer[w]>=0&&transfer[w]<=matrix.kas[w]);
+  if(validTransfer){
+    for(const w of ['qris','mandiri']){
+      const moved=transfer[w];
+      matrix.kas[w]-=moved;matrix.kas.cash+=moved;
+      walletTotals[w]-=moved;walletTotals.cash+=moved;
+    }
+  }
+  return {matrix,walletTotals:validTransfer?walletTotals:null,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
     totals:{rt:sum('rt'),cleaning:sum('cleaning'),kas:sum('kas'),arisan:sum('arisan')}};
 }
 // Review only: same payer, receipt date, method and amount are not proof of duplication.
@@ -978,12 +989,12 @@ function renderIuranQuickSummary(data){
   if(title)title.textContent=period?.level==='month'&&period.from===active&&period.to===active?'Penerimaan Bulan Ini':'Penerimaan Periode';
   put('iq-total',v?.received);
   for(const [key,id] of [['rt','iq-rt'],['cleaning','iq-cleaning'],['kas','iq-kas'],['arisan','iq-arisan']])put(id,v?.totals[key]);
-  for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,v?.walletTotals[w]);
-  for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals.other;
+  for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,v?.walletTotals?.[w]);
+  for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals?.other;
   f4RenderSimilarIuran(box,bounds);
   const note=doc.getElementById('iq-data-note');if(note){
-    note.hidden=!!v&&!v.other&&!v.unallocated;
-    note.textContent=v?'Ada transaksi di luar empat pos. Periksa riwayat sebelum menyetor.':IURAN_QUICK_DATA?'Rekap belum terverifikasi. Muat ulang riwayat.':'Memuat penerimaan…';
+    note.hidden=!!v&&!!v.walletTotals&&!v.other&&!v.unallocated;
+    note.textContent=v?(v.walletTotals?'Ada transaksi di luar empat pos. Periksa riwayat sebelum menyetor.':'Posisi dompet belum terverifikasi dari data pembukuan.'):IURAN_QUICK_DATA?'Rekap belum terverifikasi. Muat ulang riwayat.':'Memuat penerimaan…';
   }
 }
 
