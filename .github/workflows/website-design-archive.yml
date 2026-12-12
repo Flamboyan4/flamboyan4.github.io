@@ -14,7 +14,7 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     permissions:
       contents: write
     steps:
@@ -22,7 +22,7 @@ jobs:
         run: test "$GITHUB_REF" = "refs/heads/main"
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -59,3 +59,17 @@ jobs:
             echo "[Snapshot](https://github.com/$GITHUB_REPOSITORY/blob/$branch/$snapshot)"
             echo "Main and the live website were not modified."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build native theme overlay from archived design
+        env:
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          BUILD_OUTPUT: ${{ runner.temp }}/f4-native-design-build
+        run: node .github/scripts/build-website-design.mjs
+      - name: Upload reviewed build overlay
+        uses: actions/upload-artifact@v4
+        with:
+          name: f4-native-design-build
+          path: ${{ runner.temp }}/f4-native-design-build/
+          if-no-files-found: error
+          retention-days: 30
