@@ -1449,12 +1449,17 @@ async function loadRiwayatKas(silent=false){
 
 function f4BatchReadableNote(raw,kind='',count=0,date=''){
   const note=(0,__f4.globals.String)(raw||'').trim();
+  const normalized=note.match(/^(Kas|Denda Gorol)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})\s*(?:[•–—-]\s*)+(?:(?:Setoran RT|Arisan|Susulan)\s*[•–—-]\s*)?(\d+)\s*(warga|orang|pembayaran|alokasi)\s*$/i);
+      if(normalized){
+        const [,kind,month,year,count,unit]=normalized;
+        return (/^kas$/i.test(kind)?'Kas':'Denda Gorol')+' '+month+' '+year+(/^(warga|orang)$/i.test(unit)?' - '+count+' Warga':'');
+      }
   const isFine=kind==='denda_gorol'||/^Denda Gorol\b/i.test(note);
   const month=(0,__f4.globals.String)(note.match(/^Denda Gorol\s+([A-Za-z]+)(?:\s+(20\d{2}))?/i)?.[1]||'');
   const num=(0,__f4.globals.Number)(count)||(0,__f4.globals.Number)([...note.matchAll(/\b(\d+)\s*(?:pembayaran|warga|orang)\b/gi)].at(-1)?.[1]||0);
   const year=(0,__f4.globals.String)(note.match(/^Denda Gorol\s+[A-Za-z]+\s+(20\d{2})/i)?.[1]||(0,__f4.globals.String)(date||'').slice(0,4));
   if(isFine&&month&&num>0&&/\b\d+\s*(?:pembayaran|warga|orang)\b/i.test(note))
-    return 'Denda Gorol '+month+(year?' '+year:'')+' • '+num+' warga';
+    return 'Denda Gorol '+month+(year?' '+year:'')+' - '+num+' Warga';
   return note.replace(/(\s*•\s*\d+\s+pembayaran)\1\s*$/i,'$1');
 }
 function f4CashHumanTitle(x,forReport=false){

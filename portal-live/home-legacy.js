@@ -1765,6 +1765,11 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     // Jurnal D1, kategori, nominal dan tanggal sama sekali tidak dimodifikasi.
     function f4PublicCashReadableNote(item) {
       const note=(0,__f4.globals.String)(item?.keterangan||item?.kategori||'-').trim();
+      const normalized=note.match(/^(Kas|Denda Gorol)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})\s*(?:[•–—-]\s*)+(?:(?:Setoran RT|Arisan|Susulan)\s*[•–—-]\s*)?(\d+)\s*(warga|orang|pembayaran|alokasi)\s*$/i);
+      if(normalized){
+        const [,kind,month,year,count,unit]=normalized;
+        return (/^kas$/i.test(kind)?'Kas':'Denda Gorol')+' '+month+' '+year+(/^(warga|orang)$/i.test(unit)?' - '+count+' Warga':'');
+      }
       const isFine=/^Denda Gorol\b/i.test(note);
       if(isFine){
         const parts=note.match(/^Denda Gorol\s+([A-Za-z]+)(?:\s+(20\d{2}))?/i);
@@ -1772,7 +1777,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         const count=(0,__f4.globals.Number)(countMatches.at(-1)?.[1]||0);
         const year=parts?.[2]||(0,__f4.globals.String)(item?.tanggal||'').slice(0,4);
         if(parts?.[1]&&count>0)
-          return 'Denda Gorol '+parts[1]+( /^20\d{2}$/.test(year)?' '+year:'' )+' • '+count+' warga';
+          return 'Denda Gorol '+parts[1]+( /^20\d{2}$/.test(year)?' '+year:'' )+' - '+count+' Warga';
       }
       return note.replace(/(\s*•\s*\d+\s+pembayaran)\1\s*$/i,'$1');
     }
