@@ -385,6 +385,11 @@
   #iuran-quick-summary .iq-pos-grid .iq-amount span{font-size:10.5px;letter-spacing:-.3px}
   #iuran-quick-summary .iq-pos-grid .iq-amount strong{font-size:13px;letter-spacing:-.4px}
  }
+ #iuran-quick-summary button.iq-amount{border:0;background:transparent;text-align:inherit;font:inherit;color:inherit;cursor:pointer;width:100%}
+ #iuran-quick-summary button.iq-amount:disabled{cursor:default}
+ #iuran-quick-summary button.iq-amount[aria-expanded="true"]{background:#EDF3FC}
+ #iuran-quick-summary .iq-wallet-detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;color:var(--navy,#19314F);font-size:13px}
+ #iuran-quick-summary .iq-wallet-detail-head button{border:0;background:transparent;color:#2451B8;font-size:12px;cursor:pointer;padding:6px}
  #iuran-quick-summary .iq-wallet-transactions{margin:0 0 8px;padding:0;border:0;background:transparent}
  #iuran-quick-summary .iq-wallet-transactions>summary{color:#2451B8;font-size:13px;font-weight:600;cursor:pointer;padding:7px 0}
  #iuran-quick-summary .iq-wallet-transactions ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
