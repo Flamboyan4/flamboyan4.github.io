@@ -1096,7 +1096,14 @@ async function open(resetView=true){
  if(resetView)activeView="saldo";
  const loading=heading("Pusat Keuangan","Memuat saldo…");
  main.replaceChildren(loading);
- try{const data=await fetchData();if(main.contains(loading))render(data)}
+ try{
+  let data=await fetchData();
+  if(main.contains(loading)&&data.confirmed&&(data.sources||[]).some(x=>x.type==="receipt"&&x.fund==="jersey")){
+   // Only the server can verify a legacy payment against its original audit.
+   try{const result=await post({action:"reconcile-jersey-receipts"});if(result.imported>0)data=await fetchData()}catch(e){/* Keep pending data visible when it cannot be reconciled. */}
+  }
+  if(main.contains(loading))render(data)
+ }
  catch(e){if(main.contains(loading))main.append(el("p",e.message,"tc-status"))}
 }
 // Baca ulang sumber tanpa menulis saldo. Jangan mengganti form yang sedang diedit.
