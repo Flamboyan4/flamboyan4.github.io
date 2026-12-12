@@ -28,4 +28,25 @@ assert.equal(delta(row('Cash',20000),row('QRIS',90000)),null);
 assert.equal(delta({method:'QRIS',nominal_rp:90000,payment_status:'DP Rp20000'},row('QRIS',90000)),null);
 assert.equal(db.prepare("SELECT COUNT(*) AS n FROM treasury_events").get().n,2);
 console.log('JERSEY_AUTO_RECEIPT_OK: confirmed opening only, stale guard, exact delta, split, no duplicate on unchanged save, unknown location review');
+// Existing receipt: match unique original save, use actual recorded wallet, never reimport.
+const ra=code.indexOf('async function treasuryReconcileLegacyJersey('),rb=code.indexOf('async function treasuryApi(',ra);
+const reconcile=new Function('list','sha','crypto','treasuryJerseyPaid','treasuryJerseyWalletDelta',code.slice(ra,rb)+'\nreturn treasuryReconcileLegacyJersey;')(
+ async(d,sql,args)=>db.prepare(sql).all(...args),async()=>'legacy-hash',{randomUUID:()=>String(++sequence)},
+ new Function('__name',code.slice(start,code.indexOf('function treasuryJerseyWalletParts(',start))+'\nreturn treasuryJerseyPaid;')(()=>{}),delta);
+db.exec(`ALTER TABLE audit_log ADD COLUMN before_json TEXT;
+ ALTER TABLE audit_log ADD COLUMN created_at TEXT;
+ CREATE TABLE portal_jersey_orders(id TEXT PRIMARY KEY,method TEXT,payment_status TEXT,nominal_rp INTEGER);
+ UPDATE treasury_config SET confirmed_at='2026-12-01 00:00:00',confirmed_on='2026-12-01' WHERE id=1;`);
+const before=row('QRIS',0),after=row('QRIS',90000);
+db.prepare("INSERT INTO portal_jersey_orders VALUES(?,?,?,?)").run('legacy',after.method,after.payment_status,after.nominal_rp);
+db.prepare("INSERT INTO treasury_receipt_observations(id,source_kind,source_id,fund_id,amount_rp,observed_on,note,created_at) VALUES('legacy-observation','jersey','legacy','jersey',90000,'2026-12-11','Legacy receipt','2026-12-11 09:00:00')").run();
+db.prepare("INSERT INTO audit_log(id,scope,action,target_type,target_id,before_json,after_json,created_at) VALUES('legacy-audit','portal_content','edit','portal_jersey_orders','legacy',?,?,?)").run(JSON.stringify(before),JSON.stringify(after),'2026-12-11 09:00:00');
+const legacyAdapter={...adapter,batch:async statements=>{db.exec('BEGIN');try{const result=statements.map(s=>({meta:db.prepare(s.sql).run(...s.args)}));db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}}};
+const config={confirmed_at:'2026-12-01 00:00:00',confirmed_on:'2026-12-01'};
+assert.equal(await reconcile(legacyAdapter,{id:'fixture-actor'},config),1);
+assert.equal(total(),250000);
+assert.equal(await reconcile(legacyAdapter,{id:'fixture-actor'},config),0);
+assert.equal(total(),250000);
+assert.equal(pending(),1);
+console.log('JERSEY_LEGACY_RECONCILIATION_OK: original audit match, correct wallet, idempotent, ambiguous source remains pending');
 db.close();
