@@ -2054,6 +2054,50 @@ async function residentJerseyTreasury(db,who){
   }catch(e){return err("Ringkasan Pusat Keuangan Jersey belum tersedia.",503)}
 }
 __name(residentJerseyTreasury,"residentJerseyTreasury");
+// Reconcile only a uniquely attributable old receipt, using the original save audit.
+async function treasuryReconcileLegacyJersey(db,who,config){
+ if(!config.confirmed_at)return 0;
+ const rows=await list(db,`SELECT o.id,o.source_id,o.amount_rp,o.observed_on,o.note,o.created_at,
+ j.method,j.payment_status,j.nominal_rp
+ FROM treasury_receipt_observations o JOIN portal_jersey_orders j ON j.id=o.source_id
+ WHERE o.source_kind='jersey' AND o.fund_id='jersey' AND o.created_at>=? AND o.observed_on>?
+ AND NOT EXISTS(SELECT 1 FROM treasury_events t WHERE t.request_key='source:receipt:'||o.id)
+ AND NOT EXISTS(SELECT 1 FROM treasury_source_exclusions x WHERE x.source_key='source:receipt:'||o.id)
+ AND (SELECT COUNT(*) FROM treasury_receipt_observations z WHERE z.source_kind='jersey' AND z.source_id=o.source_id)=1
+ ORDER BY o.created_at,o.id LIMIT 50`,[config.confirmed_at,config.confirmed_on]);
+ let imported=0;
+ for(const o of rows){
+  const audits=await list(db,`SELECT id,before_json,after_json FROM audit_log
+    WHERE scope='portal_content' AND action IN ('create','edit') AND target_type='portal_jersey_orders' AND target_id=?
+    AND created_at=? LIMIT 20`,[o.source_id,o.created_at]);
+  const candidates=[];
+  for(const a of audits){
+   try{
+    const before=a.before_json?JSON.parse(a.before_json):null,after=JSON.parse(a.after_json);
+    if(treasuryJerseyPaid(after)-treasuryJerseyPaid(before)!==Number(o.amount_rp))continue;
+    if(String(after.method||"")!==String(o.method||"")||String(after.payment_status||"")!==String(o.payment_status||"")||Number(after.nominal_rp)!==Number(o.nominal_rp))continue;
+    const parts=treasuryJerseyWalletDelta(before,after);
+    if(parts?.length)candidates.push({audit:a.id,parts});
+   }catch{}
+  }
+  if(candidates.length!==1)continue;
+  const {audit,parts}=candidates[0],key="source:receipt:"+o.id,eid="treasury:source:"+crypto.randomUUID();
+  const fingerprint=await sha(JSON.stringify({key,parts,amount:o.amount_rp,audit}));
+  const statements=[db.prepare(`INSERT OR IGNORE INTO treasury_events(id,request_key,payload_hash,kind,occurred_on,note,created_by)
+    SELECT ?,?,?,'incoming',o.observed_on,o.note,? FROM treasury_receipt_observations o JOIN portal_jersey_orders j ON j.id=o.source_id
+    WHERE o.id=? AND o.amount_rp=? AND j.method IS ? AND j.payment_status IS ? AND j.nominal_rp IS ?
+    AND NOT EXISTS(SELECT 1 FROM treasury_source_exclusions WHERE source_key=?)
+    AND EXISTS(SELECT 1 FROM audit_log WHERE id=?)
+    AND (SELECT COUNT(*) FROM treasury_receipt_observations z WHERE z.source_kind='jersey' AND z.source_id=o.source_id)=1
+    AND EXISTS(SELECT 1 FROM treasury_config WHERE id=1 AND confirmed_at=? AND o.observed_on>confirmed_on)`)
+    .bind(eid,key,fingerprint,who.id,o.id,o.amount_rp,o.method,o.payment_status,o.nominal_rp,key,audit,config.confirmed_at)];
+  for(const [i,p] of parts.entries())statements.push(db.prepare("INSERT INTO treasury_entries(id,event_id,fund_id,location_id,amount_rp) SELECT ?,?,'jersey',?,? WHERE EXISTS(SELECT 1 FROM treasury_events WHERE id=?)").bind(eid+":"+i,eid,p.location,p.amount,eid));
+  statements.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) SELECT ?,?,'pusat_keuangan','link_source','treasury_events',?,?,? WHERE EXISTS(SELECT 1 FROM treasury_events WHERE id=?)").bind("audit:"+crypto.randomUUID(),who.id,eid,"Rekonsiliasi pembayaran Jersey dari audit penyimpanan",JSON.stringify({requestKey:key,audit,parts,amount:o.amount_rp}),eid));
+  const result=await db.batch(statements);
+  imported+=Number(result[0]?.meta?.changes||0);
+ }
+ return imported;
+}
 async function treasuryApi(request,env,who,url){
   const denied=superadmin(who);if(denied)return denied;
   const db=env.DB,method=request.method;
@@ -2154,6 +2198,7 @@ async function treasuryApi(request,env,who,url){
   if(origin&&!["https://flamboyan4.web.id","https://www.flamboyan4.web.id"].includes(origin))
     return err("Asal permintaan tidak diizinkan.",403);
   let p;try{p=await body(request)}catch(e){return err("Isian tidak valid.",400)}
+  if(p.action==="reconcile-jersey-receipts")return ok({imported:await treasuryReconcileLegacyJersey(db,who,config)});
   if(p.action==="approve-bank-balance"){
     if(!config.confirmed_at)return err("Sahkan saldo awal terlebih dahulu.",409);
     return treasuryApproveBankBalance(db,who,catalog,p);
