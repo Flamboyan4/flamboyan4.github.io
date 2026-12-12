@@ -52,6 +52,7 @@ jobs:
           node --check portal-live/resident-agenda.js
           node .github/scripts/test-bank-weighing-schedule.mjs
           node .github/scripts/test-rt-funding.mjs
+          node .github/scripts/test-wallet-period.mjs
           node --check donatur/donatur.js
           node --check donatur/admin.js
           python3 -m py_compile .github/scripts/f4_api_release.py
