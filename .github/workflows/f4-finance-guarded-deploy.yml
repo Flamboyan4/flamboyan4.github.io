@@ -14,6 +14,7 @@ on:
       - cloudflare/migrations/20261212_advance_cash_recognition.sql
       - cloudflare/migrations/20261212_advance_lifecycle.sql
       - .github/scripts/test-advance-cash-recognition.mjs
+      - .github/scripts/test-jersey-auto-receipt.mjs
       - .github/workflows/f4-finance-guarded-deploy.yml
       - .github/scripts/f4_api_release.py
       - .github/scripts/test_f4_private_binding.py
@@ -57,6 +58,7 @@ jobs:
           node .github/scripts/test-rt-funding.mjs
           node .github/scripts/test-wallet-period.mjs
           node .github/scripts/test-advance-cash-recognition.mjs
+          node .github/scripts/test-jersey-auto-receipt.mjs
           node --check donatur/donatur.js
           node --check donatur/admin.js
           python3 -m py_compile .github/scripts/f4_api_release.py
