@@ -52,7 +52,7 @@ async function publicPortal(db) {
     list(db, `SELECT id,event_on,title,description,drive_url,category FROM portal_documentation WHERE visibility='publik' AND active=1 ORDER BY event_on DESC,sort_order LIMIT 100`),
     list(db, `SELECT project_id,COUNT(*) AS jumlah,COALESCE(SUM(amount_due_rp),0) AS tagihanRp,COALESCE(SUM(paid_rp),0) AS diterimaRp,COALESCE(SUM(CASE WHEN amount_due_rp>0 AND paid_rp>=amount_due_rp THEN 1 ELSE 0 END),0) AS lunas,COALESCE(SUM(CASE WHEN paid_rp>0 AND paid_rp<amount_due_rp THEN 1 ELSE 0 END),0) AS dp FROM portal_project_orders WHERE status='aktif' GROUP BY project_id`),
     list(db, `SELECT project_id,COUNT(*) AS jumlah,COALESCE(SUM(amount_rp),0) AS diterimaRp FROM portal_project_contributions WHERE status='aktif' GROUP BY project_id`),
-    list(db, `SELECT category,COALESCE(SUM(debit_rp),0) AS masukRp,COALESCE(SUM(credit_rp),0) AS keluarRp FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND category IS NOT NULL GROUP BY category`)
+    list(db, `SELECT category,COALESCE(SUM(debit_rp),0) AS masukRp,COALESCE(SUM(credit_rp),0) AS keluarRp FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND category IS NOT NULL GROUP BY category`)
   ]);
   // Arisan & Jersey were the last public Sheets CSV datasets. Absent migration
   // tables yield empty arrays instead of making the rest of Portal unavailable.
@@ -95,7 +95,7 @@ __name(publicPortal, "publicPortal");
 // signed-in Kas Lingkungan report.
 async function publicPortalCash(db){
   const found=await db.prepare(`SELECT id,occurred_on,transaction_type,category,debit_rp,credit_rp,note,payment_method
-    FROM bookkeeping_cash_transactions_posted WHERE status='aktif'
+    FROM bookkeeping_cash_transactions_effective WHERE status='aktif'
     ORDER BY occurred_on DESC,id DESC LIMIT 1001`).all();
   const source=found.results||[];
   if(source.length>1000)return err("Laporan Kas D1 melebihi batas; jangan tampilkan saldo parsial.",503);
@@ -118,7 +118,7 @@ async function authenticatedPortalCashBalance(db){
   const row=await one(db,`SELECT COUNT(*) AS jumlahTransaksi,
       COALESCE(SUM(debit_rp),0) AS totalMasukRp,
       COALESCE(SUM(credit_rp),0) AS totalKeluarRp
-    FROM bookkeeping_cash_transactions_posted WHERE status='aktif'`);
+    FROM bookkeeping_cash_transactions_effective WHERE status='aktif'`);
   const totalMasukRp=Number(row?.totalMasukRp??0);
   const totalKeluarRp=Number(row?.totalKeluarRp??0);
   const saldoRp=totalMasukRp-totalKeluarRp;
@@ -134,7 +134,7 @@ async function publicPortalCashSummary(db){
   const row=await one(db,`SELECT COUNT(*) AS jumlahTransaksi,
     COALESCE(SUM(debit_rp),0) AS totalMasukRp,
     COALESCE(SUM(credit_rp),0) AS totalKeluarRp
-    FROM bookkeeping_cash_transactions_posted WHERE status='aktif'`);
+    FROM bookkeeping_cash_transactions_effective WHERE status='aktif'`);
   const {jumlahTransaksi,totalMasukRp,totalKeluarRp}=row||{};
   const saldoRp=totalMasukRp-totalKeluarRp;
   if(![jumlahTransaksi,totalMasukRp,totalKeluarRp,saldoRp].every(Number.isSafeInteger)||jumlahTransaksi<=0||totalMasukRp<0||totalKeluarRp<0)return err("Ringkasan Kas belum tersedia.",503);
@@ -780,7 +780,7 @@ async function bookkeepingOverview(db, url) {
   const fp = month ? " AND substr(paid_on,1,7)=?" : "";
   const fd = month ? " AND substr(event_on,1,7)=?" : "";
   const [cash, payments, fines, loans, advances] = await Promise.all([
-    one(db, `SELECT COUNT(*) AS count,COALESCE(SUM(debit_rp),0) AS debitRp,COALESCE(SUM(credit_rp),0) AS creditRp FROM bookkeeping_cash_transactions_posted WHERE status='aktif'${f}`, month ? [month] : []),
+    one(db, `SELECT COUNT(*) AS count,COALESCE(SUM(debit_rp),0) AS debitRp,COALESCE(SUM(credit_rp),0) AS creditRp FROM bookkeeping_cash_transactions_effective WHERE status='aktif'${f}`, month ? [month] : []),
     one(db, `SELECT COUNT(*) AS count,COALESCE(SUM(amount_rp),0) AS totalRp FROM bookkeeping_payments WHERE status='aktif'${fp}`, month ? [month] : []),
     one(db, `SELECT COUNT(*) AS count,COALESCE(SUM(amount_rp),0) AS chargedRp,COALESCE(SUM(paid_rp),0) AS paidRp FROM bookkeeping_fines WHERE status!='dibatalkan'${fd}`, month ? [month] : []),
     one(db, `SELECT COUNT(*) AS count,COALESCE(SUM(amount_rp),0) AS loanRp FROM bookkeeping_loans WHERE status!='dibatalkan'`, []),
@@ -1694,7 +1694,7 @@ async function treasurySources(db,confirmedOn){
  if(!confirmedOn)return {pending:[],partial:false,warnings:[]};
  const [cash,bank,contributions,observed,wCash,wBank,wContribution,wObservation]=await Promise.all([
   list(db,`SELECT c.id,c.occurred_on,c.transaction_type,c.category,c.note,c.debit_rp,c.credit_rp
-    FROM bookkeeping_cash_transactions_posted c WHERE c.status='aktif' AND c.occurred_on>=?
+    FROM bookkeeping_cash_transactions_effective c WHERE c.status='aktif' AND c.occurred_on>=?
       AND (c.debit_rp>0 OR c.credit_rp>0)
       AND LOWER(TRIM(COALESCE(c.category,''))) NOT LIKE 'setoran rt%'
       AND LOWER(TRIM(COALESCE(c.category,''))) NOT LIKE 'iuran rt%'
@@ -1737,7 +1737,7 @@ async function treasurySources(db,confirmedOn){
       AND NOT EXISTS(SELECT 1 FROM treasury_source_exclusions e WHERE e.source_key='source:receipt:'||o.id)
     ORDER BY o.created_at,o.id LIMIT 101`,[confirmedOn]),
   list(db,`SELECT e.request_key AS source_key FROM treasury_events e
-    LEFT JOIN bookkeeping_cash_transactions_posted c ON e.request_key='source:book:'||c.id AND c.status='aktif'
+    LEFT JOIN bookkeeping_cash_transactions_effective c ON e.request_key='source:book:'||c.id AND c.status='aktif'
     WHERE e.request_key LIKE 'source:book:%' AND
       (c.id IS NULL OR COALESCE(c.debit_rp,0)-COALESCE(c.credit_rp,0) <>
         (SELECT COALESCE(SUM(x.amount_rp),0) FROM treasury_entries x WHERE x.event_id=e.id))
@@ -1792,7 +1792,7 @@ async function treasurySources(db,confirmedOn){
 __name(treasurySources,"treasurySources");
 async function treasurySourceRow(db,type,id){
  if(type==="book"){
-  const row=await one(db,`SELECT id,occurred_on,transaction_type,category,note,debit_rp,credit_rp FROM bookkeeping_cash_transactions_posted
+  const row=await one(db,`SELECT id,occurred_on,transaction_type,category,note,debit_rp,credit_rp FROM bookkeeping_cash_transactions_effective
     WHERE id=? AND status='aktif' LIMIT 1`,[id]);
   return row&&treasuryBookCashEligible(row)?{type,id,date:row.occurred_on,fund:"kas_rt",
     note:row.category||row.note||"Kas Lorong",amount:Number(row.debit_rp||0)-Number(row.credit_rp||0)}:null;
@@ -2049,7 +2049,7 @@ async function treasuryApi(request,env,who,url){
               ELSE v.note END AS note,v.created_at,v.created_by,
             e.fund_id,e.location_id,e.amount_rp
             FROM treasury_events v JOIN treasury_entries e ON e.event_id=v.id
-            LEFT JOIN bookkeeping_cash_transactions_posted c
+            LEFT JOIN bookkeeping_cash_transactions_effective c
               ON v.request_key='source:book:'||c.id AND c.status='aktif'
             ORDER BY v.occurred_on DESC,v.created_at DESC,v.id DESC,e.id LIMIT 801`),
       one(db,"SELECT COUNT(*) AS n,MIN(occurred_on) AS date_first,MAX(occurred_on) AS date_last FROM treasury_events WHERE kind='opening'"),
@@ -3722,7 +3722,7 @@ async function handleUnifiedApi(request, env, who) {
   if(path==='/api/v2/admin/content/transfer'&&method==='POST')return transferF4Content(request,env,who);
   if(path==="/api/v2/admin/projects/categories"&&method==="GET"){
     const denied=superadmin(who);if(denied)return denied;
-    const rows=await list(db,"SELECT DISTINCT category FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND category IS NOT NULL AND TRIM(category)<>'' ORDER BY category LIMIT 150");
+    const rows=await list(db,"SELECT DISTINCT category FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND category IS NOT NULL AND TRIM(category)<>'' ORDER BY category LIMIT 150");
     return ok({data:rows.map(x=>String(x.category||"")).filter(Boolean)});
   }
   if(path==="/api/v2/admin/projects/orders"||path==="/api/v2/admin/projects/contributions")
@@ -4910,9 +4910,9 @@ async function f4CashReport(db, request) {
   }
   const found = await db.prepare(`SELECT c.id,c.occurred_on,c.transaction_type,c.category,c.debit_rp,c.credit_rp,c.note,c.payment_method,
     COALESCE(p.display_name,'') AS payer_name
-  FROM bookkeeping_cash_transactions_posted c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
+  FROM bookkeeping_cash_transactions_effective c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
   WHERE ${clauses.join(" AND ")} ORDER BY c.occurred_on,c.id`).bind(...args).all();
-  const before = from ? await db.prepare("SELECT COALESCE(SUM(debit_rp-credit_rp),0) AS amount FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND occurred_on<?").bind(from).first() : { amount: 0 };
+  const before = from ? await db.prepare("SELECT COALESCE(SUM(debit_rp-credit_rp),0) AS amount FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND occurred_on<?").bind(from).first() : { amount: 0 };
   const rows = (found.results || []).map((x) => ({
     idTransaksi: x.id,
     tanggal: x.occurred_on,
@@ -4943,7 +4943,7 @@ async function f4YearlyReadOnlyReport(db, request) {
   const year=Number(raw), begin=raw+'-01-01', end=raw+'-12-31';
   const names=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const [opening,journal,allocation,loans,advances,unpostedPayments,archived] = await Promise.all([
-    db.prepare(`SELECT COALESCE(SUM(debit_rp-credit_rp),0) AS amount FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND occurred_on<?`).bind(begin).first(),
+    db.prepare(`SELECT COALESCE(SUM(debit_rp-credit_rp),0) AS amount FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND occurred_on<?`).bind(begin).first(),
     db.prepare(`SELECT substr(occurred_on,6,2) AS mon,
        COALESCE(SUM(debit_rp),0) AS debit,
        COALESCE(SUM(credit_rp),0) AS credit,
@@ -4955,7 +4955,7 @@ async function f4YearlyReadOnlyReport(db, request) {
          AND debit_rp=794000 AND credit_rp=0
          THEN debit_rp ELSE 0 END),0) AS handover_opening,
        COALESCE(SUM(CASE WHEN lower(category) LIKE '%denda%' THEN debit_rp ELSE 0 END),0) AS denda
-       FROM bookkeeping_cash_transactions_posted
+       FROM bookkeeping_cash_transactions_effective
        WHERE status='aktif' AND occurred_on>=? AND occurred_on<=?
        GROUP BY substr(occurred_on,6,2)`).bind(begin,end).all(),
     db.prepare(`SELECT substr(p.paid_on,6,2) AS mon,
@@ -5136,7 +5136,7 @@ async function listTalanganD1(db, request) {
       p.display_name AS payer_name,h.house_code AS rumah,
       COALESCE(r.jumlah,0) AS jumlah_angsuran,
       COALESCE(r.total,0) AS total_angsuran,
-      r.last_repaid_on,COALESCE(r.posted_total,0) AS posted_total,
+      r.last_repaid_on,COALESCE(r.posted_total,0) AS posted_total,COALESCE(r.held_total,0) AS held_total,
       (SELECT p2.id FROM bookkeeping_advance_repayments r2 JOIN bookkeeping_payments p2 ON r2.request_key='iuran_'||p2.id AND p2.status='aktif' WHERE r2.advance_id=a.id AND r2.status='aktif' ORDER BY r2.repaid_on DESC,r2.id DESC LIMIT 1) AS linked_payment_id
     FROM bookkeeping_advances a
     LEFT JOIN bookkeeping_payers p ON p.id=a.payer_id
@@ -5144,9 +5144,11 @@ async function listTalanganD1(db, request) {
     LEFT JOIN (
       SELECT rp.advance_id,COUNT(*) AS jumlah,SUM(rp.amount_rp) AS total,
         MAX(rp.repaid_on) AS last_repaid_on,
-        SUM(CASE WHEN c.status='aktif' AND c.transaction_type='pelunasan_talangan' AND c.credit_rp=rp.amount_rp THEN rp.amount_rp ELSE 0 END) AS posted_total
+        SUM(CASE WHEN e.status='aktif' AND e.transaction_type='pelunasan_talangan' AND e.credit_rp=rp.amount_rp THEN rp.amount_rp ELSE 0 END) AS posted_total,
+        SUM(CASE WHEN c.status='aktif' AND c.transaction_type='pelunasan_talangan' AND c.debit_rp=0 AND c.credit_rp=rp.amount_rp AND c.occurred_on=rp.repaid_on AND e.id IS NULL THEN rp.amount_rp ELSE 0 END) AS held_total
       FROM bookkeeping_advance_repayments rp
-      LEFT JOIN bookkeeping_cash_transactions c ON c.id=rp.cash_transaction_id
+      LEFT JOIN bookkeeping_cash_transactions_posted c ON c.id=rp.cash_transaction_id
+      LEFT JOIN bookkeeping_cash_transactions_effective e ON e.id=rp.cash_transaction_id
       WHERE rp.status='aktif' GROUP BY rp.advance_id
     ) r ON r.advance_id=a.id
     ORDER BY a.id DESC LIMIT ?`).bind(limitValue).all();
@@ -5154,6 +5156,8 @@ async function listTalanganD1(db, request) {
     const pokok = Number(advance.amount_rp), ringkasan = Number(advance.reimbursed_rp), angsuran = Number(advance.total_angsuran || 0);
     const canceled=['batal','dibatalkan'].includes(String(advance.status).toLowerCase());
     const settled=!canceled&&pokok>0&&ringkasan===pokok;
+    const posted=Number(advance.posted_total||0),held=Number(advance.held_total||0);
+    const bookStatus=canceled?'BATAL':ringkasan===0?'DITAHAN':ringkasan!==angsuran||posted+held!==ringkasan?'PERLU VERIFIKASI':held===ringkasan?(settled?'TIDAK DIBUKUKAN':'DITAHAN'):posted===ringkasan?'DIBUKUKAN':'SEBAGIAN DIBUKUKAN';
     return {
       id: advance.id,
       tanggal: advance.advanced_on,
@@ -5164,7 +5168,7 @@ async function listTalanganD1(db, request) {
       keterangan: advance.description || "",
       status: advance.status,
       statusPelunasan: canceled?'BATAL':settled?'LUNAS':'AKTIF',
-      statusPembukuan: canceled?'BATAL':(ringkasan>0&&Number(advance.posted_total)===ringkasan&&ringkasan===angsuran?'DIBUKUKAN':ringkasan>0?'PERLU VERIFIKASI':'DITAHAN'),
+      statusPembukuan: bookStatus,
       tanggalLunas: settled?(advance.last_repaid_on||null):null,
       idPembayaranPelunasan: settled&&ringkasan===angsuran&&Number(advance.jumlah_angsuran)===1?(advance.linked_payment_id||null):null,
       pokokRp: pokok,
@@ -5604,7 +5608,7 @@ async function newAdvanceD1(request, env, who) {
     if (winner) return winner;
     return safeError("Talangan tidak tersimpan. Periksa validasi dan migrasi skema.", 409);
   }
-  return json({ ok: true, id, jatuhTempo: dueAfter14Days(tanggal), catatan: "Pembuatan talangan belum mengurangi kas. Pengeluaran kas dicatat saat pelunasan." }, 201);
+  return json({ ok: true, id, jatuhTempo: dueAfter14Days(tanggal), catatan: "Talangan iuran ditahan selama 14 hari; pelunasan sebelum jatuh tempo bukan pengeluaran kas." }, 201);
 }
 __name(newAdvanceD1, "newAdvanceD1");
 async function repayAdvanceD1(request, env) {
@@ -6301,6 +6305,8 @@ async function createIuranPayment(request, env, who) {
     q.push(env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,after_json) VALUES(?,?,?,?,?,?,?)")
       .bind(crypto.randomUUID(),who.id,"pembukuan","fine_via_iuran","bookkeeping_fine_payments",fpId,JSON.stringify({paymentId:id,amountRp:fine.nominal,source:"kebersihan"})));
   }
+  // Keep the repayment journal link for audit/FK integrity; the effective cash view
+  // excludes verified advance repayments made before the 14-day cutoff.
   if(activeAdvance){
     const repayId="ar_"+crypto.randomUUID(),cashRepay="ac_"+crypto.randomUUID(),repayKey="iuran_"+id;
     const noteRepay="Penggantian Talangan "+activeAdvance.id+" melalui Iuran "+id;
@@ -8136,7 +8142,7 @@ async function listCashTransactions(db, request) {
   const data = await db.prepare(`SELECT c.id,c.occurred_on,c.transaction_type,c.category,c.debit_rp,c.credit_rp,c.status,
     c.note,c.payment_method,c.extra_note,c.source_payment_id,c.created_at,
     COALESCE(p.display_name,'') AS payer_name
-    FROM bookkeeping_cash_transactions_posted c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
+    FROM bookkeeping_cash_transactions_effective c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
     WHERE ${clauses.join(" AND ")} ORDER BY c.occurred_on DESC,c.created_at DESC,c.id DESC LIMIT ?`).bind(...values, limit).all();
   return json({ ok: true, transaksi: data.results || [] });
 }
@@ -8288,10 +8294,10 @@ async function yearEndPreflight(db, request) {
   const lock = await db.prepare("SELECT status FROM bookkeeping_year_archives WHERE fiscal_year=? LIMIT 1").bind(year).first();
   const totals = await db.prepare(`SELECT COUNT(*) AS jumlah,
     COALESCE(SUM(debit_rp),0) AS debit,COALESCE(SUM(credit_rp),0) AS kredit
-    FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND occurred_on>=? AND occurred_on<?`).bind(from, to).first();
+    FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND occurred_on>=? AND occurred_on<?`).bind(from, to).first();
   const sources = await db.prepare(`SELECT transaction_type,COUNT(*) AS jumlah,
     COALESCE(SUM(debit_rp),0) AS debit,COALESCE(SUM(credit_rp),0) AS kredit
-    FROM bookkeeping_cash_transactions_posted WHERE status='aktif' AND occurred_on>=? AND occurred_on<?
+    FROM bookkeeping_cash_transactions_effective WHERE status='aktif' AND occurred_on>=? AND occurred_on<?
     GROUP BY transaction_type ORDER BY transaction_type`).bind(from, to).all();
   const invalid = await db.prepare(`SELECT COUNT(*) AS jumlah FROM bookkeeping_cash_transactions
     WHERE status='aktif' AND occurred_on>=? AND occurred_on<?
@@ -9112,11 +9118,11 @@ async function handle(request, env) {
       env.DB.prepare(`SELECT COUNT(*) AS total_rows,
         COALESCE(SUM(debit_rp),0) AS total_debit_rp,
         COALESCE(SUM(credit_rp),0) AS total_credit_rp
-        FROM bookkeeping_cash_transactions_posted
+        FROM bookkeeping_cash_transactions_effective
         WHERE status='aktif' AND (?='' OR substr(occurred_on,1,7)=?)`).bind(month,month).first(),
       env.DB.prepare(`SELECT occurred_on,transaction_type,category,
         debit_rp,credit_rp,status,note
-        FROM bookkeeping_cash_transactions_posted
+        FROM bookkeeping_cash_transactions_effective
         WHERE status='aktif' AND (?='' OR substr(occurred_on,1,7)=?)
         ORDER BY occurred_on DESC,id DESC LIMIT 1501`).bind(month,month).all()
     ]);
