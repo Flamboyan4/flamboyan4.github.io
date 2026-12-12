@@ -1546,12 +1546,21 @@ async function handleAdminContent(request, env, who, url) {
     }
     const changed = { ...exists, ...clean };
     if (model.required.some((k) => !changed[k])) return err("Kolom wajib belum diisi.", 400);
-    const jerseyIncrease=kind==="jersey"?treasuryJerseyPaid(changed)-treasuryJerseyPaid(exists):0;
-    const jerseyObserved=jerseyIncrease>0?treasuryReceiptObservation(db,"jersey",id,"jersey",jerseyIncrease,
-      "Penerimaan Jersey — "+String(changed.resident||"").slice(0,90)):null;
-    await db.batch([
+    if(kind==="jersey"){
+      // Serialize financial edits against the original payment fields. A stale save must
+      // not create another receipt observation or central event.
+      const guard="audit:"+crypto.randomUUID();
+      const receipts=await treasuryJerseyReceiptStatements(db,who,id,exists,changed,guard);
+      const result=await db.batch([
+        db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM portal_jersey_orders WHERE id=? AND method IS ? AND payment_status IS ? AND nominal_rp IS ?)")
+          .bind(guard,who.id,"portal_content","edit",model.table,id,JSON.stringify(exists),JSON.stringify(changed),id,exists.method??null,exists.payment_status??null,exists.nominal_rp??null),
+        db.prepare("UPDATE "+model.table+" SET "+updates.map(k=>k+"=?").join(",")+" WHERE id=? AND EXISTS(SELECT 1 FROM audit_log WHERE id=?)")
+          .bind(...updates.map(k=>clean[k]),id,guard),
+        ...receipts
+      ]);
+      if(result[0]?.meta?.changes!==1)return err("Pembayaran Jersey sudah berubah. Muat ulang sebelum menyimpan.",409);
+    }else await db.batch([
       db.prepare("UPDATE " + model.table + " SET " + updates.map((k) => k + "=?").join(",") + " WHERE id=?").bind(...updates.map((k) => clean[k]), id),
-      ...(jerseyObserved?[jerseyObserved]:[]),
       db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind("audit:" + crypto.randomUUID(), who.id, "portal_content", "edit", model.table, id, JSON.stringify(exists), JSON.stringify(changed))
     ]);
     return ok({ id, updated: true });
@@ -1569,12 +1578,10 @@ async function handleAdminContent(request, env, who, url) {
     try{orderFields=normalizeProjectOrderFields(payload.orderFields);await projectOrderSchema(db)}catch(e){return err(e.message,400)}
   }
   const newId = kind==="arisan"&&arisanRound>1?"arisan:round:"+arisanRound+":"+crypto.randomUUID():kind + ":web:" + crypto.randomUUID(), cols = ["id", ...fields];
-  const jerseyPaid=kind==="jersey"?treasuryJerseyPaid(clean):0;
-  const jerseyObserved=jerseyPaid>0?treasuryReceiptObservation(db,"jersey",newId,"jersey",jerseyPaid,
-    "Penerimaan Jersey — "+String(clean.resident||"").slice(0,90)):null;
+  const jerseyReceipts=kind==="jersey"?await treasuryJerseyReceiptStatements(db,who,newId,null,clean):[];
   await db.batch([
     db.prepare("INSERT INTO " + model.table + "(" + cols.join(",") + ") VALUES(" + cols.map(() => "?").join(",") + ")").bind(newId, ...fields.map((k) => clean[k])),
-    ...(jerseyObserved?[jerseyObserved]:[]),
+    ...jerseyReceipts,
     ...(orderFields!==null?[
       db.prepare("INSERT INTO f4_project_order_fields(project_id,fields_json) VALUES(?,?)").bind(newId,JSON.stringify(orderFields)),
       db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json) VALUES(?,?,?,?,?,?,?,?)").bind("audit:"+crypto.randomUUID(),who.id,"project_module","schema","project_order_fields",newId,null,JSON.stringify(orderFields))
@@ -1666,6 +1673,58 @@ function treasuryJerseyPaid(row){
   return Number.isSafeInteger(n)?n:0;
 }
 __name(treasuryJerseyPaid,"treasuryJerseyPaid");
+function treasuryJerseyWalletParts(row){
+ if(!row||treasuryJerseyPaid(row)===0)return {qris:0,mandiri:0,"cash:jersey":0};
+ const raw=String(row.method||"");
+ const paidTags=[...raw.matchAll(/\[F4BAYAR:(\d{1,12})\]/g)];
+ if(paidTags.length!==1)return null;
+ const paid=Number(paidTags[0][1]);
+ if(!Number.isSafeInteger(paid)||paid<0)return null;
+ const result={qris:0,mandiri:0,"cash:jersey":0};
+ const splits=[...raw.matchAll(/\[F4SPLIT:(\d{1,12}):(\d{1,12})\]/g)];
+ const method=raw.replace(/\[F4(?:BAYAR|SPLIT):[^\]]+\]/g,"").trim().toLowerCase();
+ if(splits.length){
+  if(splits.length!==1||!/^qris\s*\+\s*cash(?:\s*—.*)?$/.test(method))return null;
+  const q=Number(splits[0][1]),c=Number(splits[0][2]);
+  if(!Number.isSafeInteger(q)||!Number.isSafeInteger(c)||q+c!==paid)return null;
+  result.qris=q;result["cash:jersey"]=c;return result;
+ }
+ // Use the explicit payment channel, not free-form notes.
+ const base=method.split(" — ")[0].trim();
+ const key=/^(qris|qr|qr code)$/.test(base)?"qris":/^(cash|tunai|kontan)$/.test(base)?"cash:jersey":/^(mandiri|transfer mandiri)$/.test(base)?"mandiri":"";
+ if(!key)return null;
+ result[key]=paid;return result;
+}
+function treasuryJerseyWalletDelta(before,after){
+ const old=treasuryJerseyWalletParts(before),next=treasuryJerseyWalletParts(after);
+ if(!old||!next)return null;
+ const parts=Object.keys(next).map(location=>({location,amount:next[location]-old[location]}));
+ if(parts.some(x=>x.amount<0)||parts.reduce((n,x)=>n+x.amount,0)!==treasuryJerseyPaid(after)-treasuryJerseyPaid(before))return null;
+ return parts.filter(x=>x.amount>0);
+}
+async function treasuryJerseyReceiptStatements(db,who,id,before,after,guard){
+ const increase=treasuryJerseyPaid(after)-treasuryJerseyPaid(before);
+ if(!Number.isSafeInteger(increase)||increase<=0)return [];
+ const oid="observation:"+crypto.randomUUID(),eid="treasury:source:"+crypto.randomUUID(),key="source:receipt:"+oid;
+ const note="Penerimaan Jersey — "+String(after.resident||"").slice(0,90);
+ const check=guard?" AND EXISTS(SELECT 1 FROM audit_log WHERE id=?)":"";
+ const statements=[db.prepare(`INSERT INTO treasury_receipt_observations(id,source_kind,source_id,fund_id,amount_rp,observed_on,note)
+ SELECT ?,'jersey',?,'jersey',?,date('now','+7 hours'),?
+ WHERE EXISTS(SELECT 1 FROM treasury_config WHERE id=1 AND confirmed_at IS NOT NULL)${check}`).bind(oid,id,increase,note,...(guard?[guard]:[]))];
+ const delta=treasuryJerseyWalletDelta(before,after);
+ if(!delta||!delta.length)return statements;
+ // Record one source event, potentially split across wallets; the source key prevents
+ // a second approval of the same receipt. Everything commits with the Jersey update.
+ const fingerprint=await sha(JSON.stringify({key,id,delta,amount:increase,fund:"jersey"}));
+ statements.push(db.prepare("INSERT INTO treasury_events(id,request_key,payload_hash,kind,occurred_on,note,created_by) SELECT ?,?,?,'incoming',observed_on,?,? FROM treasury_receipt_observations WHERE id=?").bind(eid,key,fingerprint,note,who.id,oid));
+ for(const [i,x] of delta.entries()){
+  statements.push(db.prepare("INSERT INTO treasury_entries(id,event_id,fund_id,location_id,amount_rp) SELECT ?,?,'jersey',?,? WHERE EXISTS(SELECT 1 FROM treasury_events WHERE id=?)").bind(eid+":"+i,eid,x.location,x.amount,eid));
+ }
+ statements.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) SELECT ?,?,'pusat_keuangan','link_source','treasury_events',?,?,? WHERE EXISTS(SELECT 1 FROM treasury_events WHERE id=?)")
+   .bind("audit:"+crypto.randomUUID(),who.id,eid,note,JSON.stringify({requestKey:key,amount:increase,parts:delta,fund:"jersey",auto:true}),eid));
+ return statements;
+}
+
 function treasuryReceiptObservation(db,kind,id,fund,amount,note){
   if(!Number.isSafeInteger(amount)||amount<=0)return null;
   return db.prepare(`INSERT INTO treasury_receipt_observations
