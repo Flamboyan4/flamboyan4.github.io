@@ -4773,38 +4773,48 @@ async function f4QuickIuranSummary(db, request) {
   // bookkeeping_allocation_details adalah tahap pembukuan batch SETOR RT; transaksi
   // baru belum tentu memiliki detail tersebut. Jangan menghitung pembagian dari
   // tabel posting karena seluruh iuran baru akan tampak sebagai "Selisih".
-  // An active Kas Lorong batch is the wallet settlement cutoff, not a list of
-  // contribution categories to move. Receipts without Kas Lorong also settle.
-  // Use the insertion timestamp for same-day receipts when the schema supports it.
-  const paymentColumns=await db.prepare("PRAGMA table_info(bookkeeping_payments)").all();
-  const hasCreatedAt=(paymentColumns.results||[]).some(c=>c.name==="created_at");
-  const sameDayBefore=hasCreatedAt
-    ? "(julianday(p.created_at) IS NOT NULL AND julianday(p.created_at)<=julianday(kb.created_at))"
-    : "p.rowid <= COALESCE((SELECT MAX(bp2.rowid) FROM bookkeeping_kas_batch_items bi2 JOIN bookkeeping_payment_allocations a2 ON a2.id=bi2.source_id JOIN bookkeeping_payments bp2 ON bp2.id=a2.payment_id WHERE bi2.batch_id=kb.id AND bi2.category='kas_lorong' AND bi2.status='aktif'),0)";
+  // Allocation totals are independent of the receipt-wallet settlement.
   const found = await db.prepare(`SELECT a.id,a.payment_id,p.payer_id,bp.household_id,a.amount_rp,p.payment_method,
-    a.contribution_type,p.amount_rp AS receipt_rp,
-    CASE WHEN EXISTS (
-      SELECT 1 FROM bookkeeping_kas_batches kb
-      WHERE kb.status='aktif' AND kb.category='kas_lorong'
-        AND kb.booked_on<=date('now','+7 hours')
-        AND (p.paid_on<kb.booked_on OR (p.paid_on=kb.booked_on AND (${sameDayBefore}
-          OR EXISTS (SELECT 1 FROM bookkeeping_kas_batch_items bi
-            JOIN bookkeeping_payment_allocations source ON source.id=bi.source_id
-            WHERE bi.batch_id=kb.id AND bi.category='kas_lorong' AND bi.status='aktif'
-              AND source.payment_id=p.id AND source.status='aktif' AND source.contribution_type='KAS_LORONG'
-              AND bi.amount_rp=source.amount_rp))))
-    ) THEN 1 ELSE 0 END AS booked_cash
+    a.contribution_type
     FROM bookkeeping_payment_allocations a
     JOIN bookkeeping_payments p ON p.id=a.payment_id
     JOIN bookkeeping_payers bp ON bp.id=p.payer_id
     WHERE ${conditions.join(" AND ")} ORDER BY a.period_year,a.period_month,a.id`).bind(...bind).all();
   const allocations = /* @__PURE__ */ new Map();
   const payerHouse = new Map();
-  const bookedReceipts = new Map();
+  // Read full receipts, including additional payments without Kas Lorong or
+  // without any active allocation. Use the same receipt-date period as the recap.
+  // An active Kas Lorong batch closes the wallet collection up to its cutoff.
+  const bookedReceipts=[];
+  if(level==="date"){
+    const cols=await db.prepare("PRAGMA table_info(bookkeeping_payments)").all();
+    const hasCreatedAt=(cols.results||[]).some(c=>c.name==="created_at");
+    const sameDayFallback="p.rowid <= COALESCE((SELECT MAX(bp2.rowid) FROM bookkeeping_kas_batch_items bi2 JOIN bookkeeping_payment_allocations a2 ON a2.id=bi2.source_id JOIN bookkeeping_payments bp2 ON bp2.id=a2.payment_id WHERE bi2.batch_id=kb.id AND bi2.category='kas_lorong' AND bi2.status='aktif'),0)";
+    const sameDayBefore=hasCreatedAt
+      ? `CASE WHEN julianday(p.created_at) IS NOT NULL THEN julianday(p.created_at)<=julianday(kb.created_at) ELSE (${sameDayFallback}) END`
+      : sameDayFallback;
+    const receiptWhere=["p.status='aktif'"],receiptBind=[];
+    if(from){receiptWhere.push("p.paid_on>=?");receiptBind.push(from)}
+    if(to){receiptWhere.push("p.paid_on<=?");receiptBind.push(to)}
+    const settled=await db.prepare(`SELECT p.id,p.amount_rp,p.payment_method
+      FROM bookkeeping_payments p
+      WHERE ${receiptWhere.join(" AND ")}
+      AND EXISTS (
+        SELECT 1 FROM bookkeeping_kas_batches kb
+        WHERE kb.status='aktif' AND kb.category='kas_lorong'
+          AND kb.booked_on<=date('now','+7 hours')
+          AND (p.paid_on<kb.booked_on OR (p.paid_on=kb.booked_on AND ((${sameDayBefore})
+            OR EXISTS (SELECT 1 FROM bookkeeping_kas_batch_items bi
+              JOIN bookkeeping_payment_allocations source ON source.id=bi.source_id
+              WHERE bi.batch_id=kb.id AND bi.category='kas_lorong' AND bi.status='aktif'
+                AND source.payment_id=p.id AND source.status='aktif' AND source.contribution_type='KAS_LORONG'
+                AND bi.amount_rp=source.amount_rp))))
+      ) ORDER BY p.paid_on,p.rowid`).bind(...receiptBind).all();
+    for(const row of settled.results||[])bookedReceipts.push({id:String(row.id),amount:Number(row.amount_rp),method:String(row.payment_method||'')});
+  }
   for (const x of found.results || []) {
     const kind = String(x.contribution_type || "").trim().toUpperCase();
     payerHouse.set(String(x.payer_id), String(x.household_id || ""));
-    if(Number(x.booked_cash)===1)bookedReceipts.set(x.payment_id,{id:String(x.payment_id),amount:Number(x.receipt_rp),method:String(x.payment_method||'')});
     allocations.set(x.id, {
       payer: x.payer_id, amount: Number(x.amount_rp || 0),
       method: String(x.payment_method || "").toLowerCase(),
@@ -4818,8 +4828,6 @@ async function f4QuickIuranSummary(db, request) {
   }
   const t = { totalMasuk: 0, setoranRT: 0, kasLorong: 0, arisan: 0, cash: 0, qris: 0, mandiri: 0, selisih: 0 };
   const grouped = { total: /* @__PURE__ */ new Set(), rt: /* @__PURE__ */ new Set(), kas: /* @__PURE__ */ new Set(), arisan: /* @__PURE__ */ new Set() };
-  // The active batch cutoff identifies whole receipts, including receipts without Kas Lorong.
-  // Each receipt is represented once even when several allocations are booked.
   for (const p of allocations.values()) {
     t.totalMasuk += p.amount;
     if (p.amount > 0) grouped.total.add(p.payer);
@@ -4885,7 +4893,7 @@ async function f4QuickIuranSummary(db, request) {
     return [kind, {lunas: directPaid.size, sebagian: 0,
       belum: required[kind].size - directPaid.size}];
   }));
-  return json({ ok: true, data: { totals: t, bookedReceiptPayments: [...bookedReceipts.values()], counts, labelPeriode: from && to ? `${from.slice(0, 7)} s.d. ${to.slice(0, 7)}` : "Semua periode", source: "cloudflare-d1-periode-alokasi" } });
+  return json({ ok: true, data: { totals: t, bookedReceiptPayments: bookedReceipts, counts, labelPeriode: from && to ? `${from.slice(0, 7)} s.d. ${to.slice(0, 7)}` : "Semua periode", source: "cloudflare-d1-periode-alokasi" } });
 }
 __name(f4QuickIuranSummary, "f4QuickIuranSummary");
 async function f4CashReport(db, request) {
