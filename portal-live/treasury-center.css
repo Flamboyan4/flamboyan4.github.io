@@ -75,34 +75,34 @@ body:has(#f4-account-page){
 .tc-recent-row b{font-size:12px;color:#2b506b;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tc-recent-row b.is-income{color:#087b56}
 .tc-recent-row b.is-expense{color:#be3843}
-.tc-report-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.tc-report-caption{display:grid;gap:4px}
-.tc-report-caption h3{margin:0}
-.tc-report-caption span{font-size:11px;color:var(--tc-muted)}
-.tc-center #tc-view-laporan{gap:0;border:1px solid var(--tc-line);border-radius:var(--f4-panel-radius,12px);padding:0 16px;background:#fff}
-.tc-report-options{display:grid;gap:10px;align-content:start;min-width:0;padding:12px 0;border-bottom:1px solid #E2E8F0}
-.tc-report-options h3{font-size:14px;font-weight:800;color:var(--tc-ink)}
-.tc-report-options-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
-.tc-report-options .tc-report-options-head h3{margin:0;line-height:1.4}
-#f4-account-page>main .tc-report-options .tc-status{margin:0;min-width:0;line-height:1.35}
-.tc-report-options .tc-status:empty{display:none}
-.tc-report-checks{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px 8px;min-width:0}
-.tc-report-checks label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
-.tc-report-checks input{accent-color:var(--tc-accent);width:15px;height:15px;margin:0;flex:none}
-.tc-report-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.tc-center #tc-view-laporan{gap:0;border:1px solid var(--tc-line);border-radius:var(--f4-panel-radius,12px);padding:0 20px;background:#fff}
+.tc-report-options{display:grid;gap:12px;align-content:start;min-width:0;padding:18px 0 14px}
+.tc-report-options-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tc-report-options .tc-report-options-head h3{font-size:14px;font-weight:650;color:var(--tc-ink);margin:0;line-height:1.4}
+#f4-account-page>main .tc-report-options .tc-status{margin:0;min-width:0;line-height:1.35;font-size:12px}
+.tc-report-options .tc-report-footer:not(:has(.tc-status:not(:empty))){display:none}
+.tc-report-checks{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-width:0}
+.tc-report-checks label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.tc-report-checks input{accent-color:var(--tc-accent);width:16px;height:16px;margin:0;flex:none}
+.tc-report-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
 .tc-report-filter .f4-control-trigger{height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);padding-block:0}
 .tc-report-filter .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-.tc-report-footer{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
-.tc-report-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tc-report-actions{display:flex;justify-content:flex-end;gap:8px;margin-left:auto}
+.tc-report-actions button{min-width:78px;font-size:13px}
+.tc-center #tc-view-laporan .tc-history-panel{padding:16px 0 12px;border:0;border-top:1px solid var(--tc-line);border-radius:0;background:transparent}
+.tc-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.tc-history-head h3{margin:0;font-size:16px;font-weight:700}
+.tc-history-count{font-size:13px;color:var(--tc-muted);white-space:nowrap}
 @media(max-width:760px){
- .tc-report-options-head{display:grid;gap:8px}
- .tc-report-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tc-report-footer{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
- .tc-report-actions{margin:0}
- .tc-report-actions>*{flex:1 1 135px}
+ .tc-report-options{padding:14px 0 10px;gap:10px}
+ .tc-report-options-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .tc-report-checks{grid-column:1/-1;grid-row:2;gap:10px 16px}
+ .tc-report-checks label{font-size:12px}
+ .tc-report-actions{grid-column:2;grid-row:1}
+ .tc-report-actions button{min-width:58px}
+ .tc-history-head{margin-bottom:8px}
+ .tc-history-count{font-size:12px}
 }
-.tc-center #tc-view-laporan .tc-history-panel{padding:12px 0 8px;border:0;border-top:1px solid #E2E8F0;border-radius:0;background:transparent}
-.tc-history-panel>h3{margin-bottom:10px}
 /* Laporan desktop tetap tabel; versi HP memiliki list transaksi sendiri. */
 .tc-mobile-history,.tc-opening-mobile{display:none}
 .tc-page-heading{box-sizing:border-box;width:100%;max-width:var(--f4-desktop-treasury-max,1008px);margin:0 auto;padding:2px 0 4px;color:var(--tc-ink)}
@@ -129,14 +129,22 @@ body:has(#f4-account-page){
 .tc-balance-table .tc-table th:first-child{width:32%}
 .tc-balance-table .tc-table th:not(:first-child),.tc-balance-table .tc-table td:not(:first-child){text-align:right;white-space:nowrap}
 .tc-balance-table .tc-table tr:last-child td{font-weight:800;background:#f8fafc}
-.tc-history-table .tc-table{min-width:790px}
-.tc-history-table .tc-table th:nth-child(1){width:13%}
+.tc-history-table .tc-table{min-width:620px;font-size:13px;color:var(--tc-ink)}
+.tc-history-table .tc-table thead{background:#fff}
+.tc-history-table .tc-table th{font-size:12px;font-weight:600;color:var(--tc-muted)}
+.tc-history-table .tc-table th,.tc-history-table .tc-table td{padding:12px 9px}
+.tc-history-table .tc-table th:nth-child(1){width:5%;text-align:center}
+.tc-history-table .tc-table td:nth-child(1){text-align:center;color:var(--tc-muted)}
 .tc-history-table .tc-table th:nth-child(2){width:15%}
-.tc-history-table .tc-table th:nth-child(3){width:19%}
-.tc-history-table .tc-table th:nth-child(4){width:19%}
-.tc-history-table .tc-table th:nth-child(5){width:15%;text-align:right}
-.tc-history-table .tc-table th:nth-child(6){width:19%}
-.tc-history-table .tc-table td:nth-child(5){text-align:right;white-space:nowrap}
+.tc-history-table .tc-table th:nth-child(3){width:34%}
+.tc-history-table .tc-table th:nth-child(4){width:29%}
+.tc-history-table .tc-table th:nth-child(5){width:17%;text-align:right}
+.tc-history-table .tc-table td:nth-child(2),.tc-history-table .tc-table td:nth-child(5){white-space:nowrap}
+.tc-history-table .tc-table td:nth-child(5){text-align:right}
+.tc-history-table .tc-table td strong{font-weight:650}
+.tc-history-table .tc-table td small{display:block;color:var(--tc-muted);font-size:12px;line-height:1.4;margin-top:3px}
+.tc-history-table .is-income{color:#087b56}
+.tc-history-table .is-expense{color:#be3843}
 .tc-section-head,.tc-opening-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tc-section-head h3,.tc-opening-heading h3{margin:0;min-width:0;overflow-wrap:anywhere}
 .tc-recent>.tc-section-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -415,50 +423,9 @@ body:has(#f4-account-page){
  .tc-center #tc-view-laporan{
   padding:0 13px
  }
- .tc-center #tc-view-laporan .tc-report-top{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:0
- }
- .tc-center #tc-view-laporan .tc-report-top .tc-report-head{
-  min-height:55px;padding:12px 0;border:0;border-bottom:1px solid #E2E8F0;border-radius:0
- }
- .tc-center #tc-view-laporan .tc-report-caption span{display:none}
- .tc-center #tc-view-laporan .tc-report-head h3{font-size:13px;margin:0}
- .tc-center #tc-view-laporan .tc-report-head .tc-primary{
-  min-height:35px;padding:7px 10px;font-size:11px
- }
- .tc-center #tc-view-laporan .tc-opening-recap>summary{
-  font-size:11px;line-height:1.5;font-weight:700;overflow-wrap:anywhere
- }
  /* Arsip mobile hanya daftar angka per pos, tidak memakai kartu hasil konversi tabel. */
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-balance-table{display:none}
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-mobile{display:block}
- .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-summary{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:8px;min-width:0;padding:2px 18px 2px 0;position:relative;
-  color:var(--tc-ink);list-style:none;cursor:pointer
- }
- .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-summary::-webkit-details-marker{display:none}
- .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-summary::after{
-  content:"";position:absolute;right:3px;top:50%;
-  width:7px;height:7px;border-right:2px solid #537ED7;border-bottom:2px solid #537ED7;
-  transform:translateY(-65%) rotate(45deg);transition:transform .15s
- }
- .tc-center #tc-view-laporan .tc-opening-recap[open]>.tc-opening-summary::after{
-  transform:translateY(-25%) rotate(225deg)
- }
- .tc-center #tc-view-laporan .tc-opening-summary-copy{
-  display:grid;gap:1px;min-width:0;flex:1
- }
- .tc-center #tc-view-laporan .tc-opening-summary-copy strong{
-  color:#344057;font-size:12px;font-weight:800;line-height:1.25
- }
- .tc-center #tc-view-laporan .tc-opening-summary-copy small{
-  color:#64748B;font-size:10.5px;font-weight:550;line-height:1.25
- }
- .tc-center #tc-view-laporan .tc-opening-summary-total{
-  color:#192B46;font-size:12px;white-space:nowrap;font-weight:850;
-  font-variant-numeric:tabular-nums;letter-spacing:-.02em
- }
  /* The title explicitly says "Saldo awal (arsip)", so extra explanation is unnecessary on phones. */
  .tc-center #tc-view-laporan .tc-opening-recap>.tc-opening-explain{display:none}
  .tc-center #tc-view-laporan .tc-opening-mobile{
@@ -503,7 +470,7 @@ body:has(#f4-account-page){
   color:#183575;font-size:10.5px;font-weight:750;font-variant-numeric:tabular-nums
  }
  .tc-center #tc-view-laporan .tc-history-panel{padding-bottom:4px}
- .tc-center #tc-view-laporan .tc-history-panel h3{font-size:13px;margin:0 0 3px}
+ .tc-center #tc-view-laporan .tc-history-panel h3{font-size:14px;margin:0}
  /* Do not show duplicated, automatically converted table cards on phones. */
  .tc-center #tc-view-laporan .tc-history-table{display:none}
  .tc-center #tc-view-laporan .tc-mobile-history{display:block}
@@ -626,13 +593,22 @@ body:has(#f4-account-page){
  min-width:88px;
 }
 .tc-fund-manage .tc-fund-list-heading{margin-top:11px}
-.tc-report-top .tc-opening-recap{
- margin:0;min-width:0;background:transparent;border:0;border-radius:0;padding:12px 0;
-}
-.tc-report-top .tc-opening-recap>summary{font-size:12px;line-height:1.45}
-.tc-report-top .tc-report-head{
- min-height:49px;
- padding:12px 14px;
+.tc-report-top .tc-opening-recap{margin:0;min-width:0;background:transparent;border:0;border-top:1px solid var(--tc-line);border-radius:0;padding:0 0 12px}
+.tc-report-top .tc-opening-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;color:var(--tc-ink);list-style:none;cursor:pointer}
+.tc-report-top .tc-opening-summary::-webkit-details-marker{display:none}
+.tc-opening-summary-copy{display:flex;align-items:baseline;gap:10px;min-width:0}
+.tc-opening-summary-copy strong{font-size:13px;font-weight:650}
+.tc-opening-summary-copy small{font-size:12px;font-weight:400;color:var(--tc-muted)}
+.tc-opening-summary-side{display:flex;align-items:center;gap:10px;flex:none}
+.tc-opening-summary-total{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc-opening-summary-side svg{color:var(--tc-accent);transform:rotate(90deg);transition:transform .15s}
+.tc-opening-recap[open] .tc-opening-summary-side svg{transform:rotate(-90deg)}
+.tc-opening-recap>.tc-opening-explain{font-size:12px}
+.tc-opening-recap>.tc-balance-table .tc-table{font-size:13px}
+@media(max-width:760px){
+ .tc-opening-summary-copy{display:grid;gap:2px}
+ .tc-opening-summary-copy small{font-size:11px}
+ .tc-opening-summary-total{font-size:13px}
 }
 @media(min-width:761px){
  .tc-saldo-layout{gap:12px}
@@ -642,10 +618,6 @@ body:has(#f4-account-page){
  .tc-transaksi-layout .tc-field>span{line-height:1.35}
  .tc-mutation-panel{padding:18px}
  .tc-report-top{grid-template-columns:minmax(0,1fr);gap:0}
- .tc-report-top .tc-opening-summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
- .tc-report-top .tc-opening-summary-copy{display:grid;gap:2px}
- .tc-report-top .tc-opening-summary-copy small{font-size:11px;font-weight:500;color:var(--tc-muted)}
- .tc-report-top .tc-opening-summary-total{font-variant-numeric:tabular-nums}
 }
 /* Desktop workspace follows the available content width, including an expanded sidebar.
    Same live controls and data; phone layout remains in document order. */
@@ -671,21 +643,16 @@ body:has(#f4-account-page){
  .tc-entry-context{display:block;padding:18px}
  .tc-transaksi-layout .tc-mutation-panel{padding:18px}
  .tc-transaksi-layout .tc-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .tc-report-top{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;padding:12px 0}
- .tc-report-top .tc-report-options{border-bottom:0;padding:0}
- .tc-report-top .tc-report-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tc-report-top .tc-report-checks{flex-wrap:wrap;justify-content:flex-start}
- .tc-report-top .tc-opening-recap{border:1px solid var(--tc-line);border-radius:10px;padding:12px}
- .tc-report-top .tc-opening-recap[open]{grid-column:1/-1}
- .tc-history-table .tc-table{min-width:760px}
+ .tc-report-filter{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr)}
+
 }
 @media(max-width:760px){
- .tc-saldo-layout,.tc-transaksi-layout,.tc-report-top{gap:9px}
+ .tc-saldo-layout,.tc-transaksi-layout{gap:9px}
+ .tc-report-top{gap:0}
  .tc-fund-manage>summary{min-height:43px;padding:10px 12px}
  .tc-fund-manage>.tc-custom-fund{padding:2px 11px 11px}
  .tc-fund-manage .tc-custom-fund-form{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tc-fund-manage .tc-custom-fund-form button{grid-column:1/-1;justify-self:stretch}
- .tc-report-top .tc-report-head{flex-wrap:wrap}
 }
 @media(max-width:430px){
  .tc-fund-manage .tc-custom-fund-form{grid-template-columns:minmax(0,1fr)}

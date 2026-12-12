@@ -404,10 +404,10 @@ async function exportTreasuryExcel(data,options){
  (0,__f4.globals.setTimeout)(()=>__f4.globals.URL.revokeObjectURL(url),1000);
 }
 let reportOptions={balance:true,opening:true,history:true,fund:"",from:"",to:"",kind:""};
-function buildReportOptions(target,data){
+function buildReportOptions(target,data,onFilter){
  const head=el("section",__f4.globals.undefined,"tc-report-options");
  const top=el("div",__f4.globals.undefined,"tc-report-options-head");
- top.append(el("h3","Pilihan Unduh"));
+ top.append(el("h3","Unduh laporan"));
  const checks=el("div",__f4.globals.undefined,"tc-report-checks");
  const toggles={};
  for(const [key,label,fullLabel] of [["balance","Saldo kini","Saldo terkini"],["opening","Saldo awal","Saldo awal"],["history","Riwayat","Riwayat transaksi"]]){
@@ -435,16 +435,16 @@ function buildReportOptions(target,data){
  function readOptions(){return {balance:toggles.balance.checked,opening:toggles.opening.checked,history:toggles.history.checked,fund:fund.value,kind:kind.value,from:from.value,to:to.value}}
  function sync(){
   reportOptions=readOptions();const o=reportOptions;
-  [kind,from,to].forEach(x=>x.disabled=!o.history);
-  const invalid=o.history&&o.from&&o.to&&o.from>o.to;
-  print.disabled=excel.disabled=!!invalid||!(o.balance||o.opening||o.history);
-  msg.textContent=invalid?"Tanggal awal tidak boleh melebihi tanggal akhir.":!data.riwayatLengkap?"Riwayat belum lengkap; hanya saldo dapat diekspor.":o.history?treasuryReport(data,o).movements.length+" transaksi sesuai pilihan.":"";
+  const invalid=!!(o.from&&o.to&&o.from>o.to);
+  print.disabled=excel.disabled=(invalid&&o.history)||!(o.balance||o.opening||o.history);
+  msg.textContent=invalid?"Tanggal awal tidak boleh melebihi tanggal akhir.":!data.riwayatLengkap?"Riwayat belum lengkap; ekspor riwayat tidak tersedia.":"";
+  onFilter?.(o,invalid);
  }
  head.addEventListener("change",sync);
  print.onclick=()=>{sync();if(!print.disabled)printTreasury(data,readOptions())};
  excel.onclick=async()=>{sync();if(excel.disabled)return;excel.disabled=true;try{await exportTreasuryExcel(data,readOptions())}catch(e){showMessage(e.message||"Excel gagal dibuat.")}finally{sync()}};
  const footer=el("div",__f4.globals.undefined,"tc-report-footer");
- footer.append(msg,actions);head.append(top,grid,footer);target.append(head);sync();
+ top.append(actions);footer.append(msg);head.append(grid,top,footer);target.append(head);sync();
  __f4.window.f4ModernControls?.scan?.(grid);
 }
 
@@ -1043,22 +1043,29 @@ function render(data){
  const laporan=viewPanels.laporan;
  const reportTop=el("div",__f4.globals.undefined,"tc-report-top");
  laporan.append(reportTop);
- buildReportOptions(reportTop,data);
  const history=el("section",__f4.globals.undefined,"tc-panel tc-history-panel");
- history.append(el("h3","Riwayat Transaksi"));
+ const historyHead=el("div",__f4.globals.undefined,"tc-history-head");
+ const historyCount=el("span","","tc-history-count");
+ historyHead.append(el("h3","Riwayat transaksi"),historyCount);
+ const historyBody=el("div",__f4.globals.undefined,"tc-history-body");
+ history.append(historyHead,historyBody);
+ buildReportOptions(reportTop,data,renderHistory);
  const opening=openingSummary(data);
  const opened=el("details",__f4.globals.undefined,"tc-opening-recap");
  const openingTitle=el("summary",__f4.globals.undefined,"tc-opening-summary");
  const openingMeta=el("span",__f4.globals.undefined,"tc-opening-summary-copy");
  openingMeta.append(el("strong","Saldo awal (arsip)"),el("small",formatDate(opening.date)));
  const openingAmount=el("strong",rp(opening.grand),"tc-opening-summary-total");
- openingTitle.append(openingMeta,openingAmount);
+ const openingSide=el("span",__f4.globals.undefined,"tc-opening-summary-side");
+ const openingCaret=tcSvgIcon("chevron-right");
+ openingSide.append(openingAmount,openingCaret);
+ openingTitle.append(openingMeta,openingSide);
  opened.append(openingTitle);
  opened.append(el("p","Posisi pembuka, bukan saldo terkini.","tc-opening-explain"));
  const openingRows=opening.rows.filter(x=>x.total!==0).map(x=>[x.name,rp(x.cash),rp(x.qris),rp(x.mandiri),rp(x.total)]);
  openingRows.push(["TOTAL",rp(opening.rows.reduce((n,x)=>n+x.cash,0)),rp(opening.rows.reduce((n,x)=>n+x.qris,0)),
   rp(opening.rows.reduce((n,x)=>n+x.mandiri,0)),rp(opening.grand)]);
- simpleTable(opened,["Program","Cash","QRIS","Mandiri","Total"],openingRows,"tc-balance-table");
+ simpleTable(opened,["Pos dana","Cash","QRIS","Mandiri","Total"],openingRows,"tc-balance-table");
  const mobileOpening=el("div",__f4.globals.undefined,"tc-opening-mobile");
  mobileOpening.setAttribute("aria-label","Rincian saldo awal menurut pos");
  for(const rowData of opening.rows.filter(x=>x.total!==0)){
@@ -1076,19 +1083,34 @@ function render(data){
  }
  opened.append(mobileOpening);
  reportTop.append(opened);
- const historyRows=entries.map(x=>[formatDate(x.date),x.kindName,x.from,x.to,rp(x.amount),x.note]);
- if(historyRows.length){
-  simpleTable(history,["Tanggal","Jenis","Dari","Ke","Nominal","Keterangan"],historyRows,"tc-history-table");
+ function renderHistory(options,invalid){
+ const visible=invalid?[]:entries.filter(x=>(!options.fund||x.entries.some(e=>e.fund_id===options.fund))&&(!options.from||x.date>=options.from)&&(!options.to||x.date<=options.to)&&(!options.kind||x.kind===options.kind));
+ historyCount.textContent=visible.length+" transaksi";
+ historyBody.replaceChildren();
+ if(visible.length){
+  const table=simpleTable(historyBody,["No","Tanggal","Keterangan","Pos dana / dompet","Nominal"],[],"tc-history-table");
+  const tbody=table.querySelector("tbody");
+  visible.forEach((x,i)=>{
+   const row=el("tr");
+   const index=el("td",i+1),date=el("td",formatDate(x.date));
+   const desc=el("td"),flow=el("td"),nominal=el("td");
+   desc.append(el("strong",x.note||x.kindName),el("small",x.kindName));
+   if(x.kind==="incoming")flow.append(el("span",x.to));
+   else if(x.kind==="outgoing")flow.append(el("span",x.from));
+   else flow.append(el("small","Dari "+x.from),el("span","Ke "+x.to));
+   nominal.append(el("strong",(x.kind==="incoming"?"+":x.kind==="outgoing"?"−":"")+rp(x.amount),x.kind==="incoming"?"is-income":x.kind==="outgoing"?"is-expense":""));
+   row.append(index,date,desc,flow,nominal);tbody.append(row);
+  });
   const mobileHistory=el("div",__f4.globals.undefined,"tc-mobile-history");
   mobileHistory.setAttribute("aria-label","Daftar riwayat transaksi");
-  for(const x of entries){
+  for(const x of visible){
    const item=el("details",__f4.globals.undefined,"tc-mobile-history-item");
    const summary=el("summary");
    const left=el("span",__f4.globals.undefined,"tc-mobile-history-copy");
    const note=(0,__f4.globals.String)(x.note||"").trim();
    left.append(el("strong",note||x.kindName));
    const detailLocation=x.kind==="incoming"?x.to:x.kind==="outgoing"?x.from:x.from+" ke "+x.to;
-   const dateText=[formatDate(x.date),x.kindName].filter(__f4.globals.Boolean).join(" · ");
+   const dateText=[formatDate(x.date),x.kind==="incoming"||x.kind==="outgoing"?detailLocation:x.kindName].filter(__f4.globals.Boolean).join(" · ");
    left.append(el("small",dateText));
    const right=el("span",__f4.globals.undefined,"tc-mobile-history-side");
    const value=el("b",(x.kind==="incoming"?"+ ":x.kind==="outgoing"?"− ":"")+rp(x.amount));
@@ -1108,8 +1130,9 @@ function render(data){
    item.append(summary,expanded);
    mobileHistory.append(item);
   }
-  history.append(mobileHistory);
- }else history.append(el("p","Belum ada transaksi setelah saldo awal.","tc-muted"));
+  historyBody.append(mobileHistory);
+ }else historyBody.append(el("p",invalid?"Periksa kembali rentang tanggal.":"Tidak ada transaksi sesuai filter.","tc-muted"));
+ }
  if(!data.riwayatLengkap)history.append(el("p","Riwayat panjang; ekspor riwayat dinonaktifkan agar tidak terpotong.","tc-status"));
  laporan.append(history);
  switchView(views.some(x=>x.id===activeView)?activeView:"saldo",false);
