@@ -4774,13 +4774,15 @@ async function f4QuickIuranSummary(db, request) {
   // baru belum tentu memiliki detail tersebut. Jangan menghitung pembagian dari
   // tabel posting karena seluruh iuran baru akan tampak sebagai "Selisih".
   const found = await db.prepare(`SELECT a.id,a.payment_id,p.payer_id,bp.household_id,a.amount_rp,p.payment_method,
-    a.contribution_type,
-    CASE WHEN a.contribution_type='KAS_LORONG' AND EXISTS (
+    a.contribution_type,p.amount_rp AS receipt_rp,
+    CASE WHEN EXISTS (
       SELECT 1 FROM bookkeeping_kas_batch_items bi
       JOIN bookkeeping_kas_batches kb ON kb.id=bi.batch_id
-      WHERE bi.category='kas_lorong' AND bi.source_id=a.id
+      JOIN bookkeeping_payment_allocations source ON source.id=bi.source_id
+      WHERE bi.category='kas_lorong' AND source.payment_id=p.id
+        AND source.status='aktif' AND source.contribution_type='KAS_LORONG'
         AND bi.status='aktif' AND kb.status='aktif' AND kb.category='kas_lorong'
-        AND bi.amount_rp=a.amount_rp
+        AND bi.amount_rp=source.amount_rp
     ) THEN 1 ELSE 0 END AS booked_cash
     FROM bookkeeping_payment_allocations a
     JOIN bookkeeping_payments p ON p.id=a.payment_id
@@ -4788,13 +4790,14 @@ async function f4QuickIuranSummary(db, request) {
     WHERE ${conditions.join(" AND ")} ORDER BY a.period_year,a.period_month,a.id`).bind(...bind).all();
   const allocations = /* @__PURE__ */ new Map();
   const payerHouse = new Map();
+  const bookedReceipts = new Map();
   for (const x of found.results || []) {
     const kind = String(x.contribution_type || "").trim().toUpperCase();
     payerHouse.set(String(x.payer_id), String(x.household_id || ""));
+    if(Number(x.booked_cash)===1)bookedReceipts.set(x.payment_id,{id:String(x.payment_id),amount:Number(x.receipt_rp),method:String(x.payment_method||'')});
     allocations.set(x.id, {
       payer: x.payer_id, amount: Number(x.amount_rp || 0),
       method: String(x.payment_method || "").toLowerCase(),
-      bookedCash: Number(x.booked_cash)===1,
       detail: {
         bulanan: kind === "IURAN_BULANAN" ? Number(x.amount_rp || 0) : 0,
         kebersihan: kind === "KEBERSIHAN" ? Number(x.amount_rp || 0) : 0,
@@ -4805,8 +4808,8 @@ async function f4QuickIuranSummary(db, request) {
   }
   const t = { totalMasuk: 0, setoranRT: 0, kasLorong: 0, arisan: 0, cash: 0, qris: 0, mandiri: 0, selisih: 0 };
   const grouped = { total: /* @__PURE__ */ new Set(), rt: /* @__PURE__ */ new Set(), kas: /* @__PURE__ */ new Set(), arisan: /* @__PURE__ */ new Set() };
-  // Separate receipt-method totals from the display-only cash transfer of booked allocations.
-  const bookedWalletTransfer = { qris: 0, mandiri: 0 };
+  // Batch membership identifies a whole receipt, not just its Kas Lorong allocation.
+  // Each receipt is represented once even when several allocations are booked.
   for (const p of allocations.values()) {
     t.totalMasuk += p.amount;
     if (p.amount > 0) grouped.total.add(p.payer);
@@ -4818,8 +4821,8 @@ async function f4QuickIuranSummary(db, request) {
     if (kas) grouped.kas.add(p.payer);
     if (arisan) grouped.arisan.add(p.payer);
     if (p.method.includes("cash") || p.method.includes("tunai")) t.cash += p.amount;
-    else if (p.method.includes("qris") || p.method === "qr") { t.qris += p.amount; if(p.bookedCash)bookedWalletTransfer.qris+=p.amount; }
-    else if (p.method.includes("mandiri")) { t.mandiri += p.amount; if(p.bookedCash)bookedWalletTransfer.mandiri+=p.amount; }
+    else if (p.method.includes("qris") || p.method === "qr") t.qris += p.amount;
+    else if (p.method.includes("mandiri")) t.mandiri += p.amount;
   }
   t.selisih = t.totalMasuk - t.setoranRT - t.kasLorong - t.arisan;
   const summaryMonth=/^\d{4}-\d{2}/.test(to||from||"")?(to||from).slice(0,7)+"-01":f4CurrentIuranMonth();
@@ -4872,7 +4875,7 @@ async function f4QuickIuranSummary(db, request) {
     return [kind, {lunas: directPaid.size, sebagian: 0,
       belum: required[kind].size - directPaid.size}];
   }));
-  return json({ ok: true, data: { totals: t, bookedWalletTransfer, counts, labelPeriode: from && to ? `${from.slice(0, 7)} s.d. ${to.slice(0, 7)}` : "Semua periode", source: "cloudflare-d1-periode-alokasi" } });
+  return json({ ok: true, data: { totals: t, bookedReceiptPayments: [...bookedReceipts.values()], counts, labelPeriode: from && to ? `${from.slice(0, 7)} s.d. ${to.slice(0, 7)}` : "Semua periode", source: "cloudflare-d1-periode-alokasi" } });
 }
 __name(f4QuickIuranSummary, "f4QuickIuranSummary");
 async function f4CashReport(db, request) {
