@@ -135,6 +135,13 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
   return {date,year,month,key:year>=2000&&month>=1&&month<=12?year+'-'+(0,__f4.globals.String)(month).padStart(2,'0'):''};
  };
  const advanceNames=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ const advanceSettlement=x=>{
+  const nominal=n(x.pokokRp??x.amount_rp),paid=n(x.pelunasanRingkasanRp??x.reimbursed_rp),raw=statusOf(x.status);
+  const status=raw==='BATAL'?'BATAL':nominal>0&&paid===nominal?'LUNAS':'AKTIF';
+  return {status,statusPembukuan:x.statusPembukuan||(status==='BATAL'?'BATAL':paid>0?'PERLU VERIFIKASI':'DITAHAN'),
+   tanggalLunas:status==='LUNAS'?(x.tanggalLunas||''):'',
+   idPembayaranPelunasan:status==='LUNAS'?(x.idPembayaranPelunasan||''):''};
+ };
 
  async function advances(){
   const r=await read('/api/bookkeeping/talangan?limit=200');
@@ -144,10 +151,10 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
       tanggalTalangan:period.date,tahun:period.year,bulan:advanceNames[period.month]||'',
       tanggalJatuhTempo:x.tanggalJatuhTempo||x.due_on||'',nominalTalangan:n(x.pokokRp??x.amount_rp),
       nominalDiganti:n(x.pelunasanRingkasanRp??x.reimbursed_rp),sisaTalangan:n(x.sisaMenurutRingkasanRp??x.sisaRp),
-      status:statusOf(x.status),statusPembukuan:'DITAHAN',keterangan:x.keterangan||'',
+      ...advanceSettlement(x),keterangan:x.keterangan||'',
       readOnly:true,perluRekonsiliasi:!!x.perluRekonsiliasi};
   });
-  const aktif=records.filter(x=>x.status==='AKTIF'),sum=k=>aktif.reduce((z,x)=>z+n(x[k]),0);
+  const aktif=records.filter(x=>x.status==='AKTIF'),nonBatal=records.filter(x=>x.status!=='BATAL'),sum=k=>nonBatal.reduce((z,x)=>z+n(x[k]),0);
   return successful({data:{rows:records,aktif,
     ringkasan:{jumlahAktif:aktif.length,totalTalanganAktif:sum('nominalTalangan'),
       totalSudahDigantiAktif:sum('nominalDiganti'),totalSisa:sum('sisaTalangan')}}});
@@ -291,7 +298,7 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
     nominalTalangan:n(x.pokokRp??x.amount_rp),
     nominalDiganti:n(x.pelunasanRingkasanRp??x.reimbursed_rp),
     sisaTalangan:n(x.sisaMenurutRingkasanRp??x.sisaRp),
-    status:statusOf(x.status),statusPembukuan:'DITAHAN',
+    ...advanceSettlement(x),
     tanggalJatuhTempo:x.tanggalJatuhTempo||x.due_on||''};
   });
   const bounds=dateBounds(p),status=(0,__f4.globals.String)(p?.status||'SEMUA').toUpperCase();
