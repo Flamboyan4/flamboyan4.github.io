@@ -13,6 +13,8 @@ WITH advance_at_deadline AS (
  GROUP BY a.id
  HAVING COALESCE(SUM(CASE WHEN r.status='aktif' THEN r.amount_rp ELSE 0 END),0)=a.reimbursed_rp
    AND a.reimbursed_rp BETWEEN 0 AND a.amount_rp
+   AND NOT EXISTS (SELECT 1 FROM bookkeeping_advance_repayments rp LEFT JOIN bookkeeping_cash_transactions_posted c ON c.id=rp.cash_transaction_id WHERE rp.advance_id=a.id AND rp.status='aktif' AND (c.id IS NULL OR c.status<>'aktif' OR c.transaction_type<>'pelunasan_talangan' OR c.debit_rp<>0 OR c.credit_rp<>rp.amount_rp OR c.occurred_on<>rp.repaid_on))
+   AND NOT EXISTS (SELECT 1 FROM bookkeeping_cash_transactions_posted c WHERE c.status='aktif' AND c.credit_rp>0 AND c.transaction_type<>'pelunasan_talangan' AND instr(COALESCE(c.note,''),a.id)>0 AND lower(COALESCE(c.category,'')) LIKE '%talangan%')
    AND SUM(CASE WHEN r.status='aktif' AND (r.amount_rp<=0 OR date(r.repaid_on) IS NULL OR r.repaid_on<a.advanced_on) THEN 1 ELSE 0 END)=0
 ), repayments AS (
  SELECT r.cash_transaction_id AS cash_id,r.repaid_on,r.amount_rp,a.due_on,a.outstanding_at_deadline

@@ -32,7 +32,9 @@ INSERT INTO bookkeeping_advance_repayments VALUES
 ('rb','boundary','cb','aktif','2026-12-24',50000,'boundary'),
 ('ro','other','co','aktif','2026-12-12',50000,'other');
 `);
+db.exec("ALTER TABLE bookkeeping_cash_transactions ADD COLUMN extra_note TEXT; ALTER TABLE bookkeeping_cash_transactions ADD COLUMN source_payment_id TEXT; ALTER TABLE bookkeeping_cash_transactions ADD COLUMN created_at TEXT;");
 db.exec(readFileSync('cloudflare/migrations/20261212_advance_cash_recognition.sql','utf8'));
+db.exec(readFileSync('cloudflare/migrations/20261212_advance_lifecycle.sql','utf8'));
 const ids=()=>db.prepare("SELECT id FROM bookkeeping_cash_transactions_effective ORDER BY id").all().map(x=>x.id);
 assert.deepEqual(ids(),['cb','cl','co','expense','income']);
 assert.equal(db.prepare("SELECT SUM(debit_rp-credit_rp) AS balance FROM bookkeeping_cash_transactions_effective WHERE occurred_on BETWEEN '2026-12-01' AND '2026-12-20'").get().balance,100000);
@@ -54,4 +56,55 @@ assert.equal(row('other').statusPembukuan,'DIBUKUKAN');
 db.exec("UPDATE bookkeeping_advance_repayments SET status='batal' WHERE id='re'");
 assert.ok(ids().includes('ce'),'unverified/canceled link must not silently hide a journal');
 console.log('ADVANCE_14_DAY_CASH_RECOGNITION_OK: early, late, boundary, open, non-iuran, source preserved, linked settlement');
+// New native advances: the expense is fixed at the balance at deadline, not today's balance.
+db.exec(`
+ INSERT INTO bookkeeping_advances VALUES
+ ('adv_early','2025-12-10','2025-12-24','[Periode 2025-12] Iuran','aktif',50000,50000,'w'),
+ ('adv_boundary','2025-12-10','2025-12-24','[Periode 2025-12] Iuran','aktif',50000,50000,'w'),
+ ('adv_open','2025-12-10','2025-12-24','[Periode 2025-12] Iuran','aktif',50000,0,'w'),
+ ('adv_late','2025-12-10','2025-12-24','[Periode 2025-12] Iuran','aktif',50000,0,'w'),
+ ('adv_partial','2025-12-10','2025-12-24','[Periode 2025-12] Iuran','aktif',50000,20000,'w'),
+ ('adv_waiting',date('now','+7 hours'),date('now','+7 hours','+14 days'),'[Periode 2026-12] Iuran','aktif',50000,0,'w');
+ INSERT INTO bookkeeping_cash_transactions(id,occurred_on,transaction_type,category,status,debit_rp,credit_rp,payer_id,payment_method,note) VALUES
+ ('native_early','2025-12-12','pelunasan_talangan','Pelunasan Talangan','aktif',0,50000,'w','QRIS','early'),
+ ('native_boundary','2025-12-24','pelunasan_talangan','Pelunasan Talangan','aktif',0,50000,'w','Cash','boundary'),
+ ('native_partial','2025-12-12','pelunasan_talangan','Pelunasan Talangan','aktif',0,20000,'w','Cash','partial');
+ INSERT INTO bookkeeping_advance_repayments VALUES
+ ('nr1','adv_early','native_early','aktif','2025-12-12',50000,'early'),
+ ('nr2','adv_boundary','native_boundary','aktif','2025-12-24',50000,'boundary'),
+ ('nr3','adv_partial','native_partial','aktif','2025-12-12',20000,'partial');
+`);
+const effective=id=>db.prepare('SELECT occurred_on,debit_rp,credit_rp FROM bookkeeping_cash_transactions_recognized WHERE id=?').get(id);
+assert.equal(effective('native_early'),undefined);
+assert.equal(effective('native_boundary'),undefined);
+assert.equal(effective('advance-due:adv_early'),undefined);
+assert.equal(effective('advance-due:adv_boundary'),undefined);
+assert.equal(effective('advance-due:adv_waiting'),undefined);
+assert.equal(effective('advance-due:adv_open').credit_rp,50000);
+assert.equal(effective('advance-due:adv_partial').credit_rp,30000);
+const before=effective('advance-due:adv_late');
+assert.deepEqual({...before},{occurred_on:'2025-12-25',debit_rp:0,credit_rp:50000});
+db.exec(`
+ INSERT INTO bookkeeping_cash_transactions(id,occurred_on,transaction_type,category,status,debit_rp,credit_rp,payer_id,payment_method,note) VALUES
+ ('native_late','2026-01-02','pelunasan_talangan','Pelunasan Talangan','aktif',0,50000,'w','QRIS','late'),
+ ('native_partial_late','2026-01-03','pelunasan_talangan','Pelunasan Talangan','aktif',0,30000,'w','Cash','partial late');
+ INSERT INTO bookkeeping_advance_repayments VALUES
+ ('nr4','adv_late','native_late','aktif','2026-01-02',50000,'late'),
+ ('nr5','adv_partial','native_partial_late','aktif','2026-01-03',30000,'partial late');
+ UPDATE bookkeeping_advances SET reimbursed_rp=50000 WHERE id IN ('adv_late','adv_partial');
+`);
+assert.deepEqual(effective('advance-due:adv_late'),before);
+assert.equal(effective('advance-due:adv_partial').credit_rp,30000);
+assert.deepEqual({...effective('native_late')},{occurred_on:'2026-01-02',debit_rp:50000,credit_rp:0});
+assert.deepEqual({...effective('native_partial_late')},{occurred_on:'2026-01-03',debit_rp:30000,credit_rp:0});
+const lifecycle=(await fn(adapter,{url:'https://fixture.invalid/?limit=100'})).data;
+const get=id=>lifecycle.find(x=>x.id===id);
+assert.equal(get('adv_open').statusPembukuan,'DIBUKUKAN');
+assert.equal(get('adv_open').sisaMenurutRingkasanRp,50000);
+assert.equal(get('adv_late').statusPelunasan,'LUNAS');
+assert.equal(get('adv_late').statusPembukuan,'DIBUKUKAN');
+assert.equal(get('adv_early').statusPembukuan,'TIDAK DIBUKUKAN');
+assert.equal(get('adv_boundary').statusPembukuan,'TIDAK DIBUKUKAN');
+assert.equal(get('adv_waiting').statusPembukuan,'DITAHAN');
+console.log('ADVANCE_LIFECYCLE_OK: 14-day hold, due date inclusive, overdue automatic expense, later income, partial, historical expense unchanged across months');
 db.close();
