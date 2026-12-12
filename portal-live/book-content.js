@@ -941,7 +941,7 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
     for(const w of wallets)transactions[w]=[];
     for(const receipt of receipts.values()){
       const w=bookedIds.has(receipt.id)&&['qris','mandiri'].includes(receipt.wallet)?'cash':receipt.wallet;
-      transactions[w].push({date:receipt.date,name:receipt.name,amount:receipt.amount});
+      transactions[w].push({date:receipt.date,name:receipt.name,amount:receipt.amount,method:receipt.method,booked:bookedIds.has(receipt.id)});
     }
   }
   return {matrix,walletTotals:validTransfer?walletTotals:null,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
@@ -989,6 +989,32 @@ function f4RenderSimilarIuran(box,bounds){
     }
   }
 }
+function f4RenderWalletBreakdown(box,v){
+ const doc=__f4.globals.document,panel=doc.getElementById('iq-wallet-breakdown'),list=doc.getElementById('iq-wallet-list'),heading=doc.getElementById('iq-wallet-heading');
+ if(!panel||!list||!heading)return;
+ const controls=[...box.querySelectorAll('[data-iq-wallet]')],labels={cash:'Cash',qris:'QRIS',mandiri:'Mandiri'};
+ const close=()=>{panel.hidden=true;delete panel.dataset.wallet;list.replaceChildren();for(const b of controls)b.setAttribute('aria-expanded','false')};
+ const render=w=>{
+  if(!v?.walletTotals){close();return}
+  panel.dataset.wallet=w;panel.hidden=false;
+  const rows=v.transactions[w]||[];
+  heading.textContent=labels[w]+' · '+rows.length+' transaksi · '+rupiah(v.walletTotals[w]);
+  list.replaceChildren();
+  for(const row of rows){
+   const li=doc.createElement('li'),copy=doc.createElement('span'),name=doc.createElement('strong'),meta=doc.createElement('small'),amount=doc.createElement('b');
+   name.textContent=row.name;meta.textContent=[row.date,row.method,row.booked?'Sudah dibukukan':'Belum terkait batch'].filter(Boolean).join(' · ');
+   amount.textContent=rupiah(row.amount);copy.append(name,meta);li.append(copy,amount);list.append(li);
+  }
+  if(!rows.length){const li=doc.createElement('li');li.textContent='Tidak ada penerimaan di dompet ini.';list.append(li)}
+  for(const b of controls)b.setAttribute('aria-expanded',String(b.dataset.iqWallet===w));
+ };
+ for(const button of controls){
+  button.disabled=!v?.walletTotals;
+  button.onclick=()=>{const w=button.dataset.iqWallet;if(!panel.hidden&&panel.dataset.wallet===w)close();else render(w)};
+ }
+ const dismiss=panel.querySelector('[data-iq-wallet-close]');if(dismiss)dismiss.onclick=close;
+ if(!v?.walletTotals)close();else if(!panel.hidden&&labels[panel.dataset.wallet])render(panel.dataset.wallet);
+}
 function renderIuranQuickSummary(data){
   const doc=__f4.globals.document,box=doc.getElementById('iuran-quick-summary');if(!box)return;
   if(data)IURAN_QUICK_DATA=data;
@@ -1007,6 +1033,7 @@ function renderIuranQuickSummary(data){
   for(const [key,id] of [['rt','iq-rt'],['cleaning','iq-cleaning'],['kas','iq-kas'],['arisan','iq-arisan']])put(id,v?.totals[key]);
   for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,v?.walletTotals?.[w]);
   for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals?.other;
+  f4RenderWalletBreakdown(box,v);
   f4RenderSimilarIuran(box,bounds);
   const note=doc.getElementById('iq-data-note');if(note){
     note.hidden=!!v&&!!v.walletTotals&&!v.other&&!v.unallocated;
