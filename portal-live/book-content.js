@@ -894,12 +894,17 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
   const all=DATA.riwayat||[];
   // The history endpoint has a 1000-payment cap. Fail closed if it cannot cover the range.
   if(all.length>=1000&&String(all[all.length-1]?.tanggalIso||all[all.length-1]?.tanggal||'').slice(0,10)>=bounds.from)return null;
+  const receipts=new Map();
   let allocated=0,received=0,count=0;
   for(const row of all){
     if(row.status!=='AKTIF'||!f4IuranReceiptMatches(row,bounds))continue;
     const method=String(row.metode||'').toLowerCase(),w=method.includes('cash')||method.includes('tunai')?'cash':method.includes('qris')||method==='qr'?'qris':method.includes('mandiri')?'mandiri':'other';
     const amount=Number(row.totalDiterima);
     if(!Number.isSafeInteger(amount)||amount<0||!Array.isArray(row.alokasi))return null;
+    const id=String(row.idPembayaran||'');
+    if(!id||receipts.has(id))return null;
+    const receipt={id,method:String(row.metode||''),wallet:w,amount,date:String(row.tanggalIso||row.tanggal||'').slice(0,10),name:row.nama||'—'};
+    receipts.set(id,receipt);
     let split=0;
     for(const item of row.alokasi){
       if(String(item.status||'aktif').toLowerCase()!=='aktif')continue;
@@ -917,15 +922,26 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
   // Compare with a fresh, date-filtered server allocation sum before displaying a reconciliation.
   if(allocated!==Number(t.totalMasuk)||wallets.slice(0,3).some(w=>allocationWallets[w]!==Number(t[w]))||
      sum('rt')+sum('cleaning')!==Number(t.setoranRT)||sum('kas')!==Number(t.kasLorong)||sum('arisan')!==Number(t.arisan))return null;
-  // Reconcile original receipts first; then shift only the verified booked portion.
-  // The receipt's original method and the total/category amounts never change.
-  const transfer=server.bookedWalletTransfer;
-  const validTransfer=transfer&&['qris','mandiri'].every(w=>Number.isSafeInteger(transfer[w])&&transfer[w]>=0&&transfer[w]<=matrix.kas[w]);
+  // Wallet position is independent of contribution allocations and original receipt methods.
+  // Verify the entire receipt by ID, amount and method; transfer it once, never per allocation.
+  const booked=server.bookedReceiptPayments,bookedIds=new Set();
+  const validTransfer=Array.isArray(booked)&&booked.every(item=>{
+    const id=String(item?.id||''),receipt=receipts.get(id);
+    if(!receipt||bookedIds.has(id)||!Number.isSafeInteger(item.amount)||item.amount!==receipt.amount||
+       String(item.method||'').trim().toLowerCase()!==receipt.method.trim().toLowerCase())return false;
+    bookedIds.add(id);return true;
+  });
   if(validTransfer){
-    for(const w of ['qris','mandiri']){
-      const moved=transfer[w];
-      matrix.kas[w]-=moved;matrix.kas.cash+=moved;
-      walletTotals[w]-=moved;walletTotals.cash+=moved;
+    for(const id of bookedIds){
+      const receipt=receipts.get(id),w=receipt.wallet;
+      if(w!=='qris'&&w!=='mandiri')continue;
+      walletTotals[w]-=receipt.amount;walletTotals.cash+=receipt.amount;
+    }
+    // Any drill-down of the wallet uses the same effective position.
+    for(const w of wallets)transactions[w]=[];
+    for(const receipt of receipts.values()){
+      const w=bookedIds.has(receipt.id)&&['qris','mandiri'].includes(receipt.wallet)?'cash':receipt.wallet;
+      transactions[w].push({date:receipt.date,name:receipt.name,amount:receipt.amount});
     }
   }
   return {matrix,walletTotals:validTransfer?walletTotals:null,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
