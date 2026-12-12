@@ -5135,18 +5135,25 @@ async function listTalanganD1(db, request) {
       a.amount_rp,a.reimbursed_rp,a.status,
       p.display_name AS payer_name,h.house_code AS rumah,
       COALESCE(r.jumlah,0) AS jumlah_angsuran,
-      COALESCE(r.total,0) AS total_angsuran
+      COALESCE(r.total,0) AS total_angsuran,
+      r.last_repaid_on,COALESCE(r.posted_total,0) AS posted_total,
+      (SELECT p2.id FROM bookkeeping_advance_repayments r2 JOIN bookkeeping_payments p2 ON r2.request_key='iuran_'||p2.id AND p2.status='aktif' WHERE r2.advance_id=a.id AND r2.status='aktif' ORDER BY r2.repaid_on DESC,r2.id DESC LIMIT 1) AS linked_payment_id
     FROM bookkeeping_advances a
     LEFT JOIN bookkeeping_payers p ON p.id=a.payer_id
     LEFT JOIN households h ON h.id=p.household_id
     LEFT JOIN (
-      SELECT advance_id,COUNT(*) AS jumlah,SUM(amount_rp) AS total
-      FROM bookkeeping_advance_repayments
-      WHERE status='aktif' GROUP BY advance_id
+      SELECT rp.advance_id,COUNT(*) AS jumlah,SUM(rp.amount_rp) AS total,
+        MAX(rp.repaid_on) AS last_repaid_on,
+        SUM(CASE WHEN c.status='aktif' AND c.transaction_type='pelunasan_talangan' AND c.credit_rp=rp.amount_rp THEN rp.amount_rp ELSE 0 END) AS posted_total
+      FROM bookkeeping_advance_repayments rp
+      LEFT JOIN bookkeeping_cash_transactions c ON c.id=rp.cash_transaction_id
+      WHERE rp.status='aktif' GROUP BY rp.advance_id
     ) r ON r.advance_id=a.id
     ORDER BY a.id DESC LIMIT ?`).bind(limitValue).all();
   const rows = (advances.results || []).map((advance) => {
     const pokok = Number(advance.amount_rp), ringkasan = Number(advance.reimbursed_rp), angsuran = Number(advance.total_angsuran || 0);
+    const canceled=['batal','dibatalkan'].includes(String(advance.status).toLowerCase());
+    const settled=!canceled&&pokok>0&&ringkasan===pokok;
     return {
       id: advance.id,
       tanggal: advance.advanced_on,
@@ -5156,6 +5163,10 @@ async function listTalanganD1(db, request) {
       tanggalJatuhTempo: advance.due_on,
       keterangan: advance.description || "",
       status: advance.status,
+      statusPelunasan: canceled?'BATAL':settled?'LUNAS':'AKTIF',
+      statusPembukuan: canceled?'BATAL':(ringkasan>0&&Number(advance.posted_total)===ringkasan&&ringkasan===angsuran?'DIBUKUKAN':ringkasan>0?'PERLU VERIFIKASI':'DITAHAN'),
+      tanggalLunas: settled?(advance.last_repaid_on||null):null,
+      idPembayaranPelunasan: settled&&ringkasan===angsuran&&Number(advance.jumlah_angsuran)===1?(advance.linked_payment_id||null):null,
       pokokRp: pokok,
       pelunasanRingkasanRp: ringkasan,
       angsuranTercatatRp: angsuran,
