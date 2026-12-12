@@ -48,5 +48,12 @@ assert.equal(total(),250000);
 assert.equal(await reconcile(legacyAdapter,{id:'fixture-actor'},config),0);
 assert.equal(total(),250000);
 assert.equal(pending(),1);
+// A fully documented single receipt has enough information without an exact audit timestamp.
+db.prepare("INSERT INTO portal_jersey_orders VALUES(?,?,?,?)").run('single',after.method,after.payment_status,after.nominal_rp);
+db.prepare("INSERT INTO treasury_receipt_observations(id,source_kind,source_id,fund_id,amount_rp,observed_on,note,created_at) VALUES('single-observation','jersey','single','jersey',90000,'2026-12-01','Single receipt','2026-12-01 09:00:00')").run();
+assert.equal(await reconcile(legacyAdapter,{id:'fixture-actor'},config),1);
+assert.equal(total(),340000);
+assert.equal(await reconcile(legacyAdapter,{id:'fixture-actor'},config),0);
+assert.equal(pending(),1);
 console.log('JERSEY_LEGACY_RECONCILIATION_OK: original audit match, correct wallet, idempotent, ambiguous source remains pending');
 db.close();

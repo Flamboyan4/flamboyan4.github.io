@@ -20,6 +20,9 @@ body:has(#f4-account-page){
 .tc-overview .tc-stat span{font-size:10px;color:var(--tc-muted)}
 .tc-task-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tc-task-actions button{min-width:0;min-height:44px;font-size:14px;line-height:1.3;padding:10px 12px;white-space:normal}
+.tc-center .tc-count-button{position:relative;overflow:visible}
+.tc-center .tc-count-badge{position:absolute;top:-7px;right:-5px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#D43D32;color:#fff;font:700 11px/1 system-ui;box-shadow:0 1px 2px #0002;pointer-events:none;white-space:nowrap;z-index:1}
+.tc-center .tc-count-badge[hidden]{display:none}
 .tc-back:not([hidden]){display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--tc-accent);font:650 14px system-ui;padding:5px 0 9px;cursor:pointer}
 .tc-back svg{width:18px;height:18px}
 .tc-page-heading p:empty{display:none}

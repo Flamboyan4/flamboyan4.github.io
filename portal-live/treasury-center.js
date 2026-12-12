@@ -45,11 +45,31 @@ function heading(title,sub){
  const head=el("header",__f4.globals.undefined,"tc-page-heading");
  head.append(el("h2",title),el("p",sub));return head;
 }
-async function fetchData(){
+async function fetchTreasuryRaw(){
  const r=await (0,__f4.globals.fetch)(API,{credentials:"include",cache:"no-store"});
  const v=await r.json().catch(()=>({}));
  if(!r.ok||v.ok===false)throw (0,__f4.globals.Error)(v.error||"Gagal mengambil data.");
  return v;
+}
+let reconciliation=null;
+async function fetchData(){
+ let data=await fetchTreasuryRaw();
+ if(data.confirmed&&(data.sources||[]).some(x=>x.type==="receipt"&&x.fund==="jersey")){
+  if(!reconciliation)reconciliation=(async()=>{
+   try{return await post({action:"reconcile-jersey-receipts"})}
+   finally{reconciliation=null}
+  })();
+  try{const result=await reconciliation;if(result.imported>0)data=await fetchTreasuryRaw()}
+  catch(e){/* Unverified receipts remain visible; never guess a wallet. */}
+ }
+ return data;
+}
+function countBadge(button,count,label){
+ let badge=button.querySelector(".tc-count-badge");
+ if(!badge){badge=el("span","","tc-count-badge");badge.setAttribute("aria-hidden","true");button.append(badge)}
+ badge.hidden=!count;badge.textContent=count>99?"99+":String(count);
+ button.classList.add("tc-count-button");
+ button.setAttribute("aria-label",label+(count?" ("+count+" dana)":""));
 }
 async function post(payload){
  const r=await (0,__f4.globals.fetch)(API,{method:"POST",credentials:"include",
@@ -709,7 +729,8 @@ function buildSources(target,data,refresh){
    const entries=ready(),count=entries.length,waiting=bulkCandidates.length-count;
    headline.textContent=count+" dana siap diperiksa";
    hint.textContent=unsafe?"Ada peringatan data. Periksa masing-masing dana.": [moneySummary(entries),waiting?waiting+" belum dipilih tempatnya":"",count?"Pastikan lokasi uang benar.":""].filter(Boolean).join(" · ");
-   approve.textContent=count?"Sahkan "+count+" dana":"Sahkan yang siap";
+   if(!approve.querySelector(".tc-count-badge"))approve.textContent="Sahkan yang siap";
+   countBadge(approve,count,"Sahkan yang siap");
    approve.disabled=!!unsafe||submitting||stale||!count;
    assign.hidden=waiting<2||!!unsafe;assign.disabled=submitting||stale||!!unsafe;
   }
@@ -944,7 +965,8 @@ function render(data){
  const saldo=viewPanels.saldo;
  saldo.append(metrics);
  const task=el("div",undefined,"tc-task-actions");
- const review=el("button",reviewCount>0?"Periksa "+reviewCount+" dana":hasReview?"Periksa selisih dana":"Periksa dana",hasReview?"tc-primary":"tc-secondary");
+ const review=el("button","Periksa Dana",hasReview?"tc-primary":"tc-secondary");
+ countBadge(review,reviewCount||reviewWarnings+(data.sourcePartial?1:0),"Periksa Dana");
  review.type="button";review.onclick=()=>switchView("review",true);
  const manual=el("button","Catat manual","tc-secondary");manual.type="button";manual.onclick=()=>switchView("transaksi",true);
  const report=el("button","Riwayat & laporan","tc-secondary");report.type="button";report.onclick=()=>switchView("laporan",true);
@@ -1096,14 +1118,7 @@ async function open(resetView=true){
  if(resetView)activeView="saldo";
  const loading=heading("Pusat Keuangan","Memuat saldo…");
  main.replaceChildren(loading);
- try{
-  let data=await fetchData();
-  if(main.contains(loading)&&data.confirmed&&(data.sources||[]).some(x=>x.type==="receipt"&&x.fund==="jersey")){
-   // Only the server can verify a legacy payment against its original audit.
-   try{const result=await post({action:"reconcile-jersey-receipts"});if(result.imported>0)data=await fetchData()}catch(e){/* Keep pending data visible when it cannot be reconciled. */}
-  }
-  if(main.contains(loading))render(data)
- }
+ try{const data=await fetchData();if(main.contains(loading))render(data)}
  catch(e){if(main.contains(loading))main.append(el("p",e.message,"tc-status"))}
 }
 // Baca ulang sumber tanpa menulis saldo. Jangan mengganti form yang sedang diedit.
