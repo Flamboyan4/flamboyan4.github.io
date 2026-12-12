@@ -93,6 +93,55 @@ __name(publicPortal, "publicPortal");
 // Login-only cash report: read only, from the authoritative active D1 cash journal.
 // No superadmin reports are exposed; only date, cash category and amounts as in the
 // signed-in Kas Lingkungan report.
+// Public-facing batch labels are derived from the booked period and distinct
+// resident/household identities, not the number of allocation rows. The journal
+// note, stage, allocation links, and amounts remain untouched.
+async function f4CashDisplayLabels(db,rows){
+ const labels=new Map();
+ const ids=new Set(rows.filter(x=>x.transaction_type==="batch_kas_lorong"||x.transaction_type==="batch_denda_gorol").map(x=>x.id));
+ if(!ids.size)return labels;
+ const months=["","Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+ const all=[...ids];
+ for(let offset=0;offset<all.length;offset+=80){
+  const chunk=all.slice(offset,offset+80);
+  const result=await db.prepare(`SELECT b.cash_transaction_id,b.category,b.period_year,b.period_month,
+    COUNT(DISTINCT CASE WHEN b.category='kas_lorong' THEN
+      COALESCE('h:'||p.household_id,'h:'||kp.household_id,'p:'||p.payer_id)
+      ELSE COALESCE('h:'||fp.household_id,'p:'||f.payer_id) END) AS residents,
+    COUNT(*) AS items,
+    SUM(CASE WHEN (b.category='kas_lorong' AND COALESCE(p.household_id,kp.household_id,p.payer_id) IS NULL)
+      OR (b.category='denda_gorol' AND COALESCE(fp.household_id,f.payer_id) IS NULL) THEN 1 ELSE 0 END) AS unknown
+    FROM bookkeeping_kas_batches b JOIN bookkeeping_kas_batch_items i ON i.batch_id=b.id
+    LEFT JOIN bookkeeping_payment_allocations a ON b.category='kas_lorong' AND a.id=i.source_id
+    LEFT JOIN bookkeeping_payments p ON p.id=a.payment_id
+    LEFT JOIN bookkeeping_payers kp ON kp.id=p.payer_id
+    LEFT JOIN bookkeeping_cash_transactions f ON b.category='denda_gorol' AND f.id=i.source_id
+    LEFT JOIN bookkeeping_payers fp ON fp.id=f.payer_id
+    WHERE b.cash_transaction_id IN (${chunk.map(()=>'?').join(',')})
+    GROUP BY b.cash_transaction_id,b.category,b.period_year,b.period_month`).bind(...chunk).all();
+  for(const b of result.results||[]){
+   const title=b.category==="denda_gorol"?"Denda Gorol":"Kas";
+   const month=months[Number(b.period_month)],year=Number(b.period_year);
+   if(!month||!Number.isInteger(year))continue;
+   const count=Number(b.residents);
+   labels.set(b.cash_transaction_id,title+" "+month+" "+year+(Number(b.unknown)===0&&count>0?" - "+count+" Warga":""));
+  }
+ }
+ return labels;
+}
+function f4CashDisplayNote(row,labels){
+ if(labels.has(row.id))return labels.get(row.id);
+ const note=String(row.note||row.category||"").trim();
+ // Historical human-readable titles: normalize only recognized batch-style labels.
+ const legacy=note.match(/^(Kas|Denda Gorol)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})\s*(?:[•–—-]\s*)+(?:(?:Setoran RT|Arisan|Susulan)\s*[•–—-]\s*)?(\d+)\s*(warga|orang|pembayaran|alokasi)\s*$/i);
+ if(legacy){
+  const [,kind,month,year,count,unit]=legacy;
+  const title=(/^kas$/i.test(kind)?"Kas":"Denda Gorol")+" "+month+" "+year;
+  // Without a matching batch, allocation/payment count cannot prove unique residents.
+  return title+(/^(warga|orang)$/i.test(unit)?" - "+count+" Warga":"");
+ }
+ return note;
+}
 async function publicPortalCash(db){
   const found=await db.prepare(`SELECT id,occurred_on,transaction_type,category,debit_rp,credit_rp,note,payment_method
     FROM bookkeeping_cash_transactions_recognized WHERE status='aktif'
@@ -100,9 +149,10 @@ async function publicPortalCash(db){
   const source=found.results||[];
   if(source.length>1000)return err("Laporan Kas D1 melebihi batas; jangan tampilkan saldo parsial.",503);
   if(!source.length)return err("Riwayat Kas belum tersedia di database D1.",503);
+  const labels=await f4CashDisplayLabels(db,source);
   const rows=source.map(x=>({
     idTransaksi:x.id,tanggal:x.occurred_on,jenis:Number(x.debit_rp)>0?"Debit":"Kredit",
-    kategori:x.category||"",keterangan:x.note||x.category||"",
+    kategori:x.category||"",keterangan:f4CashDisplayNote(x,labels),
     debit:Number(x.debit_rp||0),kredit:Number(x.credit_rp||0),
     catatan:"",metode:x.payment_method||"",sumber:"Cloudflare D1"
   }));
@@ -5041,12 +5091,13 @@ async function f4CashReport(db, request) {
   FROM bookkeeping_cash_transactions_recognized c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
   WHERE ${clauses.join(" AND ")} ORDER BY c.occurred_on,c.id`).bind(...args).all();
   const before = from ? await db.prepare("SELECT COALESCE(SUM(debit_rp-credit_rp),0) AS amount FROM bookkeeping_cash_transactions_recognized WHERE status='aktif' AND occurred_on<?").bind(from).first() : { amount: 0 };
+  const labels=await f4CashDisplayLabels(db,found.results||[]);
   const rows = (found.results || []).map((x) => ({
     idTransaksi: x.id,
     tanggal: x.occurred_on,
     jenis: x.transaction_type,
     kategori: x.category || "",
-    keterangan: x.note || x.category || "",
+    keterangan: f4CashDisplayNote(x,labels),
     namaWarga: x.payer_name || "",
     debit: Number(x.debit_rp || 0),
     kredit: Number(x.credit_rp || 0),
@@ -8274,7 +8325,8 @@ async function listCashTransactions(db, request) {
     COALESCE(p.display_name,'') AS payer_name
     FROM bookkeeping_cash_transactions_recognized c LEFT JOIN bookkeeping_payers p ON p.id=c.payer_id
     WHERE ${clauses.join(" AND ")} ORDER BY c.occurred_on DESC,c.created_at DESC,c.id DESC LIMIT ?`).bind(...values, limit).all();
-  return json({ ok: true, transaksi: data.results || [] });
+  const rows=data.results||[],labels=await f4CashDisplayLabels(db,rows);
+  return json({ ok: true, transaksi: rows.map(x=>({...x,display_note:f4CashDisplayNote(x,labels)})) });
 }
 __name(listCashTransactions, "listCashTransactions");
 async function addCashTransaction(request, env) {
@@ -9250,7 +9302,7 @@ async function handle(request, env) {
         COALESCE(SUM(credit_rp),0) AS total_credit_rp
         FROM bookkeeping_cash_transactions_recognized
         WHERE status='aktif' AND (?='' OR substr(occurred_on,1,7)=?)`).bind(month,month).first(),
-      env.DB.prepare(`SELECT occurred_on,transaction_type,category,
+      env.DB.prepare(`SELECT id,occurred_on,transaction_type,category,
         debit_rp,credit_rp,status,note
         FROM bookkeeping_cash_transactions_recognized
         WHERE status='aktif' AND (?='' OR substr(occurred_on,1,7)=?)
@@ -9258,13 +9310,14 @@ async function handle(request, env) {
     ]);
     const fullRows = rows.results || [];
     const isTruncated = fullRows.length > 1500;
+    const labels=await f4CashDisplayLabels(env.DB,fullRows.slice(0,1500));
     const items = fullRows.slice(0,1500).map((row) => ({
       tanggal: row.occurred_on,
       jenis: row.transaction_type,
       kategori: row.category,
       debitRp: Number(row.debit_rp || 0),
       kreditRp: Number(row.credit_rp || 0),
-      keterangan: row.note || ""
+      keterangan: f4CashDisplayNote(row,labels)
     }));
     const totalDebitRp = Number(aggregate?.total_debit_rp || 0);
     const totalKreditRp = Number(aggregate?.total_credit_rp || 0);

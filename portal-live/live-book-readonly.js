@@ -79,7 +79,7 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
    idTransaksi:x.id||'D1-'+i,
    tanggal:x.occurred_on||x.tanggal||'',
    jenis:n(x.debit_rp)>0?'Pemasukan':n(x.credit_rp)>0?'Pengeluaran':'',
-   kategori:x.category||'',keterangan:x.note||x.description||'',namaWarga:x.payer_name||'',
+   kategori:x.category||'',keterangan:x.display_note||x.note||x.description||'',namaWarga:x.payer_name||'',
    debit:n(x.debit_rp),kredit:n(x.credit_rp),
    status:['batal','dibatalkan'].includes((0,__f4.globals.String)(x.status||'').toLowerCase())?'BATAL':'AKTIF',
    // Only new manual entries can be edited/cancelled; never expose legacy journal actions.
