@@ -4773,16 +4773,26 @@ async function f4QuickIuranSummary(db, request) {
   // bookkeeping_allocation_details adalah tahap pembukuan batch SETOR RT; transaksi
   // baru belum tentu memiliki detail tersebut. Jangan menghitung pembagian dari
   // tabel posting karena seluruh iuran baru akan tampak sebagai "Selisih".
+  // An active Kas Lorong batch is the wallet settlement cutoff, not a list of
+  // contribution categories to move. Receipts without Kas Lorong also settle.
+  // Use the insertion timestamp for same-day receipts when the schema supports it.
+  const paymentColumns=await db.prepare("PRAGMA table_info(bookkeeping_payments)").all();
+  const hasCreatedAt=(paymentColumns.results||[]).some(c=>c.name==="created_at");
+  const sameDayBefore=hasCreatedAt
+    ? "(julianday(p.created_at) IS NOT NULL AND julianday(p.created_at)<=julianday(kb.created_at))"
+    : "p.rowid <= COALESCE((SELECT MAX(bp2.rowid) FROM bookkeeping_kas_batch_items bi2 JOIN bookkeeping_payment_allocations a2 ON a2.id=bi2.source_id JOIN bookkeeping_payments bp2 ON bp2.id=a2.payment_id WHERE bi2.batch_id=kb.id AND bi2.category='kas_lorong' AND bi2.status='aktif'),0)";
   const found = await db.prepare(`SELECT a.id,a.payment_id,p.payer_id,bp.household_id,a.amount_rp,p.payment_method,
     a.contribution_type,p.amount_rp AS receipt_rp,
     CASE WHEN EXISTS (
-      SELECT 1 FROM bookkeeping_kas_batch_items bi
-      JOIN bookkeeping_kas_batches kb ON kb.id=bi.batch_id
-      JOIN bookkeeping_payment_allocations source ON source.id=bi.source_id
-      WHERE bi.category='kas_lorong' AND source.payment_id=p.id
-        AND source.status='aktif' AND source.contribution_type='KAS_LORONG'
-        AND bi.status='aktif' AND kb.status='aktif' AND kb.category='kas_lorong'
-        AND bi.amount_rp=source.amount_rp
+      SELECT 1 FROM bookkeeping_kas_batches kb
+      WHERE kb.status='aktif' AND kb.category='kas_lorong'
+        AND kb.booked_on<=date('now','+7 hours')
+        AND (p.paid_on<kb.booked_on OR (p.paid_on=kb.booked_on AND (${sameDayBefore}
+          OR EXISTS (SELECT 1 FROM bookkeeping_kas_batch_items bi
+            JOIN bookkeeping_payment_allocations source ON source.id=bi.source_id
+            WHERE bi.batch_id=kb.id AND bi.category='kas_lorong' AND bi.status='aktif'
+              AND source.payment_id=p.id AND source.status='aktif' AND source.contribution_type='KAS_LORONG'
+              AND bi.amount_rp=source.amount_rp))))
     ) THEN 1 ELSE 0 END AS booked_cash
     FROM bookkeeping_payment_allocations a
     JOIN bookkeeping_payments p ON p.id=a.payment_id
@@ -4808,7 +4818,7 @@ async function f4QuickIuranSummary(db, request) {
   }
   const t = { totalMasuk: 0, setoranRT: 0, kasLorong: 0, arisan: 0, cash: 0, qris: 0, mandiri: 0, selisih: 0 };
   const grouped = { total: /* @__PURE__ */ new Set(), rt: /* @__PURE__ */ new Set(), kas: /* @__PURE__ */ new Set(), arisan: /* @__PURE__ */ new Set() };
-  // Batch membership identifies a whole receipt, not just its Kas Lorong allocation.
+  // The active batch cutoff identifies whole receipts, including receipts without Kas Lorong.
   // Each receipt is represented once even when several allocations are booked.
   for (const p of allocations.values()) {
     t.totalMasuk += p.amount;
