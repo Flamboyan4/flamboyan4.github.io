@@ -37,6 +37,7 @@ __f4.expose("editTarif",()=>editTarif,value=>editTarif=value);
 __f4.expose("editSetoran",()=>editSetoran,value=>editSetoran=value);
 __f4.expose("applySetoranEdit",()=>applySetoranEdit,value=>applySetoranEdit=value);
 __f4.expose("loadSetoran",()=>loadSetoran,value=>loadSetoran=value);
+__f4.expose("f4DownloadWeighingSheet",()=>f4DownloadWeighingSheet,null);
 __f4.expose("addSetoranItemRow",()=>addSetoranItemRow,value=>addSetoranItemRow=value);
 __f4.expose("getSetItems",()=>getSetItems,value=>getSetItems=value);
 __f4.expose("previewSetoran",()=>previewSetoran,value=>previewSetoran=value);
@@ -577,6 +578,20 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     };
   }
   async function loadSetoran(){const warga=$('setWarga'),barang=$('setBarang');barang.textContent='Memuat daftar barang...';warga.replaceChildren(new __f4.globals.Option('Pilih warga',''));$('setDate').value=$('setDate').value||bankLocalToday();$('setDate').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));if(!setNonce)setNonce='N'+__f4.globals.Date.now().toString(36)+__f4.globals.Math.random().toString(36).slice(2,12);try{const [members,items]=await __f4.globals.Promise.all([call('bsV9SaldoAdmin',token),call('bsDashboardMasterBarang',token)]);const activeMembers=members.filter(w=>w.status==='Aktif'&&w.wargaId);activeMembers.sort((a,b)=>(0,__f4.globals.String)(a.rumah||'').localeCompare((0,__f4.globals.String)(b.rumah||''),'id',{numeric:true})||(0,__f4.globals.String)(a.nama||'').localeCompare((0,__f4.globals.String)(b.nama||''),'id'));activeMembers.forEach(w=>{const opt=new __f4.globals.Option(f4BankDisplayWargaName(w.nama)+' — '+w.rumah+' ('+w.wargaId+')',w.wargaId);opt.dataset.fullName=w.nama||'';warga.appendChild(opt)});if(!activeMembers.length)note('setoranNotice','Tidak ada anggota Bank Sampah aktif. Periksa data anggota terlebih dahulu.',true);setCatalog=items.filter(b=>b.status.toLowerCase()==='aktif');barang.replaceChildren();const list=__f4.globals.document.createElement('div');list.className='f4-compact-rows';barang.append(list);addSetoranItemRow();applySetoranEdit();}catch(e){barang.textContent='Gagal menyiapkan form: '+(e.message||e);}}
+  async function f4DownloadWeighingSheet(){
+    const button=$('f4DownloadWeighingSheet');
+    if(!button||button.disabled)return;
+    button.disabled=true;
+    try{
+      // Fetch the current master every time so the hand-written sheet matches input.
+      const catalog=await call('bsDashboardMasterBarang',token);
+      const items=catalog.filter(x=>String(x.status||'').toLowerCase()==='aktif');
+      if(!items.length)throw Error('Daftar jenis sampah aktif belum tersedia.');
+      const module=await import('/portal-live/bank-weighing-sheet.js?v=20261213-v1');
+      module.downloadWeighingSheet(items);
+    }catch(e){note('setoranNotice',e.message||'Lembar penimbangan gagal diunduh.',true)}
+    finally{button.disabled=false}
+  }
   function addSetoranItemRow(){
     const container=$('setBarang')?.querySelector('.f4-compact-rows');if(!container||container.children.length>=30)return;
     const row=__f4.globals.document.createElement('div');row.className='f4-compact-row';
