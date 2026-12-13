@@ -114,7 +114,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   if(!admin()||!model||state.pending||button.disabled)return;
   button.disabled=true;link.hidden=true;button.setAttribute('aria-busy','true');
   try{
-   exportModule=exportModule||await import('/portal-live/bank-analysis-pdf.js?v=20261213-v1');
+   exportModule=exportModule||await import('/portal-live/bank-analysis-pdf.js?v=20261213-monthly-v2');
    if(!admin()||exportModel!==model||!button.isConnected)return;
    const blob=exportModule.buildAnalysisPDF(model);
    if(exportUrl)__f4.globals.URL.revokeObjectURL(exportUrl);
@@ -174,6 +174,26 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
  }
  function selectMember(id){state.member=state.member===id?'':id;render();openSection('detail');}
  function selectItem(id){state.item=state.item===id?'':id;if(state.item&&state.ranking==='value')state.ranking='weight';render();openSection('detail');}
+ function monthlyComposition(records,from,to,months,categories,colors){
+  const first=from||months[0],last=to||months[months.length-1];
+  if(!first||!last||first>last)return [];
+  const grouped=new Map();
+  for(const record of records){
+   if(record.month<first||record.month>last)continue;
+   if(!grouped.has(record.month))grouped.set(record.month,new Map());
+   const amounts=grouped.get(record.month);
+   for(const line of record.lines)amounts.set(line.item,(amounts.get(line.item)||0)+line.kg);
+  }
+  const output=[];
+  const [year,month]=first.split('-').map(Number),[endYear,endMonth]=last.split('-').map(Number);
+  for(let i=year*12+month-1;i<=endYear*12+endMonth-1;i++){
+   const key=String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0');
+   const amounts=grouped.get(key)||new Map();
+   const items=categories.map(c=>({id:c.id,name:c.name,kg:amounts.get(c.id)||0,color:colors.get(c.id)||'#009788'}));
+   output.push({month:key,label:monthLabel(key),total:items.reduce((sum,c)=>sum+c.kg,0),items});
+  }
+  return output;
+ }
  function render(){
   if(!admin()||!state.data||!section()||state.tab!=='analysis')return;
   resetExport();
@@ -492,8 +512,9 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    summary:[['Berat',fmtKg(totalKg)],['Setoran',fmtInt(filtered.length)],['Warga aktif',fmtInt(uniqueActive.size)+' / '+fmtInt(state.member?1:d.members.length)],['Terbanyak',categories[0]?.name||'-']],
    trendLabel:currentTrend,unit:state.trendUnit,trend:entries.map(([key,n])=>({label:state.trend==='month'?monthLabel(key):dateLabel(key),value:n})),
    categories:categories.map(x=>({name:x.name,kg:x.kg,color:itemColor.get(x.id)||'#009788'})),
-   rankLabel:({active:'Keaktifan',weight:'Berat',value:'Nilai estimasi'})[state.ranking],
-   ranks:ranks.map(x=>({name:memberTitle(x),active:x.active,weight:x.weight,value:state.item?null:x.value})),
+   monthly:monthlyComposition(selected,state.from,state.to,months,categories,itemColor),
+   rankLabel:state.ranking==='active'?'Keaktifan':'Berat',
+   ranks:(state.ranking==='value'?ranks.slice().sort((a,b)=>b.weight-a.weight||a.name.localeCompare(b.name,'id')):ranks).map(x=>({name:memberTitle(x),active:x.active,weight:x.weight})),
    details:filtered.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>({date:x.date,name:memberTitle(memberById.get(x.member)),weight:x.weight,estimate:state.item?null:x.estimate,lines:x.lines.map(l=>({name:l.name,kg:l.kg}))}))
   };
   const download=$(cls+'-download');if(download)download.disabled=!!state.pending;

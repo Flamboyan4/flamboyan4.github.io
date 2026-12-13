@@ -66,26 +66,72 @@ export function buildAnalysisPDF(a){
  }
  if(vals.length>12)para('Grafik 12 periode terbaru. Seluruh periode tren dicantumkan dalam tabel lampiran.');
  if(a.unit==='rp')para('Nilai Rp adalah estimasi setoran, bukan hasil penjualan yang disahkan.');
- heading('Komposisi jenis sampah');
- if(a.scopedItem)para('Komposisi tetap mencakup seluruh jenis untuk warga dan periode terpilih, sesuai tampilan analisis.');
- const cats=a.categories||[],total=cats.reduce((s,x)=>s+x.kg,0);
- if(!cats.length)para('Tidak ada setoran.');
- else{
-  const max=Math.max(...cats.map(x=>x.kg),.001),nameW=200,barW=B-nameW-115;
-  for(const c of cats){
-   const lines=wrap(c.name,nameW-13,9),rh=Math.max(20,lines.length*12+5);
-   if(y+rh>END){page();heading('Komposisi jenis sampah (lanjutan)')}
-   rect(M,y+5,7,7,c.color);lines.forEach((l,i)=>text(l,M+12,y+2+i*12,9));
-   rect(M+nameW,y+7,barW,5,'#e8efeb');rect(M+nameW,y+7,barW*c.kg/max,5,c.color);
-   text(kg(c.kg),W-M-49,y+2,9,true,ink,'right');text(pct(total?c.kg/total*100:0),W-M,y+2,9,false,muted,'right');
-   y+=rh;
-  }
-  text('Total komposisi: '+kg(total),M,y+3,9,true,green);y+=23;
+ // Draw native vector doughnuts in pairs. Shared item colors are independent of rank.
+ function ring(cx,cy,outer,inner,start,end,color){
+  const steps=Math.max(2,Math.ceil((end-start)*outer/2));
+  const point=(radius,angle)=>n(cx+radius*Math.cos(angle))+' '+n(H-cy-radius*Math.sin(angle));
+  const commands=[rgb(color)+' rg',point(outer,start)+' m'];
+  for(let i=1;i<=steps;i++)commands.push(point(outer,start+(end-start)*i/steps)+' l');
+  for(let i=steps;i>=0;i--)commands.push(point(inner,start+(end-start)*i/steps)+' l');
+  commands.push('h f');p.push(commands.join(' '));
  }
+ function donut(group,cx,top){
+  const radius=48,inner=31,cy=top+66;
+  text(group.label,cx,top,11,true,ink,'center');
+  ring(cx,cy,radius,inner,0,2*Math.PI,'#e8efeb');
+  let angle=-Math.PI/2;
+  if(group.total>0)for(const c of group.items){
+   if(c.kg<=0)continue;
+   const next=angle+2*Math.PI*c.kg/group.total;
+   ring(cx,cy,radius,inner,angle,next,c.color);angle=next;
+  }
+  const value=kg(group.total);let size=12;while(size>8&&measure(value,size)>inner*2-8)size-=.5;
+  text(value,cx,cy-11,size,true,green,'center');
+  text('Total berat',cx,cy+5,8,false,muted,'center');
+  if(!group.total)text('Tidak ada setoran',cx,top+119,8,false,muted,'center');
+ }
+ function monthlyCharts(groups){
+  const title=groups.length>1?'Perbandingan jenis setoran per bulan':'Komposisi jenis setoran';
+  if(!groups.length){heading(title);para('Tidak ada setoran pada periode ini.');return}
+  for(let offset=0;offset<groups.length;offset+=2){
+   const pair=groups.slice(offset,offset+2),nameW=pair.length===2?B*.46:B*.62,cellW=(B-nameW)/pair.length;
+   const rows=pair[0].items.filter(c=>pair.some(g=>g.items.some(x=>x.id===c.id&&x.kg>0)));
+   const rowModel=c=>({item:c,lines:wrap(c.name,nameW-20,9),h:Math.max(19,wrap(c.name,nameW-20,9).length*11+6)});
+   const rowModels=rows.map(rowModel);
+   const drawHead=()=>{
+    rect(M,y,B,23,'#e9f5ed');text('Jenis sampah',M+6,y+6,9,true);
+    pair.forEach((g,i)=>text(g.label,M+nameW+(i+.5)*cellW,y+6,9,true,ink,'center'));
+    y+=23;line(M,y,W-M,y,green,.45);
+   };
+   const chartH=137,needH=22+chartH+23+(rowModels[0]?.h||19);
+   ensure(needH);
+   heading(title+(offset?' (lanjutan)':''));
+   const slot=B/pair.length;
+   pair.forEach((g,i)=>donut(g,M+slot*(i+.5),y));
+   y+=chartH;drawHead();
+   if(!rows.length){text('Tidak ada setoran',M+6,y+4,9,false,muted);y+=19;}
+   for(const row of rowModels){
+    if(y+row.h+22>END){page();heading(title+' (lanjutan)');drawHead();}
+    const c=row.item;rect(M+5,y+5,7,7,c.color);
+    row.lines.forEach((l,i)=>text(l,M+17,y+3+i*11,9));
+    pair.forEach((g,i)=>{
+     const amount=g.items.find(x=>x.id===c.id)?.kg||0;
+     const v=kg(amount)+' / '+pct(g.total?amount/g.total*100:0);
+     text(v,M+nameW+(i+.5)*cellW,y+3,9,false,ink,'center');
+    });
+    y+=row.h;line(M,y,W-M,y,'#b6c8bf',.35);
+   }
+   ensure(24);text('Total',M+6,y+5,9,true,green);
+   pair.forEach((g,i)=>text(kg(g.total)+' / '+pct(g.total?100:0),M+nameW+(i+.5)*cellW,y+5,9,true,green,'center'));
+   y+=22;line(M,y,W-M,y,green,.55);y+=13;
+  }
+ }
+ if(a.scopedItem)para('Komposisi mencakup seluruh jenis untuk warga dan periode terpilih, sesuai tampilan analisis.');
+ monthlyCharts(a.monthly||[]);
  if(a.scopedMember)para('Peringkat tetap membandingkan semua warga pada periode dan jenis terpilih, sesuai tampilan analisis.');
- const rankWidths=a.scopedItem?[28,B-28-78-100,78,100]:[28,B-28-66-92-106,66,92,106];
- const rankHeads=a.scopedItem?['No','Warga','Periode','Berat']:['No','Warga','Periode','Berat','Estimasi'];
- table('Peringkat warga - '+a.rankLabel,rankHeads,rankWidths,(a.ranks||[]).map((r,i)=>[i+1,r.name,r.active,kg(r.weight),...(a.scopedItem?[]:[rp(r.value)])]));
+ const rankWidths=[28,B-28-90-105,90,105];
+ const rankHeads=['No','Warga','Periode timbang','Berat'];
+ table('Peringkat warga - '+a.rankLabel,rankHeads,rankWidths,(a.ranks||[]).map((r,i)=>[i+1,r.name,r.active,kg(r.weight)]));
  const detailWidths=a.scopedItem?[26,71,136,B-26-71-136-74,74]:[26,71,115,B-26-71-115-74-81,74,81];
  const detailHeads=['No','Tanggal','Warga','Rincian jenis','Berat',...(a.scopedItem?[]:['Estimasi'])];
  table('Rincian setoran',detailHeads,detailWidths,a.details.map((r,i)=>[i+1,r.date,r.name,r.lines.map(l=>l.name+' '+kg(l.kg)).join('; '),kg(r.weight),...(a.scopedItem?[]:[rp(r.estimate)])]));
