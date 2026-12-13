@@ -9,12 +9,15 @@ export function buildWeighingSheet(catalog){
   const name=String(item.nama||'').trim().replace(/\s+/g,' ');
   const code=String(item.kodeLaporan||'').trim();
   if(name&&!code)throw new Error('Kode laporan untuk '+name+' belum tersedia. Muat ulang halaman.');
-  if(name&&!seen.has(code)){seen.add(code);types.push({code,name})}
+  const category=String(item.kelompok||'').trim().toLowerCase();
+  if(name&&!seen.has(code)){seen.add(code);types.push({code,name,category})}
  }
  if(!types.length)throw new Error('Daftar jenis sampah aktif belum tersedia.');
  // Compact report codes fit the current catalog on a single sheet.
  // Larger catalogs use continuation sheets with a separate subtotal.
- types.sort((a,b)=>a.name.localeCompare(b.name,'id'));
+ // Same group order as the Bank Sampah master. Preserve master order inside each group.
+ const categoryRank=category=>({kertas:0,plastik:1,logam:2,campuran:3,umum:3}[category]??4);
+ types.sort((a,b)=>categoryRank(a.category)-categoryRank(b.category));
  const groups=[];
  for(let i=0;i<types.length;i+=16)groups.push(types.slice(i,i+16));
  const W=297*MM,H=210*MM,M=10*MM,BW=W-2*M;

@@ -582,7 +582,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
   let weighingSheetModule=null,weighingSheetLoading=null,weighingSheetURL="";
   function loadWeighingSheetModule(){
     if(weighingSheetModule)return __f4.globals.Promise.resolve(weighingSheetModule);
-    if(!weighingSheetLoading)weighingSheetLoading=import('/portal-live/bank-weighing-sheet.js?v=20261213-code-v2')
+    if(!weighingSheetLoading)weighingSheetLoading=import('/portal-live/bank-weighing-sheet.js?v=20261213-group-v3')
       .then(m=>{weighingSheetModule=m;return m}).finally(()=>{weighingSheetLoading=null});
     return weighingSheetLoading;
   }
