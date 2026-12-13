@@ -2118,6 +2118,13 @@ body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-dow
  display:block;white-space:nowrap;line-height:1.3
 }
 body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-download:disabled{opacity:.55;cursor:wait}
+body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-status{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.4;color:var(--f4-bank-primary,#07875E)
+}
+body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-status[data-error="1"]{color:#B42318}
+body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-status a{color:var(--f4-bank-primary,#07875E);font-weight:650;white-space:nowrap;text-decoration:underline}
+body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-status[hidden],
+body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-weighing-status a[hidden]{display:none}
 @media(max-width:760px){
  body.f4-bank-app-admin #dashboardView #pageSetoran #setoranForm .f4-entry-goods-heading>button.f4-weighing-download{
   min-height:44px;padding:7px 9px;font-size:12px;gap:5px
