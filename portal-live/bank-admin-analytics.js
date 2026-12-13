@@ -40,7 +40,8 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    scale:'<path d="M12 3v18M4 7l8-4 8 4M4 7l-3 6h6zM20 7l-3 6h6zM6 21h12"/>',
    refresh:'<path d="M20 11a8 8 0 0 0-14.9-4L3 9m0-5v5h5M4 13a8 8 0 0 0 14.9 4L21 15m0 5v-5h-5"/>',
    trophy:'<path d="M7 4h10v7a5 5 0 0 1-10 0zM7 6H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 16v4m-4 1h8"/>',
-   chevron:'<path d="m6 9 6 6 6-6"/>'
+   chevron:'<path d="m6 9 6 6 6-6"/>',
+   download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
   };
   const el=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
   el.setAttribute('viewBox','0 0 24 24');el.setAttribute('width','18');el.setAttribute('height','18');
@@ -101,9 +102,30 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   }
   return {members,catalog,deposits:output};
  }
+ let exportModel=null,exportUrl='',exportModule=null;
+ function resetExport(){
+  exportModel=null;const button=$(cls+'-download');if(button)button.disabled=true;
+  const link=$(cls+'-download-link');if(link){link.hidden=true;link.removeAttribute('href')}
+  if(exportUrl){__f4.globals.URL.revokeObjectURL(exportUrl);exportUrl=''}
+ }
+ __f4.cleanup(resetExport);
+ async function downloadAnalysis(){
+  const button=$(cls+'-download'),link=$(cls+'-download-link'),model=exportModel;
+  if(!admin()||!model||state.pending||button.disabled)return;
+  button.disabled=true;link.hidden=true;button.setAttribute('aria-busy','true');
+  try{
+   exportModule=exportModule||await import('/portal-live/bank-analysis-pdf.js?v=20261213-v1');
+   if(!admin()||exportModel!==model||!button.isConnected)return;
+   const blob=exportModule.buildAnalysisPDF(model);
+   if(exportUrl)__f4.globals.URL.revokeObjectURL(exportUrl);
+   exportUrl=__f4.globals.URL.createObjectURL(blob);link.href=exportUrl;link.download='Analisis-Setoran-Flamboyan4.pdf';link.hidden=false;link.click();
+  }catch(e){if(admin()&&exportModel===model)status('PDF gagal dibuat: '+(e.message||e),true)}
+  finally{if(button.isConnected){button.disabled=!exportModel||!!state.pending;button.removeAttribute('aria-busy')}}
+ }
  const section=()=>$(cls+'-content');
  const status=(msg,error=false)=>{const el=$(cls+'-status');if(el){el.textContent=msg||'';el.hidden=!msg;el.classList.toggle('is-error',error)}};
  function clearPrivate(){
+  resetExport();
   state.generation++;state.data=null;state.loadedAt=0;state.pending=null;
   state.member='';state.item='';state.from='';state.to='';
   const content=section();
@@ -115,6 +137,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   if(!force&&state.data&&__f4.globals.Date.now()-state.loadedAt<60000){render();return;}
   if(state.pending&&!force)return state.pending;
   const run=++state.generation;
+  resetExport();
   status('Memuat data setoran dari database…');
   const button=$(cls+'-refresh');if(button)button.disabled=true;
   const promise=(async()=>{
@@ -134,7 +157,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
     state.data=null;status('Gagal membaca setoran: '+(error.message||error),true);
     $(cls+'-results')?.replaceChildren();
    }finally{
-    if(run===state.generation){state.pending=null;if(button)button.disabled=false;}
+    if(run===state.generation){state.pending=null;if(button)button.disabled=false;const download=$(cls+'-download');if(download)download.disabled=!exportModel;}
    }
   })();
   state.pending=promise;return promise;
@@ -153,6 +176,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
  function selectItem(id){state.item=state.item===id?'':id;if(state.item&&state.ranking==='value')state.ranking='weight';render();openSection('detail');}
  function render(){
   if(!admin()||!state.data||!section()||state.tab!=='analysis')return;
+  resetExport();
   const d=state.data;
   const months=[...new __f4.globals.Set(d.deposits.map(x=>x.month))].sort();
   const monthOptions=months.map(m=>[m,monthLabel(m)]);
@@ -459,6 +483,20 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    });
   }
   detailBox.append(detailList);results.append(detailBox);
+  const memberById=new __f4.globals.Map(d.members.map(m=>[m.id,m]));
+  exportModel={
+   period:(state.from?monthLabel(state.from):'Awal riwayat')+' s.d. '+(state.to?monthLabel(state.to):'Setoran terbaru'),
+   member:state.member?memberTitle(memberById.get(state.member)):'Semua warga',
+   item:state.item?d.catalog.find(x=>x.id===state.item)?.name||'Jenis dipilih':'Semua jenis',
+   scopedMember:!!state.member,scopedItem:!!state.item,printed:latestDate,
+   summary:[['Berat',fmtKg(totalKg)],['Setoran',fmtInt(filtered.length)],['Warga aktif',fmtInt(uniqueActive.size)+' / '+fmtInt(state.member?1:d.members.length)],['Terbanyak',categories[0]?.name||'-']],
+   trendLabel:currentTrend,unit:state.trendUnit,trend:entries.map(([key,n])=>({label:state.trend==='month'?monthLabel(key):dateLabel(key),value:n})),
+   categories:categories.map(x=>({name:x.name,kg:x.kg,color:itemColor.get(x.id)||'#009788'})),
+   rankLabel:({active:'Keaktifan',weight:'Berat',value:'Nilai estimasi'})[state.ranking],
+   ranks:ranks.map(x=>({name:memberTitle(x),active:x.active,weight:x.weight,value:state.item?null:x.value})),
+   details:filtered.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>({date:x.date,name:memberTitle(memberById.get(x.member)),weight:x.weight,estimate:state.item?null:x.estimate,lines:x.lines.map(l=>({name:l.name,kg:l.kg}))}))
+  };
+  const download=$(cls+'-download');if(download)download.disabled=!!state.pending;
  }
  function mount(){
   const report=$('pageLaporan');if(!report)return false;
@@ -484,7 +522,10 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
   const results=node('div','f4-grid f4-analisis-results');results.id=cls+'-results';
-  controls.append(selection);
+  const download=node('button','f4-analisis-download');download.id=cls+'-download';download.type='button';download.disabled=true;
+  download.append(svg('download'),node('span','','Unduh PDF'));download.onclick=downloadAnalysis;
+  const downloadLink=node('a','f4-analisis-download-link','Unduh ulang');downloadLink.id=cls+'-download-link';downloadLink.hidden=true;
+  controls.append(selection,download,downloadLink);
   content.append(controls,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
   $('f4BankAdminProgressLink')?.remove();

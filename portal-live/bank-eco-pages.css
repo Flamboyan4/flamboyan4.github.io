@@ -4091,6 +4091,10 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 
 
 #pageLaporan .f4-analisis-selection{display:flex;flex:0 0 auto;align-items:center;padding:0;min-width:0}
+#pageLaporan .f4-analisis-download{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:var(--f4-report-control,44px);padding:0 12px;margin:0;border:0;border-radius:var(--f4-report-field-radius,10px);background:#07875E;color:#fff;font:650 13px/1.3 system-ui;white-space:nowrap}
+#pageLaporan .f4-analisis-download svg{display:block;flex:none;width:17px;height:17px}
+#pageLaporan .f4-analisis-download-link{font-size:12px;color:#07875E;text-decoration:underline;white-space:nowrap}
+#pageLaporan .f4-analisis-download-link[hidden]{display:none}
 
 #pageLaporan .f4-analisis-reset{box-sizing:border-box;width:auto;min-width:0;height:var(--f4-report-control);min-height:var(--f4-report-control);margin:0;padding:0 12px;white-space:nowrap;border:1px solid #d8e5de;border-radius:var(--f4-report-field-radius);background:#fff;color:#217c4a;font-size:var(--f4-report-body);font-weight:650;line-height:1.35;box-shadow:none}
 
