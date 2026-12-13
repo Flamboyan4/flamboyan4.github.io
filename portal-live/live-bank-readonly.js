@@ -732,7 +732,10 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   bsV12Statement:memberSavings,
   bsDashboardMasterBarang:async()=>{
    const r=await get('/api/v2/admin/bank/catalog');
-   return onlyArray(r).map(item=>({kode:item.code||item.kode||(0,__f4.globals.String)(item.id||'').replace(/^waste:/,''),
+   const catalog=onlyArray(r);
+   const {codeByItem}=bankWasteCodes(catalog);
+   return catalog.map(item=>({kode:item.code||item.kode||(0,__f4.globals.String)(item.id||'').replace(/^waste:/,''),
+    kodeLaporan:codeByItem.get((0,__f4.globals.String)(item.id||'')),
     nama:item.name||item.nama,kelompok:itemCategory(item.name||item.nama,item.category||item.kelompok),
     acuan:number(item.reference_price_rp??item.acuan??number(item.priceRpPerKg)*2),
     tarif:number(item.priceRpPerKg??item.tarif),

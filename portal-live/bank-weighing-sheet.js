@@ -7,13 +7,16 @@ export function buildWeighingSheet(catalog){
  const seen=new Set(),types=[];
  for(const item of catalog||[]){
   const name=String(item.nama||'').trim().replace(/\s+/g,' ');
-  const key=name.toLowerCase();
-  if(name&&!seen.has(key)){seen.add(key);types.push(name)}
+  const code=String(item.kodeLaporan||'').trim();
+  if(name&&!code)throw new Error('Kode laporan untuk '+name+' belum tersedia. Muat ulang halaman.');
+  if(name&&!seen.has(code)){seen.add(code);types.push({code,name})}
  }
  if(!types.length)throw new Error('Daftar jenis sampah aktif belum tersedia.');
- // Long catalogs are laid out as continued sheets, never clipped or omitted.
+ // Compact report codes fit the current catalog on a single sheet.
+ // Larger catalogs use continuation sheets with a separate subtotal.
+ types.sort((a,b)=>a.name.localeCompare(b.name,'id'));
  const groups=[];
- for(let i=0;i<types.length;i+=10)groups.push(types.slice(i,i+10));
+ for(let i=0;i<types.length;i+=16)groups.push(types.slice(i,i+16));
  const W=297*MM,H=210*MM,M=10*MM,BW=W-2*M;
  const streams=groups.map((names,pageIndex)=>{
   const p=[];
@@ -40,16 +43,23 @@ export function buildWeighingSheet(catalog){
   text('Tanggal: _______________________',M,M+43,10);
   text('Satuan berat: kg',W-M,M+43,10,false,'right');
   if(groups.length>1)text('Bagian '+(pageIndex+1)+' / '+groups.length,W/2,M+43,9,false,'center');
-  const headers=['No.','Nama warga','No. rumah',...names,'Jenis lain / kg','Total (kg)'];
-  const fixed=[9*MM,45*MM,23*MM],extra=28*MM,total=19*MM;
-  const flex=(BW-fixed.reduce((a,b)=>a+b,0)-extra-total)/names.length;
-  const sizes=[...fixed,...names.map(()=>flex),extra,total];
+  const headers=['No.','Nama warga','No. rumah',...names.map(x=>x.code),'Jenis lainnya','Kg',groups.length>1?'Subtotal (kg)':'Total (kg)'];
+  const fixed=[8*MM,39*MM,18*MM],extra=25*MM,otherKg=12*MM,total=17*MM;
+  const flex=(BW-fixed.reduce((a,b)=>a+b,0)-extra-otherKg-total)/names.length;
+  const sizes=[...fixed,...names.map(()=>flex),extra,otherKg,total];
   const xs=[M];for(const s of sizes)xs.push(xs.at(-1)+s);
-  const top=M+64,headH=34,rowH=18.5,rows=20,footY=top+headH+(rows+1)*rowH;
+  const top=M+60,headH=26,rows=20;
+  const legendCols=3,legendW=BW/legendCols,legendFs=9;
+  const legend=names.map(x=>wrap(x.code+' = '+x.name,legendW-12,legendFs));
+  let legendHeight=0;
+  for(let i=0;i<legend.length;i+=legendCols)legendHeight+=Math.max(...legend.slice(i,i+legendCols).map(x=>x.length))*11+3;
+  const rowH=Math.min(18.5,(H-M-top-headH-legendHeight-45)/(rows+1));
+  if(rowH<13)throw new Error('Keterangan kode terlalu panjang untuk lembar timbang.');
+  const footY=top+headH+(rows+1)*rowH;
   fill(M,top,BW,headH,'0.90 0.95 0.91');
   for(let i=0;i<headers.length;i++){
-   let fs=9,lines=wrap(headers[i],sizes[i]-7,fs);
-   while(lines.length>3&&fs>6){fs-=.5;lines=wrap(headers[i],sizes[i]-7,fs)}
+   let fs=10,lines=wrap(headers[i],sizes[i]-5,fs);
+   while(lines.length>2&&fs>7){fs-=.5;lines=wrap(headers[i],sizes[i]-5,fs)}
    lines.forEach((s,j)=>text(s,(xs[i]+xs[i+1])/2,top+(headH-lines.length*(fs+1))/2+j*(fs+1),fs,true,'center'));
   }
   const y0=top+headH;
@@ -59,7 +69,14 @@ export function buildWeighingSheet(catalog){
   xs.forEach((x,i)=>line(x,top,x,i===1||i===2?y0+rows*rowH:footY));
   for(let i=0;i<rows;i++)text(String(i+1),(xs[0]+xs[1])/2,y0+i*rowH+4,9,false,'center');
   text('TOTAL BERAT',M+6,y0+rows*rowH+4,9,true);
-  text('Catatan: ___________________________________________________________________________________________',M,footY+10,9);
+  text('Keterangan Kode',M,footY+10,10,true);
+  let legendY=footY+25;
+  for(let i=0;i<legend.length;i+=legendCols){
+   const group=legend.slice(i,i+legendCols);
+   group.forEach((lines,col)=>lines.forEach((s,j)=>text(s,M+col*legendW,legendY+j*11,legendFs)));
+   legendY+=Math.max(...group.map(x=>x.length))*11+3;
+  }
+  text('Catatan: ___________________________________________________________________________________________',M,legendY+5,9);
   return p.join('\n')+'\n';
  });
  const chunks=[],offset=[0];let position=0;

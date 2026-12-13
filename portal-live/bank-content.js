@@ -582,7 +582,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
   let weighingSheetModule=null,weighingSheetLoading=null,weighingSheetURL="";
   function loadWeighingSheetModule(){
     if(weighingSheetModule)return __f4.globals.Promise.resolve(weighingSheetModule);
-    if(!weighingSheetLoading)weighingSheetLoading=import('/portal-live/bank-weighing-sheet.js?v=20261213-v1')
+    if(!weighingSheetLoading)weighingSheetLoading=import('/portal-live/bank-weighing-sheet.js?v=20261213-code-v2')
       .then(m=>{weighingSheetModule=m;return m}).finally(()=>{weighingSheetLoading=null});
     return weighingSheetLoading;
   }
@@ -602,7 +602,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     try{
       // The form catalog is the active master already loaded for this page.
       // If the user opens the sheet before loading finishes, fetch the master directly.
-      const items=setCatalog.length?setCatalog:(await call('bsDashboardMasterBarang',token)).filter(x=>String(x.status||'').toLowerCase()==='aktif');
+      const items=setCatalog.length&&setCatalog.every(x=>x.kodeLaporan)?setCatalog:(await call('bsDashboardMasterBarang',token)).filter(x=>String(x.status||'').toLowerCase()==='aktif');
       if(!items.length)throw Error('Daftar jenis sampah aktif belum tersedia.');
       const module=weighingSheetModule||await loadWeighingSheetModule();
       const blob=module.buildWeighingSheet(items);
