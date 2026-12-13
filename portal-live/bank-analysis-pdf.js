@@ -131,7 +131,7 @@ export function buildAnalysisPDF(a){
  if(a.scopedMember)para('Peringkat tetap membandingkan semua warga pada periode dan jenis terpilih, sesuai tampilan analisis.');
  const rankWidths=[28,B-28-90-105,90,105];
  const rankHeads=['No','Warga','Periode timbang','Berat'];
- table('Peringkat warga - '+a.rankLabel,rankHeads,rankWidths,(a.ranks||[]).map((r,i)=>[i+1,r.name,r.active,kg(r.weight)]));
+ table('Peringkat warga - '+a.rankLabel,rankHeads,rankWidths,(a.ranks||[]).filter(r=>Number(r.active)>0&&Number(r.weight)>0).map((r,i)=>[i+1,r.name,r.active,kg(r.weight)]));
  const detailWidths=a.scopedItem?[26,71,136,B-26-71-136-74,74]:[26,71,115,B-26-71-115-74-81,74,81];
  const detailHeads=['No','Tanggal','Warga','Rincian jenis','Berat',...(a.scopedItem?[]:['Estimasi'])];
  table('Rincian setoran',detailHeads,detailWidths,a.details.map((r,i)=>[i+1,r.date,r.name,r.lines.map(l=>l.name+' '+kg(l.kg)).join('; '),kg(r.weight),...(a.scopedItem?[]:[rp(r.estimate)])]));
