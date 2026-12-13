@@ -445,6 +445,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     row.append(copy,button);host.append(row);
   }
   async function loadMaster(){
+    const add=$('f4MasterAddItem');if(add)add.onclick=()=>openBankCatalogEditor();
     const area=$('masterList'),previous=$('f4MasterSearch')?.value||'';
     const read=bankReadStart(area,'Memuat harga...');
     try{
@@ -503,6 +504,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
           const identity=__f4.globals.document.createElement('span');identity.className='f4-master-identity';
           const name=__f4.globals.document.createElement('strong');name.textContent=b.nama||'Barang';
           identity.append(name);
+          if(b.status!=='Aktif'){const tag=__f4.globals.document.createElement('small');tag.textContent='Nonaktif';identity.append(tag)}
           const price=__f4.globals.document.createElement('span');price.className='f4-master-amount';
           const value=__f4.globals.document.createElement('strong');value.textContent=(0,__f4.globals.Number)(b.tarif)>0?rupiah(b.tarif):'Belum ada tarif';
           price.append(value);if((0,__f4.globals.Number)(b.tarif)>0){const unit=__f4.globals.document.createElement('small');unit.textContent='/kg';price.append(unit);}
@@ -513,8 +515,9 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
           const detail=__f4.globals.document.createElement('div');detail.className='f4-master-detail';
           const meta=__f4.globals.document.createElement('div');meta.className='f4-master-meta';
           const line=(label,value)=>{const box=__f4.globals.document.createElement('span'),small=__f4.globals.document.createElement('small');small.textContent=label;const bold=__f4.globals.document.createElement('strong');bold.textContent=(0,__f4.globals.String)(value??'—');box.append(small,bold);return box};
-          meta.append(line('Harga lapak',rupiah(b.acuan)+'/kg'),line('Kode',b.kode),line('Status',b.status));
-          const button=__f4.globals.document.createElement('button');button.type='button';button.textContent='Atur tarif';button.onclick=()=>editTarif(b);
+          meta.append(line(b.acuanTersimpan?'Harga acuan lapak':'Harga lapak (estimasi)',rupiah(b.acuan)+'/kg'),line('Kode',b.kode),line('Kode laporan',b.kodeLaporan||'—'),line('Status',b.status));
+          if(b.tarifBerikut)meta.append(line('Tarif dijadwalkan',b.tarifBerikut));
+          const button=__f4.globals.document.createElement('button');button.type='button';button.textContent='Edit barang & harga';button.onclick=()=>openBankCatalogEditor(b);
           detail.append(meta,button);item.append(summary,detail);group.body.append(item);
         });
         for(const category of [...categoryOrder,...[...grouped.keys()].filter(x=>!categoryOrder.includes(x))]){
@@ -526,6 +529,40 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
       search.oninput=draw;search.value=liveQuery;field.append(search);tools.append(field,count);
       wrap.append(tools,list);area.replaceChildren(wrap);draw();
     }catch(e){bankReadError(area,read,e,loadMaster);}
+  }
+  function openBankCatalogEditor(item){
+    const dialog=$('f4BankCatalogEditor'),form=$('f4BankCatalogForm');
+    if(!dialog||!form)return;
+    const field=id=>$(id),editing=!!item;
+    form.reset();
+    field('f4CatalogTitle').textContent=editing?'Edit barang & harga':'Tambah jenis sampah';
+    field('f4CatalogName').value=item?.nama||'';
+    field('f4CatalogCategory').value=['Kertas','Plastik','Logam','Campuran','Lainnya'].includes(item?.kelompok)?item.kelompok:(item?'Lainnya':'');
+    const code=field('f4CatalogCode');code.value=item?.kode||'';code.readOnly=editing;code.required=!editing;
+    field('f4CatalogReference').value=editing?item.acuan:'';
+    field('f4CatalogRate').value=editing&&item.tarif>0?item.tarif:'';
+    const effective=field('f4CatalogEffective'),today=bankLocalToday();effective.min=today;effective.value=today;effective.readOnly=!editing;
+    field('f4CatalogActive').checked=!editing||item.status==='Aktif';
+    const status=field('f4CatalogStatus'),save=field('f4CatalogSave'),cancel=field('f4CatalogCancel');
+    status.textContent='';save.disabled=false;cancel.disabled=false;
+    let busy=false;
+    cancel.onclick=()=>{if(!busy)dialog.close()};
+    dialog.oncancel=e=>{if(busy)e.preventDefault()};
+    form.onsubmit=async e=>{
+      e.preventDefault();if(busy||!form.reportValidity())return;
+      const payload={...(editing?{itemId:item.itemId||('waste:'+item.kode)}:{code:code.value.trim()}),
+        name:field('f4CatalogName').value.trim(),category:field('f4CatalogCategory').value,
+        referencePriceRp:Number(field('f4CatalogReference').value),priceRpPerKg:Number(field('f4CatalogRate').value),
+        effectiveFrom:effective.value,active:field('f4CatalogActive').checked};
+      busy=true;save.disabled=cancel.disabled=true;status.textContent='Menyimpan…';
+      try{
+        await call('bsSaveCatalogItem',token,payload);
+        setCatalog=[];saleCatalog=[];
+        dialog.close();await loadMaster();
+      }catch(error){status.textContent=error.message||'Barang gagal disimpan.'}
+      finally{busy=false;save.disabled=cancel.disabled=false}
+    };
+    if(!dialog.open)dialog.showModal();
   }
   async function editTarif(b){const raw=await __f4.window.f4UiDialog.prompt('Tarif SETORAN WARGA untuk '+b.nama+' (Rp per kg). Harga acuan lapak '+rupiah(b.acuan)+'.',b.tarif>0?(0,__f4.globals.String)(b.tarif):'');if(raw===null)return;const rate=(0,__f4.globals.Number)(raw);if(!__f4.globals.Number.isSafeInteger(rate)||rate<=0){__f4.window.f4UiDialog.alert('Masukkan tarif positif dalam rupiah bulat.');return;}if(!await __f4.window.f4UiDialog.confirm('Simpan tarif '+b.nama+' sebesar '+rupiah(rate)+'/kg? Tarif setoran yang sudah dicatat tidak berubah.'))return;try{await call('bsV5SimpanTarif',token,b.kode,rate);await loadMaster();note('dashNotice','Tarif '+b.nama+' berhasil disimpan.');}catch(e){note('dashNotice','Gagal menyimpan tarif: '+(e.message||e),true);}}
   async function editSetoran(r){

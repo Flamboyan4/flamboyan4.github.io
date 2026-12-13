@@ -742,9 +742,10 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    return orderCatalog(catalog).map(item=>({kode:item.code||item.kode||(0,__f4.globals.String)(item.id||'').replace(/^waste:/,''),
     kodeLaporan:codeByItem.get((0,__f4.globals.String)(item.id||'')),
     nama:item.name||item.nama,kelompok:itemCategory(item.name||item.nama,item.category||item.kelompok),
-    acuan:number(item.reference_price_rp??item.acuan??number(item.priceRpPerKg)*2),
-    tarif:number(item.priceRpPerKg??item.tarif),
-    status:item.active===false?'Nonaktif':'Aktif'}));
+    itemId:String(item.id||''),acuan:number(item.reference_price_rp??item.acuan??number(item.priceRpPerKg)*2),
+    acuanTersimpan:item.reference_price_rp!=null,tarif:number(item.priceRpPerKg??item.tarif),
+    tanggalTarif:item.effectiveFrom||'',tarifBerikut:item.nextEffectiveFrom||'',
+    status:item.active===false||Number(item.active)===0?'Nonaktif':'Aktif'}));
   }
  };
  __f4.window.__f4BankDemoCall=(name,args=[])=>{
