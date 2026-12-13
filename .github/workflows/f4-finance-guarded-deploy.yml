@@ -55,6 +55,7 @@ jobs:
           node --check portal-live/home-legacy.js
           node --check portal-live/resident-agenda.js
           node .github/scripts/test-bank-weighing-schedule.mjs
+          node .github/scripts/test-bank-history-order.mjs
           node .github/scripts/test-rt-funding.mjs
           node .github/scripts/test-wallet-period.mjs
           node .github/scripts/test-advance-cash-recognition.mjs

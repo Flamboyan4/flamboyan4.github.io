@@ -475,11 +475,11 @@ async function adminBank(db, url) {
       (SELECT sold_on FROM waste_sales s WHERE s.batch_id=d.batch_id AND s.status='terkonfirmasi' ORDER BY s.sold_on DESC LIMIT 1) AS sold_on
       FROM waste_deposits d JOIN members m ON m.id=d.member_id
       LEFT JOIN households h ON h.id=m.household_id
-      ORDER BY d.deposited_on DESC,d.id DESC LIMIT ?`,
+      ORDER BY d.deposited_on DESC,d.rowid DESC LIMIT ?`,
     sales: `SELECT s.id,s.batch_id,s.sold_on,s.buyer_name,s.amount_gross_rp,s.amount_received_rp,s.status,
       COALESCE(r.receipt_no,'') AS receipt_no,COALESCE(r.evidence_url,'') AS evidence_url
       FROM waste_sales s LEFT JOIN waste_sale_receipts r ON r.sale_id=s.id
-      ORDER BY s.sold_on DESC,s.id DESC LIMIT ?`,
+      ORDER BY s.sold_on DESC,s.rowid DESC LIMIT ?`,
     ledger: `SELECT id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note FROM waste_savings_ledger ORDER BY transaction_on DESC,id DESC LIMIT ?`,
     allocations: `SELECT a.id,a.batch_id,b.label AS batchLabel,b.status AS batchStatus,a.received_rp AS receivedRp,a.citizen_rights_rp AS citizenRightsRp,a.reserve_rp AS reserveRp,a.neighborhood_rp AS neighborhoodRp,a.operation_rp AS operationRp,a.adjustment_rp AS adjustmentRp,a.created_at FROM waste_allocations a JOIN waste_batches b ON b.id=a.batch_id WHERE b.status='disahkan' ORDER BY a.created_at DESC,a.id DESC LIMIT ?`,
     savings: `SELECT s.member_id,m.display_name AS memberName,h.house_code AS houseCode,COALESCE(SUM(CASE WHEN kind IN ('kredit','koreksi_kredit') THEN s.amount_rp ELSE -s.amount_rp END),0) AS balanceRp FROM waste_savings_ledger s JOIN members m ON m.id=s.member_id LEFT JOIN households h ON h.id=m.household_id GROUP BY s.member_id ORDER BY m.display_name LIMIT ?`,
