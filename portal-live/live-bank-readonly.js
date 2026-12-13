@@ -11,6 +11,11 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
  // Identitas kategori barang digunakan lintas beranda, tarif, dan laporan.
  const itemCategory=(name,category)=>/duplex|dupleks?/i.test((0,__f4.globals.String)(name||''))?'Kertas':(0,__f4.globals.String)(category||'Lainnya');
  __f4.window.f4BankItemCategory=itemCategory;
+ // Match the category order in Master Barang and the weighing worksheet.
+ // Retain catalog order within each group, so all input dropdowns agree.
+ const categoryRank=value=>({kertas:0,plastik:1,logam:2,campuran:3,umum:3})[String(value||'').trim().toLowerCase()]??4;
+ const orderCatalog=items=>[...items].sort((a,b)=>categoryRank(itemCategory(a.name||a.nama,a.category||a.kelompok))-categoryRank(itemCategory(b.name||b.nama,b.category||b.kelompok)));
+ __f4.window.f4BankOrderCatalog=orderCatalog;
  const bankWasteCodes=catalog=>{
   const codeBase=name=>{
     const value=(0,__f4.globals.String)(name||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
@@ -734,7 +739,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    const r=await get('/api/v2/admin/bank/catalog');
    const catalog=onlyArray(r);
    const {codeByItem}=bankWasteCodes(catalog);
-   return catalog.map(item=>({kode:item.code||item.kode||(0,__f4.globals.String)(item.id||'').replace(/^waste:/,''),
+   return orderCatalog(catalog).map(item=>({kode:item.code||item.kode||(0,__f4.globals.String)(item.id||'').replace(/^waste:/,''),
     kodeLaporan:codeByItem.get((0,__f4.globals.String)(item.id||'')),
     nama:item.name||item.nama,kelompok:itemCategory(item.name||item.nama,item.category||item.kelompok),
     acuan:number(item.reference_price_rp??item.acuan??number(item.priceRpPerKg)*2),

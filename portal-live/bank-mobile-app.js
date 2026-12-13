@@ -2222,7 +2222,8 @@ async function loadOwnCatalog(){
   const status=$("f4BankOwnStatus");if(status)status.textContent="Memuat jenis barang...";
   try{
    const result=await api("/api/v2/admin/bank/catalog");
-   ownCatalog=(result.data||[]).filter(x=>(0,__f4.globals.Number)(x.active)===1)
+   const active=(result.data||[]).filter(x=>(0,__f4.globals.Number)(x.active)===1);
+   ownCatalog=__f4.window.f4BankOrderCatalog(active)
     .map(x=>({id:(0,__f4.globals.String)(x.id),name:x.name,priceRpPerKg:(0,__f4.globals.Number)(x.priceRpPerKg)||0}));if(status)status.textContent="";
   }catch(error){if(status)status.textContent="Jenis barang belum tersedia: "+error.message;return;}
  }
