@@ -8717,18 +8717,20 @@ async function residentFamilyApi(request,env,who) {
  if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resident_family_profiles'").first())return safeError("Database profil keluarga belum siap.",503);
  if(request.method==="GET"){
   const result=await db.prepare("SELECT household_id,profile_json,revision,updated_at FROM resident_family_profiles").all();
-  return reply({ok:true,version:1,property_usage:true,property_education:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
+  return reply({ok:true,version:1,property_usage:true,property_education:true,employment_fields:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
  }
  if(request.method!=="POST")return safeError("Metode tidak didukung.",405);
  let data;try{data=await requestJson(request)}catch{return safeError("Data tidak valid.",400)}
  const validObject=v=>v&&typeof v==="object"&&!Array.isArray(v);
  const clean=(v,max)=>{if(v===undefined||v===null)return "";if(typeof v!=="string"||v.length>max)throw Error("Panjang atau jenis kolom tidak valid.");return v.trim()};
+ const employmentStatuses=["PNS / ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Ibu rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
  const person=(v,child=false)=>{
   if(!validObject(v))throw Error("Data anggota keluarga tidak valid.");
   const name=clean(v.name,160),dob=clean(v.dob,10),gender=clean(v.gender,1);
   if(dob&&(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||!Number.isFinite(Date.parse(dob))||new Date(dob).toISOString().slice(0,10)!==dob||dob<"1900-01-01"||dob>new Date().toISOString().slice(0,10)))throw Error("Tanggal lahir tidak valid.");
   if(gender&&!["L","P"].includes(gender))throw Error("Jenis kelamin tidak valid.");
-  const out={name,dob,gender,job:clean(v.job,120),phone:clean(v.phone,40),education:clean(v.education,120)};
+  const jobStatus=clean(v.job_status,60);if(jobStatus&&!employmentStatuses.includes(jobStatus))throw Error('Status pekerjaan tidak valid.');
+  const out={name,dob,gender,job:clean(v.job,120),job_status:jobStatus,phone:clean(v.phone,40),education:clean(v.education,120)};
   if(!name&&Object.values(out).some(Boolean))throw Error("Nama anggota keluarga wajib diisi.");
   if(child&&!name)throw Error("Nama anak/anggota wajib diisi.");
   return out;
@@ -8749,12 +8751,14 @@ async function residentFamilyApi(request,env,who) {
   const purposeName=clean(p.purpose_name,160),responsibleName=clean(p.responsible_name,160),responsiblePhone=clean(p.responsible_phone,40);
   const special=purpose!=="Tempat tinggal"&&purpose!=="Rumah kosong";
   if(special&&!purposeName)throw Error("Isi nama fasilitas atau peruntukan.");
+  const hasEmployment=p.employment_version===1;
+  if(!hasEmployment&&rev>0){const prior=await db.prepare('SELECT profile_json FROM resident_family_profiles WHERE household_id=?').bind(id).first();if(prior&&JSON.parse(prior.profile_json).employment_version===1)return safeError('Muat ulang halaman agar status pekerjaan tidak tertimpa.',409);}
   if(!hasPurpose&&rev>0){
    const prior=await db.prepare("SELECT profile_json FROM resident_family_profiles WHERE household_id=?").bind(id).first();
    if(prior&&Object.prototype.hasOwnProperty.call(JSON.parse(prior.profile_json),"purpose"))return safeError("Muat ulang halaman agar data peruntukan rumah tidak tertimpa.",409);
   }
   if(!Array.isArray(p.children)||p.children.length>40||!Array.isArray(p.others)||p.others.length>40)throw Error("Daftar anggota tidak valid (maksimal 40 per kelompok).");
-  profile={status,...(hasPurpose?{purpose,inhabited,purpose_name:special?purposeName:"",responsible_name:special?responsibleName:"",responsible_phone:special?responsiblePhone:""}:{}),husband:person(p.husband),wife:person(p.wife),children:p.children.map(v=>person(v,true)),others:p.others.map(v=>({...person(v,true),relation:clean(v.relation,80)})),owner_name:clean(p.owner_name,160),owner_phone:clean(p.owner_phone,40),emergency:clean(p.emergency,160),note:clean(p.note,1000)};
+  profile={status,...(hasEmployment?{employment_version:1}:{}),...(hasPurpose?{purpose,inhabited,purpose_name:special?purposeName:"",responsible_name:special?responsibleName:"",responsible_phone:special?responsiblePhone:""}:{}),husband:person(p.husband),wife:person(p.wife),children:p.children.map(v=>person(v,true)),others:p.others.map(v=>({...person(v,true),relation:clean(v.relation,80)})),owner_name:clean(p.owner_name,160),owner_phone:clean(p.owner_phone,40),emergency:clean(p.emergency,160),note:clean(p.note,1000)};
   const hasPeople=profile.husband.name||profile.wife.name||profile.children.length||profile.others.length;
   if(!inhabited&&hasPeople)throw Error("Rumah tidak dihuni tidak boleh memiliki anggota penghuni.");
   if(inhabited&&!hasPeople)throw Error("Isi minimal satu nama penghuni.");

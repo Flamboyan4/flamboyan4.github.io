@@ -895,7 +895,21 @@ async function openPayerDirectory(){
 }
 
 const familyEndpoint='/api/v2/admin/resident-families';
-const familyBlank=()=>({name:'',job:'',phone:'',dob:'',gender:'',education:''});
+const familyBlank=()=>({name:'',job:'',job_status:'',phone:'',dob:'',gender:'',education:''});
+const familyJobStatuses=["PNS / ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Ibu rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
+const familyJobKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
+const familyJobAliases=new Map(Object.entries({'pns':'PNS / ASN','asn':'PNS / ASN','pegawai negeri':'PNS / ASN','tni':'TNI / Polri','polri':'TNI / Polri','bumn':'Karyawan BUMN / BUMD','bumd':'Karyawan BUMN / BUMD','pegawai swasta':'Karyawan swasta','karyawan':'Pegawai (belum spesifik)','pegawai':'Pegawai (belum spesifik)','wiraswasta':'Wiraswasta','wirausaha':'Wiraswasta','freelancer':'Freelance','pekerja lepas':'Freelance','irt':'Ibu rumah tangga','pelajar':'Pelajar / Mahasiswa','mahasiswa':'Pelajar / Mahasiswa','pensiun':'Pensiunan','belum bekerja':'Tidak bekerja'}));
+const familyProfessionAliases=new Map(Object.entries({'satpam':'Satpam / Security','security':'Satpam / Security','satuan pengamanan':'Satpam / Security','petugas keamanan':'Satpam / Security','satpam / security':'Satpam / Security','graphic designer':'Graphic Designer','desainer grafis':'Graphic Designer','desain grafis':'Graphic Designer','grafik desainer':'Graphic Designer'}));
+const familyJobInfo=p=>{
+ const raw=String(p?.job||'').trim(),key=familyJobKey(raw);
+ const generic=familyJobStatuses.find(v=>familyJobKey(v)===key)||familyJobAliases.get(key)||'';
+ return {status:p?.job_status||generic,profession:generic?'':raw};
+};
+const familyProfession=v=>familyProfessionAliases.get(familyJobKey(v))||String(v||'').trim().replace(/\s+/g,' ');
+const familyChildActivity=c=>{const edu=(c.education||'').trim(),j=familyJobInfo(c);
+ return /^tidak bekerja$/i.test(edu)?'Tidak bekerja':/^kerja$/i.test(edu)?'Kerja':/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(edu)?'Belum sekolah':edu?'Sekolah':j.status==='Tidak bekerja'?'Tidak bekerja':j.profession||j.status&& !['Ibu rumah tangga','Pelajar / Mahasiswa','Pensiunan','Tidak ingin menyebutkan'].includes(j.status)?'Kerja':'Belum diisi';
+};
+const familyProfessionSeeds=['Satpam / Security','Guru','Teknisi','Graphic Designer','Pengemudi','Perawat','Dokter','Pedagang','Programmer','Tukang listrik','Tukang bangunan','Akuntan'];
 const familyMembers=p=>p?[p.husband,p.wife,...p.children,...p.others].filter(v=>v?.name):[];
 const familyStatus=['Pemilik rumah','Penyewa / Kontrak','Penghuni lainnya','Rumah kosong'];
 const familyPurposes=['Tempat tinggal','Fasilitas pendidikan','Fasilitas lingkungan','Tempat usaha','Rumah kosong','Lainnya'];
@@ -903,7 +917,7 @@ const familyPurpose=p=>p?.purpose||(p?.status==='Rumah kosong'?'Rumah kosong':'T
 const familyInhabited=p=>!!p&&(typeof p.inhabited==='boolean'?p.inhabited:p.status!=='Rumah kosong');
 const familySpecial=purpose=>purpose!=='Tempat tinggal'&&purpose!=='Rumah kosong';
 const familyDisplayUse=p=>!p?'Belum diisi':familySpecial(familyPurpose(p))?[p.purpose_name||familyPurpose(p),familyInhabited(p)?p.status:'Tidak dihuni'].filter(Boolean).join(' · '):p.status||familyPurpose(p);
-function familyForm(house,record,educationReady=false){
+function familyForm(house,record,educationReady=false,professionSuggestions=[]){
  if(role!=='superadmin')return;
  const existing=record?.profile;
  const p=existing||{status:'',husband:familyBlank(),wife:familyBlank(),children:[],others:[],owner_name:house.nama_pemilik||'',owner_phone:house.kontak_pemilik||'',emergency:'',note:''};
@@ -911,6 +925,7 @@ function familyForm(house,record,educationReady=false){
  const popup=__f4.window.f4MountAdminFormPopup?.(form,'Profil rumah · '+house.rumah);if(!popup)return;
  popup.panel.classList.add('sa-family-panel');
  const grid=el('div',undefined,'f4-admin-fields');form.append(grid);
+ const listId='f4-family-profession-options';const suggestions=el('datalist');suggestions.id=listId;for(const value of professionSuggestions){const option=el('option');option.value=value;suggestions.append(option)}form.append(suggestions);
  const line=(parent,...fields)=>{const r=el('div',undefined,'sa-form-row');r.append(...fields);parent.append(r);return r};
  const field=(label,val='',type='text',options=null,required=false)=>{
   const wrap=el('label'),input=el(options?'select':type==='textarea'?'textarea':'input');
@@ -937,35 +952,35 @@ function familyForm(house,record,educationReady=false){
  const person=(parent,title,initial,child=false,other=false)=>{
   const block=el('section',undefined,'sa-family-person');parent.append(block);
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
-  const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Pekerjaan',initial.job),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
-  name.wrap.classList.add('sa-family-name');dob.wrap.classList.add('sa-family-date');gender.wrap.classList.add('sa-family-gender');job.wrap.classList.add('sa-family-job');phone.wrap.classList.add('sa-family-phone');
+  const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Profesi (opsional)',familyJobInfo(initial).profession),jobStatus=field('Status pekerjaan',familyJobInfo(initial).status,'text',familyJobStatuses.map(v=>[v,v])),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
+  name.wrap.classList.add('sa-family-name');dob.wrap.classList.add('sa-family-date');gender.wrap.classList.add('sa-family-gender');job.wrap.classList.add('sa-family-job');jobStatus.wrap.classList.add('sa-family-job-status');job.input.setAttribute('list',listId);job.input.maxLength=120;phone.wrap.classList.add('sa-family-phone');
   const fields=line(block,name.wrap,dob.wrap,gender.wrap);fields.classList.add('sa-family-person-fields');if(other){relation.wrap.classList.add('sa-family-relation');fields.append(relation.wrap)}
-  let childStatus=null,schoolLevel=null;
+  let childStatus=null,schoolLevel=null;const workRow=el('div',undefined,'sa-form-row sa-family-work-row');workRow.append(jobStatus.wrap,job.wrap);
   if(child&&!other){
    const previousEducation=(initial.education||'').trim(),levels=['PAUD','TK','SD','SMP','SMA','Kuliah'];
    const noSchool=/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(previousEducation);
    const previousLevel=levels.find(v=>v.toLowerCase()===previousEducation.toLowerCase());
-   const working=!!(initial.job||'').trim()||/^kerja$/i.test(previousEducation);
-   const initialStatus=/^tidak bekerja$/i.test(previousEducation)?'Tidak bekerja':working?'Kerja':noSchool?'Belum sekolah':previousEducation?'Sekolah':'';
+   const oldActivity=familyChildActivity(initial);
+   const initialStatus=oldActivity==='Belum diisi'?'':oldActivity;
    const initialLevel=initialStatus==='Sekolah'?(previousLevel||previousEducation):'';
    const levelOptions=levels.map(v=>[v,v]);
    if(initialLevel&&!levels.includes(initialLevel))levelOptions.push([initialLevel,initialLevel+' (data lama)']);
    childStatus=field('Status anak',initialStatus,'text',[['Belum sekolah','Belum sekolah'],['Sekolah','Sekolah'],['Kerja','Kerja'],['Tidak bekerja','Tidak bekerja']]);
    schoolLevel=field('Jenjang pendidikan',initialLevel,'text',levelOptions);
    childStatus.wrap.classList.add('sa-family-activity');schoolLevel.wrap.classList.add('sa-family-level');
-   fields.classList.add('sa-family-child-fields');fields.append(childStatus.wrap,schoolLevel.wrap,job.wrap,phone.wrap);
+   fields.classList.add('sa-family-child-fields');fields.append(childStatus.wrap,schoolLevel.wrap,phone.wrap);block.append(workRow);
    const syncChild=()=>{
     const v=childStatus.input.value;
     schoolLevel.wrap.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
-    job.wrap.hidden=v!=='Kerja';job.input.required=v==='Kerja';
+    workRow.hidden=v!=='Kerja';job.input.required=false;jobStatus.input.required=false;
     phone.wrap.hidden=v!=='Kerja'&&!phone.input.value.trim();
    };
    childStatus.input.addEventListener('change',syncChild);syncChild();
-  }else fields.append(job.wrap,phone.wrap);
+  }else{fields.append(phone.wrap);block.append(workRow)}
   return {block,header,read:()=>{
    const activity=childStatus?.input.value;
    return {name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,
-    job:childStatus&&activity!=='Kerja'?'':job.input.value.trim(),phone:phone.input.value.trim(),
+    job:childStatus&&activity!=='Kerja'?'':job.input.value.trim(),job_status:childStatus&&activity!=='Kerja'?'':jobStatus.input.value,phone:phone.input.value.trim(),
     education:childStatus?(activity==='Sekolah'?schoolLevel.input.value:activity||''):education.input.value.trim(),
     ...(other?{relation:relation.input.value.trim()}:{})};
   }};
@@ -1007,7 +1022,7 @@ function familyForm(house,record,educationReady=false){
    let accepted=false;try{accepted=await __f4.window.f4UiDialog.confirm('Peruntukan ini tidak dihuni. Daftar anggota keluarga pada profil rumah akan dihapus jika disimpan. Lanjutkan?',{danger:true})}finally{save.disabled=false}
    if(!accepted||!form.isConnected||active!=='residents')return;
   }
-  const profile={purpose:use,inhabited:live,purpose_name:special?purposeName.input.value.trim():'',responsible_name:special?responsible.input.value.trim():'',responsible_phone:special?responsiblePhone.input.value.trim():'',status:live?status.input.value:use==='Rumah kosong'?'Rumah kosong':'',husband:live?peopleDraft.husband:familyBlank(),wife:live?peopleDraft.wife:familyBlank(),children:live?peopleDraft.children:[],others:live?peopleDraft.others:[],owner_name:owner.input.value.trim(),owner_phone:ownerPhone.input.value.trim(),emergency:emergency.input.value.trim(),note:note.input.value.trim()};
+  const profile={employment_version:1,purpose:use,inhabited:live,purpose_name:special?purposeName.input.value.trim():'',responsible_name:special?responsible.input.value.trim():'',responsible_phone:special?responsiblePhone.input.value.trim():'',status:live?status.input.value:use==='Rumah kosong'?'Rumah kosong':'',husband:live?peopleDraft.husband:familyBlank(),wife:live?peopleDraft.wife:familyBlank(),children:live?peopleDraft.children:[],others:live?peopleDraft.others:[],owner_name:owner.input.value.trim(),owner_phone:ownerPhone.input.value.trim(),emergency:emergency.input.value.trim(),note:note.input.value.trim()};
   save.disabled=true;form.dataset.f4Saving='1';message.textContent='Menyimpan…';
   try{const res=await (0,__f4.globals.fetch)(API+familyEndpoint,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({household_id:house.household_id,revision:record?.revision||0,profile})});const result=await res.json();if(!res.ok||result.ok!==true)throw Error(result.error||'Gagal menyimpan profil.');if(form.isConnected&&active==='residents'){popup.close(true);await openWarga()}}
   catch(e){message.textContent='Gagal menyimpan: '+safe(e)}finally{save.disabled=false;delete form.dataset.f4Saving}
@@ -1016,31 +1031,32 @@ function familyForm(house,record,educationReady=false){
 }
 function familySummary(houses,profiles){
  const recorded=houses.map(h=>profiles.get(h.household_id)?.profile).filter(Boolean);
- const inhabitedProfiles=recorded.filter(familyInhabited),people=inhabitedProfiles.flatMap(familyMembers),age={'Bayi (<1 tahun)':0,'Balita (1–4 tahun)':0,'Anak-anak (5–12 tahun)':0,'Remaja (13–17 tahun)':0,'Dewasa (18–59 tahun)':0,'Lansia (60+ tahun)':0,'Usia belum diketahui':0},jobs=new Map();
+ const inhabitedProfiles=recorded.filter(familyInhabited),people=inhabitedProfiles.flatMap(familyMembers),age={'Bayi (<1 tahun)':0,'Balita (1–4 tahun)':0,'Anak-anak (5–12 tahun)':0,'Remaja (13–17 tahun)':0,'Dewasa (18–59 tahun)':0,'Lansia (60+ tahun)':0,'Usia belum diketahui':0},jobs=new Map(),employment=new Map();
  let adultJobUnknown=0;
  for(const person of people){
-  const job=(person.job||'').trim().replace(/\s+/g,' '),jobKey=job.toLocaleLowerCase('id');
+  const info=familyJobInfo(person),job=familyProfession(info.profession),jobKey=familyJobKey(job);
   if(job){const entry=jobs.get(jobKey)||[job,0];entry[1]++;jobs.set(jobKey,entry)}
   const b=person.dob?new Date(person.dob+'T00:00:00'):null,n=new Date();
   let a=b?n.getFullYear()-b.getFullYear()-(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())?1:0):NaN;
   age[!Number.isFinite(a)||a<0?'Usia belum diketahui':a<1?'Bayi (<1 tahun)':a<5?'Balita (1–4 tahun)':a<13?'Anak-anak (5–12 tahun)':a<18?'Remaja (13–17 tahun)':a<60?'Dewasa (18–59 tahun)':'Lansia (60+ tahun)']++;
-  if(a>=18&&!job&&!person.education)adultJobUnknown++;
+  const edu=familyJobKey(person.education);const inferred=edu==='tidak bekerja'?'Tidak bekerja':/^(paud|tk|sd|smp|sma|kuliah)$/i.test(edu)?'Pelajar / Mahasiswa':'';const employmentStatus=info.status||inferred;
+  if(employmentStatus)employment.set(employmentStatus,(employment.get(employmentStatus)||0)+1);else if(a>=18){adultJobUnknown++;employment.set('Belum diisi (usia 18+)',(employment.get('Belum diisi (usia 18+)')||0)+1)}
  }
- return {houses:houses.length,recorded:recorded.length,kk:inhabitedProfiles.length,people:people.length,male:people.filter(p=>p.gender==='L').length,female:people.filter(p=>p.gender==='P').length,unknown:people.filter(p=>!p.gender).length,status:familyStatus.map(s=>[s+' (unit)',recorded.filter(p=>p.status===s).length]),occupancy:familyStatus.filter(s=>s!=='Rumah kosong').map(s=>[s+' (jiwa)',inhabitedProfiles.filter(p=>p.status===s).flatMap(familyMembers).length]),purpose:familyPurposes.map(v=>[v+' (unit)',recorded.filter(p=>familyPurpose(p)===v).length]),mixed:recorded.filter(p=>familySpecial(familyPurpose(p))&&familyInhabited(p)).length,childActivity:['Belum sekolah','Sekolah','Kerja','Tidak bekerja','Belum diisi'].map(v=>[v,inhabitedProfiles.flatMap(p=>p.children).filter(c=>{const edu=(c.education||'').trim();const activity=/^tidak bekerja$/i.test(edu)?'Tidak bekerja':c.job||/^kerja$/i.test(edu)?'Kerja':/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(edu)?'Belum sekolah':edu?'Sekolah':'Belum diisi';return activity===v}).length]),age:Object.entries(age),adultJobUnknown,jobs:[...jobs.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id'))};
+ return {houses:houses.length,recorded:recorded.length,kk:inhabitedProfiles.length,people:people.length,male:people.filter(p=>p.gender==='L').length,female:people.filter(p=>p.gender==='P').length,unknown:people.filter(p=>!p.gender).length,status:familyStatus.map(s=>[s+' (unit)',recorded.filter(p=>p.status===s).length]),occupancy:familyStatus.filter(s=>s!=='Rumah kosong').map(s=>[s+' (jiwa)',inhabitedProfiles.filter(p=>p.status===s).flatMap(familyMembers).length]),purpose:familyPurposes.map(v=>[v+' (unit)',recorded.filter(p=>familyPurpose(p)===v).length]),mixed:recorded.filter(p=>familySpecial(familyPurpose(p))&&familyInhabited(p)).length,childActivity:['Belum sekolah','Sekolah','Kerja','Tidak bekerja','Belum diisi'].map(v=>[v,inhabitedProfiles.flatMap(p=>p.children).filter(c=>familyChildActivity(c)===v).length]),age:Object.entries(age),adultJobUnknown,employment:[...employment].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id')),jobs:[...jobs.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id'))};
 }
 function familyReportRows(houses,profiles){
- const sum=familySummary(houses,profiles),summary=[['Keterangan','Jumlah'],['Unit rumah',sum.houses],['Profil terisi',sum.recorded],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people],['Laki-laki',sum.male],['Perempuan',sum.female],['Jenis kelamin belum diisi',sum.unknown],['Profil belum diisi',sum.houses-sum.recorded],...sum.status,...sum.occupancy,...sum.purpose,['Fasilitas/usaha/lainnya yang juga dihuni (unit)',sum.mixed],...sum.age,...sum.childActivity.map(([k,v])=>['Status anak: '+k,v]),['Pekerjaan belum diisi (usia 18+)',sum.adultJobUnknown]];
+ const sum=familySummary(houses,profiles),summary=[['Keterangan','Jumlah'],['Unit rumah',sum.houses],['Profil terisi',sum.recorded],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people],['Laki-laki',sum.male],['Perempuan',sum.female],['Jenis kelamin belum diisi',sum.unknown],['Profil belum diisi',sum.houses-sum.recorded],...sum.status,...sum.occupancy,...sum.purpose,['Fasilitas/usaha/lainnya yang juga dihuni (unit)',sum.mixed],...sum.age,...sum.childActivity.map(([k,v])=>['Status anak: '+k,v]),...sum.employment.map(([k,v])=>['Status pekerjaan: '+k,v])];
  const units=[['No','Rumah','Status hunian','Nama kepala keluarga','Jumlah jiwa','Pemilik rumah','Kontak pemilik','Kontak darurat','Keterangan','Peruntukan rumah','Nama fasilitas / peruntukan','Dihuni','Penanggung jawab','Kontak penanggung jawab']];
- const members=[['No','Rumah','Hubungan','Nama lengkap','Jenis kelamin','Tanggal lahir','Pekerjaan','Kontak','Sekolah / pendidikan']];
+ const members=[['No','Rumah','Hubungan','Nama lengkap','Jenis kelamin','Tanggal lahir','Status pekerjaan','Profesi','Kontak','Sekolah / pendidikan']];
  for(const h of houses){const p=profiles.get(h.household_id)?.profile;units.push([units.length,h.rumah,p? p.status||'Tidak dihuni':'Belum diisi',p?.husband?.name||p?.wife?.name||'',p?familyMembers(p).length:'',p?.owner_name||'',p?.owner_phone||'',p?.emergency||'',p?.note||'',p?familyPurpose(p):'',p?.purpose_name||'',p?(familyInhabited(p)?'Ya':'Tidak'):'',p?.responsible_name||'',p?.responsible_phone||'']);if(!familyInhabited(p))continue;
   const people=[[p.husband,'Suami / kepala keluarga'],[p.wife,'Istri'],...p.children.map(v=>[v,'Anak']),...p.others.map(v=>[v,v.relation||'Penghuni lain'])];
-  for(const [v,r] of people)if(v?.name)members.push([members.length,h.rumah,r,v.name,v.gender==='L'?'Laki-laki':v.gender==='P'?'Perempuan':'',v.dob,v.job,v.phone,v.education]);
+  for(const [v,r] of people)if(v?.name)members.push([members.length,h.rumah,r,v.name,v.gender==='L'?'Laki-laki':v.gender==='P'?'Perempuan':'',v.dob,familyJobInfo(v).status,familyProfession(familyJobInfo(v).profession),v.phone,v.education]);
  }
- return {summary,units,members,jobs:[['Pekerjaan','Jumlah'],...sum.jobs]};
+ return {summary,units,members,employment:[['Status pekerjaan','Jumlah'],...sum.employment],jobs:[['Profesi','Jumlah'],...sum.jobs]};
 }
 async function familyExcel(houses,profiles){
  const Zip=window.JSZip;if(!Zip)throw Error('Mesin Excel belum tersedia.');
- const zip=new Zip(),data=familyReportRows(houses,profiles),sheets=[['Ringkasan',data.summary],['Rumah',data.units],['Anggota keluarga',data.members],['Pekerjaan',data.jobs]];
+ const zip=new Zip(),data=familyReportRows(houses,profiles),sheets=[['Ringkasan',data.summary],['Rumah',data.units],['Anggota keluarga',data.members],['Status pekerjaan',data.employment],['Profesi',data.jobs]];
  const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships',decl='<?xml version="1.0" encoding="UTF-8"?>';
  zip.file('[Content_Types].xml',decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>');
@@ -1072,20 +1088,21 @@ async function openWarga(){
   const houses=[...new Map(residentRows.filter(r=>r.household_id).map(r=>[r.household_id,r])).values()];
   const profiles=new Map(families.profiles.map(r=>[r.household_id,r]));
   const sum=familySummary(houses,profiles);
+  const suggestions=[...new Map([...familyProfessionSeeds,...sum.jobs.map(r=>r[0])].map(v=>[familyJobKey(v),v])).values()].sort((a,b)=>a.localeCompare(b,'id'));
   for(const [name,n,icon] of [['Unit rumah',sum.houses,'houses'],['KK tercatat',sum.kk,'accounts'],['Jiwa tercatat',sum.people,'personal']]){const c=el('div',undefined,'sa-census-stat'),glyph=el('span',undefined,'sa-census-glyph'),copy=el('div');glyph.append(saSidebarIcon(icon));copy.append(el('small',name),el('strong',n));c.append(glyph,copy);summary.append(c)}
   const track=el('progress');track.max=Math.max(1,sum.houses);track.value=sum.recorded;track.setAttribute('aria-label','Kelengkapan profil keluarga');progress.append(el('span',sum.recorded+' dari '+sum.houses+' rumah sudah didata'),track,el('strong',sum.houses?Math.round(100*sum.recorded/sum.houses)+'%':'0%'));
   const decorate=(control,key)=>{control.prepend(saSidebarIcon(key));return control};
- const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Peruntukan rumah',[['Peruntukan','Jumlah'],...sum.purpose,['Juga dihuni',sum.mixed]]],['Status anak',[['Status','Jumlah'],...sum.childActivity]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Pekerjaan',[...data.jobs,['Belum diisi (usia 18+)',sum.adultJobUnknown]]]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action sa-action-primary');decorate(report,'censusReport');
+ const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Peruntukan rumah',[['Peruntukan','Jumlah'],...sum.purpose,['Juga dihuni',sum.mixed]]],['Status anak',[['Status','Jumlah'],...sum.childActivity]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Status pekerjaan',data.employment],['Profesi warga',data.jobs]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action sa-action-primary');decorate(report,'censusReport');
   const excel=button('Excel',async()=>{excel.disabled=true;try{await familyExcel(houses,profiles)}catch(e){info.textContent=safe(e)}finally{excel.disabled=false}},'sa-action');
   const pdf=button('Unduh PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');decorate(excel,'censusExcel');decorate(pdf,'censusPrint');tools.append(report,excel,pdf);bar.append(tools);
   const render=()=>{const q=search.value.trim().toLocaleLowerCase('id');list.replaceChildren();const wrap=el('div',undefined,'sa-resident-scroll'),table=el('table',undefined,'sa-resident-grid sa-family-grid'),head=el('thead'),hr=el('tr'),body=el('tbody');
    for(const v of ['No','Rumah','Kepala keluarga','Jiwa','Status / peruntukan','Aksi'])hr.append(el('th',v,v==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
    let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
     const tr=el('tr');tr.append(el('td',++n,'f4-admin-row-no'),el('td',h.rumah||'—'),el('td',p?.husband?.name||p?.wife?.name||p?.others?.[0]?.name||'—'),el('td',p?people.length:'—'),el('td',familyDisplayUse(p)));
-    const action=el('td');const edit=decorate(button(p?'Profil':'Isi profil',()=>familyForm(h,record,families.property_education===true),'sa-census-row-action '+(p?'is-recorded':'is-unrecorded')),p?'censusEdit':'censusAdd');edit.setAttribute('aria-label',(p?'Edit profil ':'Isi profil ')+h.rumah);edit.title=(p?'Edit profil ':'Isi profil ')+h.rumah;if(families.property_usage!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);tr.append(action);body.append(tr);
+    const action=el('td');const edit=decorate(button(p?'Profil':'Isi profil',()=>familyForm(h,record,families.property_education===true,suggestions),'sa-census-row-action '+(p?'is-recorded':'is-unrecorded')),p?'censusEdit':'censusAdd');edit.setAttribute('aria-label',(p?'Edit profil ':'Isi profil ')+h.rumah);edit.title=(p?'Edit profil ':'Isi profil ')+h.rumah;if(families.property_usage!==true||families.employment_fields!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);tr.append(action);body.append(tr);
    }if(!n){const tr=el('tr'),td=el('td','Tidak ada rumah yang cocok.');td.colSpan=6;tr.append(td);body.append(tr)}
    table.append(body);wrap.append(table);list.append(wrap);
-  };search.oninput=render;search.disabled=false;render();__f4.globals.F4Loading.success(info,token);if(families.property_usage!==true){info.hidden=false;info.textContent='Pembaruan layanan profil rumah belum tersedia. Penyimpanan sementara dinonaktifkan untuk melindungi data.'}
+  };search.oninput=render;search.disabled=false;render();__f4.globals.F4Loading.success(info,token);if(families.property_usage!==true||families.employment_fields!==true){info.hidden=false;info.textContent='Pembaruan layanan profil rumah dan pekerjaan belum tersedia. Penyimpanan sementara dinonaktifkan untuk melindungi data.'}
  }catch(e){if(main.contains(list)){__f4.globals.F4Loading.error(info,'Profil keluarga belum tersedia: '+safe(e),token);info.append(button('Coba lagi',openWarga,'sa-action'));}}
 }
 

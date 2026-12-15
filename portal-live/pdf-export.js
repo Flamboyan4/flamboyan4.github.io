@@ -408,10 +408,11 @@ async function renderCensusVector(s,a){
   for(const raw of list){const r=model(raw);if(y+r.h>limit){line(M,y,W-M,y,.35,grid);page('Rekap Kependudukan - lanjutan');start(true)}if(y+r.h>limit)throw Error('Baris laporan terlalu panjang.');draw(r)}
   line(M,y,W-M,y,.35,grid);y+=14;
  }
+ const employment=Array.isArray(sum.employment)?sum.employment:[['Belum diisi (usia 18+)',sum.adultJobUnknown||0]];
  const jobs=a.jobs.slice(1).map(r=>[r[0],String(r[1])]);
- jobs.push(['Pekerjaan belum diisi (usia 18+)',String(sum.adultJobUnknown)]);
- if(y+19+16+jobs.length*16<=limit)table('Pekerjaan',['Pekerjaan','Jiwa'],[BW-56,56],jobs,[1]);
- else {page('Rekap Pekerjaan');table('Pekerjaan',['Pekerjaan','Jiwa'],[BW-56,56],jobs,[1])}
+ if(y+19+16+employment.length*16>limit)page('Rekap Pekerjaan dan Profesi');
+ table('Status pekerjaan',['Status pekerjaan','Jiwa'],[BW-56,56],employment,[1]);
+ table('Profesi warga',['Profesi','Jiwa'],[BW-56,56],jobs,[1]);
  page('Lampiran Data Rumah');
  const units=a.units.slice(1).map(r=>[r[0],r[1],r[9]||'Belum diisi',r[10]||r[3]||'—',r[2]||'—',r[4]===''?'—':r[4]]);
  const widths=[26,51,104,BW-26-51-104-92-35,92,35];
