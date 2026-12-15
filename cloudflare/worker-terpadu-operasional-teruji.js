@@ -8709,6 +8709,49 @@ async function yearEndPreflight(db, request) {
   });
 }
 __name(yearEndPreflight, "yearEndPreflight");
+
+async function residentFamilyApi(request,env,who) {
+ const denied=requireRole(who,["superadmin"]);if(denied)return denied;
+ const db=env.DB;
+ const reply=(data,status=200)=>json(data,status,{"cache-control":"no-store"});
+ if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resident_family_profiles'").first())return safeError("Database profil keluarga belum siap.",503);
+ if(request.method==="GET"){
+  const result=await db.prepare("SELECT household_id,profile_json,revision,updated_at FROM resident_family_profiles").all();
+  return reply({ok:true,version:1,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
+ }
+ if(request.method!=="POST")return safeError("Metode tidak didukung.",405);
+ let data;try{data=await requestJson(request)}catch{return safeError("Data tidak valid.",400)}
+ const validObject=v=>v&&typeof v==="object"&&!Array.isArray(v);
+ const clean=(v,max)=>{if(v===undefined||v===null)return "";if(typeof v!=="string"||v.length>max)throw Error("Panjang atau jenis kolom tidak valid.");return v.trim()};
+ const person=(v,child=false)=>{
+  if(!validObject(v))throw Error("Data anggota keluarga tidak valid.");
+  const name=clean(v.name,160),dob=clean(v.dob,10),gender=clean(v.gender,1);
+  if(dob&&(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||!Number.isFinite(Date.parse(dob))||new Date(dob).toISOString().slice(0,10)!==dob||dob<"1900-01-01"||dob>new Date().toISOString().slice(0,10)))throw Error("Tanggal lahir tidak valid.");
+  if(gender&&!["L","P"].includes(gender))throw Error("Jenis kelamin tidak valid.");
+  const out={name,dob,gender,job:clean(v.job,120),phone:clean(v.phone,40),education:clean(v.education,120)};
+  if(!name&&Object.values(out).some(Boolean))throw Error("Nama anggota keluarga wajib diisi.");
+  if(child&&!name)throw Error("Nama anak/anggota wajib diisi.");
+  return out;
+ };
+ let id,profile,rev;
+ try{
+  if(!validObject(data)||!validObject(data.profile))throw Error("Profil tidak valid.");
+  id=clean(data.household_id,120);rev=data.revision;
+  if(!id||!Number.isSafeInteger(rev)||rev<0)throw Error("Identitas atau versi profil tidak valid.");
+  const p=data.profile,status=clean(p.status,30);
+  if(!["Pemilik rumah","Penyewa / Kontrak","Penghuni lainnya","Rumah kosong"].includes(status))throw Error("Pilih status hunian.");
+  if(!Array.isArray(p.children)||p.children.length>40||!Array.isArray(p.others)||p.others.length>40)throw Error("Daftar anggota tidak valid (maksimal 40 per kelompok).");
+  profile={status,husband:person(p.husband),wife:person(p.wife),children:p.children.map(v=>person(v,true)),others:p.others.map(v=>({...person(v,true),relation:clean(v.relation,80)})),owner_name:clean(p.owner_name,160),owner_phone:clean(p.owner_phone,40),emergency:clean(p.emergency,160),note:clean(p.note,1000)};
+  if(status==="Rumah kosong"&&(profile.husband.name||profile.wife.name||profile.children.length||profile.others.length))throw Error("Rumah kosong tidak boleh memiliki anggota penghuni.");
+  if(status!=="Rumah kosong"&&!profile.husband.name&&!profile.wife.name&&!profile.children.length&&!profile.others.length)throw Error("Isi minimal satu nama penghuni.");
+ }catch(e){return safeError(e.message,400)}
+ if(!await db.prepare("SELECT id FROM households WHERE id=?").bind(id).first())return safeError("Rumah tidak ditemukan.",404);
+ const payload=JSON.stringify(profile);
+ const update=rev===0?await db.prepare("INSERT INTO resident_family_profiles(household_id,profile_json,revision) VALUES(?,?,1) ON CONFLICT(household_id) DO NOTHING").bind(id,payload).run():await db.prepare("UPDATE resident_family_profiles SET profile_json=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE household_id=? AND revision=?").bind(payload,id,rev).run();
+ if(!Number(update.meta?.changes))return safeError("Profil telah berubah. Tutup dan buka ulang sebelum menyimpan.",409);
+ return reply({ok:true,revision:rev+1});
+}
+
 async function residentsApi(request, env, who) {
   const denied = requireRole(who, ["superadmin"]);
   if (denied) return denied;
@@ -9310,6 +9353,7 @@ async function handle(request, env) {
     return bankSaleSheet(request,env,who,url);
   if (path === "/api/admin/bank/sales/payment" && request.method === "POST") return bankSalePayment(request,env,who);
   if (path === "/api/v2/admin/residents") return residentsApi(request, env, who);
+  if (path === "/api/v2/admin/resident-families") return residentFamilyApi(request,env,who);
   // Rute nota spesifik harus ditangani sebelum fallback umum /api/v2/.
   if (path === "/api/v2/admin/bank/sale-receipt" && request.method === "POST") return bankUpdateSaleReceipt(request,env,who);
   if (path === "/api/admin/bank/action-counts" && request.method === "GET")

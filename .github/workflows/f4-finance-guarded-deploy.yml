@@ -13,6 +13,8 @@ on:
       - cloudflare/migrations/20261208_portal_agenda_time.sql
       - cloudflare/migrations/20261212_advance_cash_recognition.sql
       - cloudflare/migrations/20261212_advance_lifecycle.sql
+      - cloudflare/migrations/20261215_resident_family_profiles.sql
+      - .github/scripts/test-resident-family.mjs
       - .github/scripts/test-advance-cash-recognition.mjs
       - .github/scripts/test-jersey-auto-receipt.mjs
       - .github/workflows/f4-finance-guarded-deploy.yml
@@ -60,6 +62,8 @@ jobs:
           node .github/scripts/test-wallet-period.mjs
           node .github/scripts/test-advance-cash-recognition.mjs
           node .github/scripts/test-jersey-auto-receipt.mjs
+          node --check portal-live/superadmin-content.js
+          node .github/scripts/test-resident-family.mjs
           node --check donatur/donatur.js
           node --check donatur/admin.js
           python3 -m py_compile .github/scripts/f4_api_release.py
@@ -207,6 +211,13 @@ jobs:
                             " of "+str(attempts),flush=True)
                       time.sleep(min(2**i,8))
           d1query(migration)
+          family_sql=pathlib.Path("cloudflare/migrations/20261215_resident_family_profiles.sql").read_text()
+          if family_sql.upper().count("CREATE TABLE IF NOT EXISTS")!=1 or any(x in family_sql.upper() for x in ("DROP ","ALTER ","DELETE ","UPDATE ","INSERT ")):
+              raise RuntimeError("Unexpected family schema")
+          d1query(family_sql)
+          family_columns={c["name"] for c in d1query("PRAGMA table_info(resident_family_profiles)")}
+          if not {"household_id","profile_json","revision","updated_at"}.issubset(family_columns):
+              raise RuntimeError("Family schema incomplete")
           columns=d1query("PRAGMA table_info(bank_progress_photos)")
           if not {"progress_id","photo_url","updated_at"}.issubset({v.get("name") for v in columns}):
               raise RuntimeError("New Bank Sampah media table missing required columns")

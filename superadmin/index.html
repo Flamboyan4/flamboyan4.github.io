@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-distinct-icons-v1">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-profiles-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -493,7 +493,20 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-resident-grid{border-collapse:collapse;width:100%;min-width:850px;font-size:14px}
 .sa-resident-grid th{background:#F7F9FC;color:var(--blue);font-weight:750;text-align:left;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--edge)}
 .sa-resident-grid td{padding:10px 12px;border-bottom:1px solid var(--edge);color:var(--navy);vertical-align:middle}
-.sa-resident-grid tr:nth-child(even){background:#f8fafc}
+.sa-resident-grid tr:nth-child(even){background:#fff}
+.sa-family-grid{min-width:580px}
+.sa-family-summary{margin-bottom:14px}
+.sa-family-tools{margin-bottom:12px;justify-content:flex-start}
+.sa-family-form .f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:16px}
+.sa-family-form .sa-family-person,.sa-family-repeat{display:grid;gap:10px;min-width:0}
+.sa-family-form .sa-family-repeat>div{display:grid;gap:12px}
+.sa-family-form .sa-family-heading,.sa-family-person-head h3{font-size:15px;margin:0;color:var(--navy)}
+.sa-family-person-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sa-family-person-head .sa-action{display:grid;place-items:center;padding:7px;min-width:36px}
+.sa-family-repeat>.sa-action{justify-self:start}
+.sa-family-recap{min-width:0;margin-bottom:16px}
+@media(max-width:600px){.sa-family-form .sa-form-row>label{flex-basis:140px}.sa-family-summary .sa-card{padding:10px}.sa-family-tools{flex-wrap:wrap}}
 .sa-resident-grid td:last-child{text-align:right;width:88px}
 .sa-resident-grid td .sa-action{padding:7px 12px}
 
@@ -657,7 +670,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-distinct-icons-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-profiles-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-premium-list-v8"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
