@@ -1383,7 +1383,7 @@ function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{}}={}){
  shade.dataset.action='admin-form-popup';
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','f4-admin-popup-title');
  const head=node('header',undefined,'f4-meeting-head'),heading=node('h3',title);heading.id='f4-admin-popup-title';
- const close=btn('',()=>finish(),'f4-admin-btn f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';close.setAttribute('data-f4-keep-label','');
+ const close=btn('',()=>finish(),'f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';close.setAttribute('data-f4-keep-label','');
  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=doc.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M18 6 6 18M6 6l12 12');svg.append(p);close.append(svg);
  head.append(heading,close);form.classList.add('f4-meeting-form');panel.append(head,form);shade.append(panel);
  const previousInert=[...main.children].map(n=>[n,n.inert]);for(const [n] of previousInert)n.inert=true;
@@ -1431,7 +1431,7 @@ function showMeetingPopup(record){
  const shade=node('div',undefined,'f4-meeting-shade'),panel=node('section',undefined,'f4-meeting-panel');
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','f4-meeting-title');
  const head=node('header',undefined,'f4-meeting-head'),title=node('h3',record?'Edit hasil rapat':'Tambah hasil rapat');title.id='f4-meeting-title';
- const close=btn('',()=>dismiss(),'f4-admin-btn f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';
+ const close=btn('',()=>dismiss(),'f4-meeting-close');close.title='Tutup';close.setAttribute('aria-label','Tutup');close.dataset.iconOnly='';
  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M18 6 6 18M6 6l12 12');svg.append(path);close.append(svg);
  head.append(title,close);panel.append(head);shade.append(panel);
  const form=node('form',undefined,'f4-admin-editor f4-meeting-form'),grid=node('div',undefined,'f4-admin-fields');
