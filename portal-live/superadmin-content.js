@@ -118,7 +118,7 @@ function saSidebarIcon(key){
  personal:'<path d="M11 3a9 9 0 1 0 10 10H11V3Z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>',
  censusReport:'<path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/>',
  censusExcel:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h8M12 12v8M8 20h8"/>',
- censusPrint:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h.01"/>',
+ censusPrint:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  censusEdit:'<path d="m14 5 5 5M4 20l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19z"/>',
  censusAdd:'<path d="M12 5v14M5 12h14"/>',
  donor:'<path d="M2 16h3l4 3h6l7-4-1-2a2 2 0 0 0-2.5-.5L15 14m-10 2v-5h4l3 2h3a2 2 0 0 1 0 4h-4M12 5.5a2.5 2.5 0 0 1 4-2 2.5 2.5 0 0 1 4 2c0 2-4 5-4 5s-4-3-4-5Z"/>'
@@ -1051,14 +1051,10 @@ async function familyExcel(houses,profiles){
  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='Data-Warga-Flamboyan4.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 function familyPrint(houses,profiles){
- const win=window.open('','_blank');if(!win)throw Error('Izinkan jendela cetak pada browser.');
- win.opener=null;const d=win.document;d.title='Rekap Kependudukan Flamboyan 4';
- const css=d.createElement('style');css.textContent='@page{size:A4 portrait;margin:25.4mm}body{font:12px Arial,sans-serif;color:#111}header{display:flex;align-items:center;gap:12px;border-bottom:2px solid #2451B8;margin-bottom:15px;padding-bottom:8px;color:#2451B8}header img{width:52px;height:52px}h1{font-size:17px;margin:0}h2{font-size:15px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}th,td{border:1px solid #333;padding:5px;text-align:left;overflow-wrap:anywhere}tr{break-inside:avoid}thead{display:table-header-group}.sign{text-align:right;break-inside:avoid}';
- d.head.append(css);const h=d.createElement('header'),logo=d.createElement('img'),kop=d.createElement('div');logo.src=location.origin+'/assets/logo-flamboyan.svg';const heading=d.createElement('h1');heading.textContent='FLAMBOYAN 4 (HUMAS 3)';kop.append(heading,d.createTextNode('RT 001 RW 026 • Pesona Kahuripan 2'));h.append(logo,kop);d.body.append(h);
- const title=d.createElement('h2');title.textContent='Rekap Kependudukan';d.body.append(title);const data=familyReportRows(houses,profiles);
- const table=(rows)=>{const t=d.createElement('table'),head=d.createElement('thead'),body=d.createElement('tbody');rows.forEach((row,i)=>{const tr=d.createElement('tr');row.forEach(v=>{const td=d.createElement(i?'td':'th');td.textContent=String(v??'');tr.append(td)});(i?body:head).append(tr)});t.append(head,body);d.body.append(t)};
- table(data.summary);table(data.units.map(r=>[r[0],r[1],r[9],r[10],r[2],r[4]]));table(data.jobs);
- const sign=d.createElement('p');sign.className='sign';sign.textContent='Mengetahui — Humas Flamboyan 4';d.body.append(sign);const print=()=>{win.focus();win.print()};if(logo.complete)print();else{logo.onload=print;logo.onerror=print}
+ const engine=__f4.window.F4Pdf;
+ if(typeof engine?.openCensus!=='function')throw Error('Pembaruan mesin PDF belum dimuat. Muat ulang halaman.');
+ const data=familyReportRows(houses,profiles);
+ return engine.openCensus({sum:familySummary(houses,profiles),units:data.units,jobs:data.jobs,printed:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date())},{title:'Rekap Kependudukan Flamboyan 4'});
 }
 async function openWarga(){
  active='residents';group='masters';if(!side.querySelector('button.active'))sidebar('masters');title('Data Warga & Rumah','Profil keluarga');
@@ -1081,7 +1077,7 @@ async function openWarga(){
   const decorate=(control,key)=>{control.prepend(saSidebarIcon(key));return control};
  const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Peruntukan rumah',[['Peruntukan','Jumlah'],...sum.purpose,['Juga dihuni',sum.mixed]]],['Status anak',[['Status','Jumlah'],...sum.childActivity]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Pekerjaan',[...data.jobs,['Belum diisi (usia 18+)',sum.adultJobUnknown]]]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action sa-action-primary');decorate(report,'censusReport');
   const excel=button('Excel',async()=>{excel.disabled=true;try{await familyExcel(houses,profiles)}catch(e){info.textContent=safe(e)}finally{excel.disabled=false}},'sa-action');
-  const pdf=button('Cetak / PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');decorate(excel,'censusExcel');decorate(pdf,'censusPrint');tools.append(report,excel,pdf);bar.append(tools);
+  const pdf=button('Unduh PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');decorate(excel,'censusExcel');decorate(pdf,'censusPrint');tools.append(report,excel,pdf);bar.append(tools);
   const render=()=>{const q=search.value.trim().toLocaleLowerCase('id');list.replaceChildren();const wrap=el('div',undefined,'sa-resident-scroll'),table=el('table',undefined,'sa-resident-grid sa-family-grid'),head=el('thead'),hr=el('tr'),body=el('tbody');
    for(const v of ['No','Rumah','Kepala keluarga','Jiwa','Status / peruntukan','Aksi'])hr.append(el('th',v,v==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
    let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;

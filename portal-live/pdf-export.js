@@ -313,6 +313,121 @@ function finishReportVector(s,pages,W,H,logo){
  ready(s,blob,'A4 portrait');
 }
 
+async function renderCensusVector(s,a){
+ const reportPaper=s.report,W=210*pt,H=297*pt,M=reportPaper.margin*pt,BW=W-2*M,headerX=M,headerTop=reportPaper.headerTop*pt;
+ const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const cp={'€':128,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'…':133};
+ const literal=v=>'('+Array.from(String(v)).map(c=>{let n=cp[c]??c.charCodeAt(0);if(n>255)n=63;return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
+ const xml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ const rgb=h=>h.slice(1).match(/../g).map(v=>fmt(parseInt(v,16)/255)).join(' ');
+
+ const src=reportPaper.logoURL;
+ const response=await fetch(new URL(src,location.origin),{credentials:'same-origin'});
+ if(!response.ok)throw Error('Logo kop laporan tidak dapat dimuat.');
+ const logoURL=URL.createObjectURL(await response.blob());s.urls.push(logoURL);
+ const logoImg=new Image();logoImg.src=logoURL;await logoImg.decode();check(s);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);const f=Math.min(256/logoImg.naturalWidth,256/logoImg.naturalHeight);
+ ctx.drawImage(logoImg,(256-logoImg.naturalWidth*f)/2,(256-logoImg.naturalHeight*f)/2,logoImg.naturalWidth*f,logoImg.naturalHeight*f);
+ const logoBlob=await new Promise((ok,bad)=>cv.toBlob(b=>b?ok(b):bad(Error('Logo tidak terbentuk.')),'image/jpeg',.98));
+ const logo=new Uint8Array(await logoBlob.arrayBuffer());let bs='';for(let i=0;i<logo.length;i+=8192)bs+=String.fromCharCode(...logo.subarray(i,i+8192));const logoData='data:image/jpeg;base64,'+btoa(bs);
+
+ function measure(t,fs,bold){ctx.font=(bold?'bold ':'')+fs+'px Arial';return ctx.measureText(t).width}
+ function wrap(t,w,fs,bold){const out=[];let line='';for(const word of norm(t).split(' ')){if(!word)continue;const test=line?line+' '+word:word;if(measure(test,fs,bold)<=w-.6){line=test;continue}if(line){out.push(line);line=''}for(const ch of word){if(line&&measure(line+ch,fs,bold)>w-.6){out.push(line);line=''}line+=ch}}if(line)out.push(line);return out.length?out:['']}
+
+ const pages=[];let pg,y;const bottom=H-M;
+ const ink='#172033',muted='#475569',blue='#2451B8',grid='#000000';
+ function text(t,x,top,size,bold,ink,align='left'){if(!t)return;const tw=measure(t,size,bold);const left=align==='right'?x-tw:align==='center'?x-tw/2:x;
+ pg.pdf.push('BT /'+(bold?'F2':'F1')+' '+fmt(size)+' Tf '+rgb(ink)+' rg 1 0 0 1 '+fmt(left)+' '+fmt(H-top-size)+' Tm '+literal(t)+' Tj ET');
+ pg.svg.push('<text x="'+fmt(left)+'" y="'+fmt(top+size)+'" font-family="Arial, Helvetica, sans-serif" font-size="'+fmt(size)+'" font-weight="'+(bold?'700':'400')+'" fill="'+ink+'">'+xml(t)+'</text>')}
+ function rect(x,t,w,h,ink){pg.pdf.push(rgb(ink)+' rg '+fmt(x)+' '+fmt(H-t-h)+' '+fmt(w)+' '+fmt(h)+' re f');pg.svg.push('<rect x="'+fmt(x)+'" y="'+fmt(t)+'" width="'+fmt(w)+'" height="'+fmt(h)+'" fill="'+ink+'"/>')}
+ function line(x1,t1,x2,t2,width=.3,ink='#000000'){pg.pdf.push(rgb(ink)+' RG '+fmt(width)+' w '+fmt(x1)+' '+fmt(H-t1)+' m '+fmt(x2)+' '+fmt(H-t2)+' l S');pg.svg.push('<path d="M'+fmt(x1)+' '+fmt(t1)+'L'+fmt(x2)+' '+fmt(t2)+'" stroke="'+ink+'" stroke-width="'+width+'" fill="none"/>')}
+
+
+
+ if(!a||!a.sum||!Array.isArray(a.units)||!Array.isArray(a.jobs))throw Error('Data sensus belum tersedia.');
+ const sum=a.sum,limit=H-M-24;
+ const printed=norm(a.printed);
+ function page(title){
+  check(s);pg={pdf:[],svg:[]};pages.push(pg);
+  const hx=reportPaper.headerSide*pt,hy=reportPaper.headerTop*pt;
+  pg.pdf.push('q 33 0 0 33 '+fmt(hx)+' '+fmt(H-hy-33)+' cm /Logo Do Q');
+  pg.svg.push('<image href="'+logoData+'" x="'+fmt(hx)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
+  text(reportPaper.brand,hx+40,hy+1,12,true,blue);
+  text(reportPaper.address,hx+40,hy+17,8.5,false,muted);
+  line(hx,hy+39,W-hx,hy+39,.7,blue);
+  y=M;
+  text(title,M,y,15,true,ink);y+=22;
+  text('Data per '+printed,M,y,9,false,muted);y+=21;
+ }
+ function smallTable(x,top,width,title,rows){
+  text(title,x,top,11,true,blue);let t=top+19;
+  line(x,t,x+width,t,.4,grid);
+  const numW=34;
+  for(const [label,value] of rows){
+   const lines=wrap(label,width-numW-10,9.5,false);
+   const h=Math.max(16,lines.length*11+5);
+   lines.forEach((v,i)=>text(v,x+3,t+3+i*11,9.5,false,ink));
+   text(String(value),x+width-numW/2,t+(h-10)/2,9.5,true,ink,'center');
+   t+=h;line(x,t,x+width,t,.28,grid);
+  }
+  return t;
+ }
+ page('Rekap Kependudukan');
+ const kpis=[['Unit rumah',sum.houses],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people]];
+ const kw=BW/3;
+ kpis.forEach(([label,value],i)=>{const x=M+i*kw;text(label,x,y,10,false,muted);text(String(value),x,y+16,23,true,blue)});
+ y+=49;line(M,y,W-M,y,.5,grid);y+=10;
+ const total=Number(sum.houses)||0,done=Number(sum.recorded)||0,percentage=total?Math.round(done/total*100):0;
+ text(done+' dari '+total+' rumah sudah didata ('+percentage+'%)',M,y,10,false,ink);
+ y+=16;rect(M,y,BW,5,'#e5e7eb');if(percentage>0)rect(M,y,BW*Math.max(0,Math.min(100,percentage))/100,5,blue);y+=22;
+ const gap=19,cw=(BW-gap)/2,right=M+cw+gap;
+ const sex=[['Laki-laki',sum.male],['Perempuan',sum.female],['Belum diisi',sum.unknown]];
+ let leftY=smallTable(M,y,cw,'Jenis kelamin',sex),rightY=smallTable(right,y,cw,'Peruntukan rumah',sum.purpose.map(([k,v])=>[k.replace(' (unit)',''),v]));
+ leftY=smallTable(M,leftY+17,cw,'Kelompok usia',sum.age);
+ rightY=smallTable(right,rightY+17,cw,'Status hunian',sum.status.filter(([k])=>!k.startsWith('Rumah kosong')).map(([k,v])=>[k.replace(' (unit)',''),v]));
+ rightY=smallTable(right,rightY+17,cw,'Penghuni menurut hunian',sum.occupancy.map(([k,v])=>[k.replace(' (jiwa)',''),v]));
+ leftY=smallTable(M,leftY+17,cw,'Status anak',sum.childActivity);
+ y=Math.max(leftY,rightY)+13;
+ const note='Fasilitas/usaha/lainnya yang juga dihuni: '+sum.mixed+' unit. Data jiwa dan KK hanya berdasarkan profil yang telah diisi; satu profil rumah dihitung sebagai satu KK bila dihuni.';
+ for(const l of wrap(note,BW,9,false)){if(y+12>limit)throw Error('Ringkasan sensus melebihi ruang halaman.');text(l,M,y,9,false,muted);y+=12}
+ y+=8;
+ function table(title,headers,widths,rows,numeric=[]){
+  const xs=[M];for(const w of widths)xs.push(xs.at(-1)+w);
+  const model=(r,head=false)=>{const fs=head?9:9.5;const lines=r.map((v,i)=>wrap(v,widths[i]-8,fs,head));return {lines,fs,h:Math.max(15,...lines.map(v=>v.length*11+5)),head}};
+  const header=model(headers,true);
+  function draw(r){
+   line(M,y,W-M,y,.35,grid);
+   r.lines.forEach((lines,i)=>{const center=numeric.includes(i);lines.forEach((v,j)=>text(v,center?(xs[i]+xs[i+1])/2:xs[i]+4,y+3+j*11,r.fs,r.head,ink,center?'center':'left'));});
+   y+=r.h;
+  }
+  function start(continued){text(title+(continued?' (lanjutan)':''),M,y,11,true,blue);y+=19;draw(header)}
+  const list=rows.length?rows:[headers.map((_,i)=>i===0?'Tidak ada data':'')];
+  if(y+19+header.h+model(list[0]).h>limit)page('Rekap Kependudukan - lanjutan');
+  start(false);
+  for(const raw of list){const r=model(raw);if(y+r.h>limit){line(M,y,W-M,y,.35,grid);page('Rekap Kependudukan - lanjutan');start(true)}if(y+r.h>limit)throw Error('Baris laporan terlalu panjang.');draw(r)}
+  line(M,y,W-M,y,.35,grid);y+=14;
+ }
+ const jobs=a.jobs.slice(1).map(r=>[r[0],String(r[1])]);
+ jobs.push(['Pekerjaan belum diisi (usia 18+)',String(sum.adultJobUnknown)]);
+ if(y+19+16+jobs.length*16<=limit)table('Pekerjaan',['Pekerjaan','Jiwa'],[BW-56,56],jobs,[1]);
+ else {page('Rekap Pekerjaan');table('Pekerjaan',['Pekerjaan','Jiwa'],[BW-56,56],jobs,[1])}
+ page('Lampiran Data Rumah');
+ const units=a.units.slice(1).map(r=>[r[0],r[1],r[9]||'Belum diisi',r[10]||r[3]||'—',r[2]||'—',r[4]===''?'—':r[4]]);
+ const widths=[26,51,104,BW-26-51-104-92-35,92,35];
+ table('Daftar unit rumah',['No','Rumah','Peruntukan','Nama / fasilitas','Status hunian','Jiwa'],widths,units,[0,5]);
+ if(y+36>limit)page('Lampiran Data Rumah - lanjutan');
+ text('Mengetahui,',W-M,y+3,10,false,ink,'right');
+ text(reportPaper.approval,W-M,y+28,10,true,ink,'right');
+ pages.forEach((p,i)=>{pg=p;line(M,H-M-11,W-M,H-M-11,.3,grid);text('Flamboyan 4',M,H-M-6,8,false,muted);text('Halaman '+(i+1)+' / '+pages.length,W-M,H-M-6,8,false,muted,'right')});
+ finishReportVector(s,pages,W,H,logo);
+}
+async function openCensus(data,options={}){
+ const s=session(options.title||'Rekap Kependudukan Flamboyan 4');
+ s.report=normalizeReportPaper({...window.F4WebsitePresentation?.report?.(),accent:'#2451B8'});
+ try{await renderCensusVector(s,data)}catch(e){fail(s,e)}
+}
+
 async function renderBankAdminVector(s,d){
  const reportPaper=s.report,W=210*pt,H=297*pt,M=14*pt,BW=W-2*M,headerX=M,headerTop=reportPaper.headerTop*pt;
  const fmt=n=>Number(n.toFixed(3)).toString(),norm=v=>String(v??'').replace(/\s+/g,' ').trim();
@@ -743,6 +858,6 @@ async function openImage(blob,filename){
 }
 const style=el(document,'style');style.dataset.f4Persistent='shell';style.textContent=
 '.f4-pdf-dialog{box-sizing:border-box;width:min(94vw,900px);height:min(94dvh,1100px);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:#26344f;font:14px/1.4 system-ui,sans-serif;overflow:hidden;box-shadow:0 12px 48px #17223842}.f4-pdf-dialog[open]{display:flex;flex-direction:column}.f4-pdf-dialog::backdrop{background:#16203780}.f4-pdf-head,.f4-pdf-foot{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff}.f4-pdf-head{border-bottom:1px solid #e5e7eb}.f4-pdf-foot{border-top:1px solid #e5e7eb}.f4-pdf-head strong,.f4-pdf-title{display:block}.f4-pdf-title{font-size:12px;color:#64748b;overflow-wrap:anywhere}.f4-pdf-close,.f4-pdf-download{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:10px;padding:0 14px;font:650 14px system-ui;cursor:pointer}.f4-pdf-close{color:#334155;background:transparent;width:44px;padding:0}.f4-pdf-download{background:var(--f4-nav,#5145cd);color:white}.f4-pdf-download:disabled{opacity:.5;cursor:default}.f4-pdf-dialog svg{width:20px;height:20px}.f4-pdf-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;background:#e7eaf0;text-align:center}.f4-pdf-page{display:block;width:min(100%,720px);height:auto;margin:0 auto 16px;background:#fff;box-shadow:0 2px 8px #17223826}.f4-pdf-info{color:#64748b;font-size:12px}.f4-pdf-error{color:#a61f31}.f4-pdf-render-frame{position:fixed;left:-20000px;top:0;border:0;pointer-events:none}@media(max-width:767px){.f4-pdf-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.f4-pdf-pages{padding:10px}.f4-pdf-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}';
-document.head.append(style);window.F4PdfEngine={openHTML,openImage,openVector,close};
+document.head.append(style);window.F4PdfEngine={openHTML,openImage,openVector,openCensus,close};
 document.addEventListener('f4:portal-changed',close);window.addEventListener('pagehide',close);
 })();
