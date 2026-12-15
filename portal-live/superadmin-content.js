@@ -959,8 +959,8 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
   const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Profesi (opsional)',familyJobInfo(initial).profession),jobStatus=field('Status pekerjaan',familyJobInfo(initial).status,'text',familyJobStatuses.filter(v=>extendedEmploymentReady||!['Honorer / Non-ASN','Relawan'].includes(v)).map(v=>[v,v])),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
   name.wrap.classList.add('sa-family-name');dob.wrap.classList.add('sa-family-date');gender.wrap.classList.add('sa-family-gender');job.wrap.classList.add('sa-family-job');jobStatus.wrap.classList.add('sa-family-job-status');job.input.setAttribute('list',listId);job.input.maxLength=120;phone.wrap.classList.add('sa-family-phone');
-  const fields=line(block,name.wrap,dob.wrap,gender.wrap);fields.classList.add('sa-family-person-fields');if(other){relation.wrap.classList.add('sa-family-relation');fields.append(relation.wrap)}
-  let childStatus=null,schoolLevel=null;const workRow=el('div',undefined,'sa-form-row sa-family-work-row');workRow.append(jobStatus.wrap,job.wrap);
+  const fields=line(block,name.wrap,dob.wrap,gender.wrap);fields.classList.add('sa-family-person-fields');
+  let childStatus=null,schoolLevel=null;
   if(child&&!other){
    const previousEducation=(initial.education||'').trim(),levels=['PAUD','TK','SD','SMP','SMA','Kuliah'];
    const noSchool=/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(previousEducation);
@@ -973,15 +973,21 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
    childStatus=field('Status anak',initialStatus,'text',[['Belum sekolah','Belum sekolah'],['Sekolah','Sekolah'],['Kerja','Kerja'],['Tidak bekerja','Tidak bekerja']]);
    schoolLevel=field('Jenjang pendidikan',initialLevel,'text',levelOptions);
    childStatus.wrap.classList.add('sa-family-activity');schoolLevel.wrap.classList.add('sa-family-level');
-   fields.classList.add('sa-family-child-fields');fields.append(childStatus.wrap,schoolLevel.wrap,phone.wrap);block.append(workRow);
+   fields.classList.add('sa-family-child-fields');fields.append(childStatus.wrap,schoolLevel.wrap,jobStatus.wrap,job.wrap,phone.wrap);
    const syncChild=()=>{
     const v=childStatus.input.value;
     schoolLevel.wrap.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
-    workRow.hidden=v!=='Kerja';job.input.required=false;jobStatus.input.required=false;
+    jobStatus.wrap.hidden=v!=='Kerja';job.wrap.hidden=v!=='Kerja';job.input.required=false;jobStatus.input.required=false;
+    fields.classList.toggle('sa-family-child-working',v==='Kerja');
     phone.wrap.hidden=v!=='Kerja'&&!phone.input.value.trim();
    };
    childStatus.input.addEventListener('change',syncChild);syncChild();
-  }else{fields.append(phone.wrap);block.append(workRow)}
+  }else if(other){
+   fields.classList.add('sa-family-other-fields');relation.wrap.classList.add('sa-family-relation');
+   fields.replaceChildren(name.wrap,relation.wrap,dob.wrap,gender.wrap,phone.wrap,jobStatus.wrap,job.wrap);
+  }else{
+   fields.classList.add('sa-family-adult-fields');fields.append(jobStatus.wrap,job.wrap,phone.wrap);
+  }
   return {block,header,read:()=>{
    const activity=childStatus?.input.value;
    return {name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,

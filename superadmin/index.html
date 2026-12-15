@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-census-employment-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-census-employment-v3">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-census-family-grid-v4">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -573,19 +573,20 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-family-repeat .sa-family-person+.sa-family-person{padding-top:12px;border-top:1px solid var(--edge)}
 #f4-account-page .sa-family-form .sa-form-row{flex-wrap:wrap;align-items:center}
 #f4-account-page .sa-family-form .sa-form-row.sa-family-person-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
-#f4-account-page .sa-family-person-fields>label{min-width:0;max-width:none;grid-column:span 4}
-#f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:span 8}
-#f4-account-page .sa-family-person-fields>label.sa-family-date{grid-column:span 4}
-#f4-account-page .sa-family-person-fields>label.sa-family-gender{grid-column:span 3}
-#f4-account-page .sa-family-form .sa-family-work-row:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px}
-#f4-account-page .sa-family-work-row>label{min-width:0;max-width:none}
-#f4-account-page .sa-family-person-fields:not(.sa-family-child-fields)>label.sa-family-phone{grid-column:span 5;max-width:230px}
-#f4-account-page .sa-family-person-fields:not(.sa-family-child-fields)>label.sa-family-gender{grid-column:span 4}
-#f4-account-page .sa-family-person-fields>label.sa-family-relation{grid-column:span 9}
-#f4-account-page .sa-family-person-fields:has(>.sa-family-relation)>label:is(.sa-family-job,.sa-family-phone){grid-column:span 6}
-#f4-account-page .sa-family-child-fields>label:is(.sa-family-gender,.sa-family-activity,.sa-family-level){grid-column:span 4}
-#f4-account-page .sa-family-child-fields>label.sa-family-phone{grid-column:span 4}
+#f4-account-page .sa-family-person-fields>label{min-width:0;max-width:none;width:100%;grid-column:span 4}
+#f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:span 6}
+#f4-account-page .sa-family-person-fields>label:is(.sa-family-date,.sa-family-gender){grid-column:span 3}
+#f4-account-page .sa-family-person-fields>label:is(.sa-family-job-status,.sa-family-job,.sa-family-phone){grid-column:span 4}
 #f4-account-page .sa-family-child-fields>label.sa-family-activity{grid-column:span 4}
+#f4-account-page .sa-family-child-fields>label.sa-family-level{grid-column:span 4}
+#f4-account-page .sa-family-child-working>label.sa-family-activity{grid-column:span 3}
+#f4-account-page .sa-family-child-working>label.sa-family-job-status{grid-column:span 5}
+#f4-account-page .sa-family-child-working>label.sa-family-job{grid-column:span 4}
+#f4-account-page .sa-family-other-fields>label.sa-family-name{grid-column:span 8}
+#f4-account-page .sa-family-other-fields>label.sa-family-relation{grid-column:span 4}
+#f4-account-page .sa-family-other-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-phone){grid-column:span 4}
+#f4-account-page .sa-family-other-fields>label.sa-family-job-status{grid-column:span 5}
+#f4-account-page .sa-family-other-fields>label.sa-family-job{grid-column:span 7}
 #f4-account-page .sa-family-form .sa-form-row>label.sa-family-housing{flex:0 1 230px}
 #f4-account-page .sa-family-form .sa-family-usage-row.sa-family-special-use>label.sa-family-housing:first-child{flex:0 1 180px;min-width:168px}
 #f4-account-page .sa-family-form .sa-family-usage-row>label.sa-family-purpose-name{flex:1 1 190px;min-width:min(100%,175px)}
@@ -606,10 +607,11 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  #f4-account-page .sa-family-form>.f4-admin-fields{padding:12px 14px 18px}
  #f4-account-page .f4-admin-popup-shade .sa-family-person-fields>label{min-width:0}
  #f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:1/-1}
- #f4-account-page .sa-family-person-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-job,.sa-family-phone,.sa-family-relation,.sa-family-activity,.sa-family-level){grid-column:span 6}
- #f4-account-page .sa-family-child-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-activity,.sa-family-level,.sa-family-job,.sa-family-phone){grid-column:span 6}
- #f4-account-page .sa-family-form .sa-family-work-row:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
- #f4-account-page .sa-family-person-fields:not(.sa-family-child-fields)>label:is(.sa-family-gender,.sa-family-phone){grid-column:span 6}
+ #f4-account-page .sa-family-person-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-job-status,.sa-family-job,.sa-family-phone,.sa-family-relation,.sa-family-activity,.sa-family-level){grid-column:span 6}
+ #f4-account-page .sa-family-adult-fields>label.sa-family-phone{grid-column:1/-1}
+ #f4-account-page .sa-family-child-working>label:is(.sa-family-activity,.sa-family-job-status,.sa-family-job,.sa-family-phone){grid-column:span 6}
+ #f4-account-page .sa-family-other-fields>label.sa-family-name{grid-column:1/-1}
+ #f4-account-page .sa-family-other-fields>label:is(.sa-family-relation,.sa-family-date,.sa-family-gender,.sa-family-phone,.sa-family-job-status,.sa-family-job){grid-column:span 6}
  #f4-account-page .sa-family-footer{padding:10px 14px}
  .sa-family-tools{flex-wrap:wrap}
 }
@@ -776,7 +778,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-census-employment-v3"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-census-family-grid-v4"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-close-icon-v9"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
