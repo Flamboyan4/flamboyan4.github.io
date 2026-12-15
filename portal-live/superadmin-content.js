@@ -907,7 +907,12 @@ const familyJobInfo=p=>{
 };
 const familyProfession=v=>familyProfessionAliases.get(familyJobKey(v))||String(v||'').trim().replace(/\s+/g,' ');
 const familyChildActivity=c=>{const edu=(c.education||'').trim(),j=familyJobInfo(c);
- return /^tidak bekerja$/i.test(edu)?'Tidak bekerja':/^kerja$/i.test(edu)?'Kerja':/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(edu)?'Belum sekolah':edu?'Sekolah':j.status==='Tidak bekerja'?'Tidak bekerja':j.profession||j.status&& !['Ibu rumah tangga','Pelajar / Mahasiswa','Pensiunan','Tidak ingin menyebutkan'].includes(j.status)?'Kerja':'Belum diisi';
+ if(/^tidak bekerja$/i.test(edu))return 'Tidak bekerja';
+ if(/^kerja$/i.test(edu))return 'Kerja';
+ if(j.profession||j.status&&!['Ibu rumah tangga','Pelajar / Mahasiswa','Pensiunan','Tidak bekerja','Tidak ingin menyebutkan'].includes(j.status))return 'Kerja';
+ if(/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(edu))return 'Belum sekolah';
+ if(edu)return 'Sekolah';
+ return j.status==='Tidak bekerja'?'Tidak bekerja':'Belum diisi';
 };
 const familyProfessionSeeds=['Satpam / Security','Guru','Teknisi','Graphic Designer','Pengemudi','Perawat','Dokter','Pedagang','Programmer','Tukang listrik','Tukang bangunan','Akuntan'];
 const familyMembers=p=>p?[p.husband,p.wife,...p.children,...p.others].filter(v=>v?.name):[];
