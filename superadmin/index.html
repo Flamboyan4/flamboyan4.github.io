@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
-<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-census-footer-v4">
+<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-census-filter-v5">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-census-compact-v2">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-census-filter-v5">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -514,6 +514,20 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-census-progress progress::-webkit-progress-value{background:var(--blue)}
 .sa-census-progress progress::-moz-progress-bar{background:var(--blue)}
 .sa-census-progress strong{color:var(--blue);font-variant-numeric:tabular-nums}
+.sa-census-tabs{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--edge)}
+.sa-census-tab{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted,#64748b);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sa-census-tab[aria-pressed="true"]{border-bottom-color:var(--blue);color:var(--blue)}
+.sa-census-filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;min-width:0}
+.sa-census-filters[hidden],.sa-census-result[hidden]{display:none}
+.sa-census-filter{display:grid;gap:5px;flex:1 1 155px;min-width:0;color:var(--navy);font-size:12px;font-weight:600}
+.sa-census-filter select{width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:13px}
+.sa-census-result{font-size:13px;color:var(--muted,#64748b)}
+.sa-census-people-grid{min-width:590px}
+.sa-census-people-grid td{padding-block:8px}
+.sa-census-people-grid td:nth-child(4){text-align:center;width:60px}
+.sa-census-people-grid td:nth-child(2){min-width:155px}
+.sa-census-secondary{display:block;margin-top:3px;font-size:12px;color:var(--muted,#64748b);font-weight:400}
+@media(max-width:600px){.sa-census-filter{flex:1 1 135px}.sa-census-tab{flex:1}}
 .sa-census-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .sa-census-toolbar>input{flex:1 1 210px;width:0;max-width:360px;min-width:min(100%,160px);height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy)}
 .sa-family-tools{display:flex;align-items:center;gap:8px;flex:none}
@@ -790,9 +804,9 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-census-compact-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-census-filter-v5"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-family-design-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261215-census-footer-v4"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261215-census-filter-v5"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
 <script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261215-family-design-v2" data-f4-defer></script></body></html>
