@@ -8717,13 +8717,13 @@ async function residentFamilyApi(request,env,who) {
  if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resident_family_profiles'").first())return safeError("Database profil keluarga belum siap.",503);
  if(request.method==="GET"){
   const result=await db.prepare("SELECT household_id,profile_json,revision,updated_at FROM resident_family_profiles").all();
-  return reply({ok:true,version:1,property_usage:true,property_education:true,employment_fields:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
+  return reply({ok:true,version:1,property_usage:true,property_education:true,employment_fields:true,employment_extended:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
  }
  if(request.method!=="POST")return safeError("Metode tidak didukung.",405);
  let data;try{data=await requestJson(request)}catch{return safeError("Data tidak valid.",400)}
  const validObject=v=>v&&typeof v==="object"&&!Array.isArray(v);
  const clean=(v,max)=>{if(v===undefined||v===null)return "";if(typeof v!=="string"||v.length>max)throw Error("Panjang atau jenis kolom tidak valid.");return v.trim()};
- const employmentStatuses=["PNS / ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Ibu rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
+ const employmentStatuses=["PNS / ASN","Honorer / Non-ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Relawan","Ibu rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
  const person=(v,child=false)=>{
   if(!validObject(v))throw Error("Data anggota keluarga tidak valid.");
   const name=clean(v.name,160),dob=clean(v.dob,10),gender=clean(v.gender,1);
