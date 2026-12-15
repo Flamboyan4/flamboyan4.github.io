@@ -104,15 +104,19 @@ const safe=(error)=>(0,__f4.globals.String)(error&&error.message||error);
 async function get(path){const res=await (0,__f4.globals.fetch)(API+path,{credentials:'include',cache:'no-store'});const d=await res.json().catch(()=>({}));if(!res.ok||d.ok===false)throw (0,__f4.globals.Error)(d.error||('HTTP '+res.status));return d}
 function saSidebarIcon(key){
  const paths={
- website:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h4"/>',
- overview:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/>',
- treasury:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
- accounts:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
- content:'<path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/>',
+ website:'<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 16.5V21m-3.5-13-2.5 2.5 2.5 2.5m7-5 2.5 2.5-2.5 2.5"/>',
+ overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ treasury:'<path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2M3 8h17"/><path d="M21 8h-5a4 4 0 0 0 0 8h5a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1Z"/><path d="M16 12h.01"/>',
+ accounts:'<circle cx="9" cy="7" r="3.5"/><path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M16 4a3.5 3.5 0 0 1 0 7m3 3a5 5 0 0 1 3 4.6V21"/>',
+ content:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  bank:'<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>',
  masters:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
- audit:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
- donor:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M12 10v5"/>'
+ audit:'<path d="M12 2.5 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-3.5Z"/><path d="m8 12 2.5 2.5L16 9"/>',
+
+ houses:'<path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/>',
+ projects:'<path d="M3 21V4m0 1h12l-2 4 2 4H3m13 4h5m-2.5-2.5V19.5"/>',
+ personal:'<path d="M11 3a9 9 0 1 0 10 10H11V3Z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>',
+ donor:'<path d="M2 16h3l4 3h6l7-4-1-2a2 2 0 0 0-2.5-.5L15 14m-10 2v-5h4l3 2h3a2 2 0 0 1 0 4h-4M12 5.5a2.5 2.5 0 0 1 4-2 2.5 2.5 0 0 1 4 2c0 2-4 5-4 5s-4-3-4-5Z"/>'
  };
  const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML=paths[key]||paths.overview;return svg;
@@ -140,13 +144,13 @@ function sidebar(g=group){
   const b=button('',()=>open(key),g===key?'active':'');
   b.dataset.saGroup=key;
   const icon=saSidebarIcon(key);const caption=el('span',label,'f4-direct-menu-label');
-  b.setAttribute('aria-label',label);b.append(icon,caption);
+  b.setAttribute('aria-label',label);b.title=label;b.append(icon,caption);
   b.setAttribute('aria-current',g===key?'page':'false');side.append(b);
  }
  side.append(el('div','LAINNYA','f4-direct-group-label f4-direct-other-pages'));
- if(personalLinked){const link=el('a',__f4.globals.undefined,'sa-donor-link sa-personal-link');link.href='/pribadi/';link.setAttribute('aria-label','Keuanganku');link.append(saSidebarIcon('treasury'),el('span','Keuanganku','f4-direct-menu-label'));side.append(link);}
+ if(personalLinked){const link=el('a',__f4.globals.undefined,'sa-donor-link sa-personal-link');link.href='/pribadi/';link.setAttribute('aria-label','Keuanganku');link.title='Keuanganku';link.append(saSidebarIcon('personal'),el('span','Keuanganku','f4-direct-menu-label'));side.append(link);}
  const donorLink=el('a',__f4.globals.undefined,'sa-donor-link');donorLink.href='/donatur/admin.html';
- const donorIcon=saSidebarIcon('donor');donorLink.setAttribute('aria-label','Donatur & Pendanaan');
+ const donorIcon=saSidebarIcon('donor');donorLink.setAttribute('aria-label','Donatur & Pendanaan');donorLink.title='Donatur & Pendanaan';
  donorLink.append(donorIcon,el('span','Donatur & Pendanaan','f4-direct-menu-label'));side.append(donorLink);
  __f4.globals.document.body.dataset.saArea=g;
  __f4.window.f4SuperadminArea=g;
@@ -424,8 +428,8 @@ function overview(){
  const cards=el('div',__f4.globals.undefined,'sa-grid sa-overview-grid');main.append(cards);
  for(const [key,label,icon,go] of [
   ['accounts','Akun terdaftar','accounts',()=>open('accounts')],
-  ['houses','Unit rumah','content',()=>openEditor('residents')],
-  ['projects','Projek portal','overview',()=>openEditor('projects')]
+  ['houses','Unit rumah','houses',()=>openEditor('residents')],
+  ['projects','Projek portal','projects',()=>openEditor('projects')]
  ]){
   const item=button('',go,'sa-card');
   const symbol=el('span',__f4.globals.undefined,'sa-metric-icon');symbol.append(saSidebarIcon(icon));
