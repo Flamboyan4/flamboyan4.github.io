@@ -1041,7 +1041,7 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
     schoolLevel.wrap.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
     jobStatus.wrap.hidden=v!=='Kerja';job.wrap.hidden=v!=='Kerja';job.input.required=false;jobStatus.input.required=false;
     fields.classList.toggle('sa-family-child-working',v==='Kerja');
-    phone.wrap.hidden=v!=='Kerja'&&!phone.input.value.trim();
+    phone.wrap.hidden=false;phone.input.required=false;
    };
    childStatus.input.addEventListener('change',syncChild);syncChild();
   }else if(other){
