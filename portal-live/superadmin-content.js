@@ -899,6 +899,7 @@ function familyForm(house,record){
  const p=existing||{status:'',husband:familyBlank(),wife:familyBlank(),children:[],others:[],owner_name:house.nama_pemilik||'',owner_phone:house.kontak_pemilik||'',emergency:'',note:''};
  const form=el('form',undefined,'f4-admin-editor sa-family-form');
  const popup=__f4.window.f4MountAdminFormPopup?.(form,'Profil keluarga · '+house.rumah);if(!popup)return;
+ popup.panel.classList.add('sa-family-panel');
  const grid=el('div',undefined,'f4-admin-fields');grid.dataset.saLayout='rows';form.append(grid);
  const line=(parent,...fields)=>{const r=el('div',undefined,'sa-form-row');r.append(...fields);parent.append(r);return r};
  const field=(label,val='',type='text',options=null,required=false)=>{
@@ -913,14 +914,14 @@ function familyForm(house,record){
  heading(grid,'Informasi hunian');
  const status=field('Status hunian',p.status,'text',familyStatus.map(s=>[s,s]),true);
  const owner=field('Nama pemilik rumah',p.owner_name),ownerPhone=field('Kontak pemilik',p.owner_phone,'tel');
- line(grid,status.wrap);const ownerRow=line(grid,owner.wrap,ownerPhone.wrap);
+ status.wrap.classList.add('sa-family-housing');line(grid,status.wrap);const ownerRow=line(grid,owner.wrap,ownerPhone.wrap);
  const occupants=el('div',undefined,'sa-family-occupants');grid.append(occupants);
  const person=(parent,title,initial,child=false,other=false)=>{
   const block=el('section',undefined,'sa-family-person');parent.append(block);
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
   const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Pekerjaan',initial.job),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
-  line(block,name.wrap);if(other)line(block,relation.wrap);
-  line(block,dob.wrap,gender.wrap);
+  name.wrap.classList.add('sa-family-name');dob.wrap.classList.add('sa-family-date');gender.wrap.classList.add('sa-family-gender');job.wrap.classList.add('sa-family-job');phone.wrap.classList.add('sa-family-phone');
+  const identity=line(block,name.wrap,dob.wrap,gender.wrap);identity.classList.add('sa-family-identity');if(other)line(block,relation.wrap);
   let childStatus=null,schoolLevel=null;
   if(child&&!other){
    const previousEducation=(initial.education||'').trim(),levels=['PAUD','TK','SD','SMP','SMA','Kuliah'];
@@ -933,14 +934,13 @@ function familyForm(house,record){
    if(initialLevel&&!levels.includes(initialLevel))levelOptions.push([initialLevel,initialLevel+' (data lama)']);
    childStatus=field('Status anak',initialStatus,'text',[['Belum sekolah','Belum sekolah'],['Sekolah','Sekolah'],['Kerja','Kerja']]);
    schoolLevel=field('Jenjang pendidikan',initialLevel,'text',levelOptions);
-   line(block,childStatus.wrap);
-   const schoolRow=line(block,schoolLevel.wrap),jobRow=line(block,job.wrap);
-   const contactRow=line(block,phone.wrap);
+   childStatus.wrap.classList.add('sa-family-activity');schoolLevel.wrap.classList.add('sa-family-level');
+   const activityRow=line(block,childStatus.wrap,schoolLevel.wrap,job.wrap,phone.wrap);activityRow.classList.add('sa-family-activity-row');
    const syncChild=()=>{
     const v=childStatus.input.value;
-    schoolRow.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
-    jobRow.hidden=v!=='Kerja';job.input.required=v==='Kerja';
-    contactRow.hidden=v!=='Kerja'&&!phone.input.value.trim();
+    schoolLevel.wrap.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
+    job.wrap.hidden=v!=='Kerja';job.input.required=v==='Kerja';
+    phone.wrap.hidden=v!=='Kerja'&&!phone.input.value.trim();
    };
    childStatus.input.addEventListener('change',syncChild);syncChild();
   }else line(block,job.wrap,phone.wrap);
@@ -954,7 +954,7 @@ function familyForm(house,record){
  };
  const husband=person(occupants,'Suami / kepala keluarga',p.husband||familyBlank()),wife=person(occupants,'Istri',p.wife||familyBlank());
  const repeat=(title,label,initial,other=false)=>{
-  const region=el('section',undefined,'sa-family-repeat'),list=el('div');heading(region,title);region.append(list);occupants.append(region);
+  const region=el('section',undefined,'sa-family-repeat'),list=el('div',undefined,'sa-family-repeat-list'),groupHead=el('div',undefined,'sa-family-person-head');heading(groupHead,title);region.append(groupHead,list);occupants.append(region);
   const items=[];
   const add=v=>{
    if(items.length>=40)return;
@@ -963,12 +963,12 @@ function familyForm(house,record){
    remove.setAttribute('aria-label','Hapus '+label.toLowerCase());remove.title='Hapus '+label.toLowerCase();remove.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>';item.header.append(remove);
   };
   for(const v of initial||[])add(v);
-  region.append(button('Tambah '+label.toLowerCase(),()=>{add();__f4.window.f4ModernControls?.scan(form)},'sa-action'));
+  const addButton=button('Tambah '+label.toLowerCase(),()=>{add();__f4.window.f4ModernControls?.scan(form)},'sa-action sa-family-add');groupHead.append(addButton);
   return ()=>items.map(x=>x.read());
  };
  const children=repeat('Anak','Anak',p.children),others=repeat('Penghuni lainnya','Anggota',p.others,true);
  heading(grid,'Informasi tambahan');const emergency=field('Kontak darurat',p.emergency),note=field('Keterangan keluarga',p.note,'textarea');
- line(grid,emergency.wrap);line(grid,note.wrap);
+ emergency.wrap.classList.add('sa-family-phone');line(grid,emergency.wrap);line(grid,note.wrap);
  const sync=()=>{const empty=status.input.value==='Rumah kosong';occupants.hidden=empty;for(const input of occupants.querySelectorAll('input,select'))input.disabled=empty;ownerRow.hidden=!['Penyewa / Kontrak','Rumah kosong','Penghuni lainnya'].includes(status.input.value);};
  status.input.addEventListener('change',sync);sync();
  const message=el('p','','f4-admin-note');message.setAttribute('role','status');const actions=el('div',undefined,'f4-warga-form-actions');
