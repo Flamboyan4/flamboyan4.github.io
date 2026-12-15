@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-close-plain-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-property-usage-v1">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-property-usage-row-v2">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -576,6 +576,14 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .sa-family-child-fields>label:is(.sa-family-job,.sa-family-phone){grid-column:span 6}
 #f4-account-page .sa-family-child-fields:has(>.sa-family-level[hidden]):has(>.sa-family-job[hidden])>label.sa-family-activity{grid-column:span 4}
 #f4-account-page .sa-family-form .sa-form-row>label.sa-family-housing{flex:0 1 230px}
+#f4-account-page .sa-family-form .sa-family-usage-row.sa-family-special-use>label.sa-family-housing:first-child{flex:0 1 180px;min-width:168px}
+#f4-account-page .sa-family-form .sa-family-usage-row>label.sa-family-purpose-name{flex:1 1 190px;min-width:min(100%,175px)}
+#f4-account-page .sa-family-form .sa-family-usage-row>label.sa-family-mixed{flex:0 0 auto;white-space:nowrap}
+#f4-account-page .sa-family-form .sa-family-usage-row.sa-family-special-use>label.sa-family-housing:last-child:not([hidden]){flex:0 1 230px}
+@media(max-width:600px){
+ #f4-account-page .sa-family-form .sa-family-usage-row.sa-family-special-use>label.sa-family-housing:first-child{flex:1 1 168px}
+ #f4-account-page .sa-family-form .sa-family-usage-row>label.sa-family-purpose-name{flex:1 1 175px}
+}
 #f4-account-page .sa-family-form .sa-form-row:not(.sa-family-person-fields)>label.sa-family-phone{flex:0 1 230px}
 #f4-account-page .sa-family-footer{flex:none;background:#fff;border-top:1px solid var(--edge);padding:10px 20px}
 #f4-account-page .sa-family-footer>.f4-admin-note{margin:0 0 8px}
@@ -756,7 +764,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-property-usage-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-property-usage-row-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-close-icon-v9"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 

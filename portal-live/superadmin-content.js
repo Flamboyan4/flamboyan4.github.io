@@ -921,8 +921,8 @@ function familyForm(house,record){
  const status=field('Status hunian',p.status==='Rumah kosong'?'':p.status,'text',familyStatus.filter(v=>v!=='Rumah kosong').map(v=>[v,v]));
  const purposeName=field('Nama fasilitas / peruntukan',p.purpose_name);
  const mixedWrap=el('label'),mixed=el('input');mixed.type='checkbox';mixed.checked=!!existing&&familyInhabited(p);mixed.setAttribute('aria-label','Dihuni juga');mixedWrap.append(mixed,el('span','Dihuni juga'));
- purpose.wrap.classList.add('sa-family-housing');status.wrap.classList.add('sa-family-housing');const usageRow=line(housing,purpose.wrap,status.wrap);
- const nameRow=line(housing,purposeName.wrap,mixedWrap);
+ purpose.wrap.classList.add('sa-family-housing');status.wrap.classList.add('sa-family-housing');purposeName.wrap.classList.add('sa-family-purpose-name');mixedWrap.classList.add('sa-family-mixed');
+ const usageRow=line(housing,purpose.wrap,purposeName.wrap,mixedWrap,status.wrap);usageRow.classList.add('sa-family-usage-row');
  const owner=field('Nama pemilik rumah',p.owner_name),ownerPhone=field('Kontak pemilik',p.owner_phone,'tel');
  const ownerSection=el('section',undefined,'sa-family-section');housing.append(ownerSection);heading(ownerSection,'Pemilik rumah');line(ownerSection,owner.wrap,ownerPhone.wrap);
  const responsible=field('Nama penanggung jawab',p.responsible_name),responsiblePhone=field('Kontak penanggung jawab',p.responsible_phone,'tel');
@@ -984,7 +984,7 @@ function familyForm(house,record){
  emergency.wrap.classList.add('sa-family-phone');line(extra,emergency.wrap);line(extra,note.wrap);
  const sync=()=>{
   const special=familySpecial(purpose.input.value),live=inhabited();
-  nameRow.hidden=!special;purposeName.input.required=special;purposeName.input.disabled=!special;
+  purposeName.wrap.hidden=!special;mixedWrap.hidden=!special;purposeName.input.required=special;purposeName.input.disabled=!special;mixed.disabled=!special;usageRow.classList.toggle('sa-family-special-use',special);
   status.wrap.hidden=!live;status.input.disabled=!live;status.input.required=live;
   ownerSection.hidden=live&&!special&&status.input.value==='Pemilik rumah'&&!owner.input.value.trim()&&!ownerPhone.input.value.trim();
   responsibleSection.hidden=!special;
