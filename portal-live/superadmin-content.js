@@ -220,14 +220,7 @@ function renderTabs(){
   }
   tabs.after(moduleNav);
  }
- // The census workspace uses the existing horizontal tabs on both screen sizes.
- // Remove the secondary rail only for this module; other modules keep their own layout.
- if(group==='masters'&&active==='residents'){
-  main.querySelector(':scope > .sa-desktop-module-nav')?.remove();
-  main.querySelector(':scope > .sa-desktop-module-heading')?.remove();
-  return;
- }
- // All other multi-module Superadmin areas share the desktop navigation component.
+ // All multi-module Superadmin areas share the desktop navigation component.
  if(current.length>1){
   const desktopGroups=grouped||(group==='masters'?[
    {label:'Data Warga',items:['residents']},
