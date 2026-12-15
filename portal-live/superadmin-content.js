@@ -897,20 +897,24 @@ async function openPayerDirectory(){
 
 const familyEndpoint='/api/v2/admin/resident-families';
 const familyBlank=()=>({name:'',job:'',job_status:'',phone:'',dob:'',gender:'',education:''});
-const familyJobStatuses=["PNS / ASN","Honorer / Non-ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Relawan","Ibu rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
+const familyJobStatuses=["PNS / ASN","Honorer / Non-ASN","TNI / Polri","Karyawan BUMN / BUMD","Karyawan swasta","Wiraswasta","Freelance","Pekerja harian","Relawan","Mengurus rumah tangga","Pelajar / Mahasiswa","Pensiunan","Tidak bekerja","Pegawai (belum spesifik)","Lainnya","Tidak ingin menyebutkan"];
 const familyJobKey=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
-const familyJobAliases=new Map(Object.entries({'pns':'PNS / ASN','asn':'PNS / ASN','pegawai negeri':'PNS / ASN','honorer':'Honorer / Non-ASN','non asn':'Honorer / Non-ASN','non-asn':'Honorer / Non-ASN','tenaga honorer':'Honorer / Non-ASN','relawan':'Relawan','volunteer':'Relawan','tni':'TNI / Polri','polri':'TNI / Polri','bumn':'Karyawan BUMN / BUMD','bumd':'Karyawan BUMN / BUMD','pegawai swasta':'Karyawan swasta','karyawan':'Pegawai (belum spesifik)','pegawai':'Pegawai (belum spesifik)','wiraswasta':'Wiraswasta','wirausaha':'Wiraswasta','freelancer':'Freelance','pekerja lepas':'Freelance','irt':'Ibu rumah tangga','pelajar':'Pelajar / Mahasiswa','mahasiswa':'Pelajar / Mahasiswa','pensiun':'Pensiunan','belum bekerja':'Tidak bekerja'}));
+const familyJobAliases=new Map(Object.entries({'pns':'PNS / ASN','asn':'PNS / ASN','pegawai negeri':'PNS / ASN','honorer':'Honorer / Non-ASN','non asn':'Honorer / Non-ASN','non-asn':'Honorer / Non-ASN','tenaga honorer':'Honorer / Non-ASN','relawan':'Relawan','volunteer':'Relawan','tni':'TNI / Polri','polri':'TNI / Polri','bumn':'Karyawan BUMN / BUMD','bumd':'Karyawan BUMN / BUMD','pegawai swasta':'Karyawan swasta','karyawan':'Pegawai (belum spesifik)','pegawai':'Pegawai (belum spesifik)','wiraswasta':'Wiraswasta','wirausaha':'Wiraswasta','freelancer':'Freelance','pekerja lepas':'Freelance','irt':'Mengurus rumah tangga','ibu rumah tangga':'Mengurus rumah tangga','pelajar':'Pelajar / Mahasiswa','mahasiswa':'Pelajar / Mahasiswa','pensiun':'Pensiunan','belum bekerja':'Tidak bekerja'}));
 const familyProfessionAliases=new Map(Object.entries({'satpam':'Satpam / Security','security':'Satpam / Security','satuan pengamanan':'Satpam / Security','petugas keamanan':'Satpam / Security','satpam / security':'Satpam / Security','graphic designer':'Graphic Designer','desainer grafis':'Graphic Designer','desain grafis':'Graphic Designer','grafik desainer':'Graphic Designer'}));
 const familyJobInfo=p=>{
  const raw=String(p?.job||'').trim(),key=familyJobKey(raw);
  const generic=familyJobStatuses.find(v=>familyJobKey(v)===key)||familyJobAliases.get(key)||'';
- return {status:p?.job_status||generic,profession:generic?'':raw};
+ const savedStatus=String(p?.job_status||'').trim();
+ const status=familyJobAliases.get(familyJobKey(savedStatus))||savedStatus||generic;
+ return {status,profession:generic?'':raw};
 };
+// Keep the existing API enum compatible while presenting the new label everywhere in the census UI.
+const familyJobStoredStatus=v=>v==='Mengurus rumah tangga'?'Ibu rumah tangga':v;
 const familyProfession=v=>familyProfessionAliases.get(familyJobKey(v))||String(v||'').trim().replace(/\s+/g,' ');
 const familyChildActivity=c=>{const edu=(c.education||'').trim(),j=familyJobInfo(c);
  if(/^tidak bekerja$/i.test(edu))return 'Tidak bekerja';
  if(/^kerja$/i.test(edu))return 'Kerja';
- if(j.profession||j.status&&!['Ibu rumah tangga','Pelajar / Mahasiswa','Pensiunan','Tidak bekerja','Tidak ingin menyebutkan'].includes(j.status))return 'Kerja';
+ if(j.profession||j.status&&!['Mengurus rumah tangga','Pelajar / Mahasiswa','Pensiunan','Tidak bekerja','Tidak ingin menyebutkan'].includes(j.status))return 'Kerja';
  if(/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(edu))return 'Belum sekolah';
  if(edu)return 'Sekolah';
  return j.status==='Tidak bekerja'?'Tidak bekerja':'Belum diisi';
@@ -1043,7 +1047,7 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
   return {block,header,read:()=>{
    const activity=childStatus?.input.value;
    return {name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,
-    job:childStatus&&activity!=='Kerja'?'':job.input.value.trim(),job_status:childStatus&&activity!=='Kerja'?'':jobStatus.input.value,phone:phone.input.value.trim(),
+    job:childStatus&&activity!=='Kerja'?'':job.input.value.trim(),job_status:childStatus&&activity!=='Kerja'?'':familyJobStoredStatus(jobStatus.input.value),phone:phone.input.value.trim(),
     education:childStatus?(activity==='Sekolah'?schoolLevel.input.value:activity||''):education.input.value.trim(),
     ...(other?{relation:relation.input.value.trim()}:{})};
   }};
