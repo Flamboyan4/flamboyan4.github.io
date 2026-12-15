@@ -78,7 +78,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 /* Common short admin forms. Existing meeting popup geometry remains the default. */
 #f4-account-page .f4-admin-popup-shade .f4-admin-popup-wide{width:min(100%,780px)}
 #f4-account-page .f4-admin-popup-shade .f4-admin-fields textarea{min-height:76px}
-#f4-account-page .f4-admin-popup-shade .f4-admin-fields label:has(input[type="checkbox"]){display:flex;flex-direction:row;align-items:center;gap:8px}
+#f4-account-page .f4-admin-popup-shade .f4-admin-fields label:not([hidden]):has(input[type="checkbox"]){display:flex;flex-direction:row;align-items:center;gap:8px}
 #f4-account-page .f4-admin-popup-shade .f4-admin-note:empty{display:none}
 #f4-account-page .f4-admin-popup-shade .f4-admin-editor{min-width:0}
 #f4-account-page.f4-admin-popup-open>main{overscroll-behavior:contain}
@@ -716,7 +716,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261211-mobile-frame-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261215-family-visual-v8"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261212-report-workspace-v7">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261215-hidden-checkbox-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261212-report-workspace-v7">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */

@@ -41,7 +41,7 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 #f4-account-page .sa-form-row:not(:has(>label:not([hidden]))){display:none}
 #f4-account-page .sa-form-row>label{flex:1 1 0;min-width:0;max-width:100%;gap:0}
 #f4-account-page .sa-form-row>label[hidden]{display:none}
-#f4-account-page .sa-form-row>label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px}
+#f4-account-page .sa-form-row>label:not([hidden]):has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:8px}
 #f4-account-page .sa-form-row input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none;padding:0}
 #f4-account-page .sa-form-row .f4-control-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 /* Project card controls are separate field groups, never nested labels. */
