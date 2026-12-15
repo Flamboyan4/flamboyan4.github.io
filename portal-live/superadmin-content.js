@@ -1141,21 +1141,52 @@ function familyReportRows(houses,profiles){
 }
 async function familyExcel(houses,profiles){
  const Zip=window.JSZip;if(!Zip)throw Error('Mesin Excel belum tersedia.');
- const zip=new Zip(),data=familyReportRows(houses,profiles),sheets=[['Ringkasan',data.summary],['Rumah',data.units],['Anggota keluarga',data.members],['Status pekerjaan',data.employment],['Profesi',data.jobs]];
+ const zip=new Zip(),data=familyReportRows(houses,profiles);
+ const grouped=[{values:['DATA KELUARGA FLAMBOYAN 4'],style:1,merge:true},{values:['Anggota keluarga dikelompokkan berdasarkan nomor rumah.'],style:2,merge:true}];
+ const byHouse=new Map();for(const row of data.members.slice(1)){if(!byHouse.has(row[1]))byHouse.set(row[1],[]);byHouse.get(row[1]).push(row)}
+ for(const [house,members] of byHouse){
+  grouped.push({values:[house+'  |  '+members.length+' jiwa'],style:3,merge:true});
+  grouped.push({values:['No','Hubungan','Nama lengkap','Jenis kelamin','Tanggal lahir','Status pekerjaan','Profesi','Kontak','Sekolah / pendidikan'],style:4});
+  members.forEach((r,i)=>grouped.push({values:[i+1,...r.slice(2)],style:5}));
+  grouped.push({values:[],style:0});
+ }
+ if(!byHouse.size)grouped.push({values:['Belum ada anggota keluarga tercatat.'],style:2,merge:true});
+ const standard=(rows)=>rows.map((values,i)=>({values,style:i===0?4:5}));
+ const sheets=[
+  {name:'Ringkasan',rows:standard(data.summary),widths:[54,15],filter:true},
+  {name:'Rumah',rows:standard(data.units),widths:[6,12,29,29,12,29,20,25,36,24,29,10,29,20],filter:true},
+  {name:'Data keluarga',rows:grouped,widths:[6,21,31,16,15,26,24,19,25],grouped:true},
+  {name:'Data warga',rows:standard(data.members),widths:[6,12,21,31,16,15,26,24,19,25],filter:true},
+  {name:'Status pekerjaan',rows:standard(data.employment),widths:[35,14],filter:true},
+  {name:'Profesi',rows:standard(data.jobs),widths:[35,14],filter:true}
+ ];
  const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships',decl='<?xml version="1.0" encoding="UTF-8"?>';
- zip.file('[Content_Types].xml',decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>');
+ zip.file('[Content_Types].xml',decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>');
  zip.file('_rels/.rels',decl+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
- zip.file('xl/workbook.xml',decl+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
- zip.file('xl/_rels/workbook.xml.rels',decl+'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>');
- sheets.forEach(([,rows],i)=>zip.file('xl/worksheets/sheet'+(i+1)+'.xml',decl+'<worksheet xmlns="'+ns+'"><sheetData>'+rows.map((r,j)=>'<row r="'+(j+1)+'">'+r.map((v,k)=>{const ref=String.fromCharCode(65+k)+(j+1);return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>'}).join('')+'</row>').join('')+'</sheetData></worksheet>'));
+ zip.file('xl/workbook.xml',decl+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="2"/></bookViews><sheets>'+sheets.map(({name},i)=>'<sheet name="'+xml(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
+ zip.file('xl/_rels/workbook.xml.rels',decl+'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>');
+ const font=(size,color,bold=false)=>'<font>'+(bold?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF'+color+'"/><name val="Calibri"/><family val="2"/></font>';
+ const fill=c=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>';
+ const xf=(fontId,fillId,borderId=0)=>'<xf numFmtId="0" fontId="'+fontId+'" fillId="'+fillId+'" borderId="'+borderId+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>';
+ zip.file('xl/styles.xml',decl+'<styleSheet xmlns="'+ns+'"><fonts count="4">'+font(11,'172033')+font(16,'2451B8',true)+font(10,'475569')+font(11,'FFFFFF',true)+'</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fill('2451B8')+fill('EAF1FF')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'+xf(0,0)+xf(1,0)+xf(2,0)+xf(3,2)+xf(0,3,1)+xf(0,0,1)+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ sheets.forEach(({rows,widths,grouped,filter},i)=>{
+  const last=String.fromCharCode(64+widths.length),merges=[];
+  const body=rows.map(({values,style,merge},j)=>{
+   const rn=j+1;if(merge)merges.push('A'+rn+':'+last+rn);
+   const height=style===1?28:style===3?24:style===4?26:values.length?23:9;
+   return '<row r="'+rn+'" ht="'+height+'" customHeight="1">'+values.map((v,k)=>{const ref=String.fromCharCode(65+k)+rn,attr=' r="'+ref+'" s="'+style+'"';return typeof v==='number'?'<c'+attr+'><v>'+v+'</v></c>':'<c'+attr+' t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>'}).join('')+'</row>';
+  }).join('');
+  const top=grouped?2:1;
+  zip.file('xl/worksheets/sheet'+(i+1)+'.xml',decl+'<worksheet xmlns="'+ns+'"><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="'+top+'" topLeftCell="A'+(top+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>'+widths.map((w,k)=>'<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+body+'</sheetData>'+(filter&&rows.length>1?'<autoFilter ref="A1:'+last+rows.length+'"/>':'')+(merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+'</worksheet>');
+ });
  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='Data-Warga-Flamboyan4.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 function familyPrint(houses,profiles){
  const engine=__f4.window.F4Pdf;
  if(typeof engine?.openCensus!=='function')throw Error('Pembaruan mesin PDF belum dimuat. Muat ulang halaman.');
  const data=familyReportRows(houses,profiles);
- return engine.openCensus({sum:familySummary(houses,profiles),units:data.units,jobs:data.jobs,printed:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date())},{title:'Rekap Kependudukan Flamboyan 4'});
+ return engine.openCensus({sum:familySummary(houses,profiles),units:data.units,members:data.members,jobs:data.jobs,printed:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date())},{title:'Rekap Kependudukan Flamboyan 4'});
 }
 async function openWarga(){
  active='residents';group='masters';if(!side.querySelector('button.active'))sidebar('masters');title('Data Warga & Rumah','Profil keluarga');
