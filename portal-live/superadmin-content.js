@@ -1017,7 +1017,8 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
   const special=familySpecial(purpose.input.value),live=inhabited();
   purposeName.wrap.hidden=!special;mixedWrap.hidden=!special;purposeName.input.required=special;purposeName.input.disabled=!special;mixed.disabled=!special;usageRow.classList.toggle('sa-family-special-use',special);
   status.wrap.hidden=!live;status.input.disabled=!live;status.input.required=live;
-  ownerSection.hidden=live&&!special&&status.input.value==='Pemilik rumah'&&!owner.input.value.trim()&&!ownerPhone.input.value.trim();
+  const ownerOccupies=live&&status.input.value==='Pemilik rumah';
+  ownerSection.hidden=ownerOccupies;owner.input.disabled=ownerOccupies;ownerPhone.input.disabled=ownerOccupies;
   responsibleSection.hidden=!special;
   occupants.hidden=!live;for(const input of occupants.querySelectorAll('input,select'))input.disabled=!live;
  };
@@ -1033,7 +1034,7 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
    let accepted=false;try{accepted=await __f4.window.f4UiDialog.confirm('Peruntukan ini tidak dihuni. Daftar anggota keluarga pada profil rumah akan dihapus jika disimpan. Lanjutkan?',{danger:true})}finally{save.disabled=false}
    if(!accepted||!form.isConnected||active!=='residents')return;
   }
-  const profile={employment_version:1,purpose:use,inhabited:live,purpose_name:special?purposeName.input.value.trim():'',responsible_name:special?responsible.input.value.trim():'',responsible_phone:special?responsiblePhone.input.value.trim():'',status:live?status.input.value:use==='Rumah kosong'?'Rumah kosong':'',husband:live?peopleDraft.husband:familyBlank(),wife:live?peopleDraft.wife:familyBlank(),children:live?peopleDraft.children:[],others:live?peopleDraft.others:[],owner_name:owner.input.value.trim(),owner_phone:ownerPhone.input.value.trim(),emergency:emergency.input.value.trim(),note:note.input.value.trim()};
+  const profile={employment_version:1,purpose:use,inhabited:live,purpose_name:special?purposeName.input.value.trim():'',responsible_name:special?responsible.input.value.trim():'',responsible_phone:special?responsiblePhone.input.value.trim():'',status:live?status.input.value:use==='Rumah kosong'?'Rumah kosong':'',husband:live?peopleDraft.husband:familyBlank(),wife:live?peopleDraft.wife:familyBlank(),children:live?peopleDraft.children:[],others:live?peopleDraft.others:[],owner_name:ownerSection.hidden?(p.owner_name||''):owner.input.value.trim(),owner_phone:ownerSection.hidden?(p.owner_phone||''):ownerPhone.input.value.trim(),emergency:emergency.input.value.trim(),note:note.input.value.trim()};
   save.disabled=true;form.dataset.f4Saving='1';message.textContent='Menyimpan…';
   try{const res=await (0,__f4.globals.fetch)(API+familyEndpoint,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({household_id:house.household_id,revision:record?.revision||0,profile})});const result=await res.json();if(!res.ok||result.ok!==true)throw Error(result.error||'Gagal menyimpan profil.');if(form.isConnected&&active==='residents'){popup.close(true);await openWarga()}}
   catch(e){message.textContent='Gagal menyimpan: '+safe(e)}finally{save.disabled=false;delete form.dataset.f4Saving}
