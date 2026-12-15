@@ -8710,6 +8710,29 @@ async function yearEndPreflight(db, request) {
 }
 __name(yearEndPreflight, "yearEndPreflight");
 
+// Read-only contact fallback for the existing superadmin directory. Never bind accounts or move balances.
+function residentDirectoryFamilyContacts(rows,families){
+ const key=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
+ const map=new Map(),counts=new Map();
+ for(const r of rows){if(!r.payer_id||!r.household_id||!key(r.nama))continue;const k=JSON.stringify([r.household_id,key(r.nama)]);counts.set(k,(counts.get(k)||0)+1)}
+ for(const r of families){
+  try{const p=JSON.parse(r.profile_json);
+   if(!p||p.inhabited===false||p.status==='Rumah kosong'||p.purpose==='Rumah kosong')continue;
+   const people=[p.husband,p.wife,...(Array.isArray(p.children)?p.children:[]),...(Array.isArray(p.others)?p.others:[])].filter(v=>v&&key(v.name));
+   map.set(r.household_id,people);
+  }catch{}
+ }
+ return rows.map(r=>{
+  if(!r.payer_id||!r.household_id||!(r.active===1||r.active===true)||String(r.nomor_hp||'').trim()||!key(r.nama))return r;
+  if(counts.get(JSON.stringify([r.household_id,key(r.nama)]))!==1)return r;
+  const matches=(map.get(r.household_id)||[]).filter(v=>key(v.name)===key(r.nama));
+  if(matches.length!==1)return r;
+  const phone=String(matches[0].phone||'').trim(),digits=phone.replace(/[^0-9]/g,'');
+  if(!/^\+?[0-9][0-9 ().-]*$/.test(phone)||digits.length<8||digits.length>15)return r;
+  return {...r,nomor_hp:phone};
+ });
+}
+
 async function residentFamilyApi(request,env,who) {
  const denied=requireRole(who,["superadmin"]);if(denied)return denied;
  const db=env.DB;
@@ -8786,7 +8809,11 @@ async function residentsApi(request, env, who) {
       LEFT JOIN resident_directory_profiles rp ON rp.payer_id=p.id
       LEFT JOIN members m ON m.id=p.member_id
       ORDER BY h.house_code COLLATE NOCASE,p.display_name COLLATE NOCASE`).all();
-    return json({ ok: true, rows: result.results || [] });
+    const rows=result.results||[];
+    const hasFamily=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resident_family_profiles'").first();
+    if(!hasFamily)return json({ok:true,rows},200,{"cache-control":"no-store"});
+    const family=await db.prepare("SELECT household_id,profile_json FROM resident_family_profiles").all();
+    return json({ok:true,rows:residentDirectoryFamilyContacts(rows,family.results||[])},200,{"cache-control":"no-store"});
   }
   if (method !== "POST") return safeError("Metode tidak didukung.", 405);
   let data;
