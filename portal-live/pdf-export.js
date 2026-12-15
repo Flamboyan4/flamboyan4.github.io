@@ -360,66 +360,91 @@ async function renderCensusVector(s,a){
   text(title,M,y,15,true,ink);y+=22;
   text('Data per '+printed,M,y,9,false,muted);y+=21;
  }
- function smallTable(x,top,width,title,rows){
-  text(title,x,top,11,true,blue);let t=top+19;
-  line(x,t,x+width,t,.4,grid);
-  const numW=34;
-  for(const [label,value] of rows){
-   const lines=wrap(label,width-numW-10,9.5,false);
-   const h=Math.max(16,lines.length*11+5);
-   lines.forEach((v,i)=>text(v,x+3,t+3+i*11,9.5,false,ink));
-   text(String(value),x+width-numW/2,t+(h-10)/2,9.5,true,ink,'center');
-   t+=h;line(x,t,x+width,t,.28,grid);
-  }
-  return t;
+ function bars(x,top,width,title,rows,color=blue){
+  text(title,x,top,10.5,true,blue);let t=top+16;
+  const visible=rows.filter(([,v])=>Number(v)>0),max=Math.max(1,...visible.map(([,v])=>Number(v)||0));
+  if(!visible.length){text('Belum ada data',x,t,8,false,muted);return t+13}
+  const labelW=width*.65,barW=width-labelW-22;
+  for(const [label,value] of visible){
+   const lines=wrap(label,labelW-4,8.5,false),h=Math.max(13,lines.length*10+2);
+   lines.forEach((v,i)=>text(v,x,t+i*10,8.5,false,ink));
+   rect(x+labelW,t+3,barW,5,'#E2E8F0');rect(x+labelW,t+3,barW*Number(value)/max,5,color);
+   text(String(value),x+width,t,8.5,true,ink,'right');t+=h;
+  }return t;
  }
  page('Rekap Kependudukan');
  const kpis=[['Unit rumah',sum.houses],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people]];
  const kw=BW/3;
- kpis.forEach(([label,value],i)=>{const x=M+i*kw;text(label,x,y,10,false,muted);text(String(value),x,y+16,23,true,blue)});
- y+=49;line(M,y,W-M,y,.5,grid);y+=10;
+ kpis.forEach(([label,value],i)=>{const x=M+i*kw;text(label,x,y,9,false,muted);text(String(value),x,y+13,22,true,blue)});
+ y+=43;line(M,y,W-M,y,.5,grid);y+=10;
  const total=Number(sum.houses)||0,done=Number(sum.recorded)||0,percentage=total?Math.round(done/total*100):0;
- text(done+' dari '+total+' rumah sudah didata ('+percentage+'%)',M,y,10,false,ink);
- y+=16;rect(M,y,BW,5,'#e5e7eb');if(percentage>0)rect(M,y,BW*Math.max(0,Math.min(100,percentage))/100,5,blue);y+=22;
- const gap=19,cw=(BW-gap)/2,right=M+cw+gap;
+ text(done+' dari '+total+' rumah sudah didata ('+percentage+'%)',M,y,9,false,ink);
+ y+=14;rect(M,y,BW,5,'#E2E8F0');if(percentage>0)rect(M,y,BW*Math.max(0,Math.min(100,percentage))/100,5,blue);y+=18;
+ const gap=18,cw=(BW-gap)/2,right=M+cw+gap;
  const sex=[['Laki-laki',sum.male],['Perempuan',sum.female],['Belum diisi',sum.unknown]];
- let leftY=smallTable(M,y,cw,'Jenis kelamin',sex),rightY=smallTable(right,y,cw,'Peruntukan rumah',sum.purpose.map(([k,v])=>[k.replace(' (unit)',''),v]));
- leftY=smallTable(M,leftY+17,cw,'Kelompok usia',sum.age);
- rightY=smallTable(right,rightY+17,cw,'Status hunian',sum.status.filter(([k])=>!k.startsWith('Rumah kosong')).map(([k,v])=>[k.replace(' (unit)',''),v]));
- rightY=smallTable(right,rightY+17,cw,'Penghuni menurut hunian',sum.occupancy.map(([k,v])=>[k.replace(' (jiwa)',''),v]));
- leftY=smallTable(M,leftY+17,cw,'Status anak',sum.childActivity);
- y=Math.max(leftY,rightY)+13;
- const note='Fasilitas/usaha/lainnya yang juga dihuni: '+sum.mixed+' unit. Data jiwa dan KK hanya berdasarkan profil yang telah diisi; satu profil rumah dihitung sebagai satu KK bila dihuni.';
- for(const l of wrap(note,BW,9,false)){if(y+12>limit)throw Error('Ringkasan sensus melebihi ruang halaman.');text(l,M,y,9,false,muted);y+=12}
- y+=8;
- function table(title,headers,widths,rows,numeric=[]){
+ const purpose=sum.purpose.map(([k,v])=>[k.replace(' (unit)',''),v]);
+ const housing=sum.status.filter(([k])=>!k.startsWith('Rumah kosong')).map(([k,v])=>[k.replace(' (unit)',''),v]);
+ const occupation=sum.occupancy.map(([k,v])=>[k.replace(' (jiwa)',''),v]);
+ let ly=bars(M,y,cw,'Jenis kelamin (jiwa)',sex),ry=bars(right,y,cw,'Peruntukan rumah (unit)',purpose,'#15803D');
+ ly=bars(M,ly+13,cw,'Kelompok usia (jiwa)',sum.age);
+ ry=bars(right,ry+13,cw,'Status hunian (unit)',housing);
+ ly=bars(M,ly+13,cw,'Status anak (jiwa)',sum.childActivity);
+ ry=bars(right,ry+13,cw,'Penghuni menurut hunian (jiwa)',occupation);
+ y=Math.max(ly,ry)+13;
+ const employment=Array.isArray(sum.employment)?sum.employment:[['Belum diisi (usia 18+)',sum.adultJobUnknown||0]];
+ const jobs=a.jobs.slice(1).map(r=>[r[0],Number(r[1])]);
+ const note='Grafik menampilkan kategori berjumlah lebih dari nol. Fasilitas/usaha yang juga dihuni: '+sum.mixed+' unit. KK dan jiwa hanya berdasarkan profil terisi.';
+ const noteLines=wrap(note,BW,8,false);
+ function barsHeight(rows){return 16+Math.max(13,rows.filter(([,v])=>Number(v)>0).reduce((n,[k])=>n+Math.max(13,wrap(k,cw*.65-4,8.5,false).length*10+2),0))}
+ if(y+Math.max(barsHeight(employment),barsHeight(jobs))+noteLines.length*10+12<=limit){
+  y=Math.max(bars(M,y,cw,'Status pekerjaan (jiwa)',employment),bars(right,y,cw,'Profesi warga (jiwa)',jobs,'#15803D'))+10;
+ }else{
+  page('Rekap Pekerjaan dan Profesi');
+  // Long distributions paginate rather than dropping categories.
+  for(const [title,rows,color] of [['Status pekerjaan (jiwa)',employment,blue],['Profesi warga (jiwa)',jobs,'#15803D']]){
+   const visible=rows.filter(([,v])=>Number(v)>0);
+   if(!visible.length){y=bars(M,y,BW,title,[],color)+12;continue}
+   for(let i=0;i<visible.length;){let chunk=[],h=16;while(i<visible.length){const row=visible[i],rh=Math.max(13,wrap(row[0],BW*.65-4,8.5,false).length*10+2);if(y+h+rh>limit-35)break;chunk.push(row);h+=rh;i++}if(!chunk.length){page('Rekap Pekerjaan dan Profesi');continue}y=bars(M,y,BW,title,chunk,color)+12;if(i<visible.length)page('Rekap Pekerjaan dan Profesi')}
+  }
+ }
+ for(const l of noteLines){if(y+10>limit)page('Catatan rekap');text(l,M,y,8,false,muted);y+=10}
+ function table(title,headers,widths,rows,numeric=[],opts={}){
   const xs=[M];for(const w of widths)xs.push(xs.at(-1)+w);
-  const model=(r,head=false)=>{const fs=head?9:9.5;const lines=r.map((v,i)=>wrap(v,widths[i]-8,fs,head));return {lines,fs,h:Math.max(15,...lines.map(v=>v.length*11+5)),head}};
+  const size=opts.size||8.5,pad=opts.pad??2,leading=size+1.5;
+  const model=(r,head=false)=>{const fs=head?size:size;const lines=r.map((v,i)=>wrap(v,widths[i]-6,fs,head));return {raw:r,lines,fs,h:Math.max(leading+2*pad,...lines.map(v=>v.length*leading+2*pad)),head}};
   const header=model(headers,true);
   function draw(r){
-   line(M,y,W-M,y,.35,grid);
-   r.lines.forEach((lines,i)=>{const center=numeric.includes(i);lines.forEach((v,j)=>text(v,center?(xs[i]+xs[i+1])/2:xs[i]+4,y+3+j*11,r.fs,r.head,ink,center?'center':'left'));});
+   if(r.head)rect(M,y,BW,r.h,'#EAF1FF');
+   else if(opts.tint?.(r.raw))rect(M,y,BW,r.h,'#FEE2E2');
+   line(M,y,W-M,y,.3,grid);
+   r.lines.forEach((lines,i)=>{const center=numeric.includes(i);lines.forEach((v,j)=>text(v,center?(xs[i]+xs[i+1])/2:xs[i]+3,y+pad+j*leading,r.fs,r.head,ink,center?'center':'left'));});
    y+=r.h;
   }
-  function start(continued){text(title+(continued?' (lanjutan)':''),M,y,11,true,blue);y+=19;draw(header)}
+  function start(){draw(header)}
   const list=rows.length?rows:[headers.map((_,i)=>i===0?'Tidak ada data':'')];
-  if(y+19+header.h+model(list[0]).h>limit)page('Rekap Kependudukan - lanjutan');
-  start(false);
-  for(const raw of list){const r=model(raw);if(y+r.h>limit){line(M,y,W-M,y,.35,grid);page('Rekap Kependudukan - lanjutan');start(true)}if(y+r.h>limit)throw Error('Baris laporan terlalu panjang.');draw(r)}
-  line(M,y,W-M,y,.35,grid);y+=14;
+  if(y+header.h+model(list[0]).h>limit)page(title);
+  start();
+  for(const raw of list){const r=model(raw);if(y+r.h>limit){line(M,y,W-M,y,.3,grid);page(title+' - lanjutan');start()}if(y+r.h>limit)throw Error('Baris laporan terlalu panjang.');draw(r)}
+  line(M,y,W-M,y,.3,grid);y+=5;
  }
- const employment=Array.isArray(sum.employment)?sum.employment:[['Belum diisi (usia 18+)',sum.adultJobUnknown||0]];
- const jobs=a.jobs.slice(1).map(r=>[r[0],String(r[1])]);
- if(y+19+16+employment.length*16>limit)page('Rekap Pekerjaan dan Profesi');
- table('Status pekerjaan',['Status pekerjaan','Jiwa'],[BW-56,56],employment,[1]);
- table('Profesi warga',['Profesi','Jiwa'],[BW-56,56],jobs,[1]);
- page('Lampiran Data Rumah');
- const units=a.units.slice(1).map(r=>[r[0],r[1],r[9]||'Belum diisi',r[10]||r[3]||'—',r[2]||'—',r[4]===''?'—':r[4]]);
- const widths=[26,51,104,BW-26-51-104-92-35,92,35];
- table('Daftar unit rumah',['No','Rumah','Peruntukan','Nama / fasilitas','Status hunian','Jiwa'],widths,units,[0,5]);
- if(y+36>limit)page('Lampiran Data Rumah - lanjutan');
- text('Mengetahui,',W-M,y+3,10,false,ink,'right');
- text(reportPaper.approval,W-M,y+28,10,true,ink,'right');
+ page('Data Rumah');
+ const units=a.units.slice(1).map(r=>{
+  const purpose=r[9]||'Belum diisi',status=r[2]||'—',owner=norm(r[5]);
+  const name=purpose==='Rumah kosong'?(owner&&!/^[-–—]+$/.test(owner)?'Pemilik: '+owner:'—'):(r[10]||r[3]||'—');
+  const use=purpose==='Tempat tinggal'?status:purpose==='Belum diisi'||purpose==='Rumah kosong'?purpose:purpose+(r[11]==='Ya'?' / '+status:'');
+  return [r[0],r[1],name,use,r[4]===''?'—':r[4]];
+ });
+ const widths=[22,44,BW-22-44-127-28,127,28];
+ table('Data Rumah',['No','Rumah','Nama / fasilitas','Status / peruntukan','Jiwa'],widths,units,[0,4],{size:8,pad:1.25,tint:r=>r[3]==='Rumah kosong'});
+ // Member data is grouped by house and retains all source fields.
+ page('Data Anggota Keluarga');
+ const members=Array.isArray(a.members)?a.members.slice(1):[];
+ const memberRows=members.map(r=>[r[0],r[1]+' / '+r[2],r[3], [r[4]==='Laki-laki'?'L':r[4]==='Perempuan'?'P':'',r[5]].filter(Boolean).join(' / '),[r[6],r[7]].filter(Boolean).join(' / '),r[8],r[9]]);
+ const mw=[20,64,82,59,80,66,BW-371];
+ table('Data Anggota Keluarga',['No','Rumah / hubungan','Nama lengkap','JK / lahir','Pekerjaan / profesi','Kontak','Pendidikan'],mw,memberRows,[0],{size:8,pad:2});
+ if(y+38>limit)page('Pengesahan');
+ text('Mengetahui,',W-M,y+3,9,false,ink,'right');
+ text(reportPaper.approval,W-M,y+25,9,true,ink,'right');
  pages.forEach((p,i)=>{pg=p;line(M,H-M-11,W-M,H-M-11,.3,grid);text('Flamboyan 4',M,H-M-6,8,false,muted);text('Halaman '+(i+1)+' / '+pages.length,W-M,H-M-6,8,false,muted,'right')});
  finishReportVector(s,pages,W,H,logo);
 }
