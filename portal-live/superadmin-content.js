@@ -920,8 +920,8 @@ function familyForm(house,record){
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
   const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Pekerjaan',initial.job),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
   line(block,name.wrap);if(other)line(block,relation.wrap);
-  line(block,dob.wrap,gender.wrap);if(child&&!other)line(block,education.wrap);else line(block,job.wrap,phone.wrap);
-  if(child&&!other)line(block,phone.wrap);
+  line(block,dob.wrap,gender.wrap);if(child&&!other)line(block,education.wrap);
+  line(block,job.wrap,phone.wrap);
   return {block,header,read:()=>({name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,job:job.input.value.trim(),phone:phone.input.value.trim(),education:education.input.value.trim(),...(other?{relation:relation.input.value.trim()}:{})})};
  };
  const husband=person(occupants,'Suami / kepala keluarga',p.husband||familyBlank()),wife=person(occupants,'Istri',p.wife||familyBlank());
@@ -958,17 +958,20 @@ function familyForm(house,record){
 }
 function familySummary(houses,profiles){
  const recorded=houses.map(h=>profiles.get(h.household_id)?.profile).filter(Boolean);
- const people=recorded.flatMap(familyMembers),age={Balita:0,'Anak-anak':0,Remaja:0,Dewasa:0,Lansia:0,'Belum diketahui':0},jobs=new Map();
+ const people=recorded.flatMap(familyMembers),age={'Bayi (<1 tahun)':0,'Balita (1–4 tahun)':0,'Anak-anak (5–12 tahun)':0,'Remaja (13–17 tahun)':0,'Dewasa (18–59 tahun)':0,'Lansia (60+ tahun)':0,'Usia belum diketahui':0},jobs=new Map();
+ let adultJobUnknown=0;
  for(const person of people){
-  if(person.job)jobs.set(person.job,(jobs.get(person.job)||0)+1);
+  const job=(person.job||'').trim().replace(/\s+/g,' '),jobKey=job.toLocaleLowerCase('id');
+  if(job){const entry=jobs.get(jobKey)||[job,0];entry[1]++;jobs.set(jobKey,entry)}
   const b=person.dob?new Date(person.dob+'T00:00:00'):null,n=new Date();
   let a=b?n.getFullYear()-b.getFullYear()-(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())?1:0):NaN;
-  age[!Number.isFinite(a)?'Belum diketahui':a<5?'Balita':a<13?'Anak-anak':a<18?'Remaja':a<60?'Dewasa':'Lansia']++;
+  age[!Number.isFinite(a)||a<0?'Usia belum diketahui':a<1?'Bayi (<1 tahun)':a<5?'Balita (1–4 tahun)':a<13?'Anak-anak (5–12 tahun)':a<18?'Remaja (13–17 tahun)':a<60?'Dewasa (18–59 tahun)':'Lansia (60+ tahun)']++;
+  if(a>=18&&!job)adultJobUnknown++;
  }
- return {houses:houses.length,recorded:recorded.length,kk:recorded.filter(p=>p.status!=='Rumah kosong').length,people:people.length,male:people.filter(p=>p.gender==='L').length,female:people.filter(p=>p.gender==='P').length,unknown:people.filter(p=>!p.gender).length,status:familyStatus.map(s=>[s,recorded.filter(p=>p.status===s).length]),age:Object.entries(age),jobs:[...jobs].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id'))};
+ return {houses:houses.length,recorded:recorded.length,kk:recorded.filter(p=>p.status!=='Rumah kosong').length,people:people.length,male:people.filter(p=>p.gender==='L').length,female:people.filter(p=>p.gender==='P').length,unknown:people.filter(p=>!p.gender).length,status:familyStatus.map(s=>[s+' (unit)',recorded.filter(p=>p.status===s).length]),occupancy:familyStatus.filter(s=>s!=='Rumah kosong').map(s=>[s+' (jiwa)',recorded.filter(p=>p.status===s).flatMap(familyMembers).length]),age:Object.entries(age),adultJobUnknown,jobs:[...jobs.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id'))};
 }
 function familyReportRows(houses,profiles){
- const sum=familySummary(houses,profiles),summary=[['Keterangan','Jumlah'],['Unit rumah',sum.houses],['Profil terisi',sum.recorded],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people],['Laki-laki',sum.male],['Perempuan',sum.female],['Jenis kelamin belum diisi',sum.unknown],['Profil belum diisi',sum.houses-sum.recorded],...sum.status,...sum.age];
+ const sum=familySummary(houses,profiles),summary=[['Keterangan','Jumlah'],['Unit rumah',sum.houses],['Profil terisi',sum.recorded],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people],['Laki-laki',sum.male],['Perempuan',sum.female],['Jenis kelamin belum diisi',sum.unknown],['Profil belum diisi',sum.houses-sum.recorded],...sum.status,...sum.occupancy,...sum.age,['Pekerjaan belum diisi (usia 18+)',sum.adultJobUnknown]];
  const units=[['No','Rumah','Status hunian','Nama kepala keluarga','Jumlah jiwa','Pemilik rumah','Kontak pemilik','Kontak darurat','Keterangan']];
  const members=[['No','Rumah','Hubungan','Nama lengkap','Jenis kelamin','Tanggal lahir','Pekerjaan','Kontak','Sekolah / pendidikan']];
  for(const h of houses){const p=profiles.get(h.household_id)?.profile;units.push([units.length,h.rumah,p?.status||'Belum diisi',p?.husband?.name||p?.wife?.name||'',p?familyMembers(p).length:'',p?.owner_name||'',p?.owner_phone||'',p?.emergency||'',p?.note||'']);if(!p)continue;
@@ -1014,7 +1017,7 @@ async function openWarga(){
   const profiles=new Map(families.profiles.map(r=>[r.household_id,r]));
   const sum=familySummary(houses,profiles);
   for(const [name,n,desc] of [['Unit rumah',sum.houses,sum.recorded+' profil terisi'],['KK tercatat',sum.kk,'Berdasarkan profil terisi'],['Jiwa tercatat',sum.people,'Berdasarkan profil terisi']]){const c=el('div',undefined,'sa-card');c.append(el('small',name),el('strong',n),el('span',desc));summary.append(c)}
-  const tools=el('div',undefined,'sa-controls f4-controls sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Ringkasan',data.summary],['Pekerjaan',data.jobs]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action');
+  const tools=el('div',undefined,'sa-controls f4-controls sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Pekerjaan',[...data.jobs,['Belum diisi (usia 18+)',sum.adultJobUnknown]]]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action');
   const excel=button('Excel',async()=>{excel.disabled=true;try{await familyExcel(houses,profiles)}catch(e){info.textContent=safe(e)}finally{excel.disabled=false}},'sa-action');
   const pdf=button('Cetak / PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');tools.append(report,excel,pdf);summary.after(tools);
   const render=()=>{const q=search.value.trim().toLocaleLowerCase('id');list.replaceChildren();const wrap=el('div',undefined,'sa-resident-scroll'),table=el('table',undefined,'sa-resident-grid sa-family-grid'),head=el('thead'),hr=el('tr'),body=el('tbody');
