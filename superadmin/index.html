@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-dialog-grid-v7">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-visual-v8">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -534,19 +534,30 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  .sa-family-tools{gap:6px}
 }
 /* Family profile: one scrollable form body between fixed, non-overlaying dialog bands. */
-#f4-account-page .f4-meeting-panel.sa-family-panel{display:flex;flex-direction:column;overflow:hidden;width:min(100%,660px)}
-#f4-account-page .sa-family-panel>.f4-meeting-head{flex:none;padding:12px 20px;background:#fff}
-#f4-account-page .sa-family-panel>.sa-family-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:0}
-#f4-account-page .sa-family-form>.f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 20px;scrollbar-width:none}
+#f4-account-page .f4-meeting-panel.sa-family-panel{display:flex;flex-direction:column;overflow:hidden;width:min(100%,640px)}
+#f4-account-page .sa-family-panel>.f4-meeting-head{flex:none;padding:14px 20px;background:#fff}
+#f4-account-page .sa-family-panel>.sa-family-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:0;border:0;border-radius:0;box-shadow:none}
+#f4-account-page .sa-family-form>.f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 20px;scrollbar-width:none}
 #f4-account-page .sa-family-form>.f4-admin-fields::-webkit-scrollbar{display:none}
-.sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:18px}
+.sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:16px}
+.sa-family-section{display:grid;gap:8px;min-width:0}
+.sa-family-occupants>.sa-family-person,.sa-family-occupants>.sa-family-repeat,.sa-family-occupants+.sa-family-section{padding-top:14px;border-top:1px solid var(--edge)}
 .sa-family-form .sa-family-person,.sa-family-repeat{display:grid;gap:8px;min-width:0}
 .sa-family-repeat-list{display:grid;gap:14px}
 .sa-family-repeat-list:empty{display:none}
-.sa-family-form .sa-family-heading,.sa-family-person-head h3{font-size:14px;margin:0;color:var(--navy);font-weight:700}
+.sa-family-form .sa-family-heading,.sa-family-person-head h3{font-size:15px;line-height:1.4;margin:0;color:var(--navy);font-weight:650}
+.sa-family-repeat-list .sa-family-person-head h3{font-size:13px;font-weight:550;color:var(--muted)}
 .sa-family-person-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.sa-family-person-head .sa-action{display:grid;place-items:center;padding:7px;min-width:36px}
-.sa-family-repeat .sa-family-person{padding-top:10px;border-top:1px solid var(--edge)}
+.sa-family-person-head :is(.sa-family-add,.sa-family-remove){display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--blue);background:transparent;border:0;border-radius:8px;min-height:36px;padding:6px 8px;font:600 13px/1.4 system-ui;white-space:nowrap}
+.sa-family-person-head .sa-family-remove{width:36px;padding:0;color:var(--muted)}
+.sa-family-person-head :is(.sa-family-add,.sa-family-remove) svg{width:17px;height:17px;flex:none}
+@media(hover:hover){.sa-family-person-head :is(.sa-family-add,.sa-family-remove):hover{background:var(--tint)}}
+#f4-account-page .sa-family-panel .f4-meeting-head h3{font-size:18px;font-weight:650;letter-spacing:-.015em}
+#f4-account-page .sa-family-form .f4-admin-fields :is(input:not(.f4-modern-native-hidden),select:not(.f4-modern-native-hidden),.f4-control-trigger,textarea){border-color:var(--edge);border-radius:9px;font-size:14px;font-weight:400;color:var(--navy);box-shadow:none}
+#f4-account-page .sa-family-form .f4-admin-fields :is(input:not(.f4-modern-native-hidden),select:not(.f4-modern-native-hidden),textarea):focus{border-color:var(--blue);outline:none}
+#f4-account-page .sa-family-form .f4-control-trigger:focus-visible{border-color:var(--blue);outline:none}
+.sa-family-repeat .sa-family-person{padding-top:4px}
+.sa-family-repeat .sa-family-person+.sa-family-person{padding-top:12px;border-top:1px solid var(--edge)}
 #f4-account-page .sa-family-form .sa-form-row{flex-wrap:wrap;align-items:center}
 #f4-account-page .sa-family-form .sa-form-row.sa-family-person-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 #f4-account-page .sa-family-person-fields>label{min-width:0;max-width:none;grid-column:span 4}
@@ -692,7 +703,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261211-mobile-frame-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261211-premium-list-v6"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261212-report-workspace-v7">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261215-family-visual-v8"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261212-report-workspace-v7">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -740,7 +751,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-dialog-grid-v7"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-visual-v8"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-premium-list-v8"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 

@@ -17,7 +17,7 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 #f4-account-page .sa-module-heading{background:transparent;border:0;padding:0;margin:18px 0 12px}
 #f4-account-page .sa-module-heading h3{font-size:var(--f4-type-panel,18px);letter-spacing:normal;color:var(--modern-ink)}
 /* Superadmin tab layout and selected state are owned by its page stylesheet. */
-#f4-account-page .sa-card,#f4-account-page .sa-section,#f4-account-page .f4-admin-editor,#f4-account-page .f4-admin-item{border:1px solid var(--edge);border-radius:var(--f4-panel-radius);box-shadow:none;background:white}
+#f4-account-page .sa-card,#f4-account-page .sa-section,#f4-account-page .f4-admin-editor:not(.sa-family-form),#f4-account-page .f4-admin-item{border:1px solid var(--edge);border-radius:var(--f4-panel-radius);box-shadow:none;background:white}
 #f4-account-page .sa-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;text-align:left;padding:var(--f4-space-4,16px);border:1px solid var(--edge);background:#fff}
 #f4-account-page .sa-metric-icon,.sa-group-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff}
 #f4-account-page .sa-metric-icon{justify-items:start;background:transparent;color:var(--blue)}
@@ -35,7 +35,7 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 #f4-account-page :is(.f4-admin-primary,.sa-action-primary){display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);border:1px solid var(--blue);color:#fff;min-height:var(--f4-control-height,42px);font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
 #f4-account-page .f4-admin-fields label{font-size:13px;color:var(--modern-ink)}
 #f4-account-page .f4-admin-fields input,#f4-account-page .f4-admin-fields select,#f4-account-page .f4-admin-fields textarea{border-color:#dce3e9;border-radius:10px;min-height:var(--f4-control-height,42px);font-size:var(--f4-input-font,14px)}
-#f4-account-page .f4-admin-fields :is(input,select,textarea):focus{outline:2px solid var(--blue);outline-offset:2px}
+#f4-account-page .f4-admin-fields:not(.sa-family-form>.f4-admin-fields) :is(input,select,textarea):focus{outline:2px solid var(--blue);outline-offset:2px}
 #f4-account-page .f4-admin-fields[data-sa-layout="rows"]{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #f4-account-page .sa-form-row{display:flex;align-items:start;gap:8px;min-width:0}
 #f4-account-page .sa-form-row:not(:has(>label:not([hidden]))){display:none}

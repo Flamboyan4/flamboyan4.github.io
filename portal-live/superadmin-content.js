@@ -900,21 +900,21 @@ function familyForm(house,record){
  const form=el('form',undefined,'f4-admin-editor sa-family-form');
  const popup=__f4.window.f4MountAdminFormPopup?.(form,'Profil keluarga · '+house.rumah);if(!popup)return;
  popup.panel.classList.add('sa-family-panel');
- const grid=el('div',undefined,'f4-admin-fields');grid.dataset.saLayout='rows';form.append(grid);
+ const grid=el('div',undefined,'f4-admin-fields');form.append(grid);
  const line=(parent,...fields)=>{const r=el('div',undefined,'sa-form-row');r.append(...fields);parent.append(r);return r};
  const field=(label,val='',type='text',options=null,required=false)=>{
   const wrap=el('label'),input=el(options?'select':type==='textarea'?'textarea':'input');
   if(options){input.append(new Option(label,''));for(const [v,t] of options)input.append(new Option(t,v))}
   else if(type!=='textarea')input.type=type;
-  input.setAttribute('aria-label',label);input.placeholder=label;input.value=val||'';input.required=required;if(type==='date')input.max=new Date().toISOString().slice(0,10);
+  input.setAttribute('aria-label',label);input.dataset.f4FieldLabel=label;input.placeholder=label;input.value=val||'';input.required=required;if(type==='date')input.max=new Date().toISOString().slice(0,10);
   if(type==='textarea')input.rows=3;
   wrap.append(input);return {wrap,input};
  };
  const heading=(parent,name)=>parent.append(el('h3',name,'sa-family-heading'));
- heading(grid,'Informasi hunian');
+ const housing=el('section',undefined,'sa-family-section');grid.append(housing);heading(housing,'Informasi hunian');
  const status=field('Status hunian',p.status,'text',familyStatus.map(s=>[s,s]),true);
  const owner=field('Nama pemilik rumah',p.owner_name),ownerPhone=field('Kontak pemilik',p.owner_phone,'tel');
- status.wrap.classList.add('sa-family-housing');line(grid,status.wrap);const ownerRow=line(grid,owner.wrap,ownerPhone.wrap);
+ status.wrap.classList.add('sa-family-housing');line(housing,status.wrap);const ownerRow=line(housing,owner.wrap,ownerPhone.wrap);
  const occupants=el('div',undefined,'sa-family-occupants');grid.append(occupants);
  const person=(parent,title,initial,child=false,other=false)=>{
   const block=el('section',undefined,'sa-family-person');parent.append(block);
@@ -959,16 +959,16 @@ function familyForm(house,record){
   const add=v=>{
    if(items.length>=40)return;
    const item=person(list,label+' '+(items.length+1),v||familyBlank(),true,other);items.push(item);
-   const remove=button('',()=>{const i=items.indexOf(item);if(i<0)return;items.splice(i,1);item.block.remove();items.forEach((x,j)=>x.header.querySelector('h3').textContent=label+' '+(j+1))},'sa-action');
+   const remove=button('',()=>{const i=items.indexOf(item);if(i<0)return;items.splice(i,1);item.block.remove();items.forEach((x,j)=>x.header.querySelector('h3').textContent=label+' '+(j+1))},'sa-family-remove');
    remove.setAttribute('aria-label','Hapus '+label.toLowerCase());remove.title='Hapus '+label.toLowerCase();remove.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>';item.header.append(remove);
   };
   for(const v of initial||[])add(v);
-  const addButton=button('Tambah '+label.toLowerCase(),()=>{add();__f4.window.f4ModernControls?.scan(form)},'sa-action sa-family-add');groupHead.append(addButton);
+  const addButton=button('Tambah '+label.toLowerCase(),()=>{add();__f4.window.f4ModernControls?.scan(form)},'sa-family-add');addButton.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>');groupHead.append(addButton);
   return ()=>items.map(x=>x.read());
  };
  const children=repeat('Anak','Anak',p.children),others=repeat('Penghuni lainnya','Anggota',p.others,true);
- heading(grid,'Informasi tambahan');const emergency=field('Kontak darurat',p.emergency),note=field('Keterangan keluarga',p.note,'textarea');
- emergency.wrap.classList.add('sa-family-phone');line(grid,emergency.wrap);line(grid,note.wrap);
+ const extra=el('section',undefined,'sa-family-section');grid.append(extra);heading(extra,'Informasi tambahan');const emergency=field('Kontak darurat',p.emergency),note=field('Keterangan keluarga',p.note,'textarea');
+ emergency.wrap.classList.add('sa-family-phone');line(extra,emergency.wrap);line(extra,note.wrap);
  const sync=()=>{const empty=status.input.value==='Rumah kosong';occupants.hidden=empty;for(const input of occupants.querySelectorAll('input,select'))input.disabled=empty;ownerRow.hidden=!['Penyewa / Kontrak','Rumah kosong','Penghuni lainnya'].includes(status.input.value);};
  status.input.addEventListener('change',sync);sync();
  const message=el('p','','f4-admin-note');message.setAttribute('role','status');const actions=el('div',undefined,'f4-warga-form-actions'),footer=el('div',undefined,'sa-family-footer');
