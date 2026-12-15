@@ -921,7 +921,7 @@ function familyForm(house,record){
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
   const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Pekerjaan',initial.job),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
   name.wrap.classList.add('sa-family-name');dob.wrap.classList.add('sa-family-date');gender.wrap.classList.add('sa-family-gender');job.wrap.classList.add('sa-family-job');phone.wrap.classList.add('sa-family-phone');
-  const identity=line(block,name.wrap,dob.wrap,gender.wrap);identity.classList.add('sa-family-identity');if(other)line(block,relation.wrap);
+  const fields=line(block,name.wrap,dob.wrap,gender.wrap);fields.classList.add('sa-family-person-fields');if(other){relation.wrap.classList.add('sa-family-relation');fields.append(relation.wrap)}
   let childStatus=null,schoolLevel=null;
   if(child&&!other){
    const previousEducation=(initial.education||'').trim(),levels=['PAUD','TK','SD','SMP','SMA','Kuliah'];
@@ -935,7 +935,7 @@ function familyForm(house,record){
    childStatus=field('Status anak',initialStatus,'text',[['Belum sekolah','Belum sekolah'],['Sekolah','Sekolah'],['Kerja','Kerja']]);
    schoolLevel=field('Jenjang pendidikan',initialLevel,'text',levelOptions);
    childStatus.wrap.classList.add('sa-family-activity');schoolLevel.wrap.classList.add('sa-family-level');
-   const activityRow=line(block,childStatus.wrap,schoolLevel.wrap,job.wrap,phone.wrap);activityRow.classList.add('sa-family-activity-row');
+   fields.classList.add('sa-family-child-fields');fields.append(childStatus.wrap,schoolLevel.wrap,job.wrap,phone.wrap);
    const syncChild=()=>{
     const v=childStatus.input.value;
     schoolLevel.wrap.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
@@ -943,7 +943,7 @@ function familyForm(house,record){
     phone.wrap.hidden=v!=='Kerja'&&!phone.input.value.trim();
    };
    childStatus.input.addEventListener('change',syncChild);syncChild();
-  }else line(block,job.wrap,phone.wrap);
+  }else fields.append(job.wrap,phone.wrap);
   return {block,header,read:()=>{
    const activity=childStatus?.input.value;
    return {name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,
@@ -971,8 +971,8 @@ function familyForm(house,record){
  emergency.wrap.classList.add('sa-family-phone');line(grid,emergency.wrap);line(grid,note.wrap);
  const sync=()=>{const empty=status.input.value==='Rumah kosong';occupants.hidden=empty;for(const input of occupants.querySelectorAll('input,select'))input.disabled=empty;ownerRow.hidden=!['Penyewa / Kontrak','Rumah kosong','Penghuni lainnya'].includes(status.input.value);};
  status.input.addEventListener('change',sync);sync();
- const message=el('p','','f4-admin-note');message.setAttribute('role','status');const actions=el('div',undefined,'f4-warga-form-actions');
- const save=button('Simpan',()=>{if(form.reportValidity())form.requestSubmit()},'f4-admin-primary');actions.append(button('Batal',()=>popup.close(),'sa-action'),save);form.append(message,actions);
+ const message=el('p','','f4-admin-note');message.setAttribute('role','status');const actions=el('div',undefined,'f4-warga-form-actions'),footer=el('div',undefined,'sa-family-footer');
+ const save=button('Simpan',()=>{if(form.reportValidity())form.requestSubmit()},'f4-admin-primary');actions.append(button('Batal',()=>popup.close(),'sa-action'),save);footer.append(message,actions);form.append(footer);
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(save.disabled||!form.isConnected||active!=='residents')return;
   const empty=status.input.value==='Rumah kosong';

@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261211-mobile-frame-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-form-layout-v6">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-dialog-grid-v7">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -533,31 +533,48 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  .sa-census-toolbar>input{flex:1 0 100%;width:100%;max-width:none}
  .sa-family-tools{gap:6px}
 }
-.sa-family-form .f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:16px}
+/* Family profile: one scrollable form body between fixed, non-overlaying dialog bands. */
+#f4-account-page .f4-meeting-panel.sa-family-panel{display:flex;flex-direction:column;overflow:hidden;width:min(100%,660px)}
+#f4-account-page .sa-family-panel>.f4-meeting-head{flex:none;padding:12px 20px;background:#fff}
+#f4-account-page .sa-family-panel>.sa-family-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:0}
+#f4-account-page .sa-family-form>.f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 20px;scrollbar-width:none}
+#f4-account-page .sa-family-form>.f4-admin-fields::-webkit-scrollbar{display:none}
+.sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:18px}
 .sa-family-form .sa-family-person,.sa-family-repeat{display:grid;gap:8px;min-width:0}
 .sa-family-repeat-list{display:grid;gap:14px}
 .sa-family-repeat-list:empty{display:none}
 .sa-family-form .sa-family-heading,.sa-family-person-head h3{font-size:14px;margin:0;color:var(--navy);font-weight:700}
 .sa-family-person-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .sa-family-person-head .sa-action{display:grid;place-items:center;padding:7px;min-width:36px}
-.sa-family-repeat .sa-family-person{padding:10px 0 0;border-top:1px solid var(--edge)}
+.sa-family-repeat .sa-family-person{padding-top:10px;border-top:1px solid var(--edge)}
 #f4-account-page .sa-family-form .sa-form-row{flex-wrap:wrap;align-items:center}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-name{flex:2 1 190px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-date{flex:1 1 138px;max-width:168px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-gender{flex:1 1 125px;max-width:152px}
+#f4-account-page .sa-family-form .sa-form-row.sa-family-person-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+#f4-account-page .sa-family-person-fields>label{min-width:0;max-width:none;grid-column:span 4}
+#f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:span 8}
+#f4-account-page .sa-family-person-fields>label.sa-family-date{grid-column:span 4}
+#f4-account-page .sa-family-person-fields>label.sa-family-gender{grid-column:span 3}
+#f4-account-page .sa-family-person-fields>label.sa-family-job{grid-column:span 5}
+#f4-account-page .sa-family-person-fields>label.sa-family-relation{grid-column:span 9}
+#f4-account-page .sa-family-person-fields:has(>.sa-family-relation)>label:is(.sa-family-job,.sa-family-phone){grid-column:span 6}
+#f4-account-page .sa-family-child-fields>label:is(.sa-family-gender,.sa-family-activity,.sa-family-level){grid-column:span 4}
+#f4-account-page .sa-family-child-fields>label:is(.sa-family-job,.sa-family-phone){grid-column:span 6}
+#f4-account-page .sa-family-child-fields:has(>.sa-family-level[hidden]):has(>.sa-family-job[hidden])>label.sa-family-activity{grid-column:span 4}
 #f4-account-page .sa-family-form .sa-form-row>label.sa-family-housing{flex:0 1 230px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-activity{flex:0 1 160px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-level{flex:0 1 175px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-job{flex:1 1 155px}
-#f4-account-page .sa-family-form .sa-form-row>label.sa-family-phone{flex:1 1 155px;max-width:210px}
-#f4-account-page .sa-family-panel>.f4-meeting-head{position:sticky;top:0;z-index:2;background:#fff}
-#f4-account-page .sa-family-form .f4-warga-form-actions{position:sticky;bottom:0;z-index:1;background:#fff;padding:10px 0 2px;border-top:1px solid var(--edge)}
+#f4-account-page .sa-family-form .sa-form-row:not(.sa-family-person-fields)>label.sa-family-phone{flex:0 1 230px}
+#f4-account-page .sa-family-footer{flex:none;background:#fff;border-top:1px solid var(--edge);padding:10px 20px}
+#f4-account-page .sa-family-footer>.f4-admin-note{margin:0 0 8px}
+#f4-account-page .sa-family-footer>.f4-admin-note:empty{display:none}
+#f4-account-page .sa-family-footer>.f4-warga-form-actions{margin:0}
 .sa-family-recap{min-width:0;margin-bottom:16px}
 @media(max-width:600px){
- #f4-account-page .f4-admin-popup-shade .sa-family-form .sa-form-row>label.sa-family-name{flex:1 0 100%}
- #f4-account-page .f4-admin-popup-shade .sa-family-form .sa-form-row>label:is(.sa-family-date,.sa-family-gender,.sa-family-activity,.sa-family-level,.sa-family-job,.sa-family-phone){flex:1 1 120px;min-width:min(100%,120px);max-width:none}
- #f4-account-page .f4-admin-popup-shade .sa-family-form .sa-form-row>label.sa-family-housing{flex:0 1 220px}
+ #f4-account-page .sa-family-panel>.f4-meeting-head{padding:10px 14px}
+ #f4-account-page .sa-family-form>.f4-admin-fields{padding:12px 14px 18px}
+ #f4-account-page .f4-admin-popup-shade .sa-family-person-fields>label{min-width:0}
+ #f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:1/-1}
+ #f4-account-page .sa-family-person-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-job,.sa-family-phone,.sa-family-relation,.sa-family-activity,.sa-family-level){grid-column:span 6}
+ #f4-account-page .sa-family-child-fields>label:is(.sa-family-date,.sa-family-gender,.sa-family-activity,.sa-family-level,.sa-family-job,.sa-family-phone){grid-column:span 6}
+ #f4-account-page .sa-family-child-fields:has(>.sa-family-level[hidden]):has(>.sa-family-job[hidden])>label.sa-family-activity{grid-column:span 6}
+ #f4-account-page .sa-family-footer{padding:10px 14px}
  .sa-family-tools{flex-wrap:wrap}
 }
 .sa-resident-grid td:last-child{text-align:right;width:88px}
@@ -723,7 +740,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-form-layout-v6"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-dialog-grid-v7"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261211-premium-list-v8"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
