@@ -1011,8 +1011,20 @@ function familyForm(house,record,educationReady=false,professionSuggestions=[],e
   return ()=>items.map(x=>x.read());
  };
  const children=repeat('Anak','Anak',p.children),others=repeat('Penghuni lainnya','Anggota',p.others,true);
- const extra=el('section',undefined,'sa-family-section');grid.append(extra);heading(extra,'Informasi tambahan');const emergency=field('Kontak darurat',p.emergency),note=field('Keterangan keluarga',p.note,'textarea');
- emergency.wrap.classList.add('sa-family-phone');line(extra,emergency.wrap);line(extra,note.wrap);
+ const extra=el('section',undefined,'sa-family-section');grid.append(extra);
+ const extraHead=el('div',undefined,'sa-family-person-head');heading(extraHead,'Informasi tambahan');extra.append(extraHead);
+ const emergency=field('Kontak darurat',p.emergency),note=field('Keterangan keluarga',p.note,'textarea');
+ emergency.wrap.classList.add('sa-family-phone');
+ const emergencyRow=line(extra,emergency.wrap);emergencyRow.id='f4-family-emergency-fields';emergencyRow.hidden=true;
+ const emergencyToggle=button('',()=>{emergencyRow.hidden=!emergencyRow.hidden;syncEmergency();if(!emergencyRow.hidden)emergency.input.focus()},'sa-family-add');
+ emergencyToggle.setAttribute('aria-controls',emergencyRow.id);extraHead.append(emergencyToggle);
+ const syncEmergency=()=>{
+  const open=!emergencyRow.hidden,filled=!!emergency.input.value.trim();
+  const icon=el('span');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(open?'m6 15 6-6 6 6':filled?'m6 9 6 6 6-6':'M12 5v14M5 12h14')+'"/></svg>';
+  emergencyToggle.replaceChildren(icon,el('span',open?'Tutup kontak darurat':filled?'Kontak darurat (terisi)':'Tambah kontak darurat'));
+  emergencyToggle.setAttribute('aria-expanded',String(open));
+ };
+ syncEmergency();line(extra,note.wrap);
  const sync=()=>{
   const special=familySpecial(purpose.input.value),live=inhabited();
   purposeName.wrap.hidden=!special;mixedWrap.hidden=!special;purposeName.input.required=special;purposeName.input.disabled=!special;mixed.disabled=!special;usageRow.classList.toggle('sa-family-special-use',special);
