@@ -893,12 +893,12 @@ const familyEndpoint='/api/v2/admin/resident-families';
 const familyBlank=()=>({name:'',job:'',phone:'',dob:'',gender:'',education:''});
 const familyMembers=p=>p?[p.husband,p.wife,...p.children,...p.others].filter(v=>v?.name):[];
 const familyStatus=['Pemilik rumah','Penyewa / Kontrak','Penghuni lainnya','Rumah kosong'];
-const familyPurposes=['Tempat tinggal','Fasilitas lingkungan','Tempat usaha','Rumah kosong','Lainnya'];
+const familyPurposes=['Tempat tinggal','Fasilitas pendidikan','Fasilitas lingkungan','Tempat usaha','Rumah kosong','Lainnya'];
 const familyPurpose=p=>p?.purpose||(p?.status==='Rumah kosong'?'Rumah kosong':'Tempat tinggal');
 const familyInhabited=p=>!!p&&(typeof p.inhabited==='boolean'?p.inhabited:p.status!=='Rumah kosong');
 const familySpecial=purpose=>purpose!=='Tempat tinggal'&&purpose!=='Rumah kosong';
 const familyDisplayUse=p=>!p?'Belum diisi':familySpecial(familyPurpose(p))?[p.purpose_name||familyPurpose(p),familyInhabited(p)?p.status:'Tidak dihuni'].filter(Boolean).join(' · '):p.status||familyPurpose(p);
-function familyForm(house,record){
+function familyForm(house,record,educationReady=false){
  if(role!=='superadmin')return;
  const existing=record?.profile;
  const p=existing||{status:'',husband:familyBlank(),wife:familyBlank(),children:[],others:[],owner_name:house.nama_pemilik||'',owner_phone:house.kontak_pemilik||'',emergency:'',note:''};
@@ -917,7 +917,7 @@ function familyForm(house,record){
  };
  const heading=(parent,name)=>parent.append(el('h3',name,'sa-family-heading'));
  const housing=el('section',undefined,'sa-family-section');grid.append(housing);heading(housing,'Informasi rumah');
- const purpose=field('Peruntukan rumah',familyPurpose(p),'text',familyPurposes.map(v=>[v,v]),true);
+ const purpose=field('Peruntukan rumah',familyPurpose(p),'text',familyPurposes.filter(v=>v!=='Fasilitas pendidikan'||educationReady||familyPurpose(p)===v).map(v=>[v,v]),true);
  const status=field('Status hunian',p.status==='Rumah kosong'?'':p.status,'text',familyStatus.filter(v=>v!=='Rumah kosong').map(v=>[v,v]));
  const purposeName=field('Nama fasilitas / peruntukan',p.purpose_name);
  const mixedWrap=el('label'),mixed=el('input');mixed.type='checkbox';mixed.checked=!!existing&&familyInhabited(p);mixed.setAttribute('aria-label','Dihuni juga');mixedWrap.append(mixed,el('span','Dihuni juga'));
@@ -1080,7 +1080,7 @@ async function openWarga(){
    for(const v of ['No','Rumah','Kepala keluarga','Jiwa','Status / peruntukan','Aksi'])hr.append(el('th',v,v==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
    let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
     const tr=el('tr');tr.append(el('td',++n,'f4-admin-row-no'),el('td',h.rumah||'—'),el('td',p?.husband?.name||p?.wife?.name||p?.others?.[0]?.name||'—'),el('td',p?people.length:'—'),el('td',familyDisplayUse(p)));
-    const action=el('td');const edit=button(p?'Profil':'Isi profil',()=>familyForm(h,record),'sa-action');if(families.property_usage!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);tr.append(action);body.append(tr);
+    const action=el('td');const edit=button(p?'Profil':'Isi profil',()=>familyForm(h,record,families.property_education===true),'sa-action');if(families.property_usage!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);tr.append(action);body.append(tr);
    }if(!n){const tr=el('tr'),td=el('td','Tidak ada rumah yang cocok.');td.colSpan=6;tr.append(td);body.append(tr)}
    table.append(body);wrap.append(table);list.append(wrap);
   };search.oninput=render;search.disabled=false;render();__f4.globals.F4Loading.success(info,token);if(families.property_usage!==true){info.hidden=false;info.textContent='Pembaruan layanan profil rumah belum tersedia. Penyimpanan sementara dinonaktifkan untuk melindungi data.'}

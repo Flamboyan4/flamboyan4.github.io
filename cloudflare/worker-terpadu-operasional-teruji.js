@@ -8717,7 +8717,7 @@ async function residentFamilyApi(request,env,who) {
  if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resident_family_profiles'").first())return safeError("Database profil keluarga belum siap.",503);
  if(request.method==="GET"){
   const result=await db.prepare("SELECT household_id,profile_json,revision,updated_at FROM resident_family_profiles").all();
-  return reply({ok:true,version:1,property_usage:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
+  return reply({ok:true,version:1,property_usage:true,property_education:true,profiles:(result.results||[]).map(r=>({household_id:r.household_id,revision:r.revision,updated_at:r.updated_at,profile:JSON.parse(r.profile_json)}))});
  }
  if(request.method!=="POST")return safeError("Metode tidak didukung.",405);
  let data;try{data=await requestJson(request)}catch{return safeError("Data tidak valid.",400)}
@@ -8741,7 +8741,7 @@ async function residentFamilyApi(request,env,who) {
   const p=data.profile,hasPurpose=Object.prototype.hasOwnProperty.call(p,"purpose");
   const status=clean(p.status,30);
   const purpose=hasPurpose?clean(p.purpose,40):status==="Rumah kosong"?"Rumah kosong":"Tempat tinggal";
-  if(!["Tempat tinggal","Fasilitas lingkungan","Tempat usaha","Rumah kosong","Lainnya"].includes(purpose))throw Error("Pilih peruntukan rumah.");
+  if(!["Tempat tinggal","Fasilitas pendidikan","Fasilitas lingkungan","Tempat usaha","Rumah kosong","Lainnya"].includes(purpose))throw Error("Pilih peruntukan rumah.");
   if(hasPurpose&&typeof p.inhabited!=="boolean")throw Error("Tentukan apakah rumah dihuni.");
   const inhabited=hasPurpose?p.inhabited:status!=="Rumah kosong";
   if((purpose==="Tempat tinggal"&&!inhabited)||(purpose==="Rumah kosong"&&inhabited))throw Error("Peruntukan dan hunian tidak sesuai.");
