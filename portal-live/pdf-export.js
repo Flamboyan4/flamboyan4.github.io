@@ -346,7 +346,7 @@ async function renderCensusVector(s,a){
 
 
  if(!a||!a.sum||!Array.isArray(a.units)||!Array.isArray(a.jobs))throw Error('Data sensus belum tersedia.');
- const sum=a.sum,limit=H-M-24;
+ const sum=a.sum,limit=H-M-4;
  const printed=norm(a.printed);
  function page(title){
   check(s);pg={pdf:[],svg:[]};pages.push(pg);
@@ -484,7 +484,9 @@ async function renderCensusVector(s,a){
  if(y+38>limit)page('Pengesahan');
  text('Mengetahui,',W-M,y+3,9,false,ink,'right');
  text(reportPaper.approval,W-M,y+25,9,true,ink,'right');
- pages.forEach((p,i)=>{pg=p;line(M,H-M-11,W-M,H-M-11,.3,grid);text('Flamboyan 4',M,H-M-6,8,false,muted);text('Halaman '+(i+1)+' / '+pages.length,W-M,H-M-6,8,false,muted,'right')});
+ // Keep the footer inside the reserved bottom margin, separate from the report body.
+ const footerTop=H-M/2-7;
+ pages.forEach((p,i)=>{pg=p;line(M,footerTop,W-M,footerTop,.3,grid);text('Flamboyan 4',M,footerTop+5,8,false,muted);text('Halaman '+(i+1)+' / '+pages.length,W-M,footerTop+5,8,false,muted,'right')});
  finishReportVector(s,pages,W,H,logo);
 }
 async function openCensus(data,options={}){
