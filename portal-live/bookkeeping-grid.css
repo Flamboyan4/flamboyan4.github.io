@@ -649,7 +649,7 @@
 .f4-kas-sheet-heading>div{min-width:0}
 .f4-kas-sheet-heading small{display:block;color:#475569;font-size:11px;font-weight:650;margin-bottom:3px}
 .f4-kas-sheet-heading strong{display:block;color:#192B46;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
-.f4-kas-sheet-close{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #F2F6FF;border-radius:10px;color:#2451B8;background:#fff;cursor:pointer}
+.f4-kas-sheet-close{display:grid;place-items:center;flex:none;width:36px;height:36px;border:0;border-radius:10px;color:#2451B8;background:transparent;cursor:pointer}
 .f4-kas-sheet-close svg,.f4-kas-sheet-option svg{width:19px;height:19px;flex:none}
 .f4-kas-sheet-options{display:grid;gap:3px;padding-top:10px}
 .f4-kas-sheet-option{display:flex;align-items:center;gap:12px;width:100%;min-height:49px;padding:11px 10px;text-align:left;border:0;border-radius:10px;background:transparent;color:#192B46;font-size:14px;font-weight:700;cursor:pointer}

@@ -233,8 +233,7 @@ body:has(
 }
 #modal-rekening .f4-account-close{
   display:flex;align-items:center;justify-content:center;flex:none;
-  width:32px;height:32px;padding:7px;
-  background:var(--f4-portal-soft);border:0;border-radius:9px;
+  width:32px;height:32px;padding:7px;background:transparent;border:0;border-radius:9px;
   color:var(--f4-portal-primary-ink);cursor:pointer
 }
 #modal-rekening .f4-account-close svg,

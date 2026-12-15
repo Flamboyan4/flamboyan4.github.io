@@ -74,7 +74,7 @@
 .pm-detail-heading>div{min-width:0}
 .pm-detail-heading strong{display:block;font-size:1rem;line-height:1.35}
 .pm-detail-heading small{display:block;margin-top:3px;color:#66728a}
-.pm-detail-close{flex:none;width:28px;height:28px;min-height:28px;border:0;border-radius:7px;background:#F7F9FC;color:#475569;font-size:1.25rem;line-height:1;cursor:pointer}
+.pm-detail-close{flex:none;width:28px;height:28px;min-height:28px;border:0;border-radius:7px;background:transparent;color:#475569;font-size:1.25rem;line-height:1;cursor:pointer}
 .pm-detail-popover>.pm-status{margin:9px 0 12px}
 .pm-detail-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;border-block:1px solid #E2E8F0}
 .pm-detail-metrics>div{min-width:0}

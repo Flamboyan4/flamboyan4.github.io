@@ -267,7 +267,7 @@
  #f4-chat-sheet .f4-chat-sheet-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:19px 16px 8px;flex:none;border-bottom:1px solid #edf0f4}
  #f4-chat-sheet .f4-chat-sheet-grip{position:absolute;top:6px;left:calc(50% - 18px);width:36px;height:4px;border-radius:3px;background:#cbd5e1}
  #f4-chat-sheet .f4-chat-sheet-head h3{font:700 15px/1.4 system-ui;color:#26344f;margin:0}
- #f4-chat-sheet .f4-chat-sheet-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#f1f3f8;color:#475569}
+ #f4-chat-sheet .f4-chat-sheet-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#475569}
  #f4-chat-sheet .f4-chat-sheet-close svg{width:18px;height:18px}
  #f4-chat-sheet .f4-chat-sheet-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));scroll-padding-block:8px}
  #f4-chat-sheet #f4-chat-compose{padding:0;margin:0;min-width:0;border:0;border-radius:0;background:#fff;box-shadow:none}

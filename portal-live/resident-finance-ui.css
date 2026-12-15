@@ -642,8 +642,7 @@ body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-fina
   }
   #keuangan .f4-resident-sheet-top h3 {margin:0;font-size:17px;font-weight:800;color:#283550}
   #keuangan .f4-resident-sheet-top button.f4-resident-sheet-close {
-    width:34px;height:34px;display:grid;place-items:center;
-    background:#f1f3f9;color:#65718c;border:0;border-radius:10px;
+    width:34px;height:34px;display:grid;place-items:center;background:transparent;color:#65718c;border:0;border-radius:10px;
     padding:0;min-height:0;
   }
   #keuangan .f4-resident-sheet-content {

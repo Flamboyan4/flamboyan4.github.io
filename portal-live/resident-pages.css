@@ -250,7 +250,7 @@ body[data-resident-page=finance].f4-resident-sheet-open{overflow:hidden}
 #f4-resident-sheet .rp-history-panel{box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(100%,560px);min-width:0;max-height:min(80dvh,680px);overflow:hidden;background:#fff;color:#26344f;border-radius:16px;padding:18px;box-shadow:0 10px 35px #151b3126}
 .rp-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:12px}
 .rp-history-head h2{font-size:17px;line-height:1.3;margin:0;font-weight:750}
-.rp-history-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:0;border-radius:9px;background:#f1f3f9;color:#65718c;cursor:pointer}
+.rp-history-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:0;border-radius:9px;background:transparent;color:#65718c;cursor:pointer}
 .rp-history-body{display:flex;flex:1;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .rp-history-filters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;flex:none}
 .rp-history-filter{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 8px;border:1px solid var(--rp-line);border-radius:10px;background:#fff;color:#26344f;font:inherit}
@@ -412,7 +412,7 @@ body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;disp
 .rp-agenda-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e5e7ef;border-radius:16px;padding:20px;background:#fff;color:#26344f;box-shadow:0 18px 60px #1e22452b}
 .rp-agenda-dialog::backdrop{background:#18203366}
 .rp-agenda-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.rp-agenda-close{flex:none;border:0;border-radius:8px;background:#F7F9FC;color:#2451B8;width:34px;height:34px;padding:0;display:grid;place-items:center}
+.rp-agenda-close{flex:none;border:0;border-radius:8px;background:transparent;color:#2451B8;width:34px;height:34px;padding:0;display:grid;place-items:center}
 .rp-agenda-close svg{display:block;width:19px;height:19px}
 .rp-agenda-form{display:grid;gap:12px;min-width:0}
 .rp-agenda-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--f4-space-2,8px)}

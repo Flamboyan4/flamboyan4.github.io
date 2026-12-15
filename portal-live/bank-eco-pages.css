@@ -228,7 +228,7 @@ body.f4-bank-embedded:not(.f4-bank-app-member) #dashboardView .section,
  background:#fff;color:var(--eco-dark)
 }
 .f4-member-progress-modal-head h2{color:var(--eco-dark)}
-.f4-member-progress-modal-close{background:#fff;color:var(--eco-dark)}
+.f4-member-progress-modal-close{background:transparent;color:var(--eco-dark)}
 }
 @media screen and (max-width:1023px){
  html body #v18PublicSide,
@@ -1891,7 +1891,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-screen{
 
 #dashboardView .f4-member-payout-status{box-sizing:border-box;position:relative;display:grid;width:100%;min-width:0;padding:15px;border:1px solid #dcece3;border-radius:16px;background:#f3faf6;color:var(--f4-bank-ink,#153e32);box-shadow:none;text-align:left}
 #dashboardView .f4-payout-status-action{display:grid;gap:12px;width:100%;min-width:0;padding:0;margin:0;border:0;background:transparent;color:inherit;text-align:left;box-shadow:none}
-#dashboardView .f4-payout-status-dismiss{position:absolute;right:9px;top:9px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:50%;background:#e3efe8;color:#416b57;box-shadow:none}
+#dashboardView .f4-payout-status-dismiss{position:absolute;right:9px;top:9px;display:grid;place-items:center;width:27px;height:27px;padding:0;border:0;border-radius:50%;background:transparent;color:#416b57;box-shadow:none}
 #dashboardView .f4-payout-status-dismiss svg{width:15px;height:15px;fill:none;stroke:currentColor}
 #dashboardView .f4-member-payout-status:has(.f4-payout-status-dismiss) .f4-payout-status-top{padding-right:25px}
 #dashboardView .f4-member-payout-status:has(.f4-payout-status-dismiss) .f4-payout-status-top>svg{display:none}
@@ -3042,7 +3042,7 @@ body.f4-bank-app-admin #bank-admin-cash{align-content:start}
 .f4-bank-expense-modal-header h2{margin:0;color:#15563d;font-size:18px;font-weight:850}
 .f4-bank-expense-close{
  display:grid;place-items:center;width:32px;height:32px;flex:none;
- padding:0;border:0;border-radius:9px;background:#edf5ef;color:#315c45;cursor:pointer
+ padding:0;border:0;border-radius:9px;background:transparent;color:#315c45;cursor:pointer
 }
 .f4-bank-expense-close svg{width:18px;height:18px}
 .f4-bank-cash-expense-section{min-width:0;padding:18px 20px 22px;background:#fff}
@@ -3784,7 +3784,7 @@ dialog.f4-bank-sheet-modal::backdrop{background:#152b2673;backdrop-filter:blur(2
 }
 .f4-bank-sheet-modal .f4-bank-modal-close{
  display:grid;place-items:center;flex:none;width:34px;height:34px;
- padding:0;border:0;border-radius:10px;background:#f1f6f2;color:#385b47;cursor:pointer
+ padding:0;border:0;border-radius:10px;background:transparent;color:#385b47;cursor:pointer
 }
 .f4-bank-sheet-modal .f4-bank-modal-close svg{
  display:block;width:20px;height:20px;fill:none;stroke:currentColor
@@ -3905,7 +3905,7 @@ dialog:is(.f4-bank-statement-dialog,.f4-bank-history-dialog){width:min(420px,cal
 }
 .f4-bank-prices-screen .f4-bank-price-bubble-close{
  display:grid;place-items:center;flex:none;width:30px;height:30px;
- padding:0;border:0;border-radius:8px;background:var(--f4-bank-primary-soft,#EFFAF5);
+ padding:0;border:0;border-radius:8px;background:transparent;
  color:var(--f4-bank-primary-dark,#07593F);cursor:pointer
 }
 .f4-bank-prices-screen .f4-bank-price-bubble-close svg{width:18px;height:18px}

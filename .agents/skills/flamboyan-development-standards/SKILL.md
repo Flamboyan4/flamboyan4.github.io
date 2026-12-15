@@ -21,6 +21,8 @@ Instruksi pengguna paling baru dan spesifik mengalahkan acuan lama. Jangan mengh
 - [Keputusan khusus, prioritas dan konteks modul](references/project-decisions.md)
 
 ## Prinsip utama (WAJIB)
+
+**Standar global ikon tutup (15 Desember 2026):** ikon silang SVG polos tanpa kotak, border, lingkaran latar atau bayangan pada semua portal, laman, akun dan jenis dialog/panel/viewer. Pertahankan target sentuh dan focus-visible; lihat `references/components-and-responsive.md`.
 1. Premium = hierarki informasi yang jelas, proporsi visual yang seimbang, keterbacaan, layout nyaman, whitespace proporsional, konsistensi desain dan interaksi. Bukan banyak dekorasi, card, gradasi, atau mengecilkan teks.
 2. Simple = mengurangi beban membaca dan langkah tindakan, bukan memadatkan semua elemen, menyembunyikan data penting atau membuang fungsi.
 3. Background utama putih; warna cerah, hidup, segar, bukan kusam/pastel pucat/neon. Identitas Portal Utama Flamboyan Blue (#2451B8); Bank Sampah hijau daun dan aksi utama kuning. Pembukuan tidak ditetapkan oranye; pertahankan identitas yang disetujui. Superadmin ikut standar visual bersama.

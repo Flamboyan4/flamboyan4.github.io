@@ -8,7 +8,7 @@
 .f4-unpaid-list-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex:none;padding:17px 20px;border-bottom:1px solid #F7F9FC;background:#F7F8FA}
 .f4-unpaid-list-head strong{display:block;font-size:16px;font-weight:850;color:#192B46}
 .f4-unpaid-list-head small{display:block;color:#64748b;font-size:12px;margin-top:3px}
-.f4-unpaid-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #F2F6FF;border-radius:10px;background:#fff;color:#2451B8;cursor:pointer}
+.f4-unpaid-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:0;border-radius:10px;background:transparent;color:#2451B8;cursor:pointer}
 .f4-unpaid-close svg{width:19px;height:19px}
 .f4-unpaid-list-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 18px}
 .f4-unpaid-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #F7F9FC}
@@ -25,7 +25,7 @@
 .f4-book-receipt-panel{width:min(450px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#fff;border-radius:20px;box-shadow:0 18px 70px #192B4640}
 .f4-book-receipt-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #F7F9FC}
 .f4-book-receipt-head h2{font-size:16px;font-weight:850;color:#192B46;margin:0}
-.f4-book-receipt-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid #F2F6FF;border-radius:9px;color:#2451B8;background:#fff;cursor:pointer}
+.f4-book-receipt-close{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;color:#2451B8;background:transparent;cursor:pointer}
 .f4-book-receipt-close svg{display:block;width:18px;height:18px}
 .f4-book-receipt-preview{flex:1 1 auto;padding:13px;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;background:#F7F9FC}
 .f4-book-receipt-preview img{display:block;width:100%;max-width:370px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #F2F6FF;box-shadow:0 5px 22px #192B461a}

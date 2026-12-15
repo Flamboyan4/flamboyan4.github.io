@@ -83,7 +83,7 @@
 .f4-project-detail-dialog .f4c-card{border:0;padding:0;margin:12px 0}
 .f4-project-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .f4-project-detail-head h2{font-size:18px;font-weight:750;margin:0}
-.f4-project-detail-close{border:0;background:#f1f5f9;border-radius:9px;width:34px;height:34px;padding:7px;color:#2451B8}
+.f4-project-detail-close{border:0;background:transparent;border-radius:9px;width:34px;height:34px;padding:7px;color:#2451B8}
 .f4-project-detail-close svg{display:block;width:100%;height:100%}
 .f4-project-detail-dialog>.f4c-note{margin:10px 0 0;font-size:12px}
 @media(max-width:1000px){.f4-project-settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}.f4-project-template-preview{justify-items:center}.f4-project-template-preview>div{width:min(100%,340px)}}

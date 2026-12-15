@@ -21,7 +21,7 @@ body.f4-direct-bank #f4-work-bell:hover,body.f4-direct-bank #f4-work-bell[aria-e
 #f4-work-notice h2{font-size:16px;font-weight:800;margin:0;color:#183575}
 body.f4-direct-bank #f4-work-notice h2{color:#185a3c}
 #f4-work-notice .f4-work-notice-tools{display:flex;align-items:center;gap:7px;flex:none}
-#f4-work-notice .f4-work-notice-close,
+#f4-work-notice .f4-work-notice-close{display:grid;place-items:center;flex:none;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;color:#57657c;cursor:pointer}
 #f4-work-notice .f4-work-notice-refresh{display:grid;place-items:center;flex:none;width:34px;height:34px;margin:0;padding:0;border:1px solid #e5e9f0;border-radius:10px;background:#f7f8fa;color:#57657c;cursor:pointer}
 #f4-work-notice .f4-work-notice-close:hover,
 #f4-work-notice .f4-work-notice-refresh:hover{background:#edf0f5}
