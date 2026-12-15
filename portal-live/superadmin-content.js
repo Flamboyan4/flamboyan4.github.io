@@ -116,6 +116,8 @@ function saSidebarIcon(key){
  houses:'<path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/>',
  projects:'<path d="M3 21V4m0 1h12l-2 4 2 4H3m13 4h5m-2.5-2.5V19.5"/>',
  personal:'<path d="M11 3a9 9 0 1 0 10 10H11V3Z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>',
+ censusVacant:'<path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8M10 17h4"/>',
+ censusBook:'<path d="M12 7C9 4 6 4 3 5v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2Zm0 0v14"/>',
  censusReport:'<path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/>',
  censusExcel:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h8M12 12v8M8 20h8"/>',
  censusPrint:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
@@ -924,6 +926,20 @@ const familySpecial=purpose=>purpose!=='Tempat tinggal'&&purpose!=='Rumah kosong
 const familyStatusLabel=v=>v==='Penghuni lainnya'?'Ditempati kerabat / menumpang':v;
 const familyAge=dob=>{if(!dob)return null;const b=new Date(dob+'T00:00:00'),n=new Date();const a=n.getFullYear()-b.getFullYear()-(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())?1:0);return Number.isFinite(a)&&a>=0?a:null};
 const familyDisplayUse=p=>!p?'Belum diisi':familySpecial(familyPurpose(p))?[p.purpose_name||familyPurpose(p),familyInhabited(p)?familyStatusLabel(p.status):'Tidak dihuni'].filter(Boolean).join(' · '):familyStatusLabel(p.status)||familyPurpose(p);
+function familyHeadDisplay(p){
+ if(!p)return {label:'Belum diisi',kind:'missing'};
+ const purpose=familyPurpose(p);
+ if(purpose==='Rumah kosong')return {label:'Rumah kosong',kind:'vacant',icon:'censusVacant'};
+ if(familySpecial(purpose)&&!familyInhabited(p))return {label:p.purpose_name?.trim()||purpose,kind:'facility',icon:purpose==='Fasilitas pendidikan'||/\btpq\b/i.test(p.purpose_name||'')?'censusBook':'houses'};
+ return p.husband?.name?.trim()?{label:p.husband.name.trim(),kind:'resident'}:{label:'Belum diisi',kind:'missing'};
+}
+function familyHeadCell(display){
+ const td=el('td');
+ if(display.kind==='resident'){td.textContent=display.label;return td;}
+ const label=el('span',undefined,'sa-family-head-label is-'+display.kind);
+ if(display.icon)label.append(saSidebarIcon(display.icon));
+ label.append(el('span',display.label));td.append(label);return td;
+}
 function familyForm(house,record,educationReady=false,professionSuggestions=[],extendedEmploymentReady=false){
  if(role!=='superadmin')return;
  const existing=record?.profile;
@@ -1159,8 +1175,8 @@ async function openWarga(){
   const pdf=button('Unduh PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');decorate(excel,'censusExcel');decorate(pdf,'censusPrint');tools.append(report,excel,pdf);bar.append(tools);
   const render=()=>{const q=search.value.trim().toLocaleLowerCase('id');list.replaceChildren();const wrap=el('div',undefined,'sa-resident-scroll'),table=el('table',undefined,'sa-resident-grid sa-family-grid'),head=el('thead'),hr=el('tr'),body=el('tbody');
    for(const v of ['No','Rumah','Kepala keluarga','Jiwa','Status / peruntukan','Aksi'])hr.append(el('th',v,v==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
-   let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
-    const tr=el('tr');tr.append(el('td',++n,'f4-admin-row-no'),el('td',h.rumah||'—'),el('td',p?.husband?.name||p?.wife?.name||p?.others?.[0]?.name||'—'),el('td',p?people.length:'—'),el('td',familyDisplayUse(p)));
+   let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),familyHeadDisplay(p).label,...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
+    const tr=el('tr');tr.append(el('td',++n,'f4-admin-row-no'),el('td',h.rumah||'—'),familyHeadCell(familyHeadDisplay(p)),el('td',p?people.length:'—'),el('td',familyDisplayUse(p)));
     const action=el('td');const edit=decorate(button(p?'Profil':'Isi profil',()=>familyForm(h,record,families.property_education===true,suggestions,families.employment_extended===true),'sa-census-row-action '+(p?'is-recorded':'is-unrecorded')),p?'censusEdit':'censusAdd');edit.setAttribute('aria-label',(p?'Edit profil ':'Isi profil ')+h.rumah);edit.title=(p?'Edit profil ':'Isi profil ')+h.rumah;if(families.property_usage!==true||families.employment_fields!==true||families.employment_extended!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);tr.append(action);body.append(tr);
    }if(!n){const tr=el('tr'),td=el('td','Tidak ada rumah yang cocok.');td.colSpan=6;tr.append(td);body.append(tr)}
    table.append(body);wrap.append(table);list.append(wrap);
