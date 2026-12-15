@@ -345,7 +345,7 @@ async function renderCensusVector(s,a){
 
 
 
- if(!a||!a.sum||!Array.isArray(a.units)||!Array.isArray(a.jobs))throw Error('Data sensus belum tersedia.');
+ if(!a||(!a.selection&&(!a.sum||!Array.isArray(a.units)||!Array.isArray(a.jobs)))||(a.selection&&!Array.isArray(a.selection.rows)))throw Error('Data sensus belum tersedia.');
  const sum=a.sum,limit=H-M-4;
  const printed=norm(a.printed);
  function page(title){
@@ -371,6 +371,23 @@ async function renderCensusVector(s,a){
    rect(x+labelW,t+3,barW,5,'#E2E8F0');rect(x+labelW,t+3,barW*Number(value)/max,5,color);
    text(String(value),x+width,t,8.5,true,ink,'right');t+=h;
   }return t;
+ }
+ if(a.selection){
+  const selected=a.selection.rows;
+  page('Data Warga');
+  const criteria=wrap('Filter: '+(norm(a.selection.label)||'Semua warga'),BW,9,false);
+  for(const t of criteria){if(y+12>limit)page('Data Warga - lanjutan');text(t,M,y,9,false,muted);y+=12}
+  text('Jumlah hasil: '+selected.length+' jiwa',M,y,10,true,blue);y+=20;
+  const filtered=selected.map(r=>[
+   r[0],r[1],[r[3],r[2]].filter(Boolean).join(' / '),
+   [r[4]==='Laki-laki'?'L':r[4]==='Perempuan'?'P':'',r[10]!==''&&r[10]!=null?r[10]+' th':'',r[5]].filter(Boolean).join(' / '),
+   [r[6],r[7]].filter(Boolean).join(' / '),[r[8],r[9]].filter(Boolean).join(' / ')
+  ]);
+  const widths=[20,40,BW*.25,BW*.19,BW*.23,BW-60-BW*.67];
+  table('Data Warga',['No','Rumah','Nama / hubungan','JK / usia / lahir','Pekerjaan / profesi','Kontak / pendidikan'],widths,filtered,[0],{size:8.5,pad:2});
+  const footerTop=H-M/2-7;
+  pages.forEach((p,i)=>{pg=p;line(M,footerTop,W-M,footerTop,.3,grid);text('Flamboyan 4',M,footerTop+5,8,false,muted);text('Halaman '+(i+1)+' / '+pages.length,W-M,footerTop+5,8,false,muted,'right')});
+  finishReportVector(s,pages,W,H,logo);return;
  }
  page('Rekap Kependudukan');
  const kpis=[['Unit rumah',sum.houses],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people]];
