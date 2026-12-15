@@ -929,7 +929,7 @@ const familyDisplayUse=p=>!p?'Belum diisi':familySpecial(familyPurpose(p))?[p.pu
 function familyHeadDisplay(p){
  if(!p)return {label:'Belum diisi',kind:'missing'};
  const purpose=familyPurpose(p);
- if(purpose==='Rumah kosong')return {label:'Rumah kosong',kind:'vacant',icon:'censusVacant'};
+ if(purpose==='Rumah kosong')return {label:'Rumah kosong',kind:'vacant',icon:'censusVacant',owner:p.owner_name?.trim()||''};
  if(familySpecial(purpose)&&!familyInhabited(p))return {label:p.purpose_name?.trim()||purpose,kind:'facility',icon:purpose==='Fasilitas pendidikan'||/\btpq\b/i.test(p.purpose_name||'')?'censusBook':'houses'};
  return p.husband?.name?.trim()?{label:p.husband.name.trim(),kind:'resident'}:{label:'Belum diisi',kind:'missing'};
 }
@@ -938,7 +938,9 @@ function familyHeadCell(display){
  if(display.kind==='resident'){td.textContent=display.label;return td;}
  const label=el('span',undefined,'sa-family-head-label is-'+display.kind);
  if(display.icon)label.append(saSidebarIcon(display.icon));
- label.append(el('span',display.label));td.append(label);return td;
+ label.append(el('span',display.label));td.append(label);
+ if(display.kind==='vacant'&&display.owner)td.append(el('small','Pemilik: '+display.owner,'sa-family-head-owner'));
+ return td;
 }
 function familyForm(house,record,educationReady=false,professionSuggestions=[],extendedEmploymentReady=false){
  if(role!=='superadmin')return;
