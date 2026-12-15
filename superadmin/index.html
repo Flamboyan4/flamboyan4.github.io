@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-close-plain-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-family-visual-v8">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-property-usage-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -542,7 +542,10 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .sa-family-form>.f4-admin-fields{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 20px;scrollbar-width:none}
 #f4-account-page .sa-family-form>.f4-admin-fields::-webkit-scrollbar{display:none}
 .sa-family-form .sa-family-occupants:not([hidden]){display:grid;gap:16px}
-.sa-family-section{display:grid;gap:8px;min-width:0}
+.sa-family-section:not([hidden]){display:grid;gap:8px;min-width:0}
+#f4-account-page .sa-family-section .sa-family-section{padding-top:8px}
+#f4-account-page .sa-family-form .sa-form-row>label:has(input[type=checkbox]){flex:0 0 auto;min-height:42px;align-items:center;gap:8px;font-weight:500}
+#f4-account-page .sa-family-form .sa-form-row>label input[type=checkbox]{min-height:18px;height:18px;width:18px;accent-color:var(--blue)}
 .sa-family-occupants>.sa-family-person,.sa-family-occupants>.sa-family-repeat,.sa-family-occupants+.sa-family-section{padding-top:14px;border-top:1px solid var(--edge)}
 .sa-family-form .sa-family-person,.sa-family-repeat{display:grid;gap:8px;min-width:0}
 .sa-family-repeat-list{display:grid;gap:14px}
@@ -753,7 +756,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-family-visual-v8"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-property-usage-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-close-icon-v9"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
