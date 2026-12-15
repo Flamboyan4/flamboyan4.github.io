@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-census-employment-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-vacant-owner-v1">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-vacant-row-v2">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -530,9 +530,8 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-family-grid td{padding-block:6px}
 .sa-family-head-label{display:inline-flex;align-items:center;gap:6px;line-height:1.4;vertical-align:middle}
 .sa-family-head-label svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sa-family-head-label.is-vacant{color:#B91C1C;font-weight:600}
+.sa-family-grid tbody tr.sa-family-row-vacant>td{background:#FEE2E2}
 .sa-family-head-label.is-missing{color:#64748b;font-style:italic}
-.sa-family-head-owner{display:block;color:#475569;font-size:12px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
 .sa-family-head-label.is-facility{color:#15803d;font-weight:600}
 @media(max-width:700px){
  .sa-census-workspace{gap:12px}
@@ -791,7 +790,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-vacant-owner-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-vacant-row-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-family-design-v2"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
