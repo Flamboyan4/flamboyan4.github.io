@@ -207,7 +207,7 @@ function action(field,value){
 }
 function selectPicker(field,trigger){
  const resident=isResident(field);
- const options=[...field.options].map(o=>({value:o.value,label:o.textContent,fullLabel:o.title,disabled:o.disabled||o.parentElement?.disabled,meta:resident&&o.value?residentMeta(field,o):null}));
+ const options=[...field.options].filter(o=>field.dataset.f4HidePlaceholder!=='1'||o.value!=='').map(o=>({value:o.value,label:o.textContent,fullLabel:o.title,disabled:o.disabled||o.parentElement?.disabled,meta:resident&&o.value?residentMeta(field,o):null}));
  const dropdown=true;
  const bookSelect=__f4.globals.document.body.classList.contains('f4-direct-book')||/^\/pembukuan(?:\/|$)/.test(__f4.globals.location.pathname);
  const minWidth=Math.max(resident?220:0,Number(field.dataset.f4PickerMinWidth)||0,bookSelectContentWidth(trigger,options,resident));

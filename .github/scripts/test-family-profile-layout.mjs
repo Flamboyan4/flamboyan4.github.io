@@ -1,0 +1,76 @@
+
+import {chromium} from 'playwright-core';
+import {readFileSync,existsSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const front=readFileSync('portal-live/superadmin-content.js','utf8');
+const editor=readFileSync('portal-live/superadmin-editor.js','utf8');
+const family=front.slice(front.indexOf('const familyBlank='),front.indexOf('function familySummary('));
+const mount=editor.slice(editor.indexOf('let adminFormPopup=null;'),editor.indexOf('// Meeting results are short forms:'));
+assert.ok(family.includes('function familyForm(')&&mount.includes('function mountAdminFormPopup'));
+const html=readFileSync('superadmin/index.html','utf8');
+const css=[...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n')+'\n'+readFileSync('portal-live/modern-portals.css','utf8');
+const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
+try{
+ for(const width of [390,1366]){
+  const page=await browser.newPage({viewport:{width,height:850}});
+  await page.route('**/*',r=>r.request().url()==='https://fixture.invalid/'?r.fulfill({contentType:'text/html',body:'<!doctype html><html><body class="f4-direct-superadmin role-superadmin"><div id="f4-account-page"><main></main></div></body></html>'}):r.abort());
+  await page.goto('https://fixture.invalid/');
+  await page.addStyleTag({content:':root{--edge:#e2e8f0;--navy:#192B46;--blue:#2451B8;--muted:#64748b;--tint:#eaf0fd}*{box-sizing:border-box}body{font:14px system-ui;margin:0}'+css+'\n#f4-account-page{display:block}#f4-account-page>main{display:block;visibility:visible}'});
+  await page.evaluate(({family,mount})=>{
+   const globals=new Proxy(window,{get:(t,p)=>Reflect.get(t,p,t)});
+   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
+   const button=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.onclick=fn;return b};
+   const main=document.querySelector('main');
+   window.confirmations=0;window.allowClose=false;window.saved=null;
+   window.f4UiDialog={confirm:async()=>{window.confirmations++;return window.allowClose}};
+   window.f4ModernControls={scan(){},close(){}};
+   const mockFetch=async(_url,options)=>{window.saved=JSON.parse(options.body);return {ok:true,json:async()=>({ok:true})}};
+   const f4={window,globals:new Proxy(globals,{get(t,p){return p==='fetch'?mockFetch:Reflect.get(t,p,t)}})};
+   const fixture={status:'Pemilik rumah',purpose:'Tempat tinggal',inhabited:true,husband:{name:'Fixture Head',gender:'L',dob:'1990-01-01',job_status:'Karyawan swasta',job:'Designer',phone:'081200000000'},wife:{name:'Fixture Partner',gender:'P',job:'Guru'},children:[{name:'Fixture Child',gender:'P',dob:'2020-01-01',education:'SD'}],others:[],emergency:'Legacy contact',note:'Fixture note'};
+   const run=new Function('__f4','el','node','button','btn','main','fixture',mount+'\nlet meetingPopupClose=null;let role="superadmin",active="residents";const API="",familyEndpoint="/fixture",safe=String;async function openWarga(){}\n'+family+'\nreturn ()=>familyForm({rumah:"TEST",household_id:"test"},{profile:fixture,revision:1},true,["Guru"],true)');
+   window.openFixture=run(f4,node,node,button,button,main,fixture);window.openFixture();
+  },{family,mount});
+  const panel=page.locator('.sa-family-panel');
+  assert.equal(await panel.isVisible(),true);
+  assert.equal(await panel.getByRole('button',{name:'2 · Keluarga'}).getAttribute('aria-pressed'),'true');
+  const head=panel.locator('.sa-family-person').first(),partner=panel.locator('.sa-family-person').nth(1);
+  assert.equal(await head.locator('.sa-family-caption').filter({hasText:'Nama lengkap'}).isVisible(),true);
+  assert.equal(await partner.locator('.sa-family-person-fields').isVisible(),false);
+  assert.match(await head.locator('.sa-family-caption').filter({hasText:'Tanggal lahir'}).textContent(),/th/);
+  const nameField=head.getByLabel('Nama lengkap',{exact:true});
+  const floating=nameField.locator('..').locator('.sa-family-caption');
+  await nameField.fill('');await nameField.blur();await page.waitForTimeout(180);
+  assert.equal(await floating.evaluate(e=>getComputedStyle(e).top),'13px');
+  await nameField.focus();await page.waitForTimeout(180);
+  assert.equal(await floating.evaluate(e=>getComputedStyle(e).top),'-7px');
+  await nameField.fill('Fixture Head');await nameField.blur();await page.waitForTimeout(180);
+  assert.equal(await floating.evaluate(e=>getComputedStyle(e).top),'-7px');
+  const bounds=await panel.boundingBox();assert.ok(bounds.width<=width&&bounds.x>=0);
+  await panel.getByRole('button',{name:'1 · Rumah'}).click();
+  assert.equal(await panel.getByLabel('Nama pemilik rumah',{exact:true}).isVisible(),false);
+  assert.equal(await panel.getByLabel('Juga dipakai tempat tinggal',{exact:true}).isVisible(),false);
+  await panel.getByRole('button',{name:'3 · Tambahan'}).click();
+  assert.equal(await panel.getByLabel('Kontak darurat',{exact:true}).isVisible(),false);
+  await panel.getByRole('button',{name:'2 · Keluarga'}).click();
+  await head.getByLabel('Nomor kontak',{exact:true}).fill('abc');
+  await panel.getByRole('button',{name:'Simpan',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.saved),null);
+  assert.match(await panel.locator('.sa-family-footer .f4-admin-note').textContent(),/valid/);
+  await head.getByLabel('Nomor kontak',{exact:true}).fill('081234567890');
+  await panel.getByRole('button',{name:'Batal',exact:true}).click();
+  await page.waitForFunction(()=>window.confirmations===1);
+  assert.equal(await panel.isVisible(),true);
+  await panel.getByRole('button',{name:'Simpan',exact:true}).click();
+  await page.waitForFunction(()=>window.saved!==null);
+  const saved=await page.evaluate(()=>window.saved.profile);
+  assert.equal(saved.wife.name,'Fixture Partner');assert.equal(saved.children[0].education,'SD');assert.equal(saved.emergency,'Legacy contact');assert.equal(saved.husband.phone,'081234567890');
+  await panel.waitFor({state:'detached'});
+  await page.evaluate(()=>window.openFixture());
+  await panel.locator('.sa-family-person').first().getByLabel('Nama lengkap',{exact:true}).fill('Changed Fixture');
+  await page.evaluate(()=>window.allowClose=true);
+  await panel.getByRole('button',{name:'Tutup',exact:true}).click();
+  await panel.waitFor({state:'detached'});
+  await page.close();
+ }
+ console.log('FAMILY_PROFILE_LAYOUT_OK');
+}finally{await browser.close()}

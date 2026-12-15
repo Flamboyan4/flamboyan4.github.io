@@ -1376,7 +1376,7 @@ function showUnifiedForm(kind,record=null,defaultDestination='portal'){
 
 // Standard compact data editor. Reuse the same modal styling as Hasil Rapat.
 let adminFormPopup=null;
-function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{}}={}){
+function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{},beforeClose=null}={}){
  if(adminFormPopup||meetingPopupClose)return null;
  const doc=__f4.globals.document,previous=doc.activeElement;
  const shade=node('div',undefined,'f4-meeting-shade f4-admin-popup-shade'),panel=node('section',undefined,'f4-meeting-panel'+(wide?' f4-admin-popup-wide':''));
@@ -1390,10 +1390,11 @@ function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{}}={}){
  const root=main.closest('#f4-account-page');
  root?.classList.add('f4-admin-popup-open');
  main.append(shade);
- let done=false;
+ let done=false,confirming=false;
  const isBusy=()=>form.dataset.f4Saving==='1';
  function finish(force=false){
   if(done||isBusy()&&!force)return false;
+  if(!force&&beforeClose){if(confirming)return false;confirming=true;Promise.resolve().then(beforeClose).then(ok=>{if(ok&&!done&&!isBusy())finish(true)}).catch(()=>{}).finally(()=>{confirming=false});return false;}
   done=true;doc.removeEventListener('keydown',key,true);observer.disconnect();
   if(shade.isConnected)__f4.window.f4ModernControls?.close();
   shade.remove();for(const [n,inert] of previousInert)n.inert=inert;
@@ -1404,7 +1405,7 @@ function mountAdminFormPopup(form,title,{wide=false,onClose=()=>{}}={}){
   return true;
  }
  function key(e){
-  if(done||!shade.isConnected||doc.body.classList.contains('f4-custom-picker-open')||doc.querySelector('.f4-control-overlay'))return;
+  if(done||confirming||!shade.isConnected||doc.body.classList.contains('f4-custom-picker-open')||doc.querySelector('.f4-control-overlay'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish();return}
   if(e.key!=='Tab')return;
   const items=[...panel.querySelectorAll('button,input,textarea,select,a[href],summary,[tabindex]')].filter(n=>!n.disabled&&n.tabIndex>=0&&n.getClientRects().length);

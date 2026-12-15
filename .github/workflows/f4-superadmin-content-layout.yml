@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright-core@1.57.0
+      - name: Check family profile tabs, fields and draft preservation
+        run: node .github/scripts/test-family-profile-layout.mjs
       - name: Check desktop lists and mobile layouts with isolated data
         run: |
           node --input-type=module <<'JS'
