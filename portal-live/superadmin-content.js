@@ -1205,6 +1205,53 @@ function familyPrint(houses,profiles,selection=null){
  const data=familyReportRows(houses,profiles);
  return engine.openCensus({sum:familySummary(houses,profiles),units:data.units,members:data.members,jobs:data.jobs,printed:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date())},{title:'Rekap Kependudukan Flamboyan 4'});
 }
+function renderCensusDashboard(detail,sum){
+ const number=v=>Math.max(0,Number(v)||0),fmt=v=>number(v).toLocaleString('id-ID');
+ const kpis=el('div',undefined,'sa-census-dashboard-kpis');
+ for(const [label,value] of [['Unit rumah',sum.houses],['Profil terisi',sum.recorded],['KK tercatat',sum.kk],['Jiwa tercatat',sum.people]]){
+  const cell=el('div',undefined,'sa-census-dashboard-kpi');cell.append(el('span',label),el('strong',fmt(value)));kpis.append(cell);
+ }
+ detail.append(kpis);
+ const completion=el('section',undefined,'sa-census-completion'),top=el('div',undefined,'sa-census-completion-top'),percent=sum.houses?Math.min(100,Math.round(100*number(sum.recorded)/number(sum.houses))):0,track=el('progress');
+ top.append(el('span',fmt(sum.recorded)+' dari '+fmt(sum.houses)+' rumah sudah didata'),el('strong',percent+'%'));
+ track.max=Math.max(1,number(sum.houses));track.value=Math.min(track.max,number(sum.recorded));track.setAttribute('aria-label','Progres pendataan rumah');
+ completion.append(top,track,el('small',fmt(Math.max(0,number(sum.houses)-number(sum.recorded)))+' rumah belum didata'));detail.append(completion);
+ const grid=el('div',undefined,'sa-census-dashboard-grid'),left=el('div',undefined,'sa-census-dashboard-col'),right=el('div',undefined,'sa-census-dashboard-col');grid.append(left,right);detail.append(grid);
+ const clean=rows=>rows.map(([label,value])=>[label.replace(/ \((unit|jiwa)\)$/,''),number(value)]).filter(([,n])=>n>0);
+ const palette={blue:'#2451B8',cyan:'#0891B2',green:'#15803D',red:'#DC2626',muted:'#94A3B8',pink:'#DB2777'};
+ function block(parent,title,unit){
+  const section=el('section',undefined,'sa-census-chart'),head=el('div',undefined,'sa-census-chart-head');
+  head.append(el('h4',title),el('span',unit));section.append(head);parent.append(section);return section;
+ }
+ function empty(section){section.append(el('p','Belum ada data','sa-census-chart-empty'))}
+ function bars(parent,title,unit,rows,color='blue',colors={}){
+  const section=block(parent,title,unit),visible=clean(rows),max=Math.max(1,...visible.map(r=>r[1]));
+  if(!visible.length){empty(section);return}
+  for(const [label,value] of visible){
+   const row=el('div',undefined,'sa-census-chart-row'),copy=el('div',undefined,'sa-census-chart-copy'),rail=el('div',undefined,'sa-census-chart-rail'),fill=el('span');
+   copy.append(el('span',label),el('strong',fmt(value)));
+   rail.setAttribute('aria-hidden','true');fill.style.width=(value/max*100)+'%';fill.style.background=palette[colors[label]||color]||palette.blue;rail.append(fill);row.append(copy,rail);section.append(row);
+  }
+ }
+ const sex=block(left,'Jenis kelamin','Jiwa'),sexRows=clean([['Laki-laki',sum.male],['Perempuan',sum.female],['Belum diisi',sum.unknown]]),sexColors={'Laki-laki':'blue','Perempuan':'pink','Belum diisi':'muted'},sexTotal=sexRows.reduce((n,r)=>n+r[1],0);
+ if(sexTotal){
+  const strip=el('div',undefined,'sa-census-sex-strip'),legend=el('div',undefined,'sa-census-sex-legend');strip.setAttribute('aria-hidden','true');
+  for(const [label,value] of sexRows){
+   const color=palette[sexColors[label]],seg=el('span'),item=el('div',undefined,'sa-census-sex-item'),dot=el('span',undefined,'sa-census-sex-dot');
+   seg.style.flexGrow=String(value);seg.style.background=color;strip.append(seg);dot.style.background=color;item.append(dot,el('span',label),el('strong',fmt(value)));legend.append(item);
+  }
+  sex.append(strip,legend);
+ }else empty(sex);
+ bars(left,'Kelompok usia','Jiwa',sum.age,'cyan',{'Usia belum diketahui':'muted'});
+ bars(left,'Status anak','Jiwa',sum.childActivity,'blue',{'Belum diisi':'muted'});
+ bars(right,'Peruntukan rumah','Unit',sum.purpose,'green',{'Rumah kosong':'red','Tempat tinggal':'blue'});
+ bars(right,'Status hunian','Unit',sum.status.filter(([label])=>!label.startsWith('Rumah kosong')));
+ bars(right,'Penghuni menurut hunian','Jiwa',sum.occupancy,'cyan');
+ const jobs=el('div',undefined,'sa-census-dashboard-grid');detail.append(jobs);
+ bars(jobs,'Status pekerjaan','Jiwa',sum.employment,'blue',{'Belum diisi (usia 18+)':'muted'});
+ bars(jobs,'Profesi warga','Jiwa',sum.jobs,'green');
+ const note=el('p','Jumlah KK dan jiwa berdasarkan profil yang sudah diisi. Kategori bernilai 0 tidak ditampilkan.'+(number(sum.mixed)?' Fasilitas/usaha yang juga dihuni: '+fmt(sum.mixed)+' unit.':''),'sa-census-dashboard-note');detail.append(note);
+}
 async function openWarga(){
  active='residents';group='masters';if(!side.querySelector('button.active'))sidebar('masters');title('Data Warga & Rumah','Profil keluarga');
  const workspace=el('section',undefined,'sa-census-workspace');main.append(workspace);
@@ -1225,7 +1272,11 @@ async function openWarga(){
   for(const [name,n,icon] of [['Unit rumah',sum.houses,'houses'],['KK tercatat',sum.kk,'accounts'],['Jiwa tercatat',sum.people,'personal']]){const c=el('div',undefined,'sa-census-stat'),glyph=el('span',undefined,'sa-census-glyph'),copy=el('div');glyph.append(saSidebarIcon(icon));copy.append(el('small',name),el('strong',n));c.append(glyph,copy);summary.append(c)}
   const track=el('progress');track.max=Math.max(1,sum.houses);track.value=sum.recorded;track.setAttribute('aria-label','Kelengkapan profil keluarga');progress.append(el('span',sum.recorded+' dari '+sum.houses+' rumah sudah didata'),track,el('strong',sum.houses?Math.round(100*sum.recorded/sum.houses)+'%':'0%'));
   const decorate=(control,key)=>{control.prepend(saSidebarIcon(key));return control};
- const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Peruntukan rumah',[['Peruntukan','Jumlah'],...sum.purpose,['Juga dihuni',sum.mixed]]],['Status anak',[['Status','Jumlah'],...sum.childActivity]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Status pekerjaan',data.employment],['Profesi warga',data.jobs]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action sa-action-primary');decorate(report,'censusReport');
+ const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{
+  const detail=el('div',undefined,'sa-census-dashboard');
+  const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan',{wide:true});if(!popup)return;
+  popup.panel.classList.add('sa-census-dashboard-panel');renderCensusDashboard(detail,sum);
+ },'sa-action sa-action-primary');decorate(report,'censusReport');
   let mode='houses';
   const members=familyReportRows(houses,profiles).members.slice(1);
   const tabs=el('div',undefined,'sa-census-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Tampilan data kependudukan');
