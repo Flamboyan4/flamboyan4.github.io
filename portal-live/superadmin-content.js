@@ -220,7 +220,14 @@ function renderTabs(){
   }
   tabs.after(moduleNav);
  }
- // All multi-module Superadmin areas share the desktop navigation component.
+ // The census workspace uses the existing horizontal tabs on both screen sizes.
+ // Remove the secondary rail only for this module; other modules keep their own layout.
+ if(group==='masters'&&active==='residents'){
+  main.querySelector(':scope > .sa-desktop-module-nav')?.remove();
+  main.querySelector(':scope > .sa-desktop-module-heading')?.remove();
+  return;
+ }
+ // All other multi-module Superadmin areas share the desktop navigation component.
  if(current.length>1){
   const desktopGroups=grouped||(group==='masters'?[
    {label:'Data Warga',items:['residents']},
@@ -1004,9 +1011,11 @@ function familyPrint(houses,profiles){
 }
 async function openWarga(){
  active='residents';group='masters';if(!side.querySelector('button.active'))sidebar('masters');title('Data Warga & Rumah','Profil keluarga');
- const bar=el('div',undefined,'sa-controls sa-resident-controls f4-controls'),search=el('input');search.type='search';search.placeholder='Cari nama atau nomor rumah';search.setAttribute('aria-label','Cari keluarga');
- const legacy=button('Data iuran & rumah',openPayerDirectory,'sa-action');bar.append(search,legacy);main.append(bar);
- const info=notice(''),summary=el('div',undefined,'sa-grid sa-overview-grid sa-family-summary'),list=el('div',undefined,'sa-list');main.append(summary,list);
+ const workspace=el('section',undefined,'sa-census-workspace');main.append(workspace);
+ const head=el('div',undefined,'sa-census-head'),heading=el('h3','Data Warga & Rumah'),legacy=button('Data iuran & rumah',openPayerDirectory,'sa-action');head.append(heading,legacy);workspace.append(head);
+ const info=el('p','','f4-admin-note');workspace.append(info);
+ const summary=el('div',undefined,'sa-family-summary'),progress=el('div',undefined,'sa-census-progress'),bar=el('div',undefined,'sa-census-toolbar'),search=el('input');search.type='search';search.placeholder='Cari nama atau nomor rumah';search.setAttribute('aria-label','Cari keluarga');
+ const list=el('div',undefined,'sa-list');bar.append(search);workspace.append(summary,progress,bar,list);
  const token=__f4.globals.F4Loading.begin(info,'Memuat profil keluarga…');search.disabled=true;
  try{
   const [raw,families]=await Promise.all([get('/api/v2/admin/residents'),get(familyEndpoint)]);
@@ -1016,10 +1025,11 @@ async function openWarga(){
   const houses=[...new Map(residentRows.filter(r=>r.household_id).map(r=>[r.household_id,r])).values()];
   const profiles=new Map(families.profiles.map(r=>[r.household_id,r]));
   const sum=familySummary(houses,profiles);
-  for(const [name,n,desc] of [['Unit rumah',sum.houses,sum.recorded+' profil terisi'],['KK tercatat',sum.kk,'Berdasarkan profil terisi'],['Jiwa tercatat',sum.people,'Berdasarkan profil terisi']]){const c=el('div',undefined,'sa-card');c.append(el('small',name),el('strong',n),el('span',desc));summary.append(c)}
-  const tools=el('div',undefined,'sa-controls f4-controls sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Pekerjaan',[...data.jobs,['Belum diisi (usia 18+)',sum.adultJobUnknown]]]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action');
+  for(const [name,n,icon] of [['Unit rumah',sum.houses,'houses'],['KK tercatat',sum.kk,'accounts'],['Jiwa tercatat',sum.people,'personal']]){const c=el('div',undefined,'sa-census-stat'),glyph=el('span',undefined,'sa-census-glyph'),copy=el('div');glyph.append(saSidebarIcon(icon));copy.append(el('small',name),el('strong',n));c.append(glyph,copy);summary.append(c)}
+  const track=el('progress');track.max=Math.max(1,sum.houses);track.value=sum.recorded;track.setAttribute('aria-label','Kelengkapan profil keluarga');progress.append(el('span',sum.recorded+' dari '+sum.houses+' rumah sudah didata'),track,el('strong',sum.houses?Math.round(100*sum.recorded/sum.houses)+'%':'0%'));
+  const tools=el('div',undefined,'sa-family-tools');const report=button('Rekap',()=>{const detail=el('div',undefined,'f4-admin-editor');const popup=__f4.window.f4MountAdminFormPopup?.(detail,'Rekap kependudukan');if(!popup)return;const data=familyReportRows(houses,profiles);for(const [label,rows] of [['Penduduk',[['Keterangan','Jumlah'],...data.summary.slice(1,9)]],['Status hunian',[['Status','Jumlah'],...sum.status,...sum.occupancy]],['Kelompok usia',[['Usia','Jiwa'],...sum.age]],['Pekerjaan',[...data.jobs,['Belum diisi (usia 18+)',sum.adultJobUnknown]]]]){detail.append(el('h3',label));const t=el('table',undefined,'sa-resident-grid sa-family-recap');for(const r of rows){const tr=el('tr');for(const v of r)tr.append(el('td',v));t.append(tr)}detail.append(t)}},'sa-action');
   const excel=button('Excel',async()=>{excel.disabled=true;try{await familyExcel(houses,profiles)}catch(e){info.textContent=safe(e)}finally{excel.disabled=false}},'sa-action');
-  const pdf=button('Cetak / PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');tools.append(report,excel,pdf);summary.after(tools);
+  const pdf=button('Cetak / PDF',()=>{try{familyPrint(houses,profiles)}catch(e){info.textContent=safe(e)}},'sa-action');tools.append(report,excel,pdf);bar.append(tools);
   const render=()=>{const q=search.value.trim().toLocaleLowerCase('id');list.replaceChildren();const wrap=el('div',undefined,'sa-resident-scroll'),table=el('table',undefined,'sa-resident-grid sa-family-grid'),head=el('thead'),hr=el('tr'),body=el('tbody');
    for(const v of ['No','Rumah','Kepala keluarga','Jiwa','Status','Aksi'])hr.append(el('th',v,v==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
    let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
