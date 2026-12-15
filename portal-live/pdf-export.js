@@ -436,12 +436,51 @@ async function renderCensusVector(s,a){
  });
  const widths=[22,44,BW-22-44-127-28,127,28];
  table('Data Rumah',['No','Rumah','Nama / fasilitas','Status / peruntukan','Jiwa'],widths,units,[0,4],{size:8,pad:1.25,tint:r=>r[3]==='Rumah kosong'});
- // Member data is grouped by house and retains all source fields.
+ // Household blocks keep family members together and avoid repeated house numbers.
  page('Data Anggota Keluarga');
- const members=Array.isArray(a.members)?a.members.slice(1):[];
- const memberRows=members.map(r=>[r[0],r[1]+' / '+r[2],r[3], [r[4]==='Laki-laki'?'L':r[4]==='Perempuan'?'P':'',r[5]].filter(Boolean).join(' / '),[r[6],r[7]].filter(Boolean).join(' / '),r[8],r[9]]);
- const mw=[20,64,82,59,80,66,BW-371];
- table('Data Anggota Keluarga',['No','Rumah / hubungan','Nama lengkap','JK / lahir','Pekerjaan / profesi','Kontak','Pendidikan'],mw,memberRows,[0],{size:8,pad:2});
+ const members=Array.isArray(a.members)?a.members.slice(1):[],groups=new Map();
+ for(const r of members){const house=norm(r[1])||'Rumah belum diketahui';if(!groups.has(house))groups.set(house,[]);groups.get(house).push(r)}
+ const memberWidths=[BW*.34,BW*.18,BW*.27,BW*.21],mx=[M];memberWidths.forEach(w=>mx.push(mx.at(-1)+w));
+ const memberHeads=['Nama / hubungan','JK / tanggal lahir','Pekerjaan / profesi','Kontak / pendidikan'];
+ const headH=Math.max(...memberHeads.map((v,i)=>wrap(v,memberWidths[i]-10,8,true).length*9.5))+7;
+ const groupH=23,leading=10;
+ function memberModel(r){
+  const values=[
+   [[r[3],true],[r[2],false]],
+   [[r[4],false],[r[5],false]],
+   [[r[6],false],[r[7],false]],
+   [[r[8],false],[r[9],false]]
+  ];
+  const cells=values.map((items,i)=>items.filter(([v])=>norm(v)).flatMap(([v,bold],j)=>wrap(v,memberWidths[i]-10,8.5,bold).map(t=>({t,bold,color:i===0&&j===0?ink:muted}))));
+  return {cells,h:Math.max(24,...cells.map(c=>c.length*leading+6))};
+ }
+ function groupHeader(house,count,continued=false){
+  rect(M,y,BW,groupH,'#EAF1FF');
+  text(house+(continued?' (lanjutan)':''),M+6,y+5,10.5,true,blue);
+  text(count+' jiwa',W-M-6,y+6,9,true,blue,'right');
+  y+=groupH;
+  memberHeads.forEach((v,i)=>wrap(v,memberWidths[i]-10,8,true).forEach((t,j)=>text(t,mx[i]+5,y+3+j*9.5,8,true,muted)));
+  y+=headH;line(M,y,W-M,y,.35,grid);
+ }
+ function drawMember(model){
+  model.cells.forEach((cell,i)=>cell.forEach((v,j)=>text(v.t,mx[i]+5,y+3+j*leading,8.5,v.bold,v.color)));
+  y+=model.h;line(M,y,W-M,y,.25,'#CBD5E1');
+ }
+ if(!groups.size){text('Belum ada anggota keluarga tercatat.',M,y,9,false,muted);y+=19}
+ for(const [house,rows] of groups){
+  const models=rows.map(memberModel),header=groupH+headH,total=header+models.reduce((n,r)=>n+r.h,0);
+  // Move intact households to the next page when they fit on a fresh page.
+  const capacity=limit-(M+43);
+  if(total<=capacity&&y+total>limit)page('Data Anggota Keluarga - lanjutan');
+  if(y+header+models[0].h>limit)page('Data Anggota Keluarga - lanjutan');
+  groupHeader(house,rows.length);
+  for(const model of models){
+   if(y+model.h>limit){page('Data Anggota Keluarga - lanjutan');groupHeader(house,rows.length,true)}
+   if(y+model.h>limit)throw Error('Data anggota keluarga terlalu panjang untuk satu halaman.');
+   drawMember(model);
+  }
+  y+=12;
+ }
  if(y+38>limit)page('Pengesahan');
  text('Mengetahui,',W-M,y+3,9,false,ink,'right');
  text(reportPaper.approval,W-M,y+25,9,true,ink,'right');
