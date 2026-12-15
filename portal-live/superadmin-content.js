@@ -920,9 +920,37 @@ function familyForm(house,record){
   const header=el('div',undefined,'sa-family-person-head');header.append(el('h3',title));block.append(header);
   const name=field('Nama lengkap',initial.name,'text',null,child),dob=field('Tanggal lahir',initial.dob,'date'),gender=field('Jenis kelamin',initial.gender,'text',[['L','Laki-laki'],['P','Perempuan']]),job=field('Pekerjaan',initial.job),phone=field('Nomor kontak',initial.phone,'tel'),education=field('Sekolah / pendidikan',initial.education),relation=field('Hubungan keluarga',initial.relation);
   line(block,name.wrap);if(other)line(block,relation.wrap);
-  line(block,dob.wrap,gender.wrap);if(child&&!other)line(block,education.wrap);
-  line(block,job.wrap,phone.wrap);
-  return {block,header,read:()=>({name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,job:job.input.value.trim(),phone:phone.input.value.trim(),education:education.input.value.trim(),...(other?{relation:relation.input.value.trim()}:{})})};
+  line(block,dob.wrap,gender.wrap);
+  let childStatus=null,schoolLevel=null;
+  if(child&&!other){
+   const previousEducation=(initial.education||'').trim(),levels=['PAUD','TK','SD','SMP','SMA','Kuliah'];
+   const noSchool=/^(belum\s*sekolah|pra[ -]?sekolah|prasekolah)$/i.test(previousEducation);
+   const previousLevel=levels.find(v=>v.toLowerCase()===previousEducation.toLowerCase());
+   const working=!!(initial.job||'').trim()||/^kerja$/i.test(previousEducation);
+   const initialStatus=working?'Kerja':noSchool?'Belum sekolah':previousEducation?'Sekolah':'';
+   const initialLevel=initialStatus==='Sekolah'?(previousLevel||previousEducation):'';
+   const levelOptions=levels.map(v=>[v,v]);
+   if(initialLevel&&!levels.includes(initialLevel))levelOptions.push([initialLevel,initialLevel+' (data lama)']);
+   childStatus=field('Status anak',initialStatus,'text',[['Belum sekolah','Belum sekolah'],['Sekolah','Sekolah'],['Kerja','Kerja']]);
+   schoolLevel=field('Jenjang pendidikan',initialLevel,'text',levelOptions);
+   line(block,childStatus.wrap);
+   const schoolRow=line(block,schoolLevel.wrap),jobRow=line(block,job.wrap);
+   const contactRow=line(block,phone.wrap);
+   const syncChild=()=>{
+    const v=childStatus.input.value;
+    schoolRow.hidden=v!=='Sekolah';schoolLevel.input.required=v==='Sekolah';
+    jobRow.hidden=v!=='Kerja';job.input.required=v==='Kerja';
+    contactRow.hidden=v!=='Kerja'&&!phone.input.value.trim();
+   };
+   childStatus.input.addEventListener('change',syncChild);syncChild();
+  }else line(block,job.wrap,phone.wrap);
+  return {block,header,read:()=>{
+   const activity=childStatus?.input.value;
+   return {name:name.input.value.trim(),dob:dob.input.value,gender:gender.input.value,
+    job:childStatus&&activity!=='Kerja'?'':job.input.value.trim(),phone:phone.input.value.trim(),
+    education:childStatus?(activity==='Sekolah'?schoolLevel.input.value:activity||''):education.input.value.trim(),
+    ...(other?{relation:relation.input.value.trim()}:{})};
+  }};
  };
  const husband=person(occupants,'Suami / kepala keluarga',p.husband||familyBlank()),wife=person(occupants,'Istri',p.wife||familyBlank());
  const repeat=(title,label,initial,other=false)=>{
