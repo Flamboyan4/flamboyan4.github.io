@@ -588,9 +588,12 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .sa-family-form .f4-admin-fields :is(input:not([hidden],.f4-modern-native-hidden,[type=checkbox]),select:not([hidden],.f4-modern-native-hidden),.f4-control-trigger,textarea):focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 15%,transparent)}
 #f4-account-page .sa-family-form .sa-family-field:focus-within>.sa-family-caption{color:var(--blue)}
  #f4-account-page .sa-family-form .sa-family-field>select[hidden]{display:none}
-.sa-family-segment{display:flex;padding:3px;background:#f2f4f8;border-radius:10px;gap:3px;height:42px;box-sizing:border-box}
-.sa-family-segment-btn{flex:1;min-width:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;cursor:pointer;padding:0 4px}
-.sa-family-segment-btn[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px #17203322}
+.sa-family-segment{display:flex;padding:5px;background:#fff;border:1px solid var(--edge);border-radius:10px;gap:4px;height:42px;min-height:42px;box-sizing:border-box}
+.sa-family-segment-btn{flex:1;min-width:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:0 4px;box-shadow:none}
+.sa-family-segment-btn[aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:600}
+.sa-family-segment-btn:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.sa-family-segment-btn:disabled{cursor:default;opacity:.65}
+@media(hover:hover){.sa-family-segment-btn:not(:disabled):not([aria-pressed=true]):hover{background:var(--tint);color:var(--blue)}}
 #f4-account-page .sa-family-person-fields>label.sa-family-name{grid-column:span 1}
 #f4-account-page .sa-family-child-fields>label.sa-family-name{grid-column:1/-1}
 #f4-account-page .sa-family-other-fields>label.sa-family-name{grid-column:span 1}
