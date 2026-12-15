@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-close-plain-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-education-use-v1">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-census-actions-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -517,9 +517,17 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-census-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .sa-census-toolbar>input{flex:1 1 210px;width:0;max-width:360px;min-width:min(100%,160px);height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy)}
 .sa-family-tools{display:flex;align-items:center;gap:8px;flex:none}
+.sa-family-tools button svg,.sa-census-row-action svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sa-census-row-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;min-width:94px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--blue);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;cursor:pointer}
+.sa-census-row-action.is-unrecorded{background:var(--tint)}
+.sa-census-row-action:disabled{opacity:.55;cursor:not-allowed}
+.sa-census-row-action:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+@media(hover:hover){.sa-census-row-action:not(:disabled):hover{background:var(--tint)}.sa-census-row-action.is-unrecorded:not(:disabled):hover{background:var(--edge)}}
 .sa-family-grid{min-width:580px}
 .sa-family-grid th:nth-child(4),.sa-family-grid td:nth-child(4){text-align:center;width:70px}
 .sa-family-grid th:last-child{text-align:right}
+.sa-family-grid td:last-child{width:110px}
+.sa-family-grid td{padding-block:6px}
 @media(max-width:700px){
  .sa-census-workspace{gap:12px}
  .sa-census-head h3{font-size:17px}
@@ -764,7 +772,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-education-use-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-census-actions-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-close-icon-v9"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
