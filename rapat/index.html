@@ -174,7 +174,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   </main>
 
   <!-- MODAL POPUP NOTULENSI LENGKAP -->
-  <div id="modal-doc-rapat" class="fixed inset-0 bg-slate-600/35 backdrop-blur-[2px] z-50 hidden flex flex-col items-center justify-center p-2 sm:p-4" onclick="closeModalDocRapat()">
+  <div id="f4-rapat-fullscreen-viewer" role="dialog" aria-modal="true" aria-labelledby="modal-rapat-judul" class="fixed inset-0 bg-slate-600/35 backdrop-blur-[2px] z-50 hidden flex flex-col items-center justify-center p-2 sm:p-4" onclick="closeModalDocRapat()">
     <div class="bg-white w-full max-w-4xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden mx-auto" onclick="event.stopPropagation()">
       
       <!-- Modal Header -->
@@ -205,37 +205,44 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     .f4-rapat-tool:hover{background:#f1f5f9}
     #modal-rapat-body{overscroll-behavior:contain;background:white}
     #modal-rapat-body iframe{zoom:var(--f4-doc-zoom,1);max-width:none;background:white;min-height:100%}
-    #modal-doc-rapat>div{background:white}
-    @media(max-width:640px){#modal-doc-rapat>div{height:92dvh}#modal-rapat-body{touch-action:pan-x pan-y pinch-zoom}}
+    #f4-rapat-fullscreen-viewer>div{background:white}
+    #f4-rapat-fullscreen-viewer.hidden{display:none}
+    /* Independent fullscreen document reader, not registered as a draggable sheet. */
+    @media(max-width:1023px){
+      #f4-rapat-fullscreen-viewer:not(.hidden){position:fixed;inset:0;width:100%;height:100dvh;max-height:none;padding:0;display:flex;align-items:stretch;justify-content:flex-start;background:#fff;backdrop-filter:none}
+      #f4-rapat-fullscreen-viewer>div{width:100%;max-width:none;height:100%;max-height:none;min-height:0;margin:0;border-radius:0;box-shadow:none}
+      #modal-rapat-body{touch-action:pan-x pan-y pinch-zoom}
+      body:has(#f4-rapat-fullscreen-viewer:not(.hidden)) #f4-direct-dock{visibility:hidden;pointer-events:none}
+    }
   </style>
 
   <style id="f4-rapat-mobile-viewer-fix-20261027">
-    #modal-doc-rapat:not(.hidden){
+    #f4-rapat-fullscreen-viewer:not(.hidden){
       z-index:2400;isolation:isolate
     }
-    #modal-doc-rapat .f4-rapat-tool[hidden]{display:none}
+    #f4-rapat-fullscreen-viewer .f4-rapat-tool[hidden]{display:none}
     /* The native portal bar formerly overlaid and clipped the modal's title. */
-    body.f4-direct-simple:has(#modal-doc-rapat:not(.hidden)) #f4-direct-bar,
-    body.f4-direct-simple:has(#modal-doc-rapat:not(.hidden)) #f4-direct-sidebar,
-    body.f4-direct-simple:has(#modal-doc-rapat:not(.hidden)) #f4-direct-sideback{
+    body.f4-direct-simple:has(#f4-rapat-fullscreen-viewer:not(.hidden)) #f4-direct-bar,
+    body.f4-direct-simple:has(#f4-rapat-fullscreen-viewer:not(.hidden)) #f4-direct-sidebar,
+    body.f4-direct-simple:has(#f4-rapat-fullscreen-viewer:not(.hidden)) #f4-direct-sideback{
       visibility:hidden;pointer-events:none
     }
     @media(max-width:760px){
-      /* Posisi panel mengikuti CSS bottom-sheet bersama; pertahankan toolbar dokumen. */
-      #modal-doc-rapat>div>div:first-child{
+      /* Compact fixed document toolbar on phones. */
+      #f4-rapat-fullscreen-viewer>div>div:first-child{
         display:flex;align-items:center;
         gap:6px;min-width:0;flex:0 0 auto;
         padding:8px 10px;background:#fff;
         border-bottom:1px solid #e2e8f0
       }
-      #modal-doc-rapat>div>div:first-child>div:first-child{
+      #f4-rapat-fullscreen-viewer>div>div:first-child>div:first-child{
         flex:1 1 0;min-width:0;max-width:100%
       }
       #modal-rapat-judul{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-      #modal-doc-rapat>div>div:first-child>div:last-child{
+      #f4-rapat-fullscreen-viewer>div>div:first-child>div:last-child{
         display:flex;flex:0 0 auto;gap:4px
       }
-      #modal-doc-rapat .f4-rapat-tool{
+      #f4-rapat-fullscreen-viewer .f4-rapat-tool{
         width:32px;height:34px;min-width:32px;
         padding:0;border-radius:8px;display:grid;place-items:center
       }
@@ -252,9 +259,9 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
       }
     }
     @media(max-width:380px){
-      #modal-doc-rapat .f4-rapat-tool{width:30px;min-width:30px}
-      #modal-doc-rapat>div>div:first-child{padding:7px 6px}
-      #modal-doc-rapat>div>div:first-child>div:last-child{gap:3px}
+      #f4-rapat-fullscreen-viewer .f4-rapat-tool{width:30px;min-width:30px}
+      #f4-rapat-fullscreen-viewer>div>div:first-child{padding:7px 6px}
+      #f4-rapat-fullscreen-viewer>div>div:first-child>div:last-child{gap:3px}
       #modal-rapat-tgl{font-size:9px}
       #modal-rapat-judul{font-size:11px}
     }
@@ -290,6 +297,6 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     #modal-rapat-body .f4-rapat-native-doc iframe{left:0;transform:none;width:100%;height:100%;min-height:100%;background:#fff}
   </style>
   <!-- SCRIPT KONTROL LOGIKA -->
-  <script type="application/f4-source" data-f4-id="/rapat/index.html#inline-1" data-f4-src="/portal-live/rapat-inline.js?v=20261216-photo-300px-v10"></script>
+  <script type="application/f4-source" data-f4-id="/rapat/index.html#inline-1" data-f4-src="/portal-live/rapat-inline.js?v=20261216-fullscreen-v11"></script>
 <script src="/portal-live/direct-shell.js?v=20261215-census-employment-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body>
 </html>
