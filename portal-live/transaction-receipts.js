@@ -40,7 +40,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    '#f4-tx-receipt-dialog .f4-tx-actions button{flex:1}' +
    '#f4-tx-receipt-dialog .f4-tx-primary{background:#2451B8;color:#fff;border-color:#2451B8}' +
    '#f4-tx-receipt-dialog[data-scope=bank] .f4-tx-primary{background:#157347;border-color:#157347}' +
-   '#f4-tx-receipt-dialog button:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}';
+   '#f4-tx-receipt-dialog button:focus-visible{outline:3px solid #537ED7;outline-offset:2px}';
   __f4.globals.document.head.appendChild(style);
   const dialog=__f4.globals.document.createElement('div');
   dialog.id='f4-tx-receipt-dialog';dialog.hidden=true;dialog.setAttribute('role','dialog');
@@ -86,7 +86,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
 
  function draw(record){
   // Visual is deliberately based on buildReceipt() in bookkeeping-extras.js:
-  // white scalloped ticket, generous purple/green banner, clear amount,
+  // white scalloped ticket, generous blue/green banner, clear amount,
   // two-column detail list, dashed separators and a mint status card.
   const bank=record.scope==='bank';
   const theme=bank?{
@@ -94,8 +94,8 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    paper:'#eaf6ee',pale:'#e3f5e9',headText:'#ecfff2',line:'#cce3d4',
    decoration:'rgba(255,255,255,.09)'
   }:{
-   primary:'#5b21b6',accent:'#6d28d9',ink:'#201735',secondary:'#605a71',
-   paper:'#f2ecff',pale:'#f4e9ff',headText:'#efe7ff',line:'#d9cdec',
+   primary:'#2451B8',accent:'#537ED7',ink:'#192B46',secondary:'#64748B',
+   paper:'#F2F6FF',pale:'#F2F6FF',headText:'#DFE9FC',line:'#DFE9FC',
    decoration:'rgba(255,255,255,.07)'
   };
   const canvas=__f4.globals.document.createElement('canvas');
@@ -203,7 +203,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    const step=width/count;
    c.save();
    c.fillStyle='#fff';
-   c.shadowColor=bank?'rgba(14,72,40,.11)':'rgba(44,25,92,.10)';
+   c.shadowColor=bank?'rgba(14,72,40,.11)':'rgba(25,43,70,.10)';
    c.shadowBlur=13;c.shadowOffsetY=4;
    c.beginPath();c.moveTo(left+corner,upper);
    for(let i=0;i<count;i++){
