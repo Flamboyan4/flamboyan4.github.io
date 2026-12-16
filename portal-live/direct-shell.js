@@ -10,6 +10,21 @@ function f4WasteColor(name){
  return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
 }
 window.F4WasteColor=f4WasteColor;
+// The API total includes unsold items from partially confirmed deposits.
+// Older responses can be summed only with complete, unambiguous estimates.
+window.F4BankPendingEstimate=data=>{
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!data)return null;
+ if('estimasiMenungguRp' in data)return valid(data.estimasiMenungguRp)?data.estimasiMenungguRp:null;
+ if(data.riwayatLengkap!==true||!Array.isArray(data.setoran))return null;
+ let amount=0;
+ for(const row of data.setoran){
+  if(row?.status==='dibatalkan')continue;
+  if(row?.status!=='estimasi'||!valid(row.estimasiRp))return null;
+  amount+=row.estimasiRp;
+ }
+ return valid(amount)?amount:null;
+};
 /* Touch-only selection guard for dynamic clickable cards. Does not cancel
    pointer/touch events, scroll, pinch zoom, typing, or normal text selection. */
 if(window.matchMedia('(pointer:coarse)').matches){
@@ -206,7 +221,7 @@ document.body.append(routeLoading);
 const swapFallback=el('div');swapFallback.id='f4-swap-fallback';swapFallback.dataset.f4Persistent='shell';swapFallback.setAttribute('aria-hidden','true');swapFallback.replaceChildren(freshFlower());document.body.append(swapFallback);
 // Shared resident notification component for all native portals.
 const notificationStyle=el('link');notificationStyle.dataset.f4Persistent='shell';notificationStyle.rel='stylesheet';notificationStyle.href='/portal-live/gallery-tag-notifications.css?v=20261128-stable-inbox-v121';document.head.append(notificationStyle);
-const notificationScript=el('script');notificationScript.src='/portal-live/gallery-tag-notifications.js?v=20261205-navbar-right-v1';document.head.append(notificationScript);
+const notificationScript=el('script');notificationScript.src='/portal-live/gallery-tag-notifications.js?v=20261217-finance-sync-v1';document.head.append(notificationScript);
 const dialog=el('div');dialog.id='f4-direct-dialog';dialog.hidden=true;
 dialog.innerHTML='<section role="dialog" aria-modal="true" aria-label="Login Flamboyan 4"><h2>Login Flamboyan 4</h2><form id="f4-direct-login-form"><label for="f4-direct-username">Username</label><input id="f4-direct-username" required autocomplete="username"><label for="f4-direct-password">Password</label><div class="f4-direct-password-field"><input id="f4-direct-password" type="password" required autocomplete="current-password"><button type="button" id="f4-direct-show-password" aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="f4-login-error" id="f4-direct-login-error" role="status"></p><div class="f4-login-actions"><button type="button" id="f4-direct-close-login"><span>Batal</span></button><button type="submit"><span>Masuk</span></button></div></form></section>';
 document.body.append(dialog);
@@ -1135,7 +1150,7 @@ async function refreshSession(){
  const tagAccount=authed&&['warga','admin','superadmin'].includes(role)?String(session.account.id||''):'';
  if(avatar.dataset.f4TagRole!==role)avatar.dataset.f4TagRole=role;
  if(avatar.dataset.f4TagAccount!==tagAccount)avatar.dataset.f4TagAccount=tagAccount;
- login.hidden=authed;avatar.hidden=!authed;syncRestrictedPortalLinks();
+ login.hidden=authed;if(avatar.hidden===authed)avatar.hidden=!authed;syncRestrictedPortalLinks();
  updateAccountIdentity();rememberDockHint(authed?role:'');updateSharedDock();
  syncAccountMenu();
  if(authed&&role!=='donatur')avatarLoad();

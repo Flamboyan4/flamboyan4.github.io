@@ -210,7 +210,7 @@ list.addEventListener('click',e=>{
 function reset(){clearWork();pendingWorkRoute=null;openingPhoto=false;pointerActive=false;renderedSignature='';generation++;items=[];busy=false;failed=false;lastCheck=0;accountKey='';bell.hidden=true;if(dialog.open)requestClose();paint();}
 async function refresh(force=false){
  if(!eligible()){if(accountKey||!bell.hidden)reset();return;}
- const key=avatar.dataset.f4TagAccount;
+ const key=avatar.dataset.f4TagAccount+'|'+avatar.dataset.f4TagRole;
  if(accountKey!==key){reset();accountKey=key;}
  bell.hidden=false;
  void refreshWork(force);
@@ -263,7 +263,7 @@ window.addEventListener('popstate',e=>{
 window.addEventListener('pagehide',()=>hideInbox(true));
 // Do not resurrect an inbox after reloading the underlying page.
 if(history.state?.f4TagInbox===true){const state={...history.state};delete state.f4TagInbox;history.replaceState(state,'',location.href);}
-new MutationObserver(()=>{if(!eligible()){if(accountKey||!bell.hidden)reset();}else refresh(true);}).observe(avatar,{attributes:true,attributeFilter:['hidden','data-f4-tag-account','data-f4-tag-role']});
+new MutationObserver(()=>{if(!eligible()){if(accountKey||!bell.hidden)reset();}else refresh();}).observe(avatar,{attributes:true,attributeFilter:['hidden','data-f4-tag-account','data-f4-tag-role']});
 const syncWork=()=>{if(!workEligible()){if(workAccount){clearWork();paint();}}else if(workAccount!==avatar.dataset.f4TagAccount)refreshWork(true);else paint();};
 new MutationObserver(syncWork).observe(document.body,{attributes:true,attributeFilter:['class']});
 let surfaceObserver=null;
@@ -275,7 +275,7 @@ window.addEventListener('f4-bank-data-changed',changed);document.addEventListene
 window.addEventListener('f4-treasury-updated',changed);
 window.addEventListener('f4-bookkeeping-updated',changed);
 window.addEventListener('focus',()=>refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-window.addEventListener('pageshow',()=>refresh(true));
+window.addEventListener('pageshow',event=>refresh(event.persisted===true));
 setInterval(()=>{if(!document.hidden&&eligible())refresh();},60000);
-refresh(true);
+refresh();
 })();

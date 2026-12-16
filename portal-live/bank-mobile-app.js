@@ -47,7 +47,7 @@ let primaryNode=null,extraNode=null;
 let ready=false,requestNonce="",requestEnabled=false;
 let payoutItems=[],payoutLoaded=false,payoutBusy=false,payoutFetch=null,payoutGeneration=0,payoutLastFetch=0,payoutStep="amount",payoutDraft=0,payoutSuccess=0;
 let historyKind="all",historyFocusId="",savingsHidden=true,payoutDismissed=new __f4.globals.Set();
-let memberStatement=null,memberChartMode="kg",memberChartGroup="period";
+let memberStatement=null,memberReadFailed=false,memberChartMode="kg",memberChartGroup="period";
 let memberAward={badge:null,memberId:"",loadedAt:0,pending:null,generation:0};
 let memberHomeChartGroup="month";
 let memberBalancePrivacy={hidden:true};
@@ -260,7 +260,7 @@ function ensureHome(){
   const balanceHead=el("div","f4-bank-balance-head");
   const balanceEye=el("button","f4-bank-balance-eye");balanceEye.type="button";
   balanceEye.setAttribute("aria-label","Tampilkan saldo");
-  balanceEye.setAttribute("aria-pressed","true");
+  balanceEye.setAttribute("aria-pressed","false");
   balanceEye.title="Tampilkan saldo";
   const balanceEyeSvg=__f4.globals.document.createElementNS("http://www.w3.org/2000/svg","svg");
   balanceEyeSvg.setAttribute("viewBox","0 0 24 24");
@@ -278,7 +278,11 @@ function ensureHome(){
   };
   balanceHead.append(el("span","f4-bank-member-balance-label","Total Saldo"),balanceEye);
   const balanceLink=el("button","f4-bank-balance-cta","Buka Tabungan");balanceLink.type="button";
-  balanceLink.onclick=()=>navigate("pribadi");
+  balanceLink.onclick=async()=>{
+   if(!memberReadFailed||memberStatement)return navigate("pribadi");
+   balanceLink.disabled=true;
+   try{await __f4.window.v12Load?.()}finally{balanceLink.disabled=false}
+  };
   savings.append(balanceHead,el("strong","f4-bank-member-balance-value","••••••"),balanceLink);
   // Only Cek Tabungan navigates; toggling the eye never selects the entire card.
   const hero=el("div","f4-bank-app-hero");hero.id="f4BankAppAdminHero";
@@ -441,13 +445,10 @@ function dashboardMetrics(){
 /* Visual estimate is never included in withdrawable savings; cancelled deposits excluded. */
 function memberBalancePreview(){
  if(!memberStatement)return null;
- const confirmed=__f4.globals.Math.max(0,(0,__f4.globals.Number)(memberStatement.saldo)||0);
- const deposits=__f4.globals.Array.isArray(memberStatement.setoran)?memberStatement.setoran:[];
- const pending=deposits.filter(row=>{
-  const status=(0,__f4.globals.String)(row.status||"").trim().toLowerCase();
-  return !/batal/.test(status)&&!/^(terkonfirmasi|confirmed|sah|sudah sah|disahkan)$/.test(status);
- }).reduce((sum,row)=>sum+__f4.globals.Math.max(0,(0,__f4.globals.Number)(row.estimasiRp)||0),0);
- return {confirmed,pending,total:confirmed+pending};
+ const confirmed=memberStatement.saldo,pending=memberStatement.estimasiMenungguRp;
+ if(!Number.isSafeInteger(confirmed)||confirmed<0)return null;
+ const total=Number.isSafeInteger(pending)&&pending>=0&&Number.isSafeInteger(confirmed+pending)?confirmed+pending:null;
+ return {confirmed,pending,total};
 }
 function updateDashboard(){
  if(!role||!$("f4BankAppHome"))return;
@@ -458,7 +459,7 @@ function updateDashboard(){
   const amount=button?.querySelector(".f4-bank-member-balance-value");
   // Beranda menampilkan saldo gabungan yang belum dicairkan; rincian hanya di Tabungan.
   const balance=memberBalancePreview();
-  if(amount)amount.textContent=balance?(memberBalancePrivacy.hidden?"••••••":rupiah(balance.total)):"—";
+  if(amount)amount.textContent=balance?.total!=null?(memberBalancePrivacy.hidden?"••••••":rupiah(balance.total)):"—";
   const balanceCard=$("f4BankAppMemberBalance");
   const heading=balanceCard?.querySelector(".f4-bank-member-balance-label");
   if(heading)heading.textContent="Total saldo belum dicairkan";
@@ -468,13 +469,15 @@ function updateDashboard(){
    balanceCard.querySelector(".f4-bank-balance-cta")?.before(hint);
   }
   if(hint)hint.textContent=balance?
-   "Gabungan saldo sah dan estimasi setoran":
-   "Memuat saldo tabungan…";
+   (balance.total==null?"Estimasi belum tersedia. Buka Tabungan untuk melihat saldo sah.":"Gabungan saldo sah dan estimasi setoran"):
+   memberReadFailed?"Saldo belum dapat dimuat.":"Memuat saldo tabungan…";
+  const action=balanceCard?.querySelector(".f4-bank-balance-cta");
+  if(action)action.textContent=memberReadFailed&&!balance?"Coba lagi":"Buka Tabungan";
   const eye=button?.querySelector(".f4-bank-balance-eye");
   if(eye){
    const label=memberBalancePrivacy.hidden?"Tampilkan saldo":"Sembunyikan saldo";
    eye.setAttribute("aria-label",label);
-   eye.setAttribute("aria-pressed",(0,__f4.globals.String)(memberBalancePrivacy.hidden));
+   eye.setAttribute("aria-pressed",(0,__f4.globals.String)(!memberBalancePrivacy.hidden));
    eye.title=label;
    const glyph=eye.querySelector("svg");
    if(glyph)glyph.innerHTML=memberBalancePrivacy.hidden
@@ -1373,7 +1376,7 @@ function availablePayout(){
 function syncSavingsBalance(){
  const preview=memberBalancePreview();
  text("f4BankSavingsBalance",preview?(savingsHidden?"••••••":payoutLoaded?rupiah(availablePayout()):"—"):"—");
- text("f4BankSavingsPending",preview?(savingsHidden?"••••••":rupiah(preview.pending)):"—");
+ text("f4BankSavingsPending",preview?.pending!=null?(savingsHidden?"••••••":rupiah(preview.pending)):"—");
  const eye=$("f4BankSavingsEye");
  if(eye){eye.setAttribute("aria-label",savingsHidden?"Tampilkan saldo":"Sembunyikan saldo");eye.setAttribute("aria-pressed",(0,__f4.globals.String)(!savingsHidden));eye.innerHTML=savingsHidden?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.5 5.1A10 10 0 0 1 12 5c5.4 0 9.2 5.5 9.2 7a15 15 0 0 1-3 3.6M6.6 6.6C4.4 8 2.8 10.5 2.8 12s3.8 7 9.2 7c1.5 0 2.9-.4 4.1-1"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6.6 5 12 5s9.2 7 9.2 7-3.8 7-9.2 7-9.2-7-9.2-7Z"/><circle cx="12" cy="12" r="3"/></svg>'}
 }
@@ -1520,13 +1523,13 @@ async function requestsMember(force=false){
   try{
    const response=await api("/api/member/bank/payout-requests");
    if(generation!==payoutGeneration||roleType()!=="member"||identity!==memberID())return;
-   if(!__f4.globals.Array.isArray(response.items))throw (0,__f4.globals.Error)("Data pengajuan belum tersedia.");
+   if(!Array.isArray(response.items)||response.items.some(x=>!x||typeof x.status!=="string"||(["diajukan","disetujui"].includes(x.status)&&(!Number.isSafeInteger(x.amount_rp)||x.amount_rp<0))))throw Error("Data pengajuan belum tersedia.");
    const previous=payoutItems;
    payoutItems=response.items.slice().sort((a,b)=>(0,__f4.globals.String)(b.requested_at||"").localeCompare((0,__f4.globals.String)(a.requested_at||"")));
    if(previous.some(old=>["diajukan","disetujui"].includes(old.status)&&payoutItems.some(next=>next.id===old.id&&next.status==="dibayar"))){await __f4.window.v12Load?.();if(generation!==payoutGeneration||roleType()!=="member")return}
    payoutLoaded=true;requestEnabled=true;payoutLastFetch=__f4.globals.Date.now();if(!payoutBusy)payoutStatus("");
    renderPayoutHistory();renderPayoutCards();syncSavingsBalance();
-  }catch(error){if(generation===payoutGeneration){requestEnabled=false;payoutStatus(payoutStep==="success"?"Pengajuan tersimpan. Status terbaru belum dapat dimuat.":error.message+" · Pengajuan belum dapat dikirim.")}}
+  }catch(error){if(generation===payoutGeneration){payoutLoaded=false;requestEnabled=false;syncSavingsBalance();payoutStatus(payoutStep==="success"?"Pengajuan tersimpan. Status terbaru belum dapat dimuat.":error.message+" · Pengajuan belum dapat dikirim.")}}
   finally{if(generation===payoutGeneration){payoutFetch=null;syncPayoutControls()}}
  })();
  payoutFetch=work;return work;
@@ -3073,7 +3076,7 @@ function resetRoleSurface(){
   const page=$(id);if(page&&history?.contains(page)&&section)section.append(page);
  }
  __f4.globals.document.body.classList.remove("f4-bank-member-secondary");
- memberStatement=null;reportRange=null;adminOverview=null;adminOverviewError='';memberSnapshotsLoaded=false;
+ memberStatement=null;memberReadFailed=false;reportRange=null;adminOverview=null;adminOverviewError='';memberSnapshotsLoaded=false;
  weighingRequestId++;weighingRequest=null;weighingWeekday=0;weighingLastFetched=0;weighingReady=false;
  requestNonce="";requestEnabled=false;memberSnapshotsLoaded=false;
  payoutGeneration++;payoutItems=[];payoutLoaded=false;payoutBusy=false;payoutFetch=null;payoutLastFetch=0;payoutStep="amount";payoutDraft=0;payoutSuccess=0;savingsHidden=true;historyKind="all";historyMonth="latest";historyFocusId="";payoutDismissed.clear();
@@ -3081,7 +3084,7 @@ function resetRoleSurface(){
 }
 __f4.window.f4BankResetForAccountSwitch=()=>{
  resetRoleSurface();
- role=null;memberStatement=null;adminOverview=null;adminOverviewError='';
+ role=null;memberStatement=null;memberReadFailed=false;adminOverview=null;adminOverviewError='';
  __f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-shared-bank-route',{detail:'dashboard'}));
  __f4.globals.document.body.classList.remove("f4-bank-app-private","f4-bank-app-admin","f4-bank-app-member","f4-bank-member-secondary");
 
@@ -3099,7 +3102,7 @@ function sync(){
   memberSide(false);
  
   $("f4BankAdminBack")?.setAttribute("hidden","");
-  role=null;memberStatement=null;memberSnapshotsLoaded=false;
+  role=null;memberStatement=null;memberReadFailed=false;memberSnapshotsLoaded=false;
   syncAdminPageFrames();
   $("f4BankProfileDetail")?.remove();return;
  }
@@ -3108,7 +3111,7 @@ function sync(){
   role=next;screen="dashboard";
   
   if(role==="member")requestNonce="";
-  memberStatement=null;adminOverview=null;adminOverviewError='';
+  memberStatement=null;memberReadFailed=false;adminOverview=null;adminOverviewError='';
   if(role==="admin")$("f4BankProfileDetail")?.remove();
  }
  memberSide(role==="member");
@@ -3270,7 +3273,7 @@ function acceptMemberStatement(event){
  const expected=normalize($("pId")?.textContent);
  const received=normalize(data.wargaId||data.memberId||data.member_id);
  if(!received||!expected||expected==="Administrator"||received!==expected)return;
- memberStatement=data;
+ memberStatement=data;memberReadFailed=false;
  requestsMember();
  updateCardNumber();updateDashboard();syncSavings();progressPreview();
  loadMemberAward();
@@ -3342,6 +3345,10 @@ function init(){
   restoreFeature();hideCustom();restoreAdminProgress();return openPublic.apply(this,args);
  };
  __f4.window.addEventListener("f4-bank-member-statement",acceptMemberStatement);
+ __f4.window.addEventListener("f4-bank-member-statement-error",()=>{
+  if(roleType()!=="member"||memberStatement)return;
+  memberReadFailed=true;updateDashboard();
+ });
  __f4.window.addEventListener("f4-bank-admin-overview",updateAdminOverview);
  __f4.window.addEventListener("f4-bank-admin-overview-error",event=>{if(roleType()!=="admin")return;adminOverview=null;adminOverviewError=(0,__f4.globals.String)(event.detail||"Data tidak tersedia");updateDashboard();});
  __f4.window.addEventListener("f4-bank-data-changed",()=>{bankAutoLast=0;bankAutoRead(true);});

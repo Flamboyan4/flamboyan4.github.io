@@ -30,6 +30,8 @@ const names={IURAN_BULANAN:'Iuran RT, RW & Keamanan',KAS_LORONG:'Kas Lorong',KEB
 const historyIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>';
 const shortDate=s=>/^\d{4}-\d{2}-\d{2}/.test(String(s||''))?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
 const paymentLabels={...names,TANPA_ALOKASI:'Pembayaran tanpa alokasi'};
+const monthShort=new Intl.DateTimeFormat('id-ID',{month:'short',year:'numeric',timeZone:'UTC'});
+const monthLabel=s=>/^20\d{2}-(0[1-9]|1[0-2])$/.test(s)?monthShort.format(new Date(s+'-01T00:00:00Z')):s;
 const mutationLabels={kredit:'Hasil Penjualan Sampah',pencairan:'Pencairan Tabungan',koreksi_kredit:'Koreksi Saldo Masuk',koreksi_debit:'Koreksi Saldo Keluar'};
 let historySheet=null,historySerial=0,historyTrigger=null;
 function historyButton(label,fn){
@@ -87,7 +89,7 @@ async function showHistory(kind,trigger,getSavings){
     const canceled=['batal','dibatalkan','cancelled'].includes(String(row.status||'').toLowerCase());
     const label=kind==='payments'?(paymentLabels[row.jenis]||row.jenis||'Pembayaran'):(mutationLabels[row.jenis]||row.jenis||'Mutasi tabungan');
     detail.append(el('strong','',label));
-    const info=[shortDate(row.tanggal),kind==='payments'&&row.periode?'Periode '+row.periode:'',canceled?'Dibatalkan':''].filter(Boolean).join(' · ');
+    const info=[shortDate(row.tanggal),kind==='payments'&&row.periode?'Periode '+monthLabel(row.periode):'',canceled?'Dibatalkan':''].filter(Boolean).join(' · ');
     detail.append(el('small','',info));
     const raw=kind==='payments'?row.nominalRp:row.jumlahRp;
     const dir=kind==='savings'?direction(row):'';
@@ -356,7 +358,7 @@ async function loadEnvironment(seq){
   if(bankReportTotals(report)){
    const filter=el('select','rp-history-filter');filter.dataset.noCustom='1';filter.setAttribute('aria-label','Periode laporan Bank Sampah');
    const all=el('option','','Semua periode');all.value='';filter.append(all);
-   for(const m of report.bulanan){const o=el('option','',m.periode);o.value=m.periode;filter.append(o)}
+   for(const m of report.bulanan){const o=el('option','',monthLabel(m.periode));o.value=m.periode;filter.append(o)}
    const top=el('div','rp-finance-toolbar rp-program-period');top.append(el('h3','','Aktivitas keuangan'),filter);bank.append(top);
    const detail=el('div','rp-finance-program-detail');bank.append(detail);
    function paint(){
@@ -433,12 +435,58 @@ async function load(view='personal'){
  const bank=el('section','rp-bank');bank.innerHTML='<div class="rp-between"><h2>Tabungan Bank Sampah</h2><button type="button" class="rp-eye" aria-label="Tampilkan saldo" aria-pressed="false"></button></div><p>Total saldo belum dicairkan</p><strong class="rp-saldo" data-amount="total">Rp ••••••</strong><div class="rp-split"><div><small>Bisa dicairkan</small><b data-amount="available">Rp ••••</b></div><div><small>Menunggu penjualan</small><b data-amount="pending">Rp ••••</b></div></div>';
  const bankActions=el('div','rp-bank-actions');
  const savingsHistory=historyButton('Riwayat Tabungan',()=>showHistory('savings',savingsHistory,getSavings));
- bankActions.append(link('Lihat tabungan','/bank-sampah/','rp-bank-link'),savingsHistory);bank.append(bankActions);personalStack.append(bank);
- let shown=false,savings=null,savingsRequest=null;
- function getSavings(){if(savings)return Promise.resolve(savings);if(!savingsRequest)savingsRequest=read('/api/member/savings').then(b=>{if(seq===serial){savings=b;paint()}return b}).finally(()=>{savingsRequest=null});return savingsRequest}
+ savingsHistory.setAttribute('aria-label','Riwayat Tabungan');
+ savingsHistory.lastChild.textContent='Riwayat';
+ bankActions.append(link('Lihat tabungan','/bank-sampah/?halaman=pribadi','rp-bank-link'),savingsHistory);
+ const reservedLine=el('div','rp-bank-reserved'),reservedAmount=el('b');
+ reservedLine.append(el('span','','Dalam pengajuan'),reservedAmount);
+ const bankMessage=el('div','rp-bank-message');bankMessage.setAttribute('role','status');
+ const bankNotice=el('span'),retryBank=btn('Coba lagi',()=>refreshBank(),'rp-history-action');
+ bankMessage.append(bankNotice,retryBank);bank.append(reservedLine,bankMessage,bankActions);personalStack.append(bank);
+ let shown=false,savings=null,savingsRequest=null,reserved=null,updating=false;
+ const amountOK=n=>Number.isSafeInteger(n)&&n>=0;
  const toggle=bank.querySelector('.rp-eye');
- function paint(){toggle.innerHTML=eye(shown);toggle.setAttribute('aria-pressed',String(shown));toggle.setAttribute('aria-label',shown?'Sembunyikan saldo':'Tampilkan saldo');for(const [key,v] of [['total',Number.isFinite(savings?.saldoTersediaRp)&&Number.isFinite(savings?.estimasiMenungguRp)?savings.saldoTersediaRp+savings.estimasiMenungguRp:null],['available',savings?.saldoTersediaRp],['pending',savings?.estimasiMenungguRp]])bank.querySelector('[data-amount="'+key+'"]').textContent=shown?(Number.isFinite(v)?money(v):'Belum tersedia'):'Rp ••••'}
- toggle.onclick=()=>{shown=!shown;paint()};paint();
+ function getSavings(){
+  if(savings)return Promise.resolve(savings);
+  if(!savingsRequest)savingsRequest=read('/api/member/savings').then(data=>{
+   if(!amountOK(data.saldoTersediaRp))throw Error('Saldo belum tersedia.');
+   if(seq===serial){savings=data;paint()}
+   return data;
+  }).finally(()=>{savingsRequest=null});
+  return savingsRequest;
+ }
+ async function refreshBank(){
+  if(updating||seq!==serial)return;
+  updating=true;reserved=null;savings=null;paint();
+  const [saved,requests]=await Promise.allSettled([getSavings(),read('/api/member/bank/payout-requests')]);
+  if(seq!==serial)return;
+  const items=requests.value?.items;
+  if(Array.isArray(items)&&items.every(x=>x&&typeof x.status==='string')){
+   const active=items.filter(x=>['diajukan','disetujui'].includes(x.status));
+   if(active.every(x=>amountOK(x.amount_rp)))reserved=active.reduce((sum,x)=>sum+x.amount_rp,0);
+  }
+  if(saved.status==='rejected')savings=null;
+  updating=false;paint();
+ }
+ function paint(){
+  toggle.innerHTML=eye(shown);
+  toggle.setAttribute('aria-pressed',String(shown));
+  toggle.setAttribute('aria-label',shown?'Sembunyikan saldo':'Tampilkan saldo');
+  const settled=savings?.saldoTersediaRp,pending=window.F4BankPendingEstimate(savings);
+  const total=amountOK(settled)&&amountOK(pending)?settled+pending:null;
+  const available=amountOK(settled)&&amountOK(reserved)?Math.max(0,settled-reserved):null;
+  const label=value=>shown?(amountOK(value)?money(value):'—'):'Rp ••••';
+  for(const [key,v] of Object.entries({total,available,pending}))bank.querySelector('[data-amount="'+key+'"]').textContent=label(v);
+  reservedLine.hidden=!(amountOK(reserved)&&reserved>0);
+  reservedAmount.textContent=label(reserved);
+  const problem=!amountOK(settled)?'Saldo belum dapat dimuat.':!amountOK(total)?'Estimasi belum tersedia.':
+   !amountOK(available)?'Status pencairan belum dapat diperiksa.':'';
+  bankMessage.hidden=updating||!problem;
+  bankNotice.textContent=updating?'':problem;
+  retryBank.disabled=updating;
+ }
+ toggle.onclick=()=>{shown=!shown;paint()};
+ void refreshBank();
  const dues=el('section','rp-card rp-dues-card'),top=el('div','rp-between'),period=el('input','rp-month');period.type='month';period.dataset.f4CompactMonth='1';period.value=today().slice(0,7);period.setAttribute('aria-label','Periode kewajiban');top.append(el('h2','','Rincian Kewajiban'),period);dues.append(top);const dueBody=el('div');dues.append(dueBody);
  // A standalone receipt, using the visual hierarchy of Portal Utama / Kas Saya.
  const receipt=el('section','rp-receipt');receipt.setAttribute('aria-label','Status Pembayaran');
@@ -464,7 +512,7 @@ async function load(view='personal'){
    function info(label,value){if(!value)return;const row=el('div');row.append(el('dt','',label),el('dd','',value));details.append(row)}
    const last=data.pembayaranTerakhir;
    info('Warga',data.nama||identity?.nama);info('Rumah',data.rumah||identity?.rumah);
-   if(last){if(last.tanggal)info('Bayar terakhir',dateLabel(last.tanggal));info('Metode',last.metode||'Tidak tercatat')}
+   if(last){if(last.tanggal)info('Bayar terakhir',shortDate(last.tanggal));info('Metode',last.metode||'Tidak tercatat')}
    receiptBody.append(details);
    if(last?.id){const id=el('div','rp-receipt-id');id.append(el('span','','Transaksi terakhir'),el('span','',last.id));receiptBody.append(id)}
   }
@@ -473,7 +521,17 @@ async function load(view='personal'){
  async function loadDues(){
   const request=++dueSeq;dueBody.replaceChildren(el('p','rp-empty','Memuat kewajiban…'));renderReceipt(null,'Memeriksa…');
   try{
-   const data=await read('/api/member/dues?month='+encodeURIComponent(period.value));if(seq!==serial||request!==dueSeq)return;dueBody.replaceChildren();
+   const requested=period.value;
+   if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(requested))throw Error('Pilih bulan kewajiban.');
+   const data=await read('/api/member/dues?month='+encodeURIComponent(requested));if(seq!==serial||request!==dueSeq)return;dueBody.replaceChildren();
+   if(data.period!==requested)throw Error('Periode kewajiban tidak sesuai.');
+   if(data.linked&&data.configured){
+    const rows=data.components;
+    if(!Array.isArray(rows)||rows.some(r=>!r||![r.wajibRp,r.terbayarRp,r.sisaRp].every(amountOK)||r.sisaRp!==Math.max(0,r.wajibRp-r.terbayarRp)))throw Error('Komponen kewajiban tidak lengkap.');
+    for(const [field,total] of [['wajibRp','totalWajibRp'],['terbayarRp','totalTerbayarRp'],['sisaRp','totalSisaRp']]){
+     if(!amountOK(data[total])||data[total]!==rows.reduce((sum,r)=>sum+r[field],0))throw Error('Ringkasan pembayaran tidak sesuai rincian.');
+    }
+   }
    if(!data.linked||!data.configured||!Array.isArray(data.components)){dueBody.append(el('p','rp-empty','Kewajiban belum tersedia untuk periode ini.'));renderReceipt(null,'Belum tersedia');return}
    const rows=el('div','rp-dues-rows');
    function row(label,amount){const line=el('div','rp-dues-row');line.append(el('span','',label),el('strong','',money(amount)));rows.append(line)}
@@ -488,8 +546,29 @@ async function load(view='personal'){
  }
  period.onchange=loadDues;void loadDues();
  const reminders=el('section','rp-reminders');reminders.hidden=true;personal.append(reminders);
- getSavings().catch(()=>{if(seq===serial)paint()});
- for(const [kind,label] of [['fines','Denda'],['loans','Pinjaman']])read('/api/member/'+kind).then(data=>{if(seq!==serial)return;if(data.linked===false)throw Error('Akun belum terhubung');const total=(data.rows||[]).filter(r=>!['dibatalkan','batal','lunas'].includes(String(r.status||'').toLowerCase())).reduce((sum,r)=>sum+Math.max(0,(Number(r.nominalRp)||0)-(Number(r.dibayarRp)||0)),0);if(total>0){if(reminders.hidden){reminders.hidden=false;reminders.append(el('h2','','Perlu perhatian'))}const b=el('div','rp-warning');b.append(el('span','',label+' belum lunas'),el('strong','',money(total)));reminders.append(b)}}).catch(()=>{if(seq!==serial)return;if(reminders.hidden){reminders.hidden=false;reminders.append(el('h2','','Perlu perhatian'))}reminders.append(el('p','rp-empty','Status '+label.toLowerCase()+' belum dapat diperiksa.'))});
+ const checks=[['fines','Denda'],['loans','Pinjaman']];
+ const reminderItems=new Map();
+ function showReminders(){
+  reminders.replaceChildren();reminders.hidden=!reminderItems.size;
+  if(!reminders.hidden)reminders.append(el('h2','','Perlu perhatian'),...checks.map(([kind])=>reminderItems.get(kind)).filter(Boolean));
+ }
+ async function checkReminder(kind,label){
+  try{
+   const data=await read('/api/member/'+kind);if(seq!==serial)return;
+   if(data.linked===false||!Array.isArray(data.rows))throw Error('Belum tersedia');
+   const active=data.rows.filter(r=>!['dibatalkan','batal','lunas'].includes(String(r.status||'').toLowerCase()));
+   if(active.some(r=>!amountOK(r.nominalRp)||!amountOK(r.dibayarRp)))throw Error('Rincian tidak lengkap');
+   const total=active.reduce((sum,r)=>sum+Math.max(0,r.nominalRp-r.dibayarRp),0);
+   reminderItems.delete(kind);
+   if(total>0){const row=el('div','rp-warning');row.append(el('span','',label+' belum lunas'),el('strong','',money(total)));reminderItems.set(kind,row)}
+  }catch(e){
+   if(seq!==serial)return;
+   const row=el('div','rp-warning'),retry=btn('Coba lagi',()=>{retry.disabled=true;void checkReminder(kind,label)},'rp-small');
+   row.append(el('span','',label+' belum dapat diperiksa.'),retry);reminderItems.set(kind,row);
+  }
+  showReminders();
+ }
+ for(const [kind,label] of checks)void checkReminder(kind,label);
  busy=false;
 }
 

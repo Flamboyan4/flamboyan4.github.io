@@ -2212,7 +2212,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
        if(!active.length){
          brief.textContent='Belum ada setoran tercatat.';
        }else if(!unconfirmed.length){
-         brief.textContent='Semua setoran sudah sah. Saldo sesuai hasil penjualan.';
+         brief.textContent=d.estimasiMenungguRp>0?'Sebagian barang masih menunggu penjualan.':'Semua setoran sudah sah. Saldo sesuai hasil penjualan.';
        }else if(unconfirmed.length===active.length){
          brief.textContent='Setoran belum terjual. Nilainya masih perkiraan dan belum masuk saldo.';
        }else{
@@ -2223,7 +2223,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
        // Grafik anggota hanya ditampilkan di Tabungan.
        primary.replaceChildren(
         v14Stat('Saldo sah',rupiah(d.saldo||0),'Sudah sah'),
-        v14Stat('Perkiraan setoran',rupiah(unconfirmed.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.estimasiRp||0),0)),'Belum terjual'),
+        v14Stat('Perkiraan setoran',d.estimasiMenungguRp==null?'—':rupiah(d.estimasiMenungguRp),'Belum terjual'),
         v14Stat('Berat',weight===null?'—':kg(weight),'Sesuai status'),
         v14Stat('Setoran',(0,__f4.globals.String)(active.length),''));
        // Mutasi saldo yang sah: gunakan ledger, bukan daftar setoran.
@@ -2268,6 +2268,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
        }
        $('v14Status').textContent='';
       }else{
+       __f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-bank-member-statement-error'));
        brief.textContent='Status setoran belum dapat dimuat.';
        $('v14Recent').textContent='Ringkasan belum ada. Buka Tabungan saya.';
        $('v14Status').textContent='Data saldo belum dapat dimuat: '+(0,__f4.globals.String)(statement.reason?.message||statement.reason||'Koneksi data terputus');
@@ -2294,7 +2295,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     }else{$('v14Primary').textContent='Ringkasan belum tersedia.';$('v14Status').textContent=(0,__f4.globals.String)(stats.reason?.message||stats.reason);__f4.window.dispatchEvent(new __f4.globals.CustomEvent('f4-bank-admin-overview-error',{detail:$('v14Status').textContent}));}
     if(deposits.status==='fulfilled')v14WeightTrend(deposits.value);
     const recent=deposits.status==='fulfilled'?deposits.value.filter(r=>r.status!=='Dibatalkan').slice(0,5):[];
-    const recentBox=$('v14Recent');recentBox.replaceChildren();if(recent.length)recentBox.appendChild(v14RecentTable(recent));else recentBox.textContent='Belum ada setoran terbaru.';
+    const recentBox=$('v14Recent');recentBox.replaceChildren();if(deposits.status!=='fulfilled')recentBox.textContent='Setoran terbaru belum dapat dimuat.';else if(recent.length)recentBox.appendChild(v14RecentTable(recent));else recentBox.textContent='Belum ada setoran terbaru.';
     recentBox.scrollTop=0;
     if(progress.status==='fulfilled')v14Activities(progress.value);else $('v14Activities').textContent='Perkembangan belum dapat dimuat.';
   }

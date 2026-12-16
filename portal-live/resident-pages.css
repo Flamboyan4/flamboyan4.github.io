@@ -239,7 +239,10 @@
 @media(max-width:340px){.rp-finance-composition{grid-template-columns:1fr}.rp-finance-donut{max-width:120px;justify-self:center}}
 
 /* Finance history: the cards retain their existing layout. */
-.rp-bank-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rp-bank-actions,.rp-bank-reserved:not([hidden]),.rp-bank-message:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rp-bank-reserved:not([hidden]),.rp-bank-message:not([hidden]){font-size:12px;margin-top:10px;flex-wrap:nowrap}
+.rp-bank-reserved b{font-size:14px;overflow-wrap:anywhere}
+.rp-bank-message button{flex:none}
 .rp-bank-actions .rp-bank-link{margin:0;font-size:13px}
 #f4-resident-content .rp-history-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 12px;font-size:13px;font-weight:650;border:1px solid var(--rp-line);border-radius:10px;color:var(--rp-primary);background:#fff}
 #f4-resident-content .rp-bank .rp-history-action{color:#fff;background:#ffffff18;border:0;border-radius:20px}

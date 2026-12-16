@@ -210,6 +210,9 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   ]);
   // Never generate an incomplete statement as an apparently complete CSV/PDF.
   if(r.riwayatLengkap===false)throw (0,__f4.globals.Error)('Riwayat tabungan melebihi batas halaman API. Laporan lengkap ditahan agar tidak ada transaksi hilang.');
+  if(!__f4.globals.Array.isArray(r.mutasi)||!__f4.globals.Array.isArray(r.setoran)||
+     ![r.saldoTersediaRp,r.totalCairRp].every(x=>typeof x==='number'||(typeof x==='string'&&/^\d+$/.test(x))))
+   throw (0,__f4.globals.Error)('Data tabungan belum lengkap. Muat ulang untuk mencoba lagi.');
   const mutasi=onlyArray(r.mutasi);
   let running=number(r.saldoTersediaRp);
   const history=mutasi.map(x=>{
@@ -266,6 +269,8 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   return {wargaId:(0,__f4.globals.String)(person.id||''),nama:person.nama||'',rumah:person.rumah||'',
    dibuatPada:new __f4.globals.Date().toLocaleDateString('id-ID'),
    saldo,totalMasuk,totalCair,
+   // Includes unsold lots from partially sold deposits, even after confirmation.
+   estimasiMenungguRp:__f4.window.F4BankPendingEstimate(r),
    mutasi:history,setoran:deposits,kodeBarang};
  }
  // Kegiatan yang telah dipublikasikan aman diakses anggota; endpoint admin tidak boleh dipanggil dari akun warga.
@@ -297,7 +302,24 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   if(key===memberKey())savingsAccess={key,data,at:Date.now()};
   return {siap:true,pesan:'Laporan pribadi tersedia'};
  }
- const adminRows=async name=>onlyArray(await get('/api/v2/admin/bank/'+name+'?limit=300'));
+ // Share only in-flight reads for the current profile. No data survives a write or a role change.
+ const adminPending=new Map();
+ const clearPending=()=>{adminPending.clear();savingsAccess=null;savingsPending=null;};
+ __f4.window.addEventListener('f4-bank-data-changed',clearPending);
+ __f4.cleanup(clearPending);
+ function adminRows(name){
+  const identity=__f4.globals.profile,key=memberKey(),current=adminPending.get(name);
+  if(current&&current.identity===identity&&current.key===key)return current.task;
+  const task=get('/api/v2/admin/bank/'+name+'?limit=300').then(data=>{
+   if(![data,data?.rows,data?.items,data?.data,data?.data?.rows,data?.data?.items].some(__f4.globals.Array.isArray))
+    throw (0,__f4.globals.Error)('Data Bank Sampah belum lengkap. Muat ulang untuk mencoba lagi.');
+   return onlyArray(data);
+  }).finally(()=>{
+   if(adminPending.get(name)?.task===task)adminPending.delete(name);
+  });
+  adminPending.set(name,{task,identity,key});
+  return task;
+ }
  // Query 300 rows and explicitly reject incomplete admin reports before presenting them as final.
  const editDepositDetail=async(_token,id)=>{
   const depositId=(0,__f4.globals.String)(id||'').trim();

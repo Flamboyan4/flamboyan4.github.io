@@ -54,12 +54,14 @@ window.F4PortalRuntime.define("/portal-live/live-book-readonly.js",function(__f4
  }
  async function history(){
   const r=await read('/api/bookkeeping/iuran/history?limit=1000');
+  if(![r,r?.data,r?.rows,r?.data?.rows,r?.items,r?.data?.items,r?.transaksi].some(Array.isArray))
+   throw Error('Format riwayat pembayaran tidak lengkap.');
   return successful({data:rows(r).map((x,i)=>({
    tanggal:x.tanggal||x.paid_on||'',tanggalIso:x.tanggal||x.paid_on||'',nama:x.nama||'',idWarga:x.idWarga||x.payerId||'',
    blok:x.blok||'',noRumah:x.noRumah||'',idRumah:x.household_id||'',
-   idPembayaran:x.idPembayaran||x.id||'D1-'+(i+1),
+   idPembayaran:x.idPembayaran||x.id||'D1-'+(i+1),urutanInput:n(x.urutanInput),
    totalDiterima:n(x.totalDiterima??x.amount_rp),metode:x.metode||x.payment_method||'',
-   catatan:x.catatan||'',status:(0,__f4.globals.String)(x.status||'').toUpperCase()==='BATAL'?'BATAL':'AKTIF',
+   catatan:x.catatan||'',status:/^(?:batal|dibatalkan|canceled|cancelled)$/i.test(String(x.status||'').trim())?'BATAL':'AKTIF',
    periode:__f4.globals.Array.isArray(x.periode)?x.periode:[],
    alokasi:__f4.globals.Array.isArray(x.alokasi)?x.alokasi:[],
    locked:!x.canCancel,canEdit:!!x.canCancel&&/^pay-[a-f0-9-]{36}$/i.test((0,__f4.globals.String)(x.idPembayaran||x.id||'')),canCancel:!!x.canCancel,
