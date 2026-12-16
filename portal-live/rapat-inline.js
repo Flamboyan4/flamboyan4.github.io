@@ -126,6 +126,47 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         body.replaceChildren(container);
         body.scrollTop = 0;
         body.scrollLeft = 0;
+        // Native preview on PC/PDF stays unchanged. On phones, the Google
+        // HTML export permits image sizing; the native cross-origin iframe does not.
+        if(__f4.window.matchMedia('(max-width: 640px)').matches){
+          const fetchUrl='https://docs.google.com/feeds/download/documents/export/Export?id='+ (0,__f4.globals.encodeURIComponent)(docId)+'&exportFormat=html';
+          (0,__f4.globals.fetch)(fetchUrl,{cache:'no-store',credentials:'omit'})
+            .then(res=>{if(!res.ok)throw Error('Export unavailable');return res.text()})
+            .then(html=>{
+              if(!iframe.isConnected||currentActiveRapatId!==rapatItem.id||!isModalOpenStack)return;
+              const doc=new __f4.globals.DOMParser().parseFromString(html,'text/html');
+              const images=[...doc.body.querySelectorAll('img')];
+              if(!images.length||doc.querySelector('form[action*="accounts.google.com"]'))return;
+              // Preserve every original paragraph, table, class and text style.
+              // Remove only the fixed geometry of image-only wrappers.
+              for(const img of images){
+                img.setAttribute('data-f4-meeting-photo','');
+                let wrapper=img.parentElement;
+                while(wrapper&&wrapper!==doc.body&&['SPAN','DIV'].includes(wrapper.tagName)&&wrapper.querySelectorAll('img').length===1&&!wrapper.textContent.trim()&&!wrapper.querySelector('table')){
+                  wrapper.setAttribute('data-f4-meeting-photo-wrap','');
+                  wrapper=wrapper.parentElement;
+                }
+              }
+              let viewport=doc.querySelector('meta[name="viewport"]');
+              if(!viewport){viewport=doc.createElement('meta');viewport.name='viewport';doc.head.prepend(viewport)}
+              viewport.content='width=device-width,initial-scale=1';
+              // One mobile sizing stylesheet; do not rebuild tables, reset
+              // typography, enlarge small photos or scale the whole iframe.
+              const style=doc.createElement('style');
+              style.id='f4-meeting-photo-bounds';
+              style.textContent=`
+                body {box-sizing:border-box;max-width:100% !important;width:auto !important;margin-inline:auto !important;padding-inline:16px !important}
+                [data-f4-meeting-photo-wrap] {max-width:min(300px,100%,calc(100vw - 32px)) !important;height:auto !important;overflow:visible !important;box-sizing:border-box}
+                img[data-f4-meeting-photo] {max-width:min(300px,100%,calc(100vw - 32px)) !important;height:auto !important;object-fit:contain}
+              `;
+              doc.head.appendChild(style);
+              const mobile=__f4.globals.document.createElement('iframe');
+              mobile.title=iframe.title;mobile.className=iframe.className;
+              mobile.setAttribute('sandbox','allow-same-origin');
+              mobile.srcdoc='<!doctype html>\n'+doc.documentElement.outerHTML;
+              container.replaceChildren(mobile);
+            }).catch(()=>{/* Preserve native preview when export is unavailable. */});
+        }
       }
       // JIKA LINK PDF GOOGLE DRIVE
       else if (driveFileId) {
