@@ -197,7 +197,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   download();
   ((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Resi JPG sudah disimpan. Lampirkan file tersebut pada chat WhatsApp warga.');
  }
- function line(ctx,x1,y1,x2,y2,color='#e8e1f4'){
+ function line(ctx,x1,y1,x2,y2,color='#DFE9FC'){
   ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
  }
  function block(ctx,x,y,w,h,r,fill){
@@ -225,13 +225,13 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   return [...sums].map(([key,v])=>({label:labels[key],amount:v}));
  }
  function buildReceipt(x,info,check){
-  // Flamboyan 4 original purple mobile-banking-style paper receipt (JPG).
+  // Flamboyan 4 original blue mobile-banking-style paper receipt (JPG).
   // Canvas is measured first so long names, periods and transaction IDs are never cut off.
   const canvas=__f4.globals.document.createElement('canvas');
   const ctx=canvas.getContext('2d');
   if(!ctx)throw (0,__f4.globals.Error)('Canvas untuk resi tidak tersedia pada browser.');
   const W=900,X=86,R=814,contentWidth=R-X;
-  const ink='#201735',secondary='#605a71',purple='#5b21b6',muted='#6d28d9';
+  const ink='#192B46',secondary='#64748B',blue='#2451B8',muted='#537ED7';
   function font(size,weight=500){return (0,__f4.globals.String)(weight)+' '+size+'px system-ui,Arial,sans-serif';}
   function wrap(value,width,size,weight=500){
    const str=(0,__f4.globals.String)(value==null||value===''?'-':value).replace(/\s+/g,' ').trim();
@@ -293,7 +293,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   canvas.width=W;canvas.height=H;
   const c=canvas.getContext('2d');
   if(!c)throw (0,__f4.globals.Error)('Gagal menggambar resi JPG.');
-  c.fillStyle='#f2ecff';c.fillRect(0,0,W,H);
+  c.fillStyle='#F2F6FF';c.fillRect(0,0,W,H);
   // Tiket: semicircular punch-outs along the top/bottom, one notch at
   // the middle of each straight side. All cutouts belong to one path;
   // no overlay circles, zig-zag triangles, or scallops down the sides.
@@ -306,7 +306,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    const step=width/count;
    c.save();
    c.fillStyle='#ffffff';
-   c.shadowColor='rgba(44,25,92,.10)';
+   c.shadowColor='rgba(25,43,70,.10)';
    c.shadowBlur=13;c.shadowOffsetY=4;
    c.beginPath();
    c.moveTo(left+corner,upper);
@@ -341,25 +341,25 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    c.fill();
    c.restore();
   }
-  // Branded purple header, independently designed for Flamboyan 4.
-  block(c,51,headerY,798,headerH,17,purple);
+  // Branded blue header, independently designed for Flamboyan 4.
+  block(c,51,headerY,798,headerH,17,blue);
   c.fillStyle='rgba(255,255,255,.07)';
   c.beginPath();c.arc(805,85,115,0,__f4.globals.Math.PI*2);c.fill();
   c.beginPath();c.arc(84,330,110,0,__f4.globals.Math.PI*2);c.fill();
   c.textAlign='center';
-  c.fillStyle='#f4ecff';c.font=font(29,800);c.fillText('FLAMBOYAN 4',W/2,106);
+  c.fillStyle='#F2F6FF';c.font=font(29,800);c.fillText('FLAMBOYAN 4',W/2,106);
   // Confirmation mark in a circle: a distinct non-bank mark.
   c.fillStyle='#ffffff';c.beginPath();c.arc(W/2,178,42,0,__f4.globals.Math.PI*2);c.fill();
-  c.strokeStyle=purple;c.lineWidth=8;c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle=blue;c.lineWidth=8;c.lineCap='round';c.lineJoin='round';
   c.beginPath();c.moveTo(W/2-18,178);c.lineTo(W/2-3,192);c.lineTo(W/2+22,164);c.stroke();
   c.fillStyle='#ffffff';c.font=font(44,800);c.fillText('Pembayaran Berhasil',W/2,266,710);
-  c.font=font(25,500);c.fillStyle='#efe7ff';c.fillText('Bukti Iuran Warga',W/2,302);
+  c.font=font(25,500);c.fillStyle='#DFE9FC';c.fillText('Bukti Iuran Warga',W/2,302);
   // Amount is the primary element: legible after scaling for WhatsApp.
   c.fillStyle=secondary;c.font=font(25,750);c.fillText('TOTAL PEMBAYARAN',W/2,403);
-  c.fillStyle=purple;c.font=font(66,850);c.fillText(moneyValue,W/2,478,690);
+  c.fillStyle=blue;c.font=font(66,850);c.fillText(moneyValue,W/2,478,690);
   c.textAlign='left';
   function dash(y0){
-   c.save();c.setLineDash([11,9]);line(c,X,y0,R,y0,'#d9cdec');c.restore();
+   c.save();c.setLineDash([11,9]);line(c,X,y0,R,y0,'#DFE9FC');c.restore();
   }
   dash(514);
   c.fillStyle=muted;c.font=font(26,800);c.fillText('DETAIL PEMBAYARAN',X,detailsHeaderY);
@@ -383,8 +383,8 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   }
   c.textAlign='left';dash(statusY-18);
   const good=status==='LUNAS',warn=status==='KURANG BAYAR';
-  const bg=good?'#d5f7e9':warn?'#fff0ce':'#ede9f3';
-  const tone=good?'#087554':warn?'#9b5506':'#584e6a';
+  const bg=good?'#d5f7e9':warn?'#fff0ce':'#F2F6FF';
+  const tone=good?'#087554':warn?'#9b5506':'#2451B8';
   block(c,X,statusY,contentWidth,statusH,17,bg);
   c.fillStyle=tone;c.font=font(24,800);
   c.fillText('STATUS PEMBAYARAN',X+26,statusY+40);
@@ -401,7 +401,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   const dateY=metaY+70+idLines.length*34;
   c.fillStyle=secondary;c.font=font(24,500);c.fillText('Dibuat: '+made,X,dateY+21,contentWidth);
   dash(footerY-12);
-  c.textAlign='center';c.fillStyle=purple;c.font=font(26,800);
+  c.textAlign='center';c.fillStyle=blue;c.font=font(26,800);
   c.fillText('Flamboyan 4',W/2,footerY+35);
   c.fillStyle=secondary;c.font=font(22,500);
   c.fillText('Bukti pembayaran dari Pembukuan Warga',W/2,footerY+68,contentWidth);
