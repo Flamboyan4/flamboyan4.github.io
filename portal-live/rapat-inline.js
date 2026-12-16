@@ -32,6 +32,17 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       rapatZoom=__f4.globals.Math.max(0.6,__f4.globals.Math.min(3,__f4.globals.Math.round((rapatZoom+delta)*10)/10));
       const viewer=__f4.globals.document.getElementById('modal-rapat-body');
       viewer.style.setProperty('--f4-doc-zoom',(0,__f4.globals.String)(rapatZoom));
+       const originalDoc=viewer.querySelector('iframe[data-f4-original-width]');
+       if(originalDoc&&viewer.clientWidth&&viewer.clientHeight){
+         const pageWidth=+originalDoc.dataset.f4OriginalWidth||816;
+         const fit=__f4.globals.Math.min(1,viewer.clientWidth/pageWidth);
+         const scale=fit*rapatZoom;
+         originalDoc.style.setProperty('zoom',(0,__f4.globals.String)(scale),'important');
+         originalDoc.style.setProperty('width',__f4.globals.Math.max(pageWidth,viewer.clientWidth/scale)+'px','important');
+         originalDoc.style.setProperty('height',viewer.clientHeight/scale+'px','important');
+         originalDoc.style.setProperty('min-height','0','important');
+         originalDoc.style.setProperty('max-width','none','important');
+       }
       __f4.globals.document.getElementById('f4-rapat-zoom-level').textContent=__f4.globals.Math.round(rapatZoom*100)+'%';
     }
     function enableRapatPinch() {
@@ -56,6 +67,10 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       observer.observe(viewer,{childList:true});
     }
     __f4.globals.document.addEventListener('DOMContentLoaded',enableRapatPinch);
+    __f4.window.addEventListener('resize',()=>{
+      const viewer=__f4.globals.document.getElementById('modal-rapat-body');
+      if(viewer?.querySelector('iframe[data-f4-original-width]'))zoomRapat(0);
+    });
 
     function extractDriveFileId(url) {
       if (!url) return null;
@@ -146,253 +161,11 @@ __f4.expose("rapatToken",()=>rapatToken,null);
               'width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes'
             );
 
-            // CSS ini hanya mengatur wadah agar responsif. Style teks, bold, ukuran huruf,
-            // tabel, bullet dan numbering dari Google Docs tetap dipertahankan.
-            const responsiveStyle = exportedDoc.createElement('style');
-            responsiveStyle.textContent = `
-              :root {
-                color-scheme: light;
-              }
-              html {
-                background: #ffffff ;
-                min-height: 100%;
-                touch-action: pan-x pan-y pinch-zoom;
-              }
-              body {
-                box-sizing: border-box ;
-                width: min(100%, 850px) ;
-                max-width: 850px ;
-                min-height: 100vh ;
-                margin: 0 auto ;
-                padding: clamp(18px, 5vw, 72px) ;
-                background: #ffffff ;
-                overflow-wrap: anywhere;
-                -webkit-user-select: text ;
-                user-select: text ;
-                touch-action: pan-x pan-y pinch-zoom;
-                box-shadow: 0 0 24px rgba(15, 23, 42, 0.10);
-              }
-              img, svg, canvas {
-                max-width: 100% ;
-                height: auto ;
-              }
-              table {
-                max-width: 100% ;
-              }
-              td, th {
-                overflow-wrap: anywhere;
-              }
-
-              /* Rebuilt tables lose the Google Docs cell classes. Restore
-                 readable table geometry in all viewports, not only mobile. */
-              table[data-f4-responsive-table] {
-                display: table;
-                width: 100%;
-                max-width: 100%;
-                border-collapse: collapse;
-                table-layout: auto;
-                margin: 0.75em 0;
-              }
-              table[data-f4-responsive-table] td,
-              table[data-f4-responsive-table] th {
-                border: 1px solid #333;
-                padding: 6px 10px;
-                vertical-align: top;
-                min-width: 0;
-              }
-              table[data-f4-responsive-table] td p,
-              table[data-f4-responsive-table] th p {
-                margin: 0;
-                line-height: 1.45;
-              }
-
-              /* Desktop: beri ruang baca yang lebih nyaman tanpa mengubah layout dokumen. */
-              @media (min-width: 641px) {
-                body {
-                  font-size: 15px ;
-                  line-height: 1.55 ;
-                }
-                body p {
-                  line-height: 1.58 ;
-                  margin-top: 0 ;
-                  margin-bottom: 0.72em ;
-                }
-                body li {
-                  line-height: 1.52 ;
-                  margin-bottom: 0.28em ;
-                }
-                body ul, body ol {
-                  margin-top: 0.38em ;
-                  margin-bottom: 0.82em ;
-                }
-                body h1, body h2, body h3, body h4, body h5, body h6 {
-                  line-height: 1.32 ;
-                  margin-top: 0.85em ;
-                  margin-bottom: 0.45em ;
-                }
-              }
-
-              @media (max-width: 640px) {
-                html {
-                  background: #ffffff ;
-                  overflow-x: hidden ;
-                }
-                body {
-                  width: 100% ;
-                  max-width: none ;
-                  padding: 20px 18px 36px ;
-                  box-shadow: none ;
-                  overflow-x: hidden ;
-                  font-size: 16px ;
-                  line-height: 1.6 ;
-                }
-
-                /* Rapikan elemen Google Docs agar terasa seperti artikel di HP. */
-                body, body * {
-                  box-sizing: border-box ;
-                }
-                body p {
-                  max-width: 100% ;
-                  line-height: 1.62 ;
-                  margin-top: 0 ;
-                  margin-bottom: 0.85em ;
-                }
-                body li {
-                  line-height: 1.58 ;
-                  margin-bottom: 0.35em ;
-                }
-                body ul, body ol {
-                  max-width: 100% ;
-                  padding-left: 1.45rem ;
-                  margin-top: 0.35em ;
-                  margin-bottom: 0.9em ;
-                }
-                body div,
-                body section,
-                body article,
-                body figure {
-                  max-width: 100% ;
-                }
-
-                /* Gambar selalu mengikuti lebar area baca dan tidak merusak margin. */
-                img, svg, canvas {
-                  display: block ;
-                  max-width: 100% ;
-                  width: 100% ;
-                  height: auto ;
-                  object-fit: contain ;
-                  margin-left: auto ;
-                  margin-right: auto ;
-                }
-                figure, p > span:has(img), div:has(> img), span:has(> img) {
-                  width: 100% ;
-                  max-width: 100% ;
-                  height: auto ;
-                  overflow: visible ;
-                  transform: none ;
-                }
-
-                /* Tables must remain readable at the screen width. Google
-                   Docs exports fixed column widths: do not force max-content
-                   or crop the first column inside a horizontally scrolled table. */
-                table[data-f4-responsive-table] {
-                  display: table;
-                  width: 100%;
-                  max-width: 100%;
-                  min-width: 0;
-                  table-layout: fixed;
-                  border-collapse: collapse;
-                  margin: 0.75em 0;
-                }
-                table[data-f4-responsive-table] tr { width: 100%; }
-                table[data-f4-responsive-table] td,
-                table[data-f4-responsive-table] th {
-                  padding: 6px;
-                }
-                td, th {
-                  min-width: 0;
-                  max-width: 100%;
-                  padding: 6px;
-                  word-break: normal;
-                  overflow-wrap: anywhere;
-                  white-space: normal;
-                  vertical-align: top;
-                  line-height: 1.45;
-                }
-                td p, th p, td span, th span {
-                  white-space: normal;
-                  overflow-wrap: anywhere;
-                }
-              }
-            `;
-            exportedDoc.head.appendChild(responsiveStyle);
-
-            // Rapikan gambar hasil export Google Docs. Google sering membungkus gambar
-            // dengan span/div berukuran tetap sehingga di HP tetap melebar meskipun
-            // tag <img> sudah max-width:100%. Lepaskan ukuran tetap pada gambar dan
-            // wrapper terdekat agar benar-benar mengikuti lebar layar.
-            exportedDoc.querySelectorAll('img').forEach((img) => {
-              img.removeAttribute('width');
-              img.removeAttribute('height');
-              img.style.setProperty('max-width', '100%', 'important');
-              img.style.setProperty('width', '100%', 'important');
-              img.style.setProperty('height', 'auto', 'important');
-              img.style.setProperty('object-fit', 'contain', 'important');
-              img.style.setProperty('display', 'block', 'important');
-              img.style.setProperty('margin-left', 'auto', 'important');
-              img.style.setProperty('margin-right', 'auto', 'important');
-
-              let parent = img.parentElement;
-              let depth = 0;
-              while (parent && parent !== exportedDoc.body && depth < 4) {
-                const inline = parent.getAttribute('style') || '';
-                // Wrapper gambar Google Docs biasanya memiliki width/height/overflow tetap.
-                if (/width\s*:|height\s*:|overflow\s*:|transform\s*:/i.test(inline) ||
-                    ['SPAN', 'DIV', 'P'].includes(parent.tagName)) {
-                  parent.style.setProperty('max-width', '100%', 'important');
-                  parent.style.setProperty('width', '100%', 'important');
-                  parent.style.setProperty('height', 'auto', 'important');
-                  parent.style.setProperty('overflow', 'visible', 'important');
-                  parent.style.setProperty('transform', 'none', 'important');
-                  if (parent.tagName === 'SPAN') {
-                    parent.style.setProperty('display', 'block', 'important');
-                  }
-                }
-                parent = parent.parentElement;
-                depth++;
-              }
-            });
-
-            // The exported document's body class carries its original A4/page
-            // margins and width. On a phone it places the document outside
-            // the iframe viewport, regardless of the responsive rules above.
-            // Keep formatting of paragraphs and headings, but remove page geometry.
-            exportedDoc.body.removeAttribute('class');
-            exportedDoc.body.removeAttribute('style');
-            exportedDoc.documentElement.removeAttribute('style');
-
-            // Rebuild only table geometry, retaining real text, formatting,
-            // links and row order. Google Docs class widths are otherwise
-            // wider than the phone screen and can hide the second column.
-            exportedDoc.querySelectorAll('table').forEach(original => {
-              const table=exportedDoc.createElement('table');
-              table.setAttribute('data-f4-responsive-table','');
-              const rows=__f4.globals.Array.from(original.rows||[]);
-              for(const sourceRow of rows){
-                const tr=exportedDoc.createElement('tr');
-                for(const sourceCell of __f4.globals.Array.from(sourceRow.cells||[])){
-                  const cell=exportedDoc.createElement(sourceCell.tagName.toLowerCase());
-                  if(sourceCell.colSpan>1)cell.colSpan=sourceCell.colSpan;
-                  if(sourceCell.rowSpan>1)cell.rowSpan=sourceCell.rowSpan;
-                  // Retain the document's bold/color spans without its fixed
-                  // cell-width classes or oversized inline padding.
-                  while(sourceCell.firstChild)cell.appendChild(sourceCell.firstChild);
-                  tr.appendChild(cell);
-                }
-                table.appendChild(tr);
-              }
-              original.replaceWith(table);
-            });
+            // Retain the original Google Docs table, paragraph and image styles.
+            // Scale the viewer as a whole instead of changing document geometry.
+            const viewerStyle = exportedDoc.createElement('style');
+            viewerStyle.textContent = 'html { color-scheme: light; background: #fff; } body { -webkit-user-select: text; user-select: text; }';
+            exportedDoc.head.appendChild(viewerStyle);
 
             const serializedHtml = '<!DOCTYPE html>\n' + exportedDoc.documentElement.outerHTML;
             const body = __f4.globals.document.getElementById('modal-rapat-body');
@@ -403,18 +176,23 @@ __f4.expose("rapatToken",()=>rapatToken,null);
             iframe.setAttribute('title', rapatItem.judul || 'Dokumen hasil rapat');
             iframe.setAttribute('class', 'w-full h-full border-0 block bg-white');
             iframe.setAttribute('allow', 'fullscreen');
-            iframe.srcdoc = serializedHtml;
+            iframe.dataset.f4OriginalWidth = '816';
+             iframe.srcdoc = serializedHtml;
 
             body.innerHTML = '';
             body.scrollLeft=0;
             body.scrollTop=0;
             iframe.addEventListener('load',()=>{
               try {
-                iframe.contentWindow.scrollTo(0,0);
+                const root=iframe.contentDocument?.documentElement;
+                 if(root)iframe.dataset.f4OriginalWidth=(0,__f4.globals.String)(__f4.globals.Math.max(816,root.scrollWidth));
+                 zoomRapat(0);
+                 iframe.contentWindow.scrollTo(0,0);
                 iframe.contentDocument?.documentElement?.scrollTo(0,0);
               } catch {}
             },{once:true});
             body.appendChild(iframe);
+             zoomRapat(0);
           })
           .catch(err => {
             __f4.globals.console.error('Gagal memuat Google Doc sebagai HTML:', err);
