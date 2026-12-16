@@ -32,17 +32,6 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       rapatZoom=__f4.globals.Math.max(0.6,__f4.globals.Math.min(3,__f4.globals.Math.round((rapatZoom+delta)*10)/10));
       const viewer=__f4.globals.document.getElementById('modal-rapat-body');
       viewer.style.setProperty('--f4-doc-zoom',(0,__f4.globals.String)(rapatZoom));
-       const originalDoc=viewer.querySelector('iframe[data-f4-original-width]');
-       if(originalDoc&&viewer.clientWidth&&viewer.clientHeight){
-         const pageWidth=+originalDoc.dataset.f4OriginalWidth||816;
-         const fit=__f4.globals.Math.min(1,viewer.clientWidth/pageWidth);
-         const scale=fit*rapatZoom;
-         originalDoc.style.setProperty('zoom',(0,__f4.globals.String)(scale),'important');
-         originalDoc.style.setProperty('width',__f4.globals.Math.max(pageWidth,viewer.clientWidth/scale)+'px','important');
-         originalDoc.style.setProperty('height',viewer.clientHeight/scale+'px','important');
-         originalDoc.style.setProperty('min-height','0','important');
-         originalDoc.style.setProperty('max-width','none','important');
-       }
       __f4.globals.document.getElementById('f4-rapat-zoom-level').textContent=__f4.globals.Math.round(rapatZoom*100)+'%';
     }
     function enableRapatPinch() {
@@ -67,10 +56,6 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       observer.observe(viewer,{childList:true});
     }
     __f4.globals.document.addEventListener('DOMContentLoaded',enableRapatPinch);
-    __f4.window.addEventListener('resize',()=>{
-      const viewer=__f4.globals.document.getElementById('modal-rapat-body');
-      if(viewer?.querySelector('iframe[data-f4-original-width]'))zoomRapat(0);
-    });
 
     function extractDriveFileId(url) {
       if (!url) return null;
@@ -126,85 +111,22 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       const docId = extractGoogleDocId(rawUrl);
       const driveFileId = extractDriveFileId(rawUrl);
 
-      // GOOGLE DOCS -> HTML RESPONSIVE, TETAP MEMPERTAHANKAN STYLE ASLI GOOGLE DOCS
+      // Google Docs: use Google's native read-only page preview, just like PDF.
+      // Do not export/rebuild HTML; preserve the original document layout.
       if (docId) {
-        const fetchUrl = `https://docs.google.com/feeds/download/documents/export/Export?id=${docId}&exportFormat=html`;
-
-        (0,__f4.globals.fetch)(fetchUrl, { cache: 'no-store' })
-          .then(res => {
-            if (!res.ok) throw new __f4.globals.Error(`HTTP ${res.status}`);
-            return res.text();
-          })
-          .then(htmlText => {
-            const parser = new __f4.globals.DOMParser();
-            const exportedDoc = parser.parseFromString(htmlText, 'text/html');
-
-            // Jika Google mengembalikan halaman login / error, jangan ditampilkan sebagai dokumen.
-            const exportedBodyText = (exportedDoc.body?.innerText || '').toLowerCase();
-            if (
-              !exportedDoc.body ||
-              exportedBodyText.includes('sign in') ||
-              exportedBodyText.includes('accounts.google.com')
-            ) {
-              throw new __f4.globals.Error('Google Doc tidak dapat diekspor sebagai HTML publik.');
-            }
-
-            // Tambahkan viewport di dokumen iframe agar pinch-zoom HP tetap diizinkan.
-            let viewport = exportedDoc.querySelector('meta[name="viewport"]');
-            if (!viewport) {
-              viewport = exportedDoc.createElement('meta');
-              viewport.setAttribute('name', 'viewport');
-              exportedDoc.head.prepend(viewport);
-            }
-            viewport.setAttribute(
-              'content',
-              'width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes'
-            );
-
-            // Retain the original Google Docs table, paragraph and image styles.
-            // Scale the viewer as a whole instead of changing document geometry.
-            const viewerStyle = exportedDoc.createElement('style');
-            viewerStyle.textContent = 'html { color-scheme: light; background: #fff; } body { -webkit-user-select: text; user-select: text; }';
-            exportedDoc.head.appendChild(viewerStyle);
-
-            const serializedHtml = '<!DOCTYPE html>\n' + exportedDoc.documentElement.outerHTML;
-            const body = __f4.globals.document.getElementById('modal-rapat-body');
-
-            // Iframe srcdoc mengisolasi CSS Google Docs dari CSS website.
-            // Dengan begitu style asli Google Docs tidak saling timpa dengan Tailwind.
-            const iframe = __f4.globals.document.createElement('iframe');
-            iframe.setAttribute('title', rapatItem.judul || 'Dokumen hasil rapat');
-            iframe.setAttribute('class', 'w-full h-full border-0 block bg-white');
-            iframe.setAttribute('allow', 'fullscreen');
-            iframe.dataset.f4OriginalWidth = '816';
-             iframe.srcdoc = serializedHtml;
-
-            body.innerHTML = '';
-            body.scrollLeft=0;
-            body.scrollTop=0;
-            iframe.addEventListener('load',()=>{
-              try {
-                const root=iframe.contentDocument?.documentElement;
-                 if(root)iframe.dataset.f4OriginalWidth=(0,__f4.globals.String)(__f4.globals.Math.max(816,root.scrollWidth));
-                 zoomRapat(0);
-                 iframe.contentWindow.scrollTo(0,0);
-                iframe.contentDocument?.documentElement?.scrollTo(0,0);
-              } catch {}
-            },{once:true});
-            body.appendChild(iframe);
-             zoomRapat(0);
-          })
-          .catch(err => {
-            __f4.globals.console.error('Gagal memuat Google Doc sebagai HTML:', err);
-            __f4.globals.document.getElementById('modal-rapat-body').innerHTML = `
-              <div class="m-4 max-w-xl p-4 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-xs space-y-2">
-                <p class="font-bold">Dokumen gagal dibuka.</p>
-                <p>Periksa izin akses dokumen.</p>
-                
-              </div>
-            `;
-          });
-      } 
+        const embedDocUrl = 'https://docs.google.com/document/d/' + (0,__f4.globals.encodeURIComponent)(docId) + '/preview';
+        const body = __f4.globals.document.getElementById('modal-rapat-body');
+        const container = __f4.globals.document.createElement('div');
+        container.className = 'f4-rapat-drive-container f4-rapat-native-doc';
+        const iframe = __f4.globals.document.createElement('iframe');
+        iframe.src = embedDocUrl;
+        iframe.title = rapatItem.judul || 'Pratinjau dokumen hasil rapat';
+        iframe.className = 'w-full h-full border-0 block';
+        container.appendChild(iframe);
+        body.replaceChildren(container);
+        body.scrollTop = 0;
+        body.scrollLeft = 0;
+      }
       // JIKA LINK PDF GOOGLE DRIVE
       else if (driveFileId) {
         const embedPdfUrl = `https://drive.google.com/file/d/${driveFileId}/preview`;
