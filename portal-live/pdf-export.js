@@ -4,7 +4,7 @@
 'use strict';
 const LIB='/portal-live/vendor/html2pdf-0.12.1.bundle.min.js';
 const px=96/25.4,pt=72/25.4;
-const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#2451B8',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
 function normalizeReportPaper(value={}){
  const out={...reportPaper};
  const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max&&!/[\r\n]/.test(v)?v.trim():null;
