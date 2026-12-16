@@ -183,6 +183,29 @@ __f4.expose("rapatToken",()=>rapatToken,null);
                 overflow-wrap: anywhere;
               }
 
+              /* Rebuilt tables lose the Google Docs cell classes. Restore
+                 readable table geometry in all viewports, not only mobile. */
+              table[data-f4-responsive-table] {
+                display: table;
+                width: 100%;
+                max-width: 100%;
+                border-collapse: collapse;
+                table-layout: auto;
+                margin: 0.75em 0;
+              }
+              table[data-f4-responsive-table] td,
+              table[data-f4-responsive-table] th {
+                border: 1px solid #333;
+                padding: 6px 10px;
+                vertical-align: top;
+                min-width: 0;
+              }
+              table[data-f4-responsive-table] td p,
+              table[data-f4-responsive-table] th p {
+                margin: 0;
+                line-height: 1.45;
+              }
+
               /* Desktop: beri ruang baca yang lebih nyaman tanpa mengubah layout dokumen. */
               @media (min-width: 641px) {
                 body {
@@ -279,12 +302,12 @@ __f4.expose("rapatToken",()=>rapatToken,null);
                   min-width: 0;
                   table-layout: fixed;
                   border-collapse: collapse;
-                  margin: 0;
+                  margin: 0.75em 0;
                 }
                 table[data-f4-responsive-table] tr { width: 100%; }
                 table[data-f4-responsive-table] td,
                 table[data-f4-responsive-table] th {
-                  border: 1px solid #333;
+                  padding: 6px;
                 }
                 td, th {
                   min-width: 0;
