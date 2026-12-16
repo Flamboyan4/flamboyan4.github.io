@@ -1,5 +1,5 @@
 /* Canonical public share URLs served by GitHub Pages, independent of apex DNS proxy. */
-import {notify,copyDialog,confirmDialog} from './site-dialog.js?v=20261202-share-repair-v1';
+import {notify,copyDialog} from './site-dialog.js?v=20261202-share-repair-v1';
 export {notify,copyDialog};
 export const origin='https://flamboyan4.web.id';
 const api='https://api.flamboyan4.web.id';
@@ -44,18 +44,37 @@ export async function resolveShare(code){
 // Never silently replace a specific preview with the portal homepage preview.
 export async function preferredShareURL(code){
  const canonical=shareURL(code);
- try{
-  const response=await fetch(canonical,{cache:'no-store',credentials:'omit'});
-  if(response.ok){
+ // Prefer the root-domain path, including the existing typed Worker routes.
+ // If GitHub Pages has no static page for a newly published record, the
+ // existing public Worker can supply the actual metadata without a query URL.
+ const typed=/^r[0-9a-f]{16}$/.test(code)?'/rapat/r-'+code.slice(1):
+  /^p[0-9a-f]{16}$/.test(code)?'/projek/p-'+code.slice(1):
+  /^a[0-9]{8}$/.test(code)?'/agenda/a-'+code.slice(1):
+  ({k:'/keuangan/ringkasan',b:'/bank-sampah/setoran',g:'/bank-sampah/progres',i:'/inventaris/ringkasan'})[code]||
+  (/^[A-Za-z0-9_-]{8}$/.test(code)?'/foto/'+code:'');
+ async function hasContentPreview(url){
+  try{
+   const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
+   if(!response.ok)return false;
    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-   const meta=name=>doc.querySelector('meta[property="'+name+'"]')?.getAttribute('content')||'';
-   const image=meta('og:image'),title=meta('og:title'),ogUrl=meta('og:url');
-   if(title&&title!=='Flamboyan 4'&&image&&image!==origin+'/assets/og-flamboyan4.png'&&ogUrl&&new URL(ogUrl).origin===origin&&new URL(ogUrl).pathname.replace(/\/$/,'')===new URL(canonical).pathname.replace(/\/$/,''))return canonical;
-  }
- }catch{}
+   const meta=name=>doc.querySelector('meta[property="'+name+'"]')?.getAttribute('content')?.trim()||'';
+   const title=meta('og:title'),description=meta('og:description'),image=meta('og:image'),ogUrl=meta('og:url');
+   if(!title||title==='Flamboyan 4'||!description||!image||!ogUrl)return false;
+   const target=new URL(url),og=new URL(ogUrl),picture=new URL(image);
+   const clean=p=>p.replace(/\/$/,'');
+   return og.origin===target.origin&&clean(og.pathname)===clean(target.pathname)&&!og.search&&
+    picture.protocol==='https:'&&[origin,api].includes(picture.origin)&&
+    picture.pathname!=='/assets/og-flamboyan4.png';
+  }catch{return false}
+ }
+ if(await hasContentPreview(canonical))return canonical;
+ if(typed&&await hasContentPreview(origin+typed))return origin+typed;
+ // Keep the existing publication/destination validation before using the API.
  await resolveShare(code);
- if(!await confirmDialog('Pratinjau khusus konten belum tersedia. Bagikan tautan dengan pratinjau umum sementara?',{title:'Pratinjau tautan',okText:'Bagikan'}))return null;
- const fallback=new URL('/s/',origin);fallback.searchParams.set('c',code);return fallback.href;
+ const dynamic=api+'/s/'+encodeURIComponent(code);
+ if(await hasContentPreview(dynamic))return dynamic;
+ await notify('Pratinjau khusus konten belum tersedia. Tautan tidak dibagikan agar tidak menampilkan pratinjau yang salah.');
+ return null;
 }
 export async function share(code,title='Flamboyan 4'){
  const url=await preferredShareURL(code);if(!url)return false;
