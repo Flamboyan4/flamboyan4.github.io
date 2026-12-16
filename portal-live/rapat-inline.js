@@ -32,6 +32,21 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       rapatZoom=__f4.globals.Math.max(0.6,__f4.globals.Math.min(3,__f4.globals.Math.round((rapatZoom+delta)*10)/10));
       const viewer=__f4.globals.document.getElementById('modal-rapat-body');
       viewer.style.setProperty('--f4-doc-zoom',(0,__f4.globals.String)(rapatZoom));
+      // Give Google's desktop document preview a full page-sized viewport.
+      // Scale the whole surface, never crop the left/right document edges.
+      const stage=viewer.querySelector('.f4-rapat-native-stage');
+      if(stage&&viewer.clientWidth&&viewer.clientHeight){
+        const w=viewer.clientWidth,h=viewer.clientHeight;
+        const pageWidth=__f4.globals.Math.max(900,w);
+        const scale=__f4.globals.Math.min(1,w/pageWidth)*rapatZoom;
+        const iframe=stage.querySelector('iframe');
+        stage.style.width=(pageWidth*scale)+'px';
+        stage.style.height=h+'px';
+        iframe.style.width=pageWidth+'px';
+        iframe.style.height=(h/scale)+'px';
+        iframe.style.transform='scale('+scale+')';
+        if(scale*pageWidth<=w+1)viewer.scrollLeft=0;
+      }
       __f4.globals.document.getElementById('f4-rapat-zoom-level').textContent=__f4.globals.Math.round(rapatZoom*100)+'%';
     }
     function enableRapatPinch() {
@@ -56,6 +71,10 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       observer.observe(viewer,{childList:true});
     }
     __f4.globals.document.addEventListener('DOMContentLoaded',enableRapatPinch);
+    __f4.window.addEventListener('resize',()=>{
+      const viewer=__f4.globals.document.getElementById('modal-rapat-body');
+      if(viewer?.querySelector('.f4-rapat-native-stage'))zoomRapat(0);
+    });
 
     function extractDriveFileId(url) {
       if (!url) return null;
@@ -67,7 +86,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
     function extractGoogleDocId(url) {
       if (!url) return null;
       let cleanUrl = url.toString().replace(/[\[\]'"]/g, '').trim();
-      const match = cleanUrl.match(/\/document\/d\/([a-zA-Z0-9_-]+)/) || cleanUrl.match(/id=([a-zA-Z0-9_-]+)/);
+      const match = cleanUrl.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
       return match ? match[1] : null;
     }
 
@@ -122,8 +141,12 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         iframe.src = embedDocUrl;
         iframe.title = rapatItem.judul || 'Pratinjau dokumen hasil rapat';
         iframe.className = 'w-full h-full border-0 block';
-        container.appendChild(iframe);
+        const stage=__f4.globals.document.createElement('div');
+        stage.className='f4-rapat-native-stage';
+        stage.appendChild(iframe);
+        container.appendChild(stage);
         body.replaceChildren(container);
+        zoomRapat(0);
         body.scrollTop = 0;
         body.scrollLeft = 0;
       }
