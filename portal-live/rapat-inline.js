@@ -126,6 +126,57 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         body.replaceChildren(container);
         body.scrollTop = 0;
         body.scrollLeft = 0;
+        // Native Google preview is cross-origin: its individual images cannot
+        // be styled by the portal. For phones, use the original HTML export
+        // only if it contains pictures, preserving all original text/table CSS.
+        if(__f4.window.matchMedia('(max-width: 760px)').matches){
+          const exportUrl='https://docs.google.com/feeds/download/documents/export/Export?id='+ (0,__f4.globals.encodeURIComponent)(docId)+'&exportFormat=html';
+          (0,__f4.globals.fetch)(exportUrl,{cache:'no-store',credentials:'omit'})
+            .then(res=>{if(!res.ok)throw Error('Export unavailable');return res.text()})
+            .then(html=>{
+              if(!iframe.isConnected||currentActiveRapatId!==rapatItem.id||!isModalOpenStack)return;
+              const exported=new __f4.globals.DOMParser().parseFromString(html,'text/html');
+              const images=[...exported.body.querySelectorAll('img')];
+              if(!images.length||exported.querySelector('form[action*="accounts.google.com"]'))return;
+              // Mark image-only wrappers, never paragraphs, tables or other
+              // text-containing containers. Retain source classes and styles.
+              for(const img of images){
+                let wrapper=img.parentElement;
+                while(wrapper&&wrapper!==exported.body&&['SPAN','DIV'].includes(wrapper.tagName)&&!wrapper.textContent.trim()&&wrapper.querySelectorAll('img').length===1&&!wrapper.querySelector('table')){
+                  wrapper.setAttribute('data-f4-image-wrap','');
+                  wrapper=wrapper.parentElement;
+                }
+              }
+              const style=exported.createElement('style');
+              style.textContent=`
+                @media(max-width:760px){
+                  body img{
+                    max-width:min(100%,calc(100vw - 32px)) !important;
+                    height:auto !important;
+                    object-fit:contain !important;
+                  }
+                  body [data-f4-image-wrap]{
+                    max-width:min(100%,calc(100vw - 32px)) !important;
+                    height:auto !important;
+                    overflow:visible !important;
+                    box-sizing:border-box !important;
+                  }
+                }
+              `;
+              exported.head.appendChild(style);
+              let viewport=exported.querySelector('meta[name="viewport"]');
+              if(!viewport){viewport=exported.createElement('meta');viewport.name='viewport';exported.head.prepend(viewport)}
+              viewport.content='width=device-width, initial-scale=1';
+              // Keep remote document markup inert; no embedded scripts are
+              // needed for the static Google Docs export.
+              const mobile=__f4.globals.document.createElement('iframe');
+              mobile.title=iframe.title;mobile.className=iframe.className;
+              mobile.setAttribute('sandbox','allow-same-origin');
+              mobile.srcdoc='<!doctype html>\n'+exported.documentElement.outerHTML;
+              container.replaceChildren(mobile);
+            })
+            .catch(()=>{/* Native preview remains available if export fails. */});
+        }
       }
       // JIKA LINK PDF GOOGLE DRIVE
       else if (driveFileId) {
