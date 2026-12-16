@@ -97,7 +97,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         </div>
       `;
 
-      __f4.globals.document.getElementById('modal-doc-rapat').classList.remove('hidden');
+      __f4.globals.document.getElementById('f4-rapat-fullscreen-viewer').classList.remove('hidden');
       __f4.globals.document.body.style.overflow = 'hidden';
 
       if (!isFromHash) {
@@ -188,7 +188,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
     }
 
     function closeModalDocRapat(isPopState = false) {
-      const modal = __f4.globals.document.getElementById('modal-doc-rapat');
+      const modal = __f4.globals.document.getElementById('f4-rapat-fullscreen-viewer');
       if (!modal || modal.classList.contains('hidden')) return;
 
       modal.classList.add('hidden');
@@ -199,7 +199,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
 
       if (!isPopState) {
         const address=new __f4.globals.URL(__f4.globals.location.href);
-        address.searchParams.delete('doc');address.hash='';
+        address.searchParams.delete('doc');address.searchParams.delete('record');address.hash='';
         __f4.globals.history.pushState(null,'',address.pathname+address.search);
       }
     }
