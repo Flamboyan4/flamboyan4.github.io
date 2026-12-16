@@ -24,10 +24,8 @@ async function loadPublicCash(){
  status.closest('.f4-public-cash-note').hidden=false;status.textContent='Memuat ringkasan kas…';retry.hidden=true;
  for(const node of publicCash.querySelectorAll('[data-public-cash-value]'))node.textContent='—';
  try{
-  const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/portal/cash-summary',{credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
-  const result=await response.json(),data=result?.data;
+  const {data}=await __f4.readPublicCash();
   if(generation!==publicCashGeneration||publicCash.hidden)return;
-  if(!response.ok||result?.ok!==true||!data||!['saldoRp','totalMasukRp','totalKeluarRp'].every(k=>__f4.globals.Number.isSafeInteger(data[k]))||data.totalMasukRp<0||data.totalKeluarRp<0||data.saldoRp!==data.totalMasukRp-data.totalKeluarRp)throw (0,__f4.globals.Error)('Ringkasan belum tersedia');
   const rupiah=new __f4.globals.Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
   for(const node of publicCash.querySelectorAll('[data-public-cash-value]'))node.textContent=rupiah.format(data[node.dataset.publicCashValue]);
   status.textContent='';status.closest('.f4-public-cash-note').hidden=true;
@@ -64,7 +62,7 @@ function visiblePanel(){
   // Scrollspy: the last section reaching the reading line is the active menu.
   const landmarks=[
    ['beranda',sectionTargets.beranda],
-   ['keuangan',current.role==='public'?null:sectionTargets.keuangan],
+   ['keuangan',current.role==='public'?publicCash:sectionTargets.keuangan],
    ['kalender',sectionTargets.kalender],
    ['kalender',__f4.globals.document.getElementById('arisan')],
    ['projek',sectionTargets.projek],
@@ -80,17 +78,18 @@ function visiblePanel(){
   reportVisible(active);
  });
 }
-function showPanel(panel,recordHistory=true){
+function showPanel(panel,recordHistory=true,initial=false){
  // Inventaris sudah memiliki halaman khusus di Dokumentasi, bukan kartu di Beranda.
  if(panel==='inventaris'){__f4.globals.location.assign('/dokumentasi/?halaman=inventaris');return;}
- if(!__f4.globals.Object.hasOwn(sectionTargets,panel)||(['keuangan','kas-warga'].includes(panel)&&current.role==='public'))panel='beranda';
+ if(!__f4.globals.Object.hasOwn(sectionTargets,panel))panel='beranda';
+ const publicSummary=current.role==='public'&&['keuangan','kas-warga'].includes(panel);
  if(panel==='pembayaran'&&__f4.globals.F4ResidentTools?.openPayment())return;
  if(panel==='pembayaran'){if(__f4.window.f4OpenMobilePayment)__f4.window.f4OpenMobilePayment();else __f4.globals.document.getElementById('f4-mobile-payment-toggle')?.click();return;}
  current.panel=panel;
- const element=sectionTargets[panel]||sectionTargets.beranda;
+ const element=(publicSummary?publicCash:sectionTargets[panel])||sectionTargets.beranda;
  if(!element)return;
  const top=__f4.globals.Math.max(0,__f4.window.scrollY+element.getBoundingClientRect().top-64);
- __f4.window.scrollTo({top:panel==='beranda'?0:top,behavior:panel==='beranda'||prefersReduced()?'instant':'smooth'});
+ __f4.window.scrollTo({top:panel==='beranda'?0:top,behavior:initial||panel==='beranda'||prefersReduced()?'instant':'smooth'});
  // Highlight immediately; scroll listener keeps it accurate as the view moves.
  reportVisible(panel==='kas-warga'?'keuangan':panel);
  if(recordHistory){
@@ -133,17 +132,17 @@ __f4.window.addEventListener('message',event=>{
   __f4.globals.document.body.dataset.previewRole=current.role;
   const authenticated=current.role!=='public';
   if(finance){finance.hidden=!authenticated;finance.classList.toggle('hidden',!authenticated);}
-  publicCashState(!authenticated);
-  __f4.globals.document.querySelectorAll('[data-f4-private-finance],[data-f4-panel="keuangan"]').forEach(node=>{
+  if(priorRole!==current.role)publicCashState(!authenticated);
+  __f4.globals.document.querySelectorAll('[data-f4-private-finance]').forEach(node=>{
    node.hidden=!authenticated;node.classList.toggle('hidden',!authenticated);
   });
-  if(!authenticated&&['keuangan','kas-warga','kalender'].includes(current.panel))showPanel('beranda');
+  if(!authenticated&&priorRole!=='public'&&['keuangan','kas-warga'].includes(current.panel))showPanel('beranda');
   
-  __f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:cash-access-change',{detail:{authenticated}}));
+  if(authenticated||priorRole!=='public')__f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:cash-access-change',{detail:{authenticated}}));
   // The verified role must reveal the finance section before selecting it after SPA mounting.
   if(authenticated&&priorRole==='public'){
    const requested=new __f4.globals.URLSearchParams(__f4.globals.location.search).get('halaman');
-   if(requested&&__f4.globals.Object.hasOwn(sectionTargets,requested))showPanel(requested,false);
+   if(['keuangan','kas-warga'].includes(requested))showPanel(requested,false,true);
   }
   visiblePanel();
  }

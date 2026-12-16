@@ -687,20 +687,20 @@ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
  body.f4-shared-dock #f4-direct-bar:has(#f4-direct-login:not([hidden])){justify-content:flex-start}
  body.f4-shared-dock:not(.f4-denied) #f4-direct-dock:not([hidden]){
   box-sizing:border-box;position:absolute;inset:0;display:grid;pointer-events:auto;
-  grid-template-columns:repeat(var(--f4-dock-columns,5),minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:center;gap:2px;
+  grid-template-columns:repeat(var(--f4-dock-columns,5),minmax(min-content,1fr));grid-template-rows:minmax(0,1fr);align-items:center;gap:2px;
   width:100%;min-width:0;max-width:100%;height:100%;
   padding:3px 5px calc(3px + var(--f4-dock-safe));margin:0;background:#fff;
   border-top:1px solid #e8eceb;box-shadow:none;transform:none;visibility:visible;
  }
  #f4-direct-dock .f4-direct-dock-item{
   box-sizing:border-box;display:grid;grid-template-rows:32px 13px;align-content:center;justify-items:center;gap:2px;
-  min-width:0;min-height:0;width:100%;height:100%;margin:0;padding:0 1px;background:transparent;border:0;border-radius:9px;
+  min-width:min-content;min-height:0;width:100%;height:100%;margin:0;padding:0 1px;background:transparent;border:0;border-radius:9px;
   color:#65716e;font:550 clamp(10px,2.8vw,11px)/1.15 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;
  }
  #f4-direct-dock .f4-direct-dock-icon{display:grid;place-items:center;width:42px;height:32px;border-radius:9px;color:#536461}
  #f4-direct-dock .f4-direct-dock-icon .f4-svg-icon{width:26px;height:26px}
  #f4-direct-dock svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- #f4-direct-dock .f4-direct-dock-label{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+ #f4-direct-dock .f4-direct-dock-label{display:block;min-width:min-content;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
  #f4-direct-dock .f4-direct-dock-item[aria-current="page"]{color:var(--f4-nav);font-weight:650}
  #f4-direct-dock .f4-direct-dock-item[aria-current="page"] .f4-direct-dock-icon{background:var(--f4-nav-tint);color:var(--f4-nav)}
  #f4-direct-dock .f4-direct-dock-item[data-current-action]:not(.is-primary) .f4-direct-dock-label{font-weight:650;color:var(--f4-nav)}

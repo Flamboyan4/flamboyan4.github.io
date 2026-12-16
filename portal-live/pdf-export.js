@@ -4,7 +4,7 @@
 'use strict';
 const LIB='/portal-live/vendor/html2pdf-0.12.1.bundle.min.js';
 const px=96/25.4,pt=72/25.4;
-const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#2451B8',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
 function normalizeReportPaper(value={}){
  const out={...reportPaper};
  const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max&&!/[\r\n]/.test(v)?v.trim():null;
@@ -372,6 +372,12 @@ async function renderCensusVector(s,a){
    text(String(value),x+width,t,8.5,true,ink,'right');t+=h;
   }return t;
  }
+ const birthFormat=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const birthLabel=value=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
+  const d=new Date(value+'T00:00:00Z');
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value?birthFormat.format(d):value;
+ };
  if(a.selection){
   const selected=a.selection.rows;
   page('Data Warga');
@@ -380,7 +386,7 @@ async function renderCensusVector(s,a){
   text('Jumlah hasil: '+selected.length+' jiwa',M,y,10,true,blue);y+=20;
   const filtered=selected.map(r=>[
    r[0],r[1],[r[3],r[2]].filter(Boolean).join(' / '),
-   [r[4]==='Laki-laki'?'L':r[4]==='Perempuan'?'P':'',r[10]!==''&&r[10]!=null?r[10]+' th':'',r[5]].filter(Boolean).join(' / '),
+   [r[4]==='Laki-laki'?'L':r[4]==='Perempuan'?'P':'',r[10]!==''&&r[10]!=null?r[10]+' th':'',birthLabel(r[5])].filter(Boolean).join(' / '),
    [r[6],r[7]].filter(Boolean).join(' / '),[r[8],r[9]].filter(Boolean).join(' / ')
   ]);
   const widths=[20,40,BW*.25,BW*.19,BW*.23,BW-60-BW*.67];
@@ -464,7 +470,7 @@ async function renderCensusVector(s,a){
  function memberModel(r){
   const values=[
    [[r[3],true],[r[2],false]],
-   [[r[4],false],[r[5],false]],
+   [[r[4],false],[birthLabel(r[5]),false]],
    [[r[6],false],[r[7],false]],
    [[r[8],false],[r[9],false]]
   ];

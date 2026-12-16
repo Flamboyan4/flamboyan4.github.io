@@ -1,8 +1,6 @@
 /* Original portal source; mount-scoped bindings and resource access. */
 window.F4PortalRuntime.define("/rapat/index.html#inline-1",function(__f4){
 
-__f4.expose("CSV_RAPAT_URL",()=>CSV_RAPAT_URL,null);
-__f4.expose("PLACEHOLDER_IMG",()=>PLACEHOLDER_IMG,null);
 __f4.expose("globalRapatData",()=>globalRapatData,value=>globalRapatData=value);
 __f4.expose("currentActiveRapatId",()=>currentActiveRapatId,value=>currentActiveRapatId=value);
 __f4.expose("isModalOpenStack",()=>isModalOpenStack,value=>isModalOpenStack=value);
@@ -11,18 +9,14 @@ __f4.expose("zoomRapat",()=>zoomRapat,value=>zoomRapat=value);
 __f4.expose("enableRapatPinch",()=>enableRapatPinch,value=>enableRapatPinch=value);
 __f4.expose("extractDriveFileId",()=>extractDriveFileId,value=>extractDriveFileId=value);
 __f4.expose("extractGoogleDocId",()=>extractGoogleDocId,value=>extractGoogleDocId=value);
-__f4.expose("fixDriveUrl",()=>fixDriveUrl,value=>fixDriveUrl=value);
 __f4.expose("openModalDocRapat",()=>openModalDocRapat,value=>openModalDocRapat=value);
 __f4.expose("closeModalDocRapat",()=>closeModalDocRapat,value=>closeModalDocRapat=value);
 __f4.expose("copyCurrentRapatLink",()=>copyCurrentRapatLink,value=>copyCurrentRapatLink=value);
 __f4.expose("rapatFileDetails",()=>rapatFileDetails,value=>rapatFileDetails=value);
 __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=value);
-__f4.expose("rapatToken",()=>rapatToken,null);
 
-    __f4.globals.lucide.createIcons();
+    __f4.window.lucide?.createIcons?.();
 
-    const CSV_RAPAT_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTnRRJsbu9EBj7aRA1k-6Jz5tWxL7l6uZz37ckgt4POJSYm0d93qNC3rqbG048eY7a-Y5NCWNIgF3wV/pub?gid=449852491&single=true&output=csv';
-    const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'%3E%3Crect width='100%25' height='100%25' fill='%231e1b4b'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='18' fill='%23818cf8' text-anchor='middle' dy='.3em'%3EHasil Rapat Warga%3C/text%3E%3C/svg%3E";
 
     let globalRapatData = [];
     let currentActiveRapatId = '';
@@ -71,20 +65,30 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       return match ? match[1] : null;
     }
 
-    function fixDriveUrl(url) {
-      if (!url) return PLACEHOLDER_IMG;
-      let cleanUrl = url.toString().replace(/[\[\]'"]/g, '').trim();
-      const fileId = extractDriveFileId(cleanUrl);
-      if (fileId) {
-        return 'https://lh3.googleusercontent.com/d/' + fileId;
+    let trigger=null,priorOverflow='';
+    const viewer=__f4.globals.document.getElementById('f4-rapat-fullscreen-viewer');
+    const closeButton=viewer.querySelector('[aria-label="Tutup dokumen"]');
+    __f4.globals.document.addEventListener('keydown',event=>{
+      if(!isModalOpenStack||event.defaultPrevented)return;
+      if(event.key==='Escape'){event.preventDefault();closeModalDocRapat();return}
+      if(event.key!=='Tab')return;
+      const items=[...viewer.querySelectorAll('button:not(:disabled),a[href],iframe')].filter(n=>n.getClientRects().length);
+      if(!items.length)return;
+      const current=__f4.globals.document.activeElement;
+      if(!viewer.contains(current)||current===(event.shiftKey?items[0]:items.at(-1))){
+        event.preventDefault();(event.shiftKey?items.at(-1):items[0]).focus();
       }
-      return cleanUrl;
-    }
+    });
+    __f4.cleanup(()=>{if(isModalOpenStack)closeModalDocRapat(true)});
 
     function openModalDocRapat(rapatId, isFromHash = false) {
       const rapatItem = globalRapatData.find(item => item.id === rapatId || item.recordId === rapatId);
       if (!rapatItem) return;
 
+      if(!isModalOpenStack){
+        trigger=__f4.globals.document.activeElement;
+        priorOverflow=__f4.globals.document.body.style.overflow;
+      }
       currentActiveRapatId = rapatItem.id;
       __f4.globals.document.getElementById('modal-rapat-tgl').innerText = rapatItem.tanggal;
       __f4.globals.document.getElementById('modal-rapat-judul').innerText = rapatItem.judul;
@@ -92,7 +96,7 @@ __f4.expose("rapatToken",()=>rapatToken,null);
 
       __f4.globals.document.getElementById('modal-rapat-body').innerHTML = `
         <div class="flex flex-col items-center justify-center py-12 space-y-3">
-          <div class="w-7 h-7 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-7 h-7 border-3 border-[#2451B8] border-t-transparent rounded-full animate-spin"></div>
           <p class="text-xs text-slate-500 font-medium">Memuat dokumen...</p>
         </div>
       `;
@@ -102,14 +106,18 @@ __f4.expose("rapatToken",()=>rapatToken,null);
 
       if (!isFromHash) {
         const address=new __f4.globals.URL(__f4.globals.location.href);
-        address.searchParams.set('doc',rapatId);address.hash='';
-        __f4.globals.history.pushState({ rapatId },'',address.pathname+address.search);
+        address.searchParams.delete('record');
+        address.searchParams.set('doc',rapatItem.recordId||rapatId);address.hash='';
+        __f4.globals.history.pushState({...__f4.globals.history.state,f4Meeting:rapatItem.recordId||rapatId},'',address.pathname+address.search);
       }
       isModalOpenStack = true;
+      closeButton.focus({preventScroll:true});
 
       const rawUrl = rapatItem.docUrl || '';
-      const docId = extractGoogleDocId(rawUrl);
-      const driveFileId = extractDriveFileId(rawUrl);
+      const file=rapatFileDetails(rawUrl);
+      const host=file.downloadUrl?new URL(file.downloadUrl).hostname:'';
+      const docId=host==='docs.google.com'?extractGoogleDocId(rawUrl):null;
+      const driveFileId=host==='drive.google.com'?extractDriveFileId(rawUrl):null;
 
       // Google Docs: use Google's native read-only page preview, just like PDF.
       // Do not export/rebuild HTML; preserve the original document layout.
@@ -177,6 +185,17 @@ __f4.expose("rapatToken",()=>rapatToken,null);
   </div>
 `;
       } 
+      else if(file.downloadUrl){
+        const body=__f4.globals.document.getElementById('modal-rapat-body');
+        const box=__f4.globals.document.createElement('div');
+        box.className='p-6 text-center space-y-3';
+        const info=__f4.globals.document.createElement('p');
+        info.textContent='Dokumen ini dapat dibuka di tab baru.';
+        const link=__f4.globals.document.createElement('a');
+        link.textContent='Buka dokumen';link.className='f4-rapat-file-view';
+        link.href=file.downloadUrl;link.target='_blank';link.rel='noopener noreferrer';
+        box.append(info,link);body.replaceChildren(box);
+      }
       else {
         __f4.globals.document.getElementById('modal-rapat-body').innerHTML = `
           <div class="p-6 text-center space-y-3">
@@ -192,26 +211,30 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       if (!modal || modal.classList.contains('hidden')) return;
 
       modal.classList.add('hidden');
-      __f4.globals.document.body.style.overflow = 'auto';
+      __f4.globals.document.body.style.overflow=priorOverflow;
       isModalOpenStack = false;
 
       __f4.globals.document.getElementById('modal-rapat-body').innerHTML = '';
 
-      if (!isPopState) {
-        const address=new __f4.globals.URL(__f4.globals.location.href);
-        address.searchParams.delete('doc');address.searchParams.delete('record');address.hash='';
-        __f4.globals.history.pushState(null,'',address.pathname+address.search);
+      if(trigger?.isConnected&&trigger!==__f4.globals.document.body)trigger.focus({preventScroll:true});
+      trigger=null;
+      if(!isPopState){
+        const address=new URL(__f4.globals.location.href);
+        const state=__f4.globals.history.state||{};
+        if(state.f4Meeting&&state.f4Meeting===address.searchParams.get('doc')){
+          __f4.globals.history.back();
+        }else{
+          address.searchParams.delete('doc');address.searchParams.delete('record');address.hash='';
+          __f4.globals.history.replaceState(state,'',address.pathname+address.search);
+        }
       }
     }
 
-    __f4.window.addEventListener('popstate', function () {
-      if (isModalOpenStack) {
-        closeModalDocRapat(true);
-      } else {
-        const params=new __f4.globals.URLSearchParams(__f4.globals.location.search);
-        const doc=params.get('record')||params.get('doc')||__f4.window.location.hash.slice(1);
-        if(doc)openModalDocRapat(doc,true);
-      }
+    __f4.window.addEventListener('popstate',()=>{
+      const params=new URLSearchParams(__f4.globals.location.search);
+      const doc=params.get('record')||params.get('doc')||__f4.window.location.hash.slice(1);
+      if(doc)openModalDocRapat(doc,true);
+      else if(isModalOpenStack)closeModalDocRapat(true);
     });
 
     async function copyCurrentRapatLink() {
@@ -323,43 +346,22 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       if (targetId) openModalDocRapat(targetId, true);
     }
 
-    const rapatToken=__f4.globals.F4Loading.begin('rapat-status-badge','Memuat daftar rapat…');
-    if (CSV_RAPAT_URL && CSV_RAPAT_URL.startsWith('http')) {
-      __f4.globals.Papa.parse(CSV_RAPAT_URL, {
-        download: true,
-        header: true,
-        complete: function(results) {
-          const rawData = results.data.filter(row => {
-            const values = __f4.globals.Object.values(row);
-            return values.length >= 2 && values[0] && values[0].toString().trim() !== '';
-          });
-
-          // PEMBARUAN URUTAN: DIBALIK AGAR KEGIATAN TERBARU MUNCUL PALING ATAS
-          const sortedData = [...rawData].reverse();
-
-          globalRapatData = sortedData.map((row, index) => {
-            const keys = __f4.globals.Object.keys(row);
-            return {
-              id: 'rapat-' + (sortedData.length - index),
-              tanggal: row[keys[0]] || '-',
-              judul: row[keys[1]] || 'Hasil Rapat Warga',
-              deskripsi: row[keys[2]] || '',
-              fotoPreview: row[keys[3]] || '',
-              docUrl: row[keys[4]] || '',
-              recordId: row['Record ID'] || ''
-            };
-          });
-
-          renderRapatCards();
-          __f4.globals.F4Loading.success('rapat-status-badge',rapatToken);
-        },
-        error:function(error){
-          __f4.globals.F4Loading.error('rapat-status-badge','Daftar rapat belum dapat dimuat: '+(error.message||error),rapatToken);
-          const area=__f4.globals.document.getElementById('container-grid-rapat');area.replaceChildren();
-          const button=__f4.globals.document.createElement('button');button.type='button';button.textContent='Coba Lagi';button.onclick=()=>__f4.globals.location.reload();
-          area.append(button);
-        }
-      });
-    }else __f4.globals.F4Loading.empty('rapat-status-badge','Sumber rapat belum tersedia.',rapatToken);
-  
+    async function loadMeetings(){
+      const area=__f4.globals.document.getElementById('container-grid-rapat');
+      const token=__f4.globals.F4Loading.begin('rapat-status-badge','Memuat daftar rapat…');
+      try{
+        globalRapatData=await __f4.readMeetings();
+        if(!area.isConnected)return;
+        renderRapatCards();
+        __f4.globals.F4Loading.success('rapat-status-badge',token);
+      }catch{
+        if(!area.isConnected)return;
+        __f4.globals.F4Loading.error('rapat-status-badge','Daftar rapat belum dapat dimuat.',token);
+        const retry=__f4.globals.document.createElement('button');
+        retry.type='button';retry.className='f4-rapat-file-view';retry.textContent='Coba lagi';
+        retry.onclick=()=>{retry.remove();void loadMeetings()};
+        area.replaceChildren(retry);
+      }
+    }
+    void loadMeetings();
 });

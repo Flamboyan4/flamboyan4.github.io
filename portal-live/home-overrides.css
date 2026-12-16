@@ -255,6 +255,7 @@
  .f4-mobile-agenda-empty p{margin:0;color:#64748b;font-size:13px;line-height:1.4}
  .f4-mobile-agenda-empty button{border:0;background:transparent;color:#2451B8;font:650 13px system-ui;min-height:36px;padding:4px 0}
  #f4-mobile-agenda button:focus-visible{outline:2px solid #2451B8;outline-offset:2px}
+ @media(max-width:350px){.f4-mobile-agenda-controls [data-agenda-calendar] span{display:none}.f4-mobile-agenda-controls [data-agenda-calendar]{min-width:40px}}
  @media(max-width:360px){.f4-mobile-agenda-head h3{font-size:18px}.f4-mobile-agenda-controls{gap:3px}.f4-mobile-agenda-controls button{font-size:12px;padding-inline:6px}}
  #komentar-warga #f4-chat-compose{display:none}
  #komentar-warga .f4-chat-layout{gap:10px;padding:12px}

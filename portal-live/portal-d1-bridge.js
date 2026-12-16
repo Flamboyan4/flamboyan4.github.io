@@ -20,7 +20,7 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
   'gid=878370178':'jerseyBapak',
   'gid=1755921986':'jerseyIbu'
  };
- let stored=null,until=0,pending=null;
+
  const esc=v=>{
   let s=(0,__f4.globals.String)(v??'');
   if(/[",\n\r]/.test(s))s='"'+s.replaceAll('"','""')+'"';
@@ -48,17 +48,33 @@ window.F4PortalRuntime.define("/portal-live/portal-d1-bridge.js",function(__f4){
   return defaultArisanDate(month);
  }
  const csv=rows=>rows.map(row=>row.map(esc).join(',')).join('\r\n')+'\r\n';
- async function portalData(){
-  if(stored&&__f4.globals.Date.now()<until)return stored;
-  if(!pending)pending=(async()=>{
-   const r=await fetchNative(ORIGIN+'/api/v2/public/portal',{mode:'cors',cache:'no-store'});
-   if(!r.ok)throw (0,__f4.globals.Error)('Layanan portal HTTP '+r.status);
-   const d=await r.json();
-   if(d.ok===false)throw (0,__f4.globals.Error)(d.error||'Data belum siap');
-   stored=d;until=__f4.globals.Date.now()+10000;return d;
-  })().finally(()=>pending=null);
-  return pending;
+ // Scope the public snapshot to this mount. Concurrent consumers share the
+ // same request. Never retain a failed response or any signed-in data.
+ function publicRead(suffix,validate,ttl){
+  let pending=null,stored=null,until=0;
+  return function read(){
+   if(stored&&Date.now()<until)return Promise.resolve(stored);
+   if(pending)return pending;
+   const controller=new AbortController();
+   const timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),10000);
+   pending=(async()=>{
+    const r=await fetchNative(ORIGIN+'/api/v2/public/portal'+suffix,{mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
+    if(!r.ok)throw Error('Layanan portal HTTP '+r.status);
+    const data=await r.json();
+    if(!data||data.ok===false||!validate(data))throw Error('Data portal belum lengkap');
+    stored=data;until=Date.now()+ttl;
+    return data;
+   })().finally(()=>{pending=null;(0,__f4.globals.clearTimeout)(timer)});
+   return pending;
+  };
  }
+ const portalData=publicRead('',data=>typeof data==='object'&&!Array.isArray(data),1000);
+ __f4.readPublicPortal=portalData;
+ __f4.readPublicCash=publicRead('/cash-summary',result=>{
+  const data=result.data;
+  return result.ok===true&&data&&['saldoRp','totalMasukRp','totalKeluarRp'].every(k=>Number.isSafeInteger(data[k]))&&
+   data.totalMasukRp>=0&&data.totalKeluarRp>=0&&data.saldoRp===data.totalMasukRp-data.totalKeluarRp;
+ },2000);
 function agendaKnown(value){
  const t=String(value||'').trim();
  return /^(?:[-–—]+|(?:(?:lokasi|jam|waktu)\s*:?\s*)?(?:menyusul|belum diisi|belum ditentukan|tbd))$/i.test(t)?'':t;
@@ -75,6 +91,7 @@ function agendaDescriptionTime(description){
  return times.length===1?times[0]:'';
 }
  function asCsv(kind,data){
+  if(!Array.isArray(data[kind]))throw Error('Daftar '+kind+' belum tersedia');
   switch(kind){
    case 'arisan':
     return csv([['BULAN','NAMA & BLOK','STATUS'],

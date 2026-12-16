@@ -212,10 +212,12 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#537
 .media-photo-placeholder{height:100%;min-height:120px;display:grid;place-items:center;font-size:42px;color:var(--accent)}
 .media-album-info{padding:14px;display:grid;gap:5px}.media-album-info strong{font-size:15px;line-height:1.3}.media-album-info p{font-size:12px;line-height:1.5;margin:0}
 .media-category-tag{display:inline-flex;align-self:start;background:var(--accent-soft);border-radius:6px;padding:2px 7px;color:var(--accent-dark);font-weight:800;font-size:11px}
-.media-inventory-list{display:grid;gap:11px}
-.media-inventory-item{display:flex;align-items:center;gap:14px;text-align:left;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f9fbfd;color:var(--ink)}
+.media-inventory-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.media-inventory-notice{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-block:10px}
+.media-inventory-item .portal-inventory-qty{max-width:40%;white-space:normal;overflow-wrap:anywhere;text-align:center;font-variant-numeric:tabular-nums}
+.media-inventory-item{display:flex;align-items:center;min-width:0;gap:12px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
 .media-inventory-item img,.media-inventory-item>.media-photo-placeholder{width:56px;height:56px;min-height:0;border-radius:9px;object-fit:cover;flex:none;font-size:24px}
-.media-item-copy{flex:1;display:grid;gap:3px}.media-item-copy strong{line-height:1.4}
+.media-item-copy{flex:1;min-width:0;display:grid;overflow-wrap:anywhere;gap:3px}.media-item-copy strong{line-height:1.4}
 .media-dialog{border:0;border-radius:18px;padding:0;width:min(94vw,850px);max-height:90vh;box-shadow:0 30px 80px #0007}
 .media-dialog::backdrop{background:#101a3099}.media-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 19px;background:var(--accent-dark);color:white}
 .media-dialog-header h2{font-size:18px;margin:0}.media-dialog-header button{border:0;color:white;background:transparent;font-size:28px}
@@ -272,7 +274,7 @@ body.theme-home .portal-floating-actions #portal-suggestion-open{background:#537
 @media(max-width:600px){.portal-project-grid{grid-template-columns:1fr}}
 
 /* Minimal status: badge dekoratif dan banner sukses tidak diperlukan. */
-.feedback[data-kind="success"],#media-count,#inventory-total,#bank-progress-section .chip,.portal-media-preview .chip{display:none}
+.feedback[data-kind="success"],#media-count,#bank-progress-section .chip,.portal-media-preview .chip{display:none}
 .portal-inventory-total{font-size:12px;font-weight:750;color:var(--soft)}
 .portal-inventory-preview{max-height:290px;overflow-y:auto;}
 .portal-inventory-icon{overflow:hidden}

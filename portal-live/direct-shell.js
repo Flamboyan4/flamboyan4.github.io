@@ -33,7 +33,7 @@ const API='https://api.flamboyan4.web.id';
 // Single lazy PDF preview service. Capture report content before any portal
 // mutation, then load the renderer only when a user requests an export.
 let pdfLoad=null,pdfRequest=0;
-function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261215-census-filter-v5';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
+function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261216-portal-audit-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
 function pdfRun(method,args){const token=++pdfRequest;return loadPdf().then(engine=>{if(token===pdfRequest)return engine[method](...args)}).catch(e=>{if(token===pdfRequest){if(window.f4UiDialog?.alert)window.f4UiDialog.alert(e.message);else alert(e.message)}})}
 const pdfEsc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.F4Pdf={
@@ -587,6 +587,14 @@ function afterPaint(){
 }
 // One entrance per freshly mounted view. No observers or repeated animation on data refresh.
 function animatePageEntrance(){
+ // Both initial load and portal swaps reach this point after the shell has
+ // reset its scroll position. Resolve the section only after layout is ready.
+ if(activePortalKey==='portal'){
+  const section=new URLSearchParams(location.search).get('halaman');
+  if(['keuangan','kas-warga','projek','kalender','arisan','pembayaran','komentar'].includes(section)){
+   window.f4PortalSelectPanel?.(section,false,true);
+  }
+ }
  if(document.hidden||document.documentElement.hasAttribute('data-f4-studio-no-entrance')||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
  const roots={
   portal:'#f4-portal-home-main>section,#f4-portal-home-main>div',
@@ -1689,7 +1697,6 @@ function makePortalSide(){
   if(key==='finance'){const group=el('div','f4-direct-group-label f4-direct-other-pages');group.textContent='AKUN WARGA';group.dataset.f4ResidentSide='';group.hidden=true;side.append(group);}
   const b=el('button');b.type='button';b.dataset.f4Panel=key;
   if(residentKeys.includes(key)){b.dataset.f4ResidentSide='';b.hidden=true;}
-  if(key==='keuangan'){b.hidden=true;b.classList.add('hidden');}
   b.innerHTML=svg(iconName);
   b.setAttribute('aria-label',label);
   const labelEl=el('span','f4-direct-menu-label');labelEl.textContent=label;b.append(labelEl);
@@ -1872,9 +1879,6 @@ if(portal==='portal'&&legacy){
   const docId=key==='rapat'?new URLSearchParams(location.search).get('doc'):null;
   location.replace(shellUrl(docId?destination+'?doc='+encodeURIComponent(docId):destination));
   return;
- }
- if(['beranda','keuangan','kas-warga','projek','kalender','arisan','pembayaran','komentar'].includes(key)){
-  window.addEventListener('load',()=>window.f4PortalSelectPanel?.(key,false),{once:true});
  }
 }
 try{sessionStorage.removeItem('f4-native-account-refresh')}catch{}

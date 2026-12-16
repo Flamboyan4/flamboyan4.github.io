@@ -183,7 +183,6 @@ __f4.expose("touchEndX",()=>touchEndX,value=>touchEndX=value);
 __f4.expose("touchEndY",()=>touchEndY,value=>touchEndY=value);
 __f4.expose("calWrapper",()=>calWrapper,null);
 __f4.expose("handleCalendarSwipe",()=>handleCalendarSwipe,value=>handleCalendarSwipe=value);
-__f4.expose("PROJECT_API",()=>PROJECT_API,null);
 __f4.expose("f4ProjectNumber",()=>f4ProjectNumber,null);
 __f4.expose("f4ProjectRp",()=>f4ProjectRp,null);
 __f4.expose("f4ProjectType",()=>f4ProjectType,null);
@@ -2254,10 +2253,8 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
     // One D1 read for all three Jersey groups; no legacy CSV sheets.
     (async function loadJerseyOrders(){
       try{
-        const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/portal',{cache:'no-store'});
-        if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
-        const data=await response.json();
-        if(data.ok===false)throw (0,__f4.globals.Error)(data.error||'Data tidak tersedia');
+        const data=await __f4.readPublicPortal();
+        if(!['jerseyBapak','jerseyIbu','jerseyAnak'].every(k=>Array.isArray(data[k])))throw Error('Daftar pesanan belum tersedia');
         const makeRow=x=>{
           const back=jerseyPublicBackParts(x);
           return {
@@ -2566,10 +2563,11 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
       const date=__f4.globals.document.createElement('span');date.className='f4-agenda-date';date.textContent=formatTanggalKeuanganDisplay(item.parsedDate||item.tanggalStr);
       const badge=__f4.globals.document.createElement('span');badge.className='f4-agenda-status';
       const status=(0,__f4.globals.String)(item.status||'').toLowerCase();
-      if(/progress|rancang|jalan/.test(status)){badge.classList.add('is-progress');badge.textContent='On Progress'}
+      if(/progress|rancang|jalan/.test(status)){badge.classList.add('is-progress');badge.textContent='Berjalan'}
+      else if(/batal/.test(status)){badge.textContent='Dibatalkan'}
       else if(/selesai/.test(status)){badge.classList.add('is-done');badge.textContent='Selesai'}
       else{badge.textContent='Direncanakan'}
-      if(item.isBank){badge.classList.add('is-bank');badge.textContent='Bank Sampah';}
+      if(item.isBank&&!/selesai|batal/.test(status)){badge.classList.add('is-bank');badge.textContent='Bank Sampah';}
       header.append(date,badge);
       const title=__f4.globals.document.createElement('span');title.className='f4-agenda-title';title.textContent=item.judul;
       const kind=item.isBank?'bank':item.isGorol?'gorol':'activity';button.dataset.kind=kind;
@@ -2665,9 +2663,10 @@ function agendaDescriptionTime(description){
       // dates are visible on the calendar and can be opened individually.
       const bankNext=globalRencanaData.filter(x=>x.source==='bank-weighing'&&x.parsedDate>=today).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
       const display=globalRencanaData.filter(x=>x.source!=='bank-weighing'||x===bankNext);
-      // Status takes precedence over date: ongoing work stays pinned above upcoming events.
-      const group=x=>/selesai/i.test(x.status)?3:/progress|rancang|jalan/i.test(x.status)?0:x.parsedDate>=today?1:2;
-      display.sort((a,b)=>group(a)-group(b)||(group(a)===1?a.parsedDate.localeCompare(b.parsedDate):b.parsedDate.localeCompare(a.parsedDate)));
+      // Calendar order already includes start time. Put today's and future
+      // events first, then ongoing projects and the archive, latest first.
+      const group=x=>/selesai|batal/i.test(x.status)?3:x.parsedDate>=today||f4AgendaOnDate(x,today)?0:/progress|rancang|jalan/i.test(x.status)?1:2;
+      display.sort((a,b)=>group(a)-group(b)||(group(a)===0?0:b.parsedDate.localeCompare(a.parsedDate)));
       f4RenderAgenda(display,today);
       renderCalendar();
     }
@@ -2766,7 +2765,7 @@ function agendaDescriptionTime(description){
       }
       if(!nodes.length){
         const empty=f4MobileEl('div','f4-mobile-agenda-empty');empty.append(f4MobileEl('p','','Tidak ada agenda pada tanggal ini.'));
-        const upcoming=f4MobileAgendaItems.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
+        const upcoming=f4MobileAgendaItems.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai|batal/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
         if(upcoming){const link=f4MobileEl('button','','Agenda terdekat');link.type='button';link.onclick=()=>f4MobileAgendaPick(upcoming.parsedDate,true,false);empty.append(link)}nodes.push(empty);
       }
       results.replaceChildren(...nodes);
@@ -2774,8 +2773,9 @@ function agendaDescriptionTime(description){
     function f4MobileAgendaUpdate(items,today){
       if(!f4MobileAgendaRoot)return;
       f4MobileAgendaItems=items;
-      const next=items.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
-      const date=f4MobileDateManual&&f4MobileDate?f4MobileDate:next?.parsedDate||today;
+      const next=items.filter(x=>x.parsedDate>=today&&f4ScheduleDate(x.parsedDate)&&!/selesai|batal/i.test(x.status||'')).sort((a,b)=>a.parsedDate.localeCompare(b.parsedDate))[0];
+      const hasToday=items.some(x=>f4AgendaOnDate(x,today)&&!/selesai|batal/i.test(x.status||''));
+      const date=f4MobileDateManual&&f4MobileDate?f4MobileDate:hasToday?today:next?.parsedDate||today;
       const changed=date!==f4MobileDate;
       if(changed)f4MobileExpanded.clear();
       f4MobileDate=date;f4MobileAgendaPaint(changed);
@@ -3104,8 +3104,8 @@ function agendaDescriptionTime(description){
             return photoUrl && photoUrl.toString().trim() !== '';
           });
 
+          renderBannerSlider();
           if (bannerData.length > 0) {
-            renderBannerSlider();
             startAutoSlide();
             setupBannerGestures();
           }else{
@@ -3130,28 +3130,36 @@ function agendaDescriptionTime(description){
     const dotsContainer = __f4.globals.document.getElementById('banner-dots');
     if (!track) return;
 
-    let trackHTML = '';
-    let dotsHTML = '';
+    track.replaceChildren();
+    dotsContainer?.replaceChildren();
+    const multi=bannerData.length>1;
+    for(const id of ['btn-banner-prev','btn-banner-next','banner-dots']){
+      const control=__f4.globals.document.getElementById(id);
+      if(control){control.hidden=!multi;control.classList.toggle('hidden',!multi)}
+    }
 
     bannerData.forEach((item, index) => {
       const values = __f4.globals.Object.values(item);
       const rawImgUrl = values[1] || ''; // Kolom B: Link Foto
-      const linkTarget = values[2] || '#'; // Kolom C: Link Tujuan
-
-      const imgUrl = formatImageUrl(rawImgUrl);
-
-      trackHTML += `
-  <a href="${linkTarget}" class="w-full h-full flex-shrink-0 relative block overflow-hidden">
-    <img src="${imgUrl}" alt="" class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]" />
-  </a>
-`;
-
-      dotsHTML += `
-        <button onclick="window.goToBanner(${index})" class="banner-dot w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/50 transition-all ${index === 0 ? 'bg-white w-5 sm:w-6' : ''}"></button>
-      `;
+      const target=String(values[2]||'').trim();
+      const linkTarget=target&&target!=='#'?target:'';
+      const title=String(values[0]||'').trim()||'Banner '+(index+1);
+      const slide=__f4.globals.document.createElement(linkTarget?'a':'div');
+      if(linkTarget)slide.href=linkTarget;
+      slide.className='w-full h-full flex-shrink-0 relative block overflow-hidden';
+      const image=__f4.globals.document.createElement('img');
+      image.src=formatImageUrl(rawImgUrl);
+      image.alt=title;
+      image.className='w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]';
+      slide.append(image);track.append(slide);
+      if(multi&&dotsContainer){
+        const dot=__f4.globals.document.createElement('button');
+        dot.type='button';dot.className='banner-dot';
+        dot.setAttribute('aria-label','Tampilkan banner '+(index+1)+' dari '+bannerData.length+' · '+title);
+        dot.onclick=()=>__f4.window.goToBanner(index);dotsContainer.append(dot);
+      }
     });
 
-    track.innerHTML = trackHTML;
     // Banner Bank Sampah lama diarahkan lewat shell agar tidak memuat portal bersarang di iframe.
     track.querySelectorAll('a[href]').forEach(anchor => {
       let destination;
@@ -3164,7 +3172,7 @@ function agendaDescriptionTime(description){
         });
       }
     });
-    if (dotsContainer) dotsContainer.innerHTML = dotsHTML;
+
     updateBannerPosition();
   }
 
@@ -3174,8 +3182,10 @@ function agendaDescriptionTime(description){
 
     track.style.transform = `translateX(-${currentBannerIndex * 100}%)`;
 
+    Array.from(track.children).forEach((slide,index)=>{slide.inert=index!==currentBannerIndex});
     const dots = __f4.globals.document.querySelectorAll('.banner-dot');
     dots.forEach((dot, idx) => {
+      dot.setAttribute('aria-pressed',String(idx===currentBannerIndex));
       if (idx === currentBannerIndex) {
         dot.className = 'banner-dot h-2 sm:h-2.5 rounded-full bg-white w-5 sm:w-6 transition-all';
       } else {
@@ -3199,7 +3209,12 @@ function agendaDescriptionTime(description){
 
   function startAutoSlide() {
     if (bannerInterval) (0,__f4.globals.clearInterval)(bannerInterval);
-    bannerInterval = (0,__f4.globals.setInterval)(() => { __f4.window.moveBanner(1); }, 4500);
+    if(bannerData.length<2||__f4.window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    bannerInterval = (0,__f4.globals.setInterval)(() => {
+      const box=__f4.globals.document.getElementById('banner-slider-container');
+      if(!box||__f4.globals.document.hidden||box.matches(':focus-within')||(__f4.window.matchMedia('(hover:hover)').matches&&box.matches(':hover')))return;
+      __f4.window.moveBanner(1);
+    },4500);
   }
 
   function resetAutoSlide() {
@@ -3221,12 +3236,12 @@ function agendaDescriptionTime(description){
       else if (touchEndX > touchStartX + swipeThreshold) __f4.window.moveBanner(-1);
     }, { passive: true });
 
-    __f4.globals.document.addEventListener('keydown', (e) => {
-      const rect = container.getBoundingClientRect();
-      if (rect.top >= 0 && rect.bottom <= __f4.window.innerHeight) {
-        if (e.key === 'ArrowLeft') __f4.window.moveBanner(-1);
-        if (e.key === 'ArrowRight') __f4.window.moveBanner(1);
-      }
+    container.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      if(bannerData.length<2)return;
+      event.preventDefault();
+      __f4.window.moveBanner(event.key==='ArrowLeft'?-1:1);
+      container.querySelector('.banner-dot[aria-pressed="true"]')?.focus({preventScroll:true});
     });
   }
 
@@ -3238,7 +3253,6 @@ function agendaDescriptionTime(description){
 })();
 
     // Projek Portal Utama langsung dari D1. Tidak ada sumber CSV atau fallback kartu statis.
-    const PROJECT_API='https://api.flamboyan4.web.id/api/v2/public/portal';
     const f4ProjectNumber=value=>__f4.globals.Number.isFinite((0,__f4.globals.Number)(value))?(0,__f4.globals.Number)(value):0;
     const f4ProjectRp=value=>'Rp '+f4ProjectNumber(value).toLocaleString('id-ID');
     const f4ProjectType=(value)=>(0,__f4.globals.String)(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -3290,10 +3304,7 @@ function agendaDescriptionTime(description){
     }
     // Gapura uses only the already-public Kas Lorong aggregate, never transaction rows.
     async function f4ProjectPublicCashBalance(){
-      const response=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/v2/public/portal/cash-summary',{mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
-      const result=await response.json().catch(()=>null),balance=result?.data?.saldoRp;
-      if(!response.ok||result?.ok!==true||!__f4.globals.Number.isSafeInteger(balance))throw new __f4.globals.Error('Ringkasan Kas belum tersedia.');
-      return balance;
+      return (await __f4.readPublicCash()).data.saldoRp;
     }
     async function f4ProjectFullCashBalance(){
       const base='https://api.flamboyan4.web.id';
@@ -3380,11 +3391,9 @@ function agendaDescriptionTime(description){
       let empty=__f4.globals.document.getElementById('f4-project-empty');
       if(!empty){empty=f4ProjectCardEl('p','text-xs text-slate-500 w-full py-4','Memuat proyek…');empty.id='f4-project-empty';empty.hidden=previous.size>0;slider.append(empty);}
       try{
-        const response=await (0,__f4.globals.fetch)(PROJECT_API,{cache:'no-store',headers:{Accept:'application/json'}});
+        const data=await __f4.readPublicPortal();
         if(generation!==f4ProjectLoadGeneration)return;
-        if(!response.ok)throw (0,__f4.globals.Error)('HTTP '+response.status);
-        const data=await response.json();
-        if(data.ok===false||!__f4.globals.Array.isArray(data.projects))throw (0,__f4.globals.Error)(data.error||'Data proyek tidak tersedia');
+        if(!Array.isArray(data.projects))throw Error('Daftar projek belum tersedia');
         let bankPromise;
         const rows=data.projects.filter(row=>row&&row.active!==false&&(0,__f4.globals.String)(row.active??1)!=='0')
           .sort((a,b)=>f4ProjectNumber(a.sort_order)-f4ProjectNumber(b.sort_order));

@@ -125,6 +125,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  grid-template-columns:repeat(3,minmax(0,1fr));
  gap:8px;width:100%;max-width:100%;min-width:0;margin:0;padding:0;align-items:start
 }
+#v17Dokumentasi #v17Albums.v17-photo-feed:not(:has(>.v17-feed-photo)){grid-template-columns:minmax(0,1fr)}
 #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo{
  box-sizing:border-box;display:block;position:relative;
  min-width:0;min-height:0;width:100%;max-width:100%;height:auto;aspect-ratio:1/1;

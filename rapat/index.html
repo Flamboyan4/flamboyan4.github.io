@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" data-f4-shell="simple" data-f4-release="20261210-navigation-repair-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="simple" data-f4-release="20261216-portal-audit-v1" data-f4-spa="1">
 <head>
   <meta charset="UTF-8">
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
-<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261215-census-employment-v1">
+<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261216-portal-audit-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
@@ -41,11 +41,9 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
   <!-- Tailwind CSS CDN -->
   <script type="application/f4-source" data-f4-id="https://cdn.tailwindcss.com" data-f4-src="https://cdn.tailwindcss.com" data-f4-external></script>
   <!-- Lucide Icons CDN -->
-  <script type="application/f4-source" data-f4-id="https://unpkg.com/lucide@latest" data-f4-src="https://unpkg.com/lucide@latest" data-f4-external></script>
-  <!-- PapaParse CDN -->
-  <script type="application/f4-source" data-f4-id="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js" data-f4-src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js" data-f4-external></script>
-<script type="application/f4-source" data-f4-id="/portal-live/rapat-d1-bridge.js" data-f4-src="/portal-live/rapat-d1-bridge.js?v=20261129-static-recovery-v7"></script>
-<!-- Baca notulensi asli dari Google Sheets, tanpa injeksi data contoh. -->
+  <script type="application/f4-source" data-f4-id="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js" data-f4-src="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js" data-f4-external></script>
+<script type="application/f4-source" data-f4-id="/portal-live/rapat-d1-bridge.js" data-f4-src="/portal-live/rapat-d1-bridge.js?v=20261216-portal-audit-v1"></script>
+
 
   <style>
     body {
@@ -110,7 +108,7 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     }
   </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; connect-src 'self' https://api.flamboyan4.web.id https://docs.google.com https://*.googleusercontent.com https://*.google.com; img-src 'self' https: data: blob:; frame-src https: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdnjs.cloudflare.com; form-action 'none';">
-<style id="f4-rapat-preview">body>header,body>section:first-of-type{display:none}body>main{padding-top:16px}</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261211-mobile-frame-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
+<style id="f4-rapat-preview">body>header,body>section:first-of-type{display:none}body>main{padding-top:16px}</style><script src="/portal-live/loading-state.js?v=786606f"></script><link rel="stylesheet" href="/portal-live/loading-state.css?v=28e10d5"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261216-portal-audit-v1"><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
 <link rel="stylesheet" href="/portal-live/portal-polish.css?v=20261209-color-system-v2"><link rel="stylesheet" href="/portal-live/rapat-file-cards.css?v=20261209-color-system-v2">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -157,12 +155,12 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
 
   <!-- Main Content Area -->
   <main class="max-w-6xl mx-auto px-4 py-8 flex-grow space-y-6 w-full">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap gap-2 items-center justify-between">
       <div class="flex items-center space-x-2">
         <i data-lucide="folder-open" class="w-5 h-5 text-[#2451B8] shrink-0"></i>
         <h3 class="text-lg md:text-xl font-bold text-slate-900">Berkas Hasil Rapat</h3>
       </div>
-      <span id="rapat-status-badge" class="text-xs bg-[#DFE9FC] text-[#183575] font-semibold px-3 py-1 rounded-full">Memuat Data...</span>
+      <span id="rapat-status-badge" class="text-sm text-[#183575] font-semibold">Memuat Data...</span>
     </div>
 
     <!-- Grid Tempat Card Rapat -->
@@ -297,6 +295,6 @@ html[data-f4-pull-reloading] #f4-startup-screen .f4-startup-refresh{display:bloc
     #modal-rapat-body .f4-rapat-native-doc iframe{left:0;transform:none;width:100%;height:100%;min-height:100%;background:#fff}
   </style>
   <!-- SCRIPT KONTROL LOGIKA -->
-  <script type="application/f4-source" data-f4-id="/rapat/index.html#inline-1" data-f4-src="/portal-live/rapat-inline.js?v=20261216-fullscreen-v11"></script>
-<script src="/portal-live/direct-shell.js?v=20261215-census-employment-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261208-scroll-page-first-v2" data-f4-defer></script></body>
+  <script type="application/f4-source" data-f4-id="/rapat/index.html#inline-1" data-f4-src="/portal-live/rapat-inline.js?v=20261216-portal-audit-v1"></script>
+<script src="/portal-live/direct-shell.js?v=20261216-portal-audit-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script src="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261216-portal-audit-v1" data-f4-defer></script></body>
 </html>

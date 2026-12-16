@@ -42,7 +42,10 @@ __f4.expose("legacyInventory",()=>legacyInventory,null);
 const {openMediaGallery,openMediaViewer}=__f4.window.f4MediaGallery;
 // Native Dokumentasi is a first-level page; do not redirect to the old iframe router.
 let docs=[{"date":"15-Mar-2026","title":"Pemasangan CCTV Lorong","description":"Sebagai bentuk pengawasan dan perlindungan dari potensi gangguan keamanan, CCTV dipasang pada 7 titik di Lorong Flamboyan 4.","folder":"https://drive.google.com/drive/folders/1azMUqjso0ZTVb87ZfO07cGd2beZ5WjWL?usp=sharing"},{"date":"2-Agu-2026","title":"Menghias Lorong","description":"Menyambut Hari Kemerdekaan, warga Lorong Flamboyan 4 kompak mempercantik lorong dengan umbul-umbul, rumbai, dan lukisan mural.","folder":"https://drive.google.com/drive/folders/1hzTnOA8D1NQTwyIaodyEAyNc6-BEbvah?usp=sharing"},{"date":"16-Agu-2026","title":"Perlombaan Hari Kemerdekaan RI","description":"Kemeriahan 17 Agustus disambut dengan serangkaian lomba yang diikuti oleh seluruh warga Lorong Flamboyan 4, dari balita hingga orang tua.","folder":"https://drive.google.com/drive/folders/1QU5ty5W_K6j2JRjaZGpRlGHyBoXyfHuN?usp=sharing"},{"date":"29-Agu-2026","title":"Penutupan Acara Hari Kemerdekaan RI","description":"Rangkaian kegiatan 17-an tahun ini akhirnya resmi ditutup dengan acara makan bersama sekaligus pembagian hadiah lomba.","folder":"https://drive.google.com/drive/folders/16b6TV8BzH1PaUpa93O1WQo-ahWsDasBb?usp=sharing"},{"date":"29-Agu-2026","title":"Serah Terima Humas","description":"Momen pengunduran diri Pak Riadu sekaligus pemilihan langsung Pak Heri (Ali) sebagai Humas baru. Terima kasih Pak Riadu atas pengabdiannya, dan selamat untuk Pak Heri!","folder":"https://drive.google.com/drive/folders/1nqVWaxe8uHqMkTrAYjpIziSNQqxFnF4E?usp=sharing"},{"date":"3-Okt-2026","title":"Arisan & Musyawarah Warga","description":"Kegiatan malam ini bertempat di rumah Pak Cahyo A6/02, membahas sosialisasi vendor sampah dan Program Flamboyan 4 melalui presentasi proyektor.","folder":"https://drive.google.com/drive/folders/1X3dpY5muogRxcO6ky7Ntg4JAmCrmjr7k?usp=sharing"},{"date":"5-Okt-2026","title":"NOBAR Indonesia Vs Thailand","description":"Berkumpul bersama mendukung Indonesia, sebuah kebersamaan warga flamboyan 4","folder":"https://drive.google.com/drive/folders/1vdFbmk-GtKvMgbFII0ZWyX-Z43FQXN2K?usp=sharing"},{"date":"11-Okt-2026","title":"Gorol dan Pembuatan Bank Sampah","description":"Kegiatan warga flamboyan 4 membersihkan lingkungan bersama-sama","folder":"https://drive.google.com/drive/folders/1ywp2v8rUH-oAGcM91PQyVrO7Wx9iLdCA?usp=sharing","cover":"https://drive.google.com/file/d/1DcqPvQpQx_nQEPsCXlbJz-YETZ0iypep/view?usp=sharing"}];
-let inventory=[{"name":"Terpal","quantity":"1","condition":"Baik","photo":""},{"name":"Cangkul","quantity":"2","condition":"Baik","photo":""},{"name":"Garpu","quantity":"1","condition":"Baik","photo":""},{"name":"Pengki Bangunan","quantity":"3","condition":"Baik","photo":""},{"name":"Dispenser Es","quantity":"1","condition":"Baik","photo":"https://drive.google.com/file/d/15arUzGCcx0CZI4R8Gof51KdQoshygHj0/view?usp=sharing"}];
+let inventory=[];
+let inventoryState='loading';
+let inventoryLoadedAt=0;
+let inventoryPending=null;
 
 /* Same Portal Utama documentation source as its landing-page preview.
    Bank Sampah albums are a separate API collection and MUST NOT be merged. */
@@ -62,6 +65,13 @@ const parseDate=text=>{
  }
  return 0;
 };
+function albumDate(value){
+ const date=String(parseDate(value));
+ if(date.length!==8)return value||'';
+ const month=Number(date.slice(4,6)),day=Number(date.slice(-2));
+ if(month<1||month>12||day<1||day>31)return value;
+ return day+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][month-1]+' '+date.slice(0,4);
+}
 const asPortal=(source)=>({
  id:(0,__f4.globals.String)(source.id||''),
  date:(0,__f4.globals.String)(source.date||source.event_on||source.tanggal||''),
@@ -249,21 +259,45 @@ function applyCommunityCollection(collection){
   if(!a.cover)a.cover=p.url;
  }
 }
+async function readArchive(){
+ const controller=new __f4.globals.AbortController();
+ const timer=(0,__f4.globals.setTimeout)(()=>controller.abort(),9000);
+ try{
+  const response=await (0,__f4.globals.fetch)(PORTAL_API,{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!data||data.ok===false)throw Error('Data portal tidak tersedia');
+  return data;
+ }finally{(0,__f4.globals.clearTimeout)(timer)}
+}
+function loadInventory(request){
+ if(inventoryPending)return inventoryPending;
+ const list=$('media-inventory-list');
+ inventoryState='loading';
+ drawInventory();
+ inventoryPending=(request||readArchive()).then(data=>{
+  if(!list.isConnected)return;
+  if(!Array.isArray(data.inventory))throw Error('Inventaris tidak tersedia');
+  inventory=data.inventory.filter(row=>row&&String(row.name||'').trim()&&(!row.visibility||row.visibility==='publik'));
+  inventoryState='ready';
+  inventoryLoadedAt=Date.now();
+ }).catch(()=>{
+  inventoryState='error';
+ }).finally(()=>{
+  inventoryPending=null;
+  if(list.isConnected)drawInventory();
+ });
+ return inventoryPending;
+}
 async function loadPortalArchive(){
  const indicator=__f4.window.F4Loading?.begin('feedback','Memeriksa pembaruan dokumentasi…');
- // Try the public D1 read model first, just like the Portal Utama bridge.
- // Fall back to its own original published Sheets source, never Bank Sampah.
+ // One read, two independent results. Gallery failures never replace inventory.
+ const portal=readArchive();
+ void loadInventory(portal);
  const galleryPromise=readCommunityCollection();
  let rows;
  try{
-  const controller=new __f4.globals.AbortController();
-  const timeout=(0,__f4.globals.setTimeout)(()=>controller.abort(),6500);
-  let data;
-  try{
-   const response=await (0,__f4.globals.fetch)(PORTAL_API,{cache:'no-store',signal:controller.signal});
-   if(!response.ok)throw (0,__f4.globals.Error)('API HTTP '+response.status);
-   data=await response.json();
-  }finally{(0,__f4.globals.clearTimeout)(timeout)}
+  const data=await portal;
   if(data.ok===false||!__f4.globals.Array.isArray(data.documentation)||!data.documentation.length)
    throw (0,__f4.globals.Error)('Dokumentasi D1 belum lengkap');
   rows=data.documentation.map(asPortal).filter(a=>a.title&&portalOnly(a));
@@ -393,7 +427,7 @@ function drawAlbums(){
   }else cover.append(photoPlaceholder());
   const content=el('div','media-album-info');
   // The album index is a compact cover/title/date list. Descriptions are intentionally not displayed.
-  content.append(el('small','media-category-tag',category(a)),el('strong','',a.title),el('small','muted',a.date));
+  content.append(el('small','media-category-tag',category(a)),el('strong','',a.title),el('small','muted',albumDate(a.date)));
   const linkText=el('span','f4g-album-open','Lihat album');
   const arrow=el('span','f4g-album-open-icon');
   arrow.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
@@ -462,9 +496,23 @@ __f4.window.f4GalleryOpenRecent=(albumId,photoId,origin=null)=>{
 };
 function drawInventory(){
  const box=$('media-inventory-list');box.replaceChildren();
- $('inventory-total').textContent=inventory.length+' item';
+ const loading=inventoryState==='loading',failed=inventoryState==='error';
+ box.setAttribute('aria-busy',String(loading));
+ $('inventory-total').textContent=loading||failed?'':inventory.length+' barang';
+ if(loading||failed||!inventory.length){
+  const notice=el('div','media-inventory-notice');
+  notice.setAttribute('role',failed?'alert':'status');
+  notice.append(el('span','muted',loading?'Memuat inventaris…':failed?'Inventaris belum dapat dimuat.':'Belum ada inventaris yang dipublikasikan.'));
+  if(failed){
+   const retry=el('button','btn','Coba lagi');retry.type='button';
+   retry.onclick=()=>void loadInventory();
+   notice.append(retry);
+  }
+  box.append(notice);
+  return;
+ }
  for(const r of inventory){
-  const src=driveImage(r.photo);
+  const src=driveImage(r.photo_ref);
   // Barang tanpa foto adalah informasi statis: tanpa ikon placeholder, popup, atau peringatan.
   const card=el(src?'button':'div','media-inventory-item'+(src?'':' is-photo-free'));
   if(src){
@@ -482,17 +530,23 @@ function drawInventory(){
    card.onclick=()=>openMediaViewer('Inventaris: '+r.name,[{url:src,type:'foto',caption:r.name}]);
   }
   const copy=el('span','media-item-copy');
-  copy.append(el('strong','',r.name),el('small','muted',r.condition));
-  card.append(copy,el('span','portal-inventory-qty',r.quantity+' unit'));
+  copy.append(el('strong','',r.name));
+  const detail=[r.category,r.description].map(v=>String(v||'').trim()).filter(v=>v&&v!=='-');
+  if(detail.length)copy.append(el('small','muted',[...new Set(detail)].join(' · ')));
+  const raw=String(r.quantity??'').trim();
+  const amount=raw&&Number.isFinite(Number(raw))?Number(raw).toLocaleString('id-ID',{maximumFractionDigits:6}):raw;
+  const qty=amount?[amount,String(r.unit||'').trim()].filter(Boolean).join(' '):'—';
+  card.append(copy,el('span','portal-inventory-qty',qty));
   box.append(card);
  }
 }
 function tab(value,writeHash){
  const inv=value==='inventaris';
+ if(inv&&inventoryState==='ready'&&Date.now()-inventoryLoadedAt>30000)void loadInventory();
  $('media-albums-section').hidden=inv;$('media-inventory-section').hidden=!inv;
  for(const [name,is] of [['albums',!inv],['inventory',inv]]){
   const btn=$('media-tab-'+name);
-  btn.setAttribute('aria-selected',(0,__f4.globals.String)(is));
+  btn.setAttribute('aria-selected',(0,__f4.globals.String)(is));btn.tabIndex=is?0:-1;
  }
  if(writeHash){const url=new __f4.globals.URL(__f4.globals.location.href);if(inv)url.searchParams.set('halaman','inventaris');else url.searchParams.delete('halaman');url.hash='';if(url.href!==__f4.globals.location.href)__f4.globals.history.pushState(__f4.globals.history.state,'',url.pathname+url.search)}
  __f4.globals.document.dispatchEvent(new __f4.globals.CustomEvent('f4:documentation-tab',{detail:inv?'inventaris':'dokumentasi'}));
@@ -500,6 +554,20 @@ function tab(value,writeHash){
 }
 $('media-tab-albums').onclick=()=>tab('dokumentasi',true);
 $('media-tab-inventory').onclick=()=>tab('inventaris',true);
+for(const name of ['albums','inventory']){
+ const btn=$('media-tab-'+name);
+ btn.setAttribute('aria-controls','media-'+name+'-section');
+ btn.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const useInventory=event.key==='End'||(event.key!=='Home'&&name==='albums');
+  const next=$('media-tab-'+(useInventory?'inventory':'albums'));
+  next.focus();next.click();
+ });
+}
+__f4.globals.document.addEventListener('visibilitychange',()=>{
+ if(!__f4.globals.document.hidden&&!$('media-inventory-section').hidden&&Date.now()-inventoryLoadedAt>30000)void loadInventory();
+});
 $('f4ShareInventory').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-content-preview-v2');await api.share('i','Inventaris Lingkungan')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
 $('media-search').oninput=drawAlbums;
 (0,__f4.globals.addEventListener)('popstate',()=>tab(new __f4.globals.URLSearchParams(__f4.globals.location.search).get('halaman')==='inventaris'?'inventaris':'dokumentasi',false));
@@ -519,7 +587,7 @@ if(deepLinkURL.searchParams.has('album')||deepLinkURL.searchParams.has('foto')){
  __f4.globals.history.replaceState({...__f4.globals.history.state,f4DocOverlay:null,f4DocSession:null},'',
   deepLinkURL.pathname+deepLinkURL.search+deepLinkURL.hash);
 }
-drawFilters();drawAlbums();drawInventory();const legacyInventory=__f4.globals.location.hash==='#inventaris';
+drawFilters();drawAlbums();const legacyInventory=__f4.globals.location.hash==='#inventaris';
 if(legacyInventory){const url=new __f4.globals.URL(__f4.globals.location.href);url.hash='';url.searchParams.set('halaman','inventaris');__f4.globals.history.replaceState(__f4.globals.history.state,'',url.pathname+url.search)}
 tab(new __f4.globals.URLSearchParams(__f4.globals.location.search).get('halaman')==='inventaris'?'inventaris':'dokumentasi',false);
 loadPortalArchive().catch(async error=>{

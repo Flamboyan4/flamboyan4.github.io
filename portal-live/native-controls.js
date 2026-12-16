@@ -35,6 +35,7 @@ function close(fromBack=false){
  const last=overlay._trigger,stopPosition=overlay._stopPosition,afterClose=overlay._afterClose;
  stopPosition?.();overlay._dialogCleanup?.();
  last?.setAttribute('aria-expanded','false');
+ last?.removeAttribute('aria-controls');
  overlay.remove();overlay=null;
  __f4.globals.document.body.classList.remove('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
@@ -170,7 +171,7 @@ function start(trigger,title,dropdown=false,options={}){
    panel.style.top=g.y+'px';
    panel.style.visibility='visible';
   };
-  const onScroll=e=>{if(!mask.contains(e.target))position()};
+  const onScroll=e=>{if(!(e.target instanceof Node)||!mask.contains(e.target))position()};
   const onResize=()=>{restoreRoom();restoreRoom=()=>{};triedScroll=false;position();};
   mask._reposition=position;
   mask._stopPosition=()=>{
@@ -221,6 +222,27 @@ function selectPicker(field,trigger){
   input.oninput=()=>{paint(input.value);(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.())};
  }
  const list=__f4.globals.document.createElement('div');list.className='f4-control-list';list.setAttribute('role','listbox');
+ list.setAttribute('aria-label',panel.getAttribute('aria-label'));
+ list.id='f4-control-options';trigger.setAttribute('aria-controls',list.id);
+ panel.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+  if(event.key==='Tab'){
+   const search=panel.querySelector('.f4-control-search');
+   const dest=event.shiftKey&&event.target!==search?search:
+    !event.shiftKey&&event.target===search?list.querySelector('[role=option]:not(:disabled)'):null;
+   if(dest){event.preventDefault();dest.focus({preventScroll:true});dest.scrollIntoView({block:'nearest'});return}
+   close();return;
+  }
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+  if(event.target.matches('input')&&['Home','End'].includes(event.key))return;
+  const options=Array.from(list.querySelectorAll('[role=option]:not(:disabled)'));
+  if(!options.length)return;
+  event.preventDefault();event.stopPropagation();
+  const i=options.indexOf(__f4.globals.document.activeElement);
+  const next=event.key==='Home'?0:event.key==='End'?options.length-1:event.key==='ArrowDown'?Math.min(i+1,options.length-1):i<0?options.length-1:Math.max(0,i-1);
+  options[next].focus({preventScroll:true});
+  options[next].scrollIntoView({block:'nearest'});
+ });
  if(resident){const header=__f4.globals.document.createElement('div');header.className='f4-control-resident-head';header.innerHTML='<span>Nama warga</span><span>Rumah</span>';panel.append(header)}
  panel.append(list);
  function paint(q=''){
@@ -243,6 +265,8 @@ function selectPicker(field,trigger){
  const current=list.querySelector('[aria-selected=true]');
  // Keep the chosen option visible without forcing the Android keyboard.
  if(current)list.scrollTop=__f4.globals.Math.max(0,current.offsetTop-list.offsetTop-8);
+ const active=current&&!current.disabled?current:list.querySelector('[role=option]:not(:disabled)');
+ active?.focus({preventScroll:true});
 
 }
 const isMonthField=field=>String(field.getAttribute('type')||field.type||'').toLowerCase()==='month';
@@ -411,18 +435,22 @@ function enhance(field){
   const value=empty&&caption?caption:meta?[meta.name,meta.house].filter(Boolean).join(' · '):field.matches('select')?(option?.textContent||'Pilih'):formatValue(field);
   if(label.textContent!==value)label.textContent=value;
   button.toggleAttribute('data-f4-placeholder',empty);
-  if(caption)button.setAttribute('aria-label',empty?caption:caption+': '+value);
+  const name=caption||field.getAttribute('aria-label')||'';
+  const accessible=name&&name!==value?name+': '+value:value;
+  if(button.getAttribute('aria-label')!==accessible)button.setAttribute('aria-label',accessible);
   const fullValue=option?.title||value;if(button.title!==fullValue)button.title=fullValue;
  }
  button.onclick=()=>{sync();if(field.disabled)return;field.matches('select')?selectPicker(field,button):isTimeField(field)?timePicker(field,button):calendar(field,button)};
  button.addEventListener('focus',sync);
  field.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();button.click()},true);
  field.addEventListener('change',sync);field.addEventListener('input',sync);
- const m=new __f4.globals.MutationObserver(sync);m.observe(field,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','selected','class','hidden','style','value','data-f4-field-label']});
+ const m=new __f4.globals.MutationObserver(sync);m.observe(field,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','selected','class','hidden','style','value','aria-label','data-f4-field-label']});
  if(__f4.globals.document.body.classList.contains('f4-direct-book')&&field.matches('select.field')){
   const wrap=__f4.globals.document.createElement('div');wrap.className='custom-select-wrap';field.before(wrap);wrap.append(field,button);
  }else{field.insertAdjacentElement('afterend',button)}
- field.classList.add('f4-modern-native-hidden');field.tabIndex=-1;fields.set(field,sync);sync();
+ field.classList.add('f4-modern-native-hidden');field.tabIndex=-1;
+ if(field.matches('select'))field.setAttribute('aria-hidden','true');
+ fields.set(field,sync);sync();
 }
 function scan(root=__f4.globals.document){root.querySelectorAll('select,input[type=date],input[type=month],input[type=time]').forEach(enhance)}
 let pending=false;function schedule(){

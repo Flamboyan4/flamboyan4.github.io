@@ -173,7 +173,7 @@ function validGallery(value){return value?.ok!==false&&__f4.globals.Array.isArra
 async function retryRead(url,validate){
  let error;
  for(let attempt=0;attempt<2;attempt++){
-  try{const data=await json(url,20000);if(!validate(data))throw (0,__f4.globals.Error)('Respons tidak lengkap');return data}catch(e){error=e}
+  try{const data=url===API+'/api/v2/public/portal'?await __f4.readPublicPortal():await json(url,20000);if(!validate(data))throw (0,__f4.globals.Error)('Respons tidak lengkap');return data}catch(e){error=e}
  }
  throw error;
 }

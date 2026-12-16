@@ -7,8 +7,8 @@
 .media-album-cover svg,.media-photo-placeholder svg{display:block;margin:auto;flex:none}
 .media-photo-placeholder{display:grid;place-items:center;line-height:0;color:var(--accent)}
 .media-category-tag{background:var(--f4-portal-soft,#F2F6FF);color:var(--f4-portal-primary-ink,#183575)}
-.media-inventory-item{background:#fff;min-height:79px}
-.media-inventory-item:not(.is-photo-free):hover{background:#fcfaff}
+.media-inventory-item{background:#fff;min-height:64px}
+.media-inventory-item:not(.is-photo-free):hover{background:var(--accent-soft)}
 .media-dialog-header{background:var(--accent-dark);color:#fff}
 .f4-album-head{background:var(--f4-portal-soft,#F2F6FF);border-bottom:1px solid var(--f4-portal-line,#BCCFF6)}
 .f4-album-head h2{color:#1C4094}

@@ -22,8 +22,8 @@ const empty=(message)=>node('p',message,'empty');
 async function api(path,options={}){
  const response=await fetch(API+path,{credentials:'include',cache:'no-store',...options});
  const data=await response.json().catch(()=>({error:'Respons server tidak valid.'}));
- if(!response.ok||!data.ok){
-   const error=new Error(data.error||'Permintaan gagal.');
+ if(!response.ok||!data?.ok){
+   const error=new Error(data?.error||'Permintaan gagal.');
    error.status=response.status;
    throw error;
  }
@@ -152,10 +152,17 @@ function render(data){
 }
 async function load(){
  show('startup');
- try{render(await api('/api/donor/dashboard'))}
+ try{
+  const data=await api('/api/donor/dashboard');
+  if(!data.donor?.name||!data.summary||!['updates','programs','transactions'].every(k=>Array.isArray(data[k]))||
+     !['spentRp','receivedRp','remainingRp'].every(k=>Number.isSafeInteger(data.summary[k])))throw Error('Data belum lengkap');
+  render(data);
+ }
  catch(e){
   if(e.status===401){show('signin');return}
-  $('denied-message').textContent=e.message||'Silakan hubungi pengurus Flamboyan 4.';
+  const denied=e.status===403;
+  $('denied-message').textContent=denied?(e.message||'Silakan hubungi pengurus Flamboyan 4.'):'Laporan belum dapat dimuat. Periksa koneksi atau coba lagi.';
+  $('retry-dashboard').hidden=denied;
   show('denied');
  }
 }
@@ -215,5 +222,6 @@ const print=()=>{
 };
 $('print-header').addEventListener('click',print);
 $('print-report').addEventListener('click',print);
+$('retry-dashboard').addEventListener('click',load);
 void load();
 })();

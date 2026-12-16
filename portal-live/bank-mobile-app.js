@@ -1721,7 +1721,9 @@ function adminShortcut([name,route,iconName]){
  const svg=__f4.globals.document.createElementNS("http://www.w3.org/2000/svg","svg");
  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
  svg.innerHTML=adminShortcutPaths[iconName]||adminShortcutPaths.wallet;
- circle.append(svg);button.append(circle,el("span","",name));
+ const caption=el("span","",name);
+ if(route==="bank-admin-cash")caption.replaceChildren("Debit/",__f4.globals.document.createElement("wbr"),"Kredit");
+ circle.append(svg);button.append(circle,caption);
  button.onclick=()=>navigate(route);return button;
 }
 /* Four operational shortcuts; remaining routes share the existing admin drawer and desktop sidebar. */
