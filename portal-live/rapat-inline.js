@@ -32,20 +32,24 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       rapatZoom=__f4.globals.Math.max(0.6,__f4.globals.Math.min(3,__f4.globals.Math.round((rapatZoom+delta)*10)/10));
       const viewer=__f4.globals.document.getElementById('modal-rapat-body');
       viewer.style.setProperty('--f4-doc-zoom',(0,__f4.globals.String)(rapatZoom));
-      // Give Google's desktop document preview a full page-sized viewport.
-      // Scale the whole surface, never crop the left/right document edges.
       const stage=viewer.querySelector('.f4-rapat-native-stage');
-      if(stage&&viewer.clientWidth&&viewer.clientHeight){
-        const w=viewer.clientWidth,h=viewer.clientHeight;
-        const pageWidth=__f4.globals.Math.max(900,w);
-        const scale=__f4.globals.Math.min(1,w/pageWidth)*rapatZoom;
-        const iframe=stage.querySelector('iframe');
-        stage.style.width=(pageWidth*scale)+'px';
-        stage.style.height=h+'px';
-        iframe.style.width=pageWidth+'px';
-        iframe.style.height=(h/scale)+'px';
-        iframe.style.transform='scale('+scale+')';
-        if(scale*pageWidth<=w+1)viewer.scrollLeft=0;
+      if(stage){
+        const container=stage.parentElement;
+        const w=container.clientWidth,h=container.clientHeight;
+        if(w>0&&h>0){
+          const pageWidth=__f4.globals.Math.max(1000,w);
+          const scale=__f4.globals.Math.min(1,w/pageWidth)*rapatZoom;
+          const iframe=stage.querySelector('iframe');
+          stage.style.width=(pageWidth*scale)+'px';
+          stage.style.height=h+'px';
+          // CSS zoom changes the actual layout viewport rather than enlarging a
+          // pre-rendered iframe bitmap. Keep the Google page at desktop width.
+          iframe.style.setProperty('width',pageWidth+'px','important');
+          iframe.style.setProperty('height',__f4.globals.Math.ceil(h/scale)+'px','important');
+          iframe.style.setProperty('zoom',(0,__f4.globals.String)(scale),'important');
+          iframe.style.setProperty('transform','none','important');
+          if(scale*pageWidth<=w+1)container.scrollLeft=0;
+        }
       }
       __f4.globals.document.getElementById('f4-rapat-zoom-level').textContent=__f4.globals.Math.round(rapatZoom*100)+'%';
     }
@@ -70,7 +74,16 @@ __f4.expose("rapatToken",()=>rapatToken,null);
       });
       observer.observe(viewer,{childList:true});
     }
-    __f4.globals.document.addEventListener('DOMContentLoaded',enableRapatPinch);
+    __f4.globals.document.addEventListener('DOMContentLoaded',()=>{
+      enableRapatPinch();
+      const viewer=__f4.globals.document.getElementById('modal-rapat-body');
+      if(__f4.globals.ResizeObserver){
+        const observer=new __f4.globals.ResizeObserver(()=>{
+          if(viewer.querySelector('.f4-rapat-native-stage'))zoomRapat(0);
+        });
+        observer.observe(viewer);
+      }
+    });
     __f4.window.addEventListener('resize',()=>{
       const viewer=__f4.globals.document.getElementById('modal-rapat-body');
       if(viewer?.querySelector('.f4-rapat-native-stage'))zoomRapat(0);
@@ -146,6 +159,9 @@ __f4.expose("rapatToken",()=>rapatToken,null);
         stage.appendChild(iframe);
         container.appendChild(stage);
         body.replaceChildren(container);
+        const refit=()=>{if(stage.isConnected)zoomRapat(0)};
+        iframe.addEventListener('load',refit);
+        (0,__f4.globals.requestAnimationFrame)(refit);
         zoomRapat(0);
         body.scrollTop = 0;
         body.scrollLeft = 0;
