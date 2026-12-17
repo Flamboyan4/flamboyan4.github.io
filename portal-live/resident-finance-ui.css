@@ -64,7 +64,7 @@ body:not([data-preview-role]) #keuangan .f4-cash-mobile-actions,body[data-previe
 #keuangan .f4-cash-card-footer {grid-row:3;margin:0;padding-top:8px;min-width:0;font-size:12px}
 #keuangan .f4-cash-pair :is(#pemasukan-bulan-ini,#pengeluaran-bulan-ini){font-size:clamp(24px,2.1vw,30px);line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
 #keuangan #pemasukan-bulan-ini{color:var(--f4-color-green,#07875E)}
-#keuangan #pengeluaran-bulan-ini{color:var(--f4-color-red,#D43D32)}
+#keuangan #pengeluaran-bulan-ini{color:var(--f4-color-red)}
 #keuangan #sisa-saldo{font-size:var(--f4-component-metricFont,1.875rem);line-height:1.2;text-align:var(--f4-component-metricAlign,inherit);overflow-wrap:anywhere}
 #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions,
 body[data-preview-role]:not([data-preview-role="public"]) #keuangan:not(.f4-finance-personal-active) .f4-cash-overview #f4-private-transactions {

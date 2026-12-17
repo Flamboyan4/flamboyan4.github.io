@@ -172,7 +172,7 @@
 .rp-program-metric small{font-size:12px;line-height:1.4;opacity:.88}
 .rp-program-metric strong{font-size:clamp(15px,3.8vw,20px);font-weight:750;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rp-program-primary strong{font-size:clamp(25px,6.5vw,34px);letter-spacing:-.03em}
-.rp-program-metric.is-out strong{color:#bd3953}
+.rp-program-metric.is-out strong{color:var(--f4-color-red)}
 .rp-program-hero .rp-program-pair{margin-top:3px}
 .rp-program-meter{display:grid;gap:7px}
 .rp-program-meter-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;line-height:1.4}
@@ -264,7 +264,7 @@ body[data-resident-page=finance].f4-resident-sheet-open{overflow:hidden}
 .rp-history-detail strong{font-size:13px;font-weight:650}
 .rp-history-detail small{font-size:11px;color:var(--rp-muted);margin-top:3px}
 .rp-history-amount{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rp-history-amount.is-in{color:#087850}.rp-history-amount.is-out{color:#b42332}.rp-history-amount.is-canceled{text-decoration:line-through;color:#8792a2}
+.rp-history-amount.is-in{color:#087850}.rp-history-amount.is-out{color:var(--f4-color-red)}.rp-history-amount.is-canceled{text-decoration:line-through;color:#8792a2}
 .rp-history-more:empty{display:none}.rp-history-more>.rp-button{width:100%}
 @media(max-width:1023px){
  body[data-resident-page=finance] #f4-resident-sheet{inset:0 0 auto;height:var(--f4-shell-viewport,100dvh);align-items:flex-end;padding:0}
@@ -410,8 +410,8 @@ body[data-resident-page=agenda] .rp-heading .rp-agenda-add{margin-left:auto;disp
 .rp-event[data-kind=private] summary>.rp-agenda-icon:first-child{background:#fce8f1;color:#c83478}
 .rp-agenda-event-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
 .rp-agenda-action{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 9px;border:1px solid var(--rp-line);border-radius:8px;background:#fff;color:var(--rp-primary);font-size:12px}
-.rp-agenda-action.rp-agenda-danger{color:#be314e}
-.rp-agenda-notice,.rp-agenda-error{color:#b52f4b;font-size:13px}
+.rp-agenda-action.rp-agenda-danger{color:var(--f4-color-red)}
+.rp-agenda-notice,.rp-agenda-error{color:var(--f4-color-red);font-size:13px}
 .rp-agenda-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e5e7ef;border-radius:16px;padding:20px;background:#fff;color:#26344f;box-shadow:0 18px 60px #1e22452b}
 .rp-agenda-dialog::backdrop{background:#18203366}
 .rp-agenda-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}

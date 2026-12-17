@@ -417,7 +417,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  font-size:clamp(18px,2vw,24px)
 }
 #f4BankPrivateFinancialSummary .f4-bank-private-finance-note{
- margin:8px 2px 0;color:#b42318;
+ margin:8px 2px 0;color:var(--f4-color-red);
  font-size:10.5px;line-height:1.35
 }
 #f4BankPrivateFinancialSummary .f4-bank-private-finance-note[hidden]{display:none}

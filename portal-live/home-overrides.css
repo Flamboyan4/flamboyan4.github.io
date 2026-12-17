@@ -30,7 +30,7 @@
 #modal-jersey .f4-jersey-stat strong{font-size:13px;line-height:1.25;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
 #modal-jersey .f4-jersey-stat-bill strong{color:var(--f4-portal-primary)}
 #modal-jersey .f4-jersey-stat-paid strong{color:#079669}
-#modal-jersey .f4-jersey-stat-due strong{color:#dc2450}
+#modal-jersey .f4-jersey-stat-due strong{color:var(--f4-color-red)}
 #modal-jersey .f4-jersey-filterbar{display:flex;align-items:center;gap:9px;padding:9px 16px;background:#fff;border-bottom:1px solid #e8edf4;flex-shrink:0}
 #modal-jersey .f4-jersey-filterbar input{flex:1;min-width:0;width:100%;height:36px;padding:7px 12px;background:#fff}
 #modal-jersey .f4-jersey-titipan{display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0;border:1px solid #f3dfae;background:#fffbef;color:#92600d;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:750;line-height:1.3}

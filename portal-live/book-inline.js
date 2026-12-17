@@ -4,7 +4,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-1",function(__f4){
 
 
 // Legacy utility names resolve to the approved blue palette, not a second stylesheet.
-__f4.globals.tailwind.config = {theme:{extend:{colors:{violet:{50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"},fuchsia:{50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"}}}}};
+__f4.globals.tailwind.config = {theme:{extend:{colors:{red:{50:"#FFF3F5",100:"#FFE3E8",200:"#FFC7CF",500:"var(--f4-color-red-accent)",600:"var(--f4-color-red)",700:"var(--f4-color-red-hover)",800:"var(--f4-color-red-active)"},violet:{50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"},fuchsia:{50:"#F2F6FF",100:"#DFE9FC",200:"#BCCFF6",300:"#8FADF0",400:"#537ED7",500:"#2451B8",600:"#2451B8",700:"#1C4094",800:"#183575",900:"#172C59",950:"#192B46"}}}}};
 __f4.window.refreshAllCustomSelects=()=>__f4.window.f4ModernControls?.scan();
 
 

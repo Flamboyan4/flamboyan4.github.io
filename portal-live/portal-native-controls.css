@@ -93,7 +93,7 @@ body .f4-control-clock-panel .f4-clock-tick:focus-visible{outline:2px solid var(
 body .f4-clock-manual{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 20px}
 body .f4-clock-manual-field{display:grid;gap:4px;font-size:12px;color:#64748b}
 body .f4-clock-input{width:100%;min-width:0;height:46px;border:1px solid #DFE9FC;border-radius:10px;text-align:center;background:#fff;color:#26344f;font:500 22px/1.2 system-ui,sans-serif}
-body .f4-clock-error{margin:0 20px;color:#b52f4b;font-size:12px}
+body .f4-clock-error{margin:0 20px;color:var(--f4-color-red);font-size:12px}
 body .f4-clock-footer{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:9px 14px 14px;flex:none}
 body .f4-control-clock-panel :is(.f4-clock-action,.f4-clock-mode,.f4-clock-apply){display:grid;place-items:center;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--f4-nav,#2451B8);font:650 13px/1.2 system-ui,sans-serif}
 body .f4-control-clock-panel .f4-clock-mode{margin-right:auto;padding:8px}

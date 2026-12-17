@@ -1,5 +1,5 @@
 /* Flamboyan 4 — shared navigation for native (non-iframe) portal pages. */
-:root{--f4-color-blue:#2451B8;--f4-color-blue-hover:#1C4094;--f4-color-blue-active:#183575;--f4-color-blue-accent:#537ED7;--f4-color-blue-soft:#F2F6FF;--f4-color-blue-line:#DFE9FC;--f4-color-red:#D43D32;--f4-color-red-hover:#B92D25;--f4-color-red-active:#98241E;--f4-color-red-accent:#E86054;--f4-color-red-soft:#FFF4F2;--f4-color-green:#07875E;--f4-color-green-hover:#066F4E;--f4-color-green-active:#07593F;--f4-color-green-accent:#32B987;--f4-color-green-soft:#EFFAF5;--f4-color-green-line:#CDEADF;--f4-color-yellow:#FFCF00;--f4-color-yellow-hover:#FFDC35;--f4-color-yellow-active:#FDC010;--f4-color-yellow-accent:#FFE76B;--f4-color-yellow-soft:#FFFDF0;--f4-color-yellow-ink:#805500;--f4-color-red-on-dark:#FFD8D4;--f4-color-ink:#192B46;--f4-color-surface:#FFFFFF;--f4-color-border:#E2E8F0;--f4-shell-fallback-display:none;--f4-nav:var(--f4-studio-primary,var(--f4-portal-primary,var(--f4-color-blue)));--f4-nav-tint:var(--f4-studio-tint,var(--f4-portal-soft,var(--f4-color-blue-soft)));--f4-nav-line:var(--f4-studio-line,var(--f4-portal-line,var(--f4-color-blue-line)));--f4-rail-open:226px;--f4-side-mobile-width:min(var(--f4-rail-open),82vw);--f4-side-row-height:var(--f4-studio-side-row,43px);--f4-side-row-margin:2px;--f4-side-icon-size:var(--f4-studio-side-icon,18px);--f4-side-row-radius:10px;--f4-side-row-inset:12px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px;--f4-desktop-navbar-pad:12px;--f4-desktop-navbar-gap:8px;--f4-side-overlay:#0e19276b;--f4-rail-width:var(--f4-rail-open);--f4-portal-rail:var(--f4-rail-width);--f4-panel-radius:var(--f4-studio-panel-radius,12px);--f4-panel-pad:clamp(12px,2vw,24px);--f4-panel-shadow:0 3px 14px rgba(35,48,64,.055);
+:root{--f4-color-blue:#2451B8;--f4-color-blue-hover:#1C4094;--f4-color-blue-active:#183575;--f4-color-blue-accent:#537ED7;--f4-color-blue-soft:#F2F6FF;--f4-color-blue-line:#DFE9FC;--f4-color-red:#E00924;--f4-color-red-hover:#BF071E;--f4-color-red-active:#9E061B;--f4-color-red-accent:#F6324A;--f4-color-red-soft:#FFF3F5;--f4-color-red-line:#FFC7CF;--f4-color-green:#07875E;--f4-color-green-hover:#066F4E;--f4-color-green-active:#07593F;--f4-color-green-accent:#32B987;--f4-color-green-soft:#EFFAF5;--f4-color-green-line:#CDEADF;--f4-color-yellow:#FFCF00;--f4-color-yellow-hover:#FFDC35;--f4-color-yellow-active:#FDC010;--f4-color-yellow-accent:#FFE76B;--f4-color-yellow-soft:#FFFDF0;--f4-color-yellow-ink:#805500;--f4-color-red-on-dark:#FFDAE0;--f4-color-ink:#192B46;--f4-color-surface:#FFFFFF;--f4-color-border:#E2E8F0;--f4-shell-fallback-display:none;--f4-nav:var(--f4-studio-primary,var(--f4-portal-primary,var(--f4-color-blue)));--f4-nav-tint:var(--f4-studio-tint,var(--f4-portal-soft,var(--f4-color-blue-soft)));--f4-nav-line:var(--f4-studio-line,var(--f4-portal-line,var(--f4-color-blue-line)));--f4-rail-open:226px;--f4-side-mobile-width:min(var(--f4-rail-open),82vw);--f4-side-row-height:var(--f4-studio-side-row,43px);--f4-side-row-margin:2px;--f4-side-icon-size:var(--f4-studio-side-icon,18px);--f4-side-row-radius:10px;--f4-side-row-inset:12px;--f4-side-row-gap:10px;--f4-side-group-height:24px;--f4-side-group-margin:6px;--f4-side-brand-gap:8px;--f4-desktop-navbar-pad:12px;--f4-desktop-navbar-gap:8px;--f4-side-overlay:#0e19276b;--f4-rail-width:var(--f4-rail-open);--f4-portal-rail:var(--f4-rail-width);--f4-panel-radius:var(--f4-studio-panel-radius,12px);--f4-panel-pad:clamp(12px,2vw,24px);--f4-panel-shadow:0 3px 14px rgba(35,48,64,.055);
 --f4-ui-ink:#23293c;--f4-ui-muted:#586477;--f4-ui-border:#dde3ea;--f4-heading:clamp(1.4rem,1.25rem + .7vw,1.85rem);
 --f4-space-1:4px;--f4-space-2:8px;--f4-space-3:12px;--f4-space-4:16px;--f4-space-5:24px;--f4-space-6:32px;--f4-space-7:48px;--f4-type-meta:12px;--f4-type-body:14px;--f4-type-subtitle:16px;--f4-type-panel:18px;--f4-type-title:24px;--f4-weight-medium:500;--f4-weight-semibold:600;--f4-weight-bold:700;--f4-grid-gap:var(--f4-studio-grid-gap,var(--f4-space-4));--f4-grid-gap-compact:var(--f4-space-3);--f4-content-max:1180px;--f4-input-font:var(--f4-studio-input-font,14px);--f4-control-height:var(--f4-studio-control-height,44px);--f4-control-gap:var(--f4-space-2);--f4-control-radius:var(--f4-studio-control-radius,10px);--f4-control-line:1.3}
 
@@ -92,7 +92,7 @@ body.f4-direct-bank #f4-direct-bar .f4-direct-identity strong{color:#153f2c}
 #f4-direct-account-menu[hidden],#f4-direct-dialog[hidden],#f4-direct-gate[hidden],#f4-direct-sidebar[hidden],#f4-direct-sideback[hidden]{display:none}
 #f4-direct-account-menu button{display:block;width:100%;height:auto;text-align:left;padding:13px 11px;font-size:13px;font-weight:650;color:#263b45}
 #f4-direct-account-menu button[hidden]{display:none}
-#f4-direct-account-menu button[data-account-action="logout"]{position:relative;color:#b42332;border-top:0;padding-top:14px}
+#f4-direct-account-menu button[data-account-action="logout"]{position:relative;color:var(--f4-color-red);border-top:0;padding-top:14px}
 #f4-direct-account-menu button[data-account-action="logout"]::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--f4-nav-line);border-radius:0;pointer-events:none}
 #f4-direct-account-menu .f4-nav-account-name{padding:10px;font-size:12px;font-weight:650;border-bottom:1px solid var(--f4-nav-line)}
 #f4-direct-dialog{position:fixed;inset:0;display:grid;place-items:center;padding:15px;background:#111b2d7a;z-index:850;font:14px/1.5 system-ui,-apple-system,sans-serif}
@@ -108,7 +108,7 @@ body.f4-direct-bank #f4-direct-bar .f4-direct-identity strong{color:#153f2c}
 #f4-direct-dialog input:focus{outline:2px solid var(--f4-nav);outline-offset:0;border-color:var(--f4-nav)}
 #f4-direct-dialog button,#f4-direct-gate button{border-radius:10px;padding:11px 16px;border:1px solid var(--f4-nav-line);background:var(--f4-nav-tint);color:var(--f4-nav);font:700 13px system-ui;cursor:pointer}
 #f4-direct-dialog button[type=submit]{background:var(--f4-nav);color:white}
-#f4-direct-dialog .f4-login-error{color:#a23838;font-size:12px}
+#f4-direct-dialog .f4-login-error{color:var(--f4-color-red);font-size:12px}
 #f4-direct-gate{margin:120px auto 30px;padding:25px;max-width:500px;background:white;border:1px solid var(--f4-nav-line);border-radius:16px;color:#31475a;font:14px/1.6 system-ui}
 
 
@@ -199,7 +199,7 @@ html.f4p-overlay-active #f4-direct-bar{visibility:hidden;pointer-events:none}
  #f4-direct-account-menu.f4-mobile-account-menu .f4-nav-account-name{display:none}
  #f4-direct-account-menu.f4-mobile-account-menu button{min-height:43px;height:auto;padding:10px 11px;margin:0;text-align:left;border-radius:7px;box-shadow:none;background:white;display:block}
  #f4-direct-account-menu.f4-mobile-account-menu button[hidden]{display:none}
- #f4-direct-account-menu.f4-mobile-account-menu button[data-account-action="logout"]{color:#b42332;padding-top:11px}
+ #f4-direct-account-menu.f4-mobile-account-menu button[data-account-action="logout"]{color:var(--f4-color-red);padding-top:11px}
  #f4-direct-bar #f4-direct-avatar:not([hidden]){margin-right:3px}
  #f4-direct-bar #f4-mobile-menu:focus-visible{outline:2px solid var(--f4-nav);outline-offset:-2px}
 }
@@ -862,7 +862,7 @@ body #f4-direct-sidebar > button.f4-cms-menu-hidden{display:none}
 .f4-live-field input{width:100%;min-width:0;accent-color:#2451B8}
 .f4-live-field input[type=color]{height:32px;padding:2px}
 .f4-live-field small, .f4-live-note,.f4-live-notice{font-size:12px;color:#637087;margin:0}
-.f4-live-notice[data-error=true]{color:#b42318}
+.f4-live-notice[data-error=true]{color:var(--f4-color-red)}
 .f4-live-check{display:flex;align-items:center;gap:7px}
 .f4-live-check input{width:auto}
 .f4-live-studio [hidden],.f4-live-studio[data-minimized] .f4-live-controls,.f4-live-studio[data-preview] :is(.f4-live-fields,.f4-live-layers,.f4-live-check,select){display:none}

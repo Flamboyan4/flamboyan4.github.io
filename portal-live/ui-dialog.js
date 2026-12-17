@@ -34,7 +34,7 @@ style.textContent=`
 .f4-ui-dialog-cancel{background:#f5f7f7;color:#4b625c}
 .f4-ui-dialog-accept{background:#087f5b;border-color:#087f5b;color:white}
 .f4-ui-dialog[data-portal=superadmin] .f4-ui-dialog-accept{background:var(--f4-color-blue,#2451B8);border-color:var(--f4-color-blue,#2451B8)}
-.f4-ui-dialog[data-danger=true] .f4-ui-dialog-accept{background:var(--f4-color-red,#D43D32);border-color:var(--f4-color-red,#D43D32)}
+.f4-ui-dialog[data-danger=true] .f4-ui-dialog-accept{background:var(--f4-color-red);border-color:var(--f4-color-red)}
 .f4-ui-dialog button:focus-visible,.f4-ui-dialog input:focus-visible{outline:3px solid #99d6c0;outline-offset:2px}
 @media(max-width:500px){.f4-ui-dialog{padding:14px}.f4-ui-dialog-panel{padding:20px;border-radius:17px}.f4-ui-dialog-footer button{flex:1}}
 

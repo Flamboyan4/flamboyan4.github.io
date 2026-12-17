@@ -44,7 +44,7 @@
  #modal-edit .f4-book-edit-fields>div{min-width:0}
  #modal-edit .f4-book-edit-fields :is(.mdc-wrap,.custom-select-wrap,.f4-control-trigger,.field){margin:0;min-width:0;max-width:100%}
  #modal-edit .f4-book-edit-note,#modal-edit .f4-book-edit-status{margin:0;font-size:12px;line-height:1.4;color:#64748b}
- #modal-edit .f4-book-edit-status[data-state=error]{color:#b42332}
+ #modal-edit .f4-book-edit-status[data-state=error]{color:var(--f4-color-red)}
  #modal-edit .f4-book-edit-status[data-state=success]{color:#167349}
  #form-iuran .f4-iuran-settings-trigger{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;border:0;background:transparent;color:#2451B8;font-size:var(--f4-input-font,14px);font-weight:600;line-height:1.35;cursor:pointer}
  #form-iuran .f4-iuran-settings-trigger[hidden]{display:none}
@@ -196,7 +196,7 @@
  #tab-input .f4-book-resident-debts{width:100%;min-height:0;border-top:1px solid #E2E8F0;padding-top:12px;display:grid;gap:7px;align-content:start}
  #tab-input .f4-book-resident-debts h4{margin:0;font-size:13px;font-weight:700;color:#334155}
  #tab-input .f4-book-resident-debts strong{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
- #tab-input .f4-book-resident-debts strong[data-due="true"]{color:#be123c}
+ #tab-input .f4-book-resident-debts strong[data-due="true"]{color:var(--f4-color-red)}
  #tab-input .f4-book-resident-debts p{margin:0;min-height:28px;font-size:11px;line-height:1.35;color:#64748b}
  #tab-input #form-iuran.f4-book-iuran-grid :is(.f4-book-input-column,.f4-book-result-column)>*{min-width:0;margin:0}
  #tab-input #form-iuran.f4-book-iuran-grid>#save-status{grid-column:1/-1}
@@ -214,7 +214,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status[hidden]{display:none}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status[data-state="success"]{color:#167349}
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status[data-state="warning"]{color:#a35a12}
- #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status[data-state="error"]{color:#b42332}
+ #tab-input #form-iuran.f4-book-iuran-grid .f4-book-period-status[data-state="error"]{color:var(--f4-color-red)}
 
  #tab-input #form-iuran.f4-book-iuran-grid .f4-book-preview-heading{
   display:flex;align-items:center;justify-content:space-between;
@@ -662,8 +662,8 @@
 .f4-kas-sheet-option{display:flex;align-items:center;gap:12px;width:100%;min-height:49px;padding:11px 10px;text-align:left;border:0;border-radius:10px;background:transparent;color:#192B46;font-size:14px;font-weight:700;cursor:pointer}
 .f4-kas-sheet-option:hover,.f4-kas-sheet-option:focus-visible{background:#F7F9FC}
 .f4-kas-sheet-option svg{color:#2451B8}
-.f4-kas-sheet-option.is-danger{color:#bb303e}
-.f4-kas-sheet-option.is-danger svg{color:#bb303e}
+.f4-kas-sheet-option.is-danger{color:var(--f4-color-red)}
+.f4-kas-sheet-option.is-danger svg{color:var(--f4-color-red)}
 @media screen and (max-width:767px){
  /* Frame luar tetap. Isi dalam memakai divider, bukan banyak card bersarang. */
  #tab-riwayat>.mb-4{margin-bottom:7px}
@@ -791,7 +791,7 @@
   letter-spacing:-.25px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums
  }
  #tab-riwayat #history-kasumum-panel .f4-kas-entry-money.is-income{color:#087b56}
- #tab-riwayat #history-kasumum-panel .f4-kas-entry-money.is-expense{color:#c53943}
+ #tab-riwayat #history-kasumum-panel .f4-kas-entry-money.is-expense{color:var(--f4-color-red)}
  #tab-riwayat #history-kasumum-panel .f4-kas-more-button{
   display:grid;place-items:center;width:32px;height:28px;
   border:0;border-radius:7px;background:transparent;color:#2451B8;cursor:pointer
@@ -843,15 +843,15 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-payment-groups .bh-count span{font-size:11px;line-height:1.2;white-space:nowrap}
 @media(max-width:400px){.bh-payment-groups{gap:7px}.bh-arisan-group{padding-left:7px}.bh-counts{gap:3px}.bh-payment-groups .bh-count span{font-size:10px}}
 .bh-count{text-align:left;display:grid;gap:3px;min-width:0}.bh-count strong{font-size:29px;line-height:1.1;font-weight:750}.bh-count span{font-size:12px;color:#475569}
-.bh-count.settled strong,#tab-home .income{color:var(--f4-color-green,#07875E)}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:var(--f4-color-red,#D43D32)}
+.bh-count.settled strong,#tab-home .income{color:var(--f4-color-green,#07875E)}.bh-count.partial strong{color:#ba790c}.bh-count.unpaid strong,#tab-home .expense{color:var(--f4-color-red)}
 .bh-muted{font-size:12px;color:#475569;line-height:1.45;margin-top:10px}
 .bh-cash-actions,.bh-context-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.bh-cash-actions button,.bh-context-actions button{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:9px;padding:8px 11px;font-size:13px;font-weight:650}
-.bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:#fce9ec;color:#c43948}.bh-context-primary{background:#2451B8;color:white}.bh-context-secondary{background:white;color:#2451B8;border:1px solid #E2E8F0}
+.bh-cash-actions svg,.bh-context-actions svg{width:17px;height:17px}.bh-cash-in{background:#e5f6ee;color:#067955}.bh-cash-out{background:var(--f4-color-red-soft);color:var(--f4-color-red)}.bh-context-primary{background:#2451B8;color:white}.bh-context-secondary{background:white;color:#2451B8;border:1px solid #E2E8F0}
 .bh-list{color:#475569;font-size:13px;min-height:42px;display:grid;align-content:center}
 .bh-recent-row,.bh-task{width:100%;display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;text-align:left;padding:12px 0;border-bottom:1px solid #E2E8F0;min-width:0}
 .bh-recent-row:last-child,.bh-task:last-child{border:0}
 .bh-recent-icon,.bh-task-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#F2F6FF;color:#2451B8}
-.bh-recent-icon.income{background:transparent;color:#07875E}.bh-recent-icon.expense{background:transparent;color:#B92D25}
+.bh-recent-icon.income{background:transparent;color:#07875E}.bh-recent-icon.expense{background:transparent;color:var(--f4-color-red)}
 .bh-recent-icon svg,.bh-task-icon svg{width:20px;height:20px}.bh-recent-row>span:nth-child(2),.bh-task>span:nth-child(2){min-width:0;color:#192B46;font-size:13px;font-weight:600}
 .bh-recent-row>span:nth-child(2)>strong{display:block;font-size:13px;font-weight:650;overflow-wrap:anywhere}.bh-recent-row small,.bh-task small{display:block;font-size:11px;color:#475569;font-weight:400;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
 .bh-recent-row>strong{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.bh-task>svg{width:16px;height:16px;color:#64748B}
@@ -859,12 +859,12 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 .bh-due{margin-top:17px;padding-top:14px;border-top:1px solid #E2E8F0}
 .bh-due-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .bh-due-head h3{font-size:14px;font-weight:700;margin:0}
-.bh-due-total{text-align:right;min-width:0}.bh-due-total small{display:block;color:#475569;font-size:11px}.bh-due-total strong{display:block;color:#D43D32;font-size:16px;font-weight:700}
+.bh-due-total{text-align:right;min-width:0}.bh-due-total small{display:block;color:#475569;font-size:11px}.bh-due-total strong{display:block;color:var(--f4-color-red);font-size:16px;font-weight:700}
 .bh-due-list{min-width:0;font-size:13px;color:#475569}
 .bh-due-list.is-expanded{max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .bh-due-list.is-expanded::-webkit-scrollbar{display:none}
 .bh-due-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #E2E8F0}
-.bh-due-row:last-child{border-bottom:0}.bh-due-dot{width:7px;height:7px;border-radius:50%;background:#df4655}.bh-due-dot.partial{background:#e9ac2c}
+.bh-due-row:last-child{border-bottom:0}.bh-due-dot{width:7px;height:7px;border-radius:50%;background:var(--f4-color-red)}.bh-due-dot.partial{background:#e9ac2c}
 .bh-due-row>div{min-width:0}.bh-due-row>div>strong{display:block;font-size:13px;font-weight:650;color:#192B46;overflow-wrap:break-word}.bh-due-row small{display:block;color:#475569;font-size:11px;margin-top:3px}
 .bh-due-amount{color:#192B46;font-size:13px;white-space:nowrap;font-weight:650}
 .bh-due-pay{border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;color:#2451B8;font-size:12px;font-weight:650;min-height:34px;background:#fff}

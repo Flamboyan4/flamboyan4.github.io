@@ -35,7 +35,7 @@
 .f4g-previews figcaption{position:absolute;left:0;right:0;bottom:0;color:white;background:#192B46bd;font:600 10px system-ui;padding:5px;text-align:center}
 .f4g-note,.f4g-status{font:12px/1.5 system-ui;color:#697086;margin:0}
 .f4g-status[hidden]{display:none}
-.f4g-status.error{color:#b91c45}
+.f4g-status.error{color:var(--f4-color-red)}
 .f4g-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .f4g-row.end{justify-content:flex-end}
 .f4g-comment{display:flex;gap:9px;padding:10px 0;border-bottom:1px solid #E2E8F0}
@@ -327,7 +327,7 @@
 .f4-tag-row input[type="checkbox"]:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .f4-tag-row input[type="checkbox"]:focus-visible{outline:2px solid var(--f4-portal-primary,#2451B8);outline-offset:3px}
 .f4-tag-empty{padding:16px 3px;color:#64748B;text-align:center;font-size:12px}
-.f4-tag-feedback{flex:0 0 auto;margin:0;color:#a14545;font-size:12px;line-height:1.4}
+.f4-tag-feedback{flex:0 0 auto;margin:0;color:var(--f4-color-red);font-size:12px;line-height:1.4}
 .f4-tag-feedback:empty{display:none}
 .f4-tag-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;margin:4px -18px 0;padding:12px 18px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid #E2E8F0;background:#fff}
 .f4-tag-footer .f4g-btn{min-height:41px;padding:9px 16px;font-size:12px}
@@ -366,7 +366,7 @@
 .f4g-manage-menu{grid-column:1/-1;display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 0 3px}
 .f4g-manage-action.f4g-btn{min-height:34px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:9px;background:#faf9fd;color:#2451B8;font:600 11px system-ui}
 .f4g-manage-action.f4g-btn:hover{background:var(--f4-portal-soft,#F2F6FF)}
-.f4g-manage-action.danger.f4g-btn{color:#b34b5f;background:#fff8fa;border-color:#f4e3e9}
+.f4g-manage-action.danger.f4g-btn{color:var(--f4-color-red);background:#fff8fa;border-color:#f4e3e9}
 .f4g-manage-action.danger.f4g-btn:hover{background:#ffeef3}
 .f4g-manage-picker{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .f4g-manage-picker select{box-sizing:border-box;min-width:140px;max-width:280px;min-height:34px;padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#183575;font:var(--f4-input-font,14px) system-ui}
@@ -374,7 +374,7 @@
 .f4g-manage-report{display:grid;gap:5px;padding:13px 3px;border-bottom:1px solid #E2E8F0}
 .f4g-manage-report strong{font-size:13px;color:#192B46}
 .f4g-manage-report small,.f4g-manage-report p{margin:0;color:#475569;font-size:12px}
-.f4g-manage-status{flex:0 0 auto;margin:0;padding:0 18px;color:#b04b53;font:12px system-ui}
+.f4g-manage-status{flex:0 0 auto;margin:0;padding:0 18px;color:var(--f4-color-red);font:12px system-ui}
 .f4g-manage-status:empty{display:none}
 @media(max-width:720px){
  .f4g-overlay:has(.f4g-manage-modal){padding:0;align-items:flex-end}
