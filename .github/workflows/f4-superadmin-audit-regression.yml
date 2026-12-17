@@ -2,7 +2,7 @@ name: F4 Superadmin Audit Regression
 on:
   push:
     branches: [main]
-    paths: ['superadmin/index.html','portal-live/superadmin-content.js','portal-live/superadmin-editor.js','portal-live/ui-dialog.js','portal-live/treasury-center.js','.github/workflows/f4-superadmin-audit-regression.yml']
+    paths: ['superadmin/index.html','portal-live/superadmin-content.js','portal-live/superadmin-editor.js','portal-live/ui-dialog.js','portal-live/direct-shell.css','portal-live/treasury-center.js','.github/workflows/f4-superadmin-audit-regression.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
           try{
             await page.route('**/*',r=>r.abort());
             await page.setContent('<main><button id="origin">Open</button></main>');
+            await page.addStyleTag({content:read('portal-live/direct-shell.css')});
             await page.evaluate(source=>{
               const globals=new Proxy(window,{get:(t,p)=>p==='location'?{pathname:'/superadmin/'}:Reflect.get(t,p,t)});
               window.F4PortalRuntime={define:(id,factory)=>factory({window,globals,cleanup(){}})};
@@ -50,7 +51,7 @@ jobs:
               await page.waitForFunction(()=>window.result===true);
             }
             await page.evaluate(()=>{window.result='pending';window.f4UiDialog.confirm('Destructive',{danger:true}).then(x=>window.result=x)});
-            assert.equal(await page.locator('.f4-ui-dialog-accept').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(212, 61, 50)');
+            assert.equal(await page.locator('.f4-ui-dialog-accept').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(224, 9, 36)');
             await page.keyboard.press('Escape');await page.waitForFunction(()=>window.result===false);
             const source=read('portal-live/superadmin-content.js');
             const start=source.indexOf('function bankWeighingPage(){'),end=source.indexOf('function openEditor(',start);
