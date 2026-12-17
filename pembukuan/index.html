@@ -1,11 +1,11 @@
 <!doctype html>
 <!-- v6.20.1 EDIT CLEANUP PREDEPLOY -->
-<html lang="id" data-f4-shell="book" data-f4-release="20261217-finance-sync-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="book" data-f4-release="20261217-receipts-v2" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261217-finance-sync-v1">
+<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261217-receipts-v2">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261210-navigation-repair-v1">
-<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261217-finance-sync-v1">
+<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261217-receipts-v2">
 <link rel="preload" as="script" href="https://cdn.tailwindcss.com">
 <link rel="preload" as="script" href="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js">
 
@@ -1910,7 +1910,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261215-close-plain-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261217-finance-sync-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261217-receipts-v2">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261129-sheet-scroll-v123">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261215-close-plain-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261129-sheet-scroll-v123"></script>
@@ -2608,10 +2608,12 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
       <section id="iuran-quick-summary" class="iuran-quick-summary mb-3" aria-label="Rekap penerimaan iuran">
         <div class="iuran-quick-head"><div class="iuran-quick-title">Penerimaan Bulan Ini</div><div class="iq-header-total">Rp <strong id="iq-total">—</strong></div><span id="iq-receipt-range">—</span><span class="iuran-quick-note"></span></div>
         <div class="iq-recap-grid" aria-label="Penerimaan iuran, nominal dalam rupiah">
-          <div class="iq-amount-grid iq-method-grid" aria-label="Dompet penerimaan"><button type="button" class="iq-amount" data-iq-wallet="cash" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian Cash" disabled><span>Cash</span><strong id="iq-cash">—</strong></button><button type="button" class="iq-amount" data-iq-wallet="qris" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian QRIS" disabled><span>QRIS</span><strong id="iq-qris">—</strong></button><button type="button" class="iq-amount" data-iq-wallet="mandiri" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian Mandiri" disabled><span>Mandiri</span><strong id="iq-mandiri">—</strong></button></div>
+          <div class="iq-view" role="group" aria-label="Rincian penerimaan"><button type="button" data-iq-view="method" aria-pressed="true">Metode bayar</button><button type="button" data-iq-view="wallet" aria-pressed="false">Posisi dompet</button></div>
+          <div class="iq-amount-grid iq-method-grid" aria-label="Metode bayar"><button type="button" class="iq-amount" data-iq-wallet="cash" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian Cash" disabled><span>Cash</span><strong id="iq-cash">—</strong></button><button type="button" class="iq-amount" data-iq-wallet="qris" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian QRIS" disabled><span>QRIS</span><strong id="iq-qris">—</strong></button><button type="button" class="iq-amount" data-iq-wallet="mandiri" aria-expanded="false" aria-controls="iq-wallet-breakdown" title="Lihat rincian Mandiri" disabled><span>Mandiri</span><strong id="iq-mandiri">—</strong></button></div>
           <div class="iq-amount-grid iq-pos-grid" aria-label="Pos penerimaan"><div class="iq-amount"><span>Setoran RT</span><strong id="iq-rt">—</strong></div><div class="iq-amount"><span>Kebersihan</span><strong id="iq-cleaning">—</strong></div><div class="iq-amount"><span>Kas Lorong</span><strong id="iq-kas">—</strong></div><div class="iq-amount"><span>Arisan</span><strong id="iq-arisan">—</strong></div></div>
           <div class="iq-amount iq-extra-wallet" hidden data-iq-other-wallet><span>Metode lainnya</span><strong id="iq-other">—</strong></div>
         </div>
+        <p id="iq-wallet-note" hidden>Pembukuan menghitung QRIS dan Mandiri sebagai Cash hingga batas Batch Kas. Periksa mutasi bank untuk memastikan penarikan.</p>
         <p id="iq-data-note" class="iq-warning" role="status" hidden></p>
         <div id="iq-wallet-breakdown" class="iq-wallet-transactions" hidden><div class="iq-wallet-detail-head"><strong id="iq-wallet-heading"></strong><button type="button" data-iq-wallet-close>Tutup</button></div><ul id="iq-wallet-list" aria-label="Rincian penerimaan dompet"></ul></div>
         <details id="iq-similar-review" class="iq-wallet-transactions" hidden><summary>Periksa transaksi serupa</summary><p class="iq-warning">Cocokkan periode dan bukti pembayaran. Transaksi serupa belum tentu ganda.</p><ul id="iq-similar-list" aria-label="Transaksi serupa"></ul></details>
@@ -2771,7 +2773,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261217-finance-sync-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261217-receipts-v2"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261210-kas-receipts-v1"></script>
 
@@ -3574,7 +3576,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261210-kas-receipts-v1"></script>
-<script src="/portal-live/direct-shell.js?v=20261217-finance-sync-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
+<script src="/portal-live/direct-shell.js?v=20261217-receipts-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
   body .mdc-wrap{

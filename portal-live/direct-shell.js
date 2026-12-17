@@ -1808,6 +1808,11 @@ makePortalSide();
  }
  function sync(){
   queued=false;html.dataset.f4SidebarMode=mode;
+  const drawer=document.getElementById('side-drawer');
+  if(drawer){
+   const hidden=String(!media.matches&&!drawer.classList.contains('open'));
+   if(drawer.getAttribute('aria-hidden')!==hidden)drawer.setAttribute('aria-hidden',hidden);
+  }
   if(accountMenuAnchor&&mobileFrame.matches&&!accountMenuAnchor.isConnected)closeAccountMenu();
   if(!media.matches){
    hideTip();document.querySelectorAll('.f4-premium-sidebar-toggle').forEach(n=>n.remove());

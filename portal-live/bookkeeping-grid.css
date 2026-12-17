@@ -357,6 +357,12 @@
  #iuran-quick-summary .iuran-quick-head>:is(.iuran-quick-note,#f4-book-unpaid-toggle){grid-column:4;grid-row:1;justify-self:end}
  #iuran-quick-summary .iq-recap-grid{border:1px solid #DCE3EC;border-radius:8px;overflow:hidden;background:#fff;min-width:0}
  #iuran-quick-summary .iq-amount-grid{display:grid;min-width:0}
+ #iuran-quick-summary .iq-view{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #DCE3EC}
+ #iuran-quick-summary .iq-view button{background:#fff;border:0;border-bottom:2px solid transparent;color:#495D77;font:inherit;font-weight:650;font-size:13px;min-height:36px;cursor:pointer}
+ #iuran-quick-summary .iq-view button[aria-pressed="true"]{color:#184CAE;border-bottom-color:#2451B8;background:#F0F6FF}
+ #iuran-quick-summary .iq-view button:disabled{color:#64748B;cursor:default}
+ #iuran-quick-summary .iq-view button:focus-visible{outline:2px solid #2451B8;outline-offset:-3px}
+ #iuran-quick-summary #iq-wallet-note{color:#475569;font-size:12px;line-height:1.45;margin:7px 0 0}
  #iuran-quick-summary .iq-method-grid{grid-template-columns:repeat(3,minmax(0,1fr));background:#F7F9FC}
  #iuran-quick-summary .iq-pos-grid{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #B8C6D6}
  #iuran-quick-summary .iq-amount{display:grid;align-content:center;gap:3px;min-width:0;padding:6px 9px;box-sizing:border-box;line-height:1.2}

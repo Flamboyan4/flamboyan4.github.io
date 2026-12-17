@@ -996,7 +996,7 @@ function ensureWeighingSchedule(home){
 }
 function f4PrivateShort(n,mode){
  const value=__f4.globals.Math.max(0,(0,__f4.globals.Number)(n)||0);
- const fmt=x=>x.toLocaleString("id-ID",{maximumFractionDigits:1});
+ const fmt=x=>x.toLocaleString("id-ID",{maximumFractionDigits:mode==="kg"?3:1});
  if(mode==="rp"){
   if(value>=1000000)return fmt(value/1000000)+" jt";
   if(value>=1000)return fmt(value/1000)+" rb";

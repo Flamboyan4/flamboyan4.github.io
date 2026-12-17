@@ -926,7 +926,7 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
     if(split>amount)return null;
     matrix.unallocated[w]+=amount-split;walletTotals[w]+=amount;allocationWallets[w]+=split;
     allocated+=split;received+=amount;count++;
-    transactions[w].push({date:String(row.tanggalIso||row.tanggal||'').slice(0,10),name:row.nama||'—',amount});
+    transactions[w].push(receipt);
   }
   const sum=k=>wallets.reduce((n,w)=>n+matrix[k][w],0);
   // Compare with a fresh, date-filtered server allocation sum before displaying a reconciliation.
@@ -934,6 +934,7 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
      sum('rt')+sum('cleaning')!==Number(t.setoranRT)||sum('kas')!==Number(t.kasLorong)||sum('arisan')!==Number(t.arisan))return null;
   // Wallet position is independent of contribution allocations and original receipt methods.
   // Verify the entire receipt by ID, amount and method; transfer it once, never per allocation.
+  const methodTotals={...walletTotals},methodRows={...transactions};
   const booked=server.bookedReceiptPayments,bookedIds=new Set();
   const validTransfer=Array.isArray(booked)&&booked.every(item=>{
     const id=String(item?.id||''),receipt=receipts.get(id);
@@ -954,7 +955,7 @@ function f4RebuildQuickSummaryFromPaymentAllocations(server){
       transactions[w].push({date:receipt.date,name:receipt.name,amount:receipt.amount,method:receipt.method,booked:bookedIds.has(receipt.id)});
     }
   }
-  return {matrix,walletTotals:validTransfer?walletTotals:null,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
+  return {matrix,methodTotals,methodRows,walletTotals:validTransfer?walletTotals:null,transactions,received,count,unallocated:sum('unallocated'),other:sum('other'),
     totals:{rt:sum('rt'),cleaning:sum('cleaning'),kas:sum('kas'),arisan:sum('arisan')}};
 }
 // Review only: same payer, receipt date, method and amount are not proof of duplication.
@@ -999,7 +1000,7 @@ function f4RenderSimilarIuran(box,bounds){
     }
   }
 }
-function f4RenderWalletBreakdown(box,v){
+function f4RenderWalletBreakdown(box,v,position){
  const doc=__f4.globals.document,panel=doc.getElementById('iq-wallet-breakdown'),list=doc.getElementById('iq-wallet-list'),heading=doc.getElementById('iq-wallet-heading');
  if(!panel||!list||!heading)return;
  const controls=[...box.querySelectorAll('[data-iq-wallet]')],labels={cash:'Cash',qris:'QRIS',mandiri:'Mandiri'};
@@ -1012,10 +1013,10 @@ function f4RenderWalletBreakdown(box,v){
   list.replaceChildren();
   for(const row of rows){
    const li=doc.createElement('li'),copy=doc.createElement('span'),name=doc.createElement('strong'),meta=doc.createElement('small'),amount=doc.createElement('b');
-   name.textContent=row.name;meta.textContent=[histDate(row.date),row.method,row.booked?'Sudah dibukukan':'Belum terkait batch'].filter(Boolean).join(' · ');
+   name.textContent=row.name;meta.textContent=[histDate(row.date),row.method,position?(row.booked?'Dalam batas pembukuan':'Di luar batas pembukuan'):''].filter(Boolean).join(' · ');
    amount.textContent=rupiah(row.amount);copy.append(name,meta);li.append(copy,amount);list.append(li);
   }
-  if(!rows.length){const li=doc.createElement('li');li.textContent='Tidak ada penerimaan di dompet ini.';list.append(li)}
+  if(!rows.length){const li=doc.createElement('li');li.textContent=position?'Tidak ada penerimaan di dompet ini.':'Tidak ada pembayaran dengan metode ini.';list.append(li)}
   for(const b of controls)b.setAttribute('aria-expanded',String(b.dataset.iqWallet===w));
  };
  for(const button of controls){
@@ -1049,9 +1050,27 @@ function renderIuranQuickSummary(data){
   if(title)title.textContent=period?.level==='month'&&period.from===active&&period.to===active?'Penerimaan Bulan Ini':'Penerimaan Periode';
   put('iq-total',v?.received);
   for(const [key,id] of [['rt','iq-rt'],['cleaning','iq-cleaning'],['kas','iq-kas'],['arisan','iq-arisan']])put(id,v?.totals[key]);
-  for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,v?.walletTotals?.[w]);
-  for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!v?.walletTotals?.other;
-  f4RenderWalletBreakdown(box,v);
+  // Payment methods remain unchanged when a Kas Lorong batch closes a period.
+  const views=box.querySelectorAll('[data-iq-view]'),grid=box.querySelector('.iq-method-grid');
+  const showView=position=>{
+    const selected=position?'wallet':'method',values=position?v?.walletTotals:v?.methodTotals;
+    box.dataset.receiptView=selected;
+    for(const b of views){
+      b.setAttribute('aria-pressed',String(b.dataset.iqView===selected));
+      b.disabled=b.dataset.iqView==='wallet'&&!v?.walletTotals;
+    }
+    if(grid)grid.setAttribute('aria-label',position?'Posisi dompet':'Metode bayar');
+    const info=doc.getElementById('iq-wallet-note');if(info)info.hidden=!position;
+    for(const w of ['cash','qris','mandiri','other'])put('iq-'+w,values?.[w]);
+    for(const e of box.querySelectorAll('[data-iq-other-wallet]'))e.hidden=!values?.other;
+    f4RenderWalletBreakdown(box,position?v:{walletTotals:values,transactions:v?.methodRows},position);
+  };
+  for(const b of views)b.onclick=()=>{
+    if(b.dataset.iqView===box.dataset.receiptView)return;
+    box.querySelector('[data-iq-wallet-close]')?.click();
+    showView(b.dataset.iqView==='wallet');
+  };
+  showView(box.dataset.receiptView==='wallet'&&!!v?.walletTotals);
   f4RenderSimilarIuran(box,bounds);
   const note=doc.getElementById('iq-data-note');if(note){
     note.hidden=!!v&&!!v.walletTotals&&!v.other&&!v.unallocated;
@@ -2285,8 +2304,8 @@ function renderLaporanTahunan(d){
     const warning=__f4.globals.document.createElement('span');
     warning.style.cssText='display:block;margin-top:5px;font-weight:700;color:#9a3412;font-size:11px';
     const gap=d.pembayaranTanpaRelasiJurnal||{};
-    warning.textContent='REKAP SEMENTARA • Belum merupakan saldo final atau Tutup Buku.'
-       +((0,__f4.globals.Number)(gap.jumlah||0)>0?' '+gap.jumlah+' pembayaran iuran senilai '+rupiah(gap.nominalRp||0)+' belum memiliki relasi otomatis ke jurnal kas; belum tentu belum dibukukan.':'');
+    warning.textContent='Rekap sementara berdasarkan jurnal kas aktif.'
+       +((0,__f4.globals.Number)(gap.jumlah||0)>0?' '+gap.jumlah+' pembayaran iuran senilai '+rupiah(gap.nominalRp||0)+' belum tertaut langsung ke jurnal kas. Periksa Batch Kas untuk mencegah pencatatan ganda.':'');
     annualCaption.appendChild(warning);
   }set('rep-tahunan-awal',rupiah(r.saldoAwal||0));set('rep-tahunan-masuk',rupiah(r.pemasukan||0));set('rep-tahunan-keluar',rupiah(r.pengeluaran||0));set('rep-tahunan-net',rupiah(r.saldoPeriode||0));set('rep-tahunan-akhir',rupiah(r.saldoAkhir||0));set('rep-tahunan-rt',rupiah(r.totalSetoranRT||0));set('rep-tahunan-arisan',rupiah(r.totalArisan||0));set('rep-tahunan-denda',rupiah(r.totalDendaMasuk||0));set('rep-tahunan-pinjaman',rupiah(r.sisaPinjaman||0));set('rep-tahunan-talangan',rupiah(r.sisaTalangan||0));
   const tb=__f4.globals.document.getElementById('report-tahunan-tbody');if(tb)tb.innerHTML=(d.bulanan||[]).map(x=>`<tr><td class="p-2">${esc(x.namaBulan||'-')}</td><td class="p-2 text-right">${rupiah(x.pemasukan||0)}</td><td class="p-2 text-right">${rupiah(x.pengeluaran||0)}</td><td class="p-2 text-right ${(0,__f4.globals.Number)(x.saldoPeriode||0)<0?'text-red-600':'text-emerald-700'}">${rupiah(x.saldoPeriode||0)}</td><td class="p-2 text-right">${rupiah(x.setoranRT||0)}</td><td class="p-2 text-right">${rupiah(x.arisan||0)}</td><td class="p-2 text-right">${rupiah(x.dendaMasuk||0)}</td></tr>`).join('');
@@ -2427,7 +2446,7 @@ function printLaporan(){
 }
 
 function bukaMenu(){__f4.globals.document.querySelectorAll('.custom-select-wrap.open').forEach(x=>x.classList.remove('open'));const d=__f4.globals.document.getElementById('side-drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');__f4.globals.document.body.style.overflow='hidden';__f4.globals.lucide.createIcons()}
-function tutupMenu(){const d=__f4.globals.document.getElementById('side-drawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');__f4.globals.document.body.style.overflow=''}
+function tutupMenu(){const d=__f4.globals.document.getElementById('side-drawer');d.classList.remove('open');d.setAttribute('aria-hidden',String(!__f4.window.matchMedia('(min-width:1024px)').matches));__f4.globals.document.body.style.overflow=''}
 
 
 /* Beranda operasional: hanya pembacaan sumber resmi, tanpa transaksi baru. */

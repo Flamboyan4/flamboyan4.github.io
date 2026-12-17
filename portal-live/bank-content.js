@@ -2998,7 +2998,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(n>=1000)return new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(n/1000)+' rb';
       return new __f4.globals.Intl.NumberFormat('id-ID').format(n);
     }
-    return new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(n);
+    return new __f4.globals.Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(n);
   }
   function f4DevTodayWib(){
     const parts=new __f4.globals.Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new __f4.globals.Date());
