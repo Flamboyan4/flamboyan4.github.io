@@ -81,6 +81,54 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
     });
     __f4.cleanup(()=>{if(isModalOpenStack)closeModalDocRapat(true)});
 
+
+    // Cap the exported print spacing using the resolved source styles so
+    // centered titles, right-aligned numbers, hierarchy and hanging markers survive.
+    function compactMeetingParagraphs(doc){
+      const view=doc.defaultView;
+      const limit=(value,max)=>Math.min(max,Math.max(0,parseFloat(value)||0))+'px';
+      const isBlank=node=>node?.tagName==='P'&&!node.textContent.trim()&&!node.querySelector('img,svg,hr,table');
+      const entries=[...doc.body.querySelectorAll('p,h1,h2,h3,h4,h5,h6,ul,ol,li,td,th')].map(node=>{
+        const style=view.getComputedStyle(node);
+        return {node,align:style.textAlign,mt:style.marginTop,mb:style.marginBottom,ml:style.marginLeft,mr:style.marginRight,
+          pt:style.paddingTop,pb:style.paddingBottom,pl:style.paddingLeft,pr:style.paddingRight,indent:style.textIndent};
+      });
+      for(const {node,align,mt,mb,ml,mr,pt,pb,pl,pr,indent} of entries){
+        const tag=node.tagName, style=node.style, inCell=!!node.closest('td,th');
+        if(align==='justify')style.textAlign='left';
+        if(tag==='TD'||tag==='TH'){
+          style.paddingTop=limit(pt,6);style.paddingBottom=limit(pb,6);
+          style.paddingLeft=limit(pl,7);style.paddingRight=limit(pr,7);
+          continue;
+        }
+        if(tag==='UL'||tag==='OL'){
+          style.marginTop=limit(mt,5);style.marginBottom=limit(mb,5);
+          style.marginLeft=limit(ml,10);style.marginRight=limit(mr,6);
+          style.paddingLeft=limit(pl,18);style.paddingRight=limit(pr,5);
+          continue;
+        }
+        if(isBlank(node)){
+          style.margin='0';style.padding='0';style.height=inCell?'0px':'6px';
+          style.minHeight='0';style.lineHeight='0';style.overflow='hidden';
+          if(inCell||isBlank(node.previousElementSibling))style.display='none';
+          continue;
+        }
+        const heading=/^H[1-6]$/.test(tag), list=tag==='LI';
+        style.marginTop=limit(mt,inCell?0:heading?12:5);
+        style.marginBottom=limit(mb,inCell?0:heading?6:5);
+        style.paddingTop=limit(pt,inCell?0:heading?10:5);
+        style.paddingBottom=limit(pb,inCell?0:5);
+        style.marginLeft=limit(ml,inCell?0:list?26:12);
+        style.marginRight=limit(mr,inCell?0:8);
+        style.paddingLeft=limit(pl,inCell?0:list?4:6);
+        style.paddingRight=limit(pr,inCell?0:6);
+        const originalIndent=parseFloat(indent)||0;
+        // Keep Google Docs' hanging list labels within the document gutter.
+        style.textIndent=(list?Math.max(-Math.min(24,parseFloat(style.marginLeft)+parseFloat(style.paddingLeft)),Math.min(8,originalIndent)):Math.min(inCell?0:12,Math.max(0,originalIndent)))+'px';
+        style.lineHeight=inCell?'1.3':heading?'1.3':'1.4';
+      }
+    }
+
     function openModalDocRapat(rapatId, isFromHash = false) {
       const rapatItem = globalRapatData.find(item => item.id === rapatId || item.recordId === rapatId);
       if (!rapatItem) return;
@@ -119,8 +167,8 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
       const docId=host==='docs.google.com'?extractGoogleDocId(rawUrl):null;
       const driveFileId=host==='drive.google.com'?extractDriveFileId(rawUrl):null;
 
-      // Google Docs: use Google's native read-only page preview, just like PDF.
-      // Do not export/rebuild HTML; preserve the original document layout.
+      // Google Docs: preserve the native page preview on desktop. The phone
+      // reader adapts only the exported document's layout, not its content.
       if (docId) {
         const embedDocUrl = 'https://docs.google.com/document/d/' + (0,__f4.globals.encodeURIComponent)(docId) + '/preview';
         const body = __f4.globals.document.getElementById('modal-rapat-body');
@@ -134,8 +182,7 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
         body.replaceChildren(container);
         body.scrollTop = 0;
         body.scrollLeft = 0;
-        // Native preview on PC/PDF stays unchanged. On phones, the Google
-        // HTML export permits image sizing; the native cross-origin iframe does not.
+        // Use the existing native preview as a fallback if the export fails.
         if(__f4.window.matchMedia('(max-width: 640px)').matches){
           const fetchUrl='https://docs.google.com/feeds/download/documents/export/Export?id='+ (0,__f4.globals.encodeURIComponent)(docId)+'&exportFormat=html';
           (0,__f4.globals.fetch)(fetchUrl,{cache:'no-store',credentials:'omit'})
@@ -144,33 +191,54 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
               if(!iframe.isConnected||currentActiveRapatId!==rapatItem.id||!isModalOpenStack)return;
               const doc=new __f4.globals.DOMParser().parseFromString(html,'text/html');
               const images=[...doc.body.querySelectorAll('img')];
-              if(!images.length||doc.querySelector('form[action*="accounts.google.com"]'))return;
-              // Preserve every original paragraph, table, class and text style.
-              // Remove only the fixed geometry of image-only wrappers.
-              for(const img of images){
-                img.setAttribute('data-f4-meeting-photo','');
-                let wrapper=img.parentElement;
-                while(wrapper&&wrapper!==doc.body&&['SPAN','DIV'].includes(wrapper.tagName)&&wrapper.querySelectorAll('img').length===1&&!wrapper.textContent.trim()&&!wrapper.querySelector('table')){
-                  wrapper.setAttribute('data-f4-meeting-photo-wrap','');
-                  wrapper=wrapper.parentElement;
-                }
-              }
+              if((!doc.body.textContent.trim()&&!images.length)||doc.querySelector('form[action*="accounts.google.com"]'))return;
+              // Keep original colors, text styles, headings, tables and photo
+              // proportions; remove fixed print geometry from the phone copy.
               let viewport=doc.querySelector('meta[name="viewport"]');
               if(!viewport){viewport=doc.createElement('meta');viewport.name='viewport';doc.head.prepend(viewport)}
               viewport.content='width=device-width,initial-scale=1';
-              // One mobile sizing stylesheet; do not rebuild tables, reset
-              // typography, enlarge small photos or scale the whole iframe.
+              Object.assign(doc.body.style,{boxSizing:'border-box',width:'auto',maxWidth:'100%',margin:'0',padding:'14px 16px 24px',overflowWrap:'break-word'});
+              doc.documentElement.style.setProperty('-webkit-text-size-adjust','100%');
+              doc.documentElement.style.setProperty('text-size-adjust','100%');
+              for(const img of images){
+                Object.assign(img.style,{maxWidth:'min(300px, 100%)',height:'auto',objectFit:'contain'});
+                let wrapper=img.parentElement;
+                while(wrapper&&wrapper!==doc.body&&['SPAN','DIV'].includes(wrapper.tagName)&&wrapper.querySelectorAll('img').length===1&&!wrapper.textContent.trim()&&!wrapper.querySelector('table')){
+                  Object.assign(wrapper.style,{maxWidth:'min(300px, 100%)',height:'auto',overflow:'visible',boxSizing:'border-box'});
+                  wrapper=wrapper.parentElement;
+                }
+              }
+              for(const table of doc.body.querySelectorAll('table')){
+                const wrap=doc.createElement('div');
+                Object.assign(wrap.style,{maxWidth:'100%',overflowX:'auto',margin:'6px 0'});
+                table.before(wrap);wrap.appendChild(table);
+                Object.assign(table.style,{width:'100%',maxWidth:'100%',margin:'0',borderCollapse:'collapse',tableLayout:'auto'});
+                for(const cell of table.querySelectorAll('td,th')){
+                  Object.assign(cell.style,{width:'auto',maxWidth:'none',minWidth:'0',boxSizing:'border-box',overflowWrap:'anywhere'});
+                }
+                for(const col of table.querySelectorAll('col'))col.style.width='auto';
+              }
+              // Collapse repeated manual spaces/tabs used for print alignment;
+              // leave words, highlights, links and list markers intact.
+              const walker=doc.createTreeWalker(doc.body,4);
+              while(walker.nextNode()){
+                const node=walker.currentNode, parent=node.parentElement;
+                if(parent?.closest('p,li,h1,h2,h3,h4,h5,h6,td,th')&&!parent.closest('pre,code,style,script')){
+                  node.nodeValue=node.nodeValue.replace(/[ \t\u00a0]{2,}/g,' ').replace(/\t/g,' ');
+                }
+              }
               const style=doc.createElement('style');
-              style.id='f4-meeting-photo-bounds';
-              style.textContent=`
-                body {box-sizing:border-box;max-width:100% !important;width:auto !important;margin-inline:auto !important;padding-inline:16px !important}
-                [data-f4-meeting-photo-wrap] {max-width:min(300px,100%,calc(100vw - 32px)) !important;height:auto !important;overflow:visible !important;box-sizing:border-box}
-                img[data-f4-meeting-photo] {max-width:min(300px,100%,calc(100vw - 32px)) !important;height:auto !important;object-fit:contain}
-              `;
+              style.id='f4-meeting-mobile-reader';
+              style.textContent='html,body,body *{scrollbar-width:none} ::-webkit-scrollbar{display:none}';
               doc.head.appendChild(style);
               const mobile=__f4.globals.document.createElement('iframe');
               mobile.title=iframe.title;mobile.className=iframe.className;
               mobile.setAttribute('sandbox','allow-same-origin');
+              mobile.addEventListener('load',()=>{
+                const rendered=mobile.contentDocument;
+                if(!mobile.isConnected||!rendered?.body)return;
+                compactMeetingParagraphs(rendered);
+              },{once:true});
               mobile.srcdoc='<!doctype html>\n'+doc.documentElement.outerHTML;
               container.replaceChildren(mobile);
             }).catch(()=>{/* Preserve native preview when export is unavailable. */});
