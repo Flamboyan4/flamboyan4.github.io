@@ -82,50 +82,80 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
     __f4.cleanup(()=>{if(isModalOpenStack)closeModalDocRapat(true)});
 
 
-    // Cap the exported print spacing using the resolved source styles so
-    // centered titles, right-aligned numbers, hierarchy and hanging markers survive.
+    // Use the document's actual hierarchy and vertical spacing, with a compact
+    // but readable mobile rhythm. Combine margins/padding rather than stacking them.
     function compactMeetingParagraphs(doc){
       const view=doc.defaultView;
-      const limit=(value,max)=>Math.min(max,Math.max(0,parseFloat(value)||0))+'px';
+      const px=value=>Math.max(0,parseFloat(value)||0);
+      const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+      const limit=(value,max)=>clamp(px(value),0,max)+'px';
       const isBlank=node=>node?.tagName==='P'&&!node.textContent.trim()&&!node.querySelector('img,svg,hr,table');
+      const allBold=node=>{
+        const walker=doc.createTreeWalker(node,4);
+        let found=false;
+        while(walker.nextNode()){
+          const text=walker.currentNode;
+          if(!text.nodeValue.trim())continue;
+          found=true;
+          const weight=view.getComputedStyle(text.parentElement).fontWeight;
+          if(!(weight==='bold'||Number(weight)>=600))return false;
+        }
+        return found;
+      };
       const entries=[...doc.body.querySelectorAll('p,h1,h2,h3,h4,h5,h6,ul,ol,li,td,th')].map(node=>{
-        const style=view.getComputedStyle(node);
-        return {node,align:style.textAlign,mt:style.marginTop,mb:style.marginBottom,ml:style.marginLeft,mr:style.marginRight,
-          pt:style.paddingTop,pb:style.paddingBottom,pl:style.paddingLeft,pr:style.paddingRight,indent:style.textIndent};
+        const s=view.getComputedStyle(node);
+        const top=px(s.marginTop)+px(s.paddingTop),bottom=px(s.marginBottom)+px(s.paddingBottom);
+        const inCell=!!node.closest('td,th'),inList=!!node.closest('li');
+        const heading=/^H[1-6]$/.test(node.tagName)||
+          (node.tagName==='P'&&!inCell&&!inList&&s.textAlign!=='center'&&top>=6&&allBold(node));
+        return {node,align:s.textAlign,top,bottom,ml:s.marginLeft,mr:s.marginRight,
+          pl:s.paddingLeft,pr:s.paddingRight,indent:s.textIndent,inCell,inList,heading};
       });
-      for(const {node,align,mt,mb,ml,mr,pt,pb,pl,pr,indent} of entries){
-        const tag=node.tagName, style=node.style, inCell=!!node.closest('td,th');
+      for(const {node,align,top,bottom,ml,mr,pl,pr,indent,inCell,inList,heading} of entries){
+        const tag=node.tagName,style=node.style;
         if(align==='justify')style.textAlign='left';
         if(tag==='TD'||tag==='TH'){
-          style.paddingTop=limit(pt,6);style.paddingBottom=limit(pb,6);
+          style.paddingTop=clamp(top,4,7)+'px';style.paddingBottom=clamp(bottom,4,7)+'px';
           style.paddingLeft=limit(pl,7);style.paddingRight=limit(pr,7);
+          style.lineHeight='1.2';
           continue;
         }
         if(tag==='UL'||tag==='OL'){
-          style.marginTop=limit(mt,5);style.marginBottom=limit(mb,5);
+          style.marginTop='0';style.marginBottom='0';
+          style.paddingTop=clamp(top,0,4)+'px';style.paddingBottom=clamp(bottom,0,4)+'px';
           style.marginLeft=limit(ml,10);style.marginRight=limit(mr,6);
           style.paddingLeft=limit(pl,18);style.paddingRight=limit(pr,5);
           continue;
         }
         if(isBlank(node)){
-          style.margin='0';style.padding='0';style.height=inCell?'0px':'6px';
+          style.margin='0';style.padding='0';style.height=inCell?'0px':'8px';
           style.minHeight='0';style.lineHeight='0';style.overflow='hidden';
           if(inCell||isBlank(node.previousElementSibling))style.display='none';
           continue;
         }
-        const heading=/^H[1-6]$/.test(tag), list=tag==='LI';
-        style.marginTop=limit(mt,inCell?0:heading?12:5);
-        style.marginBottom=limit(mb,inCell?0:heading?6:5);
-        style.paddingTop=limit(pt,inCell?0:heading?10:5);
-        style.paddingBottom=limit(pb,inCell?0:5);
+        const list=tag==='LI',listParagraph=inList&&!list,centered=align==='center';
+        style.marginTop='0';style.marginBottom='0';
+        // Preserve the original distinction between body, headings and points.
+        // Within table cells and list children the parent owns the spacing.
+        let before,after;
+        if(inCell||listParagraph){before=0;after=0}
+        else if(heading){before=clamp(top,10,14);after=clamp(bottom,4,7)}
+        else if(list){before=clamp(top,0,3);after=clamp(bottom,4,6)}
+        else if(centered){before=clamp(top,0,8);after=clamp(bottom,0,6)}
+        else {before=clamp(top,0,8);after=clamp(bottom,4,6)}
+        style.paddingTop=before+'px';style.paddingBottom=after+'px';
         style.marginLeft=limit(ml,inCell?0:list?26:12);
         style.marginRight=limit(mr,inCell?0:8);
         style.paddingLeft=limit(pl,inCell?0:list?4:6);
         style.paddingRight=limit(pr,inCell?0:6);
         const originalIndent=parseFloat(indent)||0;
-        // Keep Google Docs' hanging list labels within the document gutter.
         style.textIndent=(list?Math.max(-Math.min(24,parseFloat(style.marginLeft)+parseFloat(style.paddingLeft)),Math.min(8,originalIndent)):Math.min(inCell?0:12,Math.max(0,originalIndent)))+'px';
-        style.lineHeight=inCell?'1.3':heading?'1.3':'1.4';
+        style.lineHeight=inCell||heading?'1.2':'1.25';
+      }
+      // Inline runs can carry another line-height copied from Docs. Prevent
+      // those runs from inflating a line without changing font, color or emphasis.
+      for(const node of doc.body.querySelectorAll('p span,li span,h1 span,h2 span,h3 span,h4 span,h5 span,h6 span,p a,li a,p b,p strong,p em,p i')){
+        if(!node.querySelector('img,svg')&&view.getComputedStyle(node).display==='inline')node.style.lineHeight='inherit';
       }
     }
 
