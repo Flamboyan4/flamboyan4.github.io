@@ -188,3 +188,7 @@ WAJIB — 15 Desember 2026: setiap ikon silang (X) untuk menutup atau membatalka
 
 ## Koreksi merah antarmuka — 18 Desember 2026
 Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat ini memakai #E00924 untuk pengeluaran, kesalahan, notifikasi merah dan aksi hapus. Gunakan token merah bersama di portal dan --negative di Keuangan Pribadi. Pertahankan warna peringatan, kategori grafik, logo dan dokumen cetak.
+
+## 20 Desember 2026 — Tampilan aplikasi HP (PWA)
+- Disetujui: satu PWA Flamboyan 4 dengan display `standalone`, ikon resmi dan ruang layar tanpa toolbar browser saat dibuka dari layar utama. URL/route tetap, menu bawah dan navbar SPA tetap permanen, mengikuti viewport dinamis Android dan safe area standalone yang sudah dimiliki shell. Jangan memaksa fullscreen dari browser atau mengubah navigasi menjadi menu yang hilang saat scroll.
+- Mode browser tetap tersedia. Pemasangan memakai menu browser, tanpa banner atau kontrol duplikat. Akses online tetap diperlukan; jangan menambahkan service worker/cache offline untuk halaman/data warga, keuangan, atau autentikasi hanya demi pemasangan PWA.
