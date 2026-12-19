@@ -122,7 +122,7 @@ try{
  await reports.evaluate(src=>{
   const __f4={globals:{document,Number}};
   const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID'),esc=s=>String(s??''),histDate=s=>s==='2026-12-01'?'1 Des 2026':s==='2026-12-31'?'31 Des 2026':s;
-  const f4CashHumanTitle=x=>x.keterangan,f4SystemIdDetails=()=>'',f4KasRefreshMonthlyRecap=()=>{};
+  const f4CashHumanTitle=x=>x.keterangan,f4SystemIdDetails=()=>'<details class="f4-trans-ref"><summary>Detail pencatatan</summary></details>',f4KasRefreshMonthlyRecap=()=>{};
   eval(src+'\nrenderLaporanKas({labelPeriode:"2026-12-01 s.d. 2026-12-31",ringkasan:{saldoAwal:1481500,debit:300000,kredit:150000,saldoPeriode:150000,saldoAkhir:1631500},rows:[{tanggal:"2026-12-01",keterangan:"Iuran Kas Warga",debit:300000,kredit:0},{tanggal:"2026-12-31",keterangan:"Bantuan warga",debit:0,kredit:150000}]});');
  },bookCode.slice(bookCode.indexOf('function f4KasSignedNet'),bookCode.indexOf('/* Rekap per bulan dari jurnal')));
  assert.match(await reports.locator('#report-kas-subtitle').textContent(),/1 Des 2026 s.d. 31 Des 2026/);
@@ -131,6 +131,7 @@ try{
  assert.equal(await reports.locator('#report-kas-title').isVisible(),false);
  assert.equal(await reports.locator('#rep-kas-akhir').textContent(),'Rp 1.631.500');
  assert.equal(await reports.locator('#report-kas-tbody tr').count(),2);
+ assert.equal(await reports.locator('#report-kas-tbody .f4-trans-ref').count(),0);
  assert.equal(await reports.locator('#report-kas-tbody tr').first().locator('td').count(),6);
  for(const width of [320,360,390,430]){
   await reports.setViewportSize({width,height:844});
@@ -164,5 +165,66 @@ try{
  assert.equal(await reports.locator('#report-kas-title').isVisible(),true);
  assert.equal(await reports.locator('.report-mobile-title').isVisible(),false);
  console.log('Pembukuan reports: actual report markup, mobile saldo layout/ledger, all six other tables scroll, no duplicate mobile transaction CTA, desktop and print heading retained.');
+ await reports.emulateMedia({media:'screen'});
+ await reports.setViewportSize({width:390,height:844});
+ const inlineCode=readFileSync('portal-live/book-inline.js','utf8');
+ const inlineStart=inlineCode.indexOf('window.F4PortalRuntime.define("/pembukuan/index.html#inline-11"');
+ const inlineEnd=inlineCode.indexOf('/* Original portal source',inlineStart);
+ await reports.evaluate(({html,renderer,action,inline,sheet})=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  document.querySelector('#tab-laporan').classList.add('hidden');
+  const historyPanel=document.querySelector('#tab-riwayat');historyPanel.classList.remove('hidden');
+  historyPanel.querySelector('#history-kasumum-panel').classList.add('hidden');
+  const iuran=document.importNode(doc.querySelector('#history-iuran-panel'),true);historyPanel.append(iuran);
+  const filter=iuran.querySelector('#filter-riwayat');filter.value='SEMUA';
+  const __f4={globals:{document,Number,String,Boolean,encodeURIComponent,Set,MutationObserver,requestAnimationFrame,setTimeout,history,Object},window};
+  window.receivedActions=[];
+  window.F4BookExtras={receipt:id=>window.receivedActions.push(['resi',id])};
+  window.bukaEdit=id=>window.receivedActions.push(['edit',id]);
+  window.batalkanPembayaran=id=>window.receivedActions.push(['batal',id]);
+  window.hapusPembayaran=id=>window.receivedActions.push(['hapus',id]);
+  window.bukaKoreksiMigrasi=id=>window.receivedActions.push(['koreksi',id]);
+  const IURAN_QUICK_DATA={};
+  const DATA={riwayat:[
+   {idPembayaran:'test-1',nama:'Pak A',rumah:'A5/41',tanggal:'2 Des 2026',metode:'QRIS',totalDiterima:120000,status:'AKTIF',canEdit:true,canCancel:true,urutanInput:4},
+   {idPembayaran:'test-2',nama:'Pak B',rumah:'A6/05',tanggal:'2 Des 2026',metode:'Cash',totalDiterima:60000,status:'AKTIF',locked:true,canCorrectMigrationDate:true,urutanInput:3},
+   {idPembayaran:'test-3',nama:'Pak C',rumah:'A5/32',tanggal:'2 Des 2026',metode:'Mandiri',totalDiterima:20000,status:'AKTIF',jenisPembayaran:'PELUNASAN_KAS',canEdit:true,canCancel:true,urutanInput:2},
+   {idPembayaran:'test-4',nama:'Pak D',rumah:'A5/33',tanggal:'2 Des 2026',metode:'Cash',totalDiterima:25000,status:'BATAL',urutanInput:1}
+  ]};
+  const normRiwayatSearch=s=>s,riwayatResidentInfo=x=>({rumah:x.rumah}),matchRiwayatPeriod=()=>true,historyDateTs=()=>0,histDate=s=>s,rupiah=n=>'Rp '+n.toLocaleString('id-ID'),refreshHistoryIcons=()=>{};
+  eval(action+'\n'+renderer+'\nrenderRiwayat()');
+  window.F4PortalRuntime={define:(_id,fn)=>fn(__f4)};
+  eval(sheet);eval(inline);
+ },{html:bookHTML,renderer:bookCode.slice(bookCode.indexOf('function renderRiwayat(){'),bookCode.indexOf('let KOREKSI_MIGRASI_ID')),action:bookCode.slice(bookCode.indexOf('function actionIcon('),bookCode.indexOf('function initRiwayatPeriodFilter(')),inline:inlineCode.slice(inlineStart,inlineEnd),sheet:readFileSync('portal-live/bookkeeping-kas-mobile.js','utf8')});
+ const iuranRows=reports.locator('.f4-iuran-history-row');
+ assert.equal(await iuranRows.count(),4);
+ assert.equal(await reports.locator('#history-iuran-panel .mhistory-cards details').count(),0);
+ assert.equal(await iuranRows.first().locator('.f4-iuran-history-meta').textContent(),'A5/41 - 2 Des 2026 - Qris');
+ assert.equal(await iuranRows.first().locator('button').count(),3);
+ assert.equal(await iuranRows.nth(1).locator('button').count(),2);
+ assert.equal(await iuranRows.nth(3).locator('button').count(),1);
+ for(const width of [320,360,390,430]){
+  await reports.setViewportSize({width,height:844});
+  const sizes=await iuranRows.first().evaluate(n=>({width:n.clientWidth,scroll:n.scrollWidth,meta:n.querySelector('.f4-iuran-history-meta').getBoundingClientRect().right,actions:n.querySelector('.f4-iuran-history-actions').getBoundingClientRect().left}));
+  assert.ok(sizes.scroll<=sizes.width+1&&sizes.meta<=sizes.actions+1,JSON.stringify(sizes));
+ }
+ await iuranRows.first().getByRole('button',{name:'Resi JPG Pak A'}).click();
+ await iuranRows.first().getByRole('button',{name:'Edit Pak A'}).click();
+ await iuranRows.first().getByRole('button',{name:'Aksi lainnya Pak A'}).click();
+ const options=reports.locator('#f4-kas-action-sheet .f4-kas-sheet-option');
+ assert.deepEqual(await options.allTextContents(),['Batalkan transaksi','Hapus transaksi']);
+ await options.last().click();
+ assert.deepEqual(await reports.evaluate(()=>window.receivedActions),[['resi','test-1'],['edit','test-1'],['hapus','test-1']]);
+ await reports.waitForTimeout(200);
+ await iuranRows.nth(2).getByRole('button',{name:'Aksi lainnya Pak C'}).click();
+ assert.deepEqual(await options.allTextContents(),['Batalkan transaksi']);
+ await reports.locator('#f4-kas-action-sheet .f4-kas-sheet-close').click();
+ await reports.waitForTimeout(200);
+ await reports.setViewportSize({width:1366,height:844});
+ assert.equal(await iuranRows.first().isVisible(),false);
+ await reports.locator('#tbody-riwayat tr').first().locator('[data-iuran-more]').click();
+ assert.deepEqual(await options.allTextContents(),['Batalkan transaksi','Hapus transaksi']);
+ await reports.locator('#f4-kas-action-sheet .f4-kas-sheet-close').click();
+ console.log('Riwayat iuran: flat mobile rows at 320–430px, real methods, receipt/edit, permission-aware overflow on desktop and mobile; fixture-only deletion dispatch.');
  await reports.close();
 }finally{await browser.close()}

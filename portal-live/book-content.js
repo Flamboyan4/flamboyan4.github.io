@@ -1131,7 +1131,7 @@ function renderRiwayat(){
     const batal=x.status==='BATAL';
     const badge=batal?'<span class="px-2 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">BATAL</span>':(x.locked?'<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">TERKUNCI</span>':'<span class="px-2 py-1 rounded-full bg-[#F2F6FF] text-violet-700 text-xs font-bold">AKTIF</span>');
     const bolehHapus=x.jenisPembayaran!=='PELUNASAN_KAS'||x.status==='BATAL';
-    const actions=[];
+    const actions=[],secondary=[];
     // Resi berbasis transaksi aktif, termasuk transaksi yang sudah dibukukan.
     if(!batal&&x.idPembayaran)actions.push(actionIcon('receipt-text','Resi JPG',`F4BookExtras.receipt(decodeURIComponent('${(0,__f4.globals.encodeURIComponent)((0,__f4.globals.String)(x.idPembayaran))}'))`,'violet'));
     if(x.locked){
@@ -1140,10 +1140,11 @@ function renderRiwayat(){
     }
     else{
       if(x.canEdit)actions.push(actionIcon('pencil','Edit',`bukaEdit('${x.idPembayaran}')`,'violet'));
-      if(x.canCancel&&x.status!=='BATAL')actions.push(actionIcon('circle-x','Batal',`batalkanPembayaran('${x.idPembayaran}')`,'amber'));
-      if(bolehHapus)actions.push(actionIcon('trash-2','Hapus',`hapusPembayaran('${x.idPembayaran}')`,'red'));
+      if(x.canCancel&&x.status!=='BATAL')secondary.push(actionIcon('circle-x','Batal',`batalkanPembayaran('${x.idPembayaran}')`,'amber'));
+      if(bolehHapus)secondary.push(actionIcon('trash-2','Hapus',`hapusPembayaran('${x.idPembayaran}')`,'red'));
     }
-    const aksi=`<div class="action-icons">${actions.join('')}</div>`;
+    if(secondary.length)actions.push('<button type="button" class="action-icon violet" data-iuran-more aria-haspopup="dialog" aria-expanded="false" title="Aksi lainnya" aria-label="Aksi lainnya"><span aria-hidden="true" class="f4-book-action-svg"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span></button>');
+    const aksi=`<div class="action-icons">${actions.join('')}${secondary.length?'<div class="f4-iuran-action-source" hidden>'+secondary.join('')+'</div>':''}</div>`;
     return `<tr class="${batal?'opacity-55':''} hover:bg-[#F7F8FA]/30"><td class="p-3 whitespace-nowrap">${histDate(x.tanggal)}</td><td class="p-3"><div class="font-bold whitespace-nowrap">${x.nama||'-'}</div><div class="text-xs text-slate-400 whitespace-nowrap">${info.rumah||'-'}</div></td><td class="p-3 text-right whitespace-nowrap"><div class="font-black">${rupiah(x.totalDiterima)}</div>${(0,__f4.globals.Number)(x.kekuranganKasLorong||0)>0?`<div class="text-xs font-bold text-amber-700">Kurang Kas ${rupiah(x.kekuranganKasLorong)}</div>`:''}${x.jenisPembayaran==='PELUNASAN_KAS'?'<div class="text-xs text-emerald-700 font-bold">Pelunasan Kas</div>':''}</td><td class="p-3 whitespace-nowrap">${x.metode||'-'}</td><td class="p-3 text-center">${badge}</td><td class="p-3 text-right">${aksi}</td></tr>`;
   }).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada riwayat pembayaran pada periode ini.</td></tr>';
   refreshHistoryIcons();
@@ -1917,7 +1918,7 @@ function renderLaporanKas(d){
   const pos=d.posisiKas||null,hasReserve=!!(pos&&(0,__f4.globals.Number)(pos.danaTeralokasi||0)>0);set('rep-kas-akhir-label',hasReserve?'SALDO TERSEDIA':'SALDO AKHIR');set('rep-kas-akhir',rupiah(hasReserve?pos.saldoTersedia:(r.saldoAkhir||0)));
   const pe=__f4.globals.document.getElementById('rep-kas-posisi');if(pe){pe.classList.toggle('hidden',!hasReserve);if(hasReserve){pe.innerHTML=`<div class="kas-position-meta"><div>Riil ${rupiah(pos.saldoRiil||0)}</div><div>Teralokasi ${rupiah(pos.danaTeralokasi||0)}</div></div><div class="kas-position-mobile"><span class="mitem" title="Saldo riil"><i data-lucide="wallet-cards"></i>${rupiah(pos.saldoRiil||0)}</span><span class="mitem" title="Dana teralokasi bulan depan"><i data-lucide="lock-keyhole"></i>${rupiah(pos.danaTeralokasi||0)}</span></div>`;try{__f4.globals.lucide.createIcons()}catch(_e){}}else pe.innerHTML=''}
   const net=__f4.globals.document.getElementById('rep-kas-net');if(net){net.classList.remove('text-red-600','text-emerald-700','text-violet-700');net.classList.add((0,__f4.globals.Number)(r.saldoPeriode||0)<0?'text-red-600':(0,__f4.globals.Number)(r.saldoPeriode||0)>0?'text-emerald-700':'text-violet-700')}
-  const tb=__f4.globals.document.getElementById('report-kas-tbody');if(tb){let saldoJalan=(0,__f4.globals.Number)(r.saldoAwal||0);tb.innerHTML=(d.rows||[]).map((x,i)=>{saldoJalan+=(0,__f4.globals.Number)(x.debit||0)-(0,__f4.globals.Number)(x.kredit||0);return `<tr><td class="text-center">${i+1}</td><td class="text-center whitespace-nowrap">${histDate(x.tanggal)}</td><td><div>${esc(f4CashHumanTitle(x,true))}</div>${f4SystemIdDetails(x.idTransaksi,x.sumber)}</td><td class="text-right font-bold text-emerald-700">${x.debit?rupiah(x.debit):''}</td><td class="text-right font-bold text-red-600">${x.kredit?rupiah(x.kredit):''}</td><td class="text-right font-bold text-slate-800">${rupiah(saldoJalan)}</td></tr>`}).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada transaksi pada periode ini.</td></tr>'; }
+  const tb=__f4.globals.document.getElementById('report-kas-tbody');if(tb){let saldoJalan=(0,__f4.globals.Number)(r.saldoAwal||0);tb.innerHTML=(d.rows||[]).map((x,i)=>{saldoJalan+=(0,__f4.globals.Number)(x.debit||0)-(0,__f4.globals.Number)(x.kredit||0);return `<tr><td class="text-center">${i+1}</td><td class="text-center whitespace-nowrap">${histDate(x.tanggal)}</td><td><div>${esc(f4CashHumanTitle(x,true))}</div></td><td class="text-right font-bold text-emerald-700">${x.debit?rupiah(x.debit):''}</td><td class="text-right font-bold text-red-600">${x.kredit?rupiah(x.kredit):''}</td><td class="text-right font-bold text-slate-800">${rupiah(saldoJalan)}</td></tr>`}).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada transaksi pada periode ini.</td></tr>'; }
   f4KasRefreshMonthlyRecap(d);
 }
 

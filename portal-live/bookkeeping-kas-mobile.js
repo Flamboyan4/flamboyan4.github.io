@@ -23,6 +23,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-kas-mobile.js",function(
     close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     receipt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8"/></svg>',
     edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z"/></svg>',
+    delete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>',
     cancel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>'
   };
   const list=__f4.globals.document.createElement('div');
@@ -82,7 +83,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-kas-mobile.js",function(
   }
   function render(){
     frame=0;
-    if(sheetOpen)closeSheet();
+    if(sheetOpen&&returnFocus?.closest('#history-kasumum-panel'))closeSheet();
     const rows=getRows();
     const openRows=new __f4.globals.Set([...list.querySelectorAll('.f4-kas-entry-title')].filter(t=>t.closest('.f4-kas-mobile-entry').querySelector('.f4-kas-extra:not([hidden])')).map(t=>plain(t)));
     list.innerHTML=rows.length?rows.map(itemMarkup).join(''):'<p class="f4-kas-mobile-empty">'+escapeText(plain(tbody)||'Belum ada transaksi kas.')+'</p>';
@@ -103,7 +104,7 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-kas-mobile.js",function(
     __f4.globals.document.body.style.overflow=savedScroll;
     const returnTo=returnFocus;
     returnFocus=null;activeButtons=[];
-    if(returnTo&&returnTo.isConnected) returnTo.focus({preventScroll:true});
+    if(returnTo&&returnTo.isConnected){if(returnTo.hasAttribute('aria-expanded'))returnTo.setAttribute('aria-expanded','false');returnTo.focus({preventScroll:true});}
     if(pushed){
       pushed=false;
       if(!fromBack&&__f4.globals.history.state&&__f4.globals.history.state.f4KasActions)__f4.globals.history.back();
@@ -111,24 +112,41 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-kas-mobile.js",function(
   }
   function openSheet(index,button){
     const row=getRows()[index];if(!row)return;
-    activeButtons=[...row.cells[7].querySelectorAll('button')];
-    if(!activeButtons.length)return;
     const title=plain(row.cells[2].querySelector('.f4-visible-title'))||plain(row.cells[2]);
+    openActions([...row.cells[7].querySelectorAll('button')],title,button);
+  }
+  function openActions(buttons,title,button){
+    if(sheetOpen)return;
+    activeButtons=buttons.filter(src=>src.isConnected&&!src.disabled);
+    if(!activeButtons.length)return;
     sheet.querySelector('#f4-kas-sheet-title').textContent=title;
     sheet.querySelector('.f4-kas-sheet-options').innerHTML=activeButtons.map((src,i)=>{
       const original=src.getAttribute('aria-label')||src.title||'Aksi';
       const low=original.toLowerCase();
-      const type=/resi|receipt/.test(low)?'receipt':/batal|cancel/.test(low)?'cancel':'edit';
-      const label=type==='receipt'?'Lihat resi':type==='cancel'?'Batalkan transaksi':/edit/i.test(low)?'Edit transaksi':original;
-      return '<button type="button" class="f4-kas-sheet-option '+(type==='cancel'?'is-danger':'')+'" data-kas-run="'+i+'">'+icons[type]+'<span>'+escapeText(label)+'</span></button>';
+      const type=/resi|receipt/.test(low)?'receipt':/hapus|delete/.test(low)?'delete':/batal|cancel/.test(low)?'cancel':'edit';
+      const label=type==='receipt'?'Lihat resi':type==='delete'?'Hapus transaksi':type==='cancel'?'Batalkan transaksi':/edit/i.test(low)?'Edit transaksi':original;
+      return '<button type="button" class="f4-kas-sheet-option '+(type==='cancel'||type==='delete'?'is-danger':'')+'" data-kas-run="'+i+'">'+icons[type]+'<span>'+escapeText(label)+'</span></button>';
     }).join('');
     returnFocus=button;
+    if(button?.hasAttribute('aria-expanded'))button.setAttribute('aria-expanded','true');
     savedScroll=__f4.globals.document.body.style.overflow;
     sheet.hidden=false;sheetOpen=true;
     __f4.globals.document.body.style.overflow='hidden';
     try{__f4.globals.history.pushState(__f4.globals.Object.assign({},__f4.globals.history.state||{},{f4KasActions:true}),'');pushed=true;}catch(e){pushed=false;}
     sheet.querySelector('.f4-kas-sheet-close').focus({preventScroll:true});
   }
+  __f4.window.F4BookHistoryActions={open:openActions};
+  const iuranPanel=__f4.globals.document.getElementById('history-iuran-panel');
+  iuranPanel?.addEventListener('click',event=>{
+    const more=event.target.closest('button[data-iuran-more]');
+    if(!more||!iuranPanel.contains(more))return;
+    const row=more.closest('tr'),source=more.parentElement.querySelector('.f4-iuran-action-source');
+    if(row&&source)openActions([...source.querySelectorAll('button')],plain(row.cells[1]?.querySelector(':scope > div:first-child')),more);
+  });
+  const iuranBody=__f4.globals.document.getElementById('tbody-riwayat');
+  if(iuranBody)new __f4.globals.MutationObserver(()=>{
+    if(sheetOpen&&activeButtons.some(src=>!src.isConnected))closeSheet();
+  }).observe(iuranBody,{childList:true});
   list.addEventListener('click',event=>{
     const detail=event.target.closest('[data-kas-detail]');
     if(detail){

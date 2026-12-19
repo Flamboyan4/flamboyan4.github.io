@@ -599,7 +599,7 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-11",function(__f4){
     tb.dataset.mhistoryInstalled='yes';
     wrap.classList.add('mhistory-source');
     const cards=__f4.globals.document.createElement('div'); cards.className='mhistory-cards';
-    cards.setAttribute('aria-label','Daftar ringkas transaksi, ketuk untuk rincian');
+    cards.setAttribute('aria-label',tbodyId==='tbody-riwayat'?'Daftar riwayat iuran':'Daftar ringkas transaksi, ketuk untuk rincian');
     wrap.insertAdjacentElement('afterend',cards);
     let queued=false;
     function render(){queued=false;const heads=[...table.querySelectorAll('thead th')].map(txt);
@@ -610,6 +610,44 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-11",function(__f4){
       const frag=__f4.globals.document.createDocumentFragment();
       entries.forEach((tr,index)=>{
         const cells=[...tr.cells];
+        if(tbodyId==='tbody-riwayat'){
+          const name=txt(cells[1]?.querySelector(':scope > div:first-child'))||'-';
+          const house=txt(cells[1]?.querySelector(':scope > div:nth-child(2)'));
+          const method=txt(cells[3]);
+          const methods={QRIS:'Qris',CASH:'Cash',MANDIRI:'Mandiri'};
+          const meta=[house,txt(cells[0]),methods[method.toUpperCase()]||method].filter(v=>v&&v!=='-').join(' - ');
+          const amount=txt(cells[2]?.querySelector(':scope > div:first-child'))||txt(cells[2])||'-';
+          const notes=[...cells[2].querySelectorAll(':scope > div:not(:first-child)')].map(txt).filter(__f4.globals.Boolean);
+          const status=txt(cells[4]);
+          const row=__f4.globals.document.createElement('article');row.className='f4-iuran-history-row';
+          row.innerHTML='<div class="f4-iuran-history-name">'+escapeText(name)+'</div><div class="f4-iuran-history-amount">'+escapeText(amount)+notes.map(note=>'<small>'+escapeText(note)+'</small>').join('')+'</div><div class="f4-iuran-history-meta">'+escapeText(meta)+(status&&status!=='AKTIF'?'<small>'+escapeText(status)+'</small>':'')+'</div><div class="f4-iuran-history-actions"></div>';
+          const actionBox=row.querySelector('.f4-iuran-history-actions');
+          const iconPaths={
+            receipt:'<path d="M4 3l2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v18l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2zM8 10h8m-8 4h8"/>',
+            edit:'<path d="m16 4 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z"/>',
+            calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+            more:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+          };
+          cells.at(-1)?.querySelectorAll('.action-icons > button').forEach(src=>{
+            const label=src.getAttribute('aria-label')||src.title||'Aksi';
+            const more=src.hasAttribute('data-iuran-more');
+            const kind=more?'more':/resi/i.test(label)?'receipt':/koreksi/i.test(label)?'calendar':'edit';
+            const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-iuran-history-action';
+            button.title=label;button.setAttribute('aria-label',label+' '+name);
+            if(more){button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');}
+            button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[kind]+'</svg>';
+            button.addEventListener('click',()=>{
+              if(!src.isConnected||src.disabled)return;
+              if(more){
+                const source=src.parentElement.querySelector('.f4-iuran-action-source');
+                if(source)__f4.window.F4BookHistoryActions?.open([...source.querySelectorAll('button')],name,button);
+              }else src.click();
+            });
+            actionBox.appendChild(button);
+          });
+          frag.appendChild(row);
+          return;
+        }
         const titleCell=cells[main[0]];
         const first=txt(titleCell?.querySelector('.f4-visible-title')||
           titleCell?.querySelector(':scope > div:first-child')||titleCell)||'-';
@@ -638,15 +676,6 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-11",function(__f4){
         if(oldOpen.has(key))details.open=true;
         const summary=__f4.globals.document.createElement('summary');
         summary.innerHTML='<div class="mhistory-main"><div class="mhistory-primary">'+escapeText(first)+'</div><div class="mhistory-secondary">'+escapeText(side)+'</div></div><div class="mhistory-right"><div class="mhistory-amount">'+escapeText(amount)+'</div>'+(status&&(!/^aktif$/i.test(status)||tbodyId==='tbody-riwayat-talangan')?'<div class="mhistory-status'+(tbodyId==='tbody-riwayat-denda'&&/^belum$/i.test(status)?' is-unpaid':tbodyId==='tbody-riwayat-talangan'&&/^aktif$/i.test(status)?' is-active':(tbodyId==='tbody-riwayat-denda'||tbodyId==='tbody-riwayat-talangan')&&/^batal$/i.test(status)?' is-cancelled':'')+'">'+escapeText(status)+'</div>':'')+'<span class="mhistory-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>';
-        if(tbodyId==='tbody-riwayat'){
-          const source=cells.at(-1)?.querySelector('button[title="Resi JPG"],button[aria-label="Resi JPG"]');
-          if(source){
-            const quick=source.cloneNode(true);quick.removeAttribute('id');quick.className='f4-history-quick-receipt';quick.setAttribute('aria-label','Lihat resi '+first);
-            quick.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v18l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2zM8 10h8m-8 4h8"/></svg>';
-            quick.addEventListener('click',event=>{event.preventDefault();event.stopPropagation()});
-            summary.querySelector('.mhistory-right').classList.add('has-receipt');summary.querySelector('.mhistory-right').prepend(quick);
-          }
-        }
         details.appendChild(summary);
         const body=__f4.globals.document.createElement('div');body.className='mhistory-detail';
         const visibleCells=tbodyId==='kas-tbody-batch'?[1,3,5]:tbodyId==='tbody-riwayat-denda'?[2,5,6]:tbodyId==='tbody-riwayat-talangan'?[0,3,4,6,7,8]:cells.map((_td,i)=>i);
