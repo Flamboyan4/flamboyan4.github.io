@@ -132,7 +132,7 @@ body:has(#app:not([hidden]) #dashboard:not([hidden])){background:#f1f6f7}
 /* Personal shell: first paint and refresh affordance. */
 /* Permanent header pull indicator, matching the portal shell. */
 #f4-pull-refresh{display:none}
-@media screen and (max-width:1023px){body>#f4-pull-refresh:not([hidden]){box-sizing:border-box;position:fixed;top:calc(var(--personal-header-height) + 12px);left:calc(50% - 15px);width:30px;height:30px;display:grid;place-items:center;z-index:5;color:var(--accent);pointer-events:none}#f4-pull-refresh>svg{display:block;width:30px;height:30px;max-width:none}#f4-pull-refresh[data-loading]>svg{animation:personal-spin .7s linear infinite}}
+@media screen and (max-width:1023px){body>#f4-pull-refresh:not([hidden]){box-sizing:border-box;position:fixed;top:calc(var(--personal-header-height) + 12px);left:calc(50% - 15px);width:30px;height:30px;display:grid;place-items:center;z-index:5;color:var(--accent);pointer-events:none}#f4-pull-refresh>svg{display:block;width:30px;height:30px;max-width:none}body>#f4-pull-refresh[data-loading]{left:calc(50% - 36px);width:72px;height:8px;border-radius:99px;background:linear-gradient(105deg,#e7ebf0 8%,#f7f8fa 42%,#e7ebf0 76%);background-size:230% 100%;animation:personal-shimmer 1.45s ease-in-out infinite}#f4-pull-refresh[data-loading]>svg{display:none}}
 #refresh-feedback:not([hidden]){position:fixed;z-index:22;top:70px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:10px 16px;background:#183b44;color:#fff;border-radius:12px;font-size:13px;box-shadow:0 4px 18px #173b4420}
 .personal-skeleton{display:none}
 body[data-personal-loading]>header{display:none}
@@ -145,9 +145,9 @@ body[data-personal-loading] #status{position:absolute;width:1px;height:1px;overf
 .skeleton-balance{padding:20px;border-radius:18px;background:#edf4f5;display:grid;gap:12px}.skeleton-balance>i:first-child{width:42%;height:13px}.skeleton-balance>i:nth-child(2){width:64%;height:34px}.skeleton-balance>div{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.skeleton-balance>div i{height:43px}
 .skeleton-actions{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;gap:12px;margin:8px 0}.skeleton-actions i{width:54px;height:54px;border-radius:16px}.skeleton-line{display:flex;align-items:center;gap:12px;padding:13px;border-radius:13px;border:1px solid var(--line)}.skeleton-line i:first-child{height:34px;width:34px;flex-shrink:0}.skeleton-line i:last-child{height:14px;width:65%}.skeleton-title{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.skeleton-title i:first-child{width:44%;height:17px}.skeleton-title i:nth-child(2){width:22%;height:12px}.skeleton-wallets{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skeleton-wallets i{height:100px;border-radius:14px}.skeleton-list{display:grid;gap:12px}.skeleton-list i{height:37px}
 @keyframes personal-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}@keyframes personal-spin{to{transform:rotate(360deg)}}
-@keyframes personal-enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){body:not([data-personal-loading]) #app:not([hidden]){animation:personal-enter .18s ease-out}}
-@media(prefers-reduced-motion:reduce){.personal-skeleton i,#f4-pull-refresh[data-loading]>svg{animation:none}}
+@keyframes personal-enter{from{translate:0 12px}to{translate:0 0}}
+@media(prefers-reduced-motion:no-preference){body:not([data-personal-loading]) #app:not([hidden]){animation:personal-enter .28s cubic-bezier(.2,.7,.25,1)}}
+@media(prefers-reduced-motion:reduce){.personal-skeleton i,body>#f4-pull-refresh[data-loading]{animation:none}}
 @media screen and (max-width:400px){.skeleton-actions i{width:44px;height:44px}}
 /* Desktop workspace: one shared surface for wallets, transactions, reports and settings. */
 body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[data-panel=reports],[data-panel=settings]):not([hidden])){background:#fff}
@@ -281,7 +281,7 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
  [data-panel=reports] .planning-column .report-hero,#wealth-summary.report-hero{grid-template-columns:repeat(2,minmax(0,1fr))}
  [data-panel=reports] .planning-column .report-hero>div:nth-child(2),#wealth-summary.report-hero>div:nth-child(2){grid-column:1/-1}
 }
-@media(prefers-reduced-motion:no-preference){[data-panel=reports]>section:not([hidden]){animation:personal-enter .16s ease-out}}
+@media(prefers-reduced-motion:no-preference){[data-panel=reports]>section:not([hidden]){animation:personal-enter .26s cubic-bezier(.2,.7,.25,1)}}
 
 /* Visual analysis and planning: shared charts, no accordion text walls. */
 .analysis-accessible-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -443,9 +443,9 @@ body:has(#app:not([hidden]) :is([data-panel=wallets],[data-panel=transactions],[
  html body dialog.f4-site-dialog footer button{flex:1}
  html body dialog.f4-site-dialog::before{content:"";position:sticky;top:0;z-index:5;display:block;height:36px;background:linear-gradient(#c4d2d5,#c4d2d5) center/34px 4px no-repeat #fff;border-radius:24px 24px 0 0;margin:0 -18px 10px}
 }
-@media screen and (min-width:1024px) and (prefers-reduced-motion:no-preference){.personal-dialog:open{animation:personal-dialog-in .16s ease-out}@keyframes personal-dialog-in{from{opacity:.4;transform:translateY(calc(-50% + 6px))}to{opacity:1;transform:translateY(-50%)}}}
+@media screen and (min-width:1024px) and (prefers-reduced-motion:no-preference){.personal-dialog:open{animation:personal-dialog-in .22s cubic-bezier(.2,.7,.25,1)}@keyframes personal-dialog-in{from{transform:translateY(calc(-50% + 12px))}to{transform:translateY(-50%)}}}
 @media screen and (max-width:1023px) and (prefers-reduced-motion:no-preference){
- .personal-dialog,.f4-site-dialog{transition:transform .22s cubic-bezier(.22,.61,.36,1),display .22s allow-discrete,overlay .22s allow-discrete;transform:translateY(110%)}
+ .personal-dialog,.f4-site-dialog{transition:transform .30s cubic-bezier(.2,.7,.25,1),display .30s allow-discrete,overlay .30s allow-discrete;transform:translateY(110%)}
  .personal-dialog:open,html body .f4-site-dialog:open{transform:translateY(var(--sheet-drag,0px))}
  @starting-style{.personal-dialog:open,html body .f4-site-dialog:open{transform:translateY(110%)}}
  .personal-dialog:has(.personal-sheet-handle:active){transition:none}

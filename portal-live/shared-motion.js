@@ -6,7 +6,7 @@
  window.F4SharedMotion=true;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const canAnimate=typeof Element.prototype.animate==='function';
- const ease='cubic-bezier(.22,.72,.24,1)';
+ const ease='cubic-bezier(.2,.7,.25,1)';
  const amounts=[
   '#sisa-saldo','#saldo-bulan','#bh-balance','#bh-in','#bh-out','#pm-balance',
   '#f4BankAppBalance','#f4BankAdminHeroWarga','#f4BankAdminHeroLingkungan','#f4BankSavingsBalance',
@@ -15,15 +15,14 @@
   'body[data-personal-loading] #total','#dashboard #total','#dashboard #income','#dashboard #expense','#wallet-total'
  ].join(',');
  const interactive='button,a[href],[role="button"],[role="tab"],[data-bank-app-route],.media-album-card,.f4g-feed-card,.f4g-album-card';
- const excluded='[disabled],[aria-disabled="true"],[inert],input,select,textarea,[contenteditable],.no-print,.f4-pdf-render-frame';
- const panels='dialog[open],#f4-direct-dialog > section,#f4-chat-sheet > .f4-chat-sheet-panel,#f4-resident-sheet .f4-resident-sheet-panel,#credentialModal > .f4-bank-credential-panel,.edit-modal:not(.hidden) .edit-modal-card,.f4-ui-dialog .f4-ui-dialog-panel,.f4-control-overlay > .f4-control-panel,#f4-superadmin-confirm .f4-sa-confirm-panel,.f4-pm-shade .f4-pm-dialog,#modal-rekening > .f4-account-dialog,.f4g-overlay > .f4g-panel,.f4-kas-action-sheet > .f4-kas-sheet-panel,#f4-direct-account-menu:not([hidden])';
- const lists='.f4g-feed-card,.f4g-album-card,.media-album-card,.v22-doc-card,.v22-member-feed-post,#home-wallets>.wallet-card';
+ const excluded='[disabled],[aria-disabled="true"],[inert],input,select,textarea,[contenteditable],.no-print,.f4-pdf-render-frame,.f4-sheet-handle,.f4-sheet-grip,.personal-sheet-grip';
+  const lists='.f4g-feed-card,.f4g-album-card,.media-album-card,.v22-doc-card,.v22-member-feed-post,#home-wallets>.wallet-card';
  const style=document.createElement('style');style.dataset.f4Persistent='shell';
  style.textContent='[data-f4-count-visual]{position:relative;color:transparent;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}[data-f4-count-visual]::after{content:attr(data-f4-count-visual);position:absolute;inset:0;color:var(--f4-count-color);-webkit-text-fill-color:var(--f4-count-color);font:inherit;font-variant-numeric:tabular-nums;white-space:inherit;text-align:inherit;pointer-events:none}';
  document.head.append(style);
- const seen=new WeakSet(),seenKeys=new Set(),running=new Map(),entered=new WeakSet(),visiblePanels=new Set(),panelAnimations=new WeakMap(),pressed=new Map(),pressAnimations=new WeakMap();
+ const seen=new WeakSet(),seenKeys=new Set(),running=new Map(),entered=new WeakSet(),pressed=new Map(),pressAnimations=new WeakMap();
  const formatter=new Intl.NumberFormat('id-ID',{maximumFractionDigits:0});
- let queued=false,lastOrigin=null,observer;
+ let queued=false,observer;
  function shown(node){
   if(!node.isConnected||node.closest('[hidden],.hidden,[inert],[aria-hidden="true"]'))return false;
   const r=node.getBoundingClientRect(),v=getComputedStyle(node);
@@ -66,28 +65,33 @@
   queued=false;for(const [node,state] of running)if(node.textContent!==state.final||!shown(node)||!enabled())finish(node);
   if(!enabled())return;
   document.querySelectorAll(amounts).forEach(count);
-  const candidates=[...document.querySelectorAll(panels)].filter(shown);
-  const active=new Set(candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))));
-  for(const old of visiblePanels)if(!active.has(old)){visiblePanels.delete(old);panelAnimations.get(old)?.cancel()}
-  for(const panel of active){
-   if(visiblePanels.has(panel))continue;visiblePanels.add(panel);
-   const rect=panel.getBoundingClientRect(),sheet=rect.bottom>=innerHeight-12&&rect.width>=innerWidth*.82;
-   const source=lastOrigin&&performance.now()-lastOrigin.time<700?lastOrigin:null;
-   const origin=source?Math.round(Math.max(0,Math.min(rect.width,source.x-rect.left)))+'px '+Math.round(Math.max(0,Math.min(rect.height,source.y-rect.top)))+'px':'50% 50%';
-   // The existing sheet uses its own drag geometry. Individual transform
-   // properties are additive to its original transform, not a replacement.
-   const animation=panel.animate(sheet?[{opacity:.55,translate:'0 16px'},{opacity:1,translate:'0 0'}]:[{opacity:.2,scale:'.97',transformOrigin:origin},{opacity:1,scale:'1',transformOrigin:origin}],{duration:250,easing:ease});
-   panelAnimations.set(panel,animation);
+ }
+ // New list items are staged in the mutation microtask, before their first
+ // paint. Existing items (including those revealed by scrolling) never replay.
+ // The shared mobile sheet controller and native dialog CSS own their own
+ // entrance/drag transforms. Do not place another animation on their panels.
+ function stageNewItems(records){
+  const candidates=new Set();
+  for(const record of records)for(const node of record.addedNodes||[]){
+   if(node.nodeType!==1)continue;
+   if(node.matches(lists))candidates.add(node);
+   for(const child of node.querySelectorAll(lists))candidates.add(child);
   }
-  const fresh=[...document.querySelectorAll(lists)].filter(n=>!entered.has(n)&&shown(n)).slice(0,8);
-  fresh.forEach((n,i)=>{entered.add(n);n.animate([{opacity:.4,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:220,delay:i*50,easing:ease,fill:'backwards'})});
+  const covered=document.documentElement.matches('[data-f4-starting],[data-f4-swapping]')||
+   !!document.querySelector('#f4-route-loading:not([hidden]),body[data-personal-loading]');
+  let index=0;
+  for(const node of candidates){
+   if(entered.has(node))continue;entered.add(node);
+   if(covered||!enabled()||!shown(node)||index>=6||node.closest('dialog,.f4-sheet-draggable,.f4-sheet-overlay-root'))continue;
+   if([...candidates].some(parent=>parent!==node&&parent.contains(node)))continue;
+   node.animate([{translate:'0 16px'},{translate:'0 0'}],{duration:280,delay:index++*45,easing:ease,fill:'backwards'});
+  }
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(scan)}}
  function startPress(event){
   if(!enabled()||event.button!==0||!event.isPrimary)return;
   const node=event.target instanceof Element?event.target.closest(interactive):null;
   if(!node||node.closest(excluded)||node.matches('[aria-disabled="true"]'))return;
-  lastOrigin={x:event.clientX,y:event.clientY,time:performance.now()};
   pressAnimations.get(node)?.cancel();
   const animation=node.animate([{scale:'1'},{scale:'.96'}],{duration:100,easing:ease,fill:'forwards'});
   pressAnimations.set(node,animation);pressed.set(event.pointerId,{node,x:event.clientX,y:event.clientY});
@@ -97,8 +101,10 @@
   if(enabled()&&node.isConnected){const animation=node.animate([{scale:'.96'},{scale:'1.012',offset:.68},{scale:'1'}],{duration:200,easing:ease});pressAnimations.set(node,animation)}
  }
  function setup(){
+  document.querySelectorAll(lists).forEach(n=>entered.add(n));
   observer=new MutationObserver(records=>{
    for(const [node,state] of running)if(node.textContent!==state.final||!node.isConnected)finish(node);
+   stageNewItems(records);
    if(records.some(r=>r.type==='childList'||r.type==='characterData'||r.type==='attributes'))schedule();
   });
   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','open','aria-hidden','inert']});
@@ -110,8 +116,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const node of running.keys())finish(node);for(const id of pressed.keys())release(id)}else schedule()});
   window.addEventListener('pageshow',schedule);
   reduced.addEventListener?.('change',()=>{for(const node of running.keys())finish(node);schedule()});
-  // When a previously loaded card becomes visible, play once without
-  // restarting on every scroll or every fresh data response.
+  // Money may enter the viewport on scroll; list entrances only run on insertion.
   window.addEventListener('scroll',schedule,{passive:true,capture:true});
   schedule();
  }

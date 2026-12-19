@@ -137,7 +137,7 @@
   }
   // An anchored picker must not replace or hide the underlying sheet handle.
   // Retain the current sheet through temporary focus/viewport changes.
-  const entering=latest&&latest!==front&&(latest.getAnimations?.({subtree:false})||[]).some(a=>a.playState==='running'&&a.animationName);
+  const entering=latest&&latest!==front&&(enteringPanels.has(latest)||(latest.getAnimations?.({subtree:false})||[]).some(a=>a.playState==='running'&&a.animationName));
   active=viewing?null:(picking&&previous&&!closed(previous)?previous:entering?latest:front||latest);
   grip=active?handles.get(active)||null:null;
   // Every visible modal owns the full viewport. The dock is never a sheet boundary.

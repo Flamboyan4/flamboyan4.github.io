@@ -10,7 +10,7 @@ function f4WasteColor(name){
  return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
 }
 window.F4WasteColor=f4WasteColor;
-const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261220-vector-motion-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
+const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261220-motion-skeleton-v2';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
 // The API total includes unsold items from partially confirmed deposits.
 // Older responses can be summed only with complete, unambiguous estimates.
 window.F4BankPendingEstimate=data=>{
@@ -197,29 +197,14 @@ document.addEventListener('scroll',event=>{
 const routeLoading=el('div');routeLoading.id='f4-route-loading';routeLoading.dataset.f4Persistent='shell';routeLoading.hidden=true;
 routeLoading.setAttribute('role','status');routeLoading.setAttribute('aria-live','polite');
 routeLoading.setAttribute('aria-label','Memuat halaman');
-const flowerUrl='/portal-live/flamboyan-loader.svg?v=20261127-cross-browser-bloom-v97';
-let flowerTemplate=null;
-// SVG-native animation shares a canonical asset across browsers.
-const flowerReady=fetch(flowerUrl,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Flower asset');return r.text()}).then(markup=>{
- const doc=new DOMParser().parseFromString(markup,'image/svg+xml');
- if(doc.documentElement.localName!=='svg'||doc.querySelector('parsererror'))return;
- const svg=document.importNode(doc.documentElement,true);svg.setAttribute('class','f4-route-flower');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
- flowerTemplate=svg;
-}).catch(()=>{});
-function freshFlower(){
- if(flowerTemplate)return flowerTemplate.cloneNode(true);
- const image=el('img','f4-route-flower');image.src=flowerUrl;image.width=72;image.height=72;image.alt='';image.setAttribute('aria-hidden','true');return image;
+// One persistent skeleton for route loading and the pre-style fallback.
+function mountLoadingSkeleton(surface){surface.innerHTML=`<div class="f4-loading-skeleton" data-f4-skeleton="portal" aria-hidden="true"><div class="f4-sk-title f4-sk-fill"></div><div class="f4-sk-hero"><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div></div><div class="f4-sk-metrics"><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div></div><div class="f4-sk-section f4-sk-fill"></div><div class="f4-sk-list"><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div></div></div>`;}
+function updateLoadingSkeleton(key){
+ const kind=['portal','bank','book','superadmin'].includes(key)?key:'simple';
+ for(const surface of [routeLoading,swapFallback]){const skeleton=surface.querySelector('.f4-loading-skeleton');if(skeleton)skeleton.dataset.f4Skeleton=kind;}
 }
-function mountFlower(surface){
- const flower=freshFlower();surface.replaceChildren(flower);
- if(flower.localName==='svg'){flower.setCurrentTime?.(0);flower.unpauseAnimations?.()}
-}
-function restartLoadingFlower(token){
- mountFlower(routeLoading);mountFlower(swapFallback);
- if(!flowerTemplate)void flowerReady.then(()=>{if(flowerTemplate&&token===viewSequence&&!routeLoading.hidden){mountFlower(routeLoading);mountFlower(swapFallback)}});
-}
-document.body.append(routeLoading);
-const swapFallback=el('div');swapFallback.id='f4-swap-fallback';swapFallback.dataset.f4Persistent='shell';swapFallback.setAttribute('aria-hidden','true');swapFallback.replaceChildren(freshFlower());document.body.append(swapFallback);
+mountLoadingSkeleton(routeLoading);document.body.append(routeLoading);
+const swapFallback=el('div');swapFallback.id='f4-swap-fallback';swapFallback.dataset.f4Persistent='shell';swapFallback.setAttribute('aria-hidden','true');mountLoadingSkeleton(swapFallback);document.body.append(swapFallback);
 // Shared resident notification component for all native portals.
 const notificationStyle=el('link');notificationStyle.dataset.f4Persistent='shell';notificationStyle.rel='stylesheet';notificationStyle.href='/portal-live/gallery-tag-notifications.css?v=20261218-red-v1';document.head.append(notificationStyle);
 const notificationScript=el('script');notificationScript.src='/portal-live/gallery-tag-notifications.js?v=20261217-finance-sync-v1';document.head.append(notificationScript);
@@ -589,10 +574,10 @@ function holdSidebar(){
 }
 document.addEventListener('f4:sidebar-identity',()=>{if(sidebarHold&&(sidebarHold.accountId!==(session?.account?.id||null)||sidebarHold.role!==role))clearSidebarHold()});
 matchMedia('(min-width:1024px)').addEventListener('change',clearSidebarHold);
-function beginView(){
+function beginView(destination){
  if(navigationPending)return null;
  clearSidebarHold();
- const token=++viewSequence;routeLoading.hidden=false;restartLoadingFlower(token);return token;
+ const token=++viewSequence;updateLoadingSkeleton(destination||activePortalKey);routeLoading.hidden=false;return token;
 }
 function afterPaint(){
  if(document.hidden)return Promise.resolve();
@@ -601,7 +586,8 @@ function afterPaint(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);resolve()}));
  });
 }
-// One entrance per freshly mounted view. No observers or repeated animation on data refresh.
+// Stage the freshly mounted content while the loading surface still covers it.
+// Never fade or restart an already-painted view.
 function animatePageEntrance(){
  // Both initial load and portal swaps reach this point after the shell has
  // reset its scroll position. Resolve the section only after layout is ready.
@@ -632,7 +618,7 @@ function animatePageEntrance(){
   return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
  });
  const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
- chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:250,delay:i*50,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
+ chosen.forEach((n,i)=>n.animate([{translate:'0 14px'},{translate:'0 0'}],{duration:280,delay:Math.min(i*42,168),easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'}));
 }
 // Every destination must have its actual, authorized rail ready. A generic
 // data-loading timeout is not evidence that navigation has been painted.
@@ -665,6 +651,7 @@ async function endView(token,animate=false){
   if(token!==viewSequence)return;
   // The content is mounted and authorized. Sidebar stabilization must not
   // hold the entire content overlay or the navigation lock.
+  if(animate)animatePageEntrance();
   document.documentElement.removeAttribute('data-f4-swapping');
   routeLoading.hidden=true;
   await afterPaint();
@@ -674,7 +661,7 @@ async function endView(token,animate=false){
    // Keep the old rail only as a short visual bridge. Do not await it.
    if(animate&&sidebarHold)void waitForDestinationSidebar(token).finally(()=>{if(token===viewSequence)clearSidebarHold()});
    else clearSidebarHold();
-   residentTools.refresh();if(animate)animatePageEntrance();
+   residentTools.refresh();
   }
  }
 }
@@ -734,7 +721,7 @@ async function navigatePortal(path,{replace=false,pop=false}={}){
   const url=shellUrl(target.href);
   if(replace||pop)location.replace(url);else location.assign(url);return true;
  }
- const viewToken=beginView();navigationPending=true;
+ const viewToken=beginView(key);navigationPending=true;
  try{holdSidebar()}catch(error){clearSidebarHold();console.warn('Sidebar transition:',error)}
  document.documentElement.setAttribute('data-f4-swapping','');
  const accountId=session?.account?.id||null,requestedRole=role;
@@ -830,7 +817,7 @@ window.F4PortalNavigation={
   if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
   const url=location.href;
   refreshing=true;gesture=null;indicator.hidden=false;indicator.setAttribute('data-loading','');
-  // Give the spinner a visible paint before initiating a native document reload.
+  // Paint the request-bound refresh placeholder before native document reload.
   await Promise.all([afterPaint(),new Promise(resolve=>setTimeout(resolve,260))]);
   if(!refreshing||unavailable()||root!==shellScroll.element()||url!==location.href){cancelReload();return;}
   if(!canReload()){cancelReload();noticeBusy();return;}

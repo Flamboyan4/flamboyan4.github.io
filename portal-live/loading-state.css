@@ -12,3 +12,31 @@
 @media(prefers-reduced-motion:reduce){
  [data-f4-state="loading"]::before{animation:none}
 }
+/* Shared content-shaped loading placeholders; no loader image or text flash.
+   The actual destination still owns its data-specific skeletons. */
+.f4-loading-skeleton{box-sizing:border-box;width:min(100%,1040px);min-width:0;display:grid;gap:18px;text-align:left;margin:0 auto;--f4-sk-base:#e7ebf0;--f4-sk-highlight:#f4f6f9}
+.f4-loading-skeleton[hidden]{display:none}
+.f4-loading-skeleton .f4-sk-fill{display:block;min-width:0;border-radius:7px;background:linear-gradient(105deg,var(--f4-sk-base) 8%,var(--f4-sk-highlight) 42%,var(--f4-sk-base) 76%);background-size:230% 100%;animation:f4-skeleton-sweep 1.45s ease-in-out infinite}
+@keyframes f4-skeleton-sweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.f4-sk-title{height:22px;width:min(42%,210px);margin:2px 0}
+.f4-sk-hero{box-sizing:border-box;display:grid;align-content:center;gap:13px;padding:22px;border-radius:16px;background:#f1f3f6;min-height:150px}
+.f4-sk-hero>.f4-sk-fill:nth-child(1){height:14px;width:32%}
+.f4-sk-hero>.f4-sk-fill:nth-child(2){height:32px;width:57%}
+.f4-sk-hero>.f4-sk-fill:nth-child(3){height:12px;width:44%}
+.f4-sk-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.f4-sk-metrics>div{min-width:0;box-sizing:border-box;background:#f5f6f8;border-radius:12px;padding:14px;display:grid;gap:12px}
+.f4-sk-metrics i:first-child{height:12px;width:65%}
+.f4-sk-metrics i:last-child{height:20px;width:82%}
+.f4-sk-section{height:18px;width:min(35%,160px);margin-top:3px}
+.f4-sk-list{display:grid;gap:16px;padding:4px 2px}
+.f4-sk-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(54px,18%);gap:12px;align-items:center}
+.f4-sk-row>i:first-child{width:40px;height:40px;border-radius:12px}
+.f4-sk-row>i:last-child{height:15px}
+.f4-sk-row>span{display:grid;gap:8px}
+.f4-sk-row>span i:first-child{height:13px;width:78%}
+.f4-sk-row>span i:last-child{height:10px;width:46%}
+.f4-loading-skeleton[data-f4-skeleton="portal"] .f4-sk-hero{min-height:168px}
+.f4-loading-skeleton:is([data-f4-skeleton="book"],[data-f4-skeleton="superadmin"]) .f4-sk-hero{min-height:126px}
+@media(min-width:1024px){.f4-loading-skeleton{gap:22px}.f4-sk-hero{min-height:190px}.f4-loading-skeleton[data-f4-skeleton="portal"] .f4-sk-hero{min-height:230px}.f4-sk-metrics>div{padding:20px}.f4-sk-list{gap:20px}}
+@media(max-width:480px){.f4-loading-skeleton{gap:14px}.f4-sk-title{height:19px;width:48%}.f4-sk-hero{min-height:136px;padding:18px}.f4-loading-skeleton[data-f4-skeleton="portal"] .f4-sk-hero{min-height:148px}.f4-sk-metrics{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.f4-sk-metrics>div{padding:12px}.f4-sk-metrics>div:last-child{display:none}.f4-sk-list{gap:13px}.f4-sk-row{grid-template-columns:36px minmax(0,1fr) minmax(47px,20%);gap:9px}.f4-sk-row>i:first-child{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.f4-loading-skeleton .f4-sk-fill{animation:none;background:var(--f4-sk-base)}}
