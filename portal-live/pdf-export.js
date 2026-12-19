@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const px=96/25.4,pt=72/25.4;
-const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#2451B8',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
 function normalizeReportPaper(value={}){
  const out={...reportPaper};
  const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max&&!/[\r\n]/.test(v)?v.trim():null;
@@ -116,9 +116,9 @@ async function makeFrame(s,html,options){
  '\n.f4-pdf-flow #report-print-area,.f4-pdf-flow #v10Print,.f4-pdf-flow #v27PrintReport{display:block;position:static;inset:auto;transform:none;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible;visibility:visible}'+
  '\n.f4-pdf-flow table{max-width:100%;min-width:0}.f4-pdf-flow .report-table-wrap{overflow:visible;max-width:100%}.f4-pdf-flow .no-print,.f4-pdf-flow .bar{display:none}';
  if(standard)style.textContent+=
- '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid '+reportPaper.accent+';padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#173D91;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid '+reportPaper.accent+';padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#2e1065;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
  '\n.f4-pdf-paper>.f4-standard-letterhead img{display:block;width:33pt;height:33pt;max-width:none;max-height:none;object-fit:contain;flex:none;margin:0;padding:0}'+
- '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#173D91}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#2e1065}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
  '\n.f4-pdf-flow .f4-standard-title{text-align:center;margin:0 0 7pt;padding:0}.f4-pdf-flow .f4-standard-title h1{font:700 11pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 3pt;color:#172033}.f4-pdf-flow .f4-standard-title p{font:400 8pt/1.2 Arial,Helvetica,sans-serif;margin:0;color:#475569}'+
  '\n.f4-pdf-flow .f4-standard-approval{display:block;width:100%;text-align:right;font:700 8pt/1.3 Arial,Helvetica,sans-serif;color:#172033;margin:8pt 0 0;padding:0;break-inside:avoid;page-break-inside:avoid;white-space:normal}'+
  '\n.f4-standard-paper .f4-pdf-flow :is(#report-print-area,#v10Print,#v27PrintReport){box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0}';
@@ -288,7 +288,7 @@ async function renderRtVector(s,d){
  // Letterhead occupies its own header band, outside the normal body margins.
  const hy=headerTop;
  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-hy-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
- text(brand,headerX+40,hy+1,12,true,'#173D91');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
+ text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
  y=topMargin;text(title,W/2,y,12,true,'#172033','center');y+=16;text(period,W/2,y,9,false,'#475569','center');y+=17;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
  const noteGroups=notesForFit,tail=tailHeight;
