@@ -126,7 +126,8 @@ try{
   eval(src+'\nrenderLaporanKas({labelPeriode:"2026-12-01 s.d. 2026-12-31",ringkasan:{saldoAwal:1481500,debit:300000,kredit:150000,saldoPeriode:150000,saldoAkhir:1631500},rows:[{tanggal:"2026-12-01",keterangan:"Iuran Kas Warga",debit:300000,kredit:0},{tanggal:"2026-12-31",keterangan:"Bantuan warga",debit:0,kredit:150000}]});');
  },bookCode.slice(bookCode.indexOf('function f4KasSignedNet'),bookCode.indexOf('/* Rekap per bulan dari jurnal')));
  assert.match(await reports.locator('#report-kas-subtitle').textContent(),/1 Des 2026 s.d. 31 Des 2026/);
- assert.equal(await reports.locator('.report-mobile-title').isVisible(),true);
+ const titleCheck=await reports.evaluate(()=>{const n=document.querySelector('.report-mobile-title'),chain=[];for(let x=n;x;x=x.parentElement)chain.push([x.tagName,x.id,x.className,getComputedStyle(x).display,getComputedStyle(x).visibility,x.getBoundingClientRect().width,x.getBoundingClientRect().height]);return {width:innerWidth,media:matchMedia('screen and (max-width:767px)').matches,chain}});
+ assert.equal(await reports.locator('.report-mobile-title').isVisible(),true,JSON.stringify(titleCheck));
  assert.equal(await reports.locator('#report-kas-title').isVisible(),false);
  assert.equal(await reports.locator('#rep-kas-akhir').textContent(),'Rp 1.631.500');
  assert.equal(await reports.locator('#report-kas-tbody tr').count(),2);
