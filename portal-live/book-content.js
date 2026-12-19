@@ -1911,7 +1911,7 @@ function f4KasSignedNet(value){const amount=(0,__f4.globals.Number)(value||0);re
 function renderLaporanKas(d){
   d=d||{};const r=d.ringkasan||{};const set=(id,v)=>{const e=__f4.globals.document.getElementById(id);if(e)e.textContent=v};
   const periode=(d.labelPeriode||'').replace(/^Periode\s*/i,'').trim();
-  set('report-kas-title','LAPORAN KEUANGAN KAS WARGA FLAMBOYAN 4');set('report-kas-subtitle',periode?`Periode ${periode}`:'');
+  set('report-kas-title','LAPORAN KEUANGAN KAS WARGA FLAMBOYAN 4');const screenPeriod=periode.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>histDate(date));set('report-kas-subtitle',screenPeriod?`Periode ${screenPeriod}`:'');
   set('rep-kas-awal',rupiah(r.saldoAwal||0));set('rep-kas-debit',rupiah(r.debit||0));set('rep-kas-kredit',rupiah(r.kredit||0));set('rep-kas-net',f4KasSignedNet(r.saldoPeriode));
   set('rep-kas-net-label','SELISIH KAS');
   const pos=d.posisiKas||null,hasReserve=!!(pos&&(0,__f4.globals.Number)(pos.danaTeralokasi||0)>0);set('rep-kas-akhir-label',hasReserve?'SALDO TERSEDIA':'SALDO AKHIR');set('rep-kas-akhir',rupiah(hasReserve?pos.saldoTersedia:(r.saldoAkhir||0)));

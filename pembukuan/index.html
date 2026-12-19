@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261220-motion-skeleton-v2">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261220-motion-skeleton-v2">
-<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261217-receipts-v2">
+<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261220-book-mobile-report-v1">
 <link rel="preload" as="script" href="https://cdn.tailwindcss.com">
 <link rel="preload" as="script" href="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js">
 
@@ -454,8 +454,8 @@ html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#245
   #tab-riwayat th,#tab-riwayat td{padding:7px 7px}
 }
 
-/* Report screen view: use the available width and make text comfortably readable. */
-@media screen{
+/* Desktop report screen view; mobile is rendered by the report owner below. */
+@media screen and (min-width:768px){
   #tab-laporan .report-letterhead .kop-name{font-size:20px}
   #tab-laporan .report-letterhead .kop-unit{font-size:.72em;font-weight:900;letter-spacing:0}
   #tab-laporan .report-letterhead .kop-sub{font-size:13px}
@@ -531,8 +531,8 @@ html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#245
   #history-pinjaman-panel>.grid .text-xl,#history-talangan-panel>.grid .text-xl,#history-denda-panel>.grid .text-xl{font-size:20px}
 }
 
-/* Laporan layar: beri margin normal dan gunakan ruang dengan ukuran huruf yang proporsional. */
-@media screen{
+/* Desktop report proportions; mobile uses compact screen layout. */
+@media screen and (min-width:768px){
   #tab-laporan #report-print-area{padding:0 24px 24px;box-sizing:border-box}
   #tab-laporan .report-table-wrap table{font-size:16px}
   #tab-laporan .report-table-wrap th{font-size:15px}
@@ -795,9 +795,6 @@ main > section.card{overflow:visible}
   #tab-talangan .loan-scroll table{min-width:475px;width:475px}
   #tab-denda .loan-scroll table{min-width:495px;width:495px}
 
-  /* Laporan: tetap bisa dibaca, tetapi lebih pendek saat digeser. */
-  #tab-laporan .report-table-wrap table{min-width:500px;width:500px;table-layout:auto}
-  #report-tahunan-panel table{min-width:510px;width:510px}
 
   /* Izinkan teks deskriptif membungkus; angka/status/tombol tetap satu baris. */
   #tab-riwayat td,#tab-kas td,#tab-pinjaman td,#tab-talangan td,#tab-denda td,#tab-laporan td{white-space:normal;overflow-wrap:anywhere}
@@ -1096,13 +1093,6 @@ main > section.card{overflow:visible}
   #history-batch-panel th:nth-child(5),#history-batch-panel td:nth-child(5){width:95px}
   #history-batch-panel th:nth-child(6),#history-batch-panel td:nth-child(6){width:122px;white-space:nowrap}
 
-  /* Laporan: tetap ringkas tetapi tidak saling tumpuk. */
-  #report-kas-panel table{width:650px;min-width:650px}
-  #report-rt-panel table{width:100%;min-width:0}
-  #report-arisan-panel table{width:640px;min-width:640px}
-  #report-denda-panel table{width:675px;min-width:675px}
-  #report-pinjaman-panel table{width:740px;min-width:740px}
-  #report-talangan-panel table{width:780px;min-width:780px}
 
   /* Data acuan: jangan terlalu panjang saat digeser. */
   #tab-rumah table{width:650px;min-width:650px}
@@ -1565,12 +1555,6 @@ main > section.card{overflow:visible}
 #report-rt-panel .rt-compact-table td small{display:block;font-size:11px;font-weight:500;color:#64748b}
 #report-rt-panel .rt-compact-table td:nth-child(n+3),#report-rt-panel .rt-compact-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .kas-select-all{display:grid;place-items:center;width:38px;height:38px;border:1px solid #DFE9FC;border-radius:10px;color:#2451B8;background:#fff}
-@media(max-width:640px){
- #report-rt-panel .rt-compact-table th:first-child,#report-rt-panel .rt-compact-table td:first-child{display:none}
- #report-rt-panel .rt-compact-table th:nth-child(2){width:34%}
- #report-rt-panel .rt-compact-table th,#report-rt-panel .rt-compact-table td{padding:7px 3px;font-size:11px;overflow-wrap:anywhere}
- #report-rt-panel .rt-compact-table tfoot td:first-child{display:table-cell;text-align:left;width:auto}
-}
 #report-rt-panel td.report-ket-rt,#report-rt-panel td.report-ket-humas,#report-rt-panel td.report-ket-keb2x,#report-rt-panel td.report-ket-note{color:#111827;font-weight:600}
 #report-rt-panel .rt-net-highlight{background:#fde047;color:#422006;border:1px solid #eab308;border-radius:3px;padding:1px 4px;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
@@ -1612,10 +1596,77 @@ main > section.card{overflow:visible}
   #report-rt-panel th:nth-child(5),#report-rt-panel td:nth-child(5),#report-rt-panel th:nth-child(6),#report-rt-panel td:nth-child(6){width:16%}
   #report-rt-panel .mt-5.text-right{width:100%;max-width:none;margin:24px 0 0;font-size:10.5px}
 }
-@media(max-width:640px){
-  #report-kas-panel .kas-summary-grid{grid-template-columns:1fr}
-  #report-kas-panel .kas-report-brand h2{font-size:16px}
-  #report-kas-panel .kas-report-badge{display:none}
+/* Laporan di aplikasi: ringkasan dan tabel dibaca di layar, bukan lembar A4.
+   Seluruh format dokumen di media print tetap terpisah. */
+.report-mobile-title{display:none}
+@media screen and (max-width:767px){
+ #tab-laporan .f4-report-controls{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid #e2e8f0}
+ #tab-laporan #report-print-area{padding:0;min-width:0;max-width:100%;box-sizing:border-box;overflow:visible}
+ #tab-laporan #report-print-area>div:not(.hidden){min-width:0;max-width:100%}
+ #tab-laporan #report-print-area .report-letterhead{display:none}
+ #tab-laporan #report-print-area>div>div.text-center:is(.mb-4,.mb-5){text-align:left;margin:0 0 15px}
+ #tab-laporan #report-print-area h2{font-size:17px;line-height:1.3;letter-spacing:0;font-weight:700;color:#192B46;margin:0}
+ #tab-laporan #report-print-area>div>div.text-center p{font-size:12px;line-height:1.4;color:#64748b;margin:4px 0 0;text-align:left}
+ #tab-laporan #report-print-area .f4-report-approval,#tab-laporan #report-print-area .kas-report-footer{display:none}
+ #tab-laporan #report-print-area .report-card{min-width:0;padding:11px 10px;background:#f7f9fc;border:0;border-radius:10px}
+ #tab-laporan #report-print-area .report-card>div:first-child{font-size:11px;line-height:1.3;color:#64748b;font-weight:600;text-transform:none}
+ #tab-laporan #report-print-area .report-card>div[id]{font-size:16px;line-height:1.25;font-weight:700;margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #tab-laporan #report-print-area .grid.f4-grid[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-laporan #report-print-area .report-table-wrap{border:0;border-radius:0;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) table{width:100%;min-width:560px;table-layout:auto;border-collapse:collapse;font-size:12px;line-height:1.4}
+ #tab-laporan #report-print-area #report-rt-panel .rt-modern-table{min-width:690px}
+ #tab-laporan #report-print-area #report-pinjaman-panel table,#tab-laporan #report-print-area #report-talangan-panel table{min-width:680px}
+ #tab-laporan #report-print-area #report-tahunan-panel table{min-width:620px}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) :is(th,td){border:0;border-bottom:1px solid #e2e8f0;padding:10px 8px;font-size:12px;line-height:1.4;vertical-align:middle;overflow-wrap:normal}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) th{background:#f7f9fc;color:#475569;text-align:left;font-weight:650;white-space:normal}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) :is(th,td).text-right{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) :is(th,td).text-center{text-align:center}
+ #tab-laporan #report-print-area #report-rt-panel .rt-compact-table :is(th,td){width:auto;display:table-cell}
+ #tab-laporan #report-print-area #report-rt-panel .rt-compact-table td:first-child{width:28px}
+ #tab-laporan #report-print-area .report-table-wrap:not(.kas-report-table-wrap) tfoot td{background:#f7f9fc;font-weight:700}
+ #tab-laporan #report-kas-panel .kas-report-head{display:block}
+ #tab-laporan #report-kas-panel .kas-report-brand{display:block}
+ #tab-laporan #report-kas-panel .kas-report-brand img,#tab-laporan #report-kas-panel #report-kas-title,#tab-laporan #report-kas-panel .kas-report-address,#tab-laporan #report-kas-panel .kas-report-badge,#tab-laporan #report-kas-panel .kas-report-rule{display:none}
+ #tab-laporan #report-kas-panel .report-mobile-title{display:block;font-size:19px}
+ #tab-laporan #report-kas-panel .kas-report-period{font-size:12px;line-height:1.4;font-weight:600;color:#64748b;margin:4px 0 14px}
+ #tab-laporan #report-kas-panel .kas-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+ #tab-laporan #report-kas-panel .kas-summary-card{padding:11px 12px;border:0;border-radius:10px;background:#f7f9fc;min-width:0}
+ #tab-laporan #report-kas-panel .kas-summary-card:last-child{grid-column:1/-1;grid-row:1;background:#edf3ff;padding:14px}
+ #tab-laporan #report-kas-panel .kas-summary-label{font-size:11px;font-weight:650;text-transform:none;line-height:1.3}
+ #tab-laporan #report-kas-panel .kas-summary-value{font-size:17px;font-weight:750;margin-top:5px;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+ #tab-laporan #report-kas-panel .kas-summary-card:last-child .kas-summary-value{font-size:25px;color:#2451B8;line-height:1.2}
+ #tab-laporan #report-kas-panel .kas-position-value{flex-wrap:wrap;align-items:flex-end;gap:8px}
+ #tab-laporan #report-kas-panel .kas-position-mobile{font-size:10px;flex-wrap:wrap;white-space:normal}
+ #tab-laporan #report-kas-panel .kas-detail-title{font-size:15px;font-weight:700;margin:0 0 5px}
+ /* Mobile ledger retains all six cells and the totals; only their visual order adapts. */
+ #tab-laporan #report-kas-panel .kas-report-table-wrap{overflow:visible}
+ #tab-laporan #report-kas-panel .kas-report-table{display:block;width:100%;min-width:0;font-size:13px;table-layout:auto}
+ #tab-laporan #report-kas-panel .kas-report-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #tab-laporan #report-kas-panel .kas-report-table :is(tbody,tfoot){display:block;width:100%}
+ #tab-laporan #report-kas-panel .kas-report-table tbody tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:3px;row-gap:5px;padding:12px 0;border-bottom:1px solid #e2e8f0}
+ #tab-laporan #report-kas-panel .kas-report-table tbody tr>td{display:block;width:auto;min-width:0;border:0;padding:0;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(1){grid-column:1/2;color:#64748b;font-size:11px}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(2){grid-column:2/-1;color:#64748b;font-size:11px}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(3){grid-column:1/-1;color:#192B46;font-size:14px;font-weight:650}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(4){grid-column:1/5}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(5){grid-column:5/9}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(6){grid-column:9/-1;text-align:right}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(n+4){font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(n+4)::before{display:block;margin-bottom:3px;font-size:10px;color:#64748b;font-weight:500}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(4)::before{content:"Debit"}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(5)::before{content:"Kredit"}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(6)::before{content:"Saldo"}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td:nth-child(n+4):empty::after{content:"—";color:#94a3b8}
+ #tab-laporan #report-kas-panel .kas-report-table tbody td[colspan]{grid-column:1/-1;text-align:center;padding:10px 0;font-size:13px}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px;margin-top:8px;background:#f7f9fc;border-radius:9px}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td{display:block;border:0;padding:0;background:transparent;font-size:13px;width:auto;text-align:left;white-space:normal}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td:first-child{grid-column:1/-1;color:#334155;font-weight:700}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td:nth-child(2)::before,#tab-laporan #report-kas-panel .kas-report-table tfoot td:nth-child(3)::before{display:block;color:#64748b;font-size:11px;font-weight:500;margin-bottom:3px}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td:nth-child(2)::before{content:"Debit"}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td:nth-child(3)::before{content:"Kredit"}
+ #tab-laporan #report-kas-panel .kas-report-table tfoot td:last-child{display:none}
+ #tab-laporan #report-kas-panel #report-kas-tahunan{gap:8px}
+ #tab-laporan #report-kas-panel #report-kas-tahunan>div{border:0;background:#f7f9fc;padding:10px;border-radius:9px}
 }
 
 
@@ -1906,7 +1957,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261218-red-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261218-red-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261220-book-mobile-report-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261220-motion-skeleton-v2">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261215-close-plain-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261220-motion-skeleton-v2"></script>
@@ -2385,7 +2436,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 
     <div id="tab-laporan" class="tab-panel hidden p-4 sm:p-5">
       <div class="max-w-6xl mx-auto">
-        <div class="no-print mb-5">
+        <div class="no-print f4-report-controls">
           <div class="f4-report-toolbar">
             <div class="f4-book-filter-picker">
               <label for="f4-report-type">Jenis Laporan</label>
@@ -2431,7 +2482,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
             </div>
-            <div class="f4-report-toolbar-actions"><button type="button" onclick="loadLaporan()" class="rounded-xl bg-violet-600 text-white font-black px-4 py-3">Muat Laporan</button><button type="button" onclick="printLaporan()" class="rounded-xl border border-[#E2E8F0] text-violet-700 font-black px-4 py-3"><span class="inline-flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>Unduh PDF</span></button></div>
+            <div class="f4-report-toolbar-actions"><button type="button" onclick="loadLaporan()" class="f4-report-action f4-report-load"><i data-lucide="refresh-cw" aria-hidden="true"></i><span>Muat</span></button><button type="button" onclick="printLaporan()" class="f4-report-action f4-report-download"><i data-lucide="download" aria-hidden="true"></i><span>Unduh PDF</span></button></div>
           </div>
           <div id="report-status" class="hidden mt-3 rounded-xl border px-4 py-3 text-sm"></div>
         </div>
@@ -2439,7 +2490,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <div id="report-print-area">
           <div id="report-kas-panel">
             <div class="kas-report-head">
-              <div class="kas-report-brand"><img src="https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2" alt="Logo Flamboyan 4"><div><h2 id="report-kas-title">LAPORAN KEUANGAN KAS WARGA FLAMBOYAN 4</h2><div class="kas-report-address">RT 001 RW 026 Pesona Kahuripan 2</div><div id="report-kas-subtitle" class="kas-report-period"></div></div></div>
+              <div class="kas-report-brand"><img src="https://flamboyan4.web.id/assets/logo-flamboyan.svg?v=official-20261027-v2" alt="Logo Flamboyan 4"><div><h2 id="report-kas-title">LAPORAN KEUANGAN KAS WARGA FLAMBOYAN 4</h2><h2 class="report-mobile-title no-print">Kas Warga</h2><div class="kas-report-address">RT 001 RW 026 Pesona Kahuripan 2</div><div id="report-kas-subtitle" class="kas-report-period"></div></div></div>
               <div class="kas-report-badge">LAPORAN KAS</div>
             </div>
             <div class="kas-report-rule"></div>
@@ -2449,8 +2500,8 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
               <div class="kas-summary-card"><div id="rep-kas-akhir-label" class="kas-summary-label">SALDO AKHIR</div><div class="kas-position-value"><div id="rep-kas-akhir" class="kas-summary-value text-teal-700">Rp 0</div><div id="rep-kas-posisi" class="no-print hidden"></div></div></div>
             </div>
             <h3 class="kas-detail-title">Rincian Transaksi</h3>
-            <div class="report-table-wrap kas-report-table-wrap overflow-x-auto">
-              <table class="kas-report-table w-full"><thead><tr><th class="text-center">No</th><th class="text-center">Tanggal</th><th class="text-left">Keterangan</th><th class="text-right">Debit</th><th class="text-right">Kredit</th><th class="text-right">Saldo Berjalan</th></tr></thead><tbody id="report-kas-tbody"><tr><td colspan="6" class="p-6 text-center text-slate-400">Belum dimuat.</td></tr></tbody><tfoot class="kas-period-total"><tr><td colspan="3">Total Periode</td><td id="rep-kas-debit" class="text-right text-emerald-700">Rp 0</td><td id="rep-kas-kredit" class="text-right text-red-600">Rp 0</td><td class="text-right text-slate-400" aria-label="Saldo akhir ditampilkan pada ringkasan">—</td></tr></tfoot></table>
+            <div class="report-table-wrap kas-report-table-wrap overflow-x-auto" role="region" aria-label="Rincian transaksi kas">
+              <table class="kas-report-table w-full" role="table"><thead><tr><th class="text-center">No</th><th class="text-center">Tanggal</th><th class="text-left">Keterangan</th><th class="text-right">Debit</th><th class="text-right">Kredit</th><th class="text-right">Saldo Berjalan</th></tr></thead><tbody id="report-kas-tbody"><tr><td colspan="6" class="p-6 text-center text-slate-400">Belum dimuat.</td></tr></tbody><tfoot class="kas-period-total"><tr><td colspan="3">Total Periode</td><td id="rep-kas-debit" class="text-right text-emerald-700">Rp 0</td><td id="rep-kas-kredit" class="text-right text-red-600">Rp 0</td><td class="text-right text-slate-400" aria-label="Saldo akhir ditampilkan pada ringkasan">—</td></tr></tfoot></table>
             </div>
             <div class="f4-report-approval"><div>Mengetahui,</div><div>Humas Flamboyan 4</div></div>
             <div class="kas-report-footer">Data bersumber dari pembukuan kas pada flamboyan4.web.id</div>
@@ -2769,7 +2820,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261217-receipts-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261220-book-mobile-report-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261218-red-v1"></script>
 
@@ -3141,27 +3192,6 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
     padding:10px 12px;
   }
 
-  /* Laporan Talangan: hanya tabel yang scroll horizontal, panel/card tidak ikut melebar */
-  #report-talangan-panel{width:100%;max-width:100%;min-width:0;overflow:hidden;}
-  #report-talangan-panel > *{max-width:100%;min-width:0;}
-  #report-talangan-panel .grid{width:100%;max-width:100%;}
-  #report-talangan-panel .report-table-wrap{
-    width:100%;max-width:100%;min-width:0;
-    overflow-x:auto;-webkit-overflow-scrolling:touch;
-    border-radius:var(--f4-panel-radius,12px);
-  }
-  #report-talangan-panel .report-table-wrap table{
-    width:max-content;min-width:720px;table-layout:auto;
-  }
-  #report-talangan-panel .report-card{min-width:0;width:100%;}
-  #report-talangan-panel h2{font-size:24px;line-height:1.08;word-break:normal;}
-  #report-talangan-panel p{font-size:14px;line-height:1.35;}
-
-  /* summary card tetap dua kolom proporsional di HP */
-  #report-talangan-panel .grid.sm\\:grid-cols-2,
-  #report-talangan-panel .grid.lg\\:grid-cols-4{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
 }
 </style>
 

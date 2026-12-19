@@ -104,4 +104,64 @@ try{
  assert.equal(await loading.locator('.f4-sk-fill').first().evaluate(n=>getComputedStyle(n).animationName),'none');
  console.log('Skeleton: all 10 shell entries, responsive shimmer, reduced-motion fallback.');
  await loading.close();
+ // Read the actual Pembukuan markup and stylesheet, not a substitute UI.
+ const reports=await browser.newPage({viewport:{width:390,height:844}});
+ const bookHTML=readFileSync('pembukuan/index.html','utf8');
+ const bookCSS=readFileSync('portal-live/bookkeeping-grid.css','utf8');
+ const bookCode=readFileSync('portal-live/book-content.js','utf8');
+ await reports.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px system-ui}.hidden{display:none}.grid{display:grid}.w-full{width:100%}.text-right{text-align:right}.text-center{text-align:center}button{cursor:pointer}p,h2,h3{margin:0}</style><main></main>');
+ await reports.evaluate(html=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  for(const style of doc.querySelectorAll('style'))document.head.append(document.importNode(style,true));
+  const main=document.querySelector('main'),panel=document.importNode(doc.querySelector('#tab-laporan'),true);
+  panel.classList.remove('hidden');main.append(panel);
+  const history=document.createElement('div');history.id='tab-riwayat';history.className='hidden';
+  const cash=document.importNode(doc.querySelector('#history-kasumum-panel'),true);cash.classList.remove('hidden');history.append(cash);main.append(history);
+ },bookHTML);
+ await reports.addStyleTag({content:bookCSS});
+ await reports.evaluate(src=>{
+  const __f4={globals:{document,Number}};
+  const rupiah=n=>'Rp '+Number(n).toLocaleString('id-ID'),esc=s=>String(s??''),histDate=s=>s==='2026-12-01'?'1 Des 2026':s==='2026-12-31'?'31 Des 2026':s;
+  const f4CashHumanTitle=x=>x.keterangan,f4SystemIdDetails=()=>'',f4KasRefreshMonthlyRecap=()=>{};
+  eval(src+'\nrenderLaporanKas({labelPeriode:"2026-12-01 s.d. 2026-12-31",ringkasan:{saldoAwal:1481500,debit:300000,kredit:150000,saldoPeriode:150000,saldoAkhir:1631500},rows:[{tanggal:"2026-12-01",keterangan:"Iuran Kas Warga",debit:300000,kredit:0},{tanggal:"2026-12-31",keterangan:"Bantuan warga",debit:0,kredit:150000}]});');
+ },bookCode.slice(bookCode.indexOf('function f4KasSignedNet'),bookCode.indexOf('/* Rekap per bulan dari jurnal')));
+ assert.match(await reports.locator('#report-kas-subtitle').textContent(),/1 Des 2026 s.d. 31 Des 2026/);
+ assert.equal(await reports.locator('.report-mobile-title').isVisible(),true);
+ assert.equal(await reports.locator('#report-kas-title').isVisible(),false);
+ assert.equal(await reports.locator('#rep-kas-akhir').textContent(),'Rp 1.631.500');
+ assert.equal(await reports.locator('#report-kas-tbody tr').count(),2);
+ assert.equal(await reports.locator('#report-kas-tbody tr').first().locator('td').count(),6);
+ for(const width of [320,360,390,430]){
+  await reports.setViewportSize({width,height:844});
+  const layouts=await reports.evaluate(()=>{
+   const area=document.querySelector('#report-print-area'),table=document.querySelector('.kas-report-table');
+   const cards=[...document.querySelectorAll('.kas-summary-card')].map(n=>n.getBoundingClientRect().toJSON());
+   const row=document.querySelector('#report-kas-tbody tr'),cells=Array.from(row.cells,c=>c.getBoundingClientRect().toJSON());
+   return {area:area.getBoundingClientRect().width,table:table.getBoundingClientRect().width,scroll:table.scrollWidth,cards,cells,display:getComputedStyle(row).display};
+  });
+  assert.ok(layouts.table<=layouts.area+1&&layouts.scroll<=layouts.table+1,JSON.stringify(layouts));
+  assert.equal(layouts.display,'grid');
+  assert.ok(layouts.cards[2].top<layouts.cards[0].top&&layouts.cards[2].width>layouts.cards[0].width);
+  assert.equal(layouts.cards[0].top,layouts.cards[1].top);
+  assert.ok(layouts.cells.every(c=>c.width>0));
+ }
+ for(const mode of ['rt','arisan','denda','pinjaman','talangan','tahunan']){
+  await reports.evaluate(mode=>{for(const n of document.querySelectorAll('#report-print-area>div'))n.classList.toggle('hidden',n.id!=='report-'+mode+'-panel')},mode);
+  const measures=await reports.locator('#report-'+mode+'-panel .report-table-wrap:not(.print-only)').first().evaluate(n=>({width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflowX,heading:getComputedStyle(n.closest('[id$="-panel"]').querySelector('h2')).fontSize}));
+  assert.ok(measures.width<=430&&measures.scroll>measures.width&&measures.overflow==='auto',JSON.stringify([mode,measures]));
+  assert.equal(measures.heading,'17px');
+ }
+ await reports.evaluate(()=>{document.querySelector('#tab-laporan').classList.add('hidden');document.querySelector('#tab-riwayat').classList.remove('hidden')});
+ assert.equal(await reports.locator('#history-kasumum-panel .book-primary').isVisible(),false);
+ assert.equal(await reports.locator('#history-kasumum-panel .book-cash-filters').isVisible(),true);
+ await reports.setViewportSize({width:1366,height:844});
+ assert.equal(await reports.locator('#history-kasumum-panel .book-primary').isVisible(),true);
+ await reports.evaluate(()=>{document.querySelector('#tab-laporan').classList.remove('hidden');document.querySelector('#tab-riwayat').classList.add('hidden');for(const n of document.querySelectorAll('#report-print-area>div'))n.classList.toggle('hidden',n.id!=='report-kas-panel')});
+ assert.equal(await reports.locator('#report-kas-title').isVisible(),true);
+ assert.equal(await reports.locator('.report-mobile-title').isVisible(),false);
+ await reports.emulateMedia({media:'print'});
+ assert.equal(await reports.locator('#report-kas-title').isVisible(),true);
+ assert.equal(await reports.locator('.report-mobile-title').isVisible(),false);
+ console.log('Pembukuan reports: actual report markup, mobile saldo layout/ledger, all six other tables scroll, no duplicate mobile transaction CTA, desktop and print heading retained.');
+ await reports.close();
 }finally{await browser.close()}
