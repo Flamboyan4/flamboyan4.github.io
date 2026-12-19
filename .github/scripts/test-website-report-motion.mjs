@@ -112,7 +112,7 @@ try{
  await reports.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px system-ui}.hidden{display:none}.grid{display:grid}.w-full{width:100%}.text-right{text-align:right}.text-center{text-align:center}button{cursor:pointer}p,h2,h3{margin:0}</style><main></main>');
  await reports.evaluate(html=>{
   const doc=new DOMParser().parseFromString(html,'text/html');
-  for(const style of doc.querySelectorAll('style'))document.head.append(document.importNode(style,true));
+  for(const style of doc.querySelectorAll('style'))if(!style.closest('noscript'))document.head.append(document.importNode(style,true));
   const main=document.querySelector('main'),panel=document.importNode(doc.querySelector('#tab-laporan'),true);
   panel.classList.remove('hidden');main.append(panel);
   const history=document.createElement('div');history.id='tab-riwayat';history.className='hidden';
