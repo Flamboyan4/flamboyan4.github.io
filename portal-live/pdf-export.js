@@ -2,9 +2,8 @@
    One page at a time, no printer dialog, no financial data sent to a PDF service. */
 (()=>{
 'use strict';
-const LIB='/portal-live/vendor/html2pdf-0.12.1.bundle.min.js';
 const px=96/25.4,pt=72/25.4;
-const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#5b21b6',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
+const reportPaper={margin:25.4,headerSide:12.7,headerTop:9,logo:33,brand:'FLAMBOYAN 4 (HUMAS 3)',address:'RT 001 RW 026 • Pesona Kahuripan 2',approval:'Humas Flamboyan 4',accent:'#2451B8',logoURL:'/assets/logo-flamboyan.svg?v=official-20261027-v2'};
 function normalizeReportPaper(value={}){
  const out={...reportPaper};
  const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max&&!/[\r\n]/.test(v)?v.trim():null;
@@ -24,12 +23,12 @@ function standardReportParts(d,source,reportPaper){
  // Remove only known report letterheads and approvals. Keep headings, period,
  // financial notes, charts and source tables intact.
  for(const kop of [...source.querySelectorAll('.report-letterhead,.v29-kop')])kop.remove();
- for(const old of [...source.querySelectorAll('.f4-report-approval,.f4-bank-report-signature,section.approval')])old.remove();
+ for(const old of [...source.querySelectorAll('.f4-report-approval,.f4-bank-report-signature,.approval')])old.remove();
  // Standalone cash and sales templates combine a report title with a logo.
  // Preserve the title/period while replacing their institutional letterhead.
  for(const old of [...source.querySelectorAll('header')]){
   if(!old.querySelector('img[src*="logo-flamboyan"]'))continue;
-  const heading=old.querySelector('h1,h2'),period=old.querySelector('.periode');
+  const heading=old.querySelector('h1,h2'),period=old.querySelector('.periode,.period');
   if(!heading)continue;
   const title=el(d,'div','f4-standard-title');
   const h=el(d,'h1');h.textContent=heading.textContent.trim();title.append(h);
@@ -117,9 +116,9 @@ async function makeFrame(s,html,options){
  '\n.f4-pdf-flow #report-print-area,.f4-pdf-flow #v10Print,.f4-pdf-flow #v27PrintReport{display:block;position:static;inset:auto;transform:none;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible;visibility:visible}'+
  '\n.f4-pdf-flow table{max-width:100%;min-width:0}.f4-pdf-flow .report-table-wrap{overflow:visible;max-width:100%}.f4-pdf-flow .no-print,.f4-pdf-flow .bar{display:none}';
  if(standard)style.textContent+=
- '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid '+reportPaper.accent+';padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#2e1065;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead{position:absolute;top:'+reportPaper.headerTop+'mm;left:'+reportPaper.headerSide+'mm;right:'+reportPaper.headerSide+'mm;display:flex;align-items:center;gap:7pt;height:37pt;border-bottom:.65pt solid '+reportPaper.accent+';padding:0 0 4pt;margin:0;box-sizing:border-box;background:#fff;color:#173D91;font-family:Arial,Helvetica,sans-serif;visibility:visible}'+
  '\n.f4-pdf-paper>.f4-standard-letterhead img{display:block;width:33pt;height:33pt;max-width:none;max-height:none;object-fit:contain;flex:none;margin:0;padding:0}'+
- '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#2e1065}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
+ '\n.f4-pdf-paper>.f4-standard-letterhead strong,.f4-pdf-paper>.f4-standard-letterhead small{display:block;text-align:left;line-height:1.2;margin:0;padding:0}.f4-pdf-paper>.f4-standard-letterhead strong{font-size:12pt;font-weight:700;color:#173D91}.f4-pdf-paper>.f4-standard-letterhead small{font-size:8pt;color:#475569;margin-top:2pt}'+
  '\n.f4-pdf-flow .f4-standard-title{text-align:center;margin:0 0 7pt;padding:0}.f4-pdf-flow .f4-standard-title h1{font:700 11pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 3pt;color:#172033}.f4-pdf-flow .f4-standard-title p{font:400 8pt/1.2 Arial,Helvetica,sans-serif;margin:0;color:#475569}'+
  '\n.f4-pdf-flow .f4-standard-approval{display:block;width:100%;text-align:right;font:700 8pt/1.3 Arial,Helvetica,sans-serif;color:#172033;margin:8pt 0 0;padding:0;break-inside:avoid;page-break-inside:avoid;white-space:normal}'+
  '\n.f4-standard-paper .f4-pdf-flow :is(#report-print-area,#v10Print,#v27PrintReport){box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0}';
@@ -131,6 +130,14 @@ async function makeFrame(s,html,options){
  '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print table:is([data-report-kind],.f4-admin-report-table,.f4-single-member-table) :is(th,td){box-sizing:border-box;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}'+
  '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print :is(.f4-admin-print-metric,.f4-bank-code-grid>span){min-width:0;white-space:normal;overflow-wrap:anywhere}'+
  '\nbody.f4-bank-single-print.f4-bank-print-admin .f4-pdf-flow #v10Print .f4-admin-print-metric strong{white-space:normal;overflow-wrap:anywhere}';
+ if(standard)style.textContent+=
+ '\n.f4-standard-paper .f4-pdf-flow table{border-collapse:collapse;border-spacing:0;color:#172033}'+
+ '\n.f4-standard-paper .f4-pdf-flow table :is(th,td){border:.5px solid #000;padding:4px 5px;vertical-align:middle;overflow-wrap:anywhere}'+
+ '\n.f4-standard-paper .f4-pdf-flow table thead th{background:#F2F6FF;color:#172033;font-weight:700}'+
+ '\n.f4-standard-paper .f4-pdf-flow table tfoot :is(th,td){background:#F7F8FA;font-weight:700}'+
+ '\n.f4-standard-paper .f4-pdf-flow :is(.report-table-wrap,.kas-report-table-wrap){border:0;border-radius:0;overflow:visible}'+
+ '\n.f4-standard-paper .f4-pdf-flow :is(.summary>.metric,.summary>.box,.kas-summary-card,.report-card){border:.5px solid #cbd5e1;border-radius:0;background:#fff;padding:7px 8px}'+
+ '\n.f4-standard-paper .f4-pdf-flow .f4-standard-title h1{font-size:12pt}.f4-standard-paper .f4-pdf-flow .f4-standard-approval{margin-top:12pt}';
  d.head.append(style);d.body.className=parsed.body.className;
  clean(parsed.body);parsed.body.querySelectorAll('style,link,base').forEach(n=>n.remove());
  const source=el(d,'div');for(const n of [...parsed.body.childNodes])source.append(d.importNode(n,true));
@@ -138,10 +145,7 @@ async function makeFrame(s,html,options){
  const header=standard?standardReportParts(d,source,reportPaper):null;
  source.style.width=(spec.w-spec.l-spec.r)*px+'px';d.body.append(source);if(header)d.body.append(header);
  await assets(s,d);if(header){header.remove();spec.header=header;}
- const script=el(d,'script');script.src=LIB;
- await new Promise((ok,bad)=>{const timer=setTimeout(()=>bad(Error('Pustaka PDF belum siap.')),20000);script.onload=()=>{clearTimeout(timer);ok()};script.onerror=()=>{clearTimeout(timer);bad(Error('Pustaka PDF tidak dapat dimuat.'))};d.head.append(script)});
- check(s);if(typeof frame.contentWindow.html2pdf!=='function')throw Error('Pustaka PDF tidak siap.');
- source.remove();return {d,source,spec,worker:frame.contentWindow.html2pdf};
+ check(s);source.remove();return {d,source,spec};
 }
 function paginate(d,source,spec){
  const pages=[];let page,flow,wrappers;
@@ -284,7 +288,7 @@ async function renderRtVector(s,d){
  // Letterhead occupies its own header band, outside the normal body margins.
  const hy=headerTop;
  pg.pdf.push('q 33 0 0 33 '+fmt(headerX)+' '+fmt(H-hy-33)+' cm /Logo Do Q');pg.svg.push('<image href="'+logoData+'" x="'+fmt(headerX)+'" y="'+fmt(hy)+'" width="33" height="33"/>');
- text(brand,headerX+40,hy+1,12,true,'#2e1065');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
+ text(brand,headerX+40,hy+1,12,true,'#173D91');text(address,headerX+40,hy+16,8,false,'#475569');line(headerX,hy+37,W-headerX,hy+37,.65,reportPaper.accent);
  y=topMargin;text(title,W/2,y,12,true,'#172033','center');y+=16;text(period,W/2,y,9,false,'#475569','center');y+=17;model.head.forEach(draw)}
  function flush(){const seen=new Set();for(const edge of pg.edges){const k=edge.map(fmt).join(',');if(!seen.has(k)){seen.add(k);line(...edge)}}pg.edges=[]}
  const noteGroups=notesForFit,tail=tailHeight;
@@ -914,6 +918,122 @@ async function renderBankAdminVector(s,d){
  finishReportVector(s,pages,W,H,logo);
 }
 
+// Draw the paginated print DOM as native PDF text and shapes. Only genuine
+// images/charts are JPEG XObjects; never flatten an entire paper to an image.
+function layoutVectorBlob(pages,W,H){
+ const enc=new TextEncoder(),parts=[],offsets=[0];let size=0,next=7;
+ const num=n=>Number(n.toFixed(3)).toString();
+ function put(v){const b=typeof v==='string'?enc.encode(v):v;parts.push(b);size+=b.byteLength??b.size}
+ function object(id,body){offsets[id]=size;put(id+' 0 obj\n');put(body);put('\nendobj\n')}
+ function stream(id,dict,body){offsets[id]=size;put(id+' 0 obj\n<< '+dict+' /Length '+(body.byteLength??body.size)+' >>\nstream\n');put(body);put('\nendstream\nendobj\n')}
+ const ids=pages.map(p=>({page:next++,content:next++,images:p.images.map(()=>next++)}));
+ put('%PDF-1.4\n%F4LayoutVector\n');
+ object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ object(2,'<< /Type /Pages /Count '+ids.length+' /Kids ['+ids.map(v=>v.page+' 0 R').join(' ')+'] >>');
+ ['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique'].forEach((name,i)=>object(i+3,'<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>'));
+ pages.forEach((p,i)=>{
+  const id=ids[i],resources=id.images.map((v,j)=>'/Im'+j+' '+v+' 0 R').join(' ');
+  object(id.page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+num(W)+' '+num(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << '+resources+' >> >> /Contents '+id.content+' 0 R >>');
+  stream(id.content,'',enc.encode(p.pdf.join('\n')+'\n'));
+  p.images.forEach((im,j)=>stream(id.images[j],'/Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',im.blob));
+ });
+ const cross=size;put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+cross+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function renderLayoutVector(s,d,papers,spec){
+ const W=spec.w*pt,H=spec.h*pt,k=72/96,fmt=n=>Number(n.toFixed(3)).toString();
+ const cp={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+ const visible=t=>Array.from(t,c=>cp[c]!==undefined||c.charCodeAt(0)>=32&&c.charCodeAt(0)<=126||c.charCodeAt(0)>=160&&c.charCodeAt(0)<=255?c:({'→':'›','←':'‹','✓':'✓','−':'-','×':'x'}[c]||'?')).join('').replace(/✓/g,'+');
+ const literal=t=>'('+Array.from(t,c=>{const n=cp[c]??c.charCodeAt(0);return n===40||n===41||n===92?'\\'+String.fromCharCode(n):n<32||n>126?'\\'+n.toString(8).padStart(3,'0'):c}).join('')+')';
+ const utf16=t=>'<FEFF'+Array.from({length:t.length},(_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>';
+ const xml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+ function color(value){
+  const m=String(value).match(/rgba?\(([^)]+)\)/);if(!m)return null;
+  const a=m[1].split(/[,\s/]+/).filter(Boolean).map(Number),alpha=a[3]??1;if(alpha<=0)return null;
+  const channels=a.slice(0,3).map(v=>Math.round(Math.max(0,Math.min(255,v*alpha+255*(1-alpha)))));
+  return {pdf:channels.map(v=>fmt(v/255)).join(' '),svg:'#'+channels.map(v=>v.toString(16).padStart(2,'0')).join('')};
+ }
+ const ink=color('rgb(23,32,51)'),ctx=d.createElement('canvas').getContext('2d'),pages=[];
+ for(let i=0;i<papers.length;i++){
+  check(s);s.info.textContent='Membuat halaman '+(i+1)+' dari '+papers.length+'…';
+  const paper=papers[i],origin=paper.getBoundingClientRect(),p={pdf:[],svg:[],images:[]};
+  const fills=[],edges=[],content=[],seen=new Set(),pending=[];pages.push(p);
+  const box=r=>({x:(r.left-origin.left)*k,y:(r.top-origin.top)*k,w:r.width*k,h:r.height*k});
+  const inPaper=b=>b.w>.01&&b.h>.01&&b.x<W&&b.y<H&&b.x+b.w>0&&b.y+b.h>0;
+  const rect=(b,c)=>{if(!c||!inPaper(b))return;fills.push([c.pdf+' rg '+fmt(b.x)+' '+fmt(H-b.y-b.h)+' '+fmt(b.w)+' '+fmt(b.h)+' re f','<rect x="'+fmt(b.x)+'" y="'+fmt(b.y)+'" width="'+fmt(b.w)+'" height="'+fmt(b.h)+'" fill="'+c.svg+'"/>'])};
+  function line(x,y,x2,y2,w,c){
+   if(!c||!w)return;const key=[x,y,x2,y2,w,c.svg].map(v=>typeof v==='number'?fmt(v):v).join(',');
+   if(seen.has(key))return;seen.add(key);
+   edges.push([c.pdf+' RG '+fmt(w)+' w '+fmt(x)+' '+fmt(H-y)+' m '+fmt(x2)+' '+fmt(H-y2)+' l S','<path d="M'+fmt(x)+' '+fmt(y)+'L'+fmt(x2)+' '+fmt(y2)+'" fill="none" stroke="'+c.svg+'" stroke-width="'+fmt(w)+'"/>']);
+  }
+  function textRun(t,b,style){
+   if(!t.trim()||!inPaper(b))return;
+   if(style.textTransform==='uppercase')t=t.toLocaleUpperCase('id-ID');else if(style.textTransform==='lowercase')t=t.toLocaleLowerCase('id-ID');
+   const size=parseFloat(style.fontSize)*k;if(!(size>0))return;
+   const bold=Number(style.fontWeight)>=600||style.fontWeight==='bold',italic=/italic|oblique/.test(style.fontStyle),font=1+(bold?1:0)+(italic?2:0),c=color(style.color)||ink,v=visible(t);
+   ctx.font=(italic?'italic ':'')+(bold?'bold ':'')+size+'px Arial';
+   const m=ctx.measureText(v),baseline=b.y+b.h-(m.fontBoundingBoxDescent??size*.22);
+   const stretch=Math.max(10,Math.min(300,b.w/Math.max(.1,m.width)*100));
+   const cmd='BT /F'+font+' '+fmt(size)+' Tf '+c.pdf+' rg '+fmt(stretch)+' Tz 1 0 0 1 '+fmt(b.x)+' '+fmt(H-baseline)+' Tm '+literal(v)+' Tj ET';
+   content.push([v===t?cmd:'/Span << /ActualText '+utf16(t)+' >> BDC '+cmd+' EMC','<text x="'+fmt(b.x)+'" y="'+fmt(baseline)+'" font-family="Arial,Helvetica,sans-serif" font-size="'+fmt(size)+'" font-weight="'+(bold?'700':'400')+'" font-style="'+(italic?'italic':'normal')+'" fill="'+c.svg+'" textLength="'+fmt(b.w)+'" lengthAdjust="spacingAndGlyphs" xml:space="preserve">'+xml(v)+'</text>']);
+  }
+  function drawText(node,style){
+   const value=node.data;if(!value.trim())return;
+   const range=d.createRange(),runs=[];let run=null;
+   function add(from,to){
+    range.setStart(node,from);range.setEnd(node,to);
+    const rs=[...range.getClientRects()].filter(r=>r.width>.01&&r.height>.01);
+    if(rs.length>1&&to-from>1){for(let j=from;j<to;j++)add(j,j+1);return}
+    if(!rs.length)return;const b=box(rs[0]),t=value.slice(from,to);
+    if(run&&Math.abs(run.b.y-b.y)<.35&&Math.abs(run.b.x+run.b.w-b.x)<1.2){run.t+=t;run.b.w=b.x+b.w-run.b.x;}
+    else{run={t,b};runs.push(run)}
+   }
+   for(const token of value.matchAll(/\S+|\s+/g))add(token.index,token.index+token[0].length);
+   for(const r of runs)textRun(r.t.replace(/[\t\r\n]+/g,' '),r.b,style);
+   range.detach?.();
+  }
+  async function graphic(node,b){
+   let img=node,url;
+   try{
+    if(node.localName==='svg'){
+     const copy=node.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width',String(Math.max(1,b.w/k)));copy.setAttribute('height',String(Math.max(1,b.h/k)));
+     const src=[node,...node.querySelectorAll('*')],dest=[copy,...copy.querySelectorAll('*')];
+     src.forEach((e,j)=>{const cs=d.defaultView.getComputedStyle(e);for(const prop of ['fill','stroke','stroke-width','stroke-dasharray','stroke-dashoffset','stroke-linecap','stroke-linejoin','font-family','font-size','font-weight','text-anchor','opacity','color'])dest[j].style.setProperty(prop,cs.getPropertyValue(prop))});
+     url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));img=new Image();img.src=url;await img.decode();
+    }
+    const scale=Math.min(3,1600/Math.max(b.w/k,b.h/k)),canvas=d.createElement('canvas');canvas.width=Math.max(1,Math.ceil(b.w/k*scale));canvas.height=Math.max(1,Math.ceil(b.h/k*scale));
+    const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',.96),blob=await new Promise((ok,bad)=>canvas.toBlob(v=>v?ok(v):bad(Error('Gambar tidak terbentuk.')),'image/jpeg',.96));
+    const index=p.images.length;p.images.push({w:canvas.width,h:canvas.height,blob});
+    return ['q '+fmt(b.w)+' 0 0 '+fmt(b.h)+' '+fmt(b.x)+' '+fmt(H-b.y-b.h)+' cm /Im'+index+' Do Q','<image href="'+data+'" x="'+fmt(b.x)+'" y="'+fmt(b.y)+'" width="'+fmt(b.w)+'" height="'+fmt(b.h)+'"/>'];
+   }finally{if(url)URL.revokeObjectURL(url)}
+  }
+  function visit(node,parentStyle){
+   if(node.nodeType===3){if(parentStyle)drawText(node,parentStyle);return}
+   if(node.nodeType!==1)return;
+   const st=d.defaultView.getComputedStyle(node);if(st.display==='none'||st.visibility==='hidden'||Number(st.opacity)===0)return;
+   const b=box(node.getBoundingClientRect());
+   if(node.matches('img,svg,canvas')){if(inPaper(b)){const slot=content.length;content.push(null);pending.push(graphic(node,b).then(v=>{content[slot]=v}))}return}
+   if(inPaper(b)&&st.display!=='contents'){
+    rect(b,color(st.backgroundColor));
+    const sides=[['Top',b.x,b.y,b.x+b.w,b.y],['Right',b.x+b.w,b.y,b.x+b.w,b.y+b.h],['Bottom',b.x,b.y+b.h,b.x+b.w,b.y+b.h],['Left',b.x,b.y,b.x,b.y+b.h]];
+    // Thin black grid, even if a legacy report still declares a heavy border.
+    const cell=node.matches('td,th')&&node.closest('table');
+    for(const [side,x,y,x2,y2] of sides){const w=parseFloat(st['border'+side+'Width'])*k;if(w&&st['border'+side+'Style']!=='none')line(x,y,x2,y2,cell ? .35 : Math.min(w,1),cell?color('rgb(0,0,0)'):color(st['border'+side+'Color']))}
+   }
+   for(const child of node.childNodes)visit(child,st);
+  }
+  visit(paper);await Promise.all(pending);check(s);
+  for(const entry of [...fills,...edges,...content])if(entry){p.pdf.push(entry[0]);p.svg.push(entry[1])}
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+fmt(W)+'" height="'+fmt(H)+'" viewBox="0 0 '+fmt(W)+' '+fmt(H)+'"><rect width="100%" height="100%" fill="white"/>'+p.svg.join('')+'</svg>';
+  imagePage(s,new Blob([svg],{type:'image/svg+xml'}),Math.round(W),Math.round(H));paper.remove();
+  // Yield between pages, so cancel and navigation remain responsive.
+  await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ ready(s,layoutVectorBlob(pages,W,H),spec.label+' · PDF teks');
+}
+
 async function openHTML(html,options={}){
  const parsed=new DOMParser().parseFromString(html,'text/html');const s=session(options.title||parsed.title||'Laporan Flamboyan 4');
  s.report=normalizeReportPaper(options.reportDesign||window.F4WebsitePresentation?.report?.()||{});
@@ -921,15 +1041,9 @@ async function openHTML(html,options={}){
   if(parsed.querySelector('#v10Print .f4-member-statement-data')){await renderBankAdminVector(s,parsed);return}
   if(parsed.querySelector('#v10Print .f4-admin-print-summary')&&/^(LAPORAN ADMINISTRASI|LAPORAN SETORAN WARGA|LAPORAN TABUNGAN WARGA — FLAMBOYAN 4)$/.test(parsed.querySelector('#v10Print h1')?.textContent.trim()||'')){await renderBankAdminVector(s,parsed);return}
   if(options.vectorRT===true||parsed.querySelector('.rt-table,.handover .humas')&&parsed.querySelector('.rt-head,.headtext .periode')){await renderRtVector(s,parsed);return}
-  const {d,source,spec,worker}=await makeFrame(s,html,options);check(s);
+  const {d,source,spec}=await makeFrame(s,html,options);check(s);
   const pages=paginate(d,source,spec);await assets(s,d);
-  for(let i=0;i<pages.length;i++){
-   check(s);s.info.textContent='Membuat halaman '+(i+1)+' dari '+pages.length+'…';
-   const canvas=await worker().set({margin:0,jsPDF:{unit:'mm',format:[spec.w,spec.h],orientation:spec.w>spec.h?'landscape':'portrait'},pagebreak:{mode:[]},html2canvas:{scale:3,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:Math.ceil(spec.w*px),windowHeight:Math.ceil(spec.h*px)}}).from(pages[i]).toCanvas().get('canvas');
-   check(s);if(Math.abs(canvas.width/canvas.height-spec.w/spec.h)>.015)throw Error('Ukuran hasil render tidak sesuai kertas.');const blob=await new Promise((ok,bad)=>canvas.toBlob(b=>b?ok(b):bad(Error('Halaman PDF tidak terbentuk.')),'image/jpeg',.98));
-   imagePage(s,blob,canvas.width,canvas.height);canvas.width=canvas.height=1;pages[i].remove();
-  }
-  ready(s,pdfBlob(s.pages,spec.w,spec.h),spec.label);
+  await renderLayoutVector(s,d,pages,spec);
  }catch(e){fail(s,e)}
 }
 // Preview native vector reports without converting their download into page images.

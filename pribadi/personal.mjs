@@ -383,7 +383,7 @@ function renderStatement(){
 }
 let pdfEngineLoad=null;
 async function openStatementPDF(s,stamp,expected){
- if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261206-vector-statement-v50").then(()=>{if(!window.F4PdfEngine?.openVector)throw Error("Pratinjau PDF vektor tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
+ if(!pdfEngineLoad)pdfEngineLoad=import("/portal-live/pdf-export.js?v=20261220-vector-motion-v1").then(()=>{if(!window.F4PdfEngine?.openVector)throw Error("Pratinjau PDF vektor tidak tersedia.");return window.F4PdfEngine}).catch(e=>{pdfEngineLoad=null;throw e});
  const [engine,renderer]=await Promise.all([pdfEngineLoad,import("./statement-pdf.mjs?v=20261206-analysis-polish-v58")]);if(stamp!==epoch||expected!==owner)return;
  const transactions=ledger.transactions,created=localDate();
  await engine.openVector(()=>renderer.buildStatementPDF(s,{transactions,created}),{title:"Laporan Keuangan Pribadi "+s.from+" - "+s.to,label:"A4 portrait"});

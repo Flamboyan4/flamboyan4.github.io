@@ -10,6 +10,7 @@ function f4WasteColor(name){
  return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
 }
 window.F4WasteColor=f4WasteColor;
+const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261220-vector-motion-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
 // The API total includes unsold items from partially confirmed deposits.
 // Older responses can be summed only with complete, unambiguous estimates.
 window.F4BankPendingEstimate=data=>{
@@ -48,7 +49,7 @@ const API='https://api.flamboyan4.web.id';
 // Single lazy PDF preview service. Capture report content before any portal
 // mutation, then load the renderer only when a user requests an export.
 let pdfLoad=null,pdfRequest=0;
-function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261216-portal-audit-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
+function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261220-vector-motion-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
 function pdfRun(method,args){const token=++pdfRequest;return loadPdf().then(engine=>{if(token===pdfRequest)return engine[method](...args)}).catch(e=>{if(token===pdfRequest){if(window.f4UiDialog?.alert)window.f4UiDialog.alert(e.message);else alert(e.message)}})}
 const pdfEsc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.F4Pdf={
@@ -631,7 +632,7 @@ function animatePageEntrance(){
   return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
  });
  const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
- chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:280,delay:i*42,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
+ chosen.forEach((n,i)=>n.animate([{opacity:.12,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:250,delay:i*50,easing:'cubic-bezier(.22,.72,.24,1)',fill:'backwards'}));
 }
 // Every destination must have its actual, authorized rail ready. A generic
 // data-loading timeout is not evidence that navigation has been painted.
