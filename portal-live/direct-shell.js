@@ -253,7 +253,7 @@ dialog.addEventListener('click',e=>{if(e.target===dialog)closeLogin()});
 window.f4ShowLogin=openLogin;
 let session=null,role='public';
 
-/* One permanent action rail: residents across their portals, staff on Portal Utama. */
+/* One permanent action rail. Payment and feedback belong only to Portal Utama, for every role. */
 const residentTools=(()=>{
  const accounts=Object.freeze([
   Object.freeze({key:'mandiri',bank:'Mandiri',number:'1330022606479',owner:'ROSALINDA'}),
@@ -288,7 +288,7 @@ const residentTools=(()=>{
  suggestion.innerHTML='<div class="f4-resident-feedback-head"><h2 id="f4-resident-feedback-title">Kotak Saran</h2><button type="button" data-close-feedback aria-label="Tutup">'+glyph('close')+'</button></div><form><p>Saran dikirim ke pengurus. Tak perlu nama atau data pribadi.</p><textarea name="pesan" rows="5" minlength="5" maxlength="2000" required placeholder="Tulis saran atau keluhan..."></textarea><div class="f4-resident-feedback-trap" aria-hidden="true"><label>Website (kosongkan)<input name="website" tabindex="-1" autocomplete="off"></label></div><button type="submit">'+glyph('send')+'Kirim Saran</button><p class="f4-resident-feedback-status" role="status" aria-live="polite"></p></form>';
  document.body.append(suggestion);
  const form=suggestion.querySelector('form'),send=form.querySelector('[type="submit"]'),feedbackStatus=form.querySelector('.f4-resident-feedback-status');
- let enabled=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,exitTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
+ let enabled=false,portalActions=false,toolsIdentity='',lastRoute='',drag=null,suppressClickUntil=0,lastSuggestionAt=0,sending=false,scrollFrame=0,activityTimer=0,exitTimer=0,topScrollY=0,topScrollRoot=null,scrollIntentUntil=0;
  const idleMs=2000,exitMs=400;
  edge.hidden=false;top.hidden=false;top.dataset.available='false';top.tabIndex=-1;
  function closePayment(){pay.hidden=true;paymentButton.setAttribute('aria-expanded','false');payStatus.textContent=''}
@@ -304,11 +304,11 @@ const residentTools=(()=>{
  }
  function resetShortcuts(){setExpanded(false)}
  function openPayment(){
-  if(!enabled)return false;
+  if(!enabled||!portalActions)return false;
   wakeTools();setExpanded(true,paymentButton);pay.hidden=false;paymentButton.setAttribute('aria-expanded','true');return true;
  }
  function openFeedback(){
-  if(!enabled)return false;
+  if(!enabled||!portalActions)return false;
   wakeTools();closePayment();
   if(!suggestion.open){feedbackStatus.textContent='';suggestion.showModal()}
   return true;
@@ -352,13 +352,13 @@ const residentTools=(()=>{
   },idleMs);
  }
  function wakeTools(){
-  if(!enabled||document.hidden)return;
-  if(root.dataset.toolsVisible!=='true')setExpanded(true,paymentButton);
+  if(!enabled||document.hidden||(!portalActions&&mobileFrame.matches))return;
+  if(portalActions&&root.dataset.toolsVisible!=='true')setExpanded(true,paymentButton);
   clearTimeout(exitTimer);exitTimer=0;
   top.hidden=mobileFrame.matches;
   top.dataset.available=String(!mobileFrame.matches&&shellScroll.y>0);
   top.tabIndex=!mobileFrame.matches&&shellScroll.y>0?0:-1;
-  for(const button of [...edgeButtons,feedbackButton])button.tabIndex=0;
+  for(const button of [...edgeButtons,feedbackButton])button.tabIndex=portalActions?0:-1;
   root.inert=false;root.dataset.toolsVisible='true';
   queueIdle();
  }
@@ -382,21 +382,22 @@ const residentTools=(()=>{
   if(performance.now()>scrollIntentUntil||!pay.hidden||suggestion.open)return;
   scrollIntentUntil=performance.now()+900;
   wakeTools();
-  if(!drag&&!isExpanded(paymentButton))setExpanded(true,paymentButton);
+  if(portalActions&&!drag&&!isExpanded(paymentButton))setExpanded(true,paymentButton);
  }
  function scheduleScroll(){
   if(scrollFrame)return;
   scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;syncScroll()});
  }
  function syncRole(next){
-  // The same public payment/feedback actions apply on every accessible page.
-  // This does not grant access to protected portals or private account data.
-  const allowed=canAccessPortal(activePortalKey);
+  // The desktop scroll-to-top remains independent. Payment and feedback
+  // are reachable only from Portal Utama, irrespective of account role.
+  const allowed=canAccessPortal(activePortalKey),mainActions=allowed&&activePortalKey==='portal';
   const identity=String(session?.account?.id||'public')+':'+String(next||'public');
   document.body.classList.toggle('f4-resident-tools-active',allowed);
-  root.hidden=!allowed;
-  if(enabled===allowed&&toolsIdentity===identity)return;
-  window.F4Pdf.close();toolsIdentity=identity;enabled=allowed;resetShortcuts();lastRoute='';drag=null;
+  root.hidden=!allowed;edge.hidden=!mainActions;feedbackButton.hidden=!mainActions;
+  if(enabled===allowed&&portalActions===mainActions&&toolsIdentity===identity)return;
+  window.F4Pdf.close();toolsIdentity=identity;enabled=allowed;portalActions=mainActions;resetShortcuts();lastRoute='';drag=null;
+  delete paymentButton.dataset.dragging;
   if(suggestion.open)suggestion.close();form.reset();feedbackStatus.textContent='';
   if(!enabled){hideTools(true);topScrollRoot=null;topScrollY=0}
   else {syncScroll(true);scheduleScroll();}
@@ -448,7 +449,7 @@ const residentTools=(()=>{
  suggestion.addEventListener('click',e=>{if(e.target===suggestion){const r=suggestion.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)suggestion.close()}});
  suggestion.addEventListener('close',()=>{if(enabled)hideTools()});
  form.addEventListener('submit',async e=>{
-  e.preventDefault();if(!enabled||sending||form.elements.website.value)return;
+  e.preventDefault();if(!enabled||!portalActions||!suggestion.open||sending||form.elements.website.value)return;
   if(Date.now()-lastSuggestionAt<60000){feedbackStatus.textContent='Saran baru dapat dikirim lagi setelah satu menit.';return}
   const pesan=String(form.elements.pesan.value||'').trim();
   if(pesan.length<5||pesan.length>2000){feedbackStatus.textContent='Saran harus berisi 5–2000 karakter.';return}
@@ -462,14 +463,14 @@ const residentTools=(()=>{
  });
  // Capture before a dropdown/overlay can remove its own target from the DOM.
  document.addEventListener('click',e=>{
-  if(!enabled||suggestion.open||Date.now()<suppressClickUntil||root.contains(e.target)||suggestion.contains(e.target))return;
+  if(!enabled||(!portalActions&&mobileFrame.matches)||suggestion.open||Date.now()<suppressClickUntil||root.contains(e.target)||suggestion.contains(e.target))return;
   const interactive=eventMatches(e,interactiveSelector);
   if(!pay.hidden){closePayment();hideTools();return}
   if(interactive||!(e.target instanceof Element)||window.getSelection()?.toString())return;
-  if(root.dataset.toolsVisible==='true'&&edgeButtons.some(isExpanded)){hideTools();return}
+  if(root.dataset.toolsVisible==='true'&&(!portalActions||edgeButtons.some(isExpanded))){hideTools();return}
   // Restore the original empty-area shortcut: payment opens fully, feedback
   // remains a preview. Unlike the former manual mode, it always times out.
-  wakeTools();setExpanded(true,paymentButton);
+  wakeTools();if(portalActions)setExpanded(true,paymentButton);
  },true);
  document.addEventListener('pointerdown',e=>{
   // Any tap ends a prior wheel/touch scroll intent before a control can

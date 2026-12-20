@@ -201,3 +201,6 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 - Muat laporan dan unduh PDF dari ikon di header, bersebelahan dengan riwayat pada HP; PDF laporan tetap tersedia.
 - Resi iuran dan transaksi Pembukuan: pratinjau layar penuh di HP, hanya aksi Bagikan Resi dan Unduh JPG sebagai teks berikon; tidak ada PDF resi. Isi JPG tetap. Resi Bank Sampah tidak berubah.
 - Edit pembayaran iuran: satu tombol Simpan di tengah setelah isian, tanpa Batal terpisah; silang di header tetap menutup, izin dan proses penyimpanan tidak berubah.
+
+## 20 Desember 2026 — QRIS dan Saran hanya di Portal Utama
+- Tombol mengambang QRIS/Bayar dan Saran hanya tampil pada Portal Utama (route portal), untuk semua akun termasuk publik. Tidak tampil di Pembukuan, Bank Sampah, Superadmin, Keuangan Pribadi, maupun laman terpisah lainnya. Sembunyikan langsung saat SPA berpindah portal dan kembalikan saat kembali ke Portal Utama; dialog yang sedang terbuka ditutup. Akses dan data pembayaran/saran tidak berubah. Kontrol kembali ke atas desktop tidak dihapus; standar HP tetap.

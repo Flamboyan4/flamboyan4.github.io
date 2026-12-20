@@ -373,4 +373,52 @@ try{
  assert.equal(await edit.isVisible(),false);
  await controls.close();
  console.log('Report header: icon actions and history aligned at 320–430px; actual receipt JPG share/download and fullscreen for both book types; bank retains PDF; edit save centered inside form.');
+
+ // Only the Portal Utama action rail may expose QRIS and suggestions.
+ // Use the real shared component and access policy with synthetic sessions.
+ const rail=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ await rail.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><main id="rail-test-target" style="height:1200px;padding:24px">Konten portal</main>');
+ await rail.addStyleTag({path:'portal-live/direct-shell.css'});
+ const shell=readFileSync('portal-live/direct-shell.js','utf8');
+ await rail.evaluate(({component,access})=>{
+  const el=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n};
+  const mobileFrame=matchMedia('(max-width:1023px)'),shellScroll={y:120,element:()=>document.scrollingElement,scrollTo:()=>{}};
+  const residentKeys=['finance','agenda','profile'];
+  let activePortalKey='portal',role='public',session=null,sessionCheckCompleted=true;
+  window.F4Pdf={close(){}};
+  eval(access+'\n'+component+'\nwindow.setRailRoute=(key,next)=>{activePortalKey=key;role=next;session=next==="public"?null:{account:{id:"fixture-"+next}};residentTools.syncRole(next);document.dispatchEvent(new CustomEvent("f4:portal-changed",{detail:{key}}));};');
+ },{component:shell.slice(shell.indexOf('const residentTools=(()=>{'),shell.indexOf('// The persistent navbar owns its own menu state')),access:shell.slice(shell.indexOf('function canAccessPortal('),shell.indexOf('function updatePortalChrome('))});
+ const railState=()=>rail.evaluate(()=>{
+  const root=document.querySelector('#f4-resident-tools'),edge=document.querySelector('#f4-resident-edge'),saran=document.querySelector('#f4-resident-saran-tab'),panel=document.querySelector('#f4-resident-pay-panel'),dialog=document.querySelector('#f4-resident-feedback'),top=document.querySelector('#f4-resident-top');
+  return {edge:edge.hidden,saran:saran.hidden,edgeDisplay:getComputedStyle(edge).display,saranDisplay:getComputedStyle(saran).display,panel:panel.hidden,dialog:dialog.open,top:top.hidden,root:root.hidden,saranTab:saran.tabIndex,paymentTab:edge.querySelector('button').tabIndex};
+ });
+ for(const role of ['public','warga','admin','superadmin','donatur']){
+  await rail.evaluate(role=>setRailRoute('portal',role),role);
+  assert.equal(await rail.evaluate(()=>F4ResidentTools.openPayment()),true,role);
+  let state=await railState();
+  assert.equal(state.edge,false,role);assert.equal(state.saran,false,role);assert.equal(state.panel,false,role);
+  for(const key of ['bank','book','superadmin','finance','agenda','profile','rapat','dokumentasi','cms','donor']){
+   await rail.evaluate(({key,role})=>setRailRoute(key,role),{key,role});
+   state=await railState();
+   assert.ok(state.edge&&state.saran&&state.edgeDisplay==='none'&&state.saranDisplay==='none'&&state.panel&&!state.dialog&&state.saranTab===-1&&state.paymentTab===-1,JSON.stringify({role,key,state}));
+   assert.equal(await rail.evaluate(()=>F4ResidentTools.openPayment()),false,key);
+  }
+  await rail.evaluate(role=>setRailRoute('portal',role),role);
+  assert.equal(await rail.evaluate(()=>F4ResidentTools.openPayment()),true);
+ }
+ await rail.evaluate(()=>{setRailRoute('portal','superadmin');F4ResidentTools.openPayment()});
+ await rail.locator('#f4-resident-saran-tab').click();
+ assert.equal((await railState()).dialog,true);
+ await rail.evaluate(()=>setRailRoute('book','superadmin'));
+ assert.equal((await railState()).dialog,false);
+ assert.equal((await railState()).top,true);
+ await rail.setViewportSize({width:1366,height:844});
+ await rail.locator('#rail-test-target').click({position:{x:100,y:40}});
+ let desk=await railState();
+ assert.ok(desk.edge&&desk.saran&&!desk.top);
+ assert.equal(await rail.locator('#f4-resident-top').getAttribute('tabindex'),'0');
+ await rail.evaluate(()=>setRailRoute('portal','superadmin'));
+ assert.equal(await rail.evaluate(()=>F4ResidentTools.openPayment()),true);
+ await rail.close();
+ console.log('Floating QRIS and Saran: Portal Utama only for five role fixtures, all other routes hidden, payment/suggestion close on SPA switch, desktop scroll-to-top retained.');
 }finally{await browser.close()}
