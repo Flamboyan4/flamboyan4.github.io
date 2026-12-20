@@ -204,3 +204,7 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 
 ## 20 Desember 2026 — QRIS dan Saran hanya di Portal Utama
 - Tombol mengambang QRIS/Bayar dan Saran hanya tampil pada Portal Utama (route portal), untuk semua akun termasuk publik. Tidak tampil di Pembukuan, Bank Sampah, Superadmin, Keuangan Pribadi, maupun laman terpisah lainnya. Sembunyikan langsung saat SPA berpindah portal dan kembalikan saat kembali ke Portal Utama; dialog yang sedang terbuka ditutup. Akses dan data pembayaran/saran tidak berubah. Kontrol kembali ke atas desktop tidak dihapus; standar HP tetap.
+
+## 20 Desember 2026 — area sistem HP dan urutan Beranda
+- Tema PWA dan meta theme-color putih (#FFFFFF) pada seluruh entry aplikasi; background/status/navigation sistem diminta putih. Warna identitas kartu, ikon dan tombol di dalam aplikasi tetap sesuai sistem Flamboyan Blue. Android/Chrome menentukan rendering area sistem dan waktu pembaruan metadata instalasi.
+- HP (hingga 767 px): ringkasan kas tampil pertama; satu slider banner asli langsung di bawah ringkasan, sebelum Aktivitas Kas Terbaru untuk akun login. Publik: banner mengikuti ringkasan publik. Rasio/aset dan fungsi slider tetap; tablet/desktop mengikuti urutan Website Studio yang sudah berlaku. Jangan membuat banner duplikat atau memindahkan jurnal keluar dari pembatas hak akses.

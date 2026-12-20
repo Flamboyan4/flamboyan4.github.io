@@ -1466,12 +1466,22 @@ function cmsExtraComponentLayout(site){
 function cmsHomeLayout(site){
  const main=document.getElementById('f4-portal-home-main');if(!main)return;
  const mapping={banner:document.getElementById('banner-slider-container')?.closest('section'),cash:document.getElementById('f4-public-cash'),agenda:document.getElementById('rencana'),arisan:document.getElementById('arisan'),projects:document.getElementById('projek'),stories:document.getElementById('cerita-warga'),chat:document.getElementById('komentar-warga')};
- for(const [key,node] of Object.entries(mapping))if(node?.parentElement===main)cmsComponentStyle(node,key,site?.components?.[key]);
- const defaults=cmsHomeRegistry.map(x=>x[0]),order=Array.isArray(site?.homeOrder)?site.homeOrder:defaults;
- const privateCash=document.getElementById('keuangan');
+ const privateCash=document.getElementById('keuangan'),banner=mapping.banner;
+ const phone=!cmsTabletMedia.matches;
+ const overview=privateCash?.querySelector('.f4-cash-overview'),activity=privateCash?.querySelector('#f4-private-transactions');
+ // On phones, keep the original single banner immediately after the visible
+ // cash summary, before the activity list. On desktop restore Studio order.
+ const inPrivateCash=phone&&privateCash&&!privateCash.hidden&&!privateCash.classList.contains('hidden')&&!privateCash.classList.contains('f4-finance-personal-active')&&overview&&activity?.parentElement===overview;
+ if(banner&&main.contains(banner)){
+  if(inPrivateCash&&(banner.parentElement!==overview||banner.nextElementSibling!==activity))overview.insertBefore(banner,activity);
+  else if(!inPrivateCash&&banner.parentElement!==main)main.insertBefore(banner,main.firstElementChild);
+ }
+ for(const [key,node] of Object.entries(mapping))if(node?.parentElement===main||(key==='banner'&&node&&main.contains(node)))cmsComponentStyle(node,key,site?.components?.[key]);
+ const defaults=cmsHomeRegistry.map(x=>x[0]),configured=Array.isArray(site?.homeOrder)?site.homeOrder:defaults;
+ const order=phone?['cash','banner',...configured.filter(k=>k!=='cash'&&k!=='banner')]:configured;
  const wanted=order.flatMap(k=>k==='cash'?[mapping[k],privateCash]:[mapping[k]]).filter(n=>n?.parentElement===main);
  const nodes=[...main.children].filter(n=>wanted.includes(n));
- if(defaults.every(k=>mapping[k]?.parentElement===main))cmsMoveSlots(main,nodes,wanted);
+ if(defaults.every(k=>k==='banner'?mapping[k]&&main.contains(mapping[k]):mapping[k]?.parentElement===main))cmsMoveSlots(main,nodes,wanted);
 }
 window.F4WebsitePresentation={report:()=>({...cmsActiveSite?.report})};
 const cmsBrandDefaults=new WeakMap();
@@ -1518,6 +1528,9 @@ function cmsSchedulePresentation(){
  if(cmsPresentationQueued)return;cmsPresentationQueued=true;
  queueMicrotask(()=>{cmsPresentationQueued=false;cmsApplyPresentation(cmsActiveSite)});
 }
+// Reposition synchronously when the permission-driven cash section changes.
+document.addEventListener('f4:cash-access-change',()=>cmsHomeLayout(cmsActiveSite));
+cmsHomeLayout(cmsActiveSite);
 const cmsManagedParents=['#f4-portal-home-main','#f4-direct-sidebar','#v18PublicSide','#v16NavList','#side-drawer .f4-book-menu-list','#f4-sa-sidebar','#f4-direct-bar .f4-nav-links','#f4-direct-dock',...Object.values(cmsExtraComponents)].join(',');
 if(window.MutationObserver){
  const observer=new MutationObserver(records=>{

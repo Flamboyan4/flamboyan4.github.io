@@ -117,7 +117,7 @@ body[data-preview-role="public"] #f4-private-transactions{display:none}
 }
 /* Mobile banner bleeds to both viewport edges; keep the source artwork ratio. */
 @media(max-width:767px){
- #f4-portal-home-main{padding-top:0}
+ #f4-portal-home-main{padding-top:16px}
  #banner-slider-container{box-sizing:border-box;width:calc(100% + 2 * var(--f4-home-inset,13px));max-width:none;margin-inline:calc(-1 * var(--f4-home-inset,13px));border:0;border-radius:0;box-shadow:none}
 }
 @media(max-width:380px){

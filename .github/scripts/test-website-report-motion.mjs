@@ -421,4 +421,55 @@ try{
  assert.equal(await rail.evaluate(()=>F4ResidentTools.openPayment()),true);
  await rail.close();
  console.log('Floating QRIS and Saran: Portal Utama only for five role fixtures, all other routes hidden, payment/suggestion close on SPA switch, desktop scroll-to-top retained.');
+
+ // Installed PWA uses a white system theme on every entry; the app palette is separate.
+ const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
+ assert.equal(manifest.theme_color,'#FFFFFF');assert.equal(manifest.background_color,'#FFFFFF');assert.equal(manifest.display,'standalone');
+ for(const entry of [...entryList,'donatur/index.html','pribadi/index.html']){
+  const html=readFileSync(entry,'utf8');
+  assert.deepEqual(html.match(/<meta name="theme-color" content="[^"]+">/g),['<meta name="theme-color" content="#FFFFFF">'],entry);
+ }
+ const home=await browser.newPage({viewport:{width:390,height:844}});
+ await home.route('**/*',r=>r.abort());
+ await home.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}.hidden,[hidden]{display:none!important}.w-full{width:100%}</style>');
+ await home.evaluate(html=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const main=doc.getElementById('f4-portal-home-main');
+  main.querySelectorAll('script,iframe,video,audio').forEach(n=>n.remove());
+  main.querySelectorAll('img,source').forEach(n=>{n.removeAttribute('src');n.removeAttribute('srcset')});
+  document.body.append(document.importNode(main,true));
+ },readFileSync('index.html','utf8'));
+ await home.addStyleTag({path:'portal-live/home-base.css'});
+ await home.addStyleTag({path:'portal-live/resident-finance-ui.css'});
+ await home.evaluate(source=>{
+  const init=new Function('document','let cmsActiveSite=null;'+source+'return (site)=>{cmsActiveSite=site;cmsHomeLayout(site)}');
+  window.syncHome=init(document);
+  window.syncHome(null);
+ },shell.slice(shell.indexOf('const cmsMenuRegistry='),shell.indexOf('function cmsSchedulePresentation()')));
+ const homeLayout=()=>home.evaluate(()=>{
+  const banner=document.getElementById('f4-home-banner'),cash=document.getElementById('keuangan'),pub=document.getElementById('f4-public-cash'),main=document.getElementById('f4-portal-home-main');
+  const card=document.getElementById('f4-cash-summary-slides'),activity=document.getElementById('f4-private-transactions'),slider=document.getElementById('banner-slider-container');
+  const b=slider.getBoundingClientRect();
+  return {unique:document.querySelectorAll('#f4-home-banner').length,first:main.firstElementChild.id,parent:banner.parentElement.id,privateParent:banner.parentElement===cash.querySelector('.f4-cash-overview'),previous:banner.previousElementSibling?.className,next:banner.nextElementSibling?.id,pubFirst:pub.compareDocumentPosition(banner)&Node.DOCUMENT_POSITION_FOLLOWING,cardBottom:card.getBoundingClientRect().bottom,bannerTop:b.top,bannerBottom:b.bottom,activityTop:activity.getBoundingClientRect().top,ratio:b.width/b.height,left:b.left,right:b.right,width:innerWidth};
+ });
+ for(const width of [320,390,430]){
+  await home.setViewportSize({width,height:844});
+  await home.evaluate(()=>{const cash=document.getElementById('keuangan');cash.hidden=false;cash.classList.remove('hidden');document.getElementById('f4-public-cash').hidden=true;syncHome(null)});
+  let l=await homeLayout();
+  assert.ok(l.unique===1&&l.privateParent&&l.next==='f4-private-transactions'&&l.previous.includes('f4-home-slide-nav'),JSON.stringify(l));
+  assert.ok(l.cardBottom<=l.bannerTop+1&&l.bannerBottom<=l.activityTop+1,JSON.stringify(l));
+  assert.ok(Math.abs(l.ratio-3.2)<.05&&l.left>=-1&&l.right<=l.width+1,JSON.stringify(l));
+  await home.evaluate(()=>{const cash=document.getElementById('keuangan');cash.hidden=true;cash.classList.add('hidden');document.getElementById('f4-public-cash').hidden=false;syncHome(null)});
+  l=await homeLayout();
+  assert.ok(l.unique===1&&l.parent==='f4-portal-home-main'&&l.first==='f4-public-cash'&&l.pubFirst,JSON.stringify(l));
+ }
+ await home.evaluate(()=>{const cash=document.getElementById('keuangan');cash.hidden=false;cash.classList.remove('hidden');document.getElementById('f4-public-cash').hidden=true;syncHome(null)});
+ await home.setViewportSize({width:1366,height:844});
+ await home.evaluate(()=>syncHome(null));
+ assert.equal((await homeLayout()).first,'f4-home-banner');
+ assert.equal((await homeLayout()).parent,'f4-portal-home-main');
+ await home.evaluate(()=>syncHome({homeOrder:['agenda','banner','cash','arisan','projects','stories','chat']}));
+ assert.equal((await homeLayout()).first,'rencana');
+ await home.close();
+ console.log('PWA: white shell on all entry pages; phone cash summary > banner > transactions, public and signed-in layouts, desktop Studio order preserved.');
 }finally{await browser.close()}
