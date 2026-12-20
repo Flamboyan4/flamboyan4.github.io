@@ -2602,6 +2602,7 @@ function bookSyncContext(n,type='iuran',scope='all'){
  more?.classList.toggle('active',extra);
  __f4.globals.document.querySelectorAll('[data-input-extra]').forEach(b=>{const active=isInput&&b.dataset.inputExtra===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(isInput)bookInputRoute=n;
+ bhNode('book-report-heading-actions')?.classList.toggle('hidden',n!=='laporan');
  bhNode('book-all-history-shortcut')?.classList.toggle('hidden',group==='riwayat'||isInput);
 }
 function f4BookInputHistory(){

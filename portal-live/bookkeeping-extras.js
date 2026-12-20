@@ -155,29 +155,30 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
   if(__f4.globals.document.getElementById('f4-book-receipt-modal'))return;
   const root=__f4.globals.document.createElement('div');
   root.id='f4-book-receipt-modal';
-  root.className='f4-ui-dialog f4-book-receipt-overlay';
+  root.className='f4-book-receipt-overlay';
   root.hidden=true;
   root.setAttribute('role','dialog');
   root.setAttribute('aria-modal','true');
   root.setAttribute('aria-labelledby','f4-book-receipt-title');
-  root.innerHTML='<section class="f4-ui-dialog-panel f4-book-receipt-panel">'+
+  root.innerHTML='<section class="f4-book-receipt-panel">'+
    '<div class="f4-book-receipt-head"><h2 id="f4-book-receipt-title">Resi Pembayaran</h2>'+
    '<button type="button" class="f4-book-receipt-close" aria-label="Tutup resi" title="Tutup"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'+
    '<div class="f4-book-receipt-preview"><img id="f4-book-receipt-image" alt="Pratinjau resi pembayaran warga"></div>'+
-   '<div class="f4-book-receipt-actions"><button type="button" id="f4-book-receipt-pdf">PDF</button><button type="button" id="f4-book-receipt-download" class="primary">Simpan JPG</button>'+
-   '<button type="button" id="f4-book-receipt-share">Bagikan</button></div></section>';
+   '<div class="f4-book-receipt-actions"><button type="button" id="f4-book-receipt-share"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12H4v8h16v-8h-1"/></svg><span>Bagikan Resi</span></button>'+
+   '<button type="button" id="f4-book-receipt-download" aria-label="Unduh resi JPG"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Unduh</span></button></div></section>';
   root.addEventListener('click',e=>{if(e.target===root)closeReceipt();});
   root.querySelector('.f4-book-receipt-close').addEventListener('click',closeReceipt);
   root.querySelector('#f4-book-receipt-download').addEventListener('click',download);
-  root.querySelector('#f4-book-receipt-pdf').addEventListener('click',()=>{if(receiptBlob)__f4.globals.F4Pdf.openImage(receiptBlob,receiptName)});
   root.querySelector('#f4-book-receipt-share').addEventListener('click',share);
   __f4.globals.document.body.appendChild(root);
  }
  let preparedReceipt=null,prepareSequence=0;
  function closeReceipt(){
   const modal=__f4.globals.document.getElementById('f4-book-receipt-modal');
-  if(modal)modal.hidden=true;
-  __f4.globals.document.body.style.overflow=modal?.dataset.previousOverflow||'';
+  if(modal&&!modal.hidden){
+   modal.hidden=true;
+   __f4.globals.document.body.style.overflow=modal.dataset.previousOverflow||'';
+  }
   if(receiptUrl){__f4.globals.URL.revokeObjectURL(receiptUrl);receiptUrl='';}
   receiptBlob=null;
  }
@@ -451,9 +452,9 @@ window.F4PortalRuntime.define("/portal-live/bookkeeping-extras.js",function(__f4
    modal.dataset.previousOverflow=__f4.globals.document.body.style.overflow||'';
    const preview=modal.querySelector('#f4-book-receipt-image');
    preview.width=result.width;preview.height=result.height;preview.src=receiptUrl;
-   modal.querySelector('.f4-book-receipt-preview').scrollTop=0;
    modal.hidden=false;__f4.globals.document.body.style.overflow='hidden';
-   __f4.window.F4MobileSheets?.sync?.(modal.querySelector('.f4-book-receipt-panel'));
+   modal.querySelector('.f4-book-receipt-preview').scrollTop=0;
+   modal.querySelector('.f4-book-receipt-close').focus({preventScroll:true});
  }
  async function receipt(id){
    try{showReceipt(await makeReceipt(id))}

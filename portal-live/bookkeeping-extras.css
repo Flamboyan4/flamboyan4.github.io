@@ -20,7 +20,7 @@
 .f4-unpaid-due strong{font-size:13px;color:#b45309;white-space:nowrap}
 .f4-unpaid-due span{display:block;color:#92400e;font-size:10px;font-weight:700;margin-top:3px}
 .f4-unpaid-feedback{font-size:12px;color:#64748b;padding:14px 0;line-height:1.6}
-.f4-book-receipt-overlay{position:fixed;inset:0;z-index:1250;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(22,18,37,.56)}
+.f4-book-receipt-overlay{position:fixed;inset:0;z-index:2300;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(22,18,37,.56)}
 .f4-book-receipt-overlay[hidden]{display:none}
 .f4-book-receipt-panel{width:min(450px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#fff;border-radius:20px;box-shadow:0 18px 70px #192B4640}
 .f4-book-receipt-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #F7F9FC}
@@ -29,16 +29,19 @@
 .f4-book-receipt-close svg{display:block;width:18px;height:18px}
 .f4-book-receipt-preview{flex:1 1 auto;padding:13px;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;background:#F7F9FC}
 .f4-book-receipt-preview img{display:block;width:100%;max-width:370px;height:auto;margin:0 auto;border-radius:10px;border:1px solid #F2F6FF;box-shadow:0 5px 22px #192B461a}
-.f4-book-receipt-actions{flex:none;display:flex;gap:9px;padding:13px 16px calc(14px + env(safe-area-inset-bottom,0px))}
-.f4-book-receipt-actions button{flex:1;min-width:0;min-height:44px;border-radius:11px;border:1px solid #DFE9FC;background:#fff;color:#2451B8;font-size:13px;font-weight:750;cursor:pointer}
-.f4-book-receipt-actions button.primary{border-color:#2451B8;background:#2451B8;color:#fff}
+.f4-book-receipt-actions{flex:none;display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #E2E8F0;background:#fff}
+.f4-book-receipt-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;min-height:44px;padding:8px;border:0;border-radius:0;background:transparent;color:#2451B8;font-size:13px;font-weight:650;cursor:pointer}
+.f4-book-receipt-actions svg{flex:none;width:20px;height:20px}
+.f4-book-receipt-actions button:focus-visible,.f4-book-receipt-close:focus-visible{outline:2px solid #2451B8;outline-offset:2px}
 @media(max-width:767px){
  .f4-unpaid-overlay{align-items:flex-end;justify-content:center;padding:0}
  .f4-unpaid-panel{width:100%;max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;padding-top:30px}
  .f4-unpaid-list-head{padding:12px 17px 14px}
  .f4-unpaid-list-content{padding:4px 17px calc(24px + env(safe-area-inset-bottom,0px))}
  .f4-unpaid-row{padding:12px 0}
- .f4-book-receipt-overlay{align-items:flex-end;justify-content:center;padding:0}
- .f4-book-receipt-panel{width:100%;max-width:100%;max-height:90dvh;border-radius:22px 22px 0 0;padding-top:30px}
- .f4-book-receipt-actions{flex-wrap:nowrap}
+}
+@media(max-width:1023px){
+ .f4-book-receipt-overlay{align-items:stretch;justify-content:stretch;padding:0;background:#fff}
+ .f4-book-receipt-panel{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}
+ .f4-book-receipt-head{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
 }

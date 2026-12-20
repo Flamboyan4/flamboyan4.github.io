@@ -21,44 +21,56 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   };
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||'')+'</svg>';
  };
- function mount(){
-  if(__f4.globals.document.getElementById('f4-tx-receipt-dialog'))return;
+ const receiptDialog=()=>__f4.globals.document.querySelector('#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog');
+ function mount(scope){
+  const bank=scope==='bank',existing=receiptDialog();
+  if(existing){
+   if(existing.dataset.scope===(bank?'bank':'book'))return;
+   close();existing.remove();
+  }
   const style=__f4.globals.document.createElement('style');
   style.id='f4-tx-receipt-style';
   style.textContent=
-   '#f4-tx-receipt-dialog[hidden]{display:none}' +
-   '#f4-tx-receipt-dialog{position:fixed;inset:0;z-index:2300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,24,39,.68)}' +
-   '#f4-tx-receipt-dialog .f4-tx-card{width:min(100%,520px);max-height:min(92dvh,920px);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 20px 60px #1118;color:#1f2937}' +
-   '#f4-tx-receipt-dialog .f4-tx-top{flex:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;gap:10px}' +
-   '#f4-tx-receipt-dialog .f4-tx-top strong{font-size:16px}' +
-   '#f4-tx-receipt-dialog button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#334155;min-height:42px;padding:8px 12px;cursor:pointer}' +
-   '#f4-tx-receipt-dialog .f4-tx-image-wrap{overflow:auto;background:#F7F8FA;flex:1 1 auto;min-height:0;overflow-anchor:none;padding:14px;text-align:center}' +
-   '#f4-tx-receipt-dialog img{display:block;width:min(100%,410px);height:auto;margin:0 auto;border-radius:7px}' +
-   '#f4-tx-receipt-dialog .f4-tx-admin-actions{display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e6ecdf;background:#f9fbf8}' +
-   '#f4-tx-receipt-dialog .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#fff7da;border-color:#e6dfb6;color:#174630;font-size:12px;font-weight:750}' +
-   '#f4-tx-receipt-dialog .f4-tx-actions{flex:none;display:flex;gap:9px;padding:12px 16px;justify-content:flex-end;border-top:1px solid #e5e7eb}' +
-   '#f4-tx-receipt-dialog .f4-tx-actions button{flex:1}' +
-   '#f4-tx-receipt-dialog .f4-tx-primary{background:#2451B8;color:#fff;border-color:#2451B8}' +
-   '#f4-tx-receipt-dialog[data-scope=bank] .f4-tx-primary{background:#157347;border-color:#157347}' +
-   '#f4-tx-receipt-dialog button:focus-visible{outline:3px solid #537ED7;outline-offset:2px}';
-  __f4.globals.document.head.appendChild(style);
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog)[hidden]{display:none}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog){position:fixed;inset:0;z-index:2300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,24,39,.68)}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-card{width:min(100%,520px);max-height:min(92dvh,920px);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 20px 60px #1118;color:#1f2937}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-top{flex:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;gap:10px}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-top strong{font-size:16px}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#334155;min-height:42px;padding:8px 12px;cursor:pointer}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-image-wrap{overflow:auto;background:#F7F8FA;flex:1 1 auto;min-height:0;overflow-anchor:none;padding:14px;text-align:center}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) img{display:block;width:min(100%,410px);height:auto;margin:0 auto;border-radius:7px}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions{display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e6ecdf;background:#f9fbf8}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#fff7da;border-color:#e6dfb6;color:#174630;font-size:12px;font-weight:750}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions{flex:none;display:flex;gap:9px;padding:12px 16px;justify-content:flex-end;border-top:1px solid #e5e7eb}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions button{flex:1}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-primary{background:#2451B8;color:#fff;border-color:#2451B8}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog)[data-scope=bank] .f4-tx-primary{background:#157347;border-color:#157347}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) button:focus-visible{outline:3px solid #537ED7;outline-offset:2px}' +
+   '#f4-book-tx-receipt-dialog .f4-tx-close{flex:none;border:0;background:transparent;color:#2451B8;width:36px;height:36px;min-height:36px;padding:0}' +
+   '#f4-book-tx-receipt-dialog .f4-tx-actions{justify-content:space-evenly;gap:12px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#fff}' +
+   '#f4-book-tx-receipt-dialog .f4-tx-actions button{min-width:0;min-height:44px;padding:8px;border:0;border-radius:0;background:transparent;color:#2451B8;font-size:13px;font-weight:650}' +
+   '#f4-book-tx-receipt-dialog .f4-tx-actions button svg{width:20px;height:20px;flex:none}' +
+   '@media(max-width:1023px){#f4-book-tx-receipt-dialog{align-items:stretch;justify-content:stretch;padding:0;background:#fff}#f4-book-tx-receipt-dialog .f4-tx-card{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}#f4-book-tx-receipt-dialog .f4-tx-top{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}}';
+  if(!__f4.globals.document.getElementById(style.id))__f4.globals.document.head.appendChild(style);
   const dialog=__f4.globals.document.createElement('div');
-  dialog.id='f4-tx-receipt-dialog';dialog.hidden=true;dialog.setAttribute('role','dialog');
+  dialog.id=bank?'f4-tx-receipt-dialog':'f4-book-tx-receipt-dialog';dialog.dataset.scope=bank?'bank':'book';dialog.hidden=true;dialog.setAttribute('role','dialog');
   dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','f4-tx-receipt-heading');
   dialog.innerHTML='<section class="f4-tx-card"><div class="f4-tx-top"><strong id="f4-tx-receipt-heading">Bukti transaksi</strong>'+
    '<button class="f4-tx-close" type="button" aria-label="Tutup" title="Tutup">'+svgIcon('x')+'</button></div>'+
    '<div class="f4-tx-image-wrap"><img id="f4-tx-receipt-preview" alt="Pratinjau bukti transaksi dalam format JPG"></div>'+
-   '<div class="f4-tx-actions"><button class="f4-tx-pdf" type="button">PDF</button><button class="f4-tx-download" type="button">'+svgIcon('download')+' JPG</button>'+
-   '<button class="f4-tx-share f4-tx-primary" type="button">'+svgIcon('share')+' Bagikan</button></div></section>';
+   (bank?'<div class="f4-tx-actions"><button class="f4-tx-pdf" type="button">PDF</button><button class="f4-tx-download" type="button">'+svgIcon('download')+' JPG</button>'+
+   '<button class="f4-tx-share f4-tx-primary" type="button">'+svgIcon('share')+' Bagikan</button></div>':
+   '<div class="f4-tx-actions"><button class="f4-tx-share" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12H4v8h16v-8h-1"/></svg><span>Bagikan Resi</span></button>'+
+   '<button class="f4-tx-download" type="button" aria-label="Unduh resi JPG"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Unduh</span></button></div>')+'</section>';
   dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
   dialog.querySelector('.f4-tx-close').onclick=close;
   dialog.querySelector('.f4-tx-download').onclick=download;
-  dialog.querySelector('.f4-tx-pdf').onclick=()=>{if(blob)__f4.globals.F4Pdf.openImage(blob,filename)};
+  if(bank)dialog.querySelector('.f4-tx-pdf').onclick=()=>{if(blob)__f4.globals.F4Pdf.openImage(blob,filename)};
   dialog.querySelector('.f4-tx-share').onclick=share;
   __f4.globals.document.body.appendChild(dialog);
  }
  function close(){
-  const d=__f4.globals.document.getElementById('f4-tx-receipt-dialog');
+  const d=receiptDialog();
   if(d&&!d.hidden){
    d.hidden=true;
    d.querySelector('.f4-tx-image-wrap').scrollTop=0;
@@ -312,13 +324,12 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   if(!record||typeof record!=='object')throw (0,__f4.globals.Error)('Data resi tidak valid');
   if(!text(record.id)||text(record.id)==='-'||!__f4.globals.Number.isSafeInteger((0,__f4.globals.Number)(record.amount))||(0,__f4.globals.Number)(record.amount)<0)
    throw (0,__f4.globals.Error)('Nomor atau nominal transaksi tidak valid; resi ditolak');
-  mount();
   const canvas=draw(record);
   const data=await new __f4.globals.Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject((0,__f4.globals.Error)('Gagal membuat JPG')),'image/jpeg',.94));
-  close();blob=data;
+  mount(record.scope);close();blob=data;
   filename='Resi-'+(record.scope==='bank'?'BankSampah':'Pembukuan')+'-'+safePart(record.id)+'.jpg';
   url=__f4.globals.URL.createObjectURL(blob);
-  const dialog=__f4.globals.document.getElementById('f4-tx-receipt-dialog');
+  const dialog=receiptDialog();
   priorOverflow=__f4.globals.document.body.style.overflow||'';
   dialog.dataset.scope=record.scope==='bank'?'bank':'book';
   dialog.querySelector('#f4-tx-receipt-heading').textContent=record.title||'Bukti Transaksi';
@@ -347,10 +358,10 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   }
   dialog.hidden=false;
   __f4.globals.document.body.style.overflow='hidden';
-  __f4.window.F4MobileSheets?.sync?.(dialog.querySelector('.f4-tx-card'));
+  if(record.scope==='bank')__f4.window.F4MobileSheets?.sync?.(dialog.querySelector('.f4-tx-card'));
   wrap.scrollTop=0;dialog.querySelector('.f4-tx-close').focus({preventScroll:true});
  }
- __f4.globals.document.addEventListener('keydown',e=>{const modal=__f4.globals.document.getElementById('f4-tx-receipt-dialog');if(e.key==='Escape'&&modal&&!modal.hidden)close()});
+ __f4.globals.document.addEventListener('keydown',e=>{const modal=receiptDialog();if(e.key==='Escape'&&modal&&!modal.hidden)close()});
  __f4.window.addEventListener('pagehide',close);
  __f4.window.F4TransactionReceipt={open,close};
 })();

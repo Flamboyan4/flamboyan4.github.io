@@ -260,4 +260,116 @@ try{
  await reports.locator('#f4-kas-action-sheet .f4-kas-sheet-close').click();
  console.log('Riwayat iuran: one aligned name/amount/actions row, full-width metadata and vertical dots at 320–430px, real methods, receipt/edit, permission-aware overflow on desktop and mobile; fixture-only deletion dispatch.');
  await reports.close();
+
+ // Report actions, receipt fullscreen and edit form: live source, fake data.
+ const controls=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true,reducedMotion:'reduce'});
+ await controls.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:12px;font:14px system-ui}.hidden{display:none}.fixed{position:fixed}.inset-0{inset:0}.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.w-full{width:100%}.bg-white{background:white}button{cursor:pointer}h1,p{margin:0}</style><main></main>');
+ await controls.evaluate(html=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  for(const style of doc.querySelectorAll('style'))if(!style.closest('noscript'))document.head.append(document.importNode(style,true));
+  document.body.className='f4-direct-book';
+  document.querySelector('main').append(document.importNode(doc.querySelector('#page-heading'),true));
+  document.body.append(document.importNode(doc.querySelector('#modal-edit'),true));
+  document.querySelector('#page-title').textContent='Laporan & Rekap';
+  window.testReportActions=[];
+  window.loadLaporan=()=>testReportActions.push('load');
+  window.printLaporan=()=>testReportActions.push('download');
+  window.pilihMenu=()=>testReportActions.push('history');
+ },bookHTML);
+ for(const css of ['bookkeeping-grid.css','bookkeeping-simple.css','bookkeeping-extras.css','mobile-bottom-sheets.css'])await controls.addStyleTag({path:'portal-live/'+css});
+ await controls.evaluate(src=>{
+  const __f4={globals:{document},window},bhNode=id=>document.getElementById(id),bookView=n=>n,REPORT_MODE='kas';
+  let bookInputRoute='';
+  eval(src+'\nwindow.syncReportContext=bookSyncContext;bookSyncContext("laporan")');
+ },bookCode.slice(bookCode.indexOf('function bookSyncContext('),bookCode.indexOf('function f4BookInputHistory(')));
+ const actionGroup=controls.locator('#book-report-heading-actions');
+ for(const width of [320,360,390,430]){
+  await controls.setViewportSize({width,height:844});
+  const geometry=await controls.locator('#page-heading').evaluate(n=>{
+   const a=n.querySelector('#page-title').getBoundingClientRect(),b=n.querySelector('#book-report-heading-actions').getBoundingClientRect(),c=n.querySelector('#book-all-history-shortcut').getBoundingClientRect();
+   return {ordered:a.right<=b.left+1&&b.right<=c.left+1,inside:c.right<=window.innerWidth&&a.left>=0,aligned:Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<=2&&Math.abs((b.top+b.bottom-c.top-c.bottom)/2)<=2};
+  });
+  assert.ok(geometry.ordered&&geometry.inside&&geometry.aligned,JSON.stringify(geometry));
+ }
+ await actionGroup.getByRole('button',{name:'Muat laporan'}).click();
+ await actionGroup.getByRole('button',{name:'Unduh PDF laporan'}).click();
+ await controls.locator('#book-all-history-shortcut').click();
+ assert.deepEqual(await controls.evaluate(()=>testReportActions),['load','download','history']);
+ await controls.evaluate(()=>syncReportContext('home'));
+ assert.equal(await actionGroup.isVisible(),false);
+ await controls.evaluate(()=>syncReportContext('laporan'));
+ await controls.setViewportSize({width:1366,height:844});
+ assert.equal(await actionGroup.isVisible(),true);
+ await controls.setViewportSize({width:390,height:844});
+ await controls.addScriptTag({path:'portal-live/mobile-bottom-sheets.js'});
+ const extras=readFileSync('portal-live/bookkeeping-extras.js','utf8');
+ await controls.evaluate(({modal,show})=>{
+  const __f4={globals:window,window};
+  let receiptBlob=null,receiptUrl='',receiptName='';
+  eval(modal+'\n'+show+'\nwindow.testIuranReceipt=showReceipt;');
+ },{modal:extras.slice(extras.indexOf('function prepareModal('),extras.indexOf('function line(')),show:extras.slice(extras.indexOf('function showReceipt('),extras.indexOf('async function receipt('))});
+ const shares=await controls.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1600;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,900,1600);
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async x=>{window.sharedFile=x.files[0].name}});
+  testIuranReceipt({blob:await new Promise(r=>canvas.toBlob(r,'image/jpeg')),name:'fixture-iuran.jpg',width:900,height:1600});
+ });
+ const receipt=controls.locator('#f4-book-receipt-modal');
+ async function checkFullscreen(panel,actions){
+  for(const width of [320,390,430]){
+   await controls.setViewportSize({width,height:844});
+   const bounds=await panel.boundingBox();
+   assert.ok(bounds&&bounds.x===0&&bounds.y===0&&Math.abs(bounds.width-width)<=1&&Math.abs(bounds.height-844)<=1,JSON.stringify(bounds));
+   assert.equal(await panel.locator('.f4-sheet-grab,.f4-sheet-handle').count(),0);
+   assert.equal(await panel.evaluate(n=>n.classList.contains('f4-sheet-draggable')),false);
+   assert.equal(await actions.locator('button').count(),2);
+   assert.equal(await actions.getByText('PDF',{exact:true}).count(),0);
+  }
+ }
+ await checkFullscreen(receipt.locator('.f4-book-receipt-panel'),receipt.locator('.f4-book-receipt-actions'));
+ await receipt.getByRole('button',{name:'Bagikan Resi'}).click();
+ assert.equal(await controls.evaluate(()=>sharedFile),'fixture-iuran.jpg');
+ const iuranDownload=controls.waitForEvent('download');
+ await receipt.getByRole('button',{name:'Unduh resi JPG'}).click();
+ assert.equal((await iuranDownload).suggestedFilename(),'fixture-iuran.jpg');
+ await receipt.getByRole('button',{name:'Tutup resi'}).click();
+ assert.equal(await receipt.isVisible(),false);
+ await controls.evaluate(()=>{window.F4PortalRuntime={define:(_id,fn)=>fn({globals:window,window})}});
+ await controls.addScriptTag({path:'portal-live/transaction-receipts.js'});
+ await controls.evaluate(()=>F4TransactionReceipt.open({scope:'book',id:'fixture-kas',amount:150000,title:'Bukti transaksi',status:'TERCATAT'}));
+ const txn=controls.locator('#f4-book-tx-receipt-dialog');
+ await checkFullscreen(txn.locator('.f4-tx-card'),txn.locator('.f4-tx-actions'));
+ await txn.getByRole('button',{name:'Bagikan Resi'}).click();
+ assert.equal(await controls.evaluate(()=>sharedFile),'Resi-Pembukuan-fixture-kas.jpg');
+ const txnDownload=controls.waitForEvent('download');
+ await txn.getByRole('button',{name:'Unduh resi JPG'}).click();
+ assert.equal((await txnDownload).suggestedFilename(),'Resi-Pembukuan-fixture-kas.jpg');
+ await controls.keyboard.press('Escape');
+ assert.equal(await txn.isVisible(),false);
+ await controls.evaluate(()=>F4TransactionReceipt.open({scope:'bank',id:'fixture-bank',amount:10000,title:'Bukti transaksi',status:'TERCATAT'}));
+ const bankReceipt=controls.locator('#f4-tx-receipt-dialog');
+ assert.equal(await bankReceipt.locator('.f4-tx-actions button').count(),3);
+ assert.equal(await bankReceipt.getByRole('button',{name:'PDF'}).count(),1);
+ await bankReceipt.getByRole('button',{name:'Tutup',exact:true}).click();
+ await controls.evaluate(()=>{
+  document.querySelector('#modal-edit').classList.remove('hidden');
+  document.querySelector('#edit-tanggal').value='2026-12-02';
+  window.savedEdits=0;window.simpanEdit=e=>{e.preventDefault();window.savedEdits++};
+  window.tutupEdit=()=>document.querySelector('#modal-edit').classList.add('hidden');
+ });
+ const edit=controls.locator('#modal-edit'),save=edit.locator('#btn-edit-save');
+ assert.equal(await edit.getByText('Batal',{exact:true}).count(),0);
+ assert.equal(await edit.locator('#f4-book-edit-form #btn-edit-save').count(),1);
+ const saveGeometry=await save.evaluate(n=>{
+  const b=n.getBoundingClientRect(),f=n.form.getBoundingClientRect(),note=n.form.querySelector('.f4-book-edit-note').getBoundingClientRect();
+  return {centered:Math.abs((b.left+b.right-f.left-f.right)/2)<2,nearNote:b.top-note.bottom<55&&b.top>=note.bottom};
+ });
+ assert.ok(saveGeometry.centered&&saveGeometry.nearNote,JSON.stringify(saveGeometry));
+ await save.click();
+ assert.equal(await controls.evaluate(()=>savedEdits),1);
+ await edit.getByRole('button',{name:'Tutup',exact:true}).click();
+ assert.equal(await edit.isVisible(),false);
+ await controls.close();
+ console.log('Report header: icon actions and history aligned at 320–430px; actual receipt JPG share/download and fullscreen for both book types; bank retains PDF; edit save centered inside form.');
 }finally{await browser.close()}

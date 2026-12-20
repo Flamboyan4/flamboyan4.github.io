@@ -196,3 +196,8 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 
 ## 20 Desember 2026 — tampilan layar laporan Kas Warga
 - HP: rincian transaksi dua baris, uraian satu baris dengan elipsis jika panjang dan nominal rata kanan; tanggal di bawah uraian serta label Debit/Kredit di bawah nominal. Nomor urut dan saldo berjalan tidak tampil di HP; saldo ada pada ringkasan. Jangan mengubah perhitungan, data, ataupun kolom laporan desktop/print/PDF. Rekap bulanan disajikan sebagai tabel ringkas satu baris per bulan, bukan kartu berulang.
+
+## 20 Desember 2026 — aksi laporan, resi, dan edit Pembukuan
+- Muat laporan dan unduh PDF dari ikon di header, bersebelahan dengan riwayat pada HP; PDF laporan tetap tersedia.
+- Resi iuran dan transaksi Pembukuan: pratinjau layar penuh di HP, hanya aksi Bagikan Resi dan Unduh JPG sebagai teks berikon; tidak ada PDF resi. Isi JPG tetap. Resi Bank Sampah tidak berubah.
+- Edit pembayaran iuran: satu tombol Simpan di tengah setelah isian, tanpa Batal terpisah; silang di header tetap menutup, izin dan proses penyimpanan tidak berubah.

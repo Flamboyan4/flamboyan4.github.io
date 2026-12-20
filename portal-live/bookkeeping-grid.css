@@ -71,16 +71,15 @@
  }
  #modal-edit .f4-book-edit-form > *{margin-top:0;min-width:0}
  #modal-edit .f4-book-edit-actions{
-  flex:0 0 auto;gap:8px;padding:10px 20px max(10px,env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #F7F9FC;
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 4px;
  }
- #modal-edit .f4-book-edit-actions button{min-width:0;min-height:var(--book-control);padding:8px;font-size:var(--f4-input-font,14px);line-height:1.25
+ #modal-edit .f4-book-edit-actions button{width:min(100%,180px);min-width:0;min-height:var(--book-control);padding:8px 18px;font-size:var(--f4-input-font,14px);line-height:1.25
  }
  @media(max-width:640px){
   #modal-edit{padding:10px}
   #modal-edit .f4-book-edit-card{max-height:calc(100dvh - 20px)}
   #modal-edit .f4-book-edit-form{padding:12px;gap:10px}
   #modal-edit .f4-book-edit-head{padding:5px 12px 8px}
-  #modal-edit .f4-book-edit-actions{padding-inline:12px}
  }
  :where(#tab-input,#tab-transaksi,#tab-kas,#tab-talangan,#tab-denda,#tab-pinjaman,#tab-riwayat,#tab-laporan,#tab-dashboard,#tab-rumah,#tab-warga,#tab-config,#tab-importbulk){
   width:100%;min-width:0;max-width:100%;box-sizing:border-box
@@ -609,7 +608,7 @@
 /* Laporan & Rekap: jenis laporan, periode, dan aksi dalam satu toolbar. */
 #tab-laporan .f4-report-controls{margin-bottom:20px}
 #tab-laporan .f4-report-toolbar{
- display:grid;grid-template-columns:minmax(145px,170px) minmax(0,560px) auto;
+ display:grid;grid-template-columns:minmax(145px,170px) minmax(0,560px);
  align-items:end;column-gap:var(--book-tight);row-gap:var(--book-tight);width:100%;justify-content:start
 }
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{
@@ -629,28 +628,10 @@
 }
 #tab-laporan .f4-report-toolbar-period{min-width:0;width:100%;align-self:end}
 #tab-laporan .f4-report-toolbar-period>div:not(.hidden){margin:0}
-#tab-laporan .f4-report-toolbar-actions{
- display:flex;align-items:center;gap:8px;white-space:nowrap
-}
-#tab-laporan .f4-report-toolbar-actions .f4-report-action{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;
- min-height:var(--book-control,44px);width:auto;padding:8px 14px;border-radius:9px;
- font:650 13px/1.3 system-ui,-apple-system,sans-serif;white-space:nowrap;border:1px solid transparent;
-}
-#tab-laporan .f4-report-action svg{width:16px;height:16px;flex:none}
-#tab-laporan .f4-report-load{background:var(--f4-nav,#2451B8);color:#fff}
-#tab-laporan .f4-report-download{background:#fff;color:var(--f4-nav,#2451B8);border-color:#dbe3ef}
-#tab-laporan .f4-report-action:focus-visible{outline:2px solid var(--f4-nav,#2451B8);outline-offset:2px}
-@media screen and (min-width:768px) and (max-width:1199px){
- #tab-laporan .f4-report-toolbar{grid-template-columns:minmax(145px,170px) minmax(0,560px)}
- #tab-laporan .f4-report-toolbar-actions{grid-column:2;justify-self:start}
-}
 @media screen and (max-width:767px){
  #tab-laporan .f4-report-toolbar{grid-template-columns:minmax(0,1fr);row-gap:9px}
  #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{gap:5px}
  #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>label{font-size:12px;font-weight:650;color:#475569}
- #tab-laporan .f4-report-toolbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;width:auto}
- #tab-laporan .f4-report-toolbar-actions .f4-report-action{min-width:0;min-height:44px;padding:8px 12px}
  #tab-laporan .f4-report-controls{margin-bottom:16px}
 }
 
