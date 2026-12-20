@@ -620,13 +620,13 @@ window.F4PortalRuntime.define("/pembukuan/index.html#inline-11",function(__f4){
           const notes=[...cells[2].querySelectorAll(':scope > div:not(:first-child)')].map(txt).filter(__f4.globals.Boolean);
           const status=txt(cells[4]);
           const row=__f4.globals.document.createElement('article');row.className='f4-iuran-history-row';
-          row.innerHTML='<div class="f4-iuran-history-name">'+escapeText(name)+'</div><div class="f4-iuran-history-amount">'+escapeText(amount)+notes.map(note=>'<small>'+escapeText(note)+'</small>').join('')+'</div><div class="f4-iuran-history-meta">'+escapeText(meta)+(status&&status!=='AKTIF'?'<small>'+escapeText(status)+'</small>':'')+'</div><div class="f4-iuran-history-actions"></div>';
+          row.innerHTML='<div class="f4-iuran-history-name" title="'+escapeText(name)+'">'+escapeText(name)+'</div><div class="f4-iuran-history-amount">'+escapeText(amount)+'</div><div class="f4-iuran-history-meta">'+escapeText(meta)+notes.map(note=>'<small class="f4-iuran-history-note">'+escapeText(note)+'</small>').join('')+(status&&status!=='AKTIF'?'<small>'+escapeText(status)+'</small>':'')+'</div><div class="f4-iuran-history-actions"></div>';
           const actionBox=row.querySelector('.f4-iuran-history-actions');
           const iconPaths={
             receipt:'<path d="M4 3l2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v18l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2zM8 10h8m-8 4h8"/>',
             edit:'<path d="m16 4 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z"/>',
             calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-            more:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+            more:'<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>'
           };
           cells.at(-1)?.querySelectorAll('.action-icons > button').forEach(src=>{
             const label=src.getAttribute('aria-label')||src.title||'Aksi';

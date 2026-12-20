@@ -187,7 +187,7 @@ try{
   const IURAN_QUICK_DATA={};
   const DATA={riwayat:[
    {idPembayaran:'test-1',nama:'Pak A',rumah:'A5/41',tanggal:'2 Des 2026',metode:'QRIS',totalDiterima:120000,status:'AKTIF',canEdit:true,canCancel:true,urutanInput:4},
-   {idPembayaran:'test-2',nama:'Pak B',rumah:'A6/05',tanggal:'2 Des 2026',metode:'Cash',totalDiterima:60000,status:'AKTIF',locked:true,canCorrectMigrationDate:true,urutanInput:3},
+   {idPembayaran:'test-2',nama:'Nama Warga Sangat Panjang untuk Lebar HP',rumah:'A6/05',tanggal:'2 Des 2026',metode:'Cash',totalDiterima:60000,status:'AKTIF',locked:true,canCorrectMigrationDate:true,urutanInput:3},
    {idPembayaran:'test-3',nama:'Pak C',rumah:'A5/32',tanggal:'2 Des 2026',metode:'Mandiri',totalDiterima:20000,status:'AKTIF',jenisPembayaran:'PELUNASAN_KAS',canEdit:true,canCancel:true,urutanInput:2},
    {idPembayaran:'test-4',nama:'Pak D',rumah:'A5/33',tanggal:'2 Des 2026',metode:'Cash',totalDiterima:25000,status:'BATAL',urutanInput:1}
   ]};
@@ -205,8 +205,17 @@ try{
  assert.equal(await iuranRows.nth(3).locator('button').count(),1);
  for(const width of [320,360,390,430]){
   await reports.setViewportSize({width,height:844});
-  const sizes=await iuranRows.first().evaluate(n=>({width:n.clientWidth,scroll:n.scrollWidth,meta:n.querySelector('.f4-iuran-history-meta').getBoundingClientRect().right,actions:n.querySelector('.f4-iuran-history-actions').getBoundingClientRect().left}));
-  assert.ok(sizes.scroll<=sizes.width+1&&sizes.meta<=sizes.actions+1,JSON.stringify(sizes));
+  const sizes=await iuranRows.first().evaluate(n=>{
+   const rect=sel=>n.querySelector(sel).getBoundingClientRect();
+   const name=rect('.f4-iuran-history-name'),amount=rect('.f4-iuran-history-amount'),actions=rect('.f4-iuran-history-actions'),meta=rect('.f4-iuran-history-meta');
+   const middle=r=>(r.top+r.bottom)/2;
+   return {width:n.clientWidth,scroll:n.scrollWidth,aligned:Math.abs(middle(name)-middle(amount))<=1&&Math.abs(middle(name)-middle(actions))<=1,ordered:name.right<=amount.left&&amount.right<=actions.left,below:meta.top>=actions.bottom-1,metaFull:Math.abs(meta.left-name.left)<=1&&meta.right>=actions.right-1,height:n.getBoundingClientRect().height};
+  });
+  assert.ok(sizes.scroll<=sizes.width+1&&sizes.aligned&&sizes.ordered&&sizes.below&&sizes.metaFull&&sizes.height<=65,JSON.stringify(sizes));
+  const longName=await iuranRows.nth(1).locator('.f4-iuran-history-name').evaluate(n=>({full:n.title,nowrap:getComputedStyle(n).whiteSpace,overflow:getComputedStyle(n).textOverflow}));
+  assert.deepEqual(longName,{full:'Nama Warga Sangat Panjang untuk Lebar HP',nowrap:'nowrap',overflow:'ellipsis'});
+  const dots=await iuranRows.first().getByRole('button',{name:'Aksi lainnya Pak A'}).locator('circle').evaluateAll(nodes=>nodes.map(c=>[c.getAttribute('cx'),c.getAttribute('cy')]));
+  assert.deepEqual(dots,[['12','5'],['12','12'],['12','19']]);
  }
  await iuranRows.first().getByRole('button',{name:'Resi JPG Pak A'}).click();
  await iuranRows.first().getByRole('button',{name:'Edit Pak A'}).click();
@@ -222,9 +231,11 @@ try{
  await reports.waitForTimeout(200);
  await reports.setViewportSize({width:1366,height:844});
  assert.equal(await iuranRows.first().isVisible(),false);
- await reports.locator('#tbody-riwayat tr').first().locator('[data-iuran-more]').click();
+ const desktopMore=reports.locator('#tbody-riwayat tr').first().locator('[data-iuran-more]');
+ assert.deepEqual(await desktopMore.locator('circle').evaluateAll(nodes=>nodes.map(c=>[c.getAttribute('cx'),c.getAttribute('cy')])),[['12','5'],['12','12'],['12','19']]);
+ await desktopMore.click();
  assert.deepEqual(await options.allTextContents(),['Batalkan transaksi','Hapus transaksi']);
  await reports.locator('#f4-kas-action-sheet .f4-kas-sheet-close').click();
- console.log('Riwayat iuran: flat mobile rows at 320–430px, real methods, receipt/edit, permission-aware overflow on desktop and mobile; fixture-only deletion dispatch.');
+ console.log('Riwayat iuran: one aligned name/amount/actions row, full-width metadata and vertical dots at 320–430px, real methods, receipt/edit, permission-aware overflow on desktop and mobile; fixture-only deletion dispatch.');
  await reports.close();
 }finally{await browser.close()}
