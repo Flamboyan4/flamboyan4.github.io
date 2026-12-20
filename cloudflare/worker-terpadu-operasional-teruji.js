@@ -1393,6 +1393,68 @@ async function f4CreateArisanRound(db,who,payload){
  return ok({round,created:next.length},201);
 }
 
+const F4_AGENDA_UPLOAD_FOLDER="1QelR9uQ3_ejlZtSPqVOdJEaA5Pcg56oK";
+const F4_AGENDA_PHOTO_ROOT="https://api.flamboyan4.web.id/api/v2/portal/agenda-photo?id=";
+const f4AgendaPhotoId=id=>/^[A-Za-z0-9_-]{12,110}$/.test(String(id||""));
+function f4AgendaPhotoMime(raw){
+ const bytes=new Uint8Array(raw);
+ if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return "image/jpeg";
+ if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71&&bytes[4]===13&&bytes[5]===10&&bytes[6]===26&&bytes[7]===10)return "image/png";
+ if(String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP")return "image/webp";
+ return "";
+}
+async function f4AgendaPhotoSave(request,env,who,url){
+ const denied=superadmin(who);if(denied)return denied;
+ if(!f4GalleryDriveReady(env))return err("Penyimpanan Google Drive belum diaktifkan.",503);
+ if(Number(request.headers.get("content-length")||0)>6*1024*1024)return err("Ukuran foto maksimal 5 MB.",413);
+ let payload,file;
+ try{
+  const multipart=await request.formData(),raw=String(multipart.get("payload")||"");
+  if(raw.length>20000)return err("Data agenda terlalu besar.",413);
+  payload=JSON.parse(raw);file=multipart.get("photo");
+ }catch{return err("Data unggahan tidak valid.",400)}
+ if(!payload||!["save","create"].includes(payload.action)||!payload.values||typeof payload.values!=="object"||Array.isArray(payload.values)||!file||typeof file.arrayBuffer!=="function")return err("Data agenda atau foto tidak valid.",400);
+ if(file.size<100||file.size>5*1024*1024)return err("Ukuran foto tidak valid (maksimal 5 MB).",413);
+ const raw=await file.arrayBuffer(),mime=f4AgendaPhotoMime(raw);
+ if(!mime)return err("Foto harus JPG, PNG, atau WebP.",415);
+ let token,id;
+ const rollback=async()=>{if(id)try{await f4GalleryDriveRequest(token,"files/"+encodeURIComponent(id)+"?supportsAllDrives=true",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({trashed:true})})}catch{}};
+ try{
+  token=await f4GalleryDriveToken(env);
+  const folder=await f4GalleryDriveRequest(token,"files/"+F4_AGENDA_UPLOAD_FOLDER+"?fields=id,mimeType,trashed,capabilities(canAddChildren)&supportsAllDrives=true");
+  if(folder.trashed||folder.mimeType!=="application/vnd.google-apps.folder")return err("Folder Undangan Warga tidak tersedia.",409);
+  if(folder.capabilities?.canAddChildren!==true)return err("Akun Google tidak memiliki izin unggah ke Undangan Warga.",403);
+  const ext={"image/jpeg":".jpg","image/png":".png","image/webp":".webp"}[mime];
+  const name=(String(file.name||"Undangan").replace(/[<>/\\\x00-\x1f]/g,"_").replace(/\.[^.]+$/,"").trim().slice(0,100)||"Undangan")+ext;
+  const boundary="f4_agenda_"+crypto.randomUUID().replace(/-/g,"");
+  const metadata={name,parents:[F4_AGENDA_UPLOAD_FOLDER],mimeType:mime};
+  const multipart=new Blob(["--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n",JSON.stringify(metadata),"\r\n","--"+boundary+"\r\nContent-Type: "+mime+"\r\n\r\n",raw,"\r\n--"+boundary+"--\r\n"]);
+  const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,parents",{method:"POST",headers:{"authorization":"Bearer "+token,"content-type":"multipart/related; boundary="+boundary},body:multipart});
+  const uploaded=await response.json().catch(()=>({}));
+  if(!response.ok||!f4AgendaPhotoId(uploaded.id))return err("Google Drive gagal menerima foto undangan.",502);
+  id=uploaded.id;
+  if(!uploaded.parents?.includes(F4_AGENDA_UPLOAD_FOLDER)){await rollback();return err("Folder unggahan tidak sesuai.",502)}
+  payload.values.image_ref=F4_AGENDA_PHOTO_ROOT+encodeURIComponent(id);
+  const headers=new Headers(request.headers);headers.set("content-type","application/json");headers.delete("content-length");
+  const inner=new Request(request.url,{method:"POST",headers,body:JSON.stringify(payload)});
+  const saved=await handleAdminContent(inner,env,who,url);
+  if(!saved.ok)await rollback();
+  return saved;
+ }catch{await rollback();return err("Foto undangan belum berhasil disimpan. Periksa koneksi dan izin Google Drive.",502)}
+}
+async function f4AgendaPhotoRead(env,who,url){
+ const id=String(url.searchParams.get("id")||"");
+ if(!f4AgendaPhotoId(id))return err("Foto tidak ditemukan.",404);
+ const row=await one(env.DB,"SELECT visibility FROM portal_agenda WHERE image_ref=? AND (visibility='publik' OR ?=1) LIMIT 1",[F4_AGENDA_PHOTO_ROOT+encodeURIComponent(id),who?.role==="superadmin"?1:0]);
+ if(!row)return err("Foto tidak tersedia.",404);
+ try{
+  const token=await f4GalleryDriveToken(env);
+  const response=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?alt=media&supportsAllDrives=true",{headers:{authorization:"Bearer "+token}});
+  const mime=(response.headers.get("content-type")||"").split(";")[0].trim();
+  if(!response.ok||!["image/jpeg","image/png","image/webp"].includes(mime))return err("Foto tidak tersedia.",404);
+  return new Response(response.body,{headers:{"content-type":mime,"cache-control":"private, no-store","x-content-type-options":"nosniff"}});
+ }catch{return err("Foto undangan tidak dapat dimuat.",502)}
+}
 async function handleAdminContent(request, env, who, url) {
   const denied = superadmin(who);
   if (denied) return denied;
@@ -1424,6 +1486,7 @@ async function handleAdminContent(request, env, who, url) {
   if (request.method !== "POST") return err("Metode tidak didukung.", 405);
   const origin = request.headers.get("origin") || "";
   if (origin && !["https://flamboyan4.web.id", "https://www.flamboyan4.web.id"].includes(origin)) return err("Asal permintaan tidak diizinkan.", 403);
+  if(kind==="agenda"&&/^multipart\/form-data\b/i.test(request.headers.get("content-type")||""))return f4AgendaPhotoSave(request,env,who,url);
   let payload;
   try {
     payload = await body(request);
@@ -3955,6 +4018,7 @@ async function handleUnifiedApi(request, env, who) {
   const url = new URL(request.url), path = url.pathname, method = request.method, db = env.DB;
   if (!path.startsWith("/api/v2/")) return null;
   if(path==="/api/v2/portal/resident-agenda")return residentAgendaApi(request,env,who);
+  if(path==="/api/v2/portal/agenda-photo"&&method==="GET")return f4AgendaPhotoRead(env,who,url);
   if(path==='/api/v2/admin/content/transfer'&&method==='POST')return transferF4Content(request,env,who);
   if(path==="/api/v2/admin/projects/categories"&&method==="GET"){
     const denied=superadmin(who);if(denied)return denied;
@@ -9364,7 +9428,7 @@ async function handle(request, env) {
   // Donatur bukan warga: batasi juga endpoint lama yang hanya memeriksa "sudah login".
   // Ini mencegah akses laporan warga/bank milik anggota melalui URL API langsung.
   const donorAllowedRoutes=new Set(["/api/donor/dashboard","/api/v2/auth/session","/api/v2/auth/renew",
-    "/api/auth/logout","/api/auth/change-password","/api/v2/public/portal","/api/v2/public/bank"]);
+    "/api/auth/logout","/api/auth/change-password","/api/v2/public/portal","/api/v2/public/bank","/api/v2/portal/agenda-photo"]);
   if(who?.role==="donatur"&&!donorAllowedRoutes.has(path))
     return safeError("Akun donatur hanya dapat membuka data donasi perusahaan.",403);
   if (path === "/api/donor/dashboard" && request.method === "GET") return donorDashboardApi(env,who);

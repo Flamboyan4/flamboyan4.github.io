@@ -69,7 +69,7 @@ async function showHistory(kind,trigger,getSavings){
   const rows=source.slice().sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
   body.replaceChildren();
   const filters=el('div','rp-history-filters'),filter=el('select','rp-history-filter'),year=el('select','rp-history-filter');
-  filter.dataset.noCustom='1';year.dataset.noCustom='1';filter.setAttribute('aria-label',kind==='payments'?'Kategori pembayaran':'Jenis mutasi');year.setAttribute('aria-label','Tahun transaksi');
+  filter.setAttribute('aria-label',kind==='payments'?'Kategori pembayaran':'Jenis mutasi');year.setAttribute('aria-label','Tahun transaksi');
   function option(select,value,label){const o=el('option','',label);o.value=value;select.append(o)}
   option(filter,'all','Semua transaksi');
   if(kind==='payments'){for(const key of [...new Set(rows.map(r=>String(r.jenis||'TANPA_ALOKASI')))])option(filter,key,paymentLabels[key]||key)}
@@ -300,7 +300,7 @@ async function loadEnvironment(seq){
    cash.replaceChildren();
    const toolbar=el('div','rp-finance-toolbar'),heading=el('div'),filters=el('div','rp-finance-filters'),year=el('select','rp-history-filter'),month=el('select','rp-history-filter');
    heading.append(el('h2','','Laporan Kas Lorong'),el('p','rp-finance-caption','Sumber: Pembukuan · '+(rows.length?'Transaksi terakhir '+shortDate(rows[0].tanggal):'Belum ada transaksi')));
-   year.dataset.noCustom=month.dataset.noCustom='1';year.setAttribute('aria-label','Tahun laporan');month.setAttribute('aria-label','Bulan laporan');
+   year.setAttribute('aria-label','Tahun laporan');month.setAttribute('aria-label','Bulan laporan');
    const option=(s,v,label)=>{const o=el('option','',label);o.value=v;s.append(o)};
    const current=today().slice(0,4);option(year,'all','Semua tahun');for(const y of [...new Set([current,...rows.map(r=>r.tanggal.slice(0,4))])].sort().reverse())option(year,y,y);
    year.value=current;option(month,'','Setahun');cashMonths.forEach((_,i)=>option(month,String(i+1).padStart(2,'0'),new Date(Date.UTC(2000,i,1)).toLocaleDateString('id-ID',{month:'long',timeZone:'UTC'})));
@@ -320,7 +320,7 @@ async function loadEnvironment(seq){
     const table=el('table'),thead=el('thead'),header=el('tr');for(const label of [annual?'Tahun':'Bulan','Masuk','Keluar','Saldo akhir'])header.append(el('th','',label));thead.append(header);table.append(thead);const body=el('tbody');for(const b of stats.buckets.filter(b=>annual||b.key<=today().slice(0,7))){const tr=el('tr');for(const value of [b.label,money(b.incoming),money(b.outgoing),money(b.closing)])tr.append(el('td','',value));body.append(tr)}table.append(body);monthly.append(table);
     analysisStack.append(monthly,cashComposition(stats));
     const detail=financeCard('Rincian Transaksi'),controls=el('div','rp-finance-filters'),direction=el('select','rp-history-filter'),search=el('input','rp-history-filter');
-    direction.dataset.noCustom='1';direction.setAttribute('aria-label','Jenis transaksi');option(direction,'all','Semua transaksi');option(direction,'in','Kas masuk');option(direction,'out','Kas keluar');
+    direction.setAttribute('aria-label','Jenis transaksi');option(direction,'all','Semua transaksi');option(direction,'in','Kas masuk');option(direction,'out','Kas keluar');
     search.type='search';search.placeholder='Cari keterangan…';search.setAttribute('aria-label','Cari transaksi');
     controls.append(search,direction);detail.append(el('p','rp-finance-caption',period+' · Pengelompokan iuran mengikuti jurnal asli.'),controls);
     const list=el('div','rp-finance-ledger'),pager=el('nav','rp-finance-pager'),count=el('span','rp-finance-page-count'),buttons=el('div','rp-finance-page-buttons'),pageLabel=el('span','rp-finance-page-label');
@@ -356,7 +356,7 @@ async function loadEnvironment(seq){
    hero.append(programMetric('Total penjualan disahkan',money(summary.totalPenjualanRp),'rp-program-primary'),programPair(programMetric('Tabungan warga',money(summary.totalTabunganWargaRp)),programMetric('Kas Bank Sampah',money(summary.kasBankSampahRp))));bank.append(hero);
   }else bank.append(el('p','rp-empty','Ringkasan saldo Bank Sampah belum tersedia.'));
   if(bankReportTotals(report)){
-   const filter=el('select','rp-history-filter');filter.dataset.noCustom='1';filter.setAttribute('aria-label','Periode laporan Bank Sampah');
+   const filter=el('select','rp-history-filter');filter.setAttribute('aria-label','Periode laporan Bank Sampah');
    const all=el('option','','Semua periode');all.value='';filter.append(all);
    for(const m of report.bulanan){const o=el('option','',monthLabel(m.periode));o.value=m.periode;filter.append(o)}
    const top=el('div','rp-finance-toolbar rp-program-period');top.append(el('h3','','Aktivitas keuangan'),filter);bank.append(top);

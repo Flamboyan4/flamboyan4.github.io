@@ -3,6 +3,11 @@ import {readFileSync,existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 const source=readFileSync('portal-live/superadmin-editor.js','utf8'),start=source.indexOf('const agendaStatuses='),end=source.indexOf('function populate(){',start);
 assert.ok(start>=0&&end>start);
+// The runtime registers factories by the exact declared ID, not the cache-busted URL.
+for(const path of ["agenda/index.html","bank-sampah/index.html","dokumentasi/index.html","index.html","keuangan/index.html","laman/index.html","pembukuan/index.html","profil/index.html","rapat/index.html","superadmin/index.html"]){
+ const html=readFileSync(path,'utf8');
+ for(const match of html.matchAll(/data-f4-id="([^"]+)"/g)) assert.ok(!match[1].includes('?'),path+' contains versioned factory ID '+match[1]);
+}
 const browser=await chromium.launch({headless:true,executablePath:['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync),args:['--no-sandbox']});
 try{
  // Exercise the actual mobile enhancer and production styles, not a hand-built mock layout.
@@ -114,7 +119,9 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.writes),[{action:'save',id:'a',values:{event_time:'12:30',location:'Balai warga',status:'Selesai'}}]);
  assert.equal(await dates.first().inputValue(),'2026-12-03');assert.equal(await save.isVisible(),false);
  // Verify the add/detail form gives explicit in-field labels, including dates exempted by the global compact-label scanner.
- assert.ok(source.includes("else if(active==='agenda')field.dataset.agendaField=key;"));
+ assert.ok(source.includes("field.dataset.agendaField=key;field.setAttribute('data-f4-keep-label','')"));
+ assert.ok(source.includes("agendaPhotoInput.type='file'"));
+ assert.ok(source.includes("multipart.append('photo',file,file.name)"));
  assert.ok(source.includes("input.dataset.f4FieldLabel=label;input.dataset.f4FormControl='1'"));
  console.log('AGENDA_INLINE_DATE_LOCATION_STATUS_CANCEL_PARTIAL_SAVE_OK');
 }finally{await browser.close()}
