@@ -442,7 +442,7 @@ try{
  await home.addStyleTag({path:'portal-live/home-base.css'});
  await home.addStyleTag({path:'portal-live/resident-finance-ui.css'});
  await home.evaluate(source=>{
-  const init=new Function('document','let cmsActiveSite=null;'+source+'return (site)=>{cmsActiveSite=site;cmsHomeLayout(site)}');
+  const init=new Function('document',source+'return (site)=>{cmsActiveSite=site;cmsHomeLayout(site)}');
   window.syncHome=init(document);
   window.syncHome(null);
  },shell.slice(shell.indexOf('const cmsMenuRegistry='),shell.indexOf('function cmsSchedulePresentation()')));
