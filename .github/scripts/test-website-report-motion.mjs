@@ -422,9 +422,9 @@ try{
  await rail.close();
  console.log('Floating QRIS and Saran: Portal Utama only for five role fixtures, all other routes hidden, payment/suggestion close on SPA switch, desktop scroll-to-top retained.');
 
- // Installed PWA uses a white system theme on every entry; the app palette is separate.
+ // Native navigation bar follows the platform default, while page theme and splash remain white.
  const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
- assert.equal(manifest.theme_color,'#FFFFFF');assert.equal(manifest.background_color,'#FFFFFF');assert.equal(manifest.display,'standalone');
+ assert.equal(Object.hasOwn(manifest,'theme_color'),false);assert.equal(manifest.background_color,'#FFFFFF');assert.equal(manifest.display,'standalone');
  for(const entry of [...entryList,'donatur/index.html','pribadi/index.html']){
   const html=readFileSync(entry,'utf8');
   assert.deepEqual(html.match(/<meta name="theme-color" content="[^"]+">/g),['<meta name="theme-color" content="#FFFFFF">'],entry);
@@ -471,5 +471,5 @@ try{
  await home.evaluate(()=>syncHome({homeOrder:['agenda','banner','cash','arisan','projects','stories','chat']}));
  assert.equal((await homeLayout()).first,'rencana');
  await home.close();
- console.log('PWA: white shell on all entry pages; phone cash summary > banner > transactions, public and signed-in layouts, desktop Studio order preserved.');
+ console.log('PWA: neutral native theme, white page chrome on all entry pages; phone cash summary > banner > transactions, public and signed-in layouts, desktop Studio order preserved.');
 }finally{await browser.close()}
