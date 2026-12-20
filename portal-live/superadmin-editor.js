@@ -1508,7 +1508,7 @@ function showMeetingPopup(record){
 }
 
 function showForm(record){
- let collectProjectOrderFields=null;
+ let collectProjectOrderFields=null,agendaPhotoInput=null;
  if(!inContext()||adminFormPopup||meetingPopupClose)return;
  if(active==='meetings')return showMeetingPopup(record);
  if(active==='documentation'||active==='inventory')return showUnifiedForm(active,record);
@@ -1536,7 +1536,8 @@ function showForm(record){
   const jerseyLabels={group_key:'Kategori',package_type:'Paket',resident:'Nama & rumah',sort_order:'Urut',sleeves:'Lengan',size:'Ukuran',back_name:'Nama punggung',back_number:'No. punggung',nominal_rp:'Harga (Rp)',payment_status:'Status bayar',method:'Metode'};
   if(active==='jersey')field.dataset.jerseyField=key;
   else if(active==='projects')field.dataset.projectField=key;
-  else if(active==='agenda')field.dataset.agendaField=key;
+  else if(active==='agenda'){field.dataset.agendaField=key;field.setAttribute('data-f4-keep-label','');field.append(node('span',label));}
+  else if(active==='arisan'){field.setAttribute('data-f4-keep-label','');field.append(node('span',label));}
   else field.append(node('span',label));
   let input;
   if(type==='textarea'&&active==='projects'&&key==='description'){input=node('input');input.type='text';}
@@ -1638,7 +1639,7 @@ function showForm(record){
   if(active==='jersey'&&key==='package_type'&&record&&!record.package_type)input.required=false;
   field.append(input);grid.append(field);
  }
- const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],[['starts_on',2],['event_time',1]],['ends_on'],['location'],['description'],[['status',2],['visibility',2],['sort_order',1]]],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
+ const formRows={arisan:[['host_name'],['period_on','status']],projects:[[['title',2],['description',1]],['project_kind','linked_key'],['display_source'],['display_fields'],[['photo_source',1],['image_ref',2]],['finance_source','fund_source'],['fund_target_rp','sort_order','active'],['target_url']],agenda:[['title'],[['starts_on',2],['event_time',1]],['ends_on'],['location'],['description'],['status','visibility'],['sort_order']],banners:[['title'],['image_ref'],['target_url'],[['sort_order',1],['active',2]]],meetings:[['title'],['meeting_on','visibility'],['summary'],['document_ref']],tariffs:[[['contribution_type',2],['amount_rp',1]]],settings:[[['setting_key',2],['setting_value',1]],['description']]};
  if(formRows[active])arrangeAdminFields(grid,formRows[active]);
  let agendaMulti=null;
  if(active==='agenda'){
@@ -1648,6 +1649,17 @@ function showForm(record){
   label.append(agendaMulti,node('span','Kegiatan berlangsung beberapa hari'));row.append(label);endRow.before(row);
   const syncDuration=()=>{endRow.hidden=!agendaMulti.checked;end.required=agendaMulti.checked;end.min=start.value;if(!agendaMulti.checked)end.value='';end.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));};
   agendaMulti.addEventListener('change',syncDuration);start.addEventListener('change',()=>{end.min=start.value});syncDuration();
+  const upload=node('section',undefined,'f4-agenda-upload');
+  const labelPhoto=node('label',undefined,'f4-agenda-photo-label');labelPhoto.setAttribute('data-f4-keep-label','');
+  labelPhoto.append(node('span','Foto undangan (opsional)'));
+  agendaPhotoInput=node('input');agendaPhotoInput.type='file';agendaPhotoInput.accept='image/jpeg,image/png,image/webp';agendaPhotoInput.setAttribute('aria-label','Upload foto undangan');labelPhoto.append(agendaPhotoInput);
+  const hint=node('small','JPG, PNG atau WebP · maksimal 5 MB. Disimpan ke Google Drive / Undangan Warga.');
+  const ref=node('input');ref.type='hidden';ref.name='image_ref';ref.value=String(record?.image_ref||'');
+  const existing=node('div',undefined,'f4-agenda-photo-existing');existing.hidden=!ref.value;
+  if(ref.value&&/^https:\/\//i.test(ref.value)){const link=node('a','Lihat foto tersimpan');link.href=ref.value;link.target='_blank';link.rel='noopener noreferrer';existing.append(link)}
+  const remove=btn('Lepas foto',()=>{ref.value='';agendaPhotoInput.value='';existing.hidden=true;hint.textContent='Foto dilepas dari agenda setelah disimpan. File Drive tidak dihapus.';});remove.type='button';existing.append(remove);
+  agendaPhotoInput.onchange=()=>{const file=agendaPhotoInput.files?.[0];if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){agendaPhotoInput.value='';hint.textContent='Pilih JPG, PNG atau WebP maksimal 5 MB.';return}hint.textContent=file?file.name+' · diunggah saat Simpan.':'JPG, PNG atau WebP · maksimal 5 MB. Disimpan ke Google Drive / Undangan Warga.'};
+  upload.append(labelPhoto,hint,existing,ref);grid.append(upload);
  }
  if(active==='obligations'){
    const noteWrap=node('label',__f4.globals.undefined,'f4-obligation-field f4-obligation-note');
@@ -2039,7 +2051,7 @@ function showForm(record){
      }
    }
   }else {
-   if(record&&!__f4.globals.Object.keys(values).length){notice.textContent='Belum ada perubahan untuk disimpan.';return;}
+   if(record&&!__f4.globals.Object.keys(values).length&&!agendaPhotoInput?.files?.length){notice.textContent='Belum ada perubahan untuk disimpan.';return;}
    obj.values=values;
   }
   if(active==='projects'&&collectProjectOrderFields){try{const schema=collectProjectOrderFields();if(schema!==null)obj.orderFields=schema}catch(error){notice.textContent=error.message;return}}
@@ -2057,7 +2069,14 @@ function showForm(record){
   }
   submit.disabled=true;form.dataset.f4Saving='1';notice.textContent='Menyimpan…';
   try{
-   const saved=await send(base+active,{method:'POST',headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(obj)});
+   let requestOptions={method:'POST',headers:{'Content-Type':'application/json'},body:__f4.globals.JSON.stringify(obj)};
+   if(formKind==='agenda'&&agendaPhotoInput?.files?.length){
+    const file=agendaPhotoInput.files[0];
+    if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Foto harus JPG, PNG atau WebP maksimal 5 MB.');
+    const multipart=new __f4.globals.FormData();multipart.append('payload',__f4.globals.JSON.stringify(obj));multipart.append('photo',file,file.name);
+    requestOptions={method:'POST',body:multipart};notice.textContent='Mengunggah foto undangan ke Google Drive dan menyimpan agenda…';
+   }
+   const saved=await send(base+formKind,requestOptions);
    let schemaWarning='';
    if(active==='projects'&&!record&&obj.orderFields&&saved?.orderFieldsSaved!==true){
     try{await send('https://api.flamboyan4.web.id/api/v2/admin/projects/orders?projectId='+encodeURIComponent(saved.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'schema',fields:obj.orderFields})})}catch(error){schemaWarning='Proyek tersimpan, tetapi struktur tabel belum tersimpan: '+error.message;}

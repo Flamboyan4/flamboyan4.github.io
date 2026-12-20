@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
-<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261220-white-app-home-v1">
+<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261220-form-align-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261220-motion-skeleton-v2">
 <link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-child-contact-v7">
 
@@ -66,7 +66,7 @@ html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#245
 #f4-account-page .f4-meeting-close:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 #f4-account-page .f4-meeting-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #f4-account-page .f4-meeting-form{margin:0;border:0;border-radius:0;padding:18px 20px 20px}
-#f4-account-page .f4-meeting-form .f4-admin-fields label{gap:0;min-width:0}
+#f4-account-page .f4-meeting-form .f4-admin-fields label{gap:5px;min-width:0}
 #f4-account-page .f4-meeting-form .f4-admin-message:empty{display:none}
 #f4-account-page .f4-meeting-form .f4-warga-form-actions{margin-top:16px}
 @media(max-width:600px){#f4-account-page .f4-meeting-shade{padding:12px}#f4-account-page .f4-meeting-panel{max-height:calc(100dvh - 24px)}#f4-account-page .f4-meeting-head,#f4-account-page .f4-meeting-form{padding:14px}}
@@ -79,7 +79,7 @@ html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#245
 #f4-account-page .f4-admin-popup-shade .f4-admin-note:empty{display:none}
 #f4-account-page .f4-admin-popup-shade .f4-admin-editor{min-width:0}
 #f4-account-page.f4-admin-popup-open>main{overscroll-behavior:contain}
-@media(max-width:600px){#f4-account-page .f4-admin-popup-shade .f4-admin-fields{min-width:0}#f4-account-page .f4-admin-popup-shade .sa-form-row{flex-wrap:wrap}#f4-account-page .f4-admin-popup-shade .sa-form-row>label{min-width:min(100%,130px)}}
+@media(max-width:600px){#f4-account-page .f4-admin-popup-shade .f4-admin-fields{min-width:0}#f4-account-page .f4-admin-popup-shade .sa-form-row{flex-wrap:wrap;row-gap:12px}#f4-account-page .f4-admin-popup-shade .sa-form-row>label{min-width:0}#f4-account-page .f4-admin-popup-shade [data-agenda-field=sort_order]{flex:0 1 130px}#f4-account-page .f4-admin-fields .f4-agenda-upload{display:grid;gap:8px;min-width:0}#f4-account-page .f4-agenda-upload input[type=file]{width:100%;min-width:0;height:auto;padding:8px;font-size:13px}#f4-account-page .f4-agenda-upload small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}#f4-account-page .f4-agenda-upload .f4-agenda-photo-existing:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px}#f4-account-page .f4-agenda-upload .f4-agenda-photo-existing a{color:var(--blue,#2451B8);text-decoration:underline}}
 </style>
 <script>(()=>{const root=document.documentElement;root.setAttribute('data-f4-starting','');try{const raw=sessionStorage.getItem('f4-pull-reload');sessionStorage.removeItem('f4-pull-reload');const hint=JSON.parse(raw||'null');if(hint&&hint.url===location.pathname+location.search+location.hash&&Date.now()-hint.at>=0&&Date.now()-hint.at<30000&&matchMedia('(max-width:1023px)').matches)root.setAttribute('data-f4-pull-reloading','')}catch{}/* Strip only obsolete transport parameters before routing or sharing. */try{const u=new URL(location.href);let changed=false;for(const k of ['f4ui','f4content','f4recover']){if(u.searchParams.has(k)){u.searchParams.delete(k);changed=true}}if(changed)history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch{}let done=false;const fail=()=>{if(done)return;root.removeAttribute('data-f4-pull-reloading');const screen=document.getElementById('f4-startup-screen');if(!screen)return;screen.querySelector('.f4-startup-skeleton').hidden=true;const message=screen.querySelector('.f4-startup-message');message.classList.add('f4-startup-error');message.textContent='Halaman belum dapat dimuat. Periksa koneksi dan coba lagi.';screen.querySelector('button').hidden=false;};const timer=setTimeout(fail,60000);window.F4Startup={finish(){if(done)return;done=true;clearTimeout(timer);root.removeAttribute('data-f4-starting');root.removeAttribute('data-f4-pull-reloading');document.getElementById('f4-startup-screen')?.remove();},fail};})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
 <noscript><meta http-equiv="refresh" content="0;url=/"><style id="f4-private-noscript">body{display:none}
@@ -277,7 +277,7 @@ button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var
 .f4-admin-editor .f4-content-destination select{width:100%;min-height:41px;padding:9px 11px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy);font:500 var(--f4-input-font,14px) system-ui}
 .f4-admin-editor .f4-content-destination select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 @media(max-width:700px){.f4-admin-editor .f4-content-destination{max-width:100%}}
-.f4-warga-form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.f4-warga-form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}.f4-warga-form-actions>button{flex:0 1 144px;min-width:0;min-height:44px;white-space:normal}@media(max-width:600px){.f4-warga-form-actions>button{flex:1 1 0}.f4-warga-form-actions:has(>button:only-child){justify-content:center}.f4-warga-form-actions:has(>button:only-child)>button{flex:0 1 220px}}
 .f4-admin-note,.f4-admin-message{color:var(--muted);font-size:12px}
 #f4-account-page{--f4-admin-count-margin:6px 0 10px;--f4-admin-search-bg:#f8f9fb;--sa-row-action-size:34px;--sa-action-danger:var(--f4-color-red);--sa-action-danger-bg:var(--f4-color-red-soft);--sa-action-danger-border:var(--f4-color-red-line)}
 #f4-account-page>main>.f4-admin-note{margin:var(--f4-admin-count-margin);line-height:1.4}
@@ -798,7 +798,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 .f4-admin-icon-label svg{display:block;flex:none;width:17px;height:17px}
 @media(max-width:1023px){.f4-sa-standalone-menu{display:grid;place-items:center}}
 </style><link rel="stylesheet" href="/portal-live/loading-state.css?v=20261220-motion-skeleton-v2"><link rel="stylesheet" href="/portal-live/direct-shell.css?v=20261220-white-app-home-v1"><style>html.f4-auth-pending body>:not(#f4-shell-top):not(#f4-shell-bottom):not(#f4-direct-dialog):not(#f4-session-notice):not(#f4-startup-screen):not(#f4-route-loading):not(#f4-swap-fallback){visibility:hidden}</style><script>document.documentElement.classList.add("f4-auth-pending")</script><link rel="icon" type="image/svg+xml" href="/assets/logo-flamboyan.svg?v=official-20261027-v2">
-<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261215-hidden-checkbox-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261218-red-v1">
+<link rel="stylesheet" href="/portal-live/modern-portals.css?v=20261220-form-align-v1"><link rel="stylesheet" href="/portal-live/treasury-center.css?v=20261218-red-v1">
 <style id="f4-superadmin-form-value-typography-20261028">
 /* Label is emphasized, but entered values must remain normal-weight.
    The native controls inherit 650 from their wrapping <label> otherwise. */
@@ -847,8 +847,8 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-child-contact-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261215-family-design-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js?v=20261220-form-align-v1" data-f4-src="/portal-live/superadmin-editor.js?v=20261220-form-align-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261220-white-app-home-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
-<script src="/portal-live/portal-runtime.js?v=20261220-motion-skeleton-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261216-portal-audit-v1" data-f4-defer></script></body></html>
+<script src="/portal-live/direct-shell.js?v=20261220-form-align-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
+<script src="/portal-live/portal-runtime.js?v=20261220-motion-skeleton-v2"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js?v=20261220-form-align-v1" data-f4-src="/portal-live/native-controls.js?v=20261220-form-align-v1" data-f4-defer></script></body></html>

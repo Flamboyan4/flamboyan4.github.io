@@ -2080,7 +2080,7 @@ body.f4-bank-app-admin #dashboardView .section #pageSetoran{
  --bank-deposit-tracks:minmax(0,1fr) minmax(0,140px)
 }
 body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields{
- grid-template-columns:var(--bank-deposit-tracks);align-items:center
+ grid-template-columns:var(--bank-deposit-tracks);align-items:end
 }
 body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm) .f4-entry-top-fields>.field{grid-column:auto}
 @media(max-width:370px){

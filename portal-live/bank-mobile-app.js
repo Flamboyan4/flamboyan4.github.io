@@ -752,7 +752,7 @@ function showHistory(){
   const panel=el("section","f4-bank-history-panel");
   const types=el("div","f4-bank-history-types");types.id="f4BankHistoryTypes";types.setAttribute("role","group");types.setAttribute("aria-label","Jenis transaksi");
   const tools=el("div","f4-bank-history-tools"),activity=el("h3","f4-bank-history-activity","Aktivitas");
-  const filter=el("select","f4-bank-history-period");filter.id="f4BankHistoryMonths";filter.dataset.noCustom="1";filter.setAttribute("aria-label","Periode transaksi");
+  const filter=el("select","f4-bank-history-period");filter.id="f4BankHistoryMonths";filter.setAttribute("aria-label","Periode transaksi");
   tools.append(activity,filter);
   const list=el("div","f4-bank-history-list");list.id="f4BankHistoryList";
   panel.append(types,tools,list);page.append(heading,el("p","f4-bank-screen-status","Memuat transaksi…"),panel);
