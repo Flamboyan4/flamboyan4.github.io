@@ -1918,7 +1918,17 @@ function renderLaporanKas(d){
   const pos=d.posisiKas||null,hasReserve=!!(pos&&(0,__f4.globals.Number)(pos.danaTeralokasi||0)>0);set('rep-kas-akhir-label',hasReserve?'SALDO TERSEDIA':'SALDO AKHIR');set('rep-kas-akhir',rupiah(hasReserve?pos.saldoTersedia:(r.saldoAkhir||0)));
   const pe=__f4.globals.document.getElementById('rep-kas-posisi');if(pe){pe.classList.toggle('hidden',!hasReserve);if(hasReserve){pe.innerHTML=`<div class="kas-position-meta"><div>Riil ${rupiah(pos.saldoRiil||0)}</div><div>Teralokasi ${rupiah(pos.danaTeralokasi||0)}</div></div><div class="kas-position-mobile"><span class="mitem" title="Saldo riil"><i data-lucide="wallet-cards"></i>${rupiah(pos.saldoRiil||0)}</span><span class="mitem" title="Dana teralokasi bulan depan"><i data-lucide="lock-keyhole"></i>${rupiah(pos.danaTeralokasi||0)}</span></div>`;try{__f4.globals.lucide.createIcons()}catch(_e){}}else pe.innerHTML=''}
   const net=__f4.globals.document.getElementById('rep-kas-net');if(net){net.classList.remove('text-red-600','text-emerald-700','text-violet-700');net.classList.add((0,__f4.globals.Number)(r.saldoPeriode||0)<0?'text-red-600':(0,__f4.globals.Number)(r.saldoPeriode||0)>0?'text-emerald-700':'text-violet-700')}
-  const tb=__f4.globals.document.getElementById('report-kas-tbody');if(tb){let saldoJalan=(0,__f4.globals.Number)(r.saldoAwal||0);tb.innerHTML=(d.rows||[]).map((x,i)=>{saldoJalan+=(0,__f4.globals.Number)(x.debit||0)-(0,__f4.globals.Number)(x.kredit||0);return `<tr><td class="text-center">${i+1}</td><td class="text-center whitespace-nowrap">${histDate(x.tanggal)}</td><td><div>${esc(f4CashHumanTitle(x,true))}</div></td><td class="text-right font-bold text-emerald-700">${x.debit?rupiah(x.debit):''}</td><td class="text-right font-bold text-red-600">${x.kredit?rupiah(x.kredit):''}</td><td class="text-right font-bold text-slate-800">${rupiah(saldoJalan)}</td></tr>`}).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada transaksi pada periode ini.</td></tr>'; }
+  const tb=__f4.globals.document.getElementById('report-kas-tbody');
+  if(tb){
+    let saldoJalan=(0,__f4.globals.Number)(r.saldoAwal||0);
+    tb.innerHTML=(d.rows||[]).map((x,i)=>{
+      const debit=(0,__f4.globals.Number)(x.debit||0),kredit=(0,__f4.globals.Number)(x.kredit||0);
+      saldoJalan+=debit-kredit;
+      const title=esc(f4CashHumanTitle(x,true));
+      const flow=debit&&kredit?'both':debit?'debit':kredit?'credit':'none';
+      return `<tr data-flow="${flow}"><td class="text-center">${i+1}</td><td class="text-center whitespace-nowrap">${histDate(x.tanggal)}</td><td><div class="kas-ledger-description" title="${title}">${title}</div></td><td class="text-right font-bold text-emerald-700">${debit?`<span class="kas-ledger-value">${rupiah(debit)}</span>`:''}</td><td class="text-right font-bold text-red-600">${kredit?`<span class="kas-ledger-value">${rupiah(kredit)}</span>`:''}</td><td class="text-right font-bold text-slate-800">${rupiah(saldoJalan)}</td></tr>`;
+    }).join('')||'<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada transaksi pada periode ini.</td></tr>';
+  }
   f4KasRefreshMonthlyRecap(d);
 }
 
@@ -1936,15 +1946,18 @@ function f4KasRowsBulanan(d){
 }
 function f4KasPaintMonthly(rows){
   const el=__f4.globals.document.getElementById('report-kas-tahunan');if(!el)return;
-  if(!rows.length){el.innerHTML='<p class="text-sm text-slate-500">Belum ada pemasukan atau pengeluaran dalam periode ini.</p>';return;}
+  if(!rows.length){el.innerHTML='<tr><td colspan="4" class="kas-monthly-empty">Belum ada pemasukan atau pengeluaran dalam periode ini.</td></tr>';return;}
+  // Rupiah is declared in the table heading; avoid repeating the prefix in every cell.
+  const nominal=n=>rupiah(n).replace(/^Rp\s*/,'');
   el.innerHTML=rows.map(x=>{
     const masuk=(0,__f4.globals.Number)(x.debit??x.pemasukan??0),keluar=(0,__f4.globals.Number)(x.kredit??x.pengeluaran??0);
     const net=(0,__f4.globals.Number)(x.net??x.saldoPeriode??(masuk-keluar));
-    return '<div class="rounded-xl border border-[#E2E8F0] p-3"><div class="font-bold">'+
-      esc(x.namaBulan||BULAN[(0,__f4.globals.Number)(x.bulan)||0]||'')+' '+esc(x.tahun||'')+'</div>'+
-      '<div class="mt-1 text-xs text-slate-600">Masuk '+rupiah(masuk)+'<br>Keluar '+rupiah(keluar)+'</div>'+
-      '<div class="mt-1 font-black '+(net<0?'text-red-600':net>0?'text-emerald-700':'text-violet-700')+
-      '">Selisih '+rupiah(net)+'</div></div>';
+    const month=(0,__f4.globals.String)(x.namaBulan||BULAN[(0,__f4.globals.Number)(x.bulan)||0]||'');
+    const year=(0,__f4.globals.String)(x.tahun||'');
+    const full=esc([month,year].filter(__f4.globals.Boolean).join(' '));
+    const short=esc([month.slice(0,3),year].filter(__f4.globals.Boolean).join(' '));
+    const signed=(net>0?'+':'')+nominal(net);
+    return `<tr><th scope="row" title="${full}">${short}</th><td>${nominal(masuk)}</td><td>${nominal(keluar)}</td><td class="kas-monthly-net ${net<0?'text-red-600':net>0?'text-emerald-700':'text-slate-600'}">${signed}</td></tr>`;
   }).join('');
 }
 function f4KasRefreshMonthlyRecap(d){

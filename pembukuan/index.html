@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261220-motion-skeleton-v2">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261220-motion-skeleton-v2">
-<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261220-history-actions-v2">
+<link rel="preload" as="script" href="/portal-live/book-content.js?v=20261220-kas-ledger-v1">
 <link rel="preload" as="script" href="https://cdn.tailwindcss.com">
 <link rel="preload" as="script" href="https://unpkg.com/lucide@1.61.0/dist/umd/lucide.min.js">
 
@@ -1883,7 +1883,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261218-red-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261220-history-actions-v2">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261220-kas-ledger-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261220-motion-skeleton-v2">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261215-close-plain-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261220-motion-skeleton-v2"></script>
@@ -2431,7 +2431,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             </div>
             <div class="f4-report-approval"><div>Mengetahui,</div><div>Humas Flamboyan 4</div></div>
             <div class="kas-report-footer">Data bersumber dari pembukuan kas pada flamboyan4.web.id</div>
-            <div class="mt-6 no-print"><h3 class="font-black text-violet-950 mb-3">Rekap Pemasukan &amp; Pengeluaran Per Bulan</h3><div id="report-kas-tahunan" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div></div>
+            <section class="kas-monthly-recap no-print" aria-labelledby="kas-monthly-title"><div class="kas-monthly-heading"><h3 id="kas-monthly-title">Rekap Bulanan</h3><span>Dalam rupiah</span></div><div class="kas-monthly-wrap"><table class="kas-monthly-table" aria-label="Rekap pemasukan dan pengeluaran bulanan dalam rupiah"><thead><tr><th scope="col">Bulan</th><th scope="col">Masuk</th><th scope="col">Keluar</th><th scope="col">Selisih</th></tr></thead><tbody id="report-kas-tahunan"><tr><td colspan="4" class="kas-monthly-empty">Belum dimuat.</td></tr></tbody></table></div></section>
           </div>
 
           <div id="report-rt-panel" class="hidden">
@@ -2746,7 +2746,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
   </div>
 </div>
 
-<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261220-history-actions-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/book-content.js" data-f4-src="/portal-live/book-content.js?v=20261220-kas-ledger-v1"></script>
 
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-1" data-f4-src="/portal-live/book-inline.js?v=20261220-history-actions-v2"></script>
 

@@ -192,3 +192,7 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## 20 Desember 2026 — Tampilan aplikasi HP (PWA)
 - Disetujui: satu PWA Flamboyan 4 dengan display `standalone`, ikon resmi dan ruang layar tanpa toolbar browser saat dibuka dari layar utama. URL/route tetap, menu bawah dan navbar SPA tetap permanen, mengikuti viewport dinamis Android dan safe area standalone yang sudah dimiliki shell. Jangan memaksa fullscreen dari browser atau mengubah navigasi menjadi menu yang hilang saat scroll.
 - Mode browser tetap tersedia. Pemasangan memakai menu browser, tanpa banner atau kontrol duplikat. Akses online tetap diperlukan; jangan menambahkan service worker/cache offline untuk halaman/data warga, keuangan, atau autentikasi hanya demi pemasangan PWA.
+
+
+## 20 Desember 2026 — tampilan layar laporan Kas Warga
+- HP: rincian transaksi dua baris, uraian satu baris dengan elipsis jika panjang dan nominal rata kanan; tanggal di bawah uraian serta label Debit/Kredit di bawah nominal. Nomor urut dan saldo berjalan tidak tampil di HP; saldo ada pada ringkasan. Jangan mengubah perhitungan, data, ataupun kolom laporan desktop/print/PDF. Rekap bulanan disajikan sebagai tabel ringkas satu baris per bulan, bukan kartu berulang.
