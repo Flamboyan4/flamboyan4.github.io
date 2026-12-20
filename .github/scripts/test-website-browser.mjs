@@ -207,7 +207,7 @@ try{
   for(let i=0;i<20;i++)apply({menus:{book:[{key:'monitor',label:'Pantau Iuran',icon:i%2?'cash':'calendar'},{key:'home',label:''}]},components:{cash:{padding:12}},homeOrder:['cash','banner','agenda','arisan','projects','stories','chat']});
   const repeated=original.querySelectorAll('.f4-studio-menu-icon').length===1&&original.textContent==='Pantau Iuran';
   original.click();apply(null);
-  const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.querySelector('#banner-slider-container')&&clicked===1&&original.querySelector('i')&&!main.querySelector('#f4-public-cash').style.getPropertyValue('--f4-component-padding')&&!main.querySelector('#keuangan').style.getPropertyValue('--f4-component-radius');
+  const reset=nav.firstElementChild.dataset.menuGroup==='home'&&original.textContent==='Iuran'&&main.firstElementChild.id==='f4-public-cash'&&main.children[2].querySelector('#banner-slider-container')&&clicked===1&&original.querySelector('i')&&!main.querySelector('#f4-public-cash').style.getPropertyValue('--f4-component-padding')&&!main.querySelector('#keuangan').style.getPropertyValue('--f4-component-radius');
   const details={ok:!!ok,reset:!!reset,repeated};d.remove();return details;
  },presentation);
  assert.deepEqual(navigationResult,{ok:true,reset:true,repeated:true});
