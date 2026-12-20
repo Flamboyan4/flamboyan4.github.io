@@ -3955,11 +3955,13 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 #pageLaporan .f4-bank-report-progress-content #v17Perkembangan{margin:0;min-width:0}
 #pageLaporan .f4-bank-report-progress-content #v17Perkembangan>h2{display:none}
 @media(max-width:760px){
- body.f4-bank-app-admin #dashboardView #pageLaporan:not(.hidden){grid-template-columns:minmax(0,1fr)}
- body.f4-bank-app-admin #dashboardView #pageLaporan>.f4-analisis-toprow{grid-column:1;grid-row:2;justify-content:flex-start}
- #pageLaporan .f4-analisis-tabs{justify-content:flex-start;gap:3px;flex-wrap:nowrap}
- #pageLaporan .f4-analisis-tabs button{padding:8px 8px;min-width:0}
- body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-analisis-content,.f4-bank-report-progress-content){padding:var(--f4-grid-gap-compact);border-radius:0 var(--f4-report-panel-radius) var(--f4-report-panel-radius) var(--f4-report-panel-radius)}
+ body.f4-bank-app-admin #dashboardView #pageLaporan:not(.hidden){grid-template-columns:minmax(0,1fr);row-gap:12px;--f4-report-control:42px;--f4-report-body:13px;--f4-report-small:11px;--f4-report-panel-title:16px;--f4-report-subtitle:15px;--f4-report-metric:20px;--f4-report-balance:28px}
+ body.f4-bank-app-admin #dashboardView #pageLaporan>h2{margin-bottom:0}
+ body.f4-bank-app-admin #dashboardView #pageLaporan>.f4-analisis-toprow{grid-column:1;grid-row:2;justify-content:stretch}
+ #pageLaporan .f4-analisis-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;box-sizing:border-box;width:100%;gap:3px;padding:3px;background:#edf4f0;border-radius:10px}
+ #pageLaporan .f4-analisis-tabs button{height:38px;min-height:38px;min-width:0;padding:5px 3px;border:0;border-radius:7px;background:transparent;color:#52675d;font:600 11.5px/1.2 system-ui;white-space:normal;text-align:center}
+ #pageLaporan .f4-analisis-tabs button.is-active{height:38px;min-height:38px;margin:0;border:0;background:var(--f4-bank-primary,#07875E);color:#fff}
+ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-analisis-content,.f4-bank-report-progress-content){padding:0;border:0;border-radius:0;background:transparent}
 }
 #pageLaporan>.f4-analisis-official-off,#pageLaporan #f4-analisis-content[hidden],#pageLaporan #f4-analisis-status[hidden],#pageLaporan #f4-analisis-selection[hidden]{display:none}
 #pageLaporan .f4-analisis-content{display:grid;gap:var(--f4-grid-gap);min-width:0}
@@ -4072,7 +4074,25 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
  #pageLaporan .f4-analisis-mode-row>.f4-analisis-filter{width:100%}
 }
 @media(max-width:520px){
- #pageLaporan .f4-analisis-content{gap:var(--f4-grid-gap-compact)}
+ #pageLaporan .f4-analisis-content{gap:14px}
+ #pageLaporan .f4-analisis-controls{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:8px;align-items:center}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter{width:100%;max-width:none;min-width:0}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(1){grid-column:1;grid-row:1}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-period-separator{grid-column:2;grid-row:1}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(3){grid-column:3;grid-row:1}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(4){grid-column:1;grid-row:2}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(5){grid-column:3;grid-row:2}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-selection{grid-column:1/3;grid-row:3}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-download{grid-column:3;grid-row:3;justify-self:end;min-height:36px;padding:0 10px;border:1px solid #d5e7dd;background:#fff;color:#07875E;font-size:12px}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-download-link{grid-column:1/-1;justify-self:end}
+ #pageLaporan .f4-analisis-results{row-gap:14px}
+ #pageLaporan .f4-analisis-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:14px;border:0;background:#f2f7f4;border-radius:12px}
+ #pageLaporan .f4-analisis-metric{grid-column:auto}
+ #pageLaporan .f4-analisis-metric-head{font-size:12px;gap:5px}
+ #pageLaporan .f4-analisis-metric strong{margin-top:4px;font-size:20px}
+ #pageLaporan .f4-analisis-panel{border:0;border-top:1px solid #e0eae4;border-radius:0;padding:14px 0 0;background:transparent}
+ #pageLaporan .f4-analisis-panel-head{margin-bottom:10px}
+ #pageLaporan .f4-analisis-trend-track{height:124px}
  #pageLaporan .f4-analisis-mode-row{gap:6px}
  #pageLaporan .f4-analisis-ranking{gap:4px}
  #pageLaporan .f4-analisis-ranking button{flex:0 1 auto;min-width:0;padding:6px 10px;white-space:nowrap}
@@ -4081,7 +4101,7 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
  #pageLaporan .f4-analisis-types{height:auto;min-height:0}
  #pageLaporan .f4-analisis-type-layout{grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden}
  #pageLaporan .f4-analisis-donut-box{width:152px}
- #pageLaporan .f4-analisis-type-scroll{max-height:220px;align-self:auto}
+ #pageLaporan .f4-analisis-type-scroll{max-height:none;overflow:visible;align-self:auto}
  #pageLaporan .f4-analisis-type-note{margin-top:4px}
  #pageLaporan .f4-analisis-person{gap:5px 7px;grid-template-columns:28px minmax(0,1fr) auto}
  #pageLaporan .f4-analisis-record-summary{gap:7px}

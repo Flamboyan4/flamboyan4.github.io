@@ -1409,6 +1409,14 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #pageLaporan #f4BankReportResults .f4-report-empty-group:last-child{border-bottom:0}
 @media(max-width:760px){
  #pageLaporan #f4BankReportResults{padding:0}
+ #pageLaporan .v33-report-row{gap:6px;align-items:center}
+ #pageLaporan .f4-report-period-block{flex:1 1 105px}
+ #pageLaporan .v33-report-period{width:100%;grid-template-columns:minmax(0,1fr)}
+ #pageLaporan .f4-report-period-block:has(.v33-report-period.is-range){flex:1 0 100%}
+ #pageLaporan .v33-report-period.is-range{width:100%;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+ #pageLaporan .f4-report-command-row,#pageLaporan .v33-report-actions{flex:0 0 auto;flex-wrap:nowrap;gap:6px;width:auto;max-width:100%}
+ #pageLaporan .f4-report-download>button{padding:0 8px;gap:4px;background:#fff;border-color:#d5e7dd;color:#07875E;font-size:12px}
+ #pageLaporan .f4-report-download>button svg{width:15px;height:15px;flex:none}
 }
 #pageLaporan #v10ReportSummary>.stat{min-width:0;padding:12px 13px;margin:0;border:1px solid #e1ebe5;border-radius:var(--f4-panel-radius,12px);background:#fff}
 #pageLaporan #v10ReportSummary strong{font-size:var(--f4-report-panel-title);line-height:1.3;color:#175b40}
@@ -1500,10 +1508,17 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(even){border-right:0}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(n+3){border-top:1px solid #e2ebe5}
 }
-@media(max-width:480px){
- #pageLaporan #v17FinanceKpis{grid-template-columns:minmax(0,1fr);gap:var(--f4-grid-gap-compact)}
+@media(max-width:760px){
+ #pageLaporan .f4-bank-report-overview{row-gap:14px}
+ #pageLaporan .f4-bank-report-overview>#v17Finance{padding:14px;background:#07875E;border:0;border-radius:12px}
+ #pageLaporan .f4-bank-report-overview>.f4-report-period-summary{padding:12px 0 0;border:0;border-top:1px solid #e0eae4;border-radius:0;background:transparent}
+ #pageLaporan #v17FinanceKpis{grid-template-columns:minmax(0,1fr);gap:6px}
+ #pageLaporan #v17FinanceKpis>.v17-finance-kpi.first{padding-bottom:9px;margin-bottom:2px}
+ #pageLaporan #v17FinanceKpis>.v17-finance-kpi.first strong{margin-top:3px}
  #pageLaporan #v17FinanceKpis>.v17-finance-kpi:not(.first){flex-direction:row;align-items:baseline;gap:8px}
- #pageLaporan #v17FinanceKpis>.v17-finance-kpi:not(.first)>strong{margin:0;text-align:right;min-width:0;max-width:56%}
+ #pageLaporan #v17FinanceKpis>.v17-finance-kpi:not(.first)>strong{margin:0;text-align:right;min-width:0;max-width:56%;font-size:16px;line-height:1.3}
+ #pageLaporan #v17FinanceNote{margin-top:9px}
+ #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric{padding-block:7px;gap:4px}
 }
 /* Admin reports: one column grid, shared by screen and PDF (no CSS overrides). */
 #pageLaporan #v10ReportTable{
@@ -2339,7 +2354,7 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261210-bank-auto-sync-v1">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261209-bank-green-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261220-form-align-v2">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261220-compact-reports-v1">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261209-bank-public-landing-v4">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261209-payout-compact-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
