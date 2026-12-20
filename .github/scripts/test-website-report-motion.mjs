@@ -308,7 +308,7 @@ try{
   let receiptBlob=null,receiptUrl='',receiptName='';
   eval(modal+'\n'+show+'\nwindow.testIuranReceipt=showReceipt;');
  },{modal:extras.slice(extras.indexOf('function prepareModal('),extras.indexOf('function line(')),show:extras.slice(extras.indexOf('function showReceipt('),extras.indexOf('async function receipt('))});
- const shares=await controls.evaluate(async()=>{
+ await controls.evaluate(async()=>{
   const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1600;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,900,1600);
   Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
@@ -369,6 +369,7 @@ try{
  await save.click();
  assert.equal(await controls.evaluate(()=>savedEdits),1);
  await edit.getByRole('button',{name:'Tutup',exact:true}).click();
+ await edit.waitFor({state:'hidden',timeout:2000});
  assert.equal(await edit.isVisible(),false);
  await controls.close();
  console.log('Report header: icon actions and history aligned at 320–430px; actual receipt JPG share/download and fullscreen for both book types; bank retains PDF; edit save centered inside form.');
