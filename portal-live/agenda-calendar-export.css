@@ -14,9 +14,9 @@
 .f4-agenda-export button:disabled{opacity:.45;cursor:not-allowed}
 .f4-agenda-export .f4-agenda-export-close{display:grid;place-items:center;padding:7px;border:0}
 .f4-agenda-export-controls{margin:0 0 16px}
-.f4-agenda-export-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;min-width:0}.f4-agenda-export-nav button{width:44px;min-height:40px;padding:7px;display:grid;place-items:center}
+.f4-agenda-export-nav{display:flex;align-items:center;gap:5px}
 .f4-agenda-export .f4-agenda-export-primary{background:#2451B8;border-color:#2451B8;color:#fff}
-.f4-agenda-export-nav strong{font-size:14px;text-align:center;min-width:0}
+.f4-agenda-export-nav strong{font-size:14px;text-align:center;min-width:128px}
 .f4-agenda-export-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:16px;align-items:start}
 .f4-agenda-export-choose,.f4-agenda-export-preview{min-width:0}
 .f4-agenda-export-select-head{margin-bottom:8px}

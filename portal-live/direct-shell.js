@@ -2014,7 +2014,7 @@ window.F4PortalNavigation.initialSession=refreshSession().then(()=>{
  }
  function enhance(label){
   const field=candidate(label);
-  if(!field||field.parentElement?.closest(excluded)||field.matches('[aria-hidden=true]:not([data-f4-modern-picker]),[data-f4-keep-label]')||field.multiple||field.readOnly||field.type==='search')return;
+  if(!field||field.closest(excluded)||field.multiple||field.readOnly||field.type==='search')return;
   const name=caption(label,field);
   if(!name||name.length>100||/\b(?:bulan|tahun|tanggal|periode)\s+(?:awal|akhir|dari|sampai|mulai|hingga)\b/i.test(name)&&field.id!=='inp-bulan')return;
   // Custom/native date controls must have a visible placeholder-capable trigger.
