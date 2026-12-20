@@ -954,7 +954,14 @@ function populate(){
     const storedHouse=(0,__f4.globals.String)(x.house_arisan||x.rumah||'').trim();
     const house=storedHouse|| (match?match[1].replace(/\s/g,'').toUpperCase():'—');
     const name=match?full.slice(0,match.index).replace(/[—,\s]+$/,'').trim()||full:full;
-    return node('span',key==='house_arisan'?house:name);
+    if(key==='house_arisan')return node('span',house);
+    const host=node('div',undefined,'f4-arisan-host');
+    const status=String(x.status??'').trim();
+    const marker=node('span',status||'Belum diatur','f4-arisan-mobile-status');
+    marker.dataset.state=status.toLowerCase()==='sudah'?'done':status.toLowerCase()==='belum'?'pending':'other';
+    marker.title='Status arisan: '+(status||'Belum diatur');
+    host.append(node('span',name,'f4-arisan-host-name'),marker);
+    return host;
    }
    if(key==='drive_url'||key==='document_ref'){
     if(!raw)return node('span','Belum ada','f4-admin-muted');

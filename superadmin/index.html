@@ -31,6 +31,16 @@ html[data-f4-starting][data-f4-shell="superadmin"] #f4-startup-screen{color:#245
 
 </style>
 <style id="f4-superadmin-component-styles">
+/* Status arisan terlihat langsung di daftar HP, tanpa menambah kolom desktop. */
+.f4-arisan-host{display:contents}
+.f4-arisan-mobile-status{display:none}
+@media(max-width:760px){
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] .f4-arisan-host{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] .f4-arisan-host-name{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] .f4-arisan-mobile-status{display:inline-flex;align-items:center;flex:none;gap:4px;max-width:42%;font-size:11px;line-height:1.35;font-weight:600;color:var(--muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] .f4-arisan-mobile-status[data-state="done"]{color:var(--f4-color-green,#07875e)}
+ #f4-account-page .f4-obligation-grid[data-module="arisan"] .f4-arisan-mobile-status::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+}
 /* Arisan: edit only schedule and status in the existing table. */
 .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(4){width:170px;min-width:150px}
 .f4-obligation-grid[data-module="arisan"] :is(th,td):nth-child(5){width:142px;min-width:116px}
@@ -847,7 +857,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-child-contact-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261220-form-align-v2"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261220-arisan-mobile-status-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261220-form-align-v2"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
