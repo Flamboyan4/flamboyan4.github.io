@@ -1971,9 +1971,11 @@ body.f4-bank-app-admin #dashboardView .section>:is(#pageSetoran,#pagePenjualan){
 body.f4-bank-app-private #dashboardView>.grid>.section>:is(.card,.f4-bank-admin-unframed,.f4-bank-screen){
  box-sizing:border-box;width:100%;max-width:var(--f4-content-max,1008px);min-width:0;margin-inline:auto
 }
-/* The deposit task is a compact form, not a full-width dashboard. */
-body.f4-bank-app-admin #dashboardView>.grid>.section>#pageSetoran{
- width:100%;max-width:min(100%,680px);margin-inline:auto
+/* The outer frame always follows Beranda. On small screens the task stays compact. */
+@media(max-width:1023px){
+ body.f4-bank-app-admin #dashboardView>.grid>.section>#pageSetoran>:is(form,.f4-bank-own-mode-tabs){
+  box-sizing:border-box;width:100%;max-width:680px
+ }
 }
 /* Admin page shells have no outer card at any breakpoint; inner cards remain. */
 body.f4-bank-app-admin #dashboardView .section>:is(.f4-bank-admin-unframed,.f4-bank-screen){
@@ -2301,7 +2303,18 @@ body.f4-bank-app-admin #dashboardView #pageSetoran .f4-setoran-side>button[type=
 #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm)>.field{margin:0;scroll-margin-bottom:100px}
 #pageSetoran #setoranNotice:not(:empty){margin:0}
 @media(min-width:640px){
- #dashboardView #pageSetoran .f4-weight-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ #dashboardView #pageSetoran .f4-weight-list{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,278px),1fr));column-gap:24px
+ }
+}
+@media(min-width:1024px){
+ body.f4-bank-app-admin #dashboardView .section #pageSetoran :is(#setoranForm,#f4BankOwnDepositForm){
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:24px
+ }
+ #dashboardView #pageSetoran :is(.f4-setoran-main,.f4-setoran-side,#setoranNotice,#f4BankOwnStatus){grid-column:1/-1}
+ #dashboardView #pageSetoran #setoranForm>.field{grid-row:1;grid-column:2;align-self:end}
+ #dashboardView #pageSetoran #setoranForm:has(#setoranNotice:not([hidden]))>.field{grid-row:2}
+ #dashboardView #pageSetoran #f4BankOwnDepositForm>.field{align-self:end;grid-column:1/-1;max-width:480px}
 }
 @media(max-width:370px){
  #dashboardView #pageSetoran .f4-weight-line{grid-template-columns:30px minmax(0,1fr) 80px 18px}
