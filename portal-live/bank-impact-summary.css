@@ -316,7 +316,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 #v11Public .f4-public-info #v17Perkembangan{min-width:0;margin:0}
 #v11Public .f4-public-detail-grid>#v17Inventaris{min-width:0;margin:0;padding:0}
 @media(max-width:900px){
- #v11Public .v17-public-main>:is(.f4-public-editorial,.f4-public-detail-grid){grid-template-columns:minmax(0,1fr);gap:24px}
+ #v11Public .v17-public-main>:is(.f4-public-editorial,.f4-public-detail-grid){grid-template-columns:minmax(0,1fr);gap:var(--bank-gap)}
 }
 @media(max-width:760px){
  #v17Transparansi.f4-public-transparency .f4-public-insights{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -362,10 +362,14 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 @media(max-width:760px){
  #v11Public #v18PublicContent .v17-public-main{
-  width:100%;max-width:540px;min-width:0;padding:14px 12px 44px;
-  column-gap:10px;row-gap:12px
+  width:100%;max-width:540px;min-width:0;padding:16px var(--bank-edge) 44px;
+  column-gap:10px;row-gap:var(--bank-gap)
  }
- #v11Public .f4-public-introduction>.v17-public-metrics{padding:12px 5px}
+ #v11Public .f4-public-editorial>:is(#v17WasteTypes,#v17Kegiatan,.f4-public-ranking,#v17Program,#v17Informasi),
+ #v11Public .f4-public-detail-grid>:is(#v17Transparansi,#v17Inventaris){
+  box-sizing:border-box;padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)
+ }
+ #v11Public .f4-public-introduction>.v17-public-metrics{padding:14px 6px;border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
  #v11Public .f4-public-introduction>.v17-public-metrics>.v17-public-metric{padding:2px 7px;gap:5px}
  #v11Public .f4-public-introduction>.v17-public-metrics>.v17-public-metric small{font-size:13px}
  #v11Public .f4-public-introduction>.v17-public-metrics>.v17-public-metric strong{font-size:19px}

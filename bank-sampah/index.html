@@ -334,6 +334,12 @@ padding:0
     #v17Program .f4-bank-program-step::before{content:counter(program-step);display:grid;place-items:center;width:28px;height:28px;margin:0 0 8px;border-radius:50%;background:var(--f4-bank-primary-soft,#EFFAF5);color:var(--f4-bank-primary,#07875E);font-size:14px;font-weight:700}
     #v17Program .f4-bank-program-step strong{display:block;margin:0;color:#214e37;font-size:15px;font-weight:650;line-height:1.35}
     #v17Program .f4-bank-program-step p{margin:4px 0 0;color:var(--f4-bank-muted,#496757);font-size:14px;line-height:1.5}
+    @media(max-width:520px){
+      #v17Program .f4-bank-program-flow{grid-template-columns:minmax(0,1fr);gap:16px}
+      #v17Program .f4-bank-program-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:3px 12px}
+      #v17Program .f4-bank-program-step::before{grid-row:1/3;margin:0}
+      #v17Program .f4-bank-program-step p{grid-column:2;margin:0}
+    }
     .v17-feature{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px}
     .v17-feature strong{display:block;color:#2b6445;font-size:14px}.v17-feature p{font-size:12px;color:#657a69;margin-bottom:0}
     .v17-album{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
@@ -726,7 +732,7 @@ z-index:48
     }
   /* v23 canonical owner: akun warga + harga barang, ringan pada HP dan PC. */
 #pageAdmin .v23-accounts{
- min-width:0;margin:0;background:#fff;border:1px solid #e1ebe4;border-radius:16px;overflow:hidden
+ min-width:0;margin:0;border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow);overflow:hidden
 }
 #pageAdmin .v23-account-tools,#pageMaster .f4-master-tools{
  display:flex;align-items:center;gap:10px;min-width:0;
@@ -850,13 +856,13 @@ z-index:48
 #pageMaster #f4CatalogSave{background:#FDC010;color:#153e32}
 @media(max-width:600px){#pageMaster .f4-bank-catalog-editor{inset:auto 0 0;width:100%;max-width:100%;margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0}}
 /* Harga barang: grouped price catalog, all prices visible; individual details on demand. */
-#pageMaster .f4-master-list{container-type:inline-size;min-width:0;margin:0;background:#fff;border:1px solid #e1ebe4;border-radius:13px;overflow:hidden}
+#pageMaster .f4-master-list{container-type:inline-size;min-width:0;margin:0;border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow);overflow:hidden}
 #pageMaster .f4-master-rows{min-width:0;padding:14px;column-gap:18px}
 #pageMaster .f4-master-group{min-width:0;break-inside:avoid;padding:0;margin:0 0 14px}
 #pageMaster .f4-master-group:last-child{margin-bottom:0}
 #pageMaster .f4-master-group-heading{
  display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;
- padding:8px 10px;background:#EFFAF5;border-radius:8px;min-height:36px
+ padding:6px 3px;min-height:36px;border-bottom:1px solid #dce9e3
 }
 #pageMaster .f4-master-group-heading h3{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:700;line-height:1.3;color:#07593F;min-width:0}
 #pageMaster .f4-master-category-icon{width:18px;height:18px;flex:none;display:block;color:#07875E}
@@ -1509,9 +1515,9 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
  #dashboardView #pageLaporan #v10ReportSummary.metric-grid>.metric:nth-child(n+3){border-top:1px solid #e2ebe5}
 }
 @media(max-width:760px){
- #pageLaporan .f4-bank-report-overview{row-gap:14px}
- #pageLaporan .f4-bank-report-overview>#v17Finance{padding:14px;background:#07875E;border:0;border-radius:12px}
- #pageLaporan .f4-bank-report-overview>.f4-report-period-summary{padding:12px 0 0;border:0;border-top:1px solid #e0eae4;border-radius:0;background:transparent}
+ #pageLaporan .f4-bank-report-overview{row-gap:var(--bank-gap)}
+ #pageLaporan .f4-bank-report-overview>#v17Finance{padding:var(--bank-pad);background:#07875E;border:0;border-radius:var(--bank-radius)}
+ #pageLaporan .f4-bank-report-overview>.f4-report-period-summary{padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
  #pageLaporan #v17FinanceKpis{grid-template-columns:minmax(0,1fr);gap:6px}
  #pageLaporan #v17FinanceKpis>.v17-finance-kpi.first{padding-bottom:9px;margin-bottom:2px}
  #pageLaporan #v17FinanceKpis>.v17-finance-kpi.first strong{margin-top:3px}
@@ -1866,21 +1872,21 @@ body.f4-bank-app-admin #dashboardView #pageTabungan .f4-savings-utility>.f4-bank
 #pageTabungan .f4-savings-panel-title h3,#pageTabungan #v9Form>h3,#pageTabungan .f4-savings-history h3{margin:0;color:#234735;font-size:16px;line-height:1.3}
 #pageTabungan .f4-savings-panel-title p,#pageTabungan .f4-payout-intro{margin:0;color:#738579;font-size:11px}
 body.f4-direct-bank #dashboardView #pageTabungan #v9List{width:100%;max-width:100%;max-height:470px;overflow:auto;border:0;margin:0;padding:0;background:transparent}
-#pageTabungan #v9List .f4-saldo-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
-#pageTabungan #v9List .f4-saldo-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:61px;min-width:0;padding:9px 11px;border:1px solid #e5ede6;border-radius:12px;background:#f9fbf8}
-#pageTabungan #v9List .f4-saldo-row:nth-child(even){background:#fff}
+#pageTabungan #v9List .f4-saldo-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+#pageTabungan #v9List .f4-saldo-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:61px;min-width:0;padding:11px 0}
+#pageTabungan #v9List .f4-saldo-row:not([hidden])~.f4-saldo-row{border-top:1px solid #e5ede6}
 #pageTabungan #v9List .f4-saldo-row[hidden]{display:none}
 #pageTabungan #v9List .f4-saldo-person{display:grid;gap:2px;min-width:0}
 #pageTabungan #v9List .f4-saldo-name{font-size:14px;line-height:1.3;color:#204535;font-weight:800;overflow-wrap:anywhere}
 #pageTabungan #v9List .f4-saldo-house{font-size:11.5px;color:#72887a;line-height:1.3}
 #pageTabungan #v9List .f4-saldo-amount{font-size:14px;color:#266443;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
-#pageTabungan #v9List .f4-saldo-row[data-balance="positive"] .f4-saldo-amount{padding:7px 8px;border-radius:9px;background:#e4f2d9}
+#pageTabungan #v9List .f4-saldo-row[data-balance="positive"] .f4-saldo-amount{color:var(--f4-bank-primary)}
 #pageTabungan #v9List .f4-saldo-row[data-balance="zero"] .f4-saldo-amount{color:#75897b}
 body.f4-direct-bank #dashboardView #pageTabungan .f4-bs-saldo-finder{display:block;margin:0 0 12px;min-width:0}
 #pageTabungan .f4-bs-saldo-search{position:relative;display:block;min-width:0}
 #pageTabungan .f4-bs-saldo-search svg{position:absolute;left:12px;top:50%;width:18px;height:18px;color:#768f7f;transform:translateY(-50%);pointer-events:none}
 body.f4-direct-bank #dashboardView #pageTabungan .f4-bs-saldo-search>input{box-sizing:border-box;width:100%;height:43px;min-height:43px;padding:10px 12px 10px 40px;border:1px solid #dce8df;border-radius:12px;background:#fff;font-size:13px}
-body.f4-direct-bank #dashboardView #pageTabungan .f4-bs-saldo-count{display:inline-flex;align-items:center;min-height:29px;padding:5px 10px;border-radius:999px;border:1px solid #deeadf;background:#edf5e9;color:#466e51;font-size:11px;font-weight:750;white-space:nowrap}
+body.f4-direct-bank #dashboardView #pageTabungan .f4-bs-saldo-count{display:inline-flex;align-items:center;padding:0;border:0;background:transparent;color:#496757;font-size:12px;font-weight:550;text-align:right}
 
 #pageTabungan #v9Form{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1934,9 +1940,9 @@ body.f4-direct-bank #dashboardView #pageTabungan #v9Form>.f4-payout-submit{
  #pageTabungan .f4-saldo-part strong{font-size:clamp(14px,4.1vw,18px)}
  #pageTabungan .f4-savings-utility{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  body.f4-bank-app-admin #dashboardView #pageTabungan .f4-savings-utility>button{width:100%;padding:8px 9px;font-size:11.5px}
- #pageTabungan .f4-savings-roster{padding:0;border:0;background:transparent}
+ #pageTabungan .f4-savings-roster{box-sizing:border-box;padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
  #pageTabungan .f4-savings-panel{padding:13px}
- #pageTabungan #v9List .f4-saldo-row{grid-template-columns:35px minmax(0,1fr) auto;padding:9px}
+ #pageTabungan #v9List .f4-saldo-row{grid-template-columns:35px minmax(0,1fr) auto;gap:8px}
  #pageTabungan #v9List .f4-saldo-amount{font-size:13.5px}
  body.f4-direct-bank #dashboardView #pageTabungan #v9Form{grid-template-columns:1fr}
  body.f4-direct-bank #dashboardView #pageTabungan #v9Form>.field{grid-column:1/-1}
@@ -2354,18 +2360,18 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 }
 </style>
 
-<link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261210-bank-auto-sync-v1">
-<link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261209-bank-green-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261221-scroll-weigh-v2">
+<link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261222-bank-sections-v1">
+<link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261222-bank-sections-v1">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261222-bank-sections-v1">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261209-bank-public-landing-v4">
-<link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261221-scroll-weigh-v1">
+<link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261222-bank-sections-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
 <script type="application/f4-source" data-f4-id="/portal-live/transaction-receipts.js" data-f4-src="/portal-live/transaction-receipts.js?v=20261220-report-receipt-v1" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-sale-sheet.js" data-f4-src="/portal-live/bank-sale-sheet.js?v=20261209-bank-sale-compact-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-sale-report.js" data-f4-src="/portal-live/bank-sale-report.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-member-prices.js" data-f4-src="/portal-live/bank-member-prices.js?v=20261127-first-paint-v5"></script>
 
 <script src="/portal-live/direct-shell.js?v=20261221-scroll-weigh-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261201-sa-layout-v2" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261210-bank-auto-sync-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261221-scroll-weigh-v1" data-f4-defer></script>
-<link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261218-red-v1">
+<link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261222-bank-sections-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/bank-impact-summary.js" data-f4-src="/portal-live/bank-impact-summary.js?v=20261127-first-paint-v5" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261213-active-ranking-v3" data-f4-defer></script>
 

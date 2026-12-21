@@ -47,11 +47,10 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickA
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard .v14-head{flex-wrap:wrap}
 }
 
-/* Mobile: recent deposits are a flat content section. */
+/* Mobile: one panel for the entire recent deposit list. */
 @media(max-width:1023px){
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome>.v14-panel{
-  padding:8px 0;background:transparent;border:0;
-  border-radius:0;box-shadow:none
+  padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .v14-panel-head{
   padding:0;align-items:center;margin:0 0 var(--f4-space-3,12px);flex-wrap:wrap
@@ -71,6 +70,7 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickA
   border:0;border-bottom:1px solid var(--eco-line);border-radius:0;background:#fff;
   box-shadow:none
  }
+ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item:last-child{border-bottom:0;padding-bottom:0}
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item[data-f4-history-link="true"]{cursor:pointer}
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item[data-f4-history-link="true"]:hover{
   background:#f7fbf8;border-radius:7px;outline:none

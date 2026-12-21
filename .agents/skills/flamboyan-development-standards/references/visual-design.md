@@ -10,6 +10,7 @@ PEDOMAN audit:
 - Pengelompokan berdasar makna dan alur tindakan: informasi yang berkaitan berdekatan, kelompok yang berbeda terpisah dengan ruang. Ringkasan dan detail saling mendukung, bukan semua card sama besar.
 - Satu aksi primer per konteks. Aksi sekunder proporsional, ikon saja bila makna jelas dan ada accessible name/tooltip. Tidak semua fungsi harus tombol besar. Jangan menghilangkan fungsi karena dianggap jarang dipakai tanpa instruksi.
 - Hindari card di dalam card, garis pemisah dekoratif, border bertumpuk, shadow berat, badge berlebihan, heading raksasa, efek visual tanpa fungsi. Pada beranda, pemisah Keuangan/Agenda-Arisan/Projek/Cerita Warga menggunakan whitespace, bukan garis. Pengecualian: garis tipis pada tabel dan pemisah navbar Rapat dari portal lain yang memang diminta untuk mencegah salah klik.
+- Bank Sampah Flamboyan 4 (22 Desember 2026) mempertahankan satu bingkai untuk tiap kelompok konten. Sisakan ruang di tepi layar HP dan di dalam bingkai. Tampilkan isi sebagai baris tanpa bingkai bertingkat. Pertahankan penanda kontrol interaktif.
 - Baca sebagai satu komposisi: keseimbangan berat visual kiri/kanan, tinggi panel, alignment baseline, jarak tepi, ritme antarbagian, white space. Grid boleh asimetris jika informasi membutuhkan ruang; jangan mengejar simetri kosong. Gunakan grid bersama yang sudah tersedia (`.f4-grid`, 12 track, `--f4-grid-gap`) untuk panel satu halaman, dengan span sesuai fungsi dan breakpoint; jangan merakit grid per baris/panel secara independen hingga batas kolom dan gutter menyimpang.
 
 ## 2. Keterbacaan

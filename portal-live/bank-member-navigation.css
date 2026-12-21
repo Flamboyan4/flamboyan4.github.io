@@ -91,12 +91,9 @@ body.f4-bank-app-member :is(.f4-member-environment-preview,.f4-member-info-short
  body.f4-bank-app-member #dashboardView>.grid{display:block;min-width:0}
  body.f4-bank-app-member #dashboardView>.grid>.section{
   box-sizing:border-box;min-width:0;width:100%;max-width:780px;
-  margin-inline:auto;padding:8px 15px 10px;background:#fff
+  margin-inline:auto;padding:16px var(--bank-edge) 24px;background:#fff
  }
  body.f4-bank-app-member #dashboardView{padding-top:0}
-}
-@media(max-width:380px){
- body.f4-bank-app-member #dashboardView>.grid>.section{padding-inline:11px}
 }
 
 /* Member page shells are unboxed; individual functional cards keep their own borders. */
@@ -135,8 +132,8 @@ body.f4-bank-app-member #dashboardView :is(.f4-bank-form-panel,.f4-bank-request-
  margin:0 0 3px;font-weight:850;color:#184e35
 }
 body.f4-bank-app-member #dashboardView .f4-bank-history-panel,
-body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{display:grid;gap:12px;min-width:0;padding:0;background:#fff;border:0;border-radius:0;box-shadow:none}
-body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-request-history-panel{width:100%;max-width:480px;margin:4px auto 16px;padding:13px 0;border-top:1px solid #e4eee8}
+body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{box-sizing:border-box;display:grid;gap:12px;min-width:0;padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
+body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-request-history-panel{width:100%;max-width:480px;margin:0 auto 16px}
 body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{font-size:var(--f4-type-title,24px);font-weight:var(--f4-weight-bold,700);letter-spacing:-.025em}
 body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
  align-content:start;grid-auto-rows:max-content
@@ -237,8 +234,8 @@ body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin
  font-variant-numeric:tabular-nums;white-space:nowrap
 }
 #dashboardView .f4-member-progress-rail{
- position:relative;display:block;overflow:hidden;width:100%;height:125px;
- border-radius:8px 8px 5px 5px;background:#f1f4f3
+ position:relative;display:block;overflow:hidden;width:min(100%,26px);height:125px;margin-inline:auto;
+ border-radius:7px 7px 2px 2px;background:#f1f7f4
 }
 #dashboardView .f4-member-progress-fill{
  display:block;position:absolute;inset:auto 0 0;width:100%;
@@ -301,16 +298,14 @@ body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin
 #dashboardView #f4MemberPublicMini .f4-member-public-mini-item:nth-child(2) strong{color:var(--f4-bank-primary,#07875E)}
 #dashboardView #f4MemberPublicMini .f4-member-public-mini-item:nth-child(3) strong{color:#956500}
 @media(max-width:1023px){
- #dashboardView .f4-member-environment-preview{padding:16px 0 0;border:0;border-top:1px solid #e2ede7;border-radius:0;box-shadow:none}
+ #dashboardView .f4-member-environment-preview{padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
  #dashboardView .f4-member-environment-head h3{font-size:15px}
  #dashboardView .f4-member-progress-period button{padding:6px 8px;font-size:10px}
  #dashboardView .f4-member-progress-bars{gap:7px}
  #dashboardView .f4-member-progress-rail{height:98px}
  #dashboardView #f4BankAppHome[data-bank-role="member"]>#f4MemberInfoShortcut.f4-member-info-shortcut{
   display:grid;grid-template-columns:36px minmax(0,1fr) 18px;grid-template-rows:auto auto;
-  align-items:center;justify-content:stretch;gap:11px 10px;height:auto;min-height:0;padding:12px 13px;
-  border:1px solid #e4eee5;border-radius:var(--f4-panel-radius,12px);
-  background:#fff;box-shadow:0 3px 9px #15482b0b;text-align:left
+  align-items:center;justify-content:stretch;gap:11px 10px;height:auto;min-height:0;padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow);text-align:left
  }
  #dashboardView #f4BankAppHome[data-bank-role="member"]>#f4MemberInfoShortcut .f4-member-info-icon{
   grid-column:1;grid-row:1;flex:none;width:36px;height:36px;border-radius:11px;background:#e2f4df;color:#167244
@@ -472,22 +467,19 @@ body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin
  display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;gap:0
 }
 @media(max-width:640px){
- #dashboardView #bank-member-info #v17PublicMetrics{gap:6px}
+ #dashboardView #bank-member-info :is(#v17Dokumentasi,#v17Perkembangan){box-sizing:border-box;padding:var(--bank-pad);border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
+ #dashboardView #bank-member-info #v17PublicMetrics{box-sizing:border-box;gap:0;padding:14px 5px;border:var(--bank-frame);border-radius:var(--bank-radius);background:#fff;box-shadow:var(--bank-shadow)}
  #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric{
-  grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;
-  align-content:center;align-items:center;column-gap:6px;row-gap:4px;
-  min-height:86px;padding:10px 7px
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:6px;
+  padding:0 8px;border:0;border-radius:0;text-align:center
  }
- #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric::before{
-  grid-column:1;grid-row:1 / span 2;align-self:center;
-  width:28px;height:28px;background-size:16px
- }
+ #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric+.v17-public-metric{border-left:1px solid #deebe5}
+ #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric::before{display:none}
  #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric small{
-  grid-column:2;grid-row:1;font-size:10px;line-height:1.2
+  grid-column:1;grid-row:1;font-size:12px;line-height:1.25;text-wrap:balance
  }
  #dashboardView #bank-member-info #v17PublicMetrics .v17-public-metric strong{
-  grid-column:2;grid-row:2;font-size:clamp(13px,3.6vw,17px);
-  white-space:nowrap;letter-spacing:-.035em
+  grid-column:1;grid-row:2;font-size:clamp(15px,4vw,18px);letter-spacing:-.02em
  }
  #dashboardView #bank-member-info.f4-bank-screen{
   padding:0;border-radius:0

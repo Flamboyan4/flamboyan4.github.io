@@ -208,3 +208,7 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## 20 Desember 2026 — area sistem HP dan urutan Beranda
 - Background manifest dan meta theme-color putih (#FFFFFF) pada seluruh entry aplikasi. Koreksi setelah warna navigation bar Android tetap biru: jangan tetapkan theme_color kustom di manifest PWA; biarkan navigation bar native mengikuti default platform, dengan meta halaman putih untuk status bar. Pertahankan id, lokasi manifest, dan display yang sama. Warna identitas kartu, ikon dan tombol di dalam aplikasi tetap Flamboyan Blue. Hasil fisik navigation bar mengikuti Android/Chrome dan versi metadata instalasi; perlu verifikasi di perangkat. 
 - HP (hingga 767 px): ringkasan kas tampil pertama; satu slider banner asli langsung di bawah ringkasan, sebelum Aktivitas Kas Terbaru untuk akun login. Publik: banner mengikuti ringkasan publik. Rasio/aset dan fungsi slider tetap; tablet/desktop mengikuti urutan Website Studio yang sudah berlaku. Jangan membuat banner duplikat atau memindahkan jurnal keluar dari pembatas hak akses.
+
+## 22 Desember 2026 — tampilan Bank Sampah Flamboyan 4
+- Pertahankan satu bingkai luar per bagian. Di dalamnya, gunakan baris, spasi dan pemisah tipis seperlunya. Hindari kotak berulang untuk setiap nama, nominal atau langkah.
+- Di HP, sisakan jarak dari tepi layar dan ruang di dalam bingkai pada beranda serta halaman rincian untuk publik, anggota dan pengelola. Jaga agar daftar timbang tetap bisa diisi langsung.
