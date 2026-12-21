@@ -1655,20 +1655,20 @@ async function loadManagerRequests(){
 async function reviewRequest(item,action){
  let note="";
  if(action==="tolak"){
-  note=(await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
+  note=(await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
   if(note.length<5)return;
- }else if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
+ }else if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
  try{await api("/api/admin/bank/payout-requests/review",{id:item.id,action,note});await loadManagerRequests();__f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));}
- catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))(error.message);}
+ catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1').then(m=>m.notify(message)))(error.message);}
 }
 async function paidRequest(item){
- if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
+ if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
  try{
   await api("/api/admin/bank/payout-requests/paid",{id:item.id,paidOn:today()});
   await loadManagerRequests();
   __f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));
   if(typeof __f4.window.v9Load==="function")__f4.window.v9Load();
- }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
+ }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
 }
 
 /* Reuse existing public graph/report nodes, never duplicate their data or listeners. */
@@ -2176,20 +2176,18 @@ function ensureOwnDepositForm(){
   const main=el("div","f4-setoran-main");
   const head=el("div","f4-entry-goods-heading"),headCopy=el("div");
   headCopy.append(el("h3","","Rincian sampah"));head.append(headCopy);fields.append(head,dateField);
-  const add=el("button","f4-compact-add","Tambah jenis");add.type="button";
-  add.onclick=()=>addOwnItemRow();
-  const rows=el("div","f4-bank-own-lines f4-compact-rows");rows.id="f4BankOwnLines";main.append(fields,rows,add);
+  const rows=el("div","f4-weight-list");rows.id="f4BankOwnLines";rows.dataset.f4PickerSkip="";main.append(fields,rows);
   const note=el("div","field f4-field-stack block-gap"),noteLabel=el("label","","Catatan (opsional)");
   noteLabel.htmlFor="f4BankOwnNote";
-  const noteInput=el("textarea");noteInput.id="f4BankOwnNote";noteInput.rows=3;noteInput.maxLength=200;noteInput.placeholder="Asal sampah / keterangan stok";
+  const noteInput=el("textarea");noteInput.id="f4BankOwnNote";noteInput.rows=1;noteInput.maxLength=200;noteInput.placeholder="Asal sampah / keterangan stok";
   note.append(noteLabel,noteInput);
   const save=el("button","wide","Simpan setoran Bank");save.type="submit";
   const status=el("p","f4-bank-own-status");status.id="f4BankOwnStatus";status.setAttribute("role","status");
-  const summary=el("div","summary-box block-gap"),weightTotal=el("div");
+  const summary=el("div","f4-weight-totals"),weightTotal=el("div");
   const weightValue=el("strong","","0 kg");weightValue.id="f4BankOwnWeightTotal";
   weightTotal.append(el("small","","Total berat"),weightValue);summary.append(weightTotal);
   const side=el("div","f4-setoran-side");
-  side.append(summary,note,save,status);form.append(main,side);
+  side.append(summary,save);form.append(status,main,note,side);
   form.onsubmit=submitOwnDeposit;tabs.after(form);
  }
  chooseOwnMode(ownFormMode);
@@ -2198,28 +2196,11 @@ function ensureOwnDepositForm(){
 function refreshOwnWeightTotal(){
  const host=$("f4BankOwnLines"),value=$("f4BankOwnWeightTotal");
  if(!host||!value)return;
- const sum=[...host.querySelectorAll('input[data-own-weight="1"]')]
-  .reduce((total,input)=>total+__f4.globals.Math.max(0,(0,__f4.globals.Number)(input.value)||0),0);
- // Keep decimal precision stable without changing the stored gram calculation.
- value.textContent=(0,__f4.globals.Number)(sum.toFixed(3)).toLocaleString("id-ID",{maximumFractionDigits:3})+" kg";
+ const list=__f4.window.f4BankWeightList;
+ value.textContent=list.format(list.read(host).reduce((total,item)=>total+item.berat,0));
 }
-function addOwnItemRow(){
- const lines=$("f4BankOwnLines");if(!lines)return;
- if(lines.childElementCount>=30)return;
- const row=el("div","f4-bank-own-line f4-compact-row");
- const select=el("select");select.required=true;select.setAttribute("aria-label","Jenis sampah");
- select.add(new __f4.globals.Option("Pilih jenis",""));
- for(const item of ownCatalog||[])select.add(new __f4.globals.Option(item.name,item.id));
-  const weight=el("input");weight.type="number";weight.step="0.001";weight.min="0.001";
- weight.max="10000";weight.required=true;weight.dataset.ownWeight="1";weight.placeholder="Kg";
- weight.setAttribute("aria-label","Berat sampah kilogram");
- weight.addEventListener("input",refreshOwnWeightTotal);
- const del=el("button","f4-compact-remove");del.type="button";
- del.title="Hapus jenis";del.setAttribute("aria-label","Hapus jenis");
- del.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';del.onclick=()=>{row.remove();if(!lines.childElementCount)addOwnItemRow();refreshOwnWeightTotal();};
- const amountGroup=el("div","f4-compact-entry-group");
- amountGroup.append(weight,del);
- row.append(select,amountGroup);lines.append(row);refreshOwnWeightTotal();
+function showOwnItems(){
+ __f4.window.f4BankWeightList.render($("f4BankOwnLines"),ownCatalog,refreshOwnWeightTotal);
 }
 async function loadOwnCatalog(){
  if(!$("f4BankOwnDepositForm")||ownFormMode!=="bank")return;
@@ -2228,29 +2209,32 @@ async function loadOwnCatalog(){
   try{
    const result=await api("/api/v2/admin/bank/catalog");
    const active=(result.data||[]).filter(x=>(0,__f4.globals.Number)(x.active)===1);
+   const {codeByItem}=__f4.window.f4BankWasteCodes(result.data||[]);
    ownCatalog=__f4.window.f4BankOrderCatalog(active)
-    .map(x=>({id:(0,__f4.globals.String)(x.id),name:x.name,priceRpPerKg:(0,__f4.globals.Number)(x.priceRpPerKg)||0}));if(status)status.textContent="";
+    .map(x=>({id:(0,__f4.globals.String)(x.id),name:x.name,code:codeByItem.get(String(x.id)),priceRpPerKg:(0,__f4.globals.Number)(x.priceRpPerKg)||0}));if(status)status.textContent="";
   }catch(error){if(status)status.textContent="Jenis barang belum tersedia: "+error.message;return;}
  }
  const rows=$("f4BankOwnLines");
- if(rows&&!rows.childElementCount)addOwnItemRow();
+ if(rows&&!rows.childElementCount)showOwnItems();
 }
 async function submitOwnDeposit(event){
  event.preventDefault();
  const form=event.currentTarget,button=form.querySelector('[type="submit"]');
  const date=$("f4BankOwnDate")?.value;
- const items=[...form.querySelectorAll(".f4-bank-own-line")].map(row=>{
-  const kg=(0,__f4.globals.Number)(row.querySelector("input")?.value);
-  return {itemId:row.querySelector("select")?.value,grams:__f4.globals.Math.round(kg*1000),kg};
- });
+ if(button.disabled)return;
+ const items=__f4.window.f4BankWeightList.read($("f4BankOwnLines")).map(({kode,berat})=>({itemId:kode,grams:Math.round(berat*1000),kg:berat}));
+ if(!form.reportValidity())return;
  const status=$("f4BankOwnStatus");
+ if(items.length>30){status.textContent="Maksimal 30 jenis per setoran.";return}
  if(!items.length||items.some(x=>!x.itemId||!__f4.globals.Number.isFinite(x.kg)||x.kg<=0||!__f4.globals.Number.isSafeInteger(x.grams)||x.grams<1)){
-  status.textContent="Lengkapi jenis dan berat barang.";return;
+  status.textContent="Isi berat minimal satu jenis barang.";$("f4BankOwnLines").querySelector("input")?.focus();return;
  }
  if(new __f4.globals.Set(items.map(x=>x.itemId)).size!==items.length){status.textContent="Jenis sampah yang sama cukup satu baris.";return;}
- if(!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog("Catat setoran milik Bank sebagai stok? Belum menambah kas sebelum penjualan sah."))return;
+ const detail=items.map(item=>(ownCatalog.find(b=>b.id===item.itemId)?.name||item.itemId)+" · "+__f4.window.f4BankWeightList.format(item.kg));
+ const summary=[...detail,"","Total "+$("f4BankOwnWeightTotal").textContent,"Kas belum bertambah sampai penjualan sah."].join("\n");
+ if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog(summary,{title:"Simpan stok Bank?",okText:"Simpan"}))return;
  if(!ownRequestKey)ownRequestKey="own"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
- button.disabled=true;status.textContent="Menyimpan stok...";
+ button.disabled=true;form.inert=true;status.textContent="Menyimpan stok...";
  try{
   const res=await api("/api/v2/admin/bank/own-deposits",{
    requestKey:ownRequestKey,depositedOn:date,
@@ -2258,11 +2242,11 @@ async function submitOwnDeposit(event){
    note:$("f4BankOwnNote")?.value.trim()||""
   });
   status.textContent=res.duplicate?"Setoran sudah tercatat.":"Setoran Bank tercatat sebagai stok, belum menambah kas.";
-  ownRequestKey="";form.reset();const dateInput=$("f4BankOwnDate");dateInput.value=today();dateInput.dispatchEvent(new __f4.globals.Event("change",{bubbles:true}));
-  $("f4BankOwnLines")?.replaceChildren();addOwnItemRow();
+  ownRequestKey="";form.reset();const dateInput=$("f4BankOwnDate");dateInput.value=date;dateInput.dispatchEvent(new __f4.globals.Event("change",{bubbles:true}));
+  showOwnItems();if(!form.hidden)form.scrollIntoView({block:"start",behavior:"instant"});
   adminOverview=null;updateDashboard();
  }catch(error){status.textContent=error.message||"Setoran gagal disimpan.";}
- finally{button.disabled=false;}
+ finally{button.disabled=false;form.inert=false;}
 }
 let adminCashTab="in";
 function ensureCashExpenseForm(){
@@ -3254,7 +3238,7 @@ function updateProfileCard(){
   button.onclick=async()=>{
    const id=memberID();if(!id||id==="—")return;
    try{await __f4.globals.navigator.clipboard.writeText(id);button.textContent="Nomor tersalin";}
-   catch{await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).copyDialog(id,"Nomor anggota");}
+   catch{await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).copyDialog(id,"Nomor anggota");}
   };
   wrapper.append(copy,button);
   target.prepend(wrapper);

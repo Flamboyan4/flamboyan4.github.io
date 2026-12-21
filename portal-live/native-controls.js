@@ -28,7 +28,7 @@ function close(fromBack=false){
  if(!overlay)return;
  if(!fromBack&&!overlay._dialogHost&&__f4.globals.history.state?.f4PickerEntry){
   if(closingPicker)return;
-  closingPicker=true;overlay.hidden=true;
+  closingPicker=true;overlay.inert=true;
   __f4.globals.history.back();return;
  }
  closingPicker=false;
@@ -36,7 +36,9 @@ function close(fromBack=false){
  stopPosition?.();overlay._dialogCleanup?.();
  last?.setAttribute('aria-expanded','false');
  last?.removeAttribute('aria-controls');
- overlay.remove();overlay=null;
+ const leaving=overlay;overlay=null;leaving.inert=true;leaving.style.pointerEvents='none';
+ const exit=leaving._dropdown&&__f4.window.F4SharedMotion?.surface?.(leaving.querySelector('.f4-control-panel'),true);
+ if(exit)exit.finished.then(()=>leaving.remove(),()=>leaving.remove());else leaving.remove();
  __f4.globals.document.body.classList.remove('f4-custom-picker-open');
  __f4.window.F4MobileSheets?.refresh?.();
  last?.focus?.({preventScroll:true});
@@ -169,7 +171,10 @@ function start(trigger,title,dropdown=false,options={}){
    panel.style.left=g.x+'px';panel.style.maxHeight=g.height+'px';
    panel.dataset.placement='below';
    panel.style.top=g.y+'px';
-   panel.style.visibility='visible';
+   if(panel.style.visibility!=='visible'){
+    panel.style.visibility='visible';
+    __f4.window.F4SharedMotion?.surface?.(panel);
+   }
   };
   const onScroll=e=>{if(!(e.target instanceof Node)||!mask.contains(e.target))position()};
   const onResize=()=>{restoreRoom();restoreRoom=()=>{};triedScroll=false;position();};

@@ -82,8 +82,10 @@ function openDialog({kind,message,title,danger=false,initial='',okText}){
   const close=value=>{
    if(done)return;done=true;cancelOpen=null;
    __f4.globals.document.removeEventListener('keydown',onKey,true);
-   overlay.remove();if(last?.isConnected)last.focus({preventScroll:true});
-   resolve(value);
+   const finish=()=>{overlay.remove();if(last?.isConnected)last.focus({preventScroll:true});resolve(value)};
+   const mobile=__f4.window.matchMedia('(max-width:1023px)').matches;
+   const exit=alive&&!panel.classList.contains('f4-sheet-dismissing')&&__f4.window.F4SharedMotion?.surface?.(panel,true,mobile?'sheet':'dialog');
+   if(exit){overlay.inert=true;exit.finished.then(finish,finish)}else finish();
   };
   const onKey=e=>{
    if(!overlay.isConnected)return;
@@ -109,6 +111,7 @@ function openDialog({kind,message,title,danger=false,initial='',okText}){
   overlay.onclick=e=>{if(e.target===overlay)close(kind==='confirm'?false:null)};
   cancelOpen=()=>close(kind==='confirm'?false:null);
   __f4.globals.document.body.append(overlay);
+  if(!__f4.window.matchMedia('(max-width:1023px)').matches)__f4.window.F4SharedMotion?.surface?.(panel,false,'dialog');
   __f4.globals.document.addEventListener('keydown',onKey,true);
   (field||(kind==='confirm'?footer.firstElementChild:accept)).focus({preventScroll:true});
  });

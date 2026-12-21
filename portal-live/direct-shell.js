@@ -10,7 +10,7 @@ function f4WasteColor(name){
  return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
 }
 window.F4WasteColor=f4WasteColor;
-const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261220-motion-skeleton-v2';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
+const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261221-scroll-weigh-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
 // The API total includes unsold items from partially confirmed deposits.
 // Older responses can be summed only with complete, unambiguous estimates.
 window.F4BankPendingEstimate=data=>{
@@ -598,28 +598,8 @@ function animatePageEntrance(){
    window.f4PortalSelectPanel?.(section,false,true);
   }
  }
- if(document.hidden||document.documentElement.hasAttribute('data-f4-studio-no-entrance')||matchMedia('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function')return;
- const roots={
-  portal:'#f4-portal-home-main>section,#f4-portal-home-main>div',
-  bank:'#f4BankAppHome>*:not(#f4MemberContent):not(#f4MemberAside),#f4MemberContent>.v14-panel,#f4MemberAside,.f4-bank-screen:not(.hidden)>*,#v12Private:not(.hidden)>*,#v11Public:not(.hidden) .v17-public-main>*',
-  book:'#page-heading,.f4-book-workspace>.tab-panel:not(.hidden)>*',
-  superadmin:'#f4-account-page main>*',
-  agenda:'#f4-resident-content>.rp-heading,#f4-resident-content>.rp-agenda-layout>*',
-  finance:'#f4-resident-content>*',
-  profile:'#f4-resident-content>*',
-  rapat:'main>section,main>div',
-  dokumentasi:'main>section,main>div',
-  cms:'main>section,main>div'
- };
- const selector=roots[activePortalKey];if(!selector)return;
- const viewport=window.visualViewport?.height||window.innerHeight;
- const candidates=[...document.querySelectorAll(selector)].filter(n=>{
-  if(n.closest('[hidden],.hidden,dialog,[data-f4-persistent],#f4-shell-top,#f4-shell-bottom,#f4-resident-tools')||n.closest(sidebarSources)||n.querySelector(sidebarSources)||n.matches('script,style,link,nav,header,dialog,form,input,button,textarea'))return false;
-  const rect=n.getBoundingClientRect(),style=getComputedStyle(n);
-  return rect.width>1&&rect.height>12&&rect.bottom>0&&rect.top<viewport+40&&style.visibility!=='hidden'&&style.display!=='contents'&&style.position!=='fixed'&&style.opacity!=='0';
- });
- const chosen=candidates.filter(n=>!candidates.some(parent=>parent!==n&&parent.contains(n))).slice(0,7);
- chosen.forEach((n,i)=>n.animate([{translate:'0 14px'},{translate:'0 0'}],{duration:280,delay:Math.min(i*42,168),easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'}));
+ // The same observer owns initial, scrolling and dynamically mounted content.
+ window.F4SharedMotion?.stage?.();
 }
 // Every destination must have its actual, authorized rail ready. A generic
 // data-loading timeout is not evidence that navigation has been painted.
@@ -815,7 +795,7 @@ window.F4PortalNavigation={
  function canReload(){return !mountedContent?.canLeave||mountedContent.canLeave();}
  async function reloadDocument(root){
   if(!canReload()){reset();noticeBusy();return;}
-  if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
+  if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
   const url=location.href;
   refreshing=true;gesture=null;indicator.hidden=false;indicator.setAttribute('data-loading','');
   // Paint the request-bound refresh placeholder before native document reload.

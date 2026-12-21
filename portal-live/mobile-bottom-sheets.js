@@ -306,8 +306,14 @@
   const dismissing=target==='dismiss',expanded=target==='expanded';
   const finalHeight=dismissing?pose.shown:expanded?pose.height:pose.collapsed;
   const shift=dismissing?pose.shown+Math.max(0,window.innerHeight-pose.bottom)+16:0;
-  const duration=reduced.matches?0:(dismissing?180:220);
-  const ease='cubic-bezier(.22,.72,.27,1)';
+  const duration=reduced.matches?0:(dismissing?245:310);
+  const ease=dismissing?'cubic-bezier(.4,0,.65,.45)':'cubic-bezier(.22,.74,.24,1)';
+  const root=rootOf(panel);
+  if(dismissing&&duration&&root!==panel&&root.animate){
+   const fade=root.animate([{backgroundColor:getComputedStyle(root).backgroundColor},{backgroundColor:'transparent'}],
+    {duration:duration+34,easing:'ease-in',fill:'forwards'});
+   fade.onfinish=()=>fade.cancel();
+  }
   panel.classList.remove('f4-sheet-dragging');
   panel.classList.add(dismissing?'f4-sheet-dismissing':'f4-sheet-settling');
   panel.style.transition=duration?'height '+duration+'ms '+ease+',max-height '+duration+'ms '+ease+',transform '+duration+'ms '+ease:'none';

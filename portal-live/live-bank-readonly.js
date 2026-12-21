@@ -46,6 +46,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   return {kodeBarang,codeByItem};
  };
 
+ __f4.window.f4BankWasteCodes=bankWasteCodes;
  async function get(path){
   const response=await (0,__f4.globals.fetch)(API+path,{credentials:'include',mode:'cors',cache:'no-store'});
   const result=await response.json().catch(()=>{throw (0,__f4.globals.Error)('API Cloudflare tidak mengirim JSON.')});

@@ -54,11 +54,30 @@ try{
  const stagger=await motion.evaluate(async()=>{
   const host=document.createElement('div');document.querySelector('main').append(host);
   for(let i=0;i<3;i++){const card=document.createElement('div');card.className='f4g-feed-card';card.style.height='40px';card.textContent='Konten '+i;host.append(card)}
-  await Promise.resolve();await Promise.resolve();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   return Array.from(host.children,n=>n.getAnimations().map(a=>({delay:a.effect.getTiming().delay,frames:a.effect.getKeyframes()})));
  });
- assert.deepEqual(stagger.map(a=>a[0]?.delay),[0,45,90]);
- for(const a of stagger){assert.equal(a.length,1);assert.ok(a[0].frames.every(k=>k.opacity===undefined));assert.notEqual(a[0].frames[0].translate,a[0].frames[1].translate)}
+ assert.deepEqual(stagger.map(a=>a[0]?.delay),[0,95,190]);
+ for(const a of stagger){assert.equal(a.length,1);assert.deepEqual(a[0].frames.map(k=>Number(k.opacity)),[0,1]);assert.notEqual(a[0].frames[0].translate,a[0].frames[1].translate)}
+ // A clipped item should wait for the nested scrolling viewport, then enter once.
+ await motion.evaluate(()=>{
+  const clip=document.createElement('section');clip.id='clip';clip.style.cssText='overflow:auto;height:100px';
+  const gap=document.createElement('div');gap.style.height='260px';
+  const late=document.createElement('article');late.className='f4g-home-card';late.id='late';late.style.height='60px';
+  clip.append(gap,late);document.querySelector('main').append(clip);
+ });
+ await motion.waitForSelector('#late[data-f4-await-view]',{state:'attached'});
+ const late=motion.locator('#late');
+ assert.equal(await late.evaluate(n=>n.getAnimations().length),0);
+ await motion.locator('#clip').evaluate(n=>n.scrollTop=240);
+ await motion.waitForFunction(()=>document.querySelector('#late').getAnimations().length===1);
+ await late.evaluate(n=>Promise.all(n.getAnimations().map(a=>a.finished)));
+ for(const y of [0,240]){
+  await motion.locator('#clip').evaluate((n,y)=>n.scrollTop=y,y);
+  await motion.waitForTimeout(80);
+ }
+ assert.equal(await late.evaluate(n=>n.getAnimations().length),0);
+ assert.equal(await late.evaluate(n=>getComputedStyle(n).opacity),'1');
  await motion.emulateMedia({reducedMotion:'reduce'});
  await motion.evaluate(()=>{const n=document.createElement('p');n.id='saldo-bulan';n.textContent='Rp 30.000';document.body.append(n)});
  await motion.waitForTimeout(100);
@@ -78,7 +97,7 @@ try{
   if(!a)return {names:animations.map(x=>x.animationName)};
   a.pause();
   const sample=t=>{a.currentTime=t;return {y:panel.getBoundingClientRect().top,opacity:getComputedStyle(panel).opacity}};
-  const start=sample(0),middle=sample(100),end=sample(290);
+  const start=sample(0),middle=sample(100),end=sample(380);
   const frames=a.effect.getKeyframes(),timing=a.effect.getTiming();
   a.finish();
   return {start,middle,end,frames,timing,count:animations.length};
@@ -88,8 +107,8 @@ try{
  assert.ok(positions.start.y>positions.middle.y&&positions.middle.y>positions.end.y,JSON.stringify(positions));
  assert.equal(positions.start.opacity,'1');assert.equal(positions.middle.opacity,'1');assert.equal(positions.end.opacity,'1');
  assert.ok(positions.frames.every(k=>k.opacity===undefined));
- assert.equal(positions.timing.duration,300);
- console.log('Bottom sheet: one 300ms full-height slide, monotonic movement, no opacity flash.');
+ assert.equal(positions.timing.duration,380);
+ console.log('Bottom sheet: one 380ms full-height slide, monotonic movement, no opacity flash.');
  await sheet.close();
  const loading=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  const entryList=['index.html','agenda/index.html','bank-sampah/index.html','dokumentasi/index.html','keuangan/index.html','laman/index.html','pembukuan/index.html','profil/index.html','rapat/index.html','superadmin/index.html'];

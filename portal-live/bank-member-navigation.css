@@ -114,8 +114,7 @@ body.f4-bank-app-member #dashboardView #pagePribadi.f4-bank-savings-page{
 }
 #dashboardView #pagePribadi #f4BankSavingsHistoryPanel{
  min-width:0;display:grid;align-content:start;gap:10px;
- padding:17px 18px;border:1px solid #e6eee8;
- border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 7px 22px #143b250b
+
 }
 #dashboardView #pagePribadi #f4BankSavingsHistoryPanel>h2{
  margin:0;padding:0 0 10px;border-bottom:1px solid #e2ece5;
@@ -170,7 +169,8 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
   border:1px solid #e6eee8;border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 7px 22px #143b250b
  }
  body.f4-bank-app-member #dashboardView #pagePribadi #f4BankSavingsHistoryPanel{
-  grid-area:history;min-width:0;align-self:stretch
+  grid-area:history;min-width:0;align-self:stretch;padding:17px 18px;border:1px solid #e6eee8;
+  border-radius:var(--f4-panel-radius,12px);background:#fff;box-shadow:0 7px 22px #143b250b
  }
  body.f4-bank-app-member #dashboardView #pagePribadi #f4BankLatestComposition{
   grid-area:latest;min-width:0;margin:0;align-self:stretch;
@@ -193,7 +193,7 @@ body.f4-bank-app-member #dashboardView .f4-bank-request-history-panel{
 @media(max-width:640px){
  body.f4-bank-app-member #dashboardView :is(
   .f4-bank-form-panel){
-  padding:14px 12px;border-radius:var(--f4-panel-radius,12px);gap:10px
+  padding:12px 0;border:0;border-radius:0;box-shadow:none;gap:10px
  }
 }
 body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin:2px 0 2px}
@@ -301,7 +301,7 @@ body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin
 #dashboardView #f4MemberPublicMini .f4-member-public-mini-item:nth-child(2) strong{color:var(--f4-bank-primary,#07875E)}
 #dashboardView #f4MemberPublicMini .f4-member-public-mini-item:nth-child(3) strong{color:#956500}
 @media(max-width:1023px){
- #dashboardView .f4-member-environment-preview{padding:13px 12px;border-radius:18px}
+ #dashboardView .f4-member-environment-preview{padding:16px 0 0;border:0;border-top:1px solid #e2ede7;border-radius:0;box-shadow:none}
  #dashboardView .f4-member-environment-head h3{font-size:15px}
  #dashboardView .f4-member-progress-period button{padding:6px 8px;font-size:10px}
  #dashboardView .f4-member-progress-bars{gap:7px}
@@ -498,5 +498,4 @@ body.f4-bank-app-member #dashboardView #bank-payout>.f4-bank-screen-title{margin
  }
  #dashboardView #bank-member-info #v25ReportMetrics>.v17-public-metric{padding:7px 6px}
  #dashboardView #bank-member-info #v25ReportMetrics>.v17-public-metric strong{font-size:12px}
- #dashboardView .f4-member-environment-preview{padding:12px}
 }

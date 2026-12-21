@@ -31,7 +31,13 @@ function show(kind,message,initial,options){
   if(kind==='prompt'||kind==='copy'){input=document.createElement('input');input.value=String(initial??'');input.readOnly=kind==='copy';input.setAttribute('aria-label',kind==='copy'?'Tautan':'Keterangan');d.append(input);}
   const footer=document.createElement('footer'),last=document.activeElement;
   let done=false;const cancelValue=kind==='confirm'?false:kind==='prompt'?null:undefined;
-  function finish(value){if(done)return;done=true;window.removeEventListener('popstate',cancel);if(d.open)d.close();d.remove();if(last?.isConnected)last.focus({preventScroll:true});resolve(value)}
+  const mobile=matchMedia('(max-width:600px)').matches;
+  function finish(value){
+   if(done)return;done=true;window.removeEventListener('popstate',cancel);
+   const complete=()=>{if(d.open)d.close();d.remove();if(last?.isConnected)last.focus({preventScroll:true});resolve(value)};
+   const exit=d.open&&window.F4SharedMotion?.surface?.(d,true,mobile?'sheet':'dialog');
+   if(exit){d.inert=true;exit.finished.then(complete,complete)}else complete();
+  }
   function cancel(){finish(cancelValue)}
   const button=(label,fn,secondary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='f4-site-cancel';b.onclick=fn;return b};
   if(kind!=='alert')footer.append(button(kind==='copy'?'Tutup':'Batal',cancel,true));
@@ -44,6 +50,7 @@ function show(kind,message,initial,options){
   if(options.dismissOutside){let down=false;const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.addEventListener('pointerdown',e=>{down=outside(e)});d.addEventListener('pointercancel',()=>{down=false});d.addEventListener('click',e=>{if(down&&outside(e)){e.preventDefault();e.stopPropagation();cancel()}down=false})}
   input?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accept.click()}});
   document.body.append(d);window.addEventListener('popstate',cancel);d.showModal();
+  if(!mobile)window.F4SharedMotion?.surface?.(d,false,'dialog');
   if(input){input.focus({preventScroll:true});if(kind==='copy')input.select()}else (kind==='confirm'?footer.firstElementChild:accept).focus({preventScroll:true});
  })
 }

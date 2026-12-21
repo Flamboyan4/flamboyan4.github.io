@@ -37,7 +37,7 @@ __f4.expose("editTarif",()=>editTarif,value=>editTarif=value);
 __f4.expose("editSetoran",()=>editSetoran,value=>editSetoran=value);
 __f4.expose("applySetoranEdit",()=>applySetoranEdit,value=>applySetoranEdit=value);
 __f4.expose("loadSetoran",()=>loadSetoran,value=>loadSetoran=value);
-__f4.expose("addSetoranItemRow",()=>addSetoranItemRow,value=>addSetoranItemRow=value);
+__f4.expose("f4BankWeightList",()=>f4BankWeightList,null);
 __f4.expose("getSetItems",()=>getSetItems,value=>getSetItems=value);
 __f4.expose("previewSetoran",()=>previewSetoran,value=>previewSetoran=value);
 __f4.expose("submitSetoran",()=>submitSetoran,value=>submitSetoran=value);
@@ -577,43 +577,65 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     }catch(e){note('riwayatNotice','Gagal membuka edit: '+(e.message||e),true)}
   }
   function applySetoranEdit(){
-    const submit=$('saveSetoranBtn');if(!submit)return;
-    let dismiss=$('f4SetEditDismiss');
-    if(!setEditId||!setEditPayload){
-      submit.textContent='Simpan setoran estimasi';dismiss?.remove();return;
-    }
-    const data=setEditPayload.deposit,lines=setEditPayload.lines;
-    const id=(0,__f4.globals.String)(data.member_id||'').replace(/^member:/,'');
-    if(![...$('setWarga').options].some(o=>o.value===id)){
-      note('setoranNotice','Warga tidak tersedia dalam daftar anggota aktif.',true);return;
-    }
-    $('setWarga').value=id;$('setWarga').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
-    $('setDate').value=(0,__f4.globals.String)(data.deposited_on||'');$('setDate').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
-    const host=$('setBarang')?.querySelector('.f4-compact-rows');if(!host)return;
-    host.replaceChildren();
-    for(const item of lines){
-      const code=(0,__f4.globals.String)(item.waste_item_id||'').replace(/^waste:/,'');
-      if(!setCatalog.some(x=>x.kode===code)){
-        note('setoranNotice','Jenis sampah lama tidak aktif. Koreksi otomatis tidak tersedia.',true);
-        host.replaceChildren();addSetoranItemRow();return;
-      }
-      addSetoranItemRow();
-      const row=host.lastElementChild;
-      row.querySelector('select').value=code;
-      row.querySelector('input[type=number]').value=(0,__f4.globals.String)((0,__f4.globals.Number)(item.grams)/1000);
-    }
-    previewSetoran();submit.textContent='Simpan koreksi setoran';
-    if(!dismiss){
-      dismiss=__f4.globals.document.createElement('button');dismiss.type='button';dismiss.id='f4SetEditDismiss';
-      dismiss.className='secondary f4-set-edit-dismiss';dismiss.textContent='Batal edit';
-      submit.before(dismiss);
-    }
+    const submit=$('saveSetoranBtn');
+    $('f4SetEditDismiss')?.remove();
+    submit.textContent='Simpan setoran';
+    submit.disabled=!$('setBarang').querySelector('input:enabled');
+    if(!setEditId||!setEditPayload)return;
+    const dismiss=__f4.globals.document.createElement('button');
+    dismiss.type='button';dismiss.id='f4SetEditDismiss';dismiss.className='secondary f4-set-edit-dismiss';
+    dismiss.textContent='Batal edit';submit.before(dismiss);
     dismiss.onclick=()=>{
       setEditId='';setEditPayload=null;$('setoranForm').reset();loadSetoran();
       note('setoranNotice','Mode edit dibatalkan.');
     };
+    submit.textContent='Simpan koreksi';
+    const data=setEditPayload.deposit,id=String(data.member_id||'').replace(/^member:/,'');
+    if(![...$('setWarga').options].some(o=>o.value===id)){
+      submit.disabled=true;note('setoranNotice','Warga tidak tersedia dalam daftar anggota aktif.',true);return;
+    }
+    $('setWarga').value=id;$('setWarga').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
+    $('setDate').value=String(data.deposited_on||'');$('setDate').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
+    const fields=[...$('setBarang').querySelectorAll('input:enabled')];
+    const values=new Map();
+    for(const item of setEditPayload.lines){
+      const code=String(item.waste_item_id||'').replace(/^waste:/,'');
+      const field=fields.find(input=>input.dataset.item===code);
+      if(!field||values.has(field)||!Number.isSafeInteger(Number(item.grams))||Number(item.grams)<1){
+        submit.disabled=true;
+        note('setoranNotice','Rincian lama tidak dapat dimuat lengkap. Batalkan edit dan periksa jenis serta tarif.',true);return;
+      }
+      values.set(field,Number(item.grams)/1000);
+    }
+    for(const [field,weight] of values)field.value=String(weight).replace('.',',');
+    previewSetoran();
   }
-  async function loadSetoran(){bindWeighingSheetAction();loadWeighingSheetModule().catch(()=>{});const warga=$('setWarga'),barang=$('setBarang');barang.textContent='Memuat daftar barang...';warga.replaceChildren(new __f4.globals.Option('Pilih warga',''));$('setDate').value=$('setDate').value||bankLocalToday();$('setDate').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));if(!setNonce)setNonce='N'+__f4.globals.Date.now().toString(36)+__f4.globals.Math.random().toString(36).slice(2,12);try{const [members,items]=await __f4.globals.Promise.all([call('bsV9SaldoAdmin',token),call('bsDashboardMasterBarang',token)]);const activeMembers=members.filter(w=>w.status==='Aktif'&&w.wargaId);activeMembers.sort((a,b)=>(0,__f4.globals.String)(a.rumah||'').localeCompare((0,__f4.globals.String)(b.rumah||''),'id',{numeric:true})||(0,__f4.globals.String)(a.nama||'').localeCompare((0,__f4.globals.String)(b.nama||''),'id'));activeMembers.forEach(w=>{const opt=new __f4.globals.Option(f4BankDisplayWargaName(w.nama)+' — '+w.rumah+' ('+w.wargaId+')',w.wargaId);opt.dataset.fullName=w.nama||'';warga.appendChild(opt)});if(!activeMembers.length)note('setoranNotice','Tidak ada anggota Bank Sampah aktif. Periksa data anggota terlebih dahulu.',true);setCatalog=items.filter(b=>b.status.toLowerCase()==='aktif');barang.replaceChildren();const list=__f4.globals.document.createElement('div');list.className='f4-compact-rows';barang.append(list);addSetoranItemRow();applySetoranEdit();}catch(e){barang.textContent='Gagal menyiapkan form: '+(e.message||e);}}
+  let loadSequence=0;
+  async function loadSetoran(){
+    const sequence=++loadSequence;
+    bindWeighingSheetAction();loadWeighingSheetModule().catch(()=>{});
+    const warga=$('setWarga'),barang=$('setBarang');
+    $('saveSetoranBtn').disabled=true;
+    barang.textContent='Memuat daftar barang...';
+    warga.replaceChildren(new __f4.globals.Option('Pilih warga',''));
+    $('setDate').value=$('setDate').value||bankLocalToday();
+    $('setDate').dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
+    if(!setNonce)setNonce='N'+__f4.globals.Date.now().toString(36)+__f4.globals.Math.random().toString(36).slice(2,12);
+    try{
+      const [members,items]=await __f4.globals.Promise.all([call('bsV9SaldoAdmin',token),call('bsDashboardMasterBarang',token)]);
+      if(sequence!==loadSequence)return;
+      const activeMembers=members.filter(w=>w.status==='Aktif'&&w.wargaId);
+      activeMembers.sort((a,b)=>(0,__f4.globals.String)(a.rumah||'').localeCompare((0,__f4.globals.String)(b.rumah||''),'id',{numeric:true})||(0,__f4.globals.String)(a.nama||'').localeCompare((0,__f4.globals.String)(b.nama||''),'id'));
+      activeMembers.forEach(w=>{
+        const opt=new __f4.globals.Option(f4BankDisplayWargaName(w.nama)+' — '+w.rumah+' ('+w.wargaId+')',w.wargaId);opt.dataset.fullName=w.nama||'';opt.dataset.residentHouse=w.rumah||'';
+        warga.appendChild(opt);
+      });
+      if(!activeMembers.length)note('setoranNotice','Tidak ada anggota Bank Sampah aktif. Periksa data anggota terlebih dahulu.',true);
+      setCatalog=items.filter(b=>b.status.toLowerCase()==='aktif');
+      f4BankWeightList.render(barang,setCatalog.map(b=>({id:b.kode,name:b.nama,code:b.kodeLaporan,disabled:!(b.tarif>0)})),previewSetoran);
+      applySetoranEdit();
+    }catch(e){if(sequence===loadSequence)barang.textContent='Gagal menyiapkan form: '+(e.message||e);}
+  }
   // Bind the real DOM button, not an inline named form property.
   // A prepared PDF retains a visible, native download link even if auto-download is blocked.
   let weighingSheetModule=null,weighingSheetLoading=null,weighingSheetURL="";
@@ -656,26 +678,101 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
   }
   bindWeighingSheetAction();
   __f4.cleanup(clearWeighingSheetURL);
-  function addSetoranItemRow(){
-    const container=$('setBarang')?.querySelector('.f4-compact-rows');if(!container||container.children.length>=30)return;
-    const row=__f4.globals.document.createElement('div');row.className='f4-compact-row';
-    const type=__f4.globals.document.createElement('select');type.setAttribute('aria-label','Jenis sampah');
-    type.add(new __f4.globals.Option('Pilih jenis',''));
-    setCatalog.forEach(item=>{const opt=new __f4.globals.Option(item.nama+(item.tarif>0?'':' · tarif belum ada'),item.kode);opt.disabled=!(item.tarif>0);type.add(opt)});
-    const weight=__f4.globals.document.createElement('input');weight.type='number';weight.min='0.001';weight.step='0.001';weight.max='10000';
-    weight.placeholder='Kg';weight.setAttribute('aria-label','Berat sampah (kg)');
-    const remove=__f4.globals.document.createElement('button');remove.type='button';remove.className='f4-compact-remove';
-    remove.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';remove.title='Hapus jenis';remove.setAttribute('aria-label','Hapus jenis sampah');
-    type.onchange=()=>{weight.value='';weight.setAttribute('aria-label','Berat '+(setCatalog.find(x=>x.kode===type.value)?.nama||'sampah')+' (kg)');previewSetoran()};
-    weight.oninput=previewSetoran;
-    remove.onclick=()=>{row.remove();if(!container.children.length)addSetoranItemRow();previewSetoran()};
-    const amountGroup=__f4.globals.document.createElement('div');amountGroup.className='f4-compact-entry-group';
-    amountGroup.append(weight,remove);
-    row.append(type,amountGroup);container.append(row);previewSetoran();
+  // Both deposit modes use the same catalog order and kilogram parser.
+  // Empty fields are deliberately omitted. A filled, invalid field blocks submission.
+  const f4BankWeightList={
+    render(host,items,update){
+      const doc=__f4.globals.document,fragment=doc.createDocumentFragment(),fields=[];
+      for(const item of items){
+        const row=doc.createElement('label');row.className='f4-weight-line';row.dataset.f4KeepLabel='';
+        const code=doc.createElement('span');code.textContent=item.code||'';
+        const name=doc.createElement('span');name.textContent=item.name;
+        row.append(code,name);
+        if(item.disabled){
+          const hint=doc.createElement('small');hint.textContent='Tanpa tarif';row.append(hint);
+        }else{
+          const field=doc.createElement('input');
+          field.type='text';field.inputMode='decimal';field.autocomplete='off';field.enterKeyHint='next';
+          field.dataset.item=item.id;field.placeholder='0';field.setAttribute('aria-label','Berat '+item.name+' (kg)');
+          field.onfocus=()=>field.select();
+          field.oninput=update;
+          const index=fields.length;
+          field.onkeydown=e=>{
+            if(e.key!=='Enter'||e.isComposing)return;
+            e.preventDefault();
+            if(!field.reportValidity())return;
+            const next=fields[index+(e.shiftKey?-1:1)];
+            if(next)next.focus();else if(!e.shiftKey)field.blur();
+          };
+          const unit=doc.createElement('span');unit.textContent='kg';unit.className='f4-weight-unit';
+          fields.push(field);row.append(field,unit);
+        }
+        fragment.append(row);
+      }
+      if(fields.length)fields.at(-1).enterKeyHint='done';
+      else fragment.append('Belum ada jenis yang dapat dicatat.');
+      host.replaceChildren(fragment);update();
+    },
+    read(host){
+      const items=[];
+      for(const field of host.querySelectorAll('input[data-item]')){
+        const value=field.value.trim(),kg=Number(value.replace(',','.'));
+        const valid=/^(?:\d+|\d*[.,]\d{1,3})$/.test(value)&&kg>=0.001&&kg<=10000;
+        field.setCustomValidity(!value||valid?'':'Isi 0,001 sampai 10000 kg, maksimal 3 angka desimal.');
+        field.parentNode.classList.toggle('f4-entry-filled',valid);
+        if(valid)items.push({kode:field.dataset.item,berat:kg});
+      }
+      return items;
+    },
+    format(total){return total.toLocaleString('id-ID',{maximumFractionDigits:3})+' kg'}
+  };
+  function getSetItems(){return f4BankWeightList.read($('setBarang'))}
+  function previewSetoran(){
+    let kgTotal=0,rpTotal=0;
+    for(const item of getSetItems()){
+      const b=setCatalog.find(v=>String(v.kode)===item.kode);
+      kgTotal+=item.berat;rpTotal+=Math.round(item.berat*(b?.tarif||0));
+    }
+    $('previewKg').textContent=f4BankWeightList.format(kgTotal);
+    $('previewRp').textContent=rupiah(rpTotal);
   }
-  function getSetItems(){return [...$('setBarang').querySelectorAll('.f4-compact-row')].map(row=>({kode:row.querySelector('select')?.value,berat:(0,__f4.globals.Number)(row.querySelector('input')?.value)})).filter(item=>item.kode&&item.berat>0);}
-  function previewSetoran(){const items=getSetItems();$('setBarang').querySelectorAll('.f4-compact-row').forEach(row=>row.classList.toggle('f4-entry-filled',(0,__f4.globals.Number)(row.querySelector('input')?.value)>0));let kgTotal=0,rpTotal=0;items.forEach(item=>{const b=setCatalog.find(v=>v.kode===item.kode);kgTotal+=item.berat;rpTotal+=__f4.globals.Math.round(item.berat*(b?.tarif||0));});$('previewKg').textContent=kg(kgTotal);$('previewRp').textContent=rupiah(rpTotal);}
-  async function submitSetoran(e){e.preventDefault();const items=getSetItems();if(!items.length){note('setoranNotice','Isi berat minimal satu jenis barang.',true);return;}if([...$('setBarang').querySelectorAll('.f4-compact-row')].some(row=>{const code=row.querySelector('select')?.value,kg=(0,__f4.globals.Number)(row.querySelector('input')?.value||0);return (code||kg>0)&&(!code||kg<=0)})){note('setoranNotice','Lengkapi jenis dan berat yang dipilih.',true);return;}if(new __f4.globals.Set(items.map(x=>x.kode)).size!==items.length){note('setoranNotice','Jenis sampah yang sama cukup satu baris.',true);return;}const member=$('setWarga').value;if(!member){note('setoranNotice','Pilih warga terlebih dahulu.',true);return;}const preview=$('previewRp').textContent;if(!await __f4.window.f4UiDialog.confirm('Simpan setoran '+member+' sebagai ESTIMASI sebesar '+preview+'?'))return;const form=e.target;busy(form,true);note('setoranNotice','Menyimpan transaksi...');try{const editing=!!setEditId;const result=await call(editing?'bsV32EditSetoran':'bsV5BuatSetoran',token,{...(editing?{id:setEditId,alasan:'Koreksi salah input dari riwayat setoran'}:{nonce:setNonce}),wargaId:member,tanggal:$('setDate').value,catatan:$('setNotes').value,items});setEditId='';setEditPayload=null;setNonce='';form.reset();await loadSetoran();note('setoranNotice',(editing?'Koreksi setoran ':'Setoran ')+result.id+' berhasil disimpan • '+kg(result.beratKg)+' • estimasi '+rupiah(result.estimasiRp)+'. Belum menjadi saldo sah.');}catch(e){note('setoranNotice','Gagal menyimpan: '+(e.message||e),true);}finally{busy(form,false);}}
+  let setSaving=false;
+  async function submitSetoran(e){
+    e.preventDefault();
+    const form=e.target,submit=$('saveSetoranBtn');
+    if(setSaving||submit.disabled)return;
+    const items=getSetItems();
+    if(!form.reportValidity())return;
+    if(!items.length){note('setoranNotice','Isi berat minimal satu jenis barang.',true);$('setBarang').querySelector('input')?.focus();return}
+    if(items.length>30){note('setoranNotice','Maksimal 30 jenis per setoran.',true);return}
+    if(new Set(items.map(x=>x.kode)).size!==items.length){note('setoranNotice','Jenis sampah yang sama cukup satu baris.',true);return}
+    const member=$('setWarga').value;
+    if(!member){note('setoranNotice','Pilih warga terlebih dahulu.',true);return}
+    const editing=!!setEditId,date=$('setDate').value;
+    const option=$('setWarga').selectedOptions[0];
+    const who=[option.dataset.fullName,option.dataset.residentHouse].filter(Boolean).join(' · ')||member;
+    const lines=items.map(item=>{
+      const b=setCatalog.find(v=>String(v.kode)===item.kode);
+      return (b?.nama||item.kode)+' · '+f4BankWeightList.format(item.berat);
+    });
+    const day=new Date(date+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    const summary=[who,day,'',...lines,'','Total '+$('previewKg').textContent+' · estimasi '+$('previewRp').textContent].join('\n');
+    setSaving=true;
+    try{
+      if(!await __f4.window.f4UiDialog.confirm(summary,{title:editing?'Simpan koreksi?':'Simpan setoran?',okText:'Simpan'}))return;
+      busy(form,true);form.inert=true;note('setoranNotice','Menyimpan transaksi...');
+      const result=await call(editing?'bsV32EditSetoran':'bsV5BuatSetoran',token,{
+        ...(editing?{id:setEditId,alasan:'Koreksi salah input dari riwayat setoran'}:{nonce:setNonce}),
+        wargaId:member,tanggal:date,catatan:$('setNotes').value,items
+      });
+      setEditId='';setEditPayload=null;setNonce='';form.reset();
+      if(!editing)$('setDate').value=date;
+      await loadSetoran();
+      note('setoranNotice',(editing?'Koreksi setoran ':'Setoran ')+result.id+' berhasil disimpan • '+f4BankWeightList.format(result.beratKg)+' • estimasi '+rupiah(result.estimasiRp)+'. Belum menjadi saldo sah.');
+      if(!form.hidden)form.scrollIntoView({block:'start',behavior:'instant'});
+    }catch(error){note('setoranNotice','Gagal menyimpan: '+(error.message||error),true);$('setoranNotice').scrollIntoView({block:'nearest'})}
+    finally{setSaving=false;if(form.inert){form.inert=false;busy(form,false);submit.disabled=!$('setBarang').querySelector('input:enabled')}}
+  }
   async function loadRiwayat(){const area=$('riwayatList');area.textContent='Memuat riwayat...';try{const rows=await call('bsV6SetoranAdmin',token);if(!rows.length){area.textContent='Belum ada setoran.';return;}const table=__f4.globals.document.createElement('table'),body=__f4.globals.document.createElement('tbody'),head=__f4.globals.document.createElement('tr');['Nama warga','Tanggal','Berat','Estimasi','Status','Aksi'].forEach(t=>{const th=__f4.globals.document.createElement('th');th.textContent=t;head.appendChild(th)});const thead=__f4.globals.document.createElement('thead');thead.appendChild(head);table.appendChild(thead);rows.forEach(r=>{const tr=__f4.globals.document.createElement('tr');cell(tr,f4BankDisplayWargaName(r.namaWarga),'Nama warga');cell(tr,r.tanggal,'Tanggal');cell(tr,kg(r.berat),'Berat');cell(tr,rupiah(r.estimasi),'Estimasi');cell(tr,r.status,'Status');const td=__f4.globals.document.createElement('td');const btn=__f4.globals.document.createElement('button');btn.className='warning';btn.textContent='Batalkan';btn.disabled=r.status!=='Estimasi';btn.onclick=()=>cancelSetoran(r);td.appendChild(btn);tr.appendChild(td);body.appendChild(tr)});table.appendChild(body);area.replaceChildren(table);}catch(e){bankReadError(area,read,e,loadRiwayatV7);}}
   async function cancelSetoran(r){const reason=await __f4.window.f4UiDialog.prompt('Alasan pembatalan '+r.id+' (minimal 5 karakter):','Data uji');if(reason===null)return;if(reason.trim().length<5){note('riwayatNotice','Tulis alasan minimal 5 karakter.',true);return;}if(!await __f4.window.f4UiDialog.confirm('Batalkan '+r.id+'? Riwayat tetap tersimpan dan tidak dihitung di dashboard.'))return;note('riwayatNotice','Membatalkan...');try{await call('bsV6BatalkanSetoran',token,r.id,reason.trim());note('riwayatNotice',r.id+' dibatalkan.');await loadRiwayatV7();}catch(e){note('riwayatNotice','Gagal membatalkan: '+(e.message||e),true);}}
   async function loadPenjualan(){const area=$('saleItems');area.textContent='Memuat daftar barang...';$('saleDate').value=$('saleDate').value||bankLocalToday();if(!saleNonce)saleNonce='N'+__f4.globals.Date.now().toString(36)+__f4.globals.Math.random().toString(36).slice(2,12);try{const [batches,items,sales]=await __f4.globals.Promise.all([call('bsV6BatchAdmin',token),call('bsDashboardMasterBarang',token),call('bsV7PenjualanAdmin',token)]);
@@ -2787,11 +2884,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('f4PublicDepositFilter').onchange=()=>{f4PublicDepositsExpanded=false;f4RenderPublicDeposits();};
     $('f4PublicDepositMore').onclick=()=>{f4PublicDepositsExpanded=!f4PublicDepositsExpanded;f4RenderPublicDeposits();};
     $('f4PublicDownloadDeposits').onclick=f4DownloadPublicDeposits;
-    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek belum tersedia.')}};
+    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareDeposits').onclick=publicShare('b','Rekap Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
-    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
+    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicLogin').onclick=v17PublicAccountClick;
     $('f4PublicAllPhotos').onclick=()=>v22OpenDocs();
     v17PublicAccount();
