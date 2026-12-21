@@ -109,7 +109,10 @@
   const now=performance.now();
   let delay=Math.max(0,nextStart-now);
   // Shorten the intervals on dense screens without making the tail appear together.
-  const spacing=Math.min(step,620/Math.max(1,batch.length-1));
+  // Data can arrive just after its heading. Start behind the preceding batch,
+  // then tighten intervals on long lists so a fast scroll stays responsive.
+  const budget=Math.max(240,Math.min(620,880-delay));
+  const spacing=Math.min(step,budget/Math.max(1,batch.length-1));
   for(const {target:node} of batch){
    if(!node.isConnected){releaseBlock(node);continue}
    if(node.closest('[hidden],.hidden,[inert],[aria-hidden="true"]')||getComputedStyle(node).visibility==='hidden'){
@@ -128,7 +131,7 @@
    a.onfinish=a.oncancel=()=>entrances.delete(node);
    delay+=spacing;
   }
-  if(batch.length)nextStart=now+Math.min(delay,step*2);
+  if(batch.length)nextStart=now+Math.min(delay,700);
  }
  function shouldTrack(node){
   if(entered.has(node)||pending.has(node)||node.matches('script,style,link,nav,header,dialog,form,input,textarea,template')||node.closest(omit))return;
