@@ -331,7 +331,7 @@
  #tab-riwayat #history-iuran-panel .history-iuran-search .custom-select-wrap{min-width:0;width:100%;margin-top:0}
  #tab-riwayat #history-iuran-panel .history-iuran-search :is(.custom-select-btn,.f4-control-trigger){height:var(--book-control);align-items:center}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-range{
-  display:grid;grid-template-columns:minmax(0,1fr) 31px minmax(0,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr);
   width:100%;gap:var(--book-tight);align-items:center;min-width:0
  }
  #tab-riwayat #history-iuran-panel .history-period-box .upr-control{min-width:0;width:100%;max-width:100%}
@@ -513,7 +513,7 @@
  }
  #tab-riwayat #history-iuran-panel .history-period-box{grid-template-columns:minmax(0,1fr)}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-range{
-  display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr);
   align-items:center;width:100%;min-width:0;gap:1px;padding:0 4px;
   border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#F7F8FA
  }
@@ -773,9 +773,9 @@
   border:0;border-radius:7px;background:transparent;color:#2451B8
  }
  #tab-riwayat #history-kasumum-panel #history-kas-all[aria-pressed="true"]{background:#F7F9FC}
- /* Dua kalender berbagi satu bingkai dan separator tengah. */
+ /* Satu field periode dengan dua tahap pilihan. */
  #tab-riwayat #history-kasumum-panel #history-kas-period .upr-range{
-  display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr);
   align-items:center;gap:1px;min-width:0;width:100%;
   border:1px solid #E2E8F0;border-radius:var(--f4-panel-radius,12px);background:#F7F8FA;padding:2px 4px
  }

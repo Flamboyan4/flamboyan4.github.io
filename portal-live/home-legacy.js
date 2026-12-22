@@ -1599,7 +1599,16 @@ async function salinLinkAgenda(date) {
       __f4.globals.document.getElementById('modal-cetak-kas')?.classList.add('hidden');
     }
 
+    function syncCetakKasRange(){
+      const doc=__f4.globals.document,trigger=doc.getElementById('cetak-kas-range-trigger'),year=doc.getElementById('cetak-kas-tahun-rentang'),a=doc.getElementById('cetak-kas-bulan-awal'),b=doc.getElementById('cetak-kas-bulan-akhir');
+      if(!trigger||!year.value)return;
+      const month=control=>year.value+'-'+String(Number(control.value)+1).padStart(2,'0');
+      const picker=__f4.window.f4ModernControls;
+      trigger.querySelector('span').textContent=picker?.periodLabel(month(a),month(b))||month(a);
+      trigger.onclick=()=>picker?.openPeriod(trigger,{from:month(a),to:month(b),multiple:true,min:'2000-01',max:'2100-12',maxEnd:v=>v.slice(0,4)+'-12',onPeriod:(x,z)=>{year.value=x.slice(0,4);a.value=String(Number(x.slice(5))-1);b.value=String(Number(z.slice(5))-1);syncCetakKasRange()}});
+    }
     function updateCetakKasFields() {
+      syncCetakKasRange();
       const tipe = __f4.globals.document.getElementById('cetak-kas-tipe')?.value || 'bulanan';
       __f4.globals.document.getElementById('cetak-kas-bulanan')?.classList.toggle('hidden', tipe !== 'bulanan');
       __f4.globals.document.getElementById('cetak-kas-rentang')?.classList.toggle('hidden', tipe !== 'rentang');

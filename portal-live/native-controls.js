@@ -286,7 +286,16 @@ function formatValue(field){
 }
 function calendar(field,trigger,settings={}){
  let kind=settings.kind|| (isMonthField(field)?'month':'date');
- const choose=v=>{if(settings.onChoose){settings.onChoose(v,kind);close()}else action(field,v)};
+ const period=!!settings.pickRange;
+ let multiple=period&&(settings.multiple??(settings.to!==field.value)),first='';
+ const choose=v=>{
+  if(period){
+   if(multiple&&!first&&v){first=v;render();return;}
+   const a=first||v,b=v;
+   settings.onPeriod?.(a,b,kind);close();return;
+  }
+  if(settings.onChoose){settings.onChoose(v,kind);close()}else action(field,v);
+ };
  let y,m;
  const match=(0,__f4.globals.String)(field.value||'').match(/^(\d{4})(?:-(\d{2}))?/);
  if(match){y=Number(match[1]);m=match[2]?Number(match[2])-1:0}
@@ -294,9 +303,17 @@ function calendar(field,trigger,settings={}){
  const anchored=true;
  let mode=kind==='year'?'year':kind==='month'?'month':'day';
  const panel=start(trigger,kind==='month'?'Pilih bulan':kind==='year'?'Pilih tahun':'Pilih tanggal',anchored,
-  {kind:'calendar',minWidth:()=>settings.range?254:mode==='day'?254:mode==='month'?248:224});
+  {kind:'calendar',minWidth:()=>period?280:settings.range?254:mode==='day'?254:mode==='month'?248:224});
  const levelButtons=__f4.globals.document.createElement('div');levelButtons.className='f4-control-levels';
  if(settings.range)panel.append(levelButtons);
+ const modes=__f4.globals.document.createElement('div');modes.className='f4-control-levels f4-control-period-modes';
+ const step=__f4.globals.document.createElement('div');step.className='f4-control-period-step';step.setAttribute('aria-live','polite');
+ if(period){
+  for(const [value,label] of [[false,'Satu periode'],[true,'Rentang']]){
+   const b=__f4.globals.document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{multiple=value;first='';render()};modes.append(b);
+  }
+  panel.append(modes,step);
+ }
  const nav=__f4.globals.document.createElement('div');nav.className='f4-control-calendar-nav';
  const prev=__f4.globals.document.createElement('button');prev.type='button';prev.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';prev.setAttribute('aria-label','Bulan atau tahun sebelumnya');
  const heading=__f4.globals.document.createElement('button');heading.type='button';heading.className='f4-control-calendar-title';heading.setAttribute('aria-label','Pilih bulan atau tahun');
@@ -306,7 +323,7 @@ function calendar(field,trigger,settings={}){
  panel.append(grid);
  // Each valid choice commits immediately. Only filter pickers need reset.
  if(settings.allowClear){
-  const clear=__f4.globals.document.createElement('button');clear.type='button';clear.className='f4-control-calendar-clear';clear.textContent='Semua tanggal';clear.onclick=()=>choose('');panel.append(clear);
+  const clear=__f4.globals.document.createElement('button');clear.type='button';clear.className='f4-control-calendar-clear';clear.textContent=period?'Semua periode':'Semua tanggal';clear.onclick=()=>{first='';choose('')};panel.append(clear);
  }
  function valid(v){
   if(kind==='year'){if(!/^\d{4}$/.test(v))return false}
@@ -320,9 +337,16 @@ function calendar(field,trigger,settings={}){
   }
   if(field.min&&v<field.min)return false;
   if(field.max&&v>field.max)return false;
+  if(period&&first&&(v<first||(settings.maxEnd&&v>settings.maxEnd(first))))return false;
+  if(period&&settings.allowed&&kind==='month'&&!settings.allowed.includes(v))return false;
   return true;
  }
  function render(){
+  if(period){
+   const labels=kind==='month'?['Satu bulan','Beberapa bulan']:kind==='year'?['Satu tahun','Beberapa tahun']:['Satu tanggal','Rentang tanggal'];
+   Array.from(modes.children).forEach((b,i)=>{b.textContent=labels[i];b.setAttribute('aria-pressed',String(!!i===multiple))});
+   const unit=kind==='year'?'tahun':kind==='date'?'tanggal':'bulan';step.textContent=first?unit[0].toUpperCase()+unit.slice(1)+' akhir · Mulai '+periodLabel(first):'Pilih '+unit+(multiple?' awal':'');
+  }
   if(settings.range){for(const btn of levelButtons.children)btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind))}
   panel.dataset.calendarMode=mode;
   grid.replaceChildren();
@@ -330,16 +354,16 @@ function calendar(field,trigger,settings={}){
   grid.classList.toggle('f4-month-choice',mode!=='day');
   if(mode==='year'){
    const startYear=Math.floor(y/12)*12;heading.textContent=startYear+' – '+(startYear+11);grid.classList.add('f4-month-choice');
-   for(let yr=startYear;yr<startYear+12;yr++){const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=String(yr);b.disabled=kind==='year'&&!valid(String(yr));if(yr===y)b.classList.add('selected');b.onclick=()=>{if(kind==='year'){if(valid(String(yr)))choose(String(yr));return}y=yr;mode='month';render()};grid.append(b)}
+   for(let yr=startYear;yr<startYear+12;yr++){const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=String(yr);b.disabled=kind==='year'&&!valid(String(yr));if(period&&kind==='year'?(first||field.value)===String(yr):yr===y)b.classList.add('selected');b.onclick=()=>{if(kind==='year'){if(valid(String(yr)))choose(String(yr));return}y=yr;mode='month';render()};grid.append(b)}
    (0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());return;
   }
   if(mode==='month'){
    heading.textContent=String(y);grid.classList.add('f4-month-choice');
    monthNames.forEach((name,index)=>{
     const v=y+'-'+(0,__f4.globals.String)(index+1).padStart(2,'0');
-    const b=__f4.globals.document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-label',name+' '+y);
+    const b=__f4.globals.document.createElement('button');b.type='button';b.textContent=period?name.slice(0,3):name;b.setAttribute('aria-label',name+' '+y);
     b.className='f4-control-day';b.disabled=kind==='month'&&!valid(v);
-    if(field.value===v)b.classList.add('selected');
+    if((period?(first||field.value):field.value)===v)b.classList.add('selected');
     b.onclick=()=>{if(kind==='month'){choose(v)}else{m=index;mode='day';render()}};grid.append(b);
    });
    if(anchored)(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
@@ -353,16 +377,34 @@ function calendar(field,trigger,settings={}){
   for(let day=1;day<=total;day++){
    const v=y+'-'+(0,__f4.globals.String)(m+1).padStart(2,'0')+'-'+(0,__f4.globals.String)(day).padStart(2,'0');
    const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=(0,__f4.globals.String)(day);
-   b.disabled=!valid(v);if(field.value===v)b.classList.add('selected');
+   b.disabled=!valid(v);if((period?(first||field.value):field.value)===v)b.classList.add('selected');
    b.onclick=()=>choose(v);grid.append(b);
   }
   if(anchored)(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
  }
  heading.onclick=()=>{mode=mode==='day'?'month':mode==='month'?'year':kind==='year'?'year':kind==='month'?'month':'day';render()};
- if(settings.range){for(const [level,label] of [['date','Tanggal'],['month','Bulan'],['year','Tahun']]){const btn=__f4.globals.document.createElement('button');btn.type='button';btn.dataset.kind=level;btn.textContent=label;btn.onclick=()=>{kind=level;mode=level==='date'?'day':level;render()};levelButtons.append(btn)}}
+ if(settings.range){for(const [level,label] of [['date','Tanggal'],['month','Bulan'],['year','Tahun']]){const btn=__f4.globals.document.createElement('button');btn.type='button';btn.dataset.kind=level;btn.textContent=label;btn.onclick=()=>{kind=level;mode=level==='date'?'day':level;first='';render()};levelButtons.append(btn)}}
  prev.onclick=()=>{if(mode==='year')y-=12;else if(mode==='month')y--;else{m--;if(m<0){m=11;y--}}render()};
  next.onclick=()=>{if(mode==='year')y+=12;else if(mode==='month')y++;else{m++;if(m>11){m=0;y++}}render()};
  render();
+}
+function periodLabel(a,b=a){
+ if(!a&&!b)return 'Semua periode';
+ const one=v=>{if(!v)return '';const p=v.split('-');return p.length===1?v:p.length===2?monthNames[Number(p[1])-1].slice(0,3)+' '+p[0]:fmtDate(v)};
+ if(a===b||!b)return one(a);
+ if(!a)return 's.d. '+one(b);
+ if(a.length===7&&b.length===7&&a.slice(0,4)===b.slice(0,4))return monthNames[Number(a.slice(5))-1].slice(0,3)+' s.d. '+one(b);
+ return one(a)+' s.d. '+one(b);
+}
+function openPeriod(trigger,settings){
+ const kind=settings.kind||'month',first=settings.from||settings.to||settings.allowed?.[0]||'';
+ calendar({value:first,type:kind,min:settings.min||'',max:settings.max||''},trigger,{...settings,kind,pickRange:true,range:!!settings.levels});
+}
+function openDropdown(trigger,title,build,minWidth=240){
+ const panel=start(trigger,title,true,{minWidth});
+ build(panel,()=>close(),()=>overlay?._reposition?.());
+ (0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
+ return panel;
 }
 function timePicker(field,trigger){
  const doc=__f4.globals.document,now=new __f4.globals.Date();
@@ -467,7 +509,7 @@ __f4.globals.document.addEventListener('reset',schedule,true);
 new __f4.globals.MutationObserver(ms=>{
  if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month],input[type=time]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
-__f4.window.f4ModernControls={scan,close,openDate:calendar,reserveDropdownRoom,dropdownViewport,refresh:field=>{if(field)enhance(field)}};
+__f4.window.f4ModernControls={scan,close,openDate:calendar,openPeriod,periodLabel,openDropdown,reserveDropdownRoom,dropdownViewport,refresh:field=>{if(field)enhance(field)}};
 __f4.cleanup(()=>{if(overlay){overlay._stopPosition?.();overlay._trigger?.setAttribute('aria-expanded','false');overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();close()}});
 })();

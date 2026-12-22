@@ -200,9 +200,10 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   resetExport();
   const d=state.data;
   const months=[...new __f4.globals.Set(d.deposits.map(x=>x.month))].sort();
-  const monthOptions=months.map(m=>[m,monthLabel(m)]);
-  options($(cls+'-from'),[['','Dari bulan'],...monthOptions],state.from);
-  options($(cls+'-to'),[['','Sampai bulan'],...monthOptions],state.to);
+  const period=$(cls+'-period');const text=__f4.window.f4ModernControls?.periodLabel(state.from,state.to)||'Semua periode';
+  period.querySelector('span').textContent=text;period.title=text;
+  period.onclick=()=>__f4.window.f4ModernControls?.openPeriod(period,{from:state.from,to:state.to,allowed:months,allowClear:true,onPeriod:(a,b)=>{state.from=a;state.to=b;render()}});
+
   options($(cls+'-member'),[['','Semua warga'],...d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'id')).map(m=>[m.id,memberTitle(m)])],state.member);
   const usedIds=new __f4.globals.Set(d.deposits.flatMap(x=>x.lines.map(line=>line.item)));
   options($(cls+'-item'),[['','Semua jenis'],...d.catalog.filter(x=>usedIds.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name,'id')).map(x=>[x.id,x.name])],state.item);
@@ -543,13 +544,16 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   tabRow.append(tabs);
   const controls=node('div','f4-analisis-controls');
   function picker(id,label){const cell=node('label','f4-analisis-filter');const select=node('select');select.id=cls+'-'+id;select.setAttribute('aria-label',label);cell.append(select);return cell;}
-  controls.append(picker('from','Dari'),node('span','f4-analisis-period-separator','s.d'),picker('to','Sampai'),picker('member','Warga'),picker('item','Barang'));
+  const range=node('div','f4-analisis-filter f4-analisis-period');
+  const period=node('button','f4-control-trigger');period.type='button';period.id=cls+'-period';period.setAttribute('aria-label','Periode analisis');period.setAttribute('aria-haspopup','dialog');
+  period.innerHTML='<span class="f4-control-value">Semua periode</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+  range.append(period);controls.append(range,picker('member','Warga'),picker('item','Barang'));
 
   const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
   const results=node('div','f4-grid f4-analisis-results');results.id=cls+'-results';
   const download=node('button','f4-analisis-download');download.id=cls+'-download';download.type='button';download.disabled=true;
-  download.append(svg('download'),node('span','','Unduh PDF'));download.onclick=downloadAnalysis;
+  download.append(svg('download'));download.setAttribute('aria-label','Unduh PDF');download.title='Unduh PDF';download.onclick=downloadAnalysis;
   const downloadLink=node('a','f4-analisis-download-link','Unduh ulang');downloadLink.id=cls+'-download-link';downloadLink.hidden=true;
   controls.append(selection,download,downloadLink);
   content.append(controls,alert,results);
@@ -573,8 +577,6 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   analysis.onclick=()=>switchTo('analysis');
   progress.onclick=()=>switchTo('progress');
   __f4.window.f4BankReportTab=switchTo;
-  $(cls+'-from').onchange=e=>{state.from=e.target.value;render()};
-  $(cls+'-to').onchange=e=>{state.to=e.target.value;render()};
   $(cls+'-member').onchange=e=>{state.member=e.target.value;render()};
   $(cls+'-item').onchange=e=>{state.item=e.target.value;if(state.item&&state.ranking==='value')state.ranking='weight';render()};
   const previousReset=__f4.window.f4BankResetForAccountSwitch;

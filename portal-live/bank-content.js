@@ -538,7 +538,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     field('f4CatalogTitle').textContent=editing?'Edit barang & harga':'Tambah jenis sampah';
     field('f4CatalogName').value=item?.nama||'';
     field('f4CatalogCategory').value=['Kertas','Plastik','Logam','Campuran','Lainnya'].includes(item?.kelompok)?item.kelompok:(item?'Lainnya':'');
-    const code=field('f4CatalogCode');code.value=item?.kode||'';code.readOnly=editing;code.required=!editing;
+    const code=field('f4CatalogCode');code.value=item?.kode||'';code.readOnly=editing;code.required=!editing;code.title=editing?'Kode tetap untuk menjaga hubungan dengan histori transaksi':'';
     field('f4CatalogReference').value=editing?item.acuan:'';
     field('f4CatalogRate').value=editing&&item.tarif>0?item.tarif:'';
     const effective=field('f4CatalogEffective'),today=bankLocalToday();effective.min=today;effective.value=today;effective.readOnly=!editing;
@@ -5553,18 +5553,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       return {group,label,button,value};
     };
     const startPicker=makeTrigger('Bulan','v33PeriodStart');
-    const endPicker=makeTrigger('Sampai bulan','v33PeriodEnd');
-    endPicker.group.hidden=true;
     const endValue=__f4.globals.document.createElement('input');
     endValue.type='hidden';endValue.id='v33ReportEndValue';endValue.value=initial;
-    endPicker.group.append(endValue);
-    const separator=__f4.globals.document.createElement('span');separator.className='v33-period-separator';separator.textContent='s.d';separator.hidden=true;period.append(startPicker.group,separator,endPicker.group);
+    period.append(startPicker.group,endValue);
     const periodBlock=__f4.globals.document.createElement('div');periodBlock.className='f4-report-period-block';
     periodBlock.append(period);row.append(periodBlock);
-    const periodLabel=value=>months[(0,__f4.globals.Number)((0,__f4.globals.String)(value).slice(5,7))-1].slice(0,3)+' '+(0,__f4.globals.String)(value).slice(0,4);
     const refreshPickerLabels=()=>{
-      startPicker.value.textContent=periodLabel(month.value);
-      endPicker.value.textContent=periodLabel(endValue.value);startPicker.button.setAttribute('aria-label',(combine.checked?'Bulan awal: ':'Periode: ')+startPicker.value.textContent);endPicker.button.setAttribute('aria-label','Bulan akhir: '+endPicker.value.textContent);
+      const label=__f4.window.f4ModernControls?.periodLabel(month.value,combine.checked?endValue.value:month.value)||months[Number(month.value.slice(5))-1].slice(0,3)+' '+month.value.slice(0,4);
+      startPicker.value.textContent=label;startPicker.button.setAttribute('aria-label','Periode: '+label);startPicker.button.title=label;
     };
     // Multiple-month mode belongs to the month picker, never the data filter.
     const combine=__f4.globals.document.createElement('input');combine.id='v33ReportCombine';combine.type='checkbox';combine.hidden=true;combine.style.display='none';periodBlock.append(combine);refreshPickerLabels();
@@ -5606,13 +5602,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const outsideData=event=>{if(!options.contains(event.target))closeData();};
     optionsTrigger.addEventListener('click',()=>{
       if(!selections.hidden){closeData();return;}
-      dismissPicker();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
+      __f4.window.f4ModernControls?.close();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
       selections.style.maxHeight='none';
       releaseDataRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(optionsTrigger,selections.scrollHeight+12,460)||(()=>{});
       const anchor=optionsTrigger.getBoundingClientRect();
       const dock=bubbleDoc.getElementById('f4-direct-dock'),dr=dock?.getBoundingClientRect(),bottom=dr&&dr.height&&dr.top>anchor.bottom?Math.min(__f4.window.innerHeight,dr.top):__f4.window.innerHeight;
       selections.style.maxHeight=Math.max(1,bottom-anchor.bottom-12)+'px';
-      const viewport=__f4.globals.document.documentElement.clientWidth;selections.style.left=__f4.globals.Math.min(0,viewport-anchor.left-selections.offsetWidth-8)+'px';
+      const viewport=__f4.globals.document.documentElement.clientWidth;selections.style.left=__f4.globals.Math.max(8-anchor.left,__f4.globals.Math.min(0,viewport-anchor.left-selections.offsetWidth-8))+'px';
       bubbleDoc.addEventListener('pointerdown',outsideData,true);
     });
     options.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeData();optionsTrigger.focus({preventScroll:true});}});
@@ -5637,9 +5633,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const doc=__f4.globals.document;
       const dropdown=doc.createElement('div');dropdown.className='f4-report-download';
       const menu=doc.createElement('div');menu.className='f4-report-download-menu';menu.id='f4BankPdfChoices';menu.hidden=true;
-      printButton.removeAttribute('onclick');printButton.classList.remove('secondary','ghost');printButton.type='button';printButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Unduh laporan</span>';
+      printButton.removeAttribute('onclick');printButton.classList.remove('secondary','ghost');printButton.type='button';printButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';printButton.setAttribute('aria-label','Unduh laporan');printButton.title='Unduh laporan';
       printButton.setAttribute('aria-expanded','false');printButton.setAttribute('aria-controls',menu.id);
-      const arrow=doc.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('width','14');arrow.setAttribute('height','14');arrow.setAttribute('fill','none');arrow.setAttribute('stroke','currentColor');arrow.setAttribute('stroke-width','2');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';printButton.append(arrow);
       const outside=event=>{if(!dropdown.contains(event.target))close()};
       const close=()=>{menu.hidden=true;printButton.setAttribute('aria-expanded','false');doc.removeEventListener('pointerdown',outside,true);};
       for(const [label,scope] of [['PDF administrasi','selected'],['PDF keuangan','finance'],['CSV data laporan','csv'],['PDF per warga','member']]){
@@ -5651,7 +5646,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         });menu.append(option);
       }
       printButton.replaceWith(dropdown);dropdown.append(printButton,menu);if(csvButton)csvButton.remove();
-      printButton.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;printButton.setAttribute('aria-expanded','true');doc.addEventListener('pointerdown',outside,true);menu.querySelector('button')?.focus({preventScroll:true});};
+      printButton.onclick=()=>{if(!menu.hidden){close();return;}closeData();menu.hidden=false;printButton.setAttribute('aria-expanded','true');doc.addEventListener('pointerdown',outside,true);menu.querySelector('button')?.focus({preventScroll:true});};
       dropdown.addEventListener('focusout',event=>{if(!dropdown.contains(event.relatedTarget))close();});
       dropdown.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();printButton.focus({preventScroll:true});}});
     }
@@ -5725,115 +5720,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const last=__f4.globals.Math.min(2046*12+11,index+23);
       return (0,__f4.globals.String)(__f4.globals.Math.floor(last/12))+'-'+(0,__f4.globals.String)(last%12+1).padStart(2,'0');
     };
-    const setPeriod=(kind,value)=>{
-      if(kind==='start'){
-        if(month.value!==value){
-          month.value=value;
-          month.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
-        }
-        if(endValue.value<value||endValue.value>maxRangeEnd(value))endValue.value=value;
-      }else endValue.value=value;
-      refreshPickerLabels();invalidate();void v10LoadReport();
-    };
-    let dismissPicker=()=>{};
-    const openPicker=(kind,trigger)=>{
-      dismissPicker();closeData();
-      const isEnd=kind==='end';
-      const current=isEnd?endValue.value:month.value;
-      const min=isEnd?month.value:'2026-01';
-      const max=isEnd?maxRangeEnd(month.value):'2046-12';
-      let displayYear=(0,__f4.globals.Number)(current.slice(0,4));
-      const popup=__f4.globals.document.createElement('section');popup.className='v33-month-popover';
-      popup.setAttribute('role','dialog');popup.setAttribute('aria-label',isEnd?'Pilih bulan akhir':'Pilih bulan laporan');
-      const head=__f4.globals.document.createElement('div');head.className='v33-month-head';
-      const prev=__f4.globals.document.createElement('button');prev.type='button';prev.className='v33-month-arrow';
-      prev.setAttribute('aria-label','Tahun sebelumnya');
-      const makeArrow=(back)=>{
-        const svg=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
-        svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','17');
-        svg.setAttribute('height','17');svg.setAttribute('fill','none');
-        svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');
-        svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-        const path=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','path');
-        path.setAttribute('d',back?'m15 18-6-6 6-6':'m9 18 6-6-6-6');
-        svg.append(path);return svg;
-      };
-      prev.append(makeArrow(true));
-      const yearTitle=__f4.globals.document.createElement('strong');
-      const next=__f4.globals.document.createElement('button');next.type='button';next.className='v33-month-arrow';
-      next.setAttribute('aria-label','Tahun berikutnya');next.append(makeArrow(false));
-      const grid=__f4.globals.document.createElement('div');grid.className='v33-month-grid';
-      if(!isEnd){
-        const modes=__f4.globals.document.createElement('div');modes.className='v33-period-modes';modes.setAttribute('role','group');modes.setAttribute('aria-label','Pilihan periode');
-        for(const [mode,label] of [[false,'Satu bulan'],[true,'Beberapa bulan']]){
-          const button=__f4.globals.document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(combine.checked===mode));
-          button.onclick=()=>{if(combine.checked===mode)return;const changed=!mode&&endValue.value!==month.value;combine.checked=mode;if(!mode)endValue.value=month.value;updateRange();if(changed){invalidate();void v10LoadReport();}openPicker('start',startPicker.button);};
-          modes.append(button);
-        }
-        popup.append(modes);
-      }
-      head.append(prev,yearTitle,next);popup.append(head,grid);
-      __f4.globals.document.body.append(popup);trigger.setAttribute('aria-expanded','true');
-      let triedScroll=false,releaseMonthRoom=()=>{};
-      const position=()=>{
-        if(!popup.isConnected)return;
-        let rect=trigger.getBoundingClientRect();const w=popup.offsetWidth;
-        const vw=__f4.globals.document.documentElement.clientWidth,vh=__f4.window.innerHeight;
-        if(!triedScroll){triedScroll=true;releaseMonthRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(trigger,popup.scrollHeight+12,350)||(()=>{});rect=trigger.getBoundingClientRect();}
-        popup.style.left=__f4.globals.Math.max(8,__f4.globals.Math.min(rect.left,vw-w-8))+'px';
-        popup.style.top=(rect.bottom+5)+'px';popup.style.maxHeight=Math.max(1,vh-rect.bottom-13)+'px';
-      };
-      const onOutside=event=>{
-        if(!popup.contains(event.target)&&!trigger.contains(event.target))close();
-      };
-      const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close();trigger.focus({preventScroll:true});}};
-      const onScroll=event=>{if(!popup.contains(event.target))position();};
-      const close=()=>{
-        __f4.globals.document.removeEventListener('pointerdown',onOutside,true);
-        __f4.globals.document.removeEventListener('keydown',onKey,true);
-        __f4.window.removeEventListener('scroll',onScroll,true);
-        __f4.window.removeEventListener('resize',position);
-        popup.remove();releaseMonthRoom();trigger.setAttribute('aria-expanded','false');
-        if(dismissPicker===close)dismissPicker=()=>{};
-      };
-      dismissPicker=close;
-      function render(){
-        yearTitle.textContent=(0,__f4.globals.String)(displayYear);
-        prev.disabled=displayYear<=(0,__f4.globals.Number)(min.slice(0,4));
-        next.disabled=displayYear>=(0,__f4.globals.Number)(max.slice(0,4));
-        grid.replaceChildren();
-        months.forEach((name,index)=>{
-          const value=displayYear+'-'+(0,__f4.globals.String)(index+1).padStart(2,'0');
-          const option=__f4.globals.document.createElement('button');
-          option.type='button';option.textContent=name.slice(0,3);
-          option.disabled=value<min||value>max;
-          option.classList.toggle('is-selected',value===current);
-          option.setAttribute('aria-pressed',(0,__f4.globals.String)(value===current));
-          option.title=name+' '+displayYear;
-          option.addEventListener('click',()=>{
-            setPeriod(kind,value);close();if(kind==='start'&&combine.checked){openPicker('end',endPicker.button);}else trigger.focus({preventScroll:true});
-          });
-          grid.append(option);
-        });
-        position();
-      }
-      prev.addEventListener('click',()=>{if(displayYear>(0,__f4.globals.Number)(min.slice(0,4))){displayYear--;render();}});
-      next.addEventListener('click',()=>{if(displayYear<(0,__f4.globals.Number)(max.slice(0,4))){displayYear++;render();}});
-      __f4.globals.document.addEventListener('pointerdown',onOutside,true);
-      __f4.globals.document.addEventListener('keydown',onKey,true);
-      __f4.window.addEventListener('scroll',onScroll,true);
-      __f4.window.addEventListener('resize',position);
-      render();
-    };
-    startPicker.button.addEventListener('click',()=>openPicker('start',startPicker.button));
-    endPicker.button.addEventListener('click',()=>openPicker('end',endPicker.button));
-    const updateRange=()=>{
-      dismissPicker();closeData();
-      endPicker.group.hidden=!combine.checked;separator.hidden=!combine.checked;
-      period.classList.toggle('is-range',combine.checked);
-      startPicker.label.textContent=combine.checked?'Bulan awal':'Bulan';
-      refreshPickerLabels();
-    };
+    startPicker.button.addEventListener('click',()=>{
+      closeData();
+      __f4.window.f4ModernControls?.openPeriod(startPicker.button,{
+       from:month.value,to:combine.checked?endValue.value:month.value,multiple:combine.checked,min:'2026-01',max:'2046-12',maxEnd:maxRangeEnd,
+       onPeriod:(a,b)=>{month.value=a;endValue.value=b;combine.checked=a!==b;refreshPickerLabels();invalidate();void v10LoadReport();}
+      });
+    });
     const updateChoice=()=>{
       const total=list.querySelectorAll('input[data-report-section]:checked').length;
       optionsTrigger.setAttribute('aria-label','Filter data: '+total+' jenis dipilih');optionsTrigger.classList.toggle('is-filtered',total!==__f4.globals.Object.keys(v10Specs).length||!!$('v29ShowCanceled')?.checked);

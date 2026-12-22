@@ -801,6 +801,8 @@ function refreshStatementDialog(){
  const range=statementPresetBounds(statementMode,today().slice(0,7),from.value,to.value);
  reportRange=range??null;
  dialog.querySelector(".f4-bank-report-period").hidden=statementMode!=="custom";
+ const label=__f4.window.f4ModernControls?.periodLabel(from.value,to.value)||from.value;
+ $("f4BankReportPeriodTrigger").querySelector("span").textContent=label;
  for(const button of dialog.querySelectorAll("[data-statement-period]"))button.setAttribute("aria-pressed",String(button.dataset.statementPeriod===statementMode));
  const status=dialog.querySelector(".f4-bank-statement-status");
  status.textContent=!ready?"Data tabungan belum tersedia. Coba lagi jika diperlukan.":range===undefined?"Pilih rentang bulan yang valid.":"";
@@ -825,18 +827,11 @@ function openMemberStatement(fromHistory=false){
    b.onclick=()=>{statementMode=key;refreshStatementDialog()};choices.append(b);
   }
   const period=el("div","f4-bank-report-period");
-  const first=el("label","","Dari"),last=el("label","","Sampai");
-  const from=el("input"),to=el("input");from.type=to.type="month";from.id="f4BankReportFrom";to.id="f4BankReportTo";
-  from.dataset.f4CompactMonth=to.dataset.f4CompactMonth="1";from.setAttribute("aria-label","Bulan dan tahun awal");to.setAttribute("aria-label","Bulan dan tahun akhir");
-  const change=changed=>{
-   if(statementMonthValid(from.value)&&statementMonthValid(to.value)&&from.value>to.value){
-    if(changed===from)to.value=from.value;else from.value=to.value;
-   }
-   for(const f of [from,to])f.setAttribute("value",f.value);
-   refreshStatementDialog();
-  };
-  from.onchange=()=>change(from);to.onchange=()=>change(to);first.append(from);last.append(to);
-  const separator=el("span","f4-bank-report-separator","s.d.");separator.setAttribute("aria-hidden","true");period.append(first,separator,last);
+  const from=el("input"),to=el("input");from.type=to.type="hidden";from.id="f4BankReportFrom";to.id="f4BankReportTo";
+  const trigger=el("button","f4-control-trigger");trigger.type="button";trigger.id="f4BankReportPeriodTrigger";trigger.setAttribute("aria-label","Periode laporan");trigger.setAttribute("aria-haspopup","dialog");
+  trigger.innerHTML='<span class="f4-control-value"></span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+  trigger.onclick=()=>__f4.window.f4ModernControls?.openPeriod(trigger,{from:from.value,to:to.value,onPeriod:(a,b)=>{from.value=a;to.value=b;refreshStatementDialog()}});
+  period.append(from,to,trigger);
   const status=el("p","f4-bank-statement-status");status.setAttribute("role","status");
   const retry=el("button","f4-bank-statement-retry","Coba lagi");retry.type="button";retry.dataset.statementRetry="1";
   retry.onclick=async()=>{retry.disabled=true;try{await __f4.window.v12Load?.()}finally{retry.disabled=false;refreshStatementDialog()}};

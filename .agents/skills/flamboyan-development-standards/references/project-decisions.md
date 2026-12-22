@@ -237,4 +237,9 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 - Rincian Analisis Setoran menggunakan pagination ringkas, semua hasil tetap dapat dibuka dan masuk PDF berdasarkan filter. Kartu saldo kas admin Bank Sampah tanpa shadow.
 
 ## Koreksi editor barang dan harga Bank Sampah — 22 Desember 2026 (WAJIB)
-- Form compact dua kolom: floating label di dalam field, bukan judul terpisah di atas masing-masing field. Latar putih, batas tipis, ruang antarkontrol cukup, satu tombol Simpan biru dan silang SVG polos. Tidak memakai isian abu-abu sebagai pengganti peningkatan UI. Pertahankan custom dropdown/tanggal dan semua validasi serta aturan harga.
+- Form compact dua kolom: floating label menempel memotong border atas saat fokus atau ada isi, seperti Profil Rumah; saat kosong label menjadi placeholder, bukan judul terpisah. Latar putih, batas tipis, ruang antarkontrol cukup, satu tombol Simpan biru dan silang SVG polos. Tidak memakai isian abu-abu sebagai pengganti peningkatan UI. Pertahankan custom dropdown/tanggal dan semua validasi serta aturan harga.
+
+## 22 Desember 2026 — Pemilih periode, profil warga dan filter (WAJIB)
+- Rentang beberapa bulan menggunakan satu field dengan dropdown bertahap: pilih bulan awal, lalu bulan akhir; tampilkan “Nov s.d. Des 2026”. Jangan memuat data sebelum rentang selesai atau menggunakan dua field bulan untuk rentang. Hormati batas periode dan aturan setiap laporan.
+- Data Warga & Rumah dan Profil Keluarga menggunakan satu ruang kerja Rumah/Warga. Pertahankan aksi master rumah/iuran dan hak akses. Filter warga satu ikon, pilihan ceklis per kelompok (usia, pekerjaan, profesi); ekspor mengikuti hasil filter. Profesi menggunakan pilihan kustom dan tetap dapat diketik. Segmen jenis kelamin L/P di HP, nama lengkap untuk aksesibilitas.
+- Kode barang yang sudah digunakan tetap dikunci sebagai identitas riwayat; jangan mengganti ID transaksi. Filter laporan Bank Sampah dan unduh laporan berbentuk ikon dengan dropdown yang tetap dapat dibaca dan tidak terpotong.

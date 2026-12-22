@@ -842,9 +842,7 @@ function matchRiwayatPeriod(x){
 
 function iuranQuickPeriodLabel(){
   try{
-    const a=__f4.globals.document.querySelector('.upr-control[data-key="history-iuran"][data-side="from"] .upr-field-text')?.textContent?.trim()||'';
-    const b=__f4.globals.document.querySelector('.upr-control[data-key="history-iuran"][data-side="to"] .upr-field-text')?.textContent?.trim()||'';
-    if(a&&b) return a===b?a:`${a} s.d. ${b}`;
+    const label=__f4.globals.document.querySelector('.upr-control[data-key="history-iuran"] .upr-field-text')?.textContent?.trim();if(label)return label;
   }catch(e){}
   return 'Periode aktif';
 }

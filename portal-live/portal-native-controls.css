@@ -55,6 +55,8 @@ body .f4-control-calendar-clear{display:block;width:100%;margin-top:7px;padding:
 
 body .f4-control-overlay[hidden]{display:none}
 .f4-control-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.f4-control-period-modes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+.f4-control-period-step{font-size:12px;font-weight:600;color:#64748b;margin:0 0 9px;line-height:1.4}
 .f4-control-levels button{min-height:36px;padding:6px;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:8px;background:#fff;color:var(--f4-nav,#2451B8);font-weight:650}
 .f4-control-levels button[aria-pressed=true]{background:var(--f4-nav,#2451B8);color:white}
 

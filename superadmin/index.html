@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-f4-shell="superadmin" data-f4-release="20261222-catalog-floating-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="superadmin" data-f4-release="20261222-period-census-v1" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261215-child-contact-v7">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261222-period-census-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -524,19 +524,32 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-census-tabs{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--edge)}
 .sa-census-tab{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 20px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted,#64748b);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .sa-census-tab[aria-pressed="true"]{border-bottom-color:var(--blue);color:var(--blue)}
-.sa-census-filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;min-width:0}
-.sa-census-filters[hidden],.sa-census-result[hidden]{display:none}
-.sa-census-filter{display:grid;gap:5px;flex:1 1 155px;min-width:0;color:var(--navy);font-size:12px;font-weight:600}
-.sa-census-filter select{width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:13px}
+.sa-census-search-row{display:flex;flex:1 1 230px;min-width:0;align-items:center;gap:8px}
+.sa-census-search-row>input{box-sizing:border-box;flex:1;min-width:0;width:100%;height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy)}
+.sa-census-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0}
+#f4-account-page .sa-census-search-row .sa-census-icon[hidden],#f4-account-page .sa-census-result[hidden]{display:none}
+.sa-census-icon svg,.sa-census-master-action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sa-census-icon.is-filtered{background:var(--blue);border-color:var(--blue);color:#fff}
+.sa-census-master-action{display:inline-grid;place-items:center;width:34px;height:38px;padding:0;border:0;background:transparent;color:var(--blue);vertical-align:middle}
+.sa-census-filter-popup{padding:6px}
+.sa-census-filter-group{padding:0 8px;border-bottom:1px solid #e2e8f0}
+.sa-census-filter-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;min-height:42px;font-weight:650}
+.sa-census-filter-group summary::-webkit-details-marker{display:none}
+.sa-census-filter-group summary::after{content:'';width:7px;height:7px;border-right:1.7px solid #2451B8;border-bottom:1.7px solid #2451B8;transform:rotate(45deg);margin-left:auto}
+.sa-census-filter-group[open] summary::after{transform:rotate(225deg)}
+.sa-census-filter-group summary small{color:#2451B8}
+.sa-census-filter-choices{display:grid;gap:4px;padding:0 0 9px}
+.sa-census-filter-choices label{display:flex;align-items:center;gap:9px;min-height:34px;font-size:13px;line-height:1.35}
+.sa-census-filter-choices input[type=checkbox]{width:17px;height:17px;min-width:17px;min-height:17px;margin:0;accent-color:#2451B8}
+.sa-census-filter-foot{display:flex;justify-content:space-between;gap:8px;padding:8px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0}
 .sa-census-result{font-size:13px;color:var(--muted,#64748b)}
 .sa-census-people-grid{min-width:590px}
 .sa-census-people-grid td{padding-block:8px}
 .sa-census-people-grid td:nth-child(4){text-align:center;width:60px}
 .sa-census-people-grid td:nth-child(2){min-width:155px}
 .sa-census-secondary{display:block;margin-top:3px;font-size:12px;color:var(--muted,#64748b);font-weight:400}
-@media(max-width:600px){.sa-census-filter{flex:1 1 135px}.sa-census-tab{flex:1}}
+@media(max-width:600px){.sa-census-tab{flex:1}}
 .sa-census-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.sa-census-toolbar>input{flex:1 1 210px;width:0;max-width:360px;min-width:min(100%,160px);height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy)}
 .sa-family-tools{display:flex;align-items:center;gap:8px;flex:none}
 .sa-family-tools button svg,.sa-census-row-action svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sa-census-row-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;min-width:94px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--blue);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;cursor:pointer}
@@ -547,7 +560,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-family-grid{min-width:580px}
 .sa-family-grid th:nth-child(4),.sa-family-grid td:nth-child(4){text-align:center;width:70px}
 .sa-family-grid th:last-child{text-align:right}
-.sa-family-grid td:last-child{width:110px}
+.sa-family-grid td:last-child{width:142px;white-space:nowrap}
 .sa-family-grid td{padding-block:6px}
 .sa-family-head-label{display:inline-flex;align-items:center;gap:6px;line-height:1.4;vertical-align:middle}
 .sa-family-head-label svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -566,8 +579,27 @@ html body #f4-sa-sidebar{overflow-x:hidden}
  .sa-census-progress{flex-wrap:wrap;gap:6px}
  .sa-census-progress progress{width:70px}
  .sa-census-toolbar{flex-wrap:wrap;justify-content:flex-start}
- .sa-census-toolbar>input{flex:1 0 100%;width:100%;max-width:none}
+ .sa-census-search-row{flex:1 0 100%}
  .sa-family-tools{gap:6px}
+ /* Census owns its mobile rows; do not hide residence and employment behind generic record cards. */
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid){display:block;width:100%;min-width:0;max-width:100%;border:0}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid)>thead{display:none}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid)>tbody{display:block}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid) tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--edge)}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid) td{display:block;min-width:0;width:auto;max-width:none;text-align:left;padding:0;border:0;overflow-wrap:anywhere;background:transparent}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid) td.f4-admin-row-no{grid-column:1;grid-row:1/3;width:26px;min-width:0}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid) td:last-child{grid-column:3;grid-row:1/4;display:flex;align-items:center;gap:2px}
+ #f4-account-page .sa-census-people-grid td:nth-child(2){grid-column:2;grid-row:1}
+ #f4-account-page .sa-census-people-grid td:nth-child(3){grid-column:2;grid-row:2;font-size:12px;color:var(--muted)}
+ #f4-account-page .sa-census-people-grid td:nth-child(4){display:none}
+ #f4-account-page .sa-census-people-grid td:nth-child(5){grid-column:2;grid-row:3;font-size:12px;color:var(--muted)}
+ #f4-account-page .sa-family-grid td:nth-child(2){grid-column:2;grid-row:2;font-size:12px;color:var(--muted)}
+ #f4-account-page .sa-family-grid td:nth-child(3){grid-column:2;grid-row:1;font-weight:650}
+ #f4-account-page .sa-family-grid td:nth-child(4){display:none}
+ #f4-account-page .sa-family-grid td:nth-child(5){grid-column:2;grid-row:3;font-size:12px;color:var(--muted)}
+ #f4-account-page .sa-family-grid tr.sa-family-row-vacant{background:#FEE2E2;border-radius:8px}
+ #f4-account-page .sa-census-row-action{min-width:0;padding:0 5px;font-size:12px}
+ #f4-account-page :is(.sa-family-grid,.sa-census-people-grid) td[colspan]{grid-column:1/-1;grid-row:auto}
 }
 /* Family profile: persistent labels, compact collapsible cards and three independent sections. */
 #f4-account-page .f4-meeting-shade:has(>.sa-family-panel){background:rgba(18,29,45,.54)}
@@ -603,7 +635,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .sa-family-form .sa-family-field:not([hidden]){position:relative;display:flex;flex-direction:column;min-width:0;width:100%;max-width:none;gap:0}
  .sa-family-caption{position:absolute;top:13px;left:10px;padding:0 5px;background:transparent;line-height:16px;font-size:14px;font-weight:400;color:var(--muted);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:top .14s ease,font-size .14s ease,color .14s ease,background-color .14s ease}
 .sa-family-field:is([data-filled=true],:focus-within,.sa-family-segment-field,:has(.f4-control-trigger[aria-expanded=true]))>.sa-family-caption{top:-7px;line-height:14px;font-size:11px;font-weight:500;background:#fff}
-.sa-family-field:has(>.f4-control-trigger)>.sa-family-caption{max-width:calc(100% - 42px)}
+.sa-family-field:has(>.f4-control-trigger)>.sa-family-caption{max-width:calc(100% - 20px)}
 .sa-family-field:not([data-filled=true],:focus-within,:has(.f4-control-trigger[aria-expanded=true]))>.f4-control-trigger[data-f4-placeholder] .f4-control-value{visibility:hidden}
 .sa-family-field:not([data-filled=true],:focus-within) > select:not([hidden],.f4-modern-native-hidden){color:transparent}
 .sa-family-field:not([data-filled=true],:focus-within) > select:not([hidden],.f4-modern-native-hidden) option{color:var(--navy)}
@@ -613,6 +645,11 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 #f4-account-page .sa-family-form .f4-admin-fields :is(input:not([hidden],.f4-modern-native-hidden,[type=checkbox]),select:not([hidden],.f4-modern-native-hidden),.f4-control-trigger){height:42px;min-height:42px;padding:0 12px}
 #f4-account-page .sa-family-form .f4-admin-fields :is(input:not([hidden],.f4-modern-native-hidden,[type=checkbox]),select:not([hidden],.f4-modern-native-hidden),.f4-control-trigger,textarea):focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 15%,transparent)}
 #f4-account-page .sa-family-form .sa-family-field:focus-within>.sa-family-caption{color:var(--blue)}
+#f4-account-page .sa-family-form .f4-admin-fields .sa-family-job>input:not([hidden],.f4-modern-native-hidden,[type=checkbox]){padding-right:32px;text-overflow:ellipsis}
+#f4-account-page .sa-family-form .f4-admin-fields .sa-family-job>input:focus{ text-overflow:clip }
+.sa-family-profession-picker{position:absolute;right:2px;top:2px;width:36px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:var(--blue);padding:0}
+.sa-family-profession-picker[aria-expanded=true]{color:var(--blue)}
+
  #f4-account-page .sa-family-form .sa-family-field>select[hidden]{display:none}
 .sa-family-segment{display:flex;padding:5px;background:#fff;border:1px solid var(--edge);border-radius:10px;gap:4px;height:42px;min-height:42px;box-sizing:border-box}
 .sa-family-segment-btn{flex:1;min-width:0;border:0;border-radius:6px;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:0 4px;box-shadow:none}
@@ -846,7 +883,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261222-bank-tabungan-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261222-bank-tabungan-v1"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261218-red-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261215-close-plain-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261211-action-standard-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261222-period-census-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261215-close-plain-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261211-action-standard-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><div class="f4-loading-skeleton f4-startup-skeleton" data-f4-skeleton="superadmin" aria-hidden="true"><div class="f4-sk-title f4-sk-fill"></div><div class="f4-sk-hero"><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div></div><div class="f4-sk-metrics"><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div></div><div class="f4-sk-section f4-sk-fill"></div><div class="f4-sk-list"><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div></div></div><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>
@@ -856,9 +893,9 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261215-child-contact-v7"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261222-period-census-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261220-arisan-mobile-status-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261211-premium-list-v7" data-f4-defer></script>
-<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261222-finance-polish-v2" data-f4-defer></script></body></html>
+<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261222-period-census-v1" data-f4-defer></script>
+<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261222-period-census-v1" data-f4-defer></script></body></html>

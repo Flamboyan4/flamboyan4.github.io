@@ -99,7 +99,7 @@ function toggle(container,after){
 }
 function enrichTable(table){
  // Pusat Keuangan punya layout responsif tersendiri; jangan ubah tabel laporan menjadi kartu ganda.
- if(table.closest('.tc-center')||table.matches('.f4-jersey-table'))return;
+ if(table.closest('.tc-center')||table.matches('.f4-jersey-table,.sa-family-grid,.sa-census-people-grid'))return;
  const superadmin=!!table.closest('#f4-account-page');
  const schedule=superadmin&&table.matches('[data-module="agenda"],[data-module="arisan"]');
  // Saldo Anggota punya tiga kolom ringkas, bukan kartu transaksi yang dapat diperluas.
