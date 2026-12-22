@@ -235,3 +235,6 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## Diagram donat dan rincian analisis — 22 Desember 2026 (WAJIB)
 - Acuan donat layar: Setoran Terakhir pada Tabungan Warga, cincin tipis dengan diameter lubang sekitar 77% dari diameter luar, nominal/berat dominan di tengah dengan label kecil. Info Bank Sampah di HP mengikuti komposisi admin (donat lebih besar di atas, daftar di bawah; nama barang tidak terpotong). Pertahankan warna setiap jenis dan persentase/berat asli.
 - Rincian Analisis Setoran menggunakan pagination ringkas, semua hasil tetap dapat dibuka dan masuk PDF berdasarkan filter. Kartu saldo kas admin Bank Sampah tanpa shadow.
+
+## Koreksi editor barang dan harga Bank Sampah — 22 Desember 2026 (WAJIB)
+- Form compact dua kolom: floating label di dalam field, bukan judul terpisah di atas masing-masing field. Latar putih, batas tipis, ruang antarkontrol cukup, satu tombol Simpan biru dan silang SVG polos. Tidak memakai isian abu-abu sebagai pengganti peningkatan UI. Pertahankan custom dropdown/tanggal dan semua validasi serta aturan harga.

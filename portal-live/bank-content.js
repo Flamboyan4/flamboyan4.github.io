@@ -543,6 +543,8 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     field('f4CatalogRate').value=editing&&item.tarif>0?item.tarif:'';
     const effective=field('f4CatalogEffective'),today=bankLocalToday();effective.min=today;effective.value=today;effective.readOnly=!editing;
     field('f4CatalogActive').checked=!editing||item.status==='Aktif';
+    // Programmatic values do not dispatch change automatically; refresh existing custom picker captions on every open.
+    for(const picker of [field('f4CatalogCategory'),effective])picker.dispatchEvent(new __f4.globals.Event('change',{bubbles:true}));
     const status=field('f4CatalogStatus'),save=field('f4CatalogSave'),cancel=field('f4CatalogCancel');
     status.textContent='';save.disabled=false;cancel.disabled=false;
     let busy=false;
