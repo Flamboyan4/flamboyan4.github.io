@@ -2851,7 +2851,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
                   <svg id="f4PubTypesDonut" class="f4-public-donut" viewBox="0 0 180 180" role="img" aria-label="Persentase berat per jenis sampah"></svg>
                   <div class="f4-public-donut-label"><strong id="f4PubTypesTotal">—</strong><small>Total berat</small></div>
                 </div>
-                <div id="f4PubTypesLegend" class="f4-public-types-list" aria-live="polite">Memuat jenis sampah...</div>
+                <div id="f4PubTypesLegend" class="f4-public-types-list" role="region" tabindex="0" aria-label="Daftar jenis sampah" aria-live="polite">Memuat jenis sampah...</div>
               </div>
               <small id="f4PubTypesNote" class="f4-public-types-note"></small>
             </section>
@@ -3353,7 +3353,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       rankingNote.textContent=top.length?'Semua periode · '+items.length+' jenis disetor.':'';
     }
     const total=items.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.beratKg),0);
-    const svgNS='http://www.w3.org/2000/svg',r=65,stroke=24,circ=2*__f4.globals.Math.PI*r;
+    const svgNS='http://www.w3.org/2000/svg',r=78,stroke=20,circ=2*__f4.globals.Math.PI*r;
     donut.replaceChildren();legend.replaceChildren();
     const ring=(color,dash,offset)=>{
       const circle=__f4.globals.document.createElementNS(svgNS,'circle');
@@ -3367,7 +3367,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       }
       donut.append(circle);return circle;
     };
-    ring('#e9efea');
+    ring('#e5edff');
     totalLabel.textContent=total>0?f4PublicKg(total):'—';
     if(total<=0){
       legend.append(__f4.globals.document.createTextNode(kinds?'Belum ada berat sampah yang tercatat.':'Rincian jenis sampah belum tersedia.'));
@@ -3379,7 +3379,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     items.forEach((row,i)=>{
       const color=__f4.window.F4WasteColor(row.nama),kg=(0,__f4.globals.Number)(row.beratKg),percentage=kg/total*100;
       const length=kg/total*circ;
-      ring(color,__f4.globals.Math.max(0,length-(items.length>1?2.2:0)),offset+0.85);
+      ring(color,length,offset);
       offset+=length;
       descriptions.push(row.nama+': '+f4PublicKg(kg)+' ('+f4PublicNum(percentage)+'%)');
       const line=__f4.globals.document.createElement('div');line.className='f4-public-type-row';
@@ -3399,7 +3399,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       line.append(head,sub);legend.append(line);
     });
     donut.setAttribute('aria-label',descriptions.join('; '));
-    note.textContent=items.length+' jenis · geser daftar';
+    note.textContent=items.length+' jenis'+(items.length>5?' · geser daftar':'');
   }
   let scheduleReadUntil=0;
   async function refreshPublicSchedule(){

@@ -252,28 +252,29 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v17Transparansi.f4-public-transparency .f4-public-donut-stage{
  position:relative;display:grid;place-items:center;
- min-width:0;width:100%;max-width:185px;justify-self:center;aspect-ratio:1
+ min-width:0;width:100%;max-width:170px;justify-self:center;aspect-ratio:1
 }
 #v17Transparansi.f4-public-transparency .f4-public-donut{
- display:block;width:100%;height:auto;max-width:185px;max-height:185px;
+ display:block;width:100%;height:auto;max-width:170px;max-height:170px;
  overflow:visible
 }
 #v17Transparansi.f4-public-transparency .f4-public-donut-label{
- position:absolute;inset:0;display:flex;flex-direction:column;
+ position:absolute;inset:13%;display:flex;flex-direction:column;
  justify-content:center;align-items:center;gap:3px;
  text-align:center;pointer-events:none
 }
 #v17Transparansi.f4-public-transparency .f4-public-donut-label strong{
- color:var(--f4-bank-ink);font-size:clamp(14px,1.75vw,19px);
+ color:var(--f4-bank-ink);font-size:clamp(16px,1.75vw,18px);
  font-weight:850;white-space:nowrap;line-height:1.2
 }
 #v17Transparansi.f4-public-transparency .f4-public-donut-label small{color:var(--f4-bank-muted);font-size:10px}
 #v17Transparansi.f4-public-transparency .f4-public-types-list{
  display:flex;flex-direction:column;min-width:0;
- height:226px;max-height:226px;overflow-y:auto;scrollbar-width:none;
+ height:auto;max-height:252px;overflow-y:auto;scrollbar-width:none;
  overscroll-behavior:contain;color:var(--f4-bank-muted);font-size:12px
 }
 #v17Transparansi.f4-public-transparency .f4-public-types-list::-webkit-scrollbar{display:none}
+#v17Transparansi.f4-public-transparency .f4-public-types-list:focus-visible{outline:2px solid var(--f4-bank-primary,#2451B8);outline-offset:-2px}
 #v17Transparansi.f4-public-transparency .f4-public-type-row{
  display:grid;gap:6px;min-width:0;
  padding:8px 0;border-bottom:1px solid var(--f4-bank-line)
@@ -285,17 +286,16 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-name{
  display:flex;align-items:center;gap:6px;flex:1;min-width:0;
- color:var(--f4-bank-ink);font-size:10.5px;font-weight:780
+ color:var(--f4-bank-ink);font-size:12px;font-weight:500
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-name span{
- display:block;min-width:0;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap
+ display:block;min-width:0;overflow-wrap:anywhere;white-space:normal
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-dot{
  width:9px;height:9px;border-radius:4px;flex:none
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-weight{
- flex:none;color:var(--f4-bank-ink);font-size:10.5px;font-weight:850;white-space:nowrap
+ flex:none;color:var(--f4-bank-ink);font-size:12px;font-weight:750;white-space:nowrap
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-track{
  height:7px;flex:1;min-width:0;border-radius:999px;background:#e5edff;overflow:hidden
@@ -305,7 +305,7 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
 }
 #v17Transparansi.f4-public-transparency .f4-public-type-sub small{
  flex:none;width:40px;color:var(--f4-bank-ink);
- font-size:10px;text-align:right;white-space:nowrap
+ font-size:11px;text-align:right;white-space:nowrap
 }
 #v17Transparansi.f4-public-transparency .f4-public-types-note{
  display:block;margin:7px 0 0;color:var(--f4-bank-muted);
@@ -328,9 +328,9 @@ body.f4-direct-bank:has(#v11Public:not(.hidden)) #f4-direct-bar{
  }
  #v17Transparansi.f4-public-transparency .f4-public-trend-bars{height:196px}
  #v17Transparansi.f4-public-transparency .f4-public-bar-number{font-size:9.5px}
- #v17Transparansi.f4-public-transparency .f4-public-types-layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
- #v17Transparansi.f4-public-transparency .f4-public-types-list{height:194px;max-height:194px}
- #v17Transparansi.f4-public-transparency .f4-public-donut-label strong{font-size:16px}
+ #v17Transparansi.f4-public-transparency .f4-public-types-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ #v17Transparansi.f4-public-transparency .f4-public-types-list{height:auto;max-height:280px}
+ #v17Transparansi.f4-public-transparency .f4-public-donut-label strong{font-size:18px}
  #v11Public .bank-public-schedule{padding:18px 16px}
  #v17Dokumentasi #v17Albums.v17-photo-feed{gap:5px}
  #v17Dokumentasi #v17Albums.v17-photo-feed>.v17-feed-photo{border-radius:4px}

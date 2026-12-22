@@ -41,6 +41,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    refresh:'<path d="M20 11a8 8 0 0 0-14.9-4L3 9m0-5v5h5M4 13a8 8 0 0 0 14.9 4L21 15m0 5v-5h-5"/>',
    trophy:'<path d="M7 4h10v7a5 5 0 0 1-10 0zM7 6H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 16v4m-4 1h8"/>',
    chevron:'<path d="m6 9 6 6 6-6"/>',
+   left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
   };
   const el=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -367,7 +368,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    el.setAttribute('fill','none');el.setAttribute('stroke',stroke);el.setAttribute('stroke-width',(0,__f4.globals.String)(width));
    return el;
   };
-  donut.append(circle(68,'#eaf1ed',23));
+  donut.append(circle(78,'#e5edff',20));
   const center=node('div','f4-analisis-donut-center');
   const centerValue=node('strong','',fmtKg(totalTypes));
   const centerText=node('small','','Total berat');
@@ -376,29 +377,19 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    centerValue.textContent=fmtKg(totalTypes);centerText.textContent='Total berat';
   };
   if(totalTypes>0){
-   const top=categories.slice(0,6).map(x=>({...x}));
-   if(state.item&&!top.some(x=>x.id===state.item)){
-    const chosen=categories.find(x=>x.id===state.item);
-    if(chosen){top.pop();top.push({...chosen});}
-   }
-   const selectedIds=new __f4.globals.Set(top.map(x=>x.id));
-   const leftover=categories.filter(x=>!selectedIds.has(x.id)).reduce((sum,x)=>sum+x.kg,0);
-   const slices=[...top];
-   if(leftover>0)slices.push({id:'',name:'Lainnya',kg:leftover,other:true});
    let offset=0;
-   slices.forEach(entry=>{
+   categories.forEach(entry=>{
     const pct=percent(entry.kg);
     if(pct<=0)return;
-    const arc=circle(68,entry.other?'#90a29b':itemColor.get(entry.id)||'#009788',23);
+    const arc=circle(78,itemColor.get(entry.id)||'#009788',20);
     arc.setAttribute('pathLength','100');
-    const gap=__f4.globals.Math.min(.7,pct*.18);
-    arc.setAttribute('stroke-dasharray',__f4.globals.Math.max(.15,pct-gap).toFixed(4)+' '+(100-__f4.globals.Math.max(.15,pct-gap)).toFixed(4));
-    arc.setAttribute('stroke-dashoffset',(0,__f4.globals.String)(-offset-gap/2));
+    arc.setAttribute('stroke-dasharray',pct.toFixed(6)+' '+(100-pct).toFixed(6));
+    arc.setAttribute('stroke-dashoffset',(0,__f4.globals.String)(-offset));
     arc.setAttribute('transform','rotate(-90 90 90)');
     arc.setAttribute('class','f4-analisis-donut-arc'+(entry.id&&state.item===entry.id?' is-selected':''));
     arc.setAttribute('aria-label',entry.name+', '+fmtKg(entry.kg)+', '+fmtPct(pct));
-    arc.setAttribute('role',entry.other?'img':'button');
-    if(!entry.other){
+    arc.setAttribute('role','button');
+    {
      arc.setAttribute('tabindex','0');
      arc.addEventListener('click',()=>selectItem(entry.id));
      arc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectItem(entry.id);}});
@@ -481,28 +472,42 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    node('small','',fmtInt(filtered.length)+' setoran'));
   detailBox.append(detailHead);
   const detailList=node('div','f4-analisis-detail-list');
-  if(!filtered.length)detailList.append(node('p','f4-analisis-empty','Belum ada setoran.'));
-  else{
-   const byId=new __f4.globals.Map(d.members.map(m=>[m.id,m]));
-   filtered.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).forEach((r,i)=>{
+  const sortedDetails=filtered.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const byId=new __f4.globals.Map(d.members.map(m=>[m.id,m]));
+  const pageSize=6,totalPages=__f4.globals.Math.max(1,__f4.globals.Math.ceil(sortedDetails.length/pageSize));
+  let page=1;
+  const pager=node('nav','f4-analisis-detail-pager');pager.setAttribute('aria-label','Halaman rincian setoran');
+  const range=node('small','f4-analisis-detail-range');range.setAttribute('aria-live','polite');
+  const controls=node('div','f4-analisis-detail-controls'),prev=node('button','f4-analisis-detail-button'),next=node('button','f4-analisis-detail-button'),pageLabel=node('span','f4-analisis-detail-page');
+  prev.type=next.type='button';prev.setAttribute('aria-label','Halaman sebelumnya');next.setAttribute('aria-label','Halaman berikutnya');
+  prev.append(svg('left'));next.append(svg('right'));
+  const paintDetails=()=>{
+   detailList.replaceChildren();
+   const start=(page-1)*pageSize,end=__f4.globals.Math.min(start+pageSize,sortedDetails.length);
+   if(!sortedDetails.length)detailList.append(node('p','f4-analisis-empty','Belum ada setoran.'));
+   sortedDetails.slice(start,end).forEach((r,i)=>{
     const wrap=node('details','f4-analisis-record');
     const summary=node('summary','f4-analisis-record-summary');
     const main=node('div','f4-analisis-record-main');
     add(main,node('strong','',memberTitle(byId.get(r.member))),
      node('small','',dateLabel(r.date)+' · '+fmtInt(r.lines.length)+' jenis'));
     const caret=svg('chevron');caret.classList.add('f4-analisis-record-chevron');
-    add(summary,node('span','f4-analisis-record-index',(0,__f4.globals.String)(i+1)),main,node('strong','f4-analisis-record-weight',fmtKg(r.weight)),caret);
+    add(summary,node('span','f4-analisis-record-index',fmtInt(start+i+1)),main,node('strong','f4-analisis-record-weight',fmtKg(r.weight)),caret);
     wrap.append(summary);
     const list=node('div','f4-analisis-record-lines');
-    r.lines.forEach(line=>{
-     add(list,add(node('div','f4-analisis-record-line'),node('span','',line.name),
-      node('strong','',fmtKg(line.kg))));
-    });
+    r.lines.forEach(line=>add(list,add(node('div','f4-analisis-record-line'),node('span','',line.name),node('strong','',fmtKg(line.kg)))));
     if(!state.item)list.append(node('p','f4-analisis-hint','Estimasi: '+fmtRp(r.estimate)));
-    wrap.append(list);if(state.member&&r.member===state.member&&i===0)wrap.open=true;detailList.append(wrap);
+    wrap.append(list);if(state.member&&r.member===state.member&&start+i===0)wrap.open=true;detailList.append(wrap);
    });
-  }
-  detailBox.append(detailList);results.append(detailBox);
+   range.textContent=sortedDetails.length?fmtInt(start+1)+'–'+fmtInt(end)+' dari '+fmtInt(sortedDetails.length):'0 setoran';
+   pageLabel.textContent=fmtInt(page)+' / '+fmtInt(totalPages);
+   prev.disabled=page===1;next.disabled=page===totalPages;
+   pager.hidden=totalPages===1;
+  };
+  prev.onclick=()=>{if(page>1){page--;paintDetails()}};
+  next.onclick=()=>{if(page<totalPages){page++;paintDetails()}};
+  controls.append(prev,pageLabel,next);pager.append(range,controls);
+  paintDetails();detailBox.append(detailList,pager);results.append(detailBox);
   const memberById=new __f4.globals.Map(d.members.map(m=>[m.id,m]));
   exportModel={
    period:(state.from?monthLabel(state.from):'Awal riwayat')+' s.d. '+(state.to?monthLabel(state.to):'Setoran terbaru'),

@@ -231,3 +231,7 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## Mutasi Bank Sampah dan transisi tab Keuangan — 22 Desember 2026 (WAJIB)
 - Mutasi anggota: Setoran adalah dana masuk. Satu filter Dana masuk mencakup seluruh setoran aktif, tanpa filter Setoran terpisah; rincian timbang dan resi tetap dapat dibuka. Pencairan tetap terpisah.
 - Keuangan warga: saat perpindahan Lingkungan/Pribadi, judul, tab, navbar, dan dock tetap. Konten yang baru siap masuk bertahap per blok/card dengan animasi lembut, bukan satu kedipan seluruh isi; jangan mengulang animasi hanya karena perubahan filter. Hormati reduced motion.
+
+## Diagram donat dan rincian analisis — 22 Desember 2026 (WAJIB)
+- Acuan donat layar: Setoran Terakhir pada Tabungan Warga, cincin tipis dengan diameter lubang sekitar 77% dari diameter luar, nominal/berat dominan di tengah dengan label kecil. Info Bank Sampah di HP mengikuti komposisi admin (donat lebih besar di atas, daftar di bawah; nama barang tidak terpotong). Pertahankan warna setiap jenis dan persentase/berat asli.
+- Rincian Analisis Setoran menggunakan pagination ringkas, semua hasil tetap dapat dibuka dan masuk PDF berdasarkan filter. Kartu saldo kas admin Bank Sampah tanpa shadow.

@@ -651,7 +651,7 @@ body.f4-bank-app-member #dashboardView{--bank-brand:var(--f4-bank-primary,#2451B
  grid-template-areas:"brand badge" "title title" "balance balance" "secondary secondary" "breakdown breakdown";
  align-content:center;gap:7px;min-width:0;padding:20px 22px;
  background:radial-gradient(circle at 93% 9%,#ffffff1f,transparent 38%),linear-gradient(117deg,var(--f4-bank-primary-dark),var(--f4-bank-primary) 60%,#396acc);color:#fff;
- border-radius:var(--f4-panel-radius,12px);box-shadow:0 12px 28px #087d5a26
+ border-radius:var(--f4-panel-radius,12px);box-shadow:none
 }
 #dashboardView #f4BankAppAdminHero>small{grid-area:brand;color:#e7efff;font-size:10px;letter-spacing:.09em;font-weight:800}
 #dashboardView .f4-bank-app-balance-title{font-size:13px;font-weight:650;color:#e7efff}
@@ -3546,7 +3546,7 @@ body.f4-bank-app-member #dashboardView>.grid>.section{
  #dashboardView #f4BankAppHome[data-bank-role="admin"]>#f4BankAppAdminHero{
   grid-area:hero;min-width:0;min-height:0;padding:14px 20px;
   align-content:center;gap:4px;border-radius:var(--f4-panel-radius,12px);
-  box-shadow:0 8px 21px #00968820
+  box-shadow:none
  }
  #dashboardView #f4BankAppHome[data-bank-role="admin"] #f4BankAdminHeroBreakdown{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -4023,15 +4023,15 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 #pageLaporan .f4-analisis-types{max-height:none}
 #pageLaporan .f4-analisis-trend-panel{overflow:visible;position:relative;z-index:1}
 #pageLaporan .f4-analisis-types{overflow:visible}
-#pageLaporan .f4-analisis-type-layout{display:grid;grid-template-columns:154px minmax(0,1fr);gap:12px;align-items:center;flex:1 1 auto;min-height:0;min-width:0}
-#pageLaporan .f4-analisis-donut-box{position:relative;width:150px;max-width:100%;aspect-ratio:1;display:grid;place-items:center;justify-self:center}
+#pageLaporan .f4-analisis-type-layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;flex:1 1 auto;min-height:0;min-width:0}
+#pageLaporan .f4-analisis-donut-box{position:relative;width:170px;max-width:100%;aspect-ratio:1;display:grid;place-items:center;justify-self:center}
 #pageLaporan .f4-analisis-donut{display:block;width:100%;height:100%;overflow:visible}
-#pageLaporan .f4-analisis-donut-arc{cursor:pointer;transition:opacity .15s,stroke-width .15s;outline:none}
-#pageLaporan .f4-analisis-donut-arc:hover,#pageLaporan .f4-analisis-donut-arc:focus-visible,#pageLaporan .f4-analisis-donut-arc.is-selected{stroke-width:27}
+#pageLaporan .f4-analisis-donut-arc{cursor:pointer;transition:opacity .15s;outline:none}
+#pageLaporan .f4-analisis-donut-arc:hover,#pageLaporan .f4-analisis-donut-arc:focus-visible,#pageLaporan .f4-analisis-donut-arc.is-selected{opacity:.78}
 #pageLaporan .f4-analisis-donut-arc:focus-visible{filter:drop-shadow(0 0 3px var(--f4-bank-primary,#2451B8))}
-#pageLaporan .f4-analisis-donut-center{position:absolute;left:25%;right:25%;top:26%;bottom:26%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;pointer-events:none;text-align:center;min-width:0}
-#pageLaporan .f4-analisis-donut-center strong{font-size:var(--f4-report-subtitle);line-height:1.1;color:var(--f4-bank-ink);font-weight:800;overflow-wrap:anywhere}
-#pageLaporan .f4-analisis-donut-center small{font-size:var(--f4-report-small);line-height:1.2;color:var(--f4-bank-muted);max-width:100%;overflow-wrap:anywhere}
+#pageLaporan .f4-analisis-donut-center{position:absolute;left:13%;right:13%;top:13%;bottom:13%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;pointer-events:none;text-align:center;min-width:0}
+#pageLaporan .f4-analisis-donut-center strong{font-size:18px;line-height:1.1;color:var(--f4-bank-ink);font-weight:800;overflow-wrap:anywhere}
+#pageLaporan .f4-analisis-donut-center small{font-size:11px;line-height:1.2;color:var(--f4-bank-muted);max-width:100%;overflow-wrap:anywhere}
 #pageLaporan .f4-analisis-type-scroll{min-height:0;min-width:0;max-height:220px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-self:stretch}
 #pageLaporan .f4-analisis-type-scroll::-webkit-scrollbar{display:none}
 #pageLaporan .f4-analisis-type-scroll:focus-visible{outline:2px solid var(--f4-bank-primary,#2451B8);outline-offset:-2px}
@@ -4061,8 +4061,13 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 #pageLaporan .f4-analisis-person-value{align-self:center;font-size:var(--f4-report-body);white-space:nowrap;font-variant-numeric:tabular-nums}
 #pageLaporan .f4-analisis-person-progress{grid-column:2/4;grid-row:2;align-self:end;height:4px;overflow:hidden;border-radius:99px;background:#e5edff}
 #pageLaporan .f4-analisis-person-progress div{height:100%;border-radius:99px;background:var(--f4-bank-primary,#2451B8)}
-#pageLaporan .f4-analisis-detail-list{flex:0 1 auto;min-height:0;max-height:360px;overflow-y:auto;scrollbar-width:none}
-#pageLaporan .f4-analisis-detail-list::-webkit-scrollbar{display:none}
+#pageLaporan .f4-analisis-detail-list{flex:none;min-height:0;overflow:visible}
+#pageLaporan .f4-analisis-detail-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;color:var(--f4-bank-muted);font-size:12px}
+#pageLaporan .f4-analisis-detail-pager[hidden]{display:none}
+#pageLaporan .f4-analisis-detail-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#pageLaporan .f4-analisis-detail-button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--f4-bank-line);border-radius:8px;background:#fff;color:var(--f4-bank-primary)}
+#pageLaporan .f4-analisis-detail-button:disabled{opacity:.38;cursor:default}
+#pageLaporan .f4-analisis-detail-page{font-weight:650;font-variant-numeric:tabular-nums}
 #pageLaporan .f4-analisis-record{border-bottom:1px solid var(--f4-bank-line)}
 #pageLaporan .f4-analisis-record-summary{box-sizing:border-box;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:58px;padding:9px 4px;color:var(--f4-bank-ink)}
 #pageLaporan .f4-analisis-record-summary::-webkit-details-marker{display:none}
@@ -4083,7 +4088,6 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
  #pageLaporan .f4-analisis-results>.f4-analisis-panel{grid-column:1/-1}
  #pageLaporan .f4-analisis-people,#pageLaporan .f4-analisis-detail{height:auto;overflow:visible}
  #pageLaporan .f4-analisis-people-list{flex:none;max-height:400px;overflow-y:auto;overscroll-behavior:contain}
- #pageLaporan .f4-analisis-detail-list{max-height:none;overflow:visible;flex:none}
  #pageLaporan .f4-analisis-mode-row>.f4-analisis-filter{width:100%}
 }
 @media(max-width:520px){
@@ -4113,8 +4117,8 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
  #pageLaporan .f4-analisis-trend-panel{height:auto}
  #pageLaporan .f4-analisis-types{height:auto;min-height:0}
  #pageLaporan .f4-analisis-type-layout{grid-template-columns:minmax(0,1fr);gap:8px;overflow:hidden}
- #pageLaporan .f4-analisis-donut-box{width:152px}
- #pageLaporan .f4-analisis-type-scroll{max-height:none;overflow:visible;align-self:auto}
+ #pageLaporan .f4-analisis-donut-box{width:170px}
+ #pageLaporan .f4-analisis-type-scroll{max-height:280px;overflow-y:auto;align-self:auto}
  #pageLaporan .f4-analisis-type-note{margin-top:4px}
  #pageLaporan .f4-analisis-person{gap:5px 7px;grid-template-columns:28px minmax(0,1fr) auto}
  #pageLaporan .f4-analisis-record-summary{gap:7px}

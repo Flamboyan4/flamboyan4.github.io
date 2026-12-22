@@ -182,16 +182,16 @@ function programPair(...metrics){const grid=el('div','rp-program-pair');grid.app
 function programDistribution(total){
  const box=el('div','rp-program-distribution');
  const parts=[['Untuk tabungan warga',total.hakWarga-(total.bankLossRp||0),'#159b69'],['Kas lingkungan',total.kasLorong,'#6550dd'],['Operasional',total.operasional,'#0e9dcc'],['Cadangan',total.cadangan,'#f4a622']];
- const sum=parts.reduce((a,p)=>a+p[1],0),circ=2*Math.PI*43;
+ const sum=parts.reduce((a,p)=>a+p[1],0),circ=2*Math.PI*50.3;
  const graph=el('div','rp-program-donut'),legend=el('div','rp-program-distribution-legend');
  let offset=0;
- let svg='<svg viewBox="0 0 116 116" role="img" aria-label="'+cashEsc(sum>0?'Diagram alokasi penerimaan penjualan':'Belum ada penerimaan penjualan')+'" xmlns="http://www.w3.org/2000/svg"><circle cx="58" cy="58" r="43" fill="none" stroke="#e8ebf1" stroke-width="15"/>';
+ let svg='<svg viewBox="0 0 116 116" role="img" aria-label="'+cashEsc(sum>0?'Diagram alokasi penerimaan penjualan':'Belum ada penerimaan penjualan')+'" xmlns="http://www.w3.org/2000/svg"><circle cx="58" cy="58" r="50.3" fill="none" stroke="#e8ebf1" stroke-width="13"/>';
  for(const [label,value,color] of parts){
-  if(sum>0&&value>0){const length=circ*value/sum;svg+='<circle cx="58" cy="58" r="43" fill="none" stroke="'+color+'" stroke-width="15" stroke-dasharray="'+length+' '+(circ-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 58 58)"><title>'+cashEsc(label+' '+money(value))+'</title></circle>';offset+=length}
+  if(sum>0&&value>0){const length=circ*value/sum;svg+='<circle cx="58" cy="58" r="50.3" fill="none" stroke="'+color+'" stroke-width="13" stroke-dasharray="'+length+' '+(circ-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 58 58)"><title>'+cashEsc(label+' '+money(value))+'</title></circle>';offset+=length}
   const row=el('div','rp-program-distribution-row'),dot=el('span','rp-finance-dot'),info=el('div');dot.style.backgroundColor=color;info.append(el('span','',label),el('small','',sum>0?(value/sum*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—'));row.append(dot,info,el('strong','',money(value)));legend.append(row)
  }
  graph.innerHTML=svg+'</svg>';
- const center=el('div','rp-program-donut-center');center.append(el('small','','Penerimaan'),el('strong','',cashCompact(sum)));graph.append(center);box.append(graph,legend);
+ const center=el('div','rp-program-donut-center');center.append(el('strong','',cashCompact(sum)),el('small','','Penerimaan'));graph.append(center);box.append(graph,legend);
  return box;
 }
 function cashChart(title,buckets,line,year,month){
@@ -233,13 +233,13 @@ function cashComposition(stats){
  const colors=['#6550dd','#16a36a','#09a6cf','#f4a622','#e65462','#3483dc','#8b56bb'];
  const wrap=el('div','rp-finance-composition'),graph=el('div','rp-finance-donut'),legend=el('div','rp-finance-category-list');
  const categories=stats.categories.length>6?[...stats.categories.slice(0,6),['Lainnya',stats.categories.slice(6).reduce((sum,c)=>sum+c[1],0)]]:stats.categories;
- const C=2*Math.PI*43;let offset=0;
- let svg='<svg viewBox="0 0 116 116" role="img" aria-label="Komposisi pengeluaran" xmlns="http://www.w3.org/2000/svg"><circle cx="58" cy="58" r="43" fill="none" stroke="#edf0f5" stroke-width="16"/>';
+ const C=2*Math.PI*50.3;let offset=0;
+ let svg='<svg viewBox="0 0 116 116" role="img" aria-label="Komposisi pengeluaran" xmlns="http://www.w3.org/2000/svg"><circle cx="58" cy="58" r="50.3" fill="none" stroke="#edf0f5" stroke-width="13"/>';
  categories.forEach(([name,value],i)=>{const length=value/stats.outgoing*C;
-  svg+='<circle cx="58" cy="58" r="43" fill="none" stroke="'+colors[i]+'" stroke-width="16" stroke-dasharray="'+length+' '+(C-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 58 58)"><title>'+cashEsc(name+' '+money(value))+'</title></circle>';offset+=length;
+  svg+='<circle cx="58" cy="58" r="50.3" fill="none" stroke="'+colors[i]+'" stroke-width="13" stroke-dasharray="'+length+' '+(C-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 58 58)"><title>'+cashEsc(name+' '+money(value))+'</title></circle>';offset+=length;
   const row=el('div','rp-finance-category'),dot=el('span','rp-finance-dot'),info=el('div'),amount=el('strong','',money(value));dot.style.backgroundColor=colors[i];info.append(el('span','',name),el('small','',(100*value/stats.outgoing).toLocaleString('id-ID',{maximumFractionDigits:1})+'%'));row.append(dot,info,amount);legend.append(row);
  });
- graph.innerHTML=svg+'<text x="58" y="54" text-anchor="middle" fill="#64748b" font-size="9">Total keluar</text><text x="58" y="68" text-anchor="middle" fill="#27334d" font-size="12" font-weight="700">'+cashEsc(cashCompact(stats.outgoing))+'</text></svg>';
+ graph.innerHTML=svg+'<text x="58" y="54" text-anchor="middle" fill="#27334d" font-size="12" font-weight="750">'+cashEsc(cashCompact(stats.outgoing))+'</text><text x="58" y="68" text-anchor="middle" fill="#64748b" font-size="9">Total keluar</text></svg>';
  wrap.append(graph,legend);card.append(wrap);return card;
 }
 function cashExport(stats,period){
