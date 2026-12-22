@@ -139,7 +139,7 @@ async function recon(_token,batchId){
  const unpaid=__f4.globals.Math.max(0,gross-received);
  const warnings=[];
  if(unpaid)warnings.push('Pembayaran lapak belum lunas ('+unpaid.toLocaleString('id-ID')+' rupiah).');
- if(p.ready===false||p.siap===false||p.canConfirm===false)warnings.push('Pemeriksaan server belum mengizinkan pengesahan.');
+ if(p.ready===false||p.siap===false||p.canConfirm===false)warnings.push(p.unfundedRp>0?'Kas Bank kurang Rp '+Number(p.unfundedRp).toLocaleString('id-ID')+' untuk menutup selisih. Tabungan warga tetap utuh.':'Pemeriksaan server belum mengizinkan konfirmasi.');
  if(received>gross)warnings.push('Uang diterima melebihi nilai penjualan. Periksa nota lapak.');
  const ready=warnings.length===0;
  return {batch:batchId,saleId:p.saleId,siap:ready,siapDiperiksa:ready,peringatan:warnings,
@@ -147,7 +147,7 @@ async function recon(_token,batchId){
    selisihKg:p.v3?(0,__f4.globals.Number)(p.weightDifferenceGrams||0)/1000:beratSetoran-beratLapak,stokSisaKg:(0,__f4.globals.Number)(p.remainingStockGrams||0)/1000,metode:p.method||"percentage",hasWeightDifference:!!p.hasWeightDifference,
    weightDifferenceGrams:(0,__f4.globals.Number)(p.weightDifferenceGrams||0),
    estimasiWarga:p.citizenRightsRp,diterima:received,bruto:gross,
-   selisihPenerimaan:gross-received,marginBank:p.environmentRp,marginSementara:p.environmentRp,
+   selisihPenerimaan:gross-received,marginBank:p.environmentRp,marginSementara:p.environmentRp,bankLossRp:Number(p.lossRp||0),operationCoverRp:Number(p.operationCoverRp||0),reserveCoverRp:Number(p.reserveCoverRp||0),
    wargaPercent:p.wargaPercent,lingkunganPercent:p.lingkunganPercent,belumLunas:unpaid>0?1:0};
 }
 async function confirm(_token,p){
@@ -158,7 +158,7 @@ async function confirm(_token,p){
  if(v.hasWeightDifference&&(0,__f4.globals.String)(p.alasanSelisihBerat||'').trim().length<5)throw (0,__f4.globals.Error)('Jelaskan selisih timbang minimal 5 karakter sebelum mengesahkan.');
  const reserveRp=(0,__f4.globals.Number)(p.cadangan),neighborhoodRp=(0,__f4.globals.Number)(p.kasLorong),operationRp=(0,__f4.globals.Number)(p.operasional);
  if(![reserveRp,neighborhoodRp,operationRp].every(x=>__f4.globals.Number.isSafeInteger(x)&&x>=0)||reserveRp+neighborhoodRp+operationRp!==v.marginBank)throw (0,__f4.globals.Error)('Alokasi hasil lingkungan belum sesuai.');
- const r=await api('/api/admin/reconciliation/confirm',{batchId,saleId:v.saleId,reserveRp,neighborhoodRp,operationRp,expectedWargaPercent:v.wargaPercent,note:(0,__f4.globals.String)(p.alasanSelisihBerat||'').slice(0,300)});
+ const r=await api('/api/admin/reconciliation/confirm',{batchId,saleId:v.saleId,reserveRp,neighborhoodRp,operationRp,expectedCitizenRightsRp:v.estimasiWarga,note:(0,__f4.globals.String)(p.alasanSelisihBerat||'').slice(0,300)});
  return {batch:batchId,hakWarga:r.citizenRightsRp,marginBank:v.marginBank,status:r.status,duplicate:!!r.duplicate};
 }
 async function stableUuid(nonce){

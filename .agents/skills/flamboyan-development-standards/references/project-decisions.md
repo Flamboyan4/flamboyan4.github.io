@@ -220,6 +220,10 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 
 
 ## 22 Desember 2026 — Tabungan Bank Sampah
-- Berat tabungan adalah berat timbang saat setoran masuk. Tabungan tercatat saat timbang dengan tarif warga; pencairan tetap dibatasi saldo dari penjualan yang telah diterima dan dibukukan, dikurangi pengajuan aktif. Penyesuaian nilai saat penjualan mengikuti aturan harga/bagi hasil yang berlaku; jurnal kas tetap terpisah.
+- Berat tabungan adalah berat timbang saat setoran masuk. Tabungan tercatat saat timbang dengan tarif warga; pencairan tetap dibatasi saldo dari penjualan yang telah diterima dan dibukukan, dikurangi pengajuan aktif. Penyesuaian hanya karena perubahan daftar tarif untuk stok belum terjual; jurnal kas tetap terpisah.
 - Pada HP, urutan Tabungan: kartu saldo total, akses cepat (E-statement satu baris), perkembangan setoran, setoran terakhir, total setoran per jenis, aktivitas terakhir. Grafik anggota hanya menampilkan satu nilai atau berat tercatat per periode.
 - Resi Bank Sampah menggunakan biru Flamboyan 4, tampilan penuh HP, aksi Bagikan Resi dan Unduh JPG seperti Pembukuan. Setiap jenis sampah menggunakan warna tetap dari F4WasteColor, sama untuk semua akun dan diagram.
+
+## 22 Desember 2026 — Tarif tabungan warga (menggantikan bagi hasil)
+- Saldo tabungan = berat timbang × tarif warga dalam daftar harga. Tidak lagi memakai persentase hasil jual lapak. Tarif warga yang sudah tercatat tetap berlaku sampai diubah. Perubahan tarif efektif hanya memengaruhi stok belum terjual; tarif untuk bagian yang telah dijual dikunci, termasuk jika pelunasan lapak masih ditunggu.
+- Selisih berat/harga lapak menjadi tanggungan Bank Sampah, bukan pengurang saldo warga. Sisa stok tetap mengikuti tarif berjalan. Jika hasil jual kurang, dananya ditutup dari operasional lalu cadangan Bank; jika kas tersebut belum cukup, pencairan penjualan itu menunggu pendanaan tanpa mengurangi saldo warga. Tidak memakai kas warga lain atau kas lorong. Histori penjualan yang sudah selesai tetap utuh.

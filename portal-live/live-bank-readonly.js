@@ -240,6 +240,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    beratKg:number(x.beratGram)/1000,
    estimasiRp:number(x.estimasiRp),nilaiSahRp:x.nilaiSahRp==null?null:number(x.nilaiSahRp),
    pelepasanSaldo:Array.isArray(x.pelepasanSaldo)?x.pelepasanSaldo:null,
+   penyesuaianHarga:Array.isArray(x.penyesuaianHarga)?x.penyesuaianHarga:[],
    saldoTertahanRp:x.saldoTertahanRp==null?(x.status==='estimasi'?number(x.estimasiRp):0):number(x.saldoTertahanRp),
    saldoSetoranRp:x.saldoSetoranRp==null?(x.status==='estimasi'?number(x.estimasiRp):x.nilaiSahRp==null?null:number(x.nilaiSahRp)):number(x.saldoSetoranRp),
    status:x.status==='dibatalkan'?'Dibatalkan':x.status==='terkonfirmasi'?'Terkonfirmasi':'Estimasi',
@@ -267,10 +268,11 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    // Historical records without verified release data retain the actual
    // journal and add the currently locked portion, never guessing sale events.
    for(const d of deposits)if(d.status!=='Dibatalkan'){
-    const releases=d.pelepasanSaldo,verified=Array.isArray(releases)&&releases.every(x=>Number.isSafeInteger(x.amountRp)&&x.amountRp>=0&&x.tanggal>=d.tanggal)
-      &&releases.reduce((n,x)=>n+x.amountRp,0)===d.estimasiRp-d.saldoTertahanRp;
+    const releases=d.pelepasanSaldo,changes=d.penyesuaianHarga,verified=Array.isArray(releases)&&changes.every(x=>Number.isSafeInteger(x.amountRp)&&x.tanggal>=d.tanggal)&&releases.every(x=>Number.isSafeInteger(x.amountRp)&&x.amountRp>=0&&x.tanggal>=d.tanggal)
+      &&releases.reduce((n,x)=>n+x.amountRp,0)===d.estimasiRp+changes.reduce((n,x)=>n+x.amountRp,0)-d.saldoTertahanRp;
     const credit=verified?d.estimasiRp:d.saldoTertahanRp;
     if(credit>0)bookedHistory.push({id:'weigh:'+d.id,depositId:d.id,tanggal:d.tanggal,jenis:'Setoran sampah',kind:'setoran',kredit:credit,debit:0,koreksi:0});
+    if(verified)for(const change of changes)bookedHistory.push({id:"price:"+d.id+":"+change.tanggal,tanggal:change.tanggal,jenis:"Penyesuaian harga barang",kind:"koreksi",kredit:0,debit:0,koreksi:change.amountRp});
     if(verified)for(const release of releases){
      const source=bookedHistory.find(x=>x.kind==='kredit'&&x.tanggal===release.tanggal&&
        (release.saleId?x.referenceId.startsWith(release.saleId+':') : release.batchId&&x.batchId===release.batchId));
@@ -372,7 +374,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   beratTimbang:number(x.total_grams)/1000,
   beratSah:x.beratSahGram==null?null:number(x.beratSahGram)/1000,
   berat:x.status==='terkonfirmasi'?(x.beratSahGram==null?null:number(x.beratSahGram)/1000):number(x.total_grams)/1000,
-  estimasi:number(x.estimated_total_rp),
+  estimasiRp:number(x.estimated_total_rp),estimasi:number(x.saldoSetoranRp??x.estimated_total_rp),saldoTertahanRp:number(x.saldoTertahanRp??(x.status==="estimasi"?x.estimated_total_rp:0)),
   nilaiSahRp:x.nilaiSahRp==null?null:number(x.nilaiSahRp),
   status:x.status==='dibatalkan'?'Dibatalkan':x.status==='terkonfirmasi'?'Terkonfirmasi':'Estimasi',
   batchId:x.batch_id
@@ -432,7 +434,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    beratAwalKg:validDeposits.reduce((n,x)=>n+x.beratTimbang,0),
    beratBelumLengkap:weightPending,
    jumlahSetoran:validDeposits.length,
-   estimasiSetoranRp:validDeposits.filter(x=>x.status==='Estimasi').reduce((n,x)=>n+x.estimasi,0),
+   estimasiSetoranRp:validDeposits.reduce((n,x)=>n+x.saldoTertahanRp,0),
    hakWargaSahRp:validDeposits.filter(x=>x.status==='Terkonfirmasi'&&x.nilaiSahRp!==null).reduce((n,x)=>n+x.nilaiSahRp,0),
    jumlahPenjualan:confirmedSales.length,
    beratPenjualanKg:publicInfo?.overview?.confirmedSalesWeightKg==null?null:number(publicInfo.overview.confirmedSalesWeightKg),

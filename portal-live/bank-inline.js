@@ -5,34 +5,8 @@ window.F4PortalRuntime.define("/bank-sampah/index.html#inline-1",function(__f4){
 
 (()=>{
 'use strict';
-// Nama/rasio pada panduan selalu berasal dari aturan yang sama dengan pengesahan D1.
-const api='https://api.flamboyan4.web.id/api/public/bank-split';
-let inFlight=null;
-async function refresh(){
- const member=__f4.globals.document.getElementById('f4BankSplitMember');
- const env=__f4.globals.document.getElementById('f4BankSplitEnvironment');
- if(!member||!env||inFlight)return inFlight;
- inFlight=(async()=>{
-  try{
-   const response=await (0,__f4.globals.fetch)(api,{credentials:'omit',cache:'no-store'});
-   const result=await response.json();
-   if(!response.ok||result.ok===false||
-      !__f4.globals.Number.isSafeInteger(result.wargaPercent)||result.wargaPercent<1||result.wargaPercent>99||
-      result.lingkunganPercent!==100-result.wargaPercent)throw (0,__f4.globals.Error)('Aturan belum tersedia.');
-   member.textContent=result.wargaPercent+'%';
-   env.textContent=result.lingkunganPercent+'%';
-   __f4.globals.document.getElementById('f4MemberFlow')?.setAttribute('data-warga-percent',(0,__f4.globals.String)(result.wargaPercent));
-  }catch(error){
-   member.textContent='—';env.textContent='—';
-   member.title='Persentase belum dapat dimuat';env.title='Persentase belum dapat dimuat';
-  }
- })();
- try{await inFlight}finally{inFlight=null}
-}
-__f4.globals.document.addEventListener('toggle',event=>{if(event.target?.id==='f4MemberFlow'&&event.target.open)refresh()},true);
-__f4.globals.document.addEventListener('visibilitychange',()=>{if(!__f4.globals.document.hidden)refresh()});
-__f4.window.addEventListener('pageshow',refresh);
-if(__f4.globals.document.readyState==='loading')__f4.globals.document.addEventListener('DOMContentLoaded',refresh);else refresh();
+// Panduan tabungan kini menggunakan daftar harga warga, bukan rasio hasil jual.
+
 })();
 
 });

@@ -302,7 +302,7 @@ __name(publicBank, "publicBank");
 // Ringkasan rupiah khusus akun login: hitung dari SELURUH jurnal sah,
 // bukan data riwayat yang dibatasi pagination atau estimasi timbang.
 async function authenticatedBankFinanceSummary(db) {
-  const [sales,savings,cash] = await Promise.all([
+  const [sales,savings,cash,pending] = await Promise.all([
     one(db,`SELECT COALESCE(SUM(s.amount_received_rp),0) AS total
       FROM waste_sales s
       JOIN waste_batches b ON b.id=s.batch_id AND b.status='disahkan'
@@ -313,16 +313,18 @@ async function authenticatedBankFinanceSummary(db) {
       COALESCE(SUM(cash_in_rp-cash_out_rp),0) AS total
       FROM waste_cash_ledger
       WHERE status='aktif' AND fund_position IN ('operasional','lingkungan','kas_lorong','cadangan')
-      GROUP BY fund_position`)
+      GROUP BY fund_position`),bankPendingValuation(db)
   ]);
   const totalPenjualanRp=Number(sales?.total ?? 0);
-  const totalTabunganWargaRp=Number(savings?.total ?? 0);
+  const saldoSiapCairRp=Number(savings?.total ?? 0);
+  const saldoMenungguPenjualanRp=[...pending.byMember.values()].reduce((n,x)=>n+x,0);
+  const totalTabunganWargaRp=saldoSiapCairRp+saldoMenungguPenjualanRp;
   const kasBankSampahRp=cash.reduce((total,row)=>total+Number(row.total),0);
   if(![totalPenjualanRp,totalTabunganWargaRp,kasBankSampahRp].every(Number.isSafeInteger) ||
       totalPenjualanRp<0 || totalTabunganWargaRp<0)
     return err('Saldo Bank Sampah perlu diperiksa sebelum ditampilkan.',409);
   return ok({
-    totalPenjualanRp,totalTabunganWargaRp,kasBankSampahRp,
+    totalPenjualanRp,totalTabunganWargaRp,kasBankSampahRp,saldoSiapCairRp,saldoMenungguPenjualanRp,
     source:'cloudflare-d1',readOnly:true,
     detail:'Penjualan sah, saldo bersih tabungan warga, dan saldo kas seluruh pos Bank Sampah di luar tabungan warga.'
   });
@@ -332,10 +334,11 @@ async function publicBankReport(db, url) {
   const month=periodFilter(url);
   // One row per confirmed batch. Avoid multiplying totals by joining deposit lines
   // to sale lines. Financial aggregates require an authenticated session.
-  const [sales,expenses,pending]=await Promise.all([
+  const [sales,expenses,valuation]=await Promise.all([
     list(db,`SELECT substr(s.sold_on,1,7) AS periode,COUNT(*) AS batch,
       COALESCE(SUM(a.received_rp),0) AS hasilPenjualan,
-      COALESCE(SUM(a.citizen_rights_rp),0) AS hakWarga,
+      COALESCE(SUM(a.citizen_rights_rp+COALESCE((SELECT SUM(c.cash_out_rp) FROM waste_cash_ledger c WHERE c.source_transaction_id=s.id AND c.status='aktif' AND c.id LIKE 'bank-loss:%'),0)),0) AS hakWarga,
+      COALESCE(SUM(COALESCE((SELECT SUM(c.cash_out_rp) FROM waste_cash_ledger c WHERE c.source_transaction_id=s.id AND c.status='aktif' AND c.id LIKE 'bank-loss:%'),0)),0) AS bankLossRp,
       COALESCE(SUM(a.reserve_rp),0) AS cadangan,
       COALESCE(SUM(a.neighborhood_rp),0) AS kasLorong,
       COALESCE(SUM(a.operation_rp),0) AS operasional,
@@ -348,44 +351,37 @@ async function publicBankReport(db, url) {
     list(db,`SELECT substr(incurred_on,1,7) AS periode,COALESCE(SUM(amount_rp),0) AS pengeluaran
       FROM waste_expenses WHERE status='lunas'
       GROUP BY substr(incurred_on,1,7) ORDER BY periode`),
-    list(db,`SELECT substr(d.deposited_on,1,7) AS periode,COUNT(*) AS pendingCount,
-      COALESCE(SUM(d.estimated_total_rp),0) AS pendingEstimateRp,
-      COALESCE(SUM(d.total_grams),0)/1000.0 AS pendingWeightKg
-      FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
-      WHERE d.status='estimasi' AND b.status IN ('draft','siap')
-      GROUP BY substr(d.deposited_on,1,7) ORDER BY periode`)
+    bankPendingValuation(db)
   ]);
   const byMonth=new Map();
   const ensure=m=>{
-    if(!byMonth.has(m))byMonth.set(m,{periode:m,batch:0,beratKg:0,hasilPenjualan:0,hakWarga:0,
+    if(!byMonth.has(m))byMonth.set(m,{periode:m,batch:0,beratKg:0,hasilPenjualan:0,hakWarga:0,bankLossRp:0,
       cadangan:0,kasLorong:0,operasional:0,pengeluaran:0,pendingCount:0,pendingEstimateRp:0,pendingWeightKg:0});
     return byMonth.get(m);
   };
   for(const r of sales){
     const row=ensure(r.periode);
-    for(const k of ['batch','beratKg','hasilPenjualan','hakWarga','cadangan','kasLorong','operasional'])
+    for(const k of ['batch','beratKg','hasilPenjualan','hakWarga','bankLossRp','cadangan','kasLorong','operasional'])
       row[k]=Number(r[k]||0);
     if(!Number.isSafeInteger(row.hasilPenjualan)||row.hasilPenjualan<0||
-      row.hakWarga+row.cadangan+row.kasLorong+row.operasional!==row.hasilPenjualan)
+      row.hakWarga+row.cadangan+row.kasLorong+row.operasional!==row.hasilPenjualan+row.bankLossRp)
       return err('Alokasi hasil penjualan memerlukan rekonsiliasi sebelum ditampilkan.',409);
   }
   for(const r of expenses)ensure(r.periode).pengeluaran=Number(r.pengeluaran||0);
-  for(const r of pending){
-    const row=ensure(r.periode);
-    row.pendingCount=Number(r.pendingCount||0);
-    row.pendingEstimateRp=Number(r.pendingEstimateRp||0);
-    row.pendingWeightKg=Number(r.pendingWeightKg||0);
-    if(!Number.isSafeInteger(row.pendingEstimateRp)||row.pendingEstimateRp<0)
-      return err('Estimasi setoran belum dapat diperiksa.',409);
+  const seenPending=new Set();
+  for(const line of valuation.byLine.values()){
+    const row=ensure(line.deposited_on.slice(0,7));
+    if(!seenPending.has(line.depositId)){seenPending.add(line.depositId);row.pendingCount++}
+    row.pendingEstimateRp+=line.held;
+    row.pendingWeightKg+=Number(line.grams)/1000;
   }
   const periodeTersedia=[...byMonth.keys()].sort().reverse();
   const bulanan=periodeTersedia.filter(m=>!month||m===month).map(m=>byMonth.get(m));
-  const summary={batch:0,beratKg:0,hasilPenjualan:0,hakWarga:0,cadangan:0,kasLorong:0,operasional:0,pengeluaran:0,pendingCount:0,pendingEstimateRp:0,pendingWeightKg:0};
+  const summary={batch:0,beratKg:0,hasilPenjualan:0,hakWarga:0,bankLossRp:0,cadangan:0,kasLorong:0,operasional:0,pengeluaran:0,pendingCount:0,pendingEstimateRp:0,pendingWeightKg:0};
   for(const row of bulanan)for(const key of Object.keys(summary))summary[key]+=row[key];
   // Grafik 7/30 hari: hanya agregat publik, tanpa anggota/ID transaksi.
   // Periode harian mengikuti tanggal WIB agar batas hari sama dengan tampilan warga.
-  const [dailySales,dailyPending]=await Promise.all([
-    list(db,`SELECT s.sold_on AS tanggal,
+  const dailySales=await list(db,`SELECT s.sold_on AS tanggal,
       COALESCE(SUM(a.received_rp),0) AS hasilPenjualan,
       COALESCE(SUM((SELECT COALESCE(SUM(l.grams),0)/1000.0
         FROM waste_sale_lines l WHERE l.sale_id=s.id)),0) AS beratKg
@@ -393,15 +389,7 @@ async function publicBankReport(db, url) {
       JOIN waste_batches b ON b.id=a.batch_id AND b.status='disahkan'
       JOIN waste_sales s ON s.batch_id=a.batch_id AND s.status='terkonfirmasi'
       WHERE s.sold_on BETWEEN date('now','+7 hours','-29 days') AND date('now','+7 hours')
-      GROUP BY s.sold_on ORDER BY s.sold_on`),
-    list(db,`SELECT d.deposited_on AS tanggal,
-      COALESCE(SUM(d.total_grams),0)/1000.0 AS pendingWeightKg,
-      COALESCE(SUM(d.estimated_total_rp),0) AS pendingEstimateRp
-      FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
-      WHERE d.status='estimasi' AND b.status IN ('draft','siap')
-        AND d.deposited_on BETWEEN date('now','+7 hours','-29 days') AND date('now','+7 hours')
-      GROUP BY d.deposited_on ORDER BY d.deposited_on`)
-  ]);
+      GROUP BY s.sold_on ORDER BY s.sold_on`);
   const dailyMap=new Map();
   const dailyRow=date=>{
     if(!dailyMap.has(date))dailyMap.set(date,{tanggal:date,beratKg:0,hasilPenjualan:0,pendingWeightKg:0,pendingEstimateRp:0});
@@ -412,10 +400,12 @@ async function publicBankReport(db, url) {
     row.beratKg=Number(entry.beratKg||0);
     row.hasilPenjualan=Number(entry.hasilPenjualan||0);
   }
-  for(const entry of dailyPending){
-    const row=dailyRow(String(entry.tanggal||''));
-    row.pendingWeightKg=Number(entry.pendingWeightKg||0);
-    row.pendingEstimateRp=Number(entry.pendingEstimateRp||0);
+  const now=new Date(Date.now()+7*3600000),recent=new Date(now.getTime()-29*86400000).toISOString().slice(0,10);
+  for(const line of valuation.byLine.values()){
+    if(line.deposited_on<recent||line.deposited_on>now.toISOString().slice(0,10))continue;
+    const row=dailyRow(line.deposited_on);
+    row.pendingWeightKg+=Number(line.grams)/1000;
+    row.pendingEstimateRp+=line.held;
   }
   const harian=[...dailyMap.values()].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
   if(harian.some(row=>!Number.isSafeInteger(row.hasilPenjualan)||!Number.isSafeInteger(row.pendingEstimateRp)||
@@ -423,7 +413,7 @@ async function publicBankReport(db, url) {
     return err('Rekap harian belum dapat diperiksa.',409);
   return ok({period:month||'semua',ringkasan:summary,bulanan,harian,periodeTersedia,
     readOnly:true,source:'cloudflare-d1',
-    notice:'Hasil jual hanya dari transaksi sah. Perkiraan menunggu disajikan terpisah dan tidak masuk saldo.'});
+    notice:'Tabungan warga berdasarkan daftar tarif. Hasil jual dan stok menunggu pencairan disajikan terpisah.'});
 }
 __name(publicBankReport, "publicBankReport");
 async function publicAlbum(db, id) {
@@ -481,22 +471,14 @@ async function adminBank(db, url) {
       FROM waste_sales s LEFT JOIN waste_sale_receipts r ON r.sale_id=s.id
       ORDER BY s.sold_on DESC,s.rowid DESC LIMIT ?`,
     ledger: `SELECT id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note FROM waste_savings_ledger ORDER BY transaction_on DESC,id DESC LIMIT ?`,
-    allocations: `SELECT a.id,a.batch_id,b.label AS batchLabel,b.status AS batchStatus,a.received_rp AS receivedRp,a.citizen_rights_rp AS citizenRightsRp,a.reserve_rp AS reserveRp,a.neighborhood_rp AS neighborhoodRp,a.operation_rp AS operationRp,a.adjustment_rp AS adjustmentRp,a.created_at FROM waste_allocations a JOIN waste_batches b ON b.id=a.batch_id WHERE b.status='disahkan' ORDER BY a.created_at DESC,a.id DESC LIMIT ?`,
+    allocations: `SELECT a.id,a.batch_id,b.label AS batchLabel,b.status AS batchStatus,a.received_rp AS receivedRp,a.citizen_rights_rp+COALESCE((SELECT SUM(c.cash_out_rp) FROM waste_cash_ledger c JOIN waste_sales s ON s.id=c.source_transaction_id WHERE s.batch_id=a.batch_id AND c.status='aktif' AND c.id LIKE 'bank-loss:%'),0) AS citizenRightsRp,a.reserve_rp AS reserveRp,a.neighborhood_rp AS neighborhoodRp,a.operation_rp AS operationRp,a.adjustment_rp AS adjustmentRp,a.created_at FROM waste_allocations a JOIN waste_batches b ON b.id=a.batch_id WHERE b.status='disahkan' ORDER BY a.created_at DESC,a.id DESC LIMIT ?`,
     savings: `WITH cash AS (
       SELECT member_id,SUM(CASE WHEN kind IN ('kredit','koreksi_kredit') THEN amount_rp ELSE -amount_rp END) AS balanceRp
       FROM waste_savings_ledger GROUP BY member_id
-    ), locked_parts AS (
-      SELECT d.member_id,SUM(d.estimated_total_rp) AS amountRp FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
-      WHERE d.status='estimasi' AND b.status!='dibatalkan' GROUP BY d.member_id
-      UNION ALL SELECT l.member_id,SUM(CAST((l.remaining_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER))
-      FROM bank_v3_inventory_lots l JOIN waste_deposit_lines dl ON dl.id=l.source_line_id JOIN waste_deposits d ON d.id=l.source_deposit_id
-      JOIN waste_batches b ON b.id=d.batch_id WHERE l.owner_kind='member' AND d.status='terkonfirmasi' AND b.status!='dibatalkan'
-      GROUP BY l.member_id
-    ), locked AS (SELECT member_id,SUM(amountRp) AS amountRp FROM locked_parts GROUP BY member_id)
-    SELECT m.id AS member_id,m.display_name AS memberName,h.house_code AS houseCode,COALESCE(c.balanceRp,0) AS balanceRp,
-      COALESCE(c.balanceRp,0)+COALESCE(l.amountRp,0) AS saldoTabunganRp,COALESCE(l.amountRp,0) AS saldoMenungguPenjualanRp
-    FROM members m LEFT JOIN households h ON h.id=m.household_id LEFT JOIN cash c ON c.member_id=m.id LEFT JOIN locked l ON l.member_id=m.id
-    WHERE c.member_id IS NOT NULL OR l.member_id IS NOT NULL ORDER BY m.display_name LIMIT ?`,
+    )
+    SELECT m.id AS member_id,m.display_name AS memberName,h.house_code AS houseCode,COALESCE(c.balanceRp,0) AS balanceRp
+    FROM members m LEFT JOIN households h ON h.id=m.household_id LEFT JOIN cash c ON c.member_id=m.id
+    WHERE c.member_id IS NOT NULL OR EXISTS(SELECT 1 FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id WHERE d.member_id=m.id AND d.status!='dibatalkan' AND b.status!='dibatalkan') ORDER BY m.display_name LIMIT ?`,
     expenses: `SELECT id,incurred_on,kind,budget_post,description,amount_rp,status,vendor FROM waste_expenses ORDER BY incurred_on DESC,id DESC LIMIT ?`,
     cash: `SELECT id,occurred_on,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note FROM waste_cash_ledger ORDER BY occurred_on DESC,id DESC LIMIT ?`,
     albums: `SELECT id,title,category,event_on,description,visibility,status FROM albums ORDER BY event_on DESC,id DESC LIMIT ?`,
@@ -505,6 +487,11 @@ async function adminBank(db, url) {
   };
   if (!tables[kind]) return null;
   const data=await list(db,tables[kind],[limit]);
+  if(kind==='savings'){
+    const pending=await bankPendingValuation(db);
+    return ok({data:data.map(x=>({...x,saldoMenungguPenjualanRp:pending.byMember.get(x.member_id)||0,
+      saldoTabunganRp:Number(x.balanceRp)+(pending.byMember.get(x.member_id)||0)})),limit});
+  }
   if(kind!=='deposits')return ok({data,limit});
   // Angka sah per setoran berasal dari kredit jurnal warga pada batch disahkan.
   // Untuk satu warga beberapa setoran: persis pembagian yang dipakai pada laporan pribadinya.
@@ -536,7 +523,21 @@ async function adminBank(db, url) {
       if(portions)for(const x of portions)actual.set(x.id,x.nilaiSahRp);
     }
   }
+  const pending=await bankPendingValuation(db);
+  // For v3, sold rights follow originating lots, including later partial sales.
+  if(data.length){
+    for(let offset=0;offset<data.length;offset+=80){
+    const chunk=data.slice(offset,offset+80),marks=chunk.map(()=>"?").join(",");
+    const amounts=await list(db,`SELECT l.source_deposit_id AS id,SUM(m.member_right_rp) AS amount
+      FROM bank_v3_inventory_lots l JOIN bank_v3_inventory_movements m ON m.lot_id=l.id
+      JOIN waste_sales s ON s.id=m.sale_id AND s.status='terkonfirmasi'
+      WHERE l.source_deposit_id IN (${marks}) GROUP BY l.source_deposit_id`,chunk.map(x=>x.id));
+    for(const x of amounts)actual.set(x.id,Number(x.amount));
+    }
+  }
   return ok({data:data.map(d=>({...d,
+    saldoTertahanRp:pending.byDeposit.get(d.id)||0,
+    saldoSetoranRp:(actual.get(d.id)||0)+(pending.byDeposit.get(d.id)||0),
     nilaiSahRp:actual.has(d.id)?actual.get(d.id):null,
     beratSahGram:confirmedGrams.byDeposit.has(d.id)?confirmedGrams.byDeposit.get(d.id):null
   })),limit});
@@ -7027,6 +7028,150 @@ async function f4ConfirmedDepositGrams(db,batchIds){
   return {byDeposit,byLine};
 }
 __name(f4ConfirmedDepositGrams,"f4ConfirmedDepositGrams");
+
+// Resident prices are independent of lapak proceeds. Only unprocessed stock
+// floats with the catalogue. The original weighing and settled journal are immutable.
+const BANK_RESIDENT_PRICE_START="2026-12-22";
+function bankPriceAmount(grams,rate){
+ const value=Number((BigInt(grams)*BigInt(rate)+500n)/1000n);
+ if(!Number.isSafeInteger(value)||value<0)throw Error("Nilai tarif warga tidak valid.");
+ return value;
+}
+function bankStockSplit(source,actual,unsold){
+ const sold=bankV3Distribute(actual,source.map(x=>({id:x.id,weight:Number(x.remaining_grams)})),"weight");
+ const residual=source.map(x=>({id:x.id,weight:Number(x.remaining_grams)-sold.get(x.id)}));
+ return {sold,stock:bankV3Distribute(unsold,residual,"weight")};
+}
+async function bankPendingValuation(db,memberId=null){
+ const rows=await list(db,`SELECT dl.id AS lineId,d.id AS depositId,d.member_id AS memberId,d.status,d.deposited_on,
+   dl.waste_item_id AS itemId,dl.grams AS originalGrams,dl.citizen_rate_rp_per_kg AS initialRate,
+   CASE WHEN d.status='estimasi' THEN dl.grams ELSE COALESCE(l.remaining_grams,0) END AS grams,
+   l.id AS lotId,l.reserved_batch_id,
+   s.id AS legacySaleId,s.sold_on AS legacySaleOn,
+   COALESCE((SELECT p.citizen_rate_rp_per_kg FROM waste_prices p WHERE p.waste_item_id=dl.waste_item_id
+     AND p.effective_from<=date('now','+7 hours') ORDER BY p.effective_from DESC,p.id DESC LIMIT 1),dl.citizen_rate_rp_per_kg) AS rate,
+   COALESCE((SELECT p.citizen_rate_rp_per_kg FROM waste_prices p WHERE p.waste_item_id=dl.waste_item_id
+     AND p.effective_from<=s.sold_on ORDER BY p.effective_from DESC,p.id DESC LIMIT 1),dl.citizen_rate_rp_per_kg) AS legacyRate
+  FROM waste_deposit_lines dl JOIN waste_deposits d ON d.id=dl.deposit_id JOIN waste_batches b ON b.id=d.batch_id
+  LEFT JOIN bank_v3_inventory_lots l ON l.source_line_id=dl.id
+  LEFT JOIN waste_sales s ON s.batch_id=d.batch_id AND s.status='draft'
+    AND NOT EXISTS(SELECT 1 FROM bank_v3_batches vb WHERE vb.batch_id=s.batch_id)
+  WHERE b.status!='dibatalkan' AND (d.status='estimasi' OR (d.status='terkonfirmasi' AND l.remaining_grams>0))
+    ${memberId===null?"":" AND d.member_id=?"}`,memberId===null?[]:[memberId]);
+ // A draft may contain bank-owned lots and lots belonging to OTHER members.
+ // Allocate its residual grams over the entire reserved pool before filtering.
+ const drafts=await list(db,`SELECT l.id,l.waste_item_id,l.remaining_grams,s.id AS saleId,s.sold_on,
+   sl.grams AS actual,COALESCE(u.unsold_grams,0) AS unsold,
+   COALESCE(u.price_snapshot_rp_per_kg,(SELECT p.citizen_rate_rp_per_kg FROM waste_prices p
+        WHERE p.waste_item_id=l.waste_item_id AND p.effective_from<=s.sold_on ORDER BY p.effective_from DESC,p.id DESC LIMIT 1)) AS rate
+   FROM bank_v3_inventory_lots l JOIN bank_v3_batches vb ON vb.batch_id=l.reserved_batch_id
+   JOIN waste_sales s ON s.id=vb.sale_id AND s.status='draft'
+   LEFT JOIN waste_sale_lines sl ON sl.sale_id=s.id AND sl.waste_item_id=l.waste_item_id
+   LEFT JOIN bank_v3_sale_unsold u ON u.sale_id=s.id AND u.waste_item_id=l.waste_item_id
+   WHERE l.remaining_grams>0`,[]);
+ const groups=new Map(),frozen=new Map();
+ for(const row of drafts){const key=row.saleId+"|"+row.waste_item_id;const g=groups.get(key)||[];g.push(row);groups.set(key,g)}
+ for(const g of groups.values()){
+  const line=g[0];if(line.actual==null)continue;
+  const {stock}=bankStockSplit(g,Number(line.actual),Number(line.unsold));
+  for(const lot of g)frozen.set(lot.id,{grams:Number(lot.remaining_grams)-stock.get(lot.id),
+   on:line.sold_on,rate:line.rate,stock:stock.get(lot.id)});
+ }
+ const byDeposit=new Map(),byMember=new Map(),byLine=new Map();
+ for(const row of rows){
+  const grams=Number(row.grams),draft=frozen.get(row.lotId)||
+   (row.legacySaleId?{grams,on:row.legacySaleOn,rate:row.legacyRate,stock:0}:null);
+  const rate=Number(row.rate);
+  const held=draft?bankPriceAmount(grams,Number(draft.rate??row.initialRate))-bankPriceAmount(draft.stock,Number(draft.rate??row.initialRate))
+     +bankPriceAmount(draft.stock,rate):bankPriceAmount(grams,rate);
+  byDeposit.set(row.depositId,(byDeposit.get(row.depositId)||0)+held);
+  byMember.set(row.memberId,(byMember.get(row.memberId)||0)+held);
+  byLine.set(row.lineId,{...row,held,draft});
+ }
+ return {byDeposit,byMember,byLine};
+}
+// Build the booked balance history from actual effective-dated price changes
+// and inventory releases. Old completed sales retain original proof and credit.
+async function bankResidentTimeline(db,lines,depositRows,pending){
+ const ids=depositRows.map(d=>d.id),byDeposit=new Map(),changes=new Map();
+ if(!ids.length)return {byDeposit,changes};
+ const marks=ids.map(()=>"?").join(",");
+ const [prices,movements,legacyNew]=await Promise.all([
+  list(db,"SELECT waste_item_id,effective_from,citizen_rate_rp_per_kg FROM waste_prices WHERE effective_from<=date('now','+7 hours') ORDER BY effective_from,id",[]),
+  list(db,`SELECT l.source_line_id AS lineId,l.source_deposit_id AS depositId,s.id AS saleId,s.sold_on AS tanggal,
+    m.allocated_grams,m.stock_grams,m.member_right_rp,u.price_snapshot_rp_per_kg AS snapshot,sett.method,sett.settled_at
+    FROM bank_v3_inventory_lots l JOIN bank_v3_inventory_movements m ON m.lot_id=l.id
+    JOIN waste_sales s ON s.id=m.sale_id AND s.status='terkonfirmasi'
+    LEFT JOIN bank_v3_sale_unsold u ON u.sale_id=s.id AND u.waste_item_id=l.waste_item_id
+    LEFT JOIN bank_v3_settlements sett ON sett.sale_id=s.id
+    WHERE l.source_deposit_id IN (${marks}) ORDER BY s.sold_on,s.id`,ids),
+  list(db,`SELECT DISTINCT d.id FROM waste_deposits d JOIN waste_savings_ledger k ON k.batch_id=d.batch_id AND k.member_id=d.member_id
+    WHERE d.id IN (${marks}) AND k.kind='kredit' AND k.note='Pelepasan tabungan berdasarkan daftar harga warga'`,ids)
+ ]);
+ const catalog=new Map(),history=new Map(),deposits=new Map(depositRows.map(d=>[d.id,d])),legacyFixed=new Set(legacyNew.map(x=>x.id));
+ for(const row of prices){const g=catalog.get(row.waste_item_id)||[];g.push(row);catalog.set(row.waste_item_id,g)}
+ for(const row of movements){const g=history.get(row.lineId)||[];g.push(row);history.set(row.lineId,g)}
+ const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ const addChange=(id,date,amount)=>{
+  if(!amount)return;
+  const g=changes.get(id)||new Map();g.set(date,(g.get(date)||0)+amount);changes.set(id,g);
+ };
+ const addRelease=(id,date,saleId,batchId,amount)=>{
+  const g=byDeposit.get(id)||new Map(),key=saleId||batchId;
+  const row=g.get(key)||{tanggal:date,...(saleId?{saleId}:{batchId}),amountRp:0};
+  row.amountRp+=amount;g.set(key,row);byDeposit.set(id,g);
+ };
+ for(const l of lines){
+  const d=deposits.get(l.deposit_id);if(!d)continue;
+  const pendingLine=pending.byLine.get(l.line_id),moves=history.get(l.line_id)||[];
+  // Legacy confirmed deposits without inventory movements: original journal is
+  // already final and contains any old percentage-based difference.
+  if(d.status==="terkonfirmasi"&&!moves.length&&!pendingLine&&!legacyFixed.has(d.id)){
+   if(d.sold_on)addRelease(d.id,d.sold_on,null,d.batch_id,Number(l.estimated_rp));
+   continue;
+  }
+  let grams=Number(l.grams),rate=Number(l.citizen_rate_rp_per_kg),held=Number(l.estimated_rp);
+  const events=[],rows=catalog.get(l.waste_item_id)||[],start=d.deposited_on>BANK_RESIDENT_PRICE_START?d.deposited_on:BANK_RESIDENT_PRICE_START;
+  const initial=rows.filter(x=>x.effective_from<=start).at(-1);
+  if(initial&&start<=today)events.push({on:start,kind:"price",rate:Number(initial.citizen_rate_rp_per_kg)});
+  for(const price of rows.filter(x=>x.effective_from>start))events.push({on:price.effective_from,kind:"price",rate:Number(price.citizen_rate_rp_per_kg)});
+  for(const move of moves)events.push({on:move.tanggal,kind:"sold",move});
+  if(legacyFixed.has(d.id)&&!moves.length&&!pendingLine&&d.sold_on){
+   const price=rows.filter(x=>x.effective_from<=d.sold_on).at(-1);
+   events.push({on:d.sold_on,kind:"sold",move:{stock_grams:0,snapshot:price?.citizen_rate_rp_per_kg??rate,settled_at:BANK_RESIDENT_PRICE_START,batchId:d.batch_id}});
+  }
+  if(pendingLine?.draft)events.push({on:pendingLine.draft.on,kind:"draft",draft:pendingLine.draft});
+  // Price events precede sales on the same effective date. A draft event
+  // removes frozen quantities from subsequent repricing but not from balance.
+  events.sort((a,b)=>a.on.localeCompare(b.on)||(a.kind==="price"?-1:0)-(b.kind==="price"?-1:0));
+  let frozen=0;
+  for(const event of events){
+   if(event.kind==="price"){
+    const newHeld=bankPriceAmount(grams,event.rate);
+    addChange(d.id,event.on,newHeld-held);held=newHeld;rate=event.rate;
+   }else{
+    const move=event.move,draft=event.draft;
+    const stock=Number(move?move.stock_grams:draft.stock);
+    if(stock>grams)throw Error("Sisa stok tidak konsisten.");
+    // Historical settlements before the new rule keep their original basis.
+    const snapshot=move?(String(move.settled_at||"").slice(0,10)>=BANK_RESIDENT_PRICE_START?move.snapshot:null):draft.rate;
+    const left=bankPriceAmount(stock,rate);
+    let released=held-left;
+    if(snapshot!=null&&Number(snapshot)!==rate){
+     const frozenValue=bankPriceAmount(grams,Number(snapshot))-bankPriceAmount(stock,Number(snapshot));
+     addChange(d.id,event.on,frozenValue-released);released=frozenValue;
+    }
+    if(move)addRelease(d.id,event.on,move.saleId,move.batchId||null,released);
+    else frozen+=released;
+    grams=stock;held=left;
+   }
+  }
+  // depositReleases verifies the timeline against the shared live balance.
+
+ }
+ return {byDeposit,changes};
+}
+
 async function ownSavings(db, memberId) {
   const [balance, deposits, details, ledger] = await Promise.all([
     db.prepare(`SELECT COALESCE(SUM(CASE WHEN kind IN ('kredit','koreksi_kredit')
@@ -7043,7 +7188,7 @@ async function ownSavings(db, memberId) {
       FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
       WHERE d.member_id=? AND d.status!='dibatalkan' AND b.status!='dibatalkan'
       ORDER BY d.deposited_on DESC,d.id DESC LIMIT 61`).bind(memberId).all(),
-    db.prepare(`SELECT l.id AS line_id,l.deposit_id,i.name AS item_name,l.grams,l.citizen_rate_rp_per_kg,l.estimated_rp
+    db.prepare(`SELECT l.id AS line_id,l.deposit_id,l.waste_item_id,i.name AS item_name,l.grams,l.citizen_rate_rp_per_kg,l.estimated_rp
       FROM waste_deposit_lines l JOIN waste_deposits d ON d.id=l.deposit_id
       JOIN waste_batches b ON b.id=d.batch_id JOIN waste_items i ON i.id=l.waste_item_id
       WHERE d.member_id=? AND d.status!='dibatalkan' AND b.status!='dibatalkan'
@@ -7100,44 +7245,18 @@ async function ownSavings(db, memberId) {
   }
   // Tabungan warga is booked on weighing; only money backed by sales is
   // withdrawable. Keep both balances independent of the cash journal.
-  const pendingRows=await list(db,`SELECT d.id AS depositId,d.estimated_total_rp AS amountRp
-    FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
-    WHERE d.member_id=? AND d.status='estimasi' AND b.status!='dibatalkan'
-    UNION ALL SELECT d.id AS depositId,COALESCE(SUM(CAST((l.remaining_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER)),0) AS amountRp
-    FROM bank_v3_inventory_lots l JOIN waste_deposit_lines dl ON dl.id=l.source_line_id
-    JOIN waste_deposits d ON d.id=l.source_deposit_id JOIN waste_batches b ON b.id=d.batch_id
-    WHERE l.owner_kind='member' AND l.member_id=? AND d.status='terkonfirmasi' AND b.status!='dibatalkan'
-    GROUP BY d.id`,[memberId,memberId]);
-  const pendingByDeposit=new Map(pendingRows.map(x=>[x.depositId,Number(x.amountRp)]));
-  const locked=[...pendingByDeposit.values()].reduce((n,x)=>n+x,0);
+  const pending=await bankPendingValuation(db,memberId);
+  const pendingByDeposit=pending.byDeposit;
+  const locked=pending.byMember.get(memberId)||0;
   const cashBalance=Number(balance?.available_rp||0);
-  // Derive the chronological release of weighing credits from immutable
-  // stock movements. A partial sale releases only consumed grams (including
-  // documented weighing loss); residual stock retains its original rate.
-  const releaseByDeposit=new Map();
-  if(v3Ids.length){
-   const marks=v3Ids.map(()=>'?').join(',');
-   const releases=await list(db,`SELECT l.source_deposit_id AS depositId,s.id AS saleId,s.sold_on AS tanggal,
-     SUM(CASE WHEN m.allocated_grams=l.initial_grams THEN dl.estimated_rp
-        ELSE CAST((m.allocated_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER) END
-        -CAST((m.stock_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER)) AS amountRp
-     FROM bank_v3_inventory_lots l JOIN bank_v3_inventory_movements m ON m.lot_id=l.id
-     JOIN waste_deposit_lines dl ON dl.id=l.source_line_id JOIN waste_sales s ON s.id=m.sale_id
-     WHERE l.owner_kind='member' AND s.status='terkonfirmasi' AND l.source_deposit_id IN (${marks})
-     GROUP BY l.source_deposit_id,s.id,s.sold_on ORDER BY s.sold_on,s.id`,v3Ids);
-   for(const row of releases){
-    const group=releaseByDeposit.get(row.depositId)||[];
-    group.push({saleId:row.saleId,tanggal:row.tanggal,amountRp:Number(row.amountRp)});
-    releaseByDeposit.set(row.depositId,group);
-   }
-  }
+  const timeline=await bankResidentTimeline(db,(details.results||[]).slice(0,300),shownDeposits,pending);
+  function priceChanges(d){return [...(timeline.changes.get(d.id)||new Map())].filter(([,amount])=>amount).map(([tanggal,amountRp])=>({tanggal,amountRp}));}
   function depositReleases(d){
-   const initial=Number(d.estimated_total_rp),left=pendingByDeposit.get(d.id)||0;
-   if(d.status==='estimasi')return [];
-   if(!v3Remaining.has(d.id))return d.sold_on?[{batchId:d.batch_id,tanggal:d.sold_on,amountRp:initial}]:null;
-   const rows=releaseByDeposit.get(d.id)||[];
+   const rows=[...(timeline.byDeposit.get(d.id)||new Map()).values()];
+   const adjusted=Number(d.estimated_total_rp)+priceChanges(d).reduce((n,x)=>n+x.amountRp,0);
+   const left=pendingByDeposit.get(d.id)||0;
    return rows.every(r=>Number.isSafeInteger(r.amountRp)&&r.amountRp>=0&&r.tanggal>=d.deposited_on)
-    &&rows.reduce((n,r)=>n+r.amountRp,0)===initial-left?rows:null;
+    &&rows.reduce((n,r)=>n+r.amountRp,0)===adjusted-left?rows:null;
   }
   const hasMoreDeposits=(deposits.results||[]).length>60;
   const hasMoreDetails=(details.results||[]).length>300;
@@ -7156,7 +7275,8 @@ async function ownSavings(db, memberId) {
     estimasiRp: d.estimated_total_rp,
     saldoTertahanRp: pendingByDeposit.get(d.id)||0,
     pelepasanSaldo:depositReleases(d),
-    saldoSetoranRp: d.status==="estimasi"?Number(d.estimated_total_rp):actualByDeposit.has(d.id)?actualByDeposit.get(d.id)+(pendingByDeposit.get(d.id)||0):null,
+    penyesuaianHarga:priceChanges(d),
+    saldoSetoranRp: d.status==="estimasi"?(pendingByDeposit.get(d.id)||0):actualByDeposit.has(d.id)?actualByDeposit.get(d.id)+(pendingByDeposit.get(d.id)||0):null,
     // Null berarti belum ada nominal jual sah yang bisa dibuktikan dari jurnal.
     nilaiSahRp: actualByDeposit.has(d.id)?actualByDeposit.get(d.id):null,
     rincian: limitedDetails.filter((l) => l.deposit_id === d.id).map((l) => ({
@@ -7380,7 +7500,7 @@ function validatedSalePayload(input) {
   if (!input || typeof input !== "object") throw Error("Input tidak valid");
   if (typeof input.requestId !== "string" || !/^[a-f0-9-]{36}$/i.test(input.requestId)) throw Error("ID permintaan wajib berupa UUID");
   if (typeof input.batchId !== "string" || input.batchId.length > 100 || !input.batchId.trim()) throw Error("Batch tidak valid");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.soldOn || "")) throw Error("Tanggal tidak valid");
+  if (!validDateOnly(input.soldOn)||input.soldOn>new Date(Date.now()+7*3600000).toISOString().slice(0,10)) throw Error("Tanggal jual tidak valid atau masih mendatang");
   if (!Array.isArray(input.lines) || !input.lines.length || input.lines.length > 30) throw Error("Masukkan 1\u201330 jenis barang");
   const seen = /* @__PURE__ */ new Set(), lines = [];
   for (const line of input.lines) {
@@ -7437,26 +7557,7 @@ async function saleCreateDraft(request, env, who) {
   }
   const prepared=await one(env.DB,"SELECT * FROM bank_v3_batches WHERE batch_id=?",[input.batchId]);
   if(prepared)return bankV3SaleDraft(request,env,who,input,prepared);
-  const priorId = await env.DB.prepare("SELECT id FROM waste_sales WHERE id=?").bind(input.requestId).first();
-  if (priorId) return safeError("Permintaan ini sudah dicatat.", 409);
-  const batch = await env.DB.prepare("SELECT status FROM waste_batches WHERE id=?").bind(input.batchId).first();
-  if (!batch || !["draft", "siap"].includes(batch.status)) return safeError("Batch tidak bisa dijual.", 409);
-  const existing = await env.DB.prepare("SELECT id FROM waste_sales WHERE batch_id=? AND status != 'dibatalkan' LIMIT 1").bind(input.batchId).first();
-  if (existing) return safeError("Penjualan aktif untuk batch ini sudah ada.", 409);
-  const catalog = await env.DB.prepare("SELECT id FROM waste_items WHERE active=1").all();
-  const permitted = new Set((catalog.results || []).map((r) => r.id));
-  if (input.lines.some((l) => !permitted.has(l.item))) return safeError("Jenis barang tidak aktif.", 400);
-  const sql = [env.DB.prepare("INSERT INTO waste_sales(id,batch_id,sold_on,buyer_name,amount_gross_rp,amount_received_rp,status,created_by) VALUES(?,?,?,?,?,?,'draft',?)").bind(input.requestId, input.batchId, input.soldOn, input.buyer || null, input.gross, input.received, who.id)];
-  for (const l of input.lines) {
-    sql.push(env.DB.prepare("INSERT INTO waste_sale_lines(id,sale_id,waste_item_id,grams,actual_rate_rp_per_kg,total_rp) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), input.requestId, l.item, l.grams, l.rate, l.total));
-  }
-  if (input.receiptNo || input.evidenceUrl) {
-    sql.push(env.DB.prepare("INSERT INTO waste_sale_receipts(sale_id,receipt_no,evidence_url,updated_by) VALUES(?,?,?,?)")
-      .bind(input.requestId,input.receiptNo,input.evidenceUrl,who.id));
-  }
-  sql.push(env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), who.id, "banksampah", "create_sale_draft", "waste_sales", input.requestId, input.adjustment || "Penjualan tanpa penyesuaian", JSON.stringify({ grossRp: input.gross, receivedRp: input.received, lineCount: input.lines.length, receiptNo: input.receiptNo, evidenceUrl: input.evidenceUrl })));
-  await env.DB.batch(sql);
-  return json({ ok: true, id: input.requestId, status: "draft", grossRp: input.gross, receivedRp: input.received, confirmed: false });
+  return safeError("Siapkan lembar timbang terlebih dahulu agar stok dan tarif warga dapat dikunci.",409);
 }
 __name(saleCreateDraft, "saleCreateDraft");
 
@@ -7474,7 +7575,7 @@ async function bankV3SaleDraft(request,env,who,input,prepared){
    return safeError("Berat jual dan stok tersisa untuk "+l.item+" melebihi persiapan lembar timbang.",409);
  }
  const prices=new Map();
- if(prepared.method==="fixed_buy_price"){
+ {
   for(const l of input.lines){
    const price=await one(db,"SELECT citizen_rate_rp_per_kg AS rate FROM waste_prices WHERE waste_item_id=? AND effective_from<=? ORDER BY effective_from DESC,id DESC LIMIT 1",[l.item,input.soldOn]);
    if(!price||!Number.isSafeInteger(price.rate)||price.rate<1)
@@ -7494,10 +7595,10 @@ async function bankV3SaleDraft(request,env,who,input,prepared){
  }
  if(input.receiptNo||input.evidenceUrl)stmts.push(db.prepare("INSERT INTO waste_sale_receipts(sale_id,receipt_no,evidence_url,updated_by) VALUES(?,?,?,?)")
   .bind(input.requestId,input.receiptNo,input.evidenceUrl,who.id));
- stmts.push(db.prepare("UPDATE bank_v3_batches SET sale_id=CASE WHEN sale_id IS NULL THEN ? ELSE '__SALE_DUPLICATE__' END WHERE batch_id=?")
+ stmts.push(db.prepare("UPDATE bank_v3_batches SET method='fixed_buy_price',citizen_percent=100,sale_id=CASE WHEN sale_id IS NULL THEN ? ELSE '__SALE_DUPLICATE__' END WHERE batch_id=?")
   .bind(input.requestId,input.batchId));
  stmts.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?,'banksampah','v3_sale_draft','waste_sales',?,?,?)")
-  .bind("audit:bank-v3-draft:"+input.requestId,who.id,input.requestId,input.adjustment||"Hasil lapak dari lembar timbang asli",JSON.stringify({gross:input.gross,received:input.received,unsold:input.lines.map(x=>[x.item,x.unsoldGrams]),policyId:prepared.policy_id,method:prepared.method})));
+  .bind("audit:bank-v3-draft:"+input.requestId,who.id,input.requestId,input.adjustment||"Hasil lapak dari lembar timbang asli",JSON.stringify({gross:input.gross,received:input.received,unsold:input.lines.map(x=>[x.item,x.unsoldGrams]),policyId:prepared.policy_id,method:"fixed_buy_price"})));
  try{await db.batch(stmts)}catch{return safeError("Gagal mencatat hasil lapak; kelompok atau stok mungkin sudah berubah. Tidak ada saldo yang disahkan.",409)}
  return json({ok:true,id:input.requestId,status:"draft",grossRp:input.gross,receivedRp:input.received,confirmed:false},201);
 }
@@ -7827,11 +7928,8 @@ async function bankWeighingExceptionUpdate(body,env,who){
 // Aturan metode pembagian bersifat append-only; harga beli per jenis memakai
 // waste_prices.effective_from (juga append-only), dibekukan per penjualan.
 async function bankV3CurrentPolicy(db,on){
- const date=String(on||new Date(Date.now()+7*3600000).toISOString().slice(0,10));
- const row=await one(db,"SELECT id,effective_from,method,citizen_percent FROM bank_v3_policy_versions WHERE effective_from<=? ORDER BY effective_from DESC,id DESC LIMIT 1",[date]);
- if(row)return {policyId:row.id,effectiveFrom:row.effective_from,method:row.method,wargaPercent:Number(row.citizen_percent),lingkunganPercent:100-Number(row.citizen_percent)};
- const legacy=await getBankSplitPolicy(db);
- return {policyId:null,effectiveFrom:null,method:"percentage",wargaPercent:legacy.wargaPercent,lingkunganPercent:legacy.lingkunganPercent};
+ // The old policy versions are retained solely as historical audit data.
+ return {policyId:null,effectiveFrom:BANK_RESIDENT_PRICE_START,method:"fixed_buy_price",wargaPercent:100,lingkunganPercent:0};
 }
 __name(bankV3CurrentPolicy,"bankV3CurrentPolicy");
 async function bankV3PolicyAPI(request,env,who){
@@ -7841,89 +7939,16 @@ async function bankV3PolicyAPI(request,env,who){
   const [current,versions]=await Promise.all([bankV3CurrentPolicy(db,today),list(db,"SELECT id,effective_from AS effectiveFrom,method,citizen_percent AS wargaPercent,created_at AS createdAt FROM bank_v3_policy_versions ORDER BY effective_from DESC LIMIT 40",[])]);
   return json({ok:true,current,versions,versionedPrices:true,canEdit:who.role==="superadmin"});
  }
- if(request.method!=="POST")return safeError("Metode tidak diizinkan.",405);
- if(env.BANK_WRITE_ENABLED!=="true")return safeError("Pengaturan harga belum diaktifkan.",503);
- let p;try{p=await requestJson(request)}catch{return safeError("Aturan tidak valid.",400)}
- const method=String(p.method||""),from=String(p.effectiveFrom||""),pct=Number(p.wargaPercent??50);
- if(!["percentage","fixed_buy_price"].includes(method)||!validDate(from)||from<today||
-    !Number.isSafeInteger(pct)||pct<0||pct>100||(method==="percentage"&&(pct<1||pct>99)))
-  return safeError("Pilih metode, tanggal berlaku hari ini atau mendatang, dan persentase yang valid.",400);
- if(await one(db,"SELECT fiscal_year FROM fiscal_closings WHERE fiscal_year=?",[Number(from.slice(0,4))]))
-  return safeError("Tahun berlaku sudah ditutup.",409);
- const previous=await one(db,"SELECT id,method,citizen_percent FROM bank_v3_policy_versions WHERE effective_from=?",[from]);
- if(previous)return previous.method===method&&Number(previous.citizen_percent)===pct?
-  json({ok:true,id:previous.id,duplicate:true}):safeError("Tanggal ini sudah memiliki aturan. Pilih tanggal berlaku baru.",409);
- if(method==="fixed_buy_price"){
-  const noPrices=await list(db,"SELECT i.name FROM waste_items i WHERE i.active=1 AND NOT EXISTS(SELECT 1 FROM waste_prices p WHERE p.waste_item_id=i.id AND p.effective_from<=?) LIMIT 8",[from]);
-  if(noPrices.length)return safeError("Harga beli warga belum tersedia untuk: "+noPrices.map(x=>x.name).join(", "),409);
- }
- const id="bank-policy:"+crypto.randomUUID();
- try{await db.batch([
-  db.prepare("INSERT INTO bank_v3_policy_versions(id,effective_from,method,citizen_percent,created_by) VALUES(?,?,?,?,?)").bind(id,from,method,pct,who.id),
-  db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?,'banksampah','new_price_policy','bank_v3_policy_versions',?,?,?)")
-   .bind("audit:"+id,who.id,id,"Aturan baru hanya untuk penjualan yang disiapkan setelah berlaku",JSON.stringify({method,effectiveFrom:from,wargaPercent:pct}))
- ])}catch{return safeError("Gagal menyimpan aturan. Cek tanggal dan coba muat ulang.",409)}
- return json({ok:true,id,effectiveFrom:from,method,wargaPercent:pct},201);
+ return safeError("Atur tarif warga langsung di daftar harga barang. Pembagian hasil tidak berlaku lagi.",409);
 }
 __name(bankV3PolicyAPI,"bankV3PolicyAPI");
 // BANK_V3_POLICY_END
 
-const F4_BANK_SPLIT_KEY="BANK_WARGA_PERCENT";
-async function getBankSplitPolicy(db){
- const row=await one(db,"SELECT setting_value,updated_at FROM app_settings WHERE setting_key=?",[F4_BANK_SPLIT_KEY]);
- const raw=row?.setting_value, percent=raw===undefined||raw===null?50:Number(raw);
- if(!Number.isSafeInteger(percent)||percent<1||percent>99)throw Error("Aturan pembagian hasil tidak valid. Hubungi Superadmin.");
- return {wargaPercent:percent,lingkunganPercent:100-percent,updatedAt:row?.updated_at||null};
-}
-__name(getBankSplitPolicy,"getBankSplitPolicy");
 async function saveBankSplitPolicy(request,env,who){
  const denied=requireRole(who,["superadmin"]);if(denied)return denied;
- let payload;try{payload=await requestJson(request)}catch{return safeError("Data persentase tidak dapat dibaca.",400)}
- const percent=payload?.wargaPercent;
- if(!Number.isSafeInteger(percent)||percent<1||percent>99)return safeError("Porsi warga harus bilangan bulat 1 sampai 99 persen.",400);
- const previous=await getBankSplitPolicy(env.DB);
- if(previous.wargaPercent===percent)return json({ok:true,...previous,unchanged:true});
- try{
-  await env.DB.batch([
-   env.DB.prepare(`INSERT INTO app_settings(setting_key,setting_value,description,updated_at,updated_by) VALUES(?,?,?,CURRENT_TIMESTAMP,?)
-      ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,description=excluded.description,
-      updated_at=CURRENT_TIMESTAMP,updated_by=excluded.updated_by`)
-     .bind(F4_BANK_SPLIT_KEY,String(percent),"Porsi warga dari penjualan Bank Sampah; sisanya untuk lingkungan",who.id),
-   env.DB.prepare(`INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,before_json,after_json)
-      VALUES(?,?,'banksampah','ubah_bagi_hasil','app_settings',?,?,?)`)
-     .bind("audit:bank-split:"+crypto.randomUUID(),who.id,F4_BANK_SPLIT_KEY,JSON.stringify(previous),
-      JSON.stringify({wargaPercent:percent,lingkunganPercent:100-percent,berlaku:"pengesahan baru"}))
-  ]);
-  return json({ok:true,...await getBankSplitPolicy(env.DB)});
- }catch{return safeError("Aturan bagi hasil gagal disimpan. Pengaturan lama tetap berlaku.",409)}
+ return safeError("Pembagian hasil tidak berlaku lagi. Gunakan daftar harga warga.",409);
 }
 __name(saveBankSplitPolicy,"saveBankSplitPolicy");
-// Hak tabungan dikonfirmasi dari uang hasil penjualan nyata, BUKAN nilai estimasi.
-// Pembulatan deterministik: warga floor(hasil × persentase / 100), sisa ke lingkungan.
-// Pembagian per warga memakai bobot estimasi historis; largest remainder menjaga total tepat.
-function bankSplitRights(received, weights, wargaPercent) {
-  if(!Number.isSafeInteger(wargaPercent)||wargaPercent<1||wargaPercent>99)throw Error('Porsi warga tidak valid');
-  if (!Number.isSafeInteger(received) || received <= 0 || received > 1e12) throw Error("Uang penjualan tidak valid");
-  const citizenRightsRp = Number(BigInt(received)*BigInt(wargaPercent)/100n);
-  const environmentRp = received - citizenRightsRp;
-  const sorted = weights.slice().sort((a,b)=>a.memberId.localeCompare(b.memberId));
-  const total = sorted.reduce((sum,w)=>sum+BigInt(w.weightRp),0n);
-  if (total <= 0n) throw Error("Bobot estimasi setoran tidak tersedia");
-  const unit = BigInt(citizenRightsRp);
-  const rights = sorted.map(w=>{
-    const numerator=unit*BigInt(w.weightRp);
-    return {memberId:w.memberId, amountRp:Number(numerator/total), remainder:numerator%total};
-  });
-  const allocated = rights.reduce((n,r)=>n+r.amountRp,0);
-  const remainderCount = citizenRightsRp - allocated;
-  const ranked = rights.slice().sort((a,b)=>{
-    if (a.remainder===b.remainder) return a.memberId.localeCompare(b.memberId);
-    return a.remainder>b.remainder?-1:1;
-  });
-  for(let i=0;i<remainderCount;i++) ranked[i].amountRp++;
-  return {citizenRightsRp,environmentRp,rights:rights.map(({memberId,amountRp})=>({memberId,amountRp}))};
-}
-__name(bankSplitRights,"bankSplitRights");
 // BANK_V3_RECONCILE_START
 function bankV3Distribute(total,rows,weightKey){
  if(!Number.isSafeInteger(total)||total<0)throw Error("Jumlah pembagian tidak valid.");
@@ -7943,6 +7968,30 @@ function bankV3Distribute(total,rows,weightKey){
  return result;
 }
 __name(bankV3Distribute,"bankV3Distribute");
+
+async function bankLossCoverage(db,loss){
+ if(loss<=0)return {lossRp:0,operationCoverRp:0,reserveCoverRp:0,unfundedRp:0};
+ const rows=await list(db,"SELECT fund_position,COALESCE(SUM(cash_in_rp-cash_out_rp),0) AS balance FROM waste_cash_ledger WHERE status='aktif' AND fund_position IN ('operasional','cadangan') GROUP BY fund_position",[]);
+ const balances=new Map(rows.map(x=>[x.fund_position,Math.max(0,Number(x.balance))]));
+ const operationCoverRp=Math.min(loss,balances.get("operasional")||0),reserveCoverRp=Math.min(loss-operationCoverRp,balances.get("cadangan")||0);
+ return {lossRp:loss,operationCoverRp,reserveCoverRp,unfundedRp:loss-operationCoverRp-reserveCoverRp};
+}
+function bankLossCashStatements(db,saleId,date,coverage){
+ // Allocation records the actual cash received. The settlement and resident
+ // savings journal record full rights; fund transfers cover the difference.
+ const statements=[];
+ for(const [fund,amount] of [["operasional",coverage.operationCoverRp],["cadangan",coverage.reserveCoverRp]]){
+  if(!amount)continue;
+  statements.push(db.prepare("SELECT CASE WHEN (SELECT COALESCE(SUM(cash_in_rp-cash_out_rp),0) FROM waste_cash_ledger WHERE status='aktif' AND fund_position=?)>=? THEN 1 ELSE json_extract('insufficient-bank-funds','$') END").bind(fund,amount));
+  statements.push(db.prepare(`INSERT INTO waste_cash_ledger(id,occurred_on,source_transaction_id,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note)
+    VALUES(?,?,?,'penjualan_terkonfirmasi',?,0,CASE WHEN (SELECT COALESCE(SUM(cash_in_rp-cash_out_rp),0) FROM waste_cash_ledger WHERE status='aktif' AND fund_position=?)>=? THEN ? ELSE 0 END,'aktif',?)`)
+    .bind("bank-loss:"+saleId+":"+fund,date,saleId,fund,fund,amount,amount,"Penutup selisih tabungan warga dari kas Bank Sampah"));
+  statements.push(db.prepare("INSERT INTO waste_cash_ledger(id,occurred_on,source_transaction_id,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note) VALUES(?,?,?,'penjualan_terkonfirmasi','tabungan_warga',?,0,'aktif',?)")
+    .bind("bank-loss:"+saleId+":warga:"+fund,date,saleId,amount,"Transfer penutup selisih dari "+fund));
+ }
+ return statements;
+}
+
 async function bankV3Preview(db,batchId,prepared){
  const sales=await list(db,"SELECT id,status,sold_on,amount_received_rp,amount_gross_rp FROM waste_sales WHERE batch_id=? AND status!='dibatalkan'",[batchId]);
  if(sales.length!==1||sales[0].status!=="draft"||prepared.sale_id!==sales[0].id)
@@ -7952,7 +8001,7 @@ async function bankV3Preview(db,batchId,prepared){
  if(await one(db,"SELECT fiscal_year FROM fiscal_closings WHERE fiscal_year=?",[Number(sale.sold_on.slice(0,4))]))throw Error("Tahun penjualan sudah ditutup.");
  if(Number(sale.amount_received_rp)!==Number(sale.amount_gross_rp))
   throw Error("Penjualan belum lunas. Catat pelunasan lapak sebelum mengesahkan hak warga.");
- const lines=await list(db,"SELECT sl.waste_item_id AS itemId,sl.grams,sl.total_rp AS total,COALESCE(u.unsold_grams,0) AS unsold, u.price_snapshot_rp_per_kg AS citizenRate FROM waste_sale_lines sl LEFT JOIN bank_v3_sale_unsold u ON u.sale_id=sl.sale_id AND u.waste_item_id=sl.waste_item_id WHERE sl.sale_id=?",[sale.id]);
+ const lines=await list(db,"SELECT sl.waste_item_id AS itemId,sl.grams,sl.total_rp AS total,COALESCE(u.unsold_grams,0) AS unsold, COALESCE(u.price_snapshot_rp_per_kg,(SELECT p.citizen_rate_rp_per_kg FROM waste_prices p WHERE p.waste_item_id=sl.waste_item_id AND p.effective_from<=(SELECT sold_on FROM waste_sales WHERE id=sl.sale_id) ORDER BY p.effective_from DESC,p.id DESC LIMIT 1)) AS citizenRate FROM waste_sale_lines sl LEFT JOIN bank_v3_sale_unsold u ON u.sale_id=sl.sale_id AND u.waste_item_id=sl.waste_item_id WHERE sl.sale_id=?",[sale.id]);
  if(!lines.length||lines.reduce((n,x)=>n+Number(x.total),0)!==Number(sale.amount_gross_rp))
   throw Error("Rincian hasil lapak tidak sesuai total.");
  const lots=await bankV3EligibleLots(db,batchId,true);
@@ -7962,59 +8011,45 @@ async function bankV3Preview(db,batchId,prepared){
  for(const lot of lots){let arr=group.get(lot.waste_item_id);if(!arr){arr=[];group.set(lot.waste_item_id,arr)}arr.push(lot)}
  if(lines.some(x=>!group.has(x.itemId)))throw Error("Jenis yang dijual tidak ada di lembar persiapan.");
  const movements=[],rights=new Map();
- let lossGrams=0,leftoverGrams=0,citizenRevenue=0,totalRevenue=0,estimated=0;
+ let lossGrams=0,leftoverGrams=0,totalRevenue=0;
  for(const [itemId,source] of group){
   const line=linesMap.get(itemId),planned=source.reduce((n,x)=>n+Number(x.remaining_grams),0);
   const actual=line?Number(line.grams):0,unsold=line?Number(line.unsold):planned;
   if(!Number.isSafeInteger(actual)||!Number.isSafeInteger(unsold)||actual<0||unsold<0||actual+unsold>planned)
    throw Error("Hasil timbang dan sisa stok tidak cocok untuk barang "+itemId);
   const lost=planned-actual-unsold;lossGrams+=lost;leftoverGrams+=unsold;
-  const soldMap=bankV3Distribute(actual,source.map(x=>({id:x.id,weight:Number(x.remaining_grams)})),"weight");
-  const residual=source.map(x=>({id:x.id,weight:Number(x.remaining_grams)-soldMap.get(x.id)}));
-  const unsoldMap=bankV3Distribute(unsold,residual,"weight");
+  const {sold:soldMap,stock:unsoldMap}=bankStockSplit(source,actual,unsold);
   const gross=line?Number(line.total):0;
   const revenueMap=bankV3Distribute(gross,source.map(x=>({id:x.id,weight:soldMap.get(x.id)})),"weight");
   totalRevenue+=gross;
   for(const lot of source){
    const sold=soldMap.get(lot.id),stock=unsoldMap.get(lot.id),variance=Number(lot.remaining_grams)-sold-stock;
    const revenue=revenueMap.get(lot.id),member=lot.owner_kind==="member";
-   if(member)citizenRevenue+=revenue;
    const rate=Number(line?.citizenRate||0);
-   if(member&&prepared.method==="fixed_buy_price"&&sold>0&&(!Number.isSafeInteger(rate)||rate<1))
+   if(member&&(sold+variance)>0&&(!Number.isSafeInteger(rate)||rate<1))
     throw Error("Snapshot harga beli belum tersedia untuk "+itemId);
-   const amount=member&&prepared.method==="fixed_buy_price"?
-    Number((BigInt(sold)*BigInt(rate)+500n)/1000n):0;
+   const amount=member&&(sold+variance)>0?bankPriceAmount(Number(lot.remaining_grams),rate)-bankPriceAmount(stock,rate):0;
    if(!Number.isSafeInteger(amount)||amount<0)throw Error("Harga beli melebihi batas hitung.");
    movements.push({lotId:lot.id,itemId,memberId:member?lot.member_id:null,
     ownerKind:lot.owner_kind,plannedGrams:Number(lot.remaining_grams),soldGrams:sold,
     stockGrams:stock,lossGrams:variance,revenueRp:revenue,rightRp:amount});
    if(member&&amount>0)rights.set(lot.member_id,(rights.get(lot.member_id)||0)+amount);
-   estimated+=member?Number(lot.remaining_grams):0;
   }
  }
  if(totalRevenue!==Number(sale.amount_gross_rp))throw Error("Alokasi hasil lapak tidak seimbang.");
- if(prepared.method==="percentage"){
-  const memberRows=movements.filter(x=>x.memberId&&x.revenueRp>0)
-   .map(x=>({id:x.lotId,weight:x.revenueRp}));
-  const target=Number(BigInt(citizenRevenue)*BigInt(prepared.citizen_percent)/100n);
-  const distributed=bankV3Distribute(target,memberRows,"weight");
-  for(const m of movements){
-   if(m.memberId){m.rightRp=distributed.get(m.lotId)||0;rights.set(m.memberId,(rights.get(m.memberId)||0)+m.rightRp)}
-  }
- }
  const citizenRightsRp=[...rights.values()].reduce((n,x)=>n+x,0),bankRightsRp=Number(sale.amount_gross_rp)-citizenRightsRp;
  if(!Number.isSafeInteger(bankRightsRp))throw Error("Kalkulasi kas Bank tidak valid.");
- // Negatif wajib ditampilkan dan diblokir sampai ada pendanaan rugi yang dapat diaudit.
- if(bankRightsRp<0)throw Error("Harga beli warga lebih tinggi daripada total penjualan sebesar Rp "+(-bankRightsRp).toLocaleString("id-ID")+". Pengesahan ditahan sampai dana penutup kerugian dicatat.");
+ const coverage=await bankLossCoverage(db,Math.max(0,-bankRightsRp));
+ const distributable=Math.max(0,bankRightsRp);
  const batchDeposits=await list(db,"SELECT id FROM waste_deposits WHERE batch_id=? AND status='estimasi' ORDER BY id",[batchId]);
  return {ok:true,v3:true,batchId,saleId:sale.id,receivedRp:Number(sale.amount_received_rp),grossRp:Number(sale.amount_gross_rp),
-  estimatedRp:0,estimatedAvailable:false,citizenRightsRp,environmentRp:bankRightsRp,bankRightsRp,
-  wargaPercent:Number(prepared.citizen_percent),lingkunganPercent:100-Number(prepared.citizen_percent),
-  policyId:prepared.policy_id,method:prepared.method,remainingRp:bankRightsRp,
+  estimatedRp:citizenRightsRp,estimatedAvailable:true,citizenRightsRp,environmentRp:distributable,bankRightsRp,...coverage,canConfirm:coverage.unfundedRp===0,
+  wargaPercent:100,lingkunganPercent:0,
+  policyId:prepared.policy_id,method:"fixed_buy_price",remainingRp:distributable,
   hasWeightDifference:lossGrams>0,weightDifferenceGrams:lossGrams,remainingStockGrams:leftoverGrams,
   rights:[...rights].sort(([a],[b])=>a.localeCompare(b)).map(([memberId,amountRp])=>({memberId,amountRp})),
   depositIds:batchDeposits.map(x=>x.id),movements,
-  warning:"Sisa stok "+(leftoverGrams/1000).toLocaleString("id-ID")+" kg disimpan terpisah dari selisih "+(lossGrams/1000).toLocaleString("id-ID")+" kg. Hak warga berdasarkan "+(prepared.method==="fixed_buy_price"?"harga beli tetap":"bagi hasil "+prepared.citizen_percent+"%")+" yang dibekukan saat penjualan disiapkan."};
+  warning:"Sisa stok "+(leftoverGrams/1000).toLocaleString("id-ID")+" kg disimpan terpisah dari selisih "+(lossGrams/1000).toLocaleString("id-ID")+" kg. Hak warga berdasarkan daftar harga saat penjualan, termasuk selisih timbang."};
 }
 __name(bankV3Preview,"bankV3Preview");
 // BANK_V3_RECONCILE_END
@@ -8059,15 +8094,21 @@ async function reconcilePreview(db, batchId) {
   if(allItems.some(x=>Number(x.sale_grams)<=0))throw Error("Masih ada jenis sampah yang belum dijual. Pengesahan stok sebagian belum tersedia.");
   const hasWeightDifference=allItems.some(x=>Number(x.deposit_grams)!==Number(x.sale_grams));
   const weightDifferenceGrams=allItems.reduce((sum,x)=>sum+Number(x.deposit_grams)-Number(x.sale_grams),0);
-  const policy=await getBankSplitPolicy(db);
-  const split=bankSplitRights(sale.amount_received_rp,[...weights].map(([memberId,weightRp])=>({memberId,weightRp})),policy.wargaPercent);
+  const amounts=await list(db,`SELECT d.member_id AS memberId,SUM(CAST((dl.grams*COALESCE(
+      (SELECT p.citizen_rate_rp_per_kg FROM waste_prices p WHERE p.waste_item_id=dl.waste_item_id AND p.effective_from<=? ORDER BY p.effective_from DESC,p.id DESC LIMIT 1),dl.citizen_rate_rp_per_kg)+500)/1000 AS INTEGER)) AS amountRp
+      FROM waste_deposit_lines dl JOIN waste_deposits d ON d.id=dl.deposit_id WHERE d.batch_id=? AND d.status='estimasi' GROUP BY d.member_id`,[sale.sold_on,batchId]);
+  const citizenRightsRp=amounts.reduce((sum,x)=>sum+Number(x.amountRp),0);
+  const bankRightsRp=sale.amount_received_rp-citizenRightsRp;
+  const coverage=await bankLossCoverage(db,Math.max(0,-bankRightsRp));
+  const split={citizenRightsRp,environmentRp:Math.max(0,bankRightsRp),rights:amounts};
+  const policy=await bankV3CurrentPolicy(db);
   return {batchId,saleId:sale.id,receivedRp:sale.amount_received_rp,grossRp:sale.amount_gross_rp,
     estimatedRp:[...weights.values()].reduce((a,b)=>a+b,0),
-    citizenRightsRp:split.citizenRightsRp,environmentRp:split.environmentRp,
+    citizenRightsRp:split.citizenRightsRp,environmentRp:split.environmentRp,method:"fixed_buy_price",bankRightsRp,...coverage,canConfirm:coverage.unfundedRp===0,
     wargaPercent:policy.wargaPercent,lingkunganPercent:policy.lingkunganPercent,
     hasWeightDifference,weightDifferenceGrams,
     remainingRp:split.environmentRp,rights:split.rights,depositIds:deposits.map(x=>x.id),
-    warning:"Konfirmasi akan mengunci batch dan membagi hasil "+policy.wargaPercent+":"+policy.lingkunganPercent+" dari uang diterima; estimasi awal bukan saldo siap cair."};
+    warning:"Hak warga berdasarkan daftar harga pada tanggal jual. Selisih timbang menjadi tanggungan Bank Sampah."};
 }
 __name(reconcilePreview,"reconcilePreview");
 
@@ -8243,22 +8284,27 @@ async function bankV3Confirm(env,who,p,prepared){
  }
  let preview;try{preview=await bankV3Preview(db,batchId,prepared)}
  catch(e){return safeError(String(e.message||"Pemeriksaan gagal"),409)}
- if(preview.saleId!==saleId||operationRp+neighborhoodRp+reserveRp!==preview.bankRightsRp)
+ if(preview.saleId!==saleId||operationRp+neighborhoodRp+reserveRp!==preview.environmentRp)
   return safeError("Periksa kembali pembagian kas Bank dan nomor penjualan.",409);
+ if(!preview.canConfirm)return safeError("Kas operasional dan cadangan belum cukup untuk menutup Rp "+preview.unfundedRp+". Tabungan warga tetap utuh.",409);
  const note=String(p.note||"").trim();
  if(preview.hasWeightDifference&&(note.length<5||note.length>300))
   return safeError("Ada selisih timbang di luar stok tersisa. Isi alasan 5–300 karakter.",400);
- if(p.expectedWargaPercent!==undefined&&Number(p.expectedWargaPercent)!==preview.wargaPercent)
-  return safeError("Versi aturan berbeda dengan tampilan. Muat ulang sebelum sahkan.",409);
+ if(p.expectedCitizenRightsRp!==undefined&&p.expectedCitizenRightsRp!==preview.citizenRightsRp)
+  return safeError("Nilai hak warga berubah. Muat ulang sebelum konfirmasi.",409);
  const date=(await one(db,"SELECT sold_on FROM waste_sales WHERE id=?",[saleId]))?.sold_on;
  if(!date)return safeError("Tanggal penjualan tidak ditemukan.",409);
+ const cashCitizen=Math.min(preview.citizenRightsRp,preview.receivedRp);
  const stmts=[
   // Insersi bersyarat mencegah konfirmasi ketika status berubah; CHECK negatif
   // membatalkan seluruh D1.batch, bukan memberi saldo sebagian.
   db.prepare("INSERT INTO waste_allocations(id,batch_id,received_rp,citizen_rights_rp,reserve_rp,neighborhood_rp,operation_rp,adjustment_rp) VALUES(?,?,?,CASE WHEN EXISTS(SELECT 1 FROM waste_batches WHERE id=? AND status='siap') AND EXISTS(SELECT 1 FROM waste_sales WHERE id=? AND batch_id=? AND status='draft') AND EXISTS(SELECT 1 FROM bank_v3_batches WHERE batch_id=? AND sale_id=?) THEN ? ELSE -1 END,?,?,?,0)")
-   .bind("alloc:bank:"+batchId,batchId,preview.receivedRp,batchId,saleId,batchId,batchId,saleId,preview.citizenRightsRp,reserveRp,neighborhoodRp,operationRp),
+   .bind("alloc:bank:"+batchId,batchId,preview.receivedRp,batchId,saleId,batchId,batchId,saleId,cashCitizen,reserveRp,neighborhoodRp,operationRp),
   db.prepare("INSERT INTO bank_v3_settlements(sale_id,batch_id,policy_id,method,citizen_percent,gross_rp,citizen_rights_rp,bank_rights_rp,weight_loss_grams,leftover_grams,note) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
    .bind(saleId,batchId,prepared.policy_id,preview.method,preview.wargaPercent,preview.grossRp,preview.citizenRightsRp,preview.bankRightsRp,preview.weightDifferenceGrams,preview.remainingStockGrams,note),
+  db.prepare(`UPDATE bank_v3_sale_unsold SET price_snapshot_rp_per_kg=COALESCE(price_snapshot_rp_per_kg,
+    (SELECT p.citizen_rate_rp_per_kg FROM waste_prices p WHERE p.waste_item_id=bank_v3_sale_unsold.waste_item_id
+    AND p.effective_from<=? ORDER BY p.effective_from DESC,p.id DESC LIMIT 1)) WHERE sale_id=?`).bind(date,saleId),
   db.prepare("UPDATE waste_sales SET status='terkonfirmasi' WHERE id=? AND batch_id=? AND status='draft'").bind(saleId,batchId),
   db.prepare("UPDATE waste_batches SET status='disahkan',confirmed_at=CURRENT_TIMESTAMP,confirmed_by=? WHERE id=? AND status='siap'").bind(who.id,batchId),
   ...preview.depositIds.map(id=>db.prepare("UPDATE waste_deposits SET status='terkonfirmasi' WHERE id=? AND batch_id=? AND status='estimasi'").bind(id,batchId))
@@ -8273,15 +8319,16 @@ async function bankV3Confirm(env,who,p,prepared){
  for(const r of preview.rights.filter(x=>x.amountRp>0)){
   stmts.push(db.prepare("INSERT INTO waste_savings_ledger(id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note,created_by) VALUES(?,?,?,'kredit',?,?,?,?,?)")
    .bind("bank-right:"+saleId+":"+r.memberId,r.memberId,date,r.amountRp,batchId,saleId+":"+r.memberId,
-    preview.method==="fixed_buy_price"?"Hak tabungan harga beli tetap (versi tersimpan)":"Hak tabungan "+preview.wargaPercent+"% dari penjualan warga",who.id));
+    "Pelepasan tabungan berdasarkan daftar harga warga",who.id));
  }
- for(const [fund,amount] of [["tabungan_warga",preview.citizenRightsRp],["operasional",operationRp],["kas_lorong",neighborhoodRp],["cadangan",reserveRp]]){
+ for(const [fund,amount] of [["tabungan_warga",cashCitizen],["operasional",operationRp],["kas_lorong",neighborhoodRp],["cadangan",reserveRp]]){
   if(amount>0)stmts.push(db.prepare("INSERT INTO waste_cash_ledger(id,occurred_on,source_transaction_id,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note) VALUES(?,?,?,'penjualan_terkonfirmasi',?,?,0,'aktif',?)")
    .bind("bank-sale-cash:"+saleId+":"+fund,date,saleId,fund,amount,"Hasil jual kolektif, alur stok v3 "+batchId));
  }
+ stmts.push(...bankLossCashStatements(db,saleId,date,preview));
  stmts.push(db.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?,'banksampah','confirm_v3_reconciliation','waste_batches',?,?,?)")
   .bind("audit:bank-confirm:"+saleId,who.id,batchId,note||"Pengesahan sesuai lembar timbang asli",JSON.stringify({
-   saleId,policyId:prepared.policy_id,method:prepared.method,wargaPercent:preview.wargaPercent,
+   saleId,policyId:prepared.policy_id,method:preview.method,lossRp:preview.lossRp,operationCoverRp:preview.operationCoverRp,reserveCoverRp:preview.reserveCoverRp,
    citizenRightsRp:preview.citizenRightsRp,bankRightsRp:preview.bankRightsRp,
    operationRp,neighborhoodRp,reserveRp,lossGrams:preview.weightDifferenceGrams,
    remainingStockGrams:preview.remainingStockGrams,rights:preview.rights})));
@@ -8291,7 +8338,7 @@ async function bankV3Confirm(env,who,p,prepared){
   return safeError("Pengesahan gagal; seluruh mutasi stok dan saldo ditolak. Muat ulang dan periksa kembali.",409);
  }
  return json({ok:true,batchId,saleId,status:"disahkan",receivedRp:preview.receivedRp,
-  citizenRightsRp:preview.citizenRightsRp,environmentRp:preview.bankRightsRp,
+  citizenRightsRp:preview.citizenRightsRp,environmentRp:preview.environmentRp,bankRightsRp:preview.bankRightsRp,lossRp:preview.lossRp,
   wargaPercent:preview.wargaPercent,lingkunganPercent:preview.lingkunganPercent,
   operationRp,neighborhoodRp,reserveRp,rights:preview.rights,method:preview.method,
   weightDifferenceGrams:preview.weightDifferenceGrams,remainingStockGrams:preview.remainingStockGrams},201);
@@ -8316,23 +8363,26 @@ async function bankReconcileConfirm(request,env,who){
   }
   let preview;try{preview=await reconcilePreview(env.DB,batchId)}catch(e){return safeError(String(e.message||"Rekonsiliasi gagal"),409)}
   if(preview.saleId!==expectedSaleId || operationRp+neighborhoodRp+reserveRp!==preview.environmentRp) return safeError("ID penjualan atau pembagian lingkungan berbeda dari pratinjau.",409);
+  if(!preview.canConfirm)return safeError("Kas Bank belum cukup untuk menutup selisih. Tabungan warga tetap utuh.",409);
+  const cashCitizen=Math.min(preview.citizenRightsRp,preview.receivedRp);
   const weightNote=String(p.note||"").trim();
   if(preview.hasWeightDifference && (weightNote.length<5||weightNote.length>300))
     return safeError("Ada selisih timbangan. Isi alasan selisih 5–300 karakter sebelum pengesahan.",400);
-  if(p.expectedWargaPercent!==undefined && p.expectedWargaPercent!==preview.wargaPercent)
-    return safeError("Persentase telah berubah. Muat ulang pratinjau sebelum mengesahkan.",409);
+  if(p.expectedCitizenRightsRp!==undefined&&p.expectedCitizenRightsRp!==preview.citizenRightsRp)
+    return safeError("Nilai hak warga berubah. Muat ulang sebelum konfirmasi.",409);
   const auditId="audit:bank-confirm:"+expectedSaleId;
   const allocId="alloc:bank:"+batchId;
   const date=String((await one(env.DB,"SELECT sold_on FROM waste_sales WHERE id=?",[expectedSaleId])).sold_on);
   const stmts=[
     // Check statuses inside the same transaction; otherwise the CHECK constraint aborts the batch.
-    env.DB.prepare("INSERT INTO waste_allocations(id,batch_id,received_rp,citizen_rights_rp,reserve_rp,neighborhood_rp,operation_rp,adjustment_rp) VALUES(?,?,?,CASE WHEN EXISTS(SELECT 1 FROM waste_batches WHERE id=? AND status IN ('draft','siap')) AND EXISTS(SELECT 1 FROM waste_sales WHERE id=? AND batch_id=? AND status='draft') AND COALESCE((SELECT CAST(setting_value AS INTEGER) FROM app_settings WHERE setting_key='BANK_WARGA_PERCENT'),50)=? THEN ? ELSE -1 END,?,?,?,0)").bind(allocId,batchId,preview.receivedRp,batchId,expectedSaleId,batchId,preview.wargaPercent,preview.citizenRightsRp,reserveRp,neighborhoodRp,operationRp),
+    env.DB.prepare("INSERT INTO waste_allocations(id,batch_id,received_rp,citizen_rights_rp,reserve_rp,neighborhood_rp,operation_rp,adjustment_rp) VALUES(?,?,?,CASE WHEN EXISTS(SELECT 1 FROM waste_batches WHERE id=? AND status IN ('draft','siap')) AND EXISTS(SELECT 1 FROM waste_sales WHERE id=? AND batch_id=? AND status='draft') THEN ? ELSE -1 END,?,?,?,0)").bind(allocId,batchId,preview.receivedRp,batchId,expectedSaleId,batchId,cashCitizen,reserveRp,neighborhoodRp,operationRp),
     env.DB.prepare("UPDATE waste_sales SET status='terkonfirmasi' WHERE id=? AND batch_id=? AND status='draft'").bind(expectedSaleId,batchId),
     env.DB.prepare("UPDATE waste_batches SET status='disahkan',confirmed_at=CURRENT_TIMESTAMP,confirmed_by=? WHERE id=? AND status IN ('draft','siap')").bind(who.id,batchId),
     ...preview.depositIds.map(id=>env.DB.prepare("UPDATE waste_deposits SET status='terkonfirmasi' WHERE id=? AND batch_id=? AND status='estimasi'").bind(id,batchId)),
-    ...preview.rights.filter(r=>r.amountRp>0).map(r=>env.DB.prepare("INSERT INTO waste_savings_ledger(id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note,created_by) VALUES(?,?,?,'kredit',?,?,?,?,?)").bind("bank-right:"+expectedSaleId+":"+r.memberId,r.memberId,date,r.amountRp,batchId,expectedSaleId+":"+r.memberId,"Hak tabungan "+preview.wargaPercent+"% dari penjualan",who.id)),
-    ...[["tabungan_warga",preview.citizenRightsRp],["operasional",operationRp],["kas_lorong",neighborhoodRp],["cadangan",reserveRp]].filter(([_,amount])=>amount>0).map(([fund,amount])=>env.DB.prepare("INSERT INTO waste_cash_ledger(id,occurred_on,source_transaction_id,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note) VALUES(?,?,?,'penjualan_terkonfirmasi',?,?,0,'aktif',?)").bind("bank-sale-cash:"+expectedSaleId+":"+fund,date,expectedSaleId,fund,amount,"Pembagian hasil penjualan batch "+batchId)),
-    env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?, 'banksampah','confirm_reconciliation','waste_batches',?,?,?)").bind(auditId,who.id,batchId,"Konfirmasi pembagian "+preview.wargaPercent+":"+preview.lingkunganPercent,JSON.stringify({wargaPercent:preview.wargaPercent,lingkunganPercent:preview.lingkunganPercent,saleId:expectedSaleId,receivedRp:preview.receivedRp,citizenRightsRp:preview.citizenRightsRp,operationRp,neighborhoodRp,reserveRp,weightDifferenceGrams:preview.weightDifferenceGrams,weightNote,rights:preview.rights}))
+    ...preview.rights.filter(r=>r.amountRp>0).map(r=>env.DB.prepare("INSERT INTO waste_savings_ledger(id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note,created_by) VALUES(?,?,?,'kredit',?,?,?,?,?)").bind("bank-right:"+expectedSaleId+":"+r.memberId,r.memberId,date,r.amountRp,batchId,expectedSaleId+":"+r.memberId,"Pelepasan tabungan berdasarkan daftar harga warga",who.id)),
+    ...[["tabungan_warga",cashCitizen],["operasional",operationRp],["kas_lorong",neighborhoodRp],["cadangan",reserveRp]].filter(([_,amount])=>amount>0).map(([fund,amount])=>env.DB.prepare("INSERT INTO waste_cash_ledger(id,occurred_on,source_transaction_id,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note) VALUES(?,?,?,'penjualan_terkonfirmasi',?,?,0,'aktif',?)").bind("bank-sale-cash:"+expectedSaleId+":"+fund,date,expectedSaleId,fund,amount,"Pembagian hasil penjualan batch "+batchId)),
+    ...bankLossCashStatements(env.DB,expectedSaleId,date,preview),
+    env.DB.prepare("INSERT INTO audit_log(id,actor_account_id,scope,action,target_type,target_id,reason,after_json) VALUES(?,?, 'banksampah','confirm_reconciliation','waste_batches',?,?,?)").bind(auditId,who.id,batchId,"Pelepasan saldo berdasarkan tarif warga",JSON.stringify({wargaPercent:preview.wargaPercent,lingkunganPercent:preview.lingkunganPercent,saleId:expectedSaleId,receivedRp:preview.receivedRp,citizenRightsRp:preview.citizenRightsRp,operationRp,neighborhoodRp,reserveRp,weightDifferenceGrams:preview.weightDifferenceGrams,weightNote,rights:preview.rights}))
   ];
   try{
     const r=await env.DB.batch(stmts); // Cloudflare D1.batch: satu transaksi, gagal => seluruh perubahan rollback
@@ -8361,7 +8411,7 @@ async function bankReverseConfirmed(request,env,who){
   const batchId=String(input?.batch||""),confirmation=String(input?.konfirmasi||""),reason=String(input?.alasan||"").trim(),db=env.DB;
   if(!batchId||batchId.length>120||confirmation!==batchId||reason.length<10||reason.length>300)
     return safeError("Ketik ID batch dan alasan pembatalan 10–300 karakter.",400);
-  if(await one(db,"SELECT sale_id FROM bank_v3_settlements WHERE batch_id=?",[batchId]))
+  if(await one(db,"SELECT sale_id FROM bank_v3_settlements WHERE batch_id=?",[batchId])||await one(db,"SELECT c.id FROM waste_cash_ledger c JOIN waste_sales s ON s.id=c.source_transaction_id WHERE s.batch_id=? AND c.id LIKE 'bank-loss:%' LIMIT 1",[batchId]))
     return safeError("Transaksi dengan pencatatan stok v3 memerlukan jurnal koreksi terpisah. Pembatalan langsung ditolak.",409);
   const batch=await one(db,"SELECT id,status FROM waste_batches WHERE id=?",[batchId]);
   if(!batch)return safeError("Batch tidak ditemukan.",404);
@@ -9454,8 +9504,8 @@ async function handle(request, env) {
   if(path.startsWith("/s/"))return f4SharePage(request,env,url);
   if (path === "/api/health" && request.method === "GET") return json({ ok: true, service: "flamboyan4-api", mode: "migration-preview" });
   if (path === "/api/public/bank-split" && request.method === "GET") {
-    try{return json({ok:true,...await getBankSplitPolicy(env.DB)})}
-    catch{return safeError("Aturan bagi hasil belum tersedia.",503)}
+    try{return json({ok:true,...await bankV3CurrentPolicy(env.DB)})}
+    catch{return safeError("Aturan harga belum tersedia.",503)}
   }
   if (path === "/api/public/bank/weighing-schedule" && request.method === "GET"){
     try{return json(await readBankWeighingDay(env.DB),200,{"cache-control":"no-store"})}
