@@ -727,7 +727,6 @@ function openHistoryDetail(line){
   doc.body.append(dialog);
  }
  dialog.replaceChildren();
- const grip=el("span","f4-bank-statement-grip");grip.setAttribute("aria-hidden","true");
  const head=el("div","f4-bank-modal-heading"),title=el("h2","","Rincian setoran");title.id="f4BankHistoryDetailTitle";
  const close=el("button","f4-bank-modal-close");close.type="button";close.setAttribute("aria-label","Tutup");close.append(bankUiSvg("x"));close.onclick=()=>dialog.close();head.append(title,close);
  const detail=el("div","f4-bank-history-deposit-detail");
@@ -741,7 +740,7 @@ function openHistoryDetail(line){
   const original=$("v12Deposits")?.querySelectorAll(".f4-member-tx")[index]?.querySelector(".f4-member-deposit-receipt");
   if(original){dialog.close();original.click();}else {receipt.textContent="Resi belum tersedia";receipt.disabled=true}
  };
- detail.append(receipt);dialog.append(grip,head,detail);
+ detail.append(receipt);dialog.append(head,detail);
  if(!dialog.open)dialog.showModal();
 }
 function showHistory(){
@@ -831,7 +830,6 @@ function openMemberStatement(fromHistory=false){
  let dialog=$("f4BankStatementDialog");
  if(!dialog){
   dialog=el("dialog","f4-bank-sheet-modal f4-bank-statement-dialog");dialog.id="f4BankStatementDialog";dialog.setAttribute("aria-labelledby","f4BankStatementTitle");
-  const grip=el("span","f4-bank-statement-grip");grip.setAttribute("aria-hidden","true");
   const head=el("div","f4-bank-modal-heading");
   const title=el("h2","","Cetak laporan");title.id="f4BankStatementTitle";
   const close=el("button","f4-bank-modal-close");close.type="button";close.setAttribute("aria-label","Tutup");close.append(bankUiSvg("x"));close.onclick=()=>dialog.close();head.append(title,close);
@@ -859,7 +857,7 @@ function openMemberStatement(fromHistory=false){
   retry.onclick=async()=>{retry.disabled=true;try{await __f4.window.v12Load?.()}finally{retry.disabled=false;refreshStatementDialog()}};
   const pdf=el("button","f4-bank-statement-preview");pdf.type="button";pdf.id="f4BankMemberPrintAction";pdf.append(savingsStatIcon("print"),el("span","","Pratinjau PDF"));
   pdf.onclick=()=>{refreshStatementDialog();if(pdf.disabled||roleType()!=="member")return;dialog.close();__f4.window.v12Print();};
-  dialog.append(grip,head,note,choices,period,status,retry,pdf);
+  dialog.append(head,note,choices,period,status,retry,pdf);
   dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   __f4.globals.document.body.append(dialog);
  }
@@ -1387,7 +1385,8 @@ function renderSavingsActivity(){
  for(const line of rows){const btn=el("button","f4-bank-savings-activity-row");btn.type="button";
   const deposit=line.kind==="deposit",out=line.debit>0;
   const icon=memberHistoryIcon(line);const copy=el("span","f4-bank-activity-copy");copy.append(el("strong","",memberHistoryTitle(line)),el("small","",line.date));
-  const value=el("span","f4-bank-activity-value");value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",/terkonfirmasi/i.test(line.deposit?.status||"")?"Sudah terjual":"Belum terjual"));
+  const change=line.kind==="correction"?line.correctionValue:line.credit-line.debit;
+  const value=el("span","f4-bank-activity-value"+(deposit?"":change>0?" is-positive":change<0?" is-negative":""));value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",/terkonfirmasi/i.test(line.deposit?.status||"")?"Sudah terjual":"Belum terjual"));
   btn.append(icon,copy,value);btn.onclick=()=>openMemberHistory(deposit?"deposit":out?"out":"all",line.month,line.deposit?.id||"");host.append(btn);
  }
  if(!rows.length)host.append(el("p","f4-bank-empty","Belum ada aktivitas tabungan."));
@@ -2382,9 +2381,9 @@ async function loadAdminCash(){
   const incoming=all.reduce((n,x)=>n+(0,__f4.globals.Number)(x.cash_in_rp||0),0);
   const outgoing=all.reduce((n,x)=>n+(0,__f4.globals.Number)(x.cash_out_rp||0),0);
   page.querySelector(".f4-bank-admin-cash-stats").replaceChildren(...[
-   ["Pemasukan",incoming],["Pengeluaran",outgoing],["Selisih mutasi",incoming-outgoing]
-  ].map(([name,value])=>{
-   const node=el("div","f4-bank-admin-cash-stat");
+   ["Pemasukan",incoming,incoming],["Pengeluaran",outgoing,-outgoing],["Selisih mutasi",incoming-outgoing,incoming-outgoing]
+  ].map(([name,value,change])=>{
+   const node=el("div","f4-bank-admin-cash-stat"+(change>0?" is-positive":change<0?" is-negative":""));
    node.append(el("small","",name),el("strong","",rupiah(value)));return node;
   }));
   for(const key of ["in","out"]){

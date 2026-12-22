@@ -4,9 +4,8 @@ html:has(#v11Public),html:has(#f4-account-page){background:#fff}
 :root{--modern-ink:var(--f4-ui-ink,#23293c);--modern-muted:var(--f4-ui-muted,#586477);--modern-line:#e3ebee;--modern-green:var(--f4-color-green,#07875E);--modern-purple:#2451B8}
 body:has(#v11Public),body:has(#f4-account-page){color:var(--modern-ink);-webkit-font-smoothing:antialiased}
 body:has(#v11Public):not(.f4-bank-app-admin),body:has(#f4-account-page){background:#fff}
-body:has(#v11Public){--forest:#43a047;--leaf:#8bc24a;--sage:#e7f7d3;--cream:#fff;--ink:#173d2d;--muted:#556f62;--line:#e1ede5;--f4-nav:#087c6c;--f4-nav-tint:#e3f6f1}
+body:has(#v11Public){--forest:var(--f4-bank-primary);--leaf:var(--f4-bank-primary-bright);--sage:var(--f4-bank-primary-soft);--cream:#fff;--ink:var(--f4-bank-ink);--muted:var(--f4-bank-muted);--line:var(--f4-bank-line);--modern-green:var(--f4-bank-primary)}
 body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#e4e7ef;--muted:#69748b;--work-bg:#fff;--work-accent:#2451B8;--work-tint:#F2F6FF;--work-line:#e4e7ef;--work-text:#28334b}
-/* Semua submenu Superadmin memakai satu tone ungu; Portal Bank Sampah tetap hijau pada aplikasinya sendiri. */
 /* White content surfaces, colour reserved for icons, navigation and useful status. */
 #f4-account-page:not([hidden]),#f4-account-page>main,#v11Public,#v18PublicContent,#dashboardView,.shell,.content{background:#fff}
 #f4-account-page>aside,#v18PublicSide,body:not(.f4-bank-app-member) #sideNav{background:#fff;box-shadow:none}
@@ -98,28 +97,28 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 #f4-account-page .f4-work-heading .sa-overview-status{margin:12px 0 0}
 @media(max-width:767px){.sa-work-groups{grid-template-columns:minmax(0,1fr);gap:var(--f4-component-gap,8px)}.sa-work-menu input{width:100%}.sa-work-menu header{align-items:stretch}}
 /* Bank Sampah public and signed-in workspaces. */
-#dashboardView .stat,#dashboardView .metric{background:white;border:1px solid #e2ebe6;border-radius:var(--f4-panel-radius,12px);padding:16px;box-shadow:0 3px 12px #17462e04;position:relative}
-#dashboardView .stat strong,#dashboardView .metric strong{color:#224539;font-size:24px;letter-spacing:-.5px}
-#dashboardView .stat small,#dashboardView .metric small{font-size:12px;color:#63766d}
-#v11Public .v17-panel,#v11Public .v17-feature,#v11Public .v17-album,#v11Public .v17-inventory-card,#dashboardView .card:not(#pageDashboard){background:#fff;border:1px solid #e2ebe6;border-radius:var(--f4-panel-radius,12px);box-shadow:none}
-#v11Public .v17-section h2{font-size:20px;letter-spacing:-.35px;color:#203d32}
-#v11Public .v17-panel h3{font-size:15px;color:#284b3e}
-#v11Public .v17-subtle{color:#64776e;font-size:13px}
-#v11Public .v17-feature strong{display:flex;align-items:center;gap:8px;color:#335447}
+#dashboardView .stat,#dashboardView .metric{background:white;border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);padding:16px;box-shadow:0 3px 12px #17462e04;position:relative}
+#dashboardView .stat strong,#dashboardView .metric strong{color:var(--f4-bank-ink);font-size:24px;letter-spacing:-.5px}
+#dashboardView .stat small,#dashboardView .metric small{font-size:12px;color:var(--f4-bank-muted)}
+#v11Public .v17-panel,#v11Public .v17-feature,#v11Public .v17-album,#v11Public .v17-inventory-card,#dashboardView .card:not(#pageDashboard){background:#fff;border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);box-shadow:none}
+#v11Public .v17-section h2{font-size:20px;letter-spacing:-.35px;color:var(--f4-bank-ink)}
+#v11Public .v17-panel h3{font-size:15px;color:var(--f4-bank-ink)}
+#v11Public .v17-subtle{color:var(--f4-bank-muted);font-size:13px}
+#v11Public .v17-feature strong{display:flex;align-items:center;gap:8px;color:var(--f4-bank-ink)}
 .f4-program-icon{width:30px;height:30px;padding:6px;background:#e5f8ee;border-radius:9px;flex:none;object-fit:contain}
 #v11Public .v17-feature:nth-child(2) .f4-program-icon{background:#fff0d7}
 #v11Public .v17-feature:nth-child(3) .f4-program-icon{background:#e7f1ff}
 #sideNav button{border-radius:11px;min-height:44px;transition:background .15s}
-#sideNav button svg{box-sizing:border-box;background:#f1f6f2;border-radius:10px;padding:6px;width:32px;height:32px;color:#328150}
-#sideNav button:is([data-group="saving"],[data-group="sale"],[data-group="deposit"],[data-group="management"]) svg{background:#f1f6f2;color:#009788}
-#sideNav button:is([data-group="statement"],[data-group="progress"],[data-group="memberdocs"]) svg{background:#f1f6f2;color:#07819a}
-#sideNav button:is([data-group="withdrawal"],[data-group="finance"],[data-group="memberreport"],[data-group="report"]) svg{background:#f1f6f2;color:#a47500}
-#sideNav button.active svg{background:#e5f5e5;color:#267a45}
+#sideNav button svg{box-sizing:border-box;background:#f8f9fc;border-radius:10px;padding:6px;width:32px;height:32px;color:var(--f4-bank-primary)}
+#sideNav button:is([data-group="saving"],[data-group="sale"],[data-group="deposit"],[data-group="management"]) svg{background:#f8f9fc;color:var(--f4-bank-primary)}
+#sideNav button:is([data-group="statement"],[data-group="progress"],[data-group="memberdocs"]) svg{background:#f8f9fc;color:#07819a}
+#sideNav button:is([data-group="withdrawal"],[data-group="finance"],[data-group="memberreport"],[data-group="report"]) svg{background:#f8f9fc;color:#a47500}
+#sideNav button.active svg{background:#e5edff;color:var(--f4-bank-primary)}
 
 
-#dashboardView .summary-box,#dashboardView .details-panel{background:#fff;border:1px solid #e2ebe6}
-#dashboardView input,#dashboardView select,#dashboardView textarea{border-color:#d6e3dc;border-radius:10px;font-size:var(--f4-input-font,14px);min-height:var(--f4-control-height,42px)}
-#dashboardView button{min-height:40px}#dashboardView table th{background:#f8fbf9;color:#5d7367}
+#dashboardView .summary-box,#dashboardView .details-panel{background:#fff;border:1px solid var(--f4-bank-line)}
+#dashboardView input,#dashboardView select,#dashboardView textarea{border-color:var(--f4-bank-line);border-radius:10px;font-size:var(--f4-input-font,14px);min-height:var(--f4-control-height,42px)}
+#dashboardView button{min-height:40px}#dashboardView table th{background:#f8fbf9;color:var(--f4-bank-muted)}
 @media(max-width:760px){
  #f4-account-page>main .f4-work-heading h2{font-size:var(--f4-type-title,24px)}
  #f4-account-page .sa-grid:not(.sa-overview-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -139,8 +138,8 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
  
 }
 @media(prefers-reduced-motion:reduce){#v18PublicSide button,#sideNav button{transition:none}}
-#v11Public .v27-banner-program #v17Program .v17-feature{background:#fff;border:1px solid #e2ebe6;padding:9px 12px}
-#v11Public .v27-banner-program #v17Program .v17-feature strong{color:#335447;font-size:12px;line-height:1.4}
+#v11Public .v27-banner-program #v17Program .v17-feature{background:#fff;border:1px solid var(--f4-bank-line);padding:9px 12px}
+#v11Public .v27-banner-program #v17Program .v17-feature strong{color:var(--f4-bank-ink);font-size:12px;line-height:1.4}
 
 @media(max-width:760px){
  #v11Public .v27-banner-program #v17Program .v17-program-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:4px;max-width:100%}
@@ -149,12 +148,12 @@ body:has(#f4-account-page){--blue:#2451B8;--navy:#28334b;--tint:#F2F6FF;--edge:#
 
 #dashboardView #pageDashboard.v14-home{border:0;padding:0;box-shadow:none}
 #dashboardView .v14-hero{display:none}
-body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboardView .v14-panel,body.f4-bank-app-admin #dashboardView .v14-extra{background:#fff;border:1px solid #e2ebe6;border-radius:var(--f4-panel-radius,12px);box-shadow:0 3px 12px #17462e04}
+body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboardView .v14-panel,body.f4-bank-app-admin #dashboardView .v14-extra{background:#fff;border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);box-shadow:0 3px 12px #17462e04}
 #dashboardView .v14-kpi:before{content:'';display:block;width:34px;height:34px;border-radius:var(--f4-panel-radius,12px);margin-bottom:10px;background:#e3f8ef url('/assets/icons/bank.svg?v=lucide-recycle-20261027') center/20px no-repeat}
 #dashboardView .v14-kpi:nth-child(2):before{background-color:#e8f2ff;background-image:url('/assets/icons/user.svg')}
 #dashboardView .v14-kpi:nth-child(3):before{background-color:#fff1dc;background-image:url('/assets/icons/cash.svg')}
 #dashboardView .v14-kpi:nth-child(4):before{background-color:#F7F9FC;background-image:url('/assets/icons/calendar.svg')}
-#dashboardView .v14-kpi strong{font-size:24px;letter-spacing:-.5px;color:#224539}
+#dashboardView .v14-kpi strong{font-size:24px;letter-spacing:-.5px;color:var(--f4-bank-ink)}
 #dashboardView .v14-extra small,#dashboardView .v14-kpi small{font-size:12px}
 
 
@@ -198,7 +197,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   height:auto;min-width:0;position:static;
  }
  #dashboardView table.f4-mobile-card-table>tbody>tr,
- #v11Public table.f4-mobile-card-table>tbody>tr{border-color:#dcebe4}
+ #v11Public table.f4-mobile-card-table>tbody>tr{border-color:var(--f4-bank-line)}
  #f4-account-page table.f4-mobile-card-table>tbody>tr>td,
  #dashboardView table.f4-mobile-card-table>tbody>tr>td,
  #v11Public table.f4-mobile-card-table>tbody>tr>td{
@@ -221,7 +220,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   color:#233b48;padding-bottom:9px;border-bottom:1px solid #edf0f3;
  }
  #dashboardView table.f4-mobile-card-table>tbody>tr>td:first-child,
- #v11Public table.f4-mobile-card-table>tbody>tr>td:first-child{color:#1e5541}
+ #v11Public table.f4-mobile-card-table>tbody>tr>td:first-child{color:var(--f4-bank-ink)}
  /* Optional fields are explicitly classified by the renderer below. */
  table.f4-mobile-card-table>tbody>tr.f4-card-expanded>td{display:block}
  table.f4-mobile-card-table>tbody>tr>td:has(button):not(.f4-card-expand),
@@ -253,27 +252,27 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 #dashboardView .f4-recent-list{display:grid;gap:9px}
 #dashboardView .f4-recent-item{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
- border:1px solid #e1ebe5;border-radius:var(--f4-panel-radius,12px);padding:12px 14px;background:#fff
+ border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);padding:12px 14px;background:#fff
 }
-#dashboardView .f4-recent-item strong{display:block;color:#204936;font-size:14px;line-height:1.4}
-#dashboardView .f4-recent-item small{display:block;color:#78887f;font-size:11px;margin-top:4px}
+#dashboardView .f4-recent-item strong{display:block;color:var(--f4-bank-ink);font-size:14px;line-height:1.4}
+#dashboardView .f4-recent-item small{display:block;color:var(--f4-bank-muted);font-size:11px;margin-top:4px}
 #dashboardView .f4-recent-value{text-align:right;flex:none}
-#dashboardView .f4-recent-value b{display:block;color:#0a7959;font-size:15px}
-#dashboardView .f4-recent-value span{font-size:11px;color:#718278}
+#dashboardView .f4-recent-value b{display:block;color:var(--f4-bank-primary);font-size:15px}
+#dashboardView .f4-recent-value span{font-size:11px;color:var(--f4-bank-muted)}
 #dashboardView .f4-bank-quick{
  display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px
 }
-#dashboardView .f4-bank-quick button{background:#effaf3;color:#117452;border:1px solid #d7ede0;
+#dashboardView .f4-bank-quick button{background:var(--f4-bank-primary-soft);color:var(--f4-bank-primary);border:1px solid var(--f4-bank-line);
  border-radius:11px;min-height:38px;padding:9px 12px;font-size:12px;font-weight:750}
 #dashboardView .f4-bank-quick button:nth-child(2){background:#F7F9FC;color:#537ED7;border-color:#F2F6FF}
-#dashboardView .f4-trend{margin:16px 0 20px;padding:17px;border:1px solid #e1ebe5;border-radius:var(--f4-panel-radius,12px);background:#fff}
-#dashboardView .f4-trend h3{font-size:16px;letter-spacing:-.2px;color:#264c3d;margin:0 0 3px}
-#dashboardView .f4-trend p{font-size:12px;color:#708176;margin:0 0 16px}
+#dashboardView .f4-trend{margin:16px 0 20px;padding:17px;border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);background:#fff}
+#dashboardView .f4-trend h3{font-size:16px;letter-spacing:-.2px;color:var(--f4-bank-ink);margin:0 0 3px}
+#dashboardView .f4-trend p{font-size:12px;color:var(--f4-bank-muted);margin:0 0 16px}
 #dashboardView .f4-trend-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
-#dashboardView .f4-trend-month{text-align:center;min-width:0;font-size:10px;color:#708176}
-#dashboardView .f4-trend-track{height:84px;border-radius:10px 10px 5px 5px;background:#f2f8f4;display:flex;align-items:end;overflow:hidden;margin-bottom:6px}
-#dashboardView .f4-trend-fill{display:block;width:100%;min-height:0;background:#29aa7e;border-radius:7px 7px 3px 3px}
-#dashboardView .f4-trend-month b{display:block;color:#355b49;font-size:10px;white-space:nowrap}
+#dashboardView .f4-trend-month{text-align:center;min-width:0;font-size:10px;color:var(--f4-bank-muted)}
+#dashboardView .f4-trend-track{height:84px;border-radius:10px 10px 5px 5px;background:#f8f9fc;display:flex;align-items:end;overflow:hidden;margin-bottom:6px}
+#dashboardView .f4-trend-fill{display:block;width:100%;min-height:0;background:var(--f4-bank-primary);border-radius:7px 7px 3px 3px}
+#dashboardView .f4-trend-month b{display:block;color:var(--f4-bank-ink);font-size:10px;white-space:nowrap}
 @media screen and (max-width:760px){
  #dashboardView .f4-recent-item{padding:11px 12px}
  #dashboardView .f4-recent-item strong{font-size:13px}
@@ -334,7 +333,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
    background:#F7F9FC;border:1px solid #F2F6FF;color:#537ED7
  }
  #v11Public table.f4-mobile-card-table .f4-card-detail-toggle{
-   background:#ecfaf3;border:1px solid #cde8d8;color:#07875E
+   background:var(--f4-bank-primary-soft);border:1px solid var(--f4-bank-line);color:var(--f4-bank-primary)
  }
  table.f4-mobile-card-table .f4-card-detail-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
  table.f4-mobile-card-table td.f4-card-expand{
@@ -435,7 +434,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   border-radius:10px
  }
  #dashboardView table.f4-mobile-card-table .f4-card-detail-toggle{
-  background:#ebf9f2;color:#07875E;border-color:#d7efe2
+  background:var(--f4-bank-primary-soft);color:var(--f4-bank-primary);border-color:var(--f4-bank-line)
  }
  #f4-account-page table.f4-mobile-card-table>tbody>tr.f4-compact-record.f4-card-expanded>td.f4-card-title,
  #dashboardView table.f4-mobile-card-table>tbody>tr.f4-compact-record.f4-card-expanded>td.f4-card-title{
@@ -445,7 +444,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #f4-account-page .f4-compact-super-card,
  #dashboardView .f4-compact-bank-card{
   position:relative;background:#fff;
-  border:1px solid #e0e9e6;border-radius:var(--f4-panel-radius,12px);
+  border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);
   padding:12px 14px;min-height:60px;
   margin-bottom:10px;box-shadow:none
  }
@@ -530,7 +529,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
  #dashboardView .f4-compact-bank-card:not(.f4-card-expanded) .f4-bank-expanded-summary{display:none}
  #dashboardView .f4-compact-bank-card.f4-card-expanded .f4-bank-expanded-summary{
-  display:block;color:#778780;font-size:12px
+  display:block;color:var(--f4-bank-muted);font-size:12px
  }
  #dashboardView .f4-compact-bank-card .f4-icon-action{
   display:inline-flex;align-items:center;justify-content:center;
@@ -690,8 +689,8 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 
 /* 2026-10-27 focused mobile usability pass */
 #dashboardView .f4-member-finance-note{
- margin:2px 0 15px;padding:12px 15px;background:#f3faf7;border:1px solid #dcece3;
- border-radius:var(--f4-panel-radius,12px);color:#517668;font:500 12px/1.6 system-ui,sans-serif
+ margin:2px 0 15px;padding:12px 15px;background:var(--f4-bank-primary-soft);border:1px solid var(--f4-bank-line);
+ border-radius:var(--f4-panel-radius,12px);color:var(--f4-bank-muted);font:500 12px/1.6 system-ui,sans-serif
 }
 
 
@@ -955,7 +954,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #dashboardView #v9KasInfo.summary-box{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   align-items:stretch;gap:8px;padding:9px;
-  min-width:0;border:1px solid #e3ebe5;border-radius:var(--f4-panel-radius,12px);
+  min-width:0;border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);
   background:#fff
  }
  #dashboardView #v10Budget.metric-grid,
@@ -984,7 +983,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  #dashboardView #v10Budget.metric-grid>.metric small,
  #dashboardView #v14Primary .v14-kpi-label{
   font-size:11px;line-height:1.4;
-  margin:0;color:#647b71
+  margin:0;color:var(--f4-bank-muted)
  }
  #dashboardView #v9KasInfo.summary-box>.metric strong,
  #dashboardView #v10Budget.metric-grid>.metric strong,
@@ -1077,7 +1076,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
 @media screen and (min-width:761px){
  body.f4-direct-bank:not(.f4-bank-app-member) #dashboardView .section{padding:18px 25px 35px}
  body.f4-direct-bank #dashboardView .section>.card:not(#pageDashboard){
-  border:1px solid #e1e9e4;border-radius:var(--f4-panel-radius,12px);
+  border:1px solid var(--f4-bank-line);border-radius:var(--f4-panel-radius,12px);
   padding:19px 22px;box-shadow:0 3px 15px rgba(30,70,49,.025)
  }
  body.f4-direct-bank #dashboardView .section .card h2{margin-bottom:9px;font-size:20px}
@@ -1100,7 +1099,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
   margin-bottom:12px;min-width:0
  }
  body.f4-direct-bank #dashboardView :is(#v9Form,#v10ExpenseForm) .field label{
-  margin-bottom:5px;color:#39574a;font-size:12px;font-weight:650
+  margin-bottom:5px;color:var(--f4-bank-ink);font-size:12px;font-weight:650
  }
  body.f4-direct-bank #dashboardView :is(#v9Form,#v10ExpenseForm) input,
  body.f4-direct-bank #dashboardView :is(#v9Form,#v10ExpenseForm) select{
@@ -1114,7 +1113,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  body.f4-direct-bank #dashboardView :is(#v9Form,#v10ExpenseForm)>.summary-box{
   padding:10px 13px;margin:10px 0;
   display:flex;justify-content:flex-start;gap:35px;
-  border-radius:var(--f4-panel-radius,12px);background:#f6faf7;border:1px solid #e1ebe5
+  border-radius:var(--f4-panel-radius,12px);background:#f6faf7;border:1px solid var(--f4-bank-line)
  }
  body.f4-direct-bank #dashboardView :is(#v9Form,#v10ExpenseForm)>.wide{
   min-height:43px;width:auto;justify-self:start;
@@ -1124,7 +1123,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  body.f4-direct-bank #dashboardView #v9KasInfo.summary-box{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;padding:10px;background:#f8fbf9;
-  border:1px solid #e4ede7;border-radius:14px
+  border:1px solid var(--f4-bank-line);border-radius:14px
  }
  body.f4-direct-bank #dashboardView #v9KasInfo>.metric{
   display:flex;flex-direction:column;justify-content:center;
@@ -1148,7 +1147,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  body.f4-direct-bank #dashboardView .stat.f4-bs-history-row{
   display:grid;grid-template-columns:minmax(170px,1fr) minmax(170px,1fr) auto;
   align-items:center;gap:8px 12px;
-  padding:11px 14px;margin:0;border:1px solid #e1eae5;
+  padding:11px 14px;margin:0;border:1px solid var(--f4-bank-line);
   background:#fff;border-radius:var(--f4-panel-radius,12px);min-width:0;
   box-shadow:none
  }
@@ -1161,7 +1160,7 @@ body.f4-bank-app-admin #dashboardView .v14-kpi,body.f4-bank-app-admin #dashboard
  }
  body.f4-direct-bank #dashboardView .f4-bs-history-row>.tiny{
   min-width:0;max-width:100%;margin:0;
-  font-size:11px;line-height:1.45;color:#6d8075
+  font-size:11px;line-height:1.45;color:var(--f4-bank-muted)
  }
  body.f4-direct-bank #dashboardView .f4-bs-history-row>.toolbar:nth-child(3){
   display:flex;justify-content:flex-end;align-items:center;
@@ -1210,11 +1209,11 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-finder{
 body.f4-direct-bank #dashboardView .f4-bs-saldo-finder>input{
  width:min(100%,330px);max-width:330px;min-width:0;
  flex:1 1 230px;min-height:40px;padding:8px 12px;
- background:#fff;border:1px solid #dbe8df;border-radius:10px;
- color:#264637;font-size:13px
+ background:#fff;border:1px solid var(--f4-bank-line);border-radius:10px;
+ color:var(--f4-bank-ink);font-size:13px
 }
 body.f4-direct-bank #dashboardView .f4-bs-saldo-count{
- font-size:11px;color:#698276;font-weight:600;white-space:nowrap
+ font-size:11px;color:var(--f4-bank-muted);font-weight:600;white-space:nowrap
 }
 body.f4-direct-bank #dashboardView .f4-bs-saldo-footer{
  display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:9px 0 14px
@@ -1286,7 +1285,7 @@ body.f4-direct-bank #dashboardView .f4-bs-saldo-footer button{
  body.f4-direct-bank #dashboardView #v9History .stat,
  body.f4-direct-bank #dashboardView #v10History .stat{
   padding:11px 13px;margin:0 0 8px;border-radius:var(--f4-panel-radius,12px);
-  background:#fff;border:1px solid #e3ebe5
+  background:#fff;border:1px solid var(--f4-bank-line)
  }
 }
 

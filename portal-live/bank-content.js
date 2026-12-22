@@ -411,7 +411,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     const raw=(0,__f4.globals.String)(name||"").normalize("NFKC").replace(/\([^)]*\)/g," ").trim();
     const plain=kind==="resident"?raw.replace(/^(?:(?:pak|bapak|bpk|bp|bu|ibu|mas|mbak)\.?\s+)+/i,""):raw;
     const seed=(plain.match(/\p{L}[\p{L}\p{M}]*/u)?.[0]||"warga").toLocaleLowerCase("id-ID");
-    const palette=["#009788","#5969da","#43a047","#277fc6","#b452ba","#d94880","#eb6a48","#087b56"];
+    const palette=["#2451B8","#1C4094","#3363BA","#183575"];
     let hash=0;for(const ch of seed)hash=(__f4.globals.Math.imul(hash,31)+ch.codePointAt(0))>>>0;
     avatar.style.setProperty("--f4-bank-person-bg",palette[hash%palette.length]);
     const id=(0,__f4.globals.String)(memberId||"").replace(/^member:/i,"").trim();
@@ -1807,7 +1807,15 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const period=from&&to?(from.slice(0,7)===to.slice(0,7)?Number(from.slice(8,10))+'–'+fullDate(to):fullDate(from)+' – '+fullDate(to)):'Seluruh riwayat';
     const active=deposits.filter(inPeriod),typeNames=new Map();
     for(const s of active)for(const l of s.rincian||[]){const name=String(l.barang||'').trim();if(!name)throw Error('Nama jenis sampah belum tersedia.');if(!typeNames.has(name.toLocaleLowerCase('id-ID')))typeNames.set(name.toLocaleLowerCase('id-ID'),name);}
-    const keys=[...typeNames.keys()],types=[...typeNames.values()];
+    // Use the same codes as the weighing sheet, including archived materials.
+    const codes=new Map();
+    for(const item of d.kodeBarang||[]){
+      const key=String(item.namaAsli||item.nama||'').trim().toLocaleLowerCase('id-ID');
+      if(typeNames.has(key)&&!codes.has(key))codes.set(key,item.kode);
+    }
+    const keys=[...codes.keys()],types=[...codes.values()];
+    if(keys.length!==typeNames.size||types.some(code=>!code)||new Set(types).size!==types.length)
+      throw Error('Kode jenis sampah belum lengkap. Muat ulang data sebelum mencetak.');
     const weighed=active.map((s,i)=>{
       const grams=new Map();for(const l of s.rincian||[]){const key=String(l.barang||'').trim().toLocaleLowerCase('id-ID');grams.set(key,(grams.get(key)||0)+Math.round(n(l.beratKg)*1000));}
       return {no:i+1,date:dateLabel(day(s.tanggal)),weights:keys.map(k=>grams.get(k)||0),total:Math.round(n(s.beratTimbangKg??s.beratKg)*1000),status:f4MemberDepositDisplay(s).status};

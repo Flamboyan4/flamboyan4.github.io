@@ -559,7 +559,7 @@ async function renderBankAdminVector(s,d){
  // Administration and public reports retain their existing layout.
  const statementNode=root.querySelector('.f4-member-statement-data');
  if(statementNode){
-  const a=JSON.parse(statementNode.textContent),red='#B42318',gold='#946200',soft='#D6DBD8',footerY=H-M+4,limit=H-M-15;
+  const a=JSON.parse(statementNode.textContent),accent='#2451B8',red='#B42318',gold='#946200',soft='#D6DBD8',footerY=H-M+4,limit=H-M-15;
   const money=n=>(n<0?'- Rp ':'Rp ')+Math.abs(n).toLocaleString('id-ID');
   const amount=n=>n?money(n):'–',kg=n=>n?(n/1000).toLocaleString('id-ID',{maximumFractionDigits:3}):'–';
   function page(first=false){
@@ -567,12 +567,12 @@ async function renderBankAdminVector(s,d){
    const t=36;
    pg.pdf.push('q 28 0 0 28 '+fmt(M)+' '+fmt(H-t-28)+' cm /Logo Do Q');
    pg.svg.push('<image href="'+logoData+'" x="'+fmt(M)+'" y="'+fmt(t)+'" width="28" height="28"/>');
-   text('Bank Sampah Flamboyan 4',M+34,t+2,11,true,green);
+   text('Bank Sampah Flamboyan 4',M+34,t+2,11,true,accent);
    text('RT 001 RW 026 - Pesona Kahuripan 2',M+34,t+16,8,false,muted);
    text('E-statement tabungan',W-M,t+1,10,true,ink,'right');
    const numberLines=wrap('No. '+a.number,BW*.43,7.5,false);
    numberLines.forEach((l,i)=>text(l,W-M,t+15+i*9,7.5,false,muted,'right'));
-   y=t+42+Math.max(0,numberLines.length-1)*9;line(M,y,W-M,y,.8,green);y+=15;
+   y=t+42+Math.max(0,numberLines.length-1)*9;line(M,y,W-M,y,.8,accent);y+=15;
    text(first?'Statement tabungan':'Statement tabungan (lanjutan)',M,y,15,true,ink);y+=25;
    const cols=[BW*.35,BW*.25,BW*.4],meta=[['Pemilik tabungan',a.name],['Blok rumah',a.house],['Periode',a.period]];
    let x=M,h=0;
@@ -582,12 +582,12 @@ async function renderBankAdminVector(s,d){
   function ensure(h){if(y+h>limit)page();if(y+h>limit)throw Error('Bagian e-statement terlalu panjang.');}
   function note(value){const lines=wrap(value,BW,8.5,false);ensure(lines.length*11+5);for(const l of lines){text(l,M,y,8.5,false,muted);y+=11;}y+=5;}
   function section(label){text(label,M,y,11,true,ink);y+=19;}
-  function table(label,heads,widths,rows){
+  function table(label,heads,widths,rows,{font=9,pad=4}={}){
    const xs=[M];widths.forEach(w=>xs.push(xs.at(-1)+w));
-   const cell=(v,i,head,total)=>{const size=head?8.2:9,bold=head||total,w=widths[i]-8;const value=String(v?.value??v??'');return {lines:wrap(value,w,size,bold),size,bold,align:v?.align||'left',color:v?.color||ink};};
+   const cell=(v,i,head,total)=>{const size=head?Math.min(8.2,font):font,bold=head||total,w=widths[i]-2*pad;const value=String(v?.value??v??'');return {lines:wrap(value,w,size,bold),size,bold,align:v?.align||'left',color:v?.color||ink};};
    const rowModel=(values,head=false,total=false)=>{const cells=values.map((v,i)=>cell(v,i,head,total));return {cells,head,total,h:Math.max(head?24:23,...cells.map(c=>c.lines.length*(c.size+2)+8))};};
    const head=rowModel(heads,true),data=rows.map(r=>rowModel(r.values,false,r.total));
-   function draw(r){const top=y;r.cells.forEach((c,i)=>{const x=c.align==='right'?xs[i+1]-4:c.align==='center'?(xs[i]+xs[i+1])/2:xs[i]+4;let t=top+(r.h-c.lines.length*(c.size+2))/2;c.lines.forEach(l=>{text(l,x,t,c.size,c.bold,c.color,c.align);t+=c.size+2})});y+=r.h;line(M,y,W-M,y,r.head||r.total?.55:.25,r.head||r.total?grid:soft);}
+   function draw(r){const top=y;r.cells.forEach((c,i)=>{const x=c.align==='right'?xs[i+1]-pad:c.align==='center'?(xs[i]+xs[i+1])/2:xs[i]+pad;let t=top+(r.h-c.lines.length*(c.size+2))/2;c.lines.forEach(l=>{text(l,x,t,c.size,c.bold,c.color,c.align);t+=c.size+2})});y+=r.h;line(M,y,W-M,y,r.head||r.total?.55:.25,r.head||r.total?grid:soft);}
    function begin(continued){section(label+(continued?' (lanjutan)':''));draw(head);}
    ensure(19+head.h+(data[0]?.h||0)+(data[1]?.total?data[1].h:0));begin(false);
    for(let i=0;i<data.length;i++){const r=data[i],extra=data[i+1]?.total?data[i+1].h:0;if(y+r.h+extra>limit){page();begin(true);}if(y+r.h+extra>limit)throw Error('Baris e-statement terlalu panjang.');draw(r);}
@@ -597,38 +597,51 @@ async function renderBankAdminVector(s,d){
   page(true);
   const summary=[['Saldo awal',a.opening],['Masuk',a.masuk],['Dicairkan',a.cair],['Koreksi',a.koreksi],['Saldo akhir',a.closing]],cw=BW/5;
   const sums=summary.map(([label,value])=>({label,value,lines:wrap(money(value),cw-14,11,true)})),sh=34+Math.max(...sums.map(g=>g.lines.length))*13;
-  ensure(sh+22);line(M,y,W-M,y,.7,green);
-  sums.forEach((g,i)=>{const x=M+i*cw;if(i)line(x,y+7,x,y+sh-7,.3,soft);text(g.label,x+7,y+9,8.5,false,muted);g.lines.forEach((l,j)=>text(l,x+7,y+22+j*13,11,true,g.value<0?red:ink));});
-  y+=sh;line(M,y,W-M,y,.7,green);y+=7;
-  note('Saldo awal + masuk - dicairkan + koreksi = saldo akhir.');y+=8;
+  ensure(sh+22);line(M,y,W-M,y,.7,accent);
+  sums.forEach((g,i)=>{const x=M+i*cw;if(i)line(x,y+7,x,y+sh-7,.3,soft);text(g.label,x+7,y+9,8.5,false,muted);g.lines.forEach((l,j)=>text(l,x+7,y+22+j*13,11,true,g.value<0?red:g.label==='Masuk'&&g.value>0?green:ink));});
+  y+=sh;line(M,y,W-M,y,.7,accent);y+=7;
+  if(a.pendingCount){
+   const caption=a.pendingCount+' setoran belum terjual • di luar saldo akhir';
+   text('Estimasi saldo',M+7,y+4,10,true,ink);
+   text(caption,M+100,y+5,8.5,false,muted);
+   text(money(a.pendingEstimate),W-M-7,y+2,13,true,gold,'right');
+   y+=24;line(M,y,W-M,y,.35,soft);y+=7;
+  }
+  y+=8;
   const ledgerWidths=[24,74,BW-24-74-4*71,71,71,71,71];
   const ledgerRows=[{values:[C('–'),a.openingDate,'Saldo awal',R('–'),R('–'),R('–'),R(money(a.opening))]},
-   ...a.rows.map(r=>({values:[C(r.no),r.date,r.label,R(amount(r.masuk)),R(amount(r.cair)),R(amount(r.koreksi),r.koreksi<0?red:ink),R(money(r.saldo))]}))];
+   ...a.rows.map(r=>({values:[C(r.no),r.date,r.label,R(amount(r.masuk),r.masuk>0?green:ink),R(amount(r.cair)),R(amount(r.koreksi),r.koreksi<0?red:ink),R(money(r.saldo))]}))];
   table('Riwayat tabungan',[C('No'),'Tanggal','Keterangan',R('Masuk'),R('Dicairkan'),R('Koreksi'),R('Saldo')],ledgerWidths,ledgerRows);
   if(!a.rows.length)note('Tidak ada mutasi tabungan pada periode ini.');
   if(a.weighed.length){
-   const max=5,groups=Math.ceil(a.types.length/max)||1;
-   for(let group=0;group<groups;group++){
-    const from=group*max,to=Math.min(from+max,a.types.length),count=to-from,kindW=(BW-24-74-51-75)/Math.max(1,count);
-    const names=a.types.slice(from,to),widths=[24,74,...names.map(()=>kindW),51,75];
-    if(!count)widths[1]+=kindW;
-    const label='Setoran sampah (kg)'+(groups>1?' - '+(group+1)+'/'+groups:'');
-    const rows=a.weighed.map(r=>({values:[C(r.no),r.date,...r.weights.slice(from,to).map(v=>R(kg(v))),R(kg(r.total)),{value:r.status,color:r.status==='Sudah sah'?green:gold}]}));
-    rows.push({total:true,values:[C(''), 'Jumlah',...a.totals.slice(from,to).map(v=>R(kg(v))),R(kg(a.total)),'']});
-    table(label,[C('No'),'Tanggal',...names.map(n=>R(n)),R('Total'),'Status'],widths,rows);
-   }
-   if(groups>1)note('Jenis sampah dibagi menjadi beberapa bagian. Total berat setoran diulang, bukan dijumlahkan antarbagian.');
-   note('Berat adalah hasil timbang awal. Status setoran ditampilkan saat dokumen dicetak.');
-   if(a.pendingCount)note('Estimasi nilai setoran belum terjual '+money(a.pendingEstimate)+'. Nilai ini baru masuk ke saldo setelah hasil penjualan disahkan.');
+   // Allocate by the actual printed weights. Never repeat a deposit or its total
+   // across groups of columns. Very wide catalogs use code/weight pairs.
+   const codes=a.types,numberW=20,dateW=62,totalW=44,statusW=68;
+   const available=BW-numberW-dateW-totalW-statusW,pad=codes.length>10?1.75:3;
+   const widthsAt=font=>codes.map((code,i)=>{
+    let w=Math.max(measure(code,Math.min(8.2,font),true),measure(kg(a.totals[i]),font,true));
+    for(const row of a.weighed)w=Math.max(w,measure(kg(row.weights[i]),font,false));
+    return w+2*pad+1;
+   });
+   const sum=values=>values.reduce((n,v)=>n+v,0);
+   let font=9,widths=widthsAt(font);
+   while(font>8&&sum(widths)>available){font-=.5;widths=widthsAt(font);}
+   const compact=!codes.length||sum(widths)>available;
+   const extra=(available-sum(widths))/Math.max(1,codes.length);
+   const columns=compact?[available]:widths.map(w=>w+extra);
+   const values=weights=>compact?[weights.map((w,i)=>w?codes[i]+'='+kg(w):'').filter(Boolean).join('  •  ')||'–']:weights.map(v=>R(kg(v)));
+   const rows=a.weighed.map(r=>({values:[C(r.no),r.date,...values(r.weights),R(kg(r.total)),{value:r.status,color:r.status==='Sudah sah'?green:gold}]}));
+   rows.push({total:true,values:[C(''),'Jumlah',...values(a.totals),R(kg(a.total)),'']});
+   table('Setoran sampah (kg)',[C('No'),'Tanggal',...(compact?['Kode dan berat']:codes.map(code=>R(code))),R('Total'),'Status'],
+    [numberW,dateW,...columns,totalW,statusW],rows,{font:compact?9:font,pad});
   }else{ensure(35);section('Setoran sampah (kg)');note('Tidak ada setoran pada periode ini.');}
-  if(y+76>limit)page();
-  const signTop=Math.max(y+13,limit-90),sx=W-M-75;
-  text('Mengetahui,',sx,signTop,9,false,ink,'center');
-  text('Humas Flamboyan 4',sx,signTop+12,9,false,ink,'center');
-  line(W-M-150,signTop+61,W-M,signTop+61,.55,green);
-  const provenance=wrap('Dokumen ini dibuat otomatis oleh Bank Sampah Flamboyan 4 pada '+a.printed+'.',BW-178,8,false);
-  provenance.forEach((l,i)=>text(l,M,signTop+39+i*10,8,false,muted));
-  for(let i=0;i<pages.length;i++){pg=pages[i];line(M,footerY,W-M,footerY,.35,soft);text('Bank Sampah Flamboyan 4',M,footerY+7,7.5,false,muted);text('Halaman '+(i+1)+' dari '+pages.length,W-M,footerY+7,7.5,false,muted,'right');}
+  // The attribution belongs in the existing footer, with no signature block.
+  for(let i=0;i<pages.length;i++){
+   pg=pages[i];line(M,footerY,W-M,footerY,.35,soft);
+   text('Humas Flamboyan 4',M,footerY+7,8,true,ink);
+   text(a.printed,W/2,footerY+7,7.5,false,muted,'center');
+   text('Halaman '+(i+1)+' dari '+pages.length,W-M,footerY+7,7.5,false,muted,'right');
+  }
   finishReportVector(s,pages,W,H,logo);return;
  }
 

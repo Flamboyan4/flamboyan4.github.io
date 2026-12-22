@@ -418,6 +418,10 @@
   const panel=active,root=rootOf(panel),target=event.target;
   if(!target?.closest)return;
   const button=target.closest('button,[role="button"]');
+  // Closing a nested popup should never animate the parent sheet away.
+  const controlledId=button?.getAttribute('aria-controls');
+  const controlled=controlledId&&document.getElementById(controlledId);
+  if(controlled&&controlled!==panel&&panel.contains(controlled)&&controlled.contains(button))return;
   const closeButton=button&&panel.contains(button)&&(
    /^(tutup|close|batal)(?:\s|$)/i.test(button.getAttribute('aria-label')||'')||
    /^(tutup|close|batal)$/i.test(button.textContent.trim())||

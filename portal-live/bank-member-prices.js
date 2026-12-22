@@ -89,7 +89,7 @@ function openCategory(button,category,goods,method){
  title.id="f4BankPriceBubbleTitle";
  info.append(title,el("small","",goods.length+" jenis sampah"));
  const close=el("button","f4-bank-price-bubble-close");
- close.type="button";close.setAttribute("aria-label","Tutup rincian "+category);
+ close.type="button";close.setAttribute("aria-controls",bubble.id);close.setAttribute("aria-label","Tutup rincian "+category);
  close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
  close.onclick=()=>closeCategory(true);
  head.append(info,close);
@@ -135,8 +135,17 @@ function show(){
   bubble.hidden=true;
   page.append(status,list,bubble);
   page.addEventListener("click",event=>{
-   if(event.target===page){page.close();return;}
+   if(event.target===page){
+    const rect=page.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){
+     if(!bubble.hidden)closeCategory(true);else page.close();
+    }else closeCategory();
+    return;
+   }
    if(!bubble.hidden&&!bubble.contains(event.target)&&!event.target.closest(".f4-bank-price-category-btn"))closeCategory();
+  });
+  page.addEventListener("cancel",event=>{
+   if(!bubble.hidden){event.preventDefault();closeCategory(true);}
   });
   page.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&!bubble.hidden){

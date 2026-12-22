@@ -49,7 +49,7 @@ const API='https://api.flamboyan4.web.id';
 // Single lazy PDF preview service. Capture report content before any portal
 // mutation, then load the renderer only when a user requests an export.
 let pdfLoad=null,pdfRequest=0;
-function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261220-vector-motion-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
+function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261222-bank-statement-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
 function pdfRun(method,args){const token=++pdfRequest;return loadPdf().then(engine=>{if(token===pdfRequest)return engine[method](...args)}).catch(e=>{if(token===pdfRequest){if(window.f4UiDialog?.alert)window.f4UiDialog.alert(e.message);else alert(e.message)}})}
 const pdfEsc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.F4Pdf={
@@ -1533,8 +1533,8 @@ function applyCmsDesign(design){
   let val=values[key];
   // Migrate known obsolete built-in UI colours on read; preserve other custom Studio choices.
   if(min==='color'&&typeof val==='string'&&scope==='bank'){
-   const retired={primary:['#087c6c'],tint:['#e3f6f1'],line:['#b9e7dc']};
-   if(retired[key]?.includes(val.toLowerCase()))val={primary:'#07875E',tint:'#EFFAF5',line:'#CDEADF'}[key];
+   const retired={primary:['#087c6c','#07875e'],tint:['#e3f6f1','#effaf5'],line:['#b9e7dc','#cdeadf']};
+   if(retired[key]?.includes(val.toLowerCase()))val={primary:'#2451B8',tint:'#F2F6FF',line:'#DFE9FC'}[key];
   }
   if(min==='color'&&typeof val==='string'&&scope!=='bank'){
    const old=val.toLowerCase();

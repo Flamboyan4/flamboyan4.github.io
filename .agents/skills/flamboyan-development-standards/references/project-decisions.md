@@ -125,11 +125,11 @@ Keputusan pemilik: Portal Utama Flamboyan Blue #2451B8 menggantikan indigo. Pale
 
 
 ## E-statement anggota Bank Sampah — 9 Desember 2026 (disetujui)
-- Acuan screenshot e-statement pilihan pemilik: kop ringkas hijau dengan logo dan nomor dokumen, judul Statement tabungan, identitas dan periode tiga kolom, saldo awal/masuk/dicairkan/koreksi/saldo akhir satu baris, riwayat tabungan dan setoran sampah (kg) terpisah, nomor urut, nama jenis dan jumlah, status serta estimasi terpisah dari saldo sah. Nominal rata kanan, koreksi negatif merah, status belum terjual kuning kecokelatan, tabel putih garis horizontal tipis, tanda tangan Humas kanan bawah, footer waktu cetak dan halaman, PDF teks asli A4 portrait dengan header tabel berulang. Ini mengganti desain administrasi untuk PDF anggota saja; pengelola/publik tetap. Laporan anggota adalah aksi Cetak laporan di Tabungan dan Riwayat, bukan menu tersendiri. Saldo awal/akhir dihitung dari ledger lengkap pada periode pilihan, bukan estimasi setoran.
+- Acuan screenshot e-statement pilihan pemilik: kop ringkas dengan logo dan nomor dokumen, judul Statement tabungan, identitas dan periode tiga kolom, saldo awal/masuk/dicairkan/koreksi/saldo akhir satu baris, riwayat tabungan dan setoran sampah (kg) terpisah, nomor urut, kode jenis dan jumlah, status serta estimasi terpisah dari saldo sah. Nominal rata kanan, koreksi negatif merah, status belum terjual kuning kecokelatan, tabel putih garis horizontal tipis, footer Humas Flamboyan 4, waktu cetak dan halaman tanpa ruang tanda tangan, PDF teks asli A4 portrait dengan header tabel berulang. Ini mengganti desain administrasi untuk PDF anggota saja; pengelola/publik tetap. Laporan anggota adalah aksi Cetak laporan di Tabungan dan Riwayat, bukan menu tersendiri. Saldo awal/akhir dihitung dari ledger lengkap pada periode pilihan, bukan estimasi setoran.
 
 
-## Konsistensi hijau dan kontrol grafik anggota — 9 Desember 2026
-- Bank Sampah memakai Emerald Green pada kontrol aktif, angka utama, fokus dan aksi non-kuning; pertahankan hijau daun/teal sebagai aksen dan warna kategori. Gunakan token primer bersama, bukan variasi hijau yang berbeda pada tiap kontrol. Kg/Rp harus ringkas, tanpa bayangan, dengan tinggi optik seimbang dropdown; desktop 32 px dan mobile 36 px sebagai implementasi awal, bukan ukuran universal. Konsolidasikan deklarasi pemilik, pertahankan fungsi filter dan chart.
+## Kontrol grafik anggota — 9 Desember 2026, warna direvisi 22 Desember
+- Gunakan token biru portal untuk kontrol dan pertahankan warna tiap kategori sampah. Kg/Rp harus ringkas, tanpa bayangan, dengan tinggi optik seimbang dropdown; desktop 32 px dan mobile 36 px sebagai implementasi awal, bukan ukuran universal. Konsolidasikan deklarasi pemilik, pertahankan fungsi filter dan chart.
 
 
 ## Rilis SPA dan ikon Riwayat — 9 Desember 2026 (koreksi)
@@ -212,3 +212,8 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## 22 Desember 2026 — tampilan Bank Sampah Flamboyan 4
 - Pertahankan satu bingkai luar per bagian. Di dalamnya, gunakan baris, spasi dan pemisah tipis seperlunya. Hindari kotak berulang untuk setiap nama, nominal atau langkah.
 - Di HP, sisakan jarak dari tepi layar dan ruang di dalam bingkai pada beranda serta halaman rincian untuk publik, anggota dan pengelola. Jaga agar daftar timbang tetap bisa diisi langsung.
+
+## 22 Desember 2026 — Bank Sampah, tampilan dan e-statement anggota
+- Biru Flamboyan 4 dan turunannya untuk navigasi, kartu dan tindakan. Teks utama hitam, pendukung abu-abu, hijau untuk status berhasil dan saldo masuk. Warna data per jenis sampah tetap konsisten.
+- Satu pegangan per panel HP. Silang rincian harga hanya menutup rincian, daftar harga tetap terbuka.
+- E-statement anggota menampilkan estimasi setoran belum terjual di ringkasan, terpisah dari saldo akhir. Tampilkan satu tabel setoran dengan kode barang. Hindari pengulangan total dan halaman tersendiri untuk tanda tangan. Cantumkan Humas Flamboyan 4 di kaki halaman.
