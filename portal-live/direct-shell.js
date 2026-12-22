@@ -4,7 +4,15 @@
 // Shared waste-type colors: names are stable across aggregate and personal datasets.
 function f4WasteColor(name){
  const key=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const known={kardus:'#009788',kd:'#009788',botolaquabodong:'#43A047',bd:'#43A047',gelasplastikbersih:'#FDC010',bpk:'#FDC010',aluminiumkaleng:'#09BCD3',al:'#09BCD3',gabruk:'#EB6A48',gb:'#EB6A48',besi:'#277FC6',be:'#277FC6',duplex:'#8BC24A',du:'#8BC24A',gelasplastikkotor:'#B452BA',gl:'#B452BA',kaleng:'#CA8B22',kl:'#CA8B22',botolberwarna:'#D94880',br:'#D94880',galon:'#368EAA',ga:'#368EAA'};
+ const known={
+  kardus:'#C58A32',kd:'#C58A32',duplex:'#DA7750',dupleks:'#DA7750',du:'#DA7750',
+  botolaquabodong:'#2451B8',bd:'#2451B8',botolaqua:'#4B82DA',ba:'#4B82DA',
+  gelasplastikbersih:'#13A5BC',gb:'#13A5BC',botolgelasplastikkotor:'#B55991',bpk:'#B55991',
+  gelasplastikkotor:'#D25183',gk:'#D25183',galon:'#7864C8',gl:'#7864C8',
+  aluminiumkaleng:'#7587A1',alumuniumkaleng:'#7587A1',aluminium:'#7587A1',alumunium:'#7587A1',al:'#7587A1',
+  gabruk:'#D8AB20',ga:'#D8AB20',besi:'#356B89',be:'#356B89',kaleng:'#E06655',kl:'#E06655',
+  botolberwarna:'#32A772',br:'#32A772',bb:'#32A772'
+ };
  if(Object.hasOwn(known,key))return known[key];
  let hash=0;for(const ch of key)hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;
  return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
@@ -16,6 +24,7 @@ const motionScript=document.createElement('script');motionScript.src='/portal-li
 window.F4BankPendingEstimate=data=>{
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  if(!data)return null;
+ if('saldoMenungguPenjualanRp' in data)return valid(data.saldoMenungguPenjualanRp)?data.saldoMenungguPenjualanRp:null;
  if('estimasiMenungguRp' in data)return valid(data.estimasiMenungguRp)?data.estimasiMenungguRp:null;
  if(data.riwayatLengkap!==true||!Array.isArray(data.setoran))return null;
  let amount=0;
@@ -49,7 +58,7 @@ const API='https://api.flamboyan4.web.id';
 // Single lazy PDF preview service. Capture report content before any portal
 // mutation, then load the renderer only when a user requests an export.
 let pdfLoad=null,pdfRequest=0;
-function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261222-bank-statement-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
+function loadPdf(){if(window.F4PdfEngine)return Promise.resolve(window.F4PdfEngine);if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/portal-live/pdf-export.js?v=20261222-bank-tabungan-v1';script.onload=()=>window.F4PdfEngine?resolve(window.F4PdfEngine):reject(Error('Pustaka PDF tidak tersedia.'));script.onerror=()=>reject(Error('Pustaka PDF belum dapat dimuat.'));document.head.append(script)}).catch(e=>{pdfLoad=null;throw e});return pdfLoad}
 function pdfRun(method,args){const token=++pdfRequest;return loadPdf().then(engine=>{if(token===pdfRequest)return engine[method](...args)}).catch(e=>{if(token===pdfRequest){if(window.f4UiDialog?.alert)window.f4UiDialog.alert(e.message);else alert(e.message)}})}
 const pdfEsc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.F4Pdf={

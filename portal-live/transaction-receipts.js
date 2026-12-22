@@ -39,18 +39,17 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#334155;min-height:42px;padding:8px 12px;cursor:pointer}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-image-wrap{overflow:auto;background:#F7F8FA;flex:1 1 auto;min-height:0;overflow-anchor:none;padding:14px;text-align:center}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) img{display:block;width:min(100%,410px);height:auto;margin:0 auto;border-radius:7px}' +
-   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions{display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e6ecdf;background:#f9fbf8}' +
-   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#fff7da;border-color:#e6dfb6;color:#174630;font-size:12px;font-weight:750}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions{display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #e6ecdf;background:#F7F8FA}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-admin-actions button{flex:1 1 140px;min-height:40px;background:#F2F6FF;border-color:#DFE9FC;color:#2451B8;font-size:12px;font-weight:750}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions{flex:none;display:flex;gap:9px;padding:12px 16px;justify-content:flex-end;border-top:1px solid #e5e7eb}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions button{flex:1}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-primary{background:#2451B8;color:#fff;border-color:#2451B8}' +
-   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog)[data-scope=bank] .f4-tx-primary{background:#157347;border-color:#157347}' +
    ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) button:focus-visible{outline:3px solid #537ED7;outline-offset:2px}' +
-   '#f4-book-tx-receipt-dialog .f4-tx-close{flex:none;border:0;background:transparent;color:#2451B8;width:36px;height:36px;min-height:36px;padding:0}' +
-   '#f4-book-tx-receipt-dialog .f4-tx-actions{justify-content:space-evenly;gap:12px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#fff}' +
-   '#f4-book-tx-receipt-dialog .f4-tx-actions button{min-width:0;min-height:44px;padding:8px;border:0;border-radius:0;background:transparent;color:#2451B8;font-size:13px;font-weight:650}' +
-   '#f4-book-tx-receipt-dialog .f4-tx-actions button svg{width:20px;height:20px;flex:none}' +
-   '@media(max-width:1023px){#f4-book-tx-receipt-dialog{align-items:stretch;justify-content:stretch;padding:0;background:#fff}#f4-book-tx-receipt-dialog .f4-tx-card{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}#f4-book-tx-receipt-dialog .f4-tx-top{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}}';
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-close{flex:none;border:0;background:transparent;color:#2451B8;width:36px;height:36px;min-height:36px;padding:0}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions{justify-content:space-evenly;gap:12px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:#fff}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions button{min-width:0;min-height:44px;padding:8px;border:0;border-radius:0;background:transparent;color:#2451B8;font-size:13px;font-weight:650}' +
+   ':is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-actions button svg{width:20px;height:20px;flex:none}' +
+   '@media(max-width:1023px){:is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog){align-items:stretch;justify-content:stretch;padding:0;background:#fff}:is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-card{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}:is(#f4-tx-receipt-dialog,#f4-book-tx-receipt-dialog) .f4-tx-top{padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}}';
   if(!__f4.globals.document.getElementById(style.id))__f4.globals.document.head.appendChild(style);
   const dialog=__f4.globals.document.createElement('div');
   dialog.id=bank?'f4-tx-receipt-dialog':'f4-book-tx-receipt-dialog';dialog.dataset.scope=bank?'bank':'book';dialog.hidden=true;dialog.setAttribute('role','dialog');
@@ -58,14 +57,11 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   dialog.innerHTML='<section class="f4-tx-card"><div class="f4-tx-top"><strong id="f4-tx-receipt-heading">Bukti transaksi</strong>'+
    '<button class="f4-tx-close" type="button" aria-label="Tutup" title="Tutup">'+svgIcon('x')+'</button></div>'+
    '<div class="f4-tx-image-wrap"><img id="f4-tx-receipt-preview" alt="Pratinjau bukti transaksi dalam format JPG"></div>'+
-   (bank?'<div class="f4-tx-actions"><button class="f4-tx-pdf" type="button">PDF</button><button class="f4-tx-download" type="button">'+svgIcon('download')+' JPG</button>'+
-   '<button class="f4-tx-share f4-tx-primary" type="button">'+svgIcon('share')+' Bagikan</button></div>':
    '<div class="f4-tx-actions"><button class="f4-tx-share" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12H4v8h16v-8h-1"/></svg><span>Bagikan Resi</span></button>'+
-   '<button class="f4-tx-download" type="button" aria-label="Unduh resi JPG"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Unduh</span></button></div>')+'</section>';
+   '<button class="f4-tx-download" type="button" aria-label="Unduh resi JPG"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Unduh</span></button></div>'+'</section>';
   dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
   dialog.querySelector('.f4-tx-close').onclick=close;
   dialog.querySelector('.f4-tx-download').onclick=download;
-  if(bank)dialog.querySelector('.f4-tx-pdf').onclick=()=>{if(blob)__f4.globals.F4Pdf.openImage(blob,filename)};
   dialog.querySelector('.f4-tx-share').onclick=share;
   __f4.globals.document.body.appendChild(dialog);
  }
@@ -101,12 +97,8 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   // white scalloped ticket, generous blue/green banner, clear amount,
   // two-column detail list, dashed separators and a mint status card.
   const bank=record.scope==='bank';
-  const theme=bank?{
-   primary:'#198653',accent:'#177947',ink:'#183127',secondary:'#587064',
-   paper:'#eaf6ee',pale:'#e3f5e9',headText:'#ecfff2',line:'#cce3d4',
-   decoration:'rgba(255,255,255,.09)'
-  }:{
-   primary:'#2451B8',accent:'#537ED7',ink:'#192B46',secondary:'#64748B',
+  const theme={
+   primary:'#2451B8',accent:'#537ED7',ink:'#111111',secondary:'#64748B',
    paper:'#F2F6FF',pale:'#F2F6FF',headText:'#DFE9FC',line:'#DFE9FC',
    decoration:'rgba(255,255,255,.07)'
   };
@@ -148,7 +140,7 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   const complete=/^(LUNAS|TERBAYAR|DIBAYARKAN|DITERIMA|SUDAH DIBAYAR|TERKONFIRMASI)$/.test(status);
   const pending=/ESTIMASI|BELUM|SEBAGIAN|MENUNGGU|PROSES|PERIKSA|KURANG/.test(status);
   const green=complete;
-  const indicator=green?'#d5f7e9':pending?'#fff0ce':'#e7f2ed';
+  const indicator=green?'#d5f7e9':pending?'#fff0ce':'#F2F6FF';
   const indicatorInk=green?'#087554':pending?'#9b5506':theme.accent;
   const bannerTitle=(0,__f4.globals.String)(record.heading||
    (status==='LUNAS'||status==='TERBAYAR'||status==='SUDAH DIBAYAR'||status==='DIBAYARKAN'
@@ -358,7 +350,6 @@ window.F4PortalRuntime.define("/portal-live/transaction-receipts.js",function(__
   }
   dialog.hidden=false;
   __f4.globals.document.body.style.overflow='hidden';
-  if(record.scope==='bank')__f4.window.F4MobileSheets?.sync?.(dialog.querySelector('.f4-tx-card'));
   wrap.scrollTop=0;dialog.querySelector('.f4-tx-close').focus({preventScroll:true});
  }
  __f4.globals.document.addEventListener('keydown',e=>{const modal=receiptDialog();if(e.key==='Escape'&&modal&&!modal.hidden)close()});

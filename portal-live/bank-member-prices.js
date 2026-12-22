@@ -105,7 +105,7 @@ function openCategory(button,category,goods,method){
  }
  const note=el("p","f4-bank-price-bubble-note",
   method==="fixed_buy_price"?"Harga beli warga per kg sesuai periode.":
-  "Harga perkiraan per kg. Nilai akhir setelah penjualan sah.");
+  "Tarif tabungan per kg. Nilai dapat disesuaikan saat penjualan.");
  bubble.append(head,list,note);
  bubble.hidden=false;
  positionCategory();
@@ -176,7 +176,7 @@ function show(){
   const intro=page.querySelector(".f4-bank-prices-intro");
   if(intro)intro.textContent=method==="fixed_buy_price"?
    "Harga beli warga per kg. Berlaku sesuai periode.":
-   "Tarif perkiraan warga per kg. Nilai akhir setelah penjualan sah.";
+   "Tarif tabungan warga per kg.";
   const render=()=>{
    closeCategory();
    const selected=rows;

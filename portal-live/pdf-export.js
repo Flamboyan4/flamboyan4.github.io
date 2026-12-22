@@ -601,9 +601,9 @@ async function renderBankAdminVector(s,d){
   sums.forEach((g,i)=>{const x=M+i*cw;if(i)line(x,y+7,x,y+sh-7,.3,soft);text(g.label,x+7,y+9,8.5,false,muted);g.lines.forEach((l,j)=>text(l,x+7,y+22+j*13,11,true,g.value<0?red:g.label==='Masuk'&&g.value>0?green:ink));});
   y+=sh;line(M,y,W-M,y,.7,accent);y+=7;
   if(a.pendingCount){
-   const caption=a.pendingCount+' setoran belum terjual • di luar saldo akhir';
-   text('Estimasi saldo',M+7,y+4,10,true,ink);
-   text(caption,M+100,y+5,8.5,false,muted);
+   const caption='Bagian saldo dari setoran dalam periode ini';
+   text('Menunggu penjualan',M+7,y+4,9,true,ink);
+   text(caption,M+117,y+5,8.5,false,muted);
    text(money(a.pendingEstimate),W-M-7,y+2,13,true,gold,'right');
    y+=24;line(M,y,W-M,y,.35,soft);y+=7;
   }
@@ -630,7 +630,7 @@ async function renderBankAdminVector(s,d){
    const extra=(available-sum(widths))/Math.max(1,codes.length);
    const columns=compact?[available]:widths.map(w=>w+extra);
    const values=weights=>compact?[weights.map((w,i)=>w?codes[i]+'='+kg(w):'').filter(Boolean).join('  •  ')||'–']:weights.map(v=>R(kg(v)));
-   const rows=a.weighed.map(r=>({values:[C(r.no),r.date,...values(r.weights),R(kg(r.total)),{value:r.status,color:r.status==='Sudah sah'?green:gold}]}));
+   const rows=a.weighed.map(r=>({values:[C(r.no),r.date,...values(r.weights),R(kg(r.total)),{value:r.status,color:green}]}));
    rows.push({total:true,values:[C(''),'Jumlah',...values(a.totals),R(kg(a.total)),'']});
    table('Setoran sampah (kg)',[C('No'),'Tanggal',...(compact?['Kode dan berat']:codes.map(code=>R(code))),R('Total'),'Status'],
     [numberW,dateW,...columns,totalW,statusW],rows,{font:compact?9:font,pad});

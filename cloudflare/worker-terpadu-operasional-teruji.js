@@ -482,7 +482,21 @@ async function adminBank(db, url) {
       ORDER BY s.sold_on DESC,s.rowid DESC LIMIT ?`,
     ledger: `SELECT id,member_id,transaction_on,kind,amount_rp,batch_id,reference_id,note FROM waste_savings_ledger ORDER BY transaction_on DESC,id DESC LIMIT ?`,
     allocations: `SELECT a.id,a.batch_id,b.label AS batchLabel,b.status AS batchStatus,a.received_rp AS receivedRp,a.citizen_rights_rp AS citizenRightsRp,a.reserve_rp AS reserveRp,a.neighborhood_rp AS neighborhoodRp,a.operation_rp AS operationRp,a.adjustment_rp AS adjustmentRp,a.created_at FROM waste_allocations a JOIN waste_batches b ON b.id=a.batch_id WHERE b.status='disahkan' ORDER BY a.created_at DESC,a.id DESC LIMIT ?`,
-    savings: `SELECT s.member_id,m.display_name AS memberName,h.house_code AS houseCode,COALESCE(SUM(CASE WHEN kind IN ('kredit','koreksi_kredit') THEN s.amount_rp ELSE -s.amount_rp END),0) AS balanceRp FROM waste_savings_ledger s JOIN members m ON m.id=s.member_id LEFT JOIN households h ON h.id=m.household_id GROUP BY s.member_id ORDER BY m.display_name LIMIT ?`,
+    savings: `WITH cash AS (
+      SELECT member_id,SUM(CASE WHEN kind IN ('kredit','koreksi_kredit') THEN amount_rp ELSE -amount_rp END) AS balanceRp
+      FROM waste_savings_ledger GROUP BY member_id
+    ), locked_parts AS (
+      SELECT d.member_id,SUM(d.estimated_total_rp) AS amountRp FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
+      WHERE d.status='estimasi' AND b.status!='dibatalkan' GROUP BY d.member_id
+      UNION ALL SELECT l.member_id,SUM(CAST((l.remaining_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER))
+      FROM bank_v3_inventory_lots l JOIN waste_deposit_lines dl ON dl.id=l.source_line_id JOIN waste_deposits d ON d.id=l.source_deposit_id
+      JOIN waste_batches b ON b.id=d.batch_id WHERE l.owner_kind='member' AND d.status='terkonfirmasi' AND b.status!='dibatalkan'
+      GROUP BY l.member_id
+    ), locked AS (SELECT member_id,SUM(amountRp) AS amountRp FROM locked_parts GROUP BY member_id)
+    SELECT m.id AS member_id,m.display_name AS memberName,h.house_code AS houseCode,COALESCE(c.balanceRp,0) AS balanceRp,
+      COALESCE(c.balanceRp,0)+COALESCE(l.amountRp,0) AS saldoTabunganRp,COALESCE(l.amountRp,0) AS saldoMenungguPenjualanRp
+    FROM members m LEFT JOIN households h ON h.id=m.household_id LEFT JOIN cash c ON c.member_id=m.id LEFT JOIN locked l ON l.member_id=m.id
+    WHERE c.member_id IS NOT NULL OR l.member_id IS NOT NULL ORDER BY m.display_name LIMIT ?`,
     expenses: `SELECT id,incurred_on,kind,budget_post,description,amount_rp,status,vendor FROM waste_expenses ORDER BY incurred_on DESC,id DESC LIMIT ?`,
     cash: `SELECT id,occurred_on,transaction_type,fund_position,cash_in_rp,cash_out_rp,status,note FROM waste_cash_ledger ORDER BY occurred_on DESC,id DESC LIMIT ?`,
     albums: `SELECT id,title,category,event_on,description,visibility,status FROM albums ORDER BY event_on DESC,id DESC LIMIT ?`,
@@ -7034,7 +7048,7 @@ async function ownSavings(db, memberId) {
       JOIN waste_batches b ON b.id=d.batch_id JOIN waste_items i ON i.id=l.waste_item_id
       WHERE d.member_id=? AND d.status!='dibatalkan' AND b.status!='dibatalkan'
       ORDER BY d.deposited_on DESC,l.deposit_id LIMIT 301`).bind(memberId).all(),
-    db.prepare(`SELECT id,transaction_on,kind,amount_rp,note
+    db.prepare(`SELECT id,transaction_on,kind,amount_rp,note,batch_id,reference_id
       FROM waste_savings_ledger WHERE member_id=?
       ORDER BY transaction_on DESC,id DESC LIMIT 101`).bind(memberId).all()
   ]);
@@ -7084,6 +7098,47 @@ async function ownSavings(db, memberId) {
    const values=await list(db,"SELECT l.source_deposit_id AS depositId,COALESCE(SUM(m.member_right_rp),0) AS amountRp FROM bank_v3_inventory_lots l JOIN bank_v3_inventory_movements m ON m.lot_id=l.id JOIN waste_sales s ON s.id=m.sale_id WHERE l.owner_kind='member' AND s.status='terkonfirmasi' AND l.source_deposit_id IN ("+marks+") GROUP BY l.source_deposit_id",v3Ids);
    values.forEach(x=>actualByDeposit.set(x.depositId,Number(x.amountRp)));
   }
+  // Tabungan warga is booked on weighing; only money backed by sales is
+  // withdrawable. Keep both balances independent of the cash journal.
+  const pendingRows=await list(db,`SELECT d.id AS depositId,d.estimated_total_rp AS amountRp
+    FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
+    WHERE d.member_id=? AND d.status='estimasi' AND b.status!='dibatalkan'
+    UNION ALL SELECT d.id AS depositId,COALESCE(SUM(CAST((l.remaining_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER)),0) AS amountRp
+    FROM bank_v3_inventory_lots l JOIN waste_deposit_lines dl ON dl.id=l.source_line_id
+    JOIN waste_deposits d ON d.id=l.source_deposit_id JOIN waste_batches b ON b.id=d.batch_id
+    WHERE l.owner_kind='member' AND l.member_id=? AND d.status='terkonfirmasi' AND b.status!='dibatalkan'
+    GROUP BY d.id`,[memberId,memberId]);
+  const pendingByDeposit=new Map(pendingRows.map(x=>[x.depositId,Number(x.amountRp)]));
+  const locked=[...pendingByDeposit.values()].reduce((n,x)=>n+x,0);
+  const cashBalance=Number(balance?.available_rp||0);
+  // Derive the chronological release of weighing credits from immutable
+  // stock movements. A partial sale releases only consumed grams (including
+  // documented weighing loss); residual stock retains its original rate.
+  const releaseByDeposit=new Map();
+  if(v3Ids.length){
+   const marks=v3Ids.map(()=>'?').join(',');
+   const releases=await list(db,`SELECT l.source_deposit_id AS depositId,s.id AS saleId,s.sold_on AS tanggal,
+     SUM(CASE WHEN m.allocated_grams=l.initial_grams THEN dl.estimated_rp
+        ELSE CAST((m.allocated_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER) END
+        -CAST((m.stock_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER)) AS amountRp
+     FROM bank_v3_inventory_lots l JOIN bank_v3_inventory_movements m ON m.lot_id=l.id
+     JOIN waste_deposit_lines dl ON dl.id=l.source_line_id JOIN waste_sales s ON s.id=m.sale_id
+     WHERE l.owner_kind='member' AND s.status='terkonfirmasi' AND l.source_deposit_id IN (${marks})
+     GROUP BY l.source_deposit_id,s.id,s.sold_on ORDER BY s.sold_on,s.id`,v3Ids);
+   for(const row of releases){
+    const group=releaseByDeposit.get(row.depositId)||[];
+    group.push({saleId:row.saleId,tanggal:row.tanggal,amountRp:Number(row.amountRp)});
+    releaseByDeposit.set(row.depositId,group);
+   }
+  }
+  function depositReleases(d){
+   const initial=Number(d.estimated_total_rp),left=pendingByDeposit.get(d.id)||0;
+   if(d.status==='estimasi')return [];
+   if(!v3Remaining.has(d.id))return d.sold_on?[{batchId:d.batch_id,tanggal:d.sold_on,amountRp:initial}]:null;
+   const rows=releaseByDeposit.get(d.id)||[];
+   return rows.every(r=>Number.isSafeInteger(r.amountRp)&&r.amountRp>=0&&r.tanggal>=d.deposited_on)
+    &&rows.reduce((n,r)=>n+r.amountRp,0)===initial-left?rows:null;
+  }
   const hasMoreDeposits=(deposits.results||[]).length>60;
   const hasMoreDetails=(details.results||[]).length>300;
   const hasMoreLedger=(ledger.results||[]).length>100;
@@ -7099,6 +7154,9 @@ async function ownSavings(db, memberId) {
     stokSisaGram:v3Remaining.has(d.id)?v3Remaining.get(d.id):0,
     beratSahGram:confirmedGrams.byDeposit.has(d.id)?confirmedGrams.byDeposit.get(d.id):null,
     estimasiRp: d.estimated_total_rp,
+    saldoTertahanRp: pendingByDeposit.get(d.id)||0,
+    pelepasanSaldo:depositReleases(d),
+    saldoSetoranRp: d.status==="estimasi"?Number(d.estimated_total_rp):actualByDeposit.has(d.id)?actualByDeposit.get(d.id)+(pendingByDeposit.get(d.id)||0):null,
     // Null berarti belum ada nominal jual sah yang bisa dibuktikan dari jurnal.
     nilaiSahRp: actualByDeposit.has(d.id)?actualByDeposit.get(d.id):null,
     rincian: limitedDetails.filter((l) => l.deposit_id === d.id).map((l) => ({
@@ -7119,19 +7177,13 @@ async function ownSavings(db, memberId) {
     // sebagai pemasukan aktif. Mutasi asli tetap dipertahankan untuk audit.
     totalMasukRp: Number(balance?.credit_total_rp || 0),
     totalCairRp: Number(balance?.payout_total_rp || 0),
-    // Setoran menunggu dihitung atas SEMUA baris sah, bukan hanya 60 terbaru.
-    estimasiMenungguRp: Number((await db.prepare(`SELECT COALESCE(SUM(d.estimated_total_rp),0) AS total
-      FROM waste_deposits d JOIN waste_batches b ON b.id=d.batch_id
-      WHERE d.member_id=? AND d.status='estimasi' AND b.status!='dibatalkan'`).bind(memberId).first())?.total || 0)
-      + Number((await db.prepare(`SELECT COALESCE(SUM(CAST((l.remaining_grams*dl.citizen_rate_rp_per_kg+500)/1000 AS INTEGER)),0) AS total
-        FROM bank_v3_inventory_lots l JOIN waste_deposit_lines dl ON dl.id=l.source_line_id
-        JOIN waste_deposits d ON d.id=l.source_deposit_id
-        WHERE l.owner_kind='member' AND l.member_id=? AND l.remaining_grams>0
-          AND d.status='terkonfirmasi'`).bind(memberId).first())?.total || 0),
+    saldoTabunganRp: cashBalance+locked,
+    saldoMenungguPenjualanRp: locked,
+    estimasiMenungguRp: locked, // Older portal clients.
     riwayatLengkap: !(hasMoreDeposits||hasMoreDetails||hasMoreLedger),
     riwayatTerpotong: { setoran: hasMoreDeposits, rincian: hasMoreDetails, mutasi: hasMoreLedger },
     setoran: ownDeposits,
-    mutasi: (ledger.results || []).slice(0,100).map((l) => ({ id: l.id, tanggal: l.transaction_on, jenis: l.kind, jumlahRp: l.amount_rp, keterangan: l.note }))
+    mutasi: (ledger.results || []).slice(0,100).map((l) => ({ id: l.id, tanggal: l.transaction_on, jenis: l.kind, jumlahRp: l.amount_rp, keterangan: l.note,batchId:l.batch_id,referenceId:l.reference_id }))
   };
 }
 __name(ownSavings, "ownSavings");

@@ -226,7 +226,7 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
       x.jenis==='pencairan'?'Pencairan tabungan':
       x.jenis==='koreksi_debit'?'Koreksi batal':
       x.jenis==='koreksi_kredit'?'Koreksi penambahan tabungan':x.jenis||'Mutasi',
-    kind:x.jenis||'',batchId:(0,__f4.globals.String)(x.batchId||x.batch_id||''),
+    kind:x.jenis||'',batchId:(0,__f4.globals.String)(x.batchId||x.batch_id||''),referenceId:String(x.referenceId||''),
     kredit:isCredit&&!correction?amount:0,
     debit:!isCredit&&!correction?amount:0,
     koreksi:correction?(isCredit?amount:-amount):0,
@@ -237,8 +237,11 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
    tanggal:x.tanggal||'',tanggalJual:x.tanggalJual||null,
    beratTimbangKg:number(x.beratGram)/1000,
    beratSahKg:x.beratSahGram==null?null:number(x.beratSahGram)/1000,
-   beratKg:x.status==='terkonfirmasi'?(x.beratSahGram==null?null:number(x.beratSahGram)/1000):number(x.beratGram)/1000,
+   beratKg:number(x.beratGram)/1000,
    estimasiRp:number(x.estimasiRp),nilaiSahRp:x.nilaiSahRp==null?null:number(x.nilaiSahRp),
+   pelepasanSaldo:Array.isArray(x.pelepasanSaldo)?x.pelepasanSaldo:null,
+   saldoTertahanRp:x.saldoTertahanRp==null?(x.status==='estimasi'?number(x.estimasiRp):0):number(x.saldoTertahanRp),
+   saldoSetoranRp:x.saldoSetoranRp==null?(x.status==='estimasi'?number(x.estimasiRp):x.nilaiSahRp==null?null:number(x.nilaiSahRp)):number(x.saldoSetoranRp),
    status:x.status==='dibatalkan'?'Dibatalkan':x.status==='terkonfirmasi'?'Terkonfirmasi':'Estimasi',
    rincian:onlyArray(x.rincian).map(d=>({barang:d.barang||'',
      beratKg:number(d.beratGram)/1000,tarif:number(d.tarifWargaRpPerKg),nilai:number(d.estimasiRp)}))
@@ -252,6 +255,40 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   // Saldo neto + pencairan = total masuk aktif; jangan hitung ulang dari
   // 100 baris mutasi terakhir karena riwayat bisa terpotong.
   const saldo=(0,__f4.globals.Number)(r.saldoTersediaRp),totalCair=(0,__f4.globals.Number)(r.totalCairRp);
+  const locked=__f4.window.F4BankPendingEstimate(r);
+  const booked=locked==null?null:saldo+locked;
+  const depositLocked=deposits.filter(x=>x.status!=='Dibatalkan').reduce((n,x)=>n+x.saldoTertahanRp,0);
+  // Only use the deposit breakdown when its exact sum matches the server.
+  // Older API versions can still handle fully unsold deposits.
+  const bookedHistory=locked!=null&&depositLocked===locked?history.slice().reverse().map(x=>({...x})) : null;
+  if(bookedHistory){
+   // Recognize each weighing once. Release its locked portion against
+   // the corresponding sale credit, recording only the difference in tabungan.
+   // Historical records without verified release data retain the actual
+   // journal and add the currently locked portion, never guessing sale events.
+   for(const d of deposits)if(d.status!=='Dibatalkan'){
+    const releases=d.pelepasanSaldo,verified=Array.isArray(releases)&&releases.every(x=>Number.isSafeInteger(x.amountRp)&&x.amountRp>=0&&x.tanggal>=d.tanggal)
+      &&releases.reduce((n,x)=>n+x.amountRp,0)===d.estimasiRp-d.saldoTertahanRp;
+    const credit=verified?d.estimasiRp:d.saldoTertahanRp;
+    if(credit>0)bookedHistory.push({id:'weigh:'+d.id,depositId:d.id,tanggal:d.tanggal,jenis:'Setoran sampah',kind:'setoran',kredit:credit,debit:0,koreksi:0});
+    if(verified)for(const release of releases){
+     const source=bookedHistory.find(x=>x.kind==='kredit'&&x.tanggal===release.tanggal&&
+       (release.saleId?x.referenceId.startsWith(release.saleId+':') : release.batchId&&x.batchId===release.batchId));
+     if(source){
+      source.koreksi+=source.kredit-release.amountRp;source.kredit=0;source.jenis='Penyesuaian nilai setoran';
+     }else if(release.amountRp){
+      bookedHistory.push({id:'release:'+d.id+':'+(release.saleId||release.batchId),tanggal:release.tanggal,jenis:'Penyesuaian nilai setoran',kind:'koreksi_debit',kredit:0,debit:0,koreksi:-release.amountRp});
+     }
+    }
+   }
+   // A sale that merely releases the same amount leaves no new balance movement.
+   for(let i=bookedHistory.length-1;i>=0;i--)if(bookedHistory[i].jenis==='Penyesuaian nilai setoran'&&!bookedHistory[i].koreksi)bookedHistory.splice(i,1);
+   bookedHistory.sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))||(a.kind==='setoran'?-1:0)-(b.kind==='setoran'?-1:0));
+   let balance=running;
+   for(const x of bookedHistory){balance+=x.kredit-x.debit+x.koreksi;x.saldo=balance;}
+   if(balance!==booked)throw Error('Saldo tabungan tidak seimbang.');
+   bookedHistory.reverse();
+  }
   const totalMasuk=saldo+totalCair;
   if(![saldo,totalCair,totalMasuk].every(__f4.globals.Number.isSafeInteger) ||
      saldo<0||totalCair<0||totalMasuk<0)
@@ -269,10 +306,9 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
   const {kodeBarang}=bankWasteCodes(catalog);
   return {wargaId:(0,__f4.globals.String)(person.id||''),nama:person.nama||'',rumah:person.rumah||'',
    dibuatPada:new __f4.globals.Date().toLocaleDateString('id-ID'),
-   saldo,totalMasuk,totalCair,
-   // Includes unsold lots from partially sold deposits, even after confirmation.
-   estimasiMenungguRp:__f4.window.F4BankPendingEstimate(r),
-   mutasi:history,setoran:deposits,kodeBarang};
+   saldo,totalMasuk,totalCair,saldoTabungan:booked,saldoMenungguPenjualanRp:locked,
+   estimasiMenungguRp:locked,
+   mutasi:history,mutasiTabungan:bookedHistory,setoran:deposits,kodeBarang};
  }
  // Kegiatan yang telah dipublikasikan aman diakses anggota; endpoint admin tidak boleh dipanggil dari akun warga.
  async function memberPublicProgress(){
@@ -422,8 +458,10 @@ window.F4PortalRuntime.define("/portal-live/live-bank-readonly.js",function(__f4
  }));
  const adminSavings=async()=>{
    const [members,balances]=await __f4.globals.Promise.all([adminMembers(),adminRows('savings')]);
-   const byId=new __f4.globals.Map(balances.map(x=>[(0,__f4.globals.String)(x.member_id||'').replace(/^member:/,''),number(x.balanceRp)]));
-   return members.map(m=>({...m,saldo:byId.get(m.wargaId)||0,saldoRp:byId.get(m.wargaId)||0}));
+   const byId=new Map(balances.map(x=>[String(x.member_id||'').replace(/^member:/,''),x]));
+   return members.map(m=>{const row=byId.get(m.wargaId),cash=number(row?.balanceRp);
+    return {...m,saldo:cash,saldoRp:cash,saldoTabunganRp:row?.saldoTabunganRp==null?cash:number(row.saldoTabunganRp)};
+   });
  };
  const adminCash=async()=> (await adminRows('cash')).map(x=>({
    id:x.id,tanggal:x.occurred_on,jenis:x.transaction_type,pos:x.fund_position,

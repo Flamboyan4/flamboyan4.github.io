@@ -217,3 +217,9 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 - Biru Flamboyan 4 dan turunannya untuk navigasi, kartu dan tindakan. Teks utama hitam, pendukung abu-abu, hijau untuk status berhasil dan saldo masuk. Warna data per jenis sampah tetap konsisten.
 - Satu pegangan per panel HP. Silang rincian harga hanya menutup rincian, daftar harga tetap terbuka.
 - E-statement anggota menampilkan estimasi setoran belum terjual di ringkasan, terpisah dari saldo akhir. Tampilkan satu tabel setoran dengan kode barang. Hindari pengulangan total dan halaman tersendiri untuk tanda tangan. Cantumkan Humas Flamboyan 4 di kaki halaman.
+
+
+## 22 Desember 2026 — Tabungan Bank Sampah
+- Berat tabungan adalah berat timbang saat setoran masuk. Tabungan tercatat saat timbang dengan tarif warga; pencairan tetap dibatasi saldo dari penjualan yang telah diterima dan dibukukan, dikurangi pengajuan aktif. Penyesuaian nilai saat penjualan mengikuti aturan harga/bagi hasil yang berlaku; jurnal kas tetap terpisah.
+- Pada HP, urutan Tabungan: kartu saldo total, akses cepat (E-statement satu baris), perkembangan setoran, setoran terakhir, total setoran per jenis, aktivitas terakhir. Grafik anggota hanya menampilkan satu nilai atau berat tercatat per periode.
+- Resi Bank Sampah menggunakan biru Flamboyan 4, tampilan penuh HP, aksi Bagikan Resi dan Unduh JPG seperti Pembukuan. Setiap jenis sampah menggunakan warna tetap dari F4WasteColor, sama untuk semua akun dan diagram.

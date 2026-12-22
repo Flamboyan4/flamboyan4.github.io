@@ -768,7 +768,7 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
       setEditId='';setEditPayload=null;setNonce='';form.reset();
       if(!editing)$('setDate').value=date;
       await loadSetoran();
-      note('setoranNotice',(editing?'Koreksi setoran ':'Setoran ')+result.id+' berhasil disimpan • '+f4BankWeightList.format(result.beratKg)+' • estimasi '+rupiah(result.estimasiRp)+'. Belum menjadi saldo sah.');
+      note('setoranNotice',(editing?'Koreksi setoran ':'Setoran ')+result.id+' berhasil disimpan • '+f4BankWeightList.format(result.beratKg)+' • tabungan '+rupiah(result.estimasiRp)+'. Tabungan tercatat; pencairan mengikuti penjualan.');
       if(!form.hidden)form.scrollIntoView({block:'start',behavior:'instant'});
     }catch(error){note('setoranNotice','Gagal menyimpan: '+(error.message||error),true);$('setoranNotice').scrollIntoView({block:'nearest'})}
     finally{setSaving=false;if(form.inert){form.inert=false;busy(form,false);submit.disabled=!$('setBarang').querySelector('input:enabled')}}
@@ -910,21 +910,13 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
     return f4BankDepositReceipt(r,who);
   }
   function f4BankDepositReceipt(r,who){
-    const final=/terkonfirmasi|confirmed|sah/i.test((0,__f4.globals.String)(r.status||''))&&
-      r.nilaiSahRp!=null&&__f4.globals.Number.isSafeInteger((0,__f4.globals.Number)(r.nilaiSahRp));
-    const data=r.estimasiRp??r.estimasi??0;
-    return {scope:'bank',id:r.id,title:final?'Bukti Hasil Setoran Sampah':'Bukti Penimbangan Sampah',
+    const value=r.estimasiRp??r.estimasi??0;
+    return {scope:'bank',id:r.id,title:'Bukti Setoran Sampah',
       party:who?.nama||r.namaWarga||'Anggota Bank Sampah',
-      house:who?.rumah||r.rumahWarga||'-',date:r.tanggal||'-',
-      method:'Setoran sampah',
-      amount:(0,__f4.globals.Number)(final?r.nilaiSahRp:data),
-      amountLabel:final?'Hasil Setoran Sah':'Nilai Perkiraan',
-      status:final?'TERKONFIRMASI':'ESTIMASI — BELUM TERJUAL',
-      details:[['Berat ditimbang',r.beratTimbangKg!=null?r.beratTimbangKg+' kg':r.beratTimbang!=null?r.beratTimbang+' kg':r.beratKg!=null?r.beratKg+' kg':r.berat!=null?r.berat+' kg':'-'],
-       ['Berat terjual',r.beratSahKg!=null?r.beratSahKg+' kg':r.beratSah!=null?r.beratSah+' kg':'-'],
-       ['Status asal',r.status||'-']],
-      note:final?'Hasil setoran sudah disahkan. Bukan bukti pencairan tabungan.':
-       'Perkiraan saat penimbangan; belum menjadi saldo tabungan atau bukti pembayaran.'};
+      house:who?.rumah||r.rumahWarga||'-',date:r.tanggal||'-',method:'Setoran sampah',
+      amount:Number(value),amountLabel:'Tabungan saat timbang',status:'TERCATAT',
+      details:[['Berat ditimbang',r.beratTimbangKg!=null?r.beratTimbangKg+' kg':r.beratTimbang!=null?r.beratTimbang+' kg':r.beratKg!=null?r.beratKg+' kg':r.berat!=null?r.berat+' kg':'-']],
+      note:'Setoran masuk tabungan. Pencairan mengikuti penjualan sampah.'};
   }
   // Satu pemuat rincian untuk Beranda dan Resi pada Riwayat Setoran.
   async function f4BankDepositDetailPayload(r){
@@ -1246,11 +1238,11 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
   function v9RenderKas(cash,sum){
     const hero=__f4.globals.document.createElement('div');hero.className='f4-saldo-hero';
     const primary=__f4.globals.document.createElement('div');primary.className='f4-saldo-primary';
-    primary.innerHTML='<small>Total dana tercatat</small><strong></strong><span>Gabungan seluruh pos kas & tabungan</span>';
+    primary.innerHTML='<small>Total dana tercatat</small><strong></strong><span>Dana kas dan tabungan yang tersedia untuk pencairan</span>';
     primary.querySelector('strong').textContent=rupiah(cash.saldoKasTercatat);
     const parts=__f4.globals.document.createElement('div');parts.className='f4-saldo-parts';
     [
-      ['Tabungan warga',sum],
+      ['Bisa dicairkan',sum],
       ['Kas bank sampah',cash.kasMilikBankRp],
       ['Kas lingkungan',cash.kasLingkunganRp]
     ].forEach(([label,value])=>{
@@ -1264,15 +1256,15 @@ __f4.expose("v33SetupReportControls",()=>v33SetupReportControls,value=>v33SetupR
   }
 
   async function v9Load(){if(!v9Nonce)v9Nonce='N'+__f4.globals.Date.now().toString(36)+__f4.globals.Math.random().toString(36).slice(2,12);$('v9List').textContent='Memuat saldo...';try{const [members,cash,history]=await __f4.globals.Promise.all([call('bsV9SaldoAdmin',token),call('bsV9StatusKasAdmin',token),call('bsV9RiwayatPencairan',token)]);v9Members=members;const sum=members.reduce((s,x)=>s+x.saldo,0);v9RenderKas(cash,sum);const select=$('v9Member'),old=select.value;select.replaceChildren(new __f4.globals.Option('Pilih warga',''));members.filter(m=>m.status.toLowerCase()==='aktif').forEach(m=>{const opt=new __f4.globals.Option(f4BankDisplayWargaName(m.nama)+' • '+m.rumah,m.wargaId);opt.dataset.fullName=m.nama||'';select.appendChild(opt)});select.value=old;v9ShowBalance();const list=$('v9List');const roster=__f4.globals.document.createElement('div');roster.className='f4-saldo-list';roster.setAttribute('role','list');
-members.filter(m=>(0,__f4.globals.Number)(m.saldo)>0).sort((a,b)=>new __f4.globals.Intl.Collator('id',{numeric:true,sensitivity:'base'}).compare((0,__f4.globals.String)(a.rumah||''),(0,__f4.globals.String)(b.rumah||''))||(0,__f4.globals.String)(a.nama||'').localeCompare((0,__f4.globals.String)(b.nama||''),'id')).forEach(m=>{
+members.filter(m=>Number(m.saldoTabunganRp??m.saldo)>0).sort((a,b)=>new __f4.globals.Intl.Collator('id',{numeric:true,sensitivity:'base'}).compare((0,__f4.globals.String)(a.rumah||''),(0,__f4.globals.String)(b.rumah||''))||(0,__f4.globals.String)(a.nama||'').localeCompare((0,__f4.globals.String)(b.nama||''),'id')).forEach(m=>{
  const row=__f4.globals.document.createElement('div');row.className='f4-saldo-row';row.setAttribute('role','listitem');
   const avatar=f4BankPersonAvatar(m.nama,{className:'f4-saldo-avatar',
     memberId:m.wargaId,hasAvatar:m.hasAvatar===true||m.hasAvatar===1||m.hasAvatar==='1'});
    row.dataset.balance='positive';row.dataset.search=[m.nama||'',m.rumah||'',f4BankDisplayWargaName(m.nama)].join(' ');
  const person=__f4.globals.document.createElement('div');person.className='f4-saldo-person';
  const name=__f4.globals.document.createElement('strong');name.className='f4-saldo-name';name.textContent=f4BankDisplayWargaName(m.nama);name.title=m.nama||'';
- const house=__f4.globals.document.createElement('small');house.className='f4-saldo-house';house.textContent=m.rumah||'—';
- const balance=__f4.globals.document.createElement('strong');balance.className='f4-saldo-amount';balance.textContent=rupiah(m.saldo);
+ const house=__f4.globals.document.createElement('small');house.className='f4-saldo-house';house.textContent=(m.rumah||'—')+' · Bisa dicairkan '+rupiah(m.saldo);
+ const balance=__f4.globals.document.createElement('strong');balance.className='f4-saldo-amount';balance.textContent=rupiah(m.saldoTabunganRp??m.saldo);
  row.setAttribute('aria-label',name.textContent+', rumah '+house.textContent+', saldo '+balance.textContent);
  person.append(name,house);row.append(avatar,person,balance);roster.append(row);
 });
@@ -1649,15 +1641,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   // Nilai yang dipajang setelah sah berasal dari kredit jual dalam ledger.
   // Tidak pernah menampilkan estimasi seolah-olah merupakan hasil final.
   function f4MemberDepositDisplay(setoran){
-    const confirmed=/terkonfirmasi|confirmed/i.test((0,__f4.globals.String)(setoran?.status||''));
-    const value=setoran?.nilaiSahRp;
-    const final=confirmed&&value!=null&&__f4.globals.Number.isSafeInteger((0,__f4.globals.Number)(value))&&(0,__f4.globals.Number)(value)>=0;
-    return {
-      status:confirmed?'Sudah sah':'Belum terjual',
-      nominal:final?rupiah(value):confirmed?'—':rupiah(setoran?.estimasiRp||0),
-      label:final?'Hasil jual':confirmed?'Belum tersedia':'Perkiraan',
-      final:final?(0,__f4.globals.Number)(value):null
-    };
+    const value=setoran?.saldoSetoranRp;
+    const valid=value!=null&&Number.isSafeInteger(Number(value))&&Number(value)>=0;
+    return {status:'Tercatat',nominal:valid?rupiah(value):'—',label:'Nilai tabungan',final:valid?Number(value):null};
   }
   let bankStatementPending=null;
   async function v12Load(){
@@ -1678,9 +1664,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       if(retained&&JSON.stringify(previous)===JSON.stringify(d)){$('v12Gate').classList.add('hidden');$('v12Private').classList.remove('hidden');return;}
       v12Data=d;
       $('v12Gate').classList.add('hidden');$('v12Private').classList.remove('hidden');
-      $('v12Balance').textContent=rupiah(d.saldo);$('v12Credit').textContent=rupiah(d.totalMasuk);$('v12Debit').textContent=rupiah(d.totalCair);
+      $('v12Balance').textContent=d.saldoTabungan==null?'—':rupiah(d.saldoTabungan);$('v12Credit').textContent=d.saldoTabungan==null?'—':rupiah(d.saldoTabungan+d.totalCair);$('v12Debit').textContent=rupiah(d.totalCair);
       const history=$('v12History');history.replaceChildren();
-      const personalMutations=(d.mutasi||[]).map(x=>{
+      const personalMutations=(d.mutasiTabungan||d.mutasi||[]).map(x=>{
         const withdrawn=/pencairan/i.test((0,__f4.globals.String)(x.jenis||''))&&(0,__f4.globals.Number)(x.debit)>0&&x.id;
         const receipt=withdrawn?f4BankReceiptIcon(x,()=>({
           scope:'bank',id:x.id,title:'Bukti Pencairan Tabungan',
@@ -1698,7 +1684,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       // D1 hanya memberi hasil sah PER SETORAN; belum ada harga sah per jenis barang.
       let lastDate='';
       d.setoran.filter(s=>s.status!=='Dibatalkan').forEach(s=>{
-        const info=f4MemberDepositDisplay(s),confirmed=info.status==='Sudah sah';
+        const info=f4MemberDepositDisplay(s);
         const dateKey=(0,__f4.globals.String)(s.tanggal||''),dateText=f4MemberDateID(s.tanggal);
         if(dateKey!==lastDate){
           const divider=__f4.globals.document.createElement('div');divider.className='f4-member-tx-date';divider.textContent=dateText;
@@ -1714,13 +1700,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         const name=__f4.globals.document.createElement('strong');name.textContent='Setoran sampah';
         const sub=__f4.globals.document.createElement('small');
         const weight=s.beratKg==null?'Berat belum tersedia':v12Kg(s.beratKg);
-        sub.textContent=weight+' · '+(confirmed?'Sudah terjual':'Belum terjual');
+        sub.textContent=weight;
         copy.append(name,sub);
         const amount=__f4.globals.document.createElement('span');amount.className='f4-member-tx-amount';
         const nominal=__f4.globals.document.createElement('strong');
-        nominal.textContent=confirmed?(info.final==null?'—':rupiah(info.final)):rupiah(s.estimasiRp);
+        nominal.textContent=info.nominal;
         const caption=__f4.globals.document.createElement('small');
-        caption.textContent=confirmed?(info.final==null?'Hasil belum tersedia':'Hasil jual'):'Perkiraan';
+        caption.textContent='Nilai tabungan';
         amount.append(nominal,caption);
         summary.append(icon,copy,amount);
         if(s.id){
@@ -1790,13 +1776,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   }
   function v12StatementModel(d,range,selected,now=new Date()){
     const n=v=>Number(v||0),day=v=>String(v||'').slice(0,10),delta=x=>n(x.kredit)-n(x.debit)+n(x.koreksi);
-    const all=(d.mutasi||[]).slice().reverse().sort(v12PrintOldestFirst);
+    if(!Array.isArray(d.mutasiTabungan)||d.saldoTabungan==null)throw Error("Rincian saldo tabungan belum lengkap. Muat ulang sebelum mencetak.");
+    const all=d.mutasiTabungan.slice().reverse().sort(v12PrintOldestFirst);
     const deposits=(d.setoran||[]).filter(x=>!/batal/i.test(String(x.status||''))).slice().sort(v12PrintOldestFirst);
     const dates=[...all,...deposits].map(x=>day(x.tanggal)).filter(Boolean).sort();
     const from=range?.from||(selected?selected+'-01':'');
     const to=range?.to||(selected?selected+'-'+String(new Date(Date.UTC(Number(selected.slice(0,4)),Number(selected.slice(5,7)),0)).getUTCDate()).padStart(2,'0'):'');
     const inPeriod=x=>(!from||day(x.tanggal)>=from)&&(!to||day(x.tanggal)<=to);
-    const initial=n(d.saldo)-all.reduce((sum,x)=>sum+delta(x),0);
+    const initial=n(d.saldoTabungan)-all.reduce((sum,x)=>sum+delta(x),0);
     let running=initial;
     for(const x of all){running+=delta(x);if(!Number.isSafeInteger(running)||running!==n(x.saldo))throw Error('Urutan atau saldo mutasi tidak seimbang. Muat ulang data sebelum mencetak.');}
     const opening=initial+all.filter(x=>from&&day(x.tanggal)<from).reduce((sum,x)=>sum+delta(x),0);
@@ -1820,13 +1807,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       const grams=new Map();for(const l of s.rincian||[]){const key=String(l.barang||'').trim().toLocaleLowerCase('id-ID');grams.set(key,(grams.get(key)||0)+Math.round(n(l.beratKg)*1000));}
       return {no:i+1,date:dateLabel(day(s.tanggal)),weights:keys.map(k=>grams.get(k)||0),total:Math.round(n(s.beratTimbangKg??s.beratKg)*1000),status:f4MemberDepositDisplay(s).status};
     });
-    const pending=active.filter(s=>f4MemberDepositDisplay(s).status!=='Sudah sah');
+    const pending=active.filter(s=>s.saldoTertahanRp>0);
     const periodCode=from&&to?from.replace(/-/g,'')+'-'+to.replace(/-/g,''):'ALL';
     return {name:String(d.nama||'—'),house:String(d.rumah||'—'),period,number:'BS-'+periodCode+'-'+String(d.rumah||'').replace(/[^a-z0-9]/gi,'').toUpperCase(),
       printed:new Intl.DateTimeFormat('id-ID',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(now)+' WIB',
       openingDate:dateLabel(from||dates[0]),opening,masuk,cair,koreksi,closing,
       rows:rows.map((x,i)=>({no:i+1,date:dateLabel(day(x.tanggal)),label:String(x.jenis||'Mutasi'),masuk:n(x.kredit),cair:n(x.debit),koreksi:n(x.koreksi),saldo:n(x.saldo)})),
-      types,weighed,totals:keys.map((_,i)=>weighed.reduce((sum,r)=>sum+r.weights[i],0)),total:weighed.reduce((sum,r)=>sum+r.total,0),pendingCount:pending.length,pendingEstimate:pending.reduce((sum,s)=>sum+n(s.estimasiRp),0)};
+      types,weighed,totals:keys.map((_,i)=>weighed.reduce((sum,r)=>sum+r.weights[i],0)),total:weighed.reduce((sum,r)=>sum+r.total,0),pendingCount:pending.length,pendingEstimate:pending.reduce((sum,s)=>sum+n(s.saldoTertahanRp),0)};
   }
   function v12Print(){
     if(!v12Data)return;
@@ -1950,11 +1937,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
             </li>
             <li class="f4-flow-timbang">
               <span class="f4-member-flow-number" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M3 13l3-6 3 6H3Zm12 0 3-6 3 6h-6ZM8 21h8"/></svg><b>3</b></span>
-              <div><strong>Timbang &amp; catat</strong><p>Petugas mencatat atas nama Anda. Perkiraan muncul di Tabungan saya.</p></div>
+              <div><strong>Timbang &amp; catat</strong><p>Petugas mencatat berat dan nilai setoran ke tabungan Anda.</p></div>
             </li>
             <li class="f4-flow-saldo">
               <span class="f4-member-flow-number" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3V7Z"/><path d="M3 7V4h15M15 13h6v4h-6a2 2 0 0 1 0-4Z"/></svg><b>4</b></span>
-              <div><strong>Saldo sah</strong><p>Setelah dijual dan disahkan, saldo mengikuti harga jual sebenarnya.</p></div>
+              <div><strong>Tabungan masuk</strong><p>Nilai setoran langsung tercatat; pencairan mengikuti penjualan.</p></div>
             </li>
           </ol>
           <div class="f4-member-flow-foot">
@@ -2161,13 +2148,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const points=monthly?(()=>{
       const grouped=new __f4.globals.Map();
       for(const item of active){
-        const key=(0,__f4.globals.String)(f4MemberDepositDisplay(item).status==='Sudah sah'?(item.tanggalJual||item.tanggal):item.tanggal).slice(0,7);
+        const key=(0,__f4.globals.String)(item.tanggal).slice(0,7);
         if(!grouped.has(key))grouped.set(key,{key,berat:0,sah:0,estimasi:0,belumAda:0,count:0,sahCount:0,pendingCount:0});
         const target=grouped.get(key),info=f4MemberDepositDisplay(item);
         if(item.beratKg==null)target.missingWeight=(target.missingWeight||0)+1;
         else target.berat+=(0,__f4.globals.Number)(item.beratKg);
         target.count++;
-        if(info.status==='Sudah sah'){
+        if(info.final!==null){
           target.sahCount++;
           if(info.final===null)target.belumAda++;
           else target.sah+=info.final;
@@ -2184,13 +2171,13 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       return {name:new __f4.globals.Date(x.tanggal+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}),
        detail:x.tanggal,berat:x.beratKg==null?0:(0,__f4.globals.Number)(x.beratKg),
        missingWeight:x.beratKg==null?1:0,sah:info.final===null?0:info.final,
-       estimasi:info.status==='Sudah sah'?0:(0,__f4.globals.Number)(x.estimasiRp)||0,
-       belumAda:info.status==='Sudah sah'&&info.final===null?1:0,count:1,
-       sahCount:info.status==='Sudah sah'?1:0,pendingCount:info.status==='Sudah sah'?0:1};
+       estimasi:0,
+       belumAda:info.final===null?1:0,count:1,
+       sahCount:info.final!==null?1:0,pendingCount:0};
     });
     const hasPending=points.some(p=>p.estimasi>0)||
-      active.some(x=>f4MemberDepositDisplay(x).status!=='Sudah sah');
-    const hasConfirmed=active.some(x=>f4MemberDepositDisplay(x).status==='Sudah sah');
+      false;
+    const hasConfirmed=active.some(x=>f4MemberDepositDisplay(x).final!==null);
     const missing=points.some(p=>p.belumAda>0);
     const chart=__f4.globals.document.createElement('div');chart.className='f4-member-chart-bars';
     const note=__f4.globals.document.createElement('p');note.className='f4-member-chart-note';
@@ -2208,7 +2195,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       __f4.window.f4MemberChartMode=mode;
       section.setAttribute('aria-label',mode==='nilai'?'Grafik nilai setoran pribadi':'Grafik berat setoran pribadi');
       title.textContent=mode==='nilai'?'Nilai setoran saya':'Berat sampah saya';
-      caption.textContent=points.length+(monthly?' bulan':' setoran')+(mode==='nilai'?' · sesuai status transaksi':' · timbang awal / berat jual sah');
+      caption.textContent=points.length+(monthly?' bulan':' setoran')+(mode==='nilai'?'':' · berat timbang');
       switches.querySelectorAll('button').forEach(b=>{
         const selected=b.dataset.mode===mode;
         b.classList.toggle('active',selected);b.setAttribute('aria-pressed',(0,__f4.globals.String)(selected));
@@ -2229,7 +2216,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         const track=__f4.globals.document.createElement('div');track.className='f4-member-chart-track';
         track.setAttribute('role','presentation');
         const segments=mode==='berat'?[{value:p.berat,type:'weight'}]:
-          [{value:p.sah,type:'confirmed'},{value:p.estimasi,type:'estimate'}];
+          [{value:p.sah,type:'confirmed'}];
         for(const seg of segments){
           if(seg.value<=0)continue;
           const fill=__f4.globals.document.createElement('span');fill.className='f4-member-chart-fill f4-chart-'+seg.type;
@@ -2242,7 +2229,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         column.append(amount,track,label);
         if(mode==='nilai'){
           const sub=__f4.globals.document.createElement('em');sub.className='f4-chart-bar-status';
-          sub.textContent=p.belumAda?'Perlu cek':p.sahCount>0&&p.pendingCount>0?'Campuran':p.sahCount>0?'Hasil jual':'Perkiraan';
+          sub.textContent=p.belumAda?'Perlu cek':p.sahCount>0&&p.pendingCount>0?'Tercatat':p.sahCount>0?'Tercatat':'—';
           sub.classList.add(p.belumAda?'is-missing':p.pendingCount>0?'is-estimate':'is-confirmed');
           column.appendChild(sub);
           descriptions.push(p.detail+': '+(p.sahCount>0?'hasil jual '+rupiah(p.sah)+' ':'')+
@@ -2253,15 +2240,15 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       }
       chart.setAttribute('role','img');chart.setAttribute('aria-label',descriptions.join('; '));
       if(mode==='nilai'){
-        if(hasConfirmed)legend.appendChild(f4ChartLegend('Hasil jual','#20936e'));
+        if(hasConfirmed)legend.appendChild(f4ChartLegend('Nilai tabungan','#2451B8'));
         if(hasPending)legend.appendChild(f4ChartLegend('Perkiraan','#e7a82c'));
-        note.textContent=missing?'Ada setoran sah tanpa nominal jurnal. Angkanya tidak ditebak dari perkiraan.':
-          hasPending?'Perkiraan belum masuk saldo; hasil jual hanya dari setoran sah.':
-          'Seluruh nilai mengikuti hasil jual sah, bukan perkiraan awal.';
+        note.textContent=missing?'Sebagian nilai setoran belum tersedia.':
+          hasPending?'':
+          '';
       }else{
         note.textContent=points.some(p=>p.missingWeight)?
-          'Ada berat jual sah yang belum tersedia; tidak ditampilkan sebagai 0 kg.':
-          'Belum terjual: berat timbang awal. Sudah terjual: berat akhir penjualan. Setoran batal tidak dihitung.';
+          'Sebagian berat setoran belum tersedia.':
+          '';
       }
     }
     function f4ChartLegend(text,color){
@@ -2290,8 +2277,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(!isAdmin){
       const primary=$('v14Primary'),extra=$('v14Extra');
       primary.replaceChildren(
-       v14Stat('Saldo sah','—','Hasil penjualan sah'),
-       v14Stat('Perkiraan setoran','—','Belum masuk tabungan'),
+       v14Stat('Total tabungan','—',''),
+       v14Stat('Bisa dicairkan','—',''),
        v14Stat('Berat','—','Total setoran'),
        v14Stat('Setoran','—','Setoran tercatat'));
       extra.replaceChildren();
@@ -2317,19 +2304,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
        if(!active.length){
          brief.textContent='Belum ada setoran tercatat.';
        }else if(!unconfirmed.length){
-         brief.textContent=d.estimasiMenungguRp>0?'Sebagian barang masih menunggu penjualan.':'Semua setoran sudah sah. Saldo sesuai hasil penjualan.';
+         brief.textContent=d.estimasiMenungguRp>0?'Pencairan mengikuti penjualan sampah.':'Tabungan tercatat.';
        }else if(unconfirmed.length===active.length){
-         brief.textContent='Setoran belum terjual. Nilainya masih perkiraan dan belum masuk saldo.';
+         brief.textContent='Tabungan tercatat. Pencairan mengikuti penjualan sampah.';
        }else{
-         brief.textContent=unconfirmed.length+' setoran belum terjual. Saldo hanya dari hasil penjualan yang telah disahkan.';
+         brief.textContent='Pencairan mengikuti penjualan sampah.';
        }
        const weightMissing=active.some(x=>x.beratKg==null);
        const weight=weightMissing?null:active.reduce((sum,x)=>sum+(0,__f4.globals.Number)(x.beratKg||0),0);
        // Grafik anggota hanya ditampilkan di Tabungan.
        primary.replaceChildren(
-        v14Stat('Saldo sah',rupiah(d.saldo||0),'Sudah sah'),
-        v14Stat('Perkiraan setoran',d.estimasiMenungguRp==null?'—':rupiah(d.estimasiMenungguRp),'Belum terjual'),
-        v14Stat('Berat',weight===null?'—':kg(weight),'Sesuai status'),
+        v14Stat('Total tabungan',d.saldoTabungan==null?'—':rupiah(d.saldoTabungan),''),
+        v14Stat('Bisa dicairkan',rupiah(d.saldo||0),''),
+        v14Stat('Berat',weight===null?'—':kg(weight),''),
         v14Stat('Setoran',(0,__f4.globals.String)(active.length),''));
        // Mutasi saldo yang sah: gunakan ledger, bukan daftar setoran.
        // Setoran estimasi belum menambah tabungan, dan pencairan wajib terlihat.
@@ -3602,14 +3589,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     copy.append(name,meta,compactMeta);identity.append(avatar,copy);
     const summary=__f4.globals.document.createElement('div');summary.className='f4-admin-deposit-summary';
     const amount=__f4.globals.document.createElement('strong');amount.className='f4-admin-deposit-amount';
-    const money=confirmed?r.nilaiSahRp:r.estimasi;
+    const money=r.estimasi;
     amount.textContent=money==null||!__f4.globals.Number.isFinite((0,__f4.globals.Number)(money))
       ?'Nilai belum tersedia':rupiah((0,__f4.globals.Number)(money));
     const amountHint=__f4.globals.document.createElement('span');
-    amountHint.textContent=canceled?'Arsip · tidak dihitung':confirmed?'Hasil sah':'Nilai perkiraan';
+    amountHint.textContent=canceled?'Arsip · tidak dihitung':'Nilai saat timbang';
     const badge=__f4.globals.document.createElement('span');badge.className='f4-admin-deposit-status'+
-      (canceled?' is-canceled':confirmed?' is-confirmed':' is-estimated');
-    badge.textContent=status;
+      (canceled?' is-canceled':' is-confirmed');
+    badge.textContent=canceled?"Dibatalkan":"Tercatat";
     summary.append(amount,amountHint,badge);
     // Salinan teks ringkas khusus HP; status tetap terbaca, bukan hanya kode warna.
     const compactSummary=__f4.globals.document.createElement('span');
@@ -3618,8 +3605,8 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     compactAmount.textContent=amount.textContent;
     const compactStatus=__f4.globals.document.createElement('small');
     compactStatus.className='f4-admin-deposit-mobile-status'+
-      (canceled?' is-canceled':confirmed?' is-confirmed':' is-estimated');
-    compactStatus.textContent=canceled?'Batal':confirmed?'Sah':'Estimasi';
+      (canceled?' is-canceled':' is-confirmed');
+    compactStatus.textContent=canceled?'Batal':'Tercatat';
     compactSummary.append(compactAmount,compactStatus);
     copy.appendChild(compactSummary);
     const actions=__f4.globals.document.createElement('div');actions.className='f4-admin-deposit-actions';
@@ -3636,14 +3623,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     cancel.innerHTML='<svg class="f4-admin-deposit-mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg><span class="f4-admin-deposit-action-label">Batalkan</span>';
     cancel.setAttribute('aria-label','Batalkan setoran '+fullName);
     cancel.disabled=status!=='Estimasi';
-    cancel.title=cancel.disabled?(canceled?'Setoran sudah dibatalkan':'Setoran yang sudah disahkan tidak dapat dibatalkan dari riwayat'):'Batalkan setoran estimasi';
+    cancel.title=cancel.disabled?(canceled?'Setoran sudah dibatalkan':'Setoran yang sudah diproses dalam penjualan tidak dapat dibatalkan dari riwayat'):'Batalkan setoran';
     cancel.onclick=()=>cancelSetoran(r);
     const edit=__f4.globals.document.createElement('button');edit.type='button';
     edit.className='f4-admin-deposit-edit';
     edit.innerHTML='<svg class="f4-admin-deposit-mobile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 10.2-10.2a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg><span class="f4-admin-deposit-action-label">Edit</span>';
     edit.setAttribute('aria-label','Edit setoran '+fullName);
     edit.disabled=status!=='Estimasi';
-    edit.title=edit.disabled?'Hanya setoran estimasi yang bisa diedit':'Koreksi setoran sebelum penjualan';
+    edit.title=edit.disabled?'Setoran sudah diproses dalam penjualan':'Koreksi setoran sebelum penjualan';
     edit.onclick=()=>editSetoran(r);
     actions.append(receipt,edit,cancel);
     card.append(identity,summary,actions);

@@ -8,7 +8,6 @@
  const reduced=window.matchMedia('(prefers-reduced-motion:reduce)');
  const panelSelectors=[
   '#f4-direct-dialog > section',
-  '#f4-tx-receipt-dialog > .f4-tx-card',
   '#f4-chat-sheet > .f4-chat-sheet-panel',
   '#f4-superadmin-confirm .f4-sa-confirm-panel',
   '.v21-modal:not(.v21-lightbox) > .v21-modal-card',
@@ -38,7 +37,7 @@
  const selector=panelSelectors.join(',');
  const rootSelector=[
   '#f4-direct-dialog','#f4-superadmin-confirm','.v21-modal',
-  '#f4-tx-receipt-dialog','#f4-chat-sheet',
+  '#f4-chat-sheet',
   '#credentialModal','.v24-edit-overlay','.f4-activity-dialog',
   '.sa-account-shade','.f4-jersey-print-veil',
   '.tc-date-overlay','.f4-ui-dialog','#f4-work-notice',

@@ -479,7 +479,7 @@ async function load(view='personal'){
   for(const [key,v] of Object.entries({total,available,pending}))bank.querySelector('[data-amount="'+key+'"]').textContent=label(v);
   reservedLine.hidden=!(amountOK(reserved)&&reserved>0);
   reservedAmount.textContent=label(reserved);
-  const problem=!amountOK(settled)?'Saldo belum dapat dimuat.':!amountOK(total)?'Estimasi belum tersedia.':
+  const problem=!amountOK(settled)?'Saldo belum dapat dimuat.':!amountOK(total)?'Saldo tabungan belum tersedia.':
    !amountOK(available)?'Status pencairan belum dapat diperiksa.':'';
   bankMessage.hidden=updating||!problem;
   bankNotice.textContent=updating?'':problem;
