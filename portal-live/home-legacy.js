@@ -381,7 +381,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
           btn.classList.add('bg-[#2451B8]', 'hover:bg-[#537ED7]');
         }, 2000);
       }).catch(err => {
-        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))("Gagal menyalin nomor rekening.");
+        ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))("Gagal menyalin nomor rekening.");
       });
     }
 
@@ -603,14 +603,14 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
       const btn=__f4.globals.document.getElementById('btn-submit-chat');
       if(!nama||!pesan)return;
       if(nama.length<2||nama.length>60||pesan.length<2||pesan.length>1000){
-        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Nama maksimal 60 karakter, pesan maksimal 1000 karakter.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Nama maksimal 60 karakter, pesan maksimal 1000 karakter.');
         return;
       }
       if(__f4.globals.Date.now()-f4LastChatAt<30000){
-        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Mohon beri jeda 30 detik sebelum mengirim komentar berikutnya.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Mohon beri jeda 30 detik sebelum mengirim komentar berikutnya.');
         return;
       }
-      if(!dbRef){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Firebase belum tersambung. Periksa jaringan, kemudian coba lagi.');return}
+      if(!dbRef){((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Firebase belum tersambung. Periksa jaringan, kemudian coba lagi.');return}
       const oldHtml=btn?.innerHTML;
       if(btn){btn.disabled=true;btn.textContent='Mengirim…'}
       try{
@@ -622,7 +622,7 @@ __f4.expose("loadProgresBankSampahIndex",()=>loadProgresBankSampahIndex,value=>l
         __f4.globals.document.getElementById('komentar-pesan').value='';
         f4SetChatCompose(false);
         // Realtime listener updates the visible chat; no D1 write or page reset.
-      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Gagal mengirim pesan ke Firebase: '+error.message)}
+      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Gagal mengirim pesan ke Firebase: '+error.message)}
       finally{
         if(btn){btn.disabled=false;btn.innerHTML=oldHtml;__f4.window.lucide?.createIcons?.()}
       }
@@ -749,7 +749,7 @@ let currentKeuanganFilterType = 'all'; // 'all', 'pemasukan', 'pengeluaran'
 }
 
 async function salinLinkAgenda(date) {
-  try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
+  try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');const done=await api.share(api.agendaCode(date),'Agenda Warga Flamboyan 4');if(done){const btn=__f4.globals.document.getElementById('btn-copy-agenda');if(btn){btn.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>btn.title='Bagikan agenda',1800)}}}catch{((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Tautan pendek agenda belum tersedia. Coba lagi.')}
 }
 
     // Satu indeks foto publik untuk galeri Portal Utama, termasuk album Projek.
@@ -1245,7 +1245,7 @@ async function salinLinkAgenda(date) {
       event.preventDefault();
       if(formSaran.elements.website?.value)return;
       if(__f4.globals.Date.now()-f4LastSuggestionAt<60000){
-        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Saran baru dapat dikirim lagi setelah satu menit.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Saran baru dapat dikirim lagi setelah satu menit.');
         return;
       }
       const button=formSaran.querySelector('button[type="submit"]');
@@ -1261,7 +1261,7 @@ async function salinLinkAgenda(date) {
         __f4.globals.document.getElementById('saran-status').classList.remove('hidden');
         formSaran.reset();
         (0,__f4.globals.setTimeout)(()=>closeModalDirect('modal-saran'),2500);
-      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Saran belum berhasil disimpan: '+error.message)}
+      }catch(error){((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Saran belum berhasil disimpan: '+error.message)}
       finally{if(button)button.disabled=false}
     });
 
@@ -1618,7 +1618,7 @@ async function salinLinkAgenda(date) {
 
     function cetakLaporanKas() {
       if (!__f4.globals.Array.isArray(globalKeuanganData) || globalKeuanganData.length === 0) {
-        ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Data keuangan belum tersedia. Tunggu data selesai dimuat lalu coba kembali.');
+        ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Data keuangan belum tersedia. Tunggu data selesai dimuat lalu coba kembali.');
         return;
       }
 
@@ -1644,7 +1644,7 @@ async function salinLinkAgenda(date) {
         const awal = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-bulan-awal').value);
         const akhir = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-bulan-akhir').value);
         const year = (0,__f4.globals.Number)(__f4.globals.document.getElementById('cetak-kas-tahun-rentang').value);
-        if (awal > akhir) return ((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Bulan awal tidak boleh lebih besar dari bulan akhir.');
+        if (awal > akhir) return ((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Bulan awal tidak boleh lebih besar dari bulan akhir.');
         periode = `Periode ${bulanNamaCetakKas[awal]} s.d. ${bulanNamaCetakKas[akhir]} ${year}`;
         labelSaldoAkhir = `Saldo Akhir ${bulanNamaCetakKas[awal]}–${bulanNamaCetakKas[akhir]} ${year}`;
         labelSaldoKasPeriode = `Saldo Kas ${bulanNamaCetakKas[awal]}–${bulanNamaCetakKas[akhir]} ${year}`;
@@ -2591,7 +2591,7 @@ h2{font-size:12px;margin:10px 0 5px;color:#1e293b}table{width:100%;border-collap
         const mobile=button.closest('#f4-mobile-agenda');
         const anchor=mobile&&f4MobileDate?f4MobileDate:calendarDate.getFullYear()+'-'+String(calendarDate.getMonth()+1).padStart(2,'0')+'-'+(calendarDate.getMonth()===new Date().getMonth()&&calendarDate.getFullYear()===new Date().getFullYear()?String(new Date().getDate()).padStart(2,'0'):'01');
         try{const m=await import('/portal-live/agenda-calendar-export.js?v=20261210-calendar-approved-v16');if(!button.isConnected)return;f4AgendaExportDialog=m.openAgendaCalendar({events:globalRencanaData,anchor,host:button.closest('#rencana')});}
-        catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Kalender kegiatan belum dapat dibuat.');}
+        catch{(await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).notify('Kalender kegiatan belum dapat dibuat.');}
       };
     }
     __f4.cleanup(()=>{if(f4AgendaExportDialog?.open)f4AgendaExportDialog.close();});
@@ -3348,7 +3348,7 @@ function agendaDescriptionTime(description){
       const button=f4ProjectCardEl('button','f4-share-icon','');
       button.type='button';button.dataset.f4ProjectShare='1';button.setAttribute('data-icon-only','');button.title='Bagikan projek';button.setAttribute('aria-label','Bagikan '+row.title);
       button.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3l8 8-8 8v-5C8 14 4.5 16 2 21c0-8 4-13 12-14V3Z"/></svg>';
-      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
+      button.onclick=async e=>{e.stopPropagation();try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{((message)=>import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))('Tautan pendek projek belum tersedia.')}};
       const title=card.querySelector('h4');
       const header=card.dataset.dynamicProject==='true'?title?.parentElement:title?.parentElement?.parentElement;
       if(!header)return;
@@ -3418,7 +3418,7 @@ function agendaDescriptionTime(description){
           const signature=JSON.stringify([row,bankData||null,fullCash,detailOptions.canMoney,adapter.connectedProjectData(row,data,bankData)]);
           const old=previous.get(String(row.id||''));
           if(old&&old._f4ProjectSignature===signature)return old;
-          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261202-share-repair-v1').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;
+          const card=renderer.renderProjectCard(row,{...detailOptions,onDetails:()=>renderer.showProjectDetails(row,detailOptions),onOrders:()=>openModalJersey(),onLink:raw=>{const url=f4ProjectLink(raw);if(url)__f4.window.location.href=url;else renderer.showProjectDetails(row,detailOptions)},onShare:async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-project-config-v2');await api.share(await api.contentCode('p',row.id),row.title)}catch{import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify('Tautan pendek projek belum tersedia.'))}}});card._f4ProjectSignature=signature;
           // A linked Instagram card does not wait for unrelated cash or gallery requests.
           if(!previous.size&&adapter.connectedProjectData(row,data,bankData)?.kind==='instagram'&&generation===f4ProjectLoadGeneration&&slider.isConnected){slider.insertBefore(card,empty.nextElementSibling);empty.hidden=true;}
           return card;

@@ -65,8 +65,8 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickA
   display:grid;gap:0
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item{
-  display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,38%);
-  align-items:center;gap:10px;min-width:0;margin:0;padding:12px 2px;
+  display:grid;grid-template-columns:36px minmax(0,1fr) max-content;
+  align-items:center;gap:7px;min-width:0;margin:0;padding:9px 0;
   border:0;border-bottom:1px solid var(--eco-line);border-radius:0;background:#fff;
   box-shadow:none
  }
@@ -79,23 +79,27 @@ body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #v14QuickA
   background:#f8f9fc;border-radius:7px;outline:1px solid var(--f4-bank-primary-line);outline-offset:-1px
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-avatar{
-  display:grid
+  display:grid;width:36px;height:36px
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item>div:first-of-type{
-  display:grid;gap:4px;min-width:0
+  display:grid;gap:3px;min-width:0
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item>div:first-of-type strong{
   white-space:normal;overflow-wrap:anywhere;color:var(--f4-bank-ink);font-size:15px;line-height:1.35
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-item>div:first-of-type small{
-  white-space:normal;overflow-wrap:anywhere;color:var(--f4-bank-muted,#555d68);font-size:13px;line-height:1.4
+  white-space:normal;overflow-wrap:normal;color:var(--f4-bank-muted,#555d68);font-size:12px;line-height:1.35;margin-top:0
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-value{
   display:grid;gap:3px;align-content:center;min-width:0;overflow-wrap:anywhere
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-value b{
-  display:block;white-space:normal;overflow-wrap:anywhere;color:var(--f4-bank-primary,#2451B8);font-size:16px;font-weight:750
+  display:block;white-space:nowrap;color:var(--f4-bank-primary,#2451B8);font-size:15px;font-weight:750
  }
  body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-value span{
-  display:block;white-space:normal;overflow-wrap:anywhere;color:var(--f4-bank-muted);font-size:13px
+  display:block;white-space:nowrap;color:var(--f4-bank-muted);font-size:11px
  }
+
+/* Keep the home code next to the resident name at every viewport. */
+body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-name-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;min-width:0}
+body.f4-bank-app-admin #dashboardView #pageDashboard.f4-eco-dashboard #f4BankAppHome .f4-recent-house{font-size:11px;color:var(--f4-bank-muted);white-space:nowrap}

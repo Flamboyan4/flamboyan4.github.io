@@ -22,7 +22,7 @@ function show(kind,message,initial,options){
  return new Promise(resolve=>{
   style();const d=document.createElement('dialog');d.className='f4-site-dialog';
   d.setAttribute('aria-labelledby','f4-site-dialog-title');d.setAttribute('aria-describedby','f4-site-dialog-message');
-  d.style.setProperty('--f4-dialog-accent',/^#[0-9a-f]{6}$/i.test(options.accent||'')?options.accent:location.pathname.startsWith('/bank-sampah')?'#087c6c':'#2451B8');
+  d.style.setProperty('--f4-dialog-accent',/^#[0-9a-f]{6}$/i.test(options.accent||'')?options.accent:'#2451B8');
   const title=document.createElement('h2');title.id='f4-site-dialog-title';
   title.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></svg>';
   title.append(document.createTextNode(options.title||(kind==='confirm'?'Konfirmasi':kind==='prompt'?'Isi keterangan':kind==='copy'?'Salin tautan':'Pemberitahuan')));

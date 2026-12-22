@@ -429,6 +429,7 @@ function enhance(field){
  const button=__f4.globals.document.createElement('button');button.type='button';button.className='f4-control-trigger';for(const cls of ['rp-history-filter','f4-bank-history-period'])if(field.classList.contains(cls))button.classList.add(cls);if(field.closest('form,.f4g-field,.f4-pm-field,.f4-admin-fields,.sa-weighing-field,.tc-field,.kas-batch-card'))button.dataset.f4FormControl='1';if(!isMonthField(field)&&field.matches('input[type=date]'))button.dataset.f4DateTrigger='1';if(isTimeField(field))button.dataset.f4TimeTrigger='1';
  const label=__f4.globals.document.createElement('span');label.className='f4-control-value';
  const icon=__f4.globals.document.createElement('span');icon.className='f4-control-icon';icon.innerHTML=isTimeField(field)?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>':field.matches('select')?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+ if(field.dataset.f4IconFilter==='1'){button.classList.add('f4-control-icon-filter');icon.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></svg>';}
  button.append(label,icon);button.setAttribute('aria-haspopup',field.matches('select')?'listbox':'dialog');button.setAttribute('aria-expanded','false');if(field.matches('select'))button.dataset.f4SelectTrigger='1';button.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels?.[0]?.textContent?.trim()||'Pilih');
  function sync(){
   if(!field.isConnected||!button.isConnected)return;
@@ -439,7 +440,7 @@ function enhance(field){
   const caption=field.dataset.f4FieldLabel||'';
   const value=empty&&caption?caption:meta?[meta.name,meta.house].filter(Boolean).join(' · '):field.matches('select')?(option?.textContent||'Pilih'):formatValue(field);
   if(label.textContent!==value)label.textContent=value;
-  button.toggleAttribute('data-f4-placeholder',empty);
+  button.toggleAttribute('data-f4-placeholder',empty);if(field.dataset.f4IconFilter==='1')button.classList.toggle('is-active',field.value!=='all');
   const name=caption||field.getAttribute('aria-label')||'';
   const accessible=name&&name!==value?name+': '+value:value;
   if(button.getAttribute('aria-label')!==accessible)button.setAttribute('aria-label',accessible);

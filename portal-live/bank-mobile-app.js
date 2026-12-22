@@ -651,32 +651,19 @@ function dateMonth(raw){
  const m=names.indexOf(match[2].replace(".",""));
  return m<0?"":match[3]+"-"+(0,__f4.globals.String)(m+1).padStart(2,"0");
 }
-function isBankCorrection(row){
- return /(?:penyesuaian|koreksi|pembatalan|dibatalkan|reversal|pembalik)/i.test((0,__f4.globals.String)(row?.jenis||row?.type||""));
-}
-function ledger(){
- if(!memberStatement)return [];
- return (memberStatement.mutasiTabungan||memberStatement.mutasi||[]).filter(x=>x.kind!=="setoran").map(x=>{
-  const iso=(0,__f4.globals.String)(x.tanggal||""),credit=(0,__f4.globals.Number)(x.kredit)||0,debit=(0,__f4.globals.Number)(x.debit)||0;
-  const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?
-   new __f4.globals.Date(iso+"T12:00:00Z").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):iso;
-  return {date,iso,type:(0,__f4.globals.String)(x.jenis||"Transaksi"),correction:isBankCorrection(x),correctionValue:(0,__f4.globals.Number)(x.koreksi)||0,credit,debit,
-   balance:rupiah((0,__f4.globals.Number)(x.saldo)||0),month:iso.slice(0,7)};
- }).sort((a,b)=>b.iso.localeCompare(a.iso));
-}
 function historyLines(){
- const sales=ledger().map(item=>({...item,kind:item.correction?"correction":item.debit>0?"out":"in",sortId:"m"}));
- const deposits=__f4.globals.Array.isArray(memberStatement?.setoran)?memberStatement.setoran:[];
- const weights=deposits.filter(x=>!/batal/i.test((0,__f4.globals.String)(x.status||""))).map(x=>{
-  const iso=(0,__f4.globals.String)(x.tanggal||"");const isFinal=/terkonfirmasi/i.test((0,__f4.globals.String)(x.status||""));
-  const kg=x.beratKg==null?"—":(0,__f4.globals.Number)(x.beratKg).toLocaleString("id-ID",{maximumFractionDigits:3})+" kg";
-  const moneyNote=x.saldoSetoranRp==null?"Nilai belum tersedia":"Nilai tabungan "+rupiah(x.saldoSetoranRp);
+ if(!memberStatement)return [];
+ return __f4.window.F4BankActiveMutations(memberStatement).map(x=>{
+  const iso=String(x.tanggal||"");
   const date=/^\d{4}-\d{2}-\d{2}$/.test(iso)?
    new __f4.globals.Date(iso+"T12:00:00Z").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):iso;
-  return {iso,date,month:iso.slice(0,7),type:"Setoran Sampah",kind:"deposit",deposit:x,amountText:kg,
-   note:moneyNote,sortId:"d"};
+  if(x.kind==="setoran"){
+   const d=x.deposit,kg=d.beratKg==null?"—":Number(d.beratKg).toLocaleString("id-ID",{maximumFractionDigits:3})+" kg";
+   return {iso,date,month:iso.slice(0,7),type:"Setoran Sampah",kind:"deposit",deposit:d,credit:x.kredit,debit:0,amountText:kg,
+    note:x.kredit==null?"Nilai belum tersedia":"Nilai tabungan "+rupiah(x.kredit)};
+  }
+  return {iso,date,month:iso.slice(0,7),type:"Pencairan tabungan",kind:"out",credit:0,debit:x.debit};
  });
- return [...sales,...weights].sort((a,b)=>b.iso.localeCompare(a.iso)||a.sortId.localeCompare(b.sortId));
 }
 
 function months(items){
@@ -704,7 +691,7 @@ function memberHistoryTitle(line){
  return /hasil penjualan/i.test(line.type)?"Hasil penjualan":line.type;
 }
 function memberHistoryAmount(line){
- if(line.kind==="deposit")return line.amountText;
+ if(line.kind==="deposit")return line.credit==null?"—":"+ "+rupiah(line.credit);
  const amount=line.kind==="correction"?line.correctionValue:line.credit-line.debit;
  return (amount<0?"− ":amount>0?"+ ":"")+rupiah(__f4.globals.Math.abs(amount));
 }
@@ -760,7 +747,7 @@ function showHistory(){
  }
  const types=$("f4BankHistoryTypes");
  for(const btn of types.children){const active=historyKind===btn.dataset.historyKind;btn.classList.toggle("is-active",active);btn.setAttribute("aria-pressed",String(active));}
- const all=historyLines(),rows=all.filter(x=>historyKind==="all"||x.kind===historyKind),available=months(all);
+ const all=historyLines(),rows=all.filter(x=>historyKind==="all"||x.kind===historyKind||(historyKind==="in"&&x.kind==="deposit")),available=months(all);
  if(historyMonth==="latest"||!available.includes(historyMonth)&&historyMonth!=="all")historyMonth="all";
  const filter=$("f4BankHistoryMonths");
  const options=["all",...available];if([...filter.options].map(o=>o.value).join("|")!==options.join("|"))populateMonths(filter,available,historyMonth,key=>{historyMonth=key;historyFocusId="";showHistory()});
@@ -777,9 +764,8 @@ function showHistory(){
   const sub=deposit?"Tabungan tercatat":kind==="correction"?"Penyesuaian saldo":kind==="out"?"Dana keluar":"Saldo bertambah";
   copy.append(el("small","",sub));
   const signed=kind==="correction"?line.correctionValue:line.credit-line.debit;
-  const total=el("span","f4-bank-history-amount is-"+kind+(deposit?"":signed<0?" is-negative":signed>0?" is-positive":""));total.append(el("strong","",memberHistoryAmount(line)));
-  if(deposit){const amount=line.deposit?.saldoSetoranRp;total.append(el("small","",amount==null?"Nilai belum tersedia":rupiah(amount)))}
-  else total.append(el("small","","Saldo "+line.balance));
+  const total=el("span","f4-bank-history-amount is-"+kind+(deposit?" is-positive":signed<0?" is-negative":signed>0?" is-positive":""));total.append(el("strong","",memberHistoryAmount(line)));
+  if(deposit)total.append(el("small","",line.amountText));
   row.append(memberHistoryIcon(line),copy,total);item.append(row);
   if(index===visible.length-1||visible[index+1].iso!==line.iso)item.classList.add("is-date-end");
   if(deposit&&historyFocusId&&historyFocusId===line.deposit.id)focused=line;
@@ -1327,7 +1313,7 @@ function renderSavingsActivity(){
   const deposit=line.kind==="deposit",out=line.debit>0;
   const icon=memberHistoryIcon(line);const copy=el("span","f4-bank-activity-copy");copy.append(el("strong","",memberHistoryTitle(line)),el("small","",line.date));
   const change=line.kind==="correction"?line.correctionValue:line.credit-line.debit;
-  const value=el("span","f4-bank-activity-value"+(deposit?"":change>0?" is-positive":change<0?" is-negative":""));value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",line.deposit?.saldoSetoranRp==null?"—":rupiah(line.deposit.saldoSetoranRp)));
+  const value=el("span","f4-bank-activity-value"+(deposit?" is-positive":change>0?" is-positive":change<0?" is-negative":""));value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",line.amountText));
   btn.append(icon,copy,value);btn.onclick=()=>openMemberHistory(deposit?"deposit":out?"out":"all",line.month,line.deposit?.id||"");host.append(btn);
  }
  if(!rows.length)host.append(el("p","f4-bank-empty","Belum ada aktivitas tabungan."));
@@ -1595,20 +1581,20 @@ async function loadManagerRequests(){
 async function reviewRequest(item,action){
  let note="";
  if(action==="tolak"){
-  note=(await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
+  note=(await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).promptDialog("Alasan penolakan (minimal 5 karakter):",""))||"";
   if(note.length<5)return;
- }else if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
+ }else if(!await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).confirmDialog("Setujui pengajuan "+item.nama+" sebesar "+rupiah(item.amount_rp)+"? Belum mengurangi saldo."))return;
  try{await api("/api/admin/bank/payout-requests/review",{id:item.id,action,note});await loadManagerRequests();__f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));}
- catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1').then(m=>m.notify(message)))(error.message);}
+ catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))(error.message);}
 }
 async function paidRequest(item){
- if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
+ if(!await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).confirmDialog("Pastikan uang "+rupiah(item.amount_rp)+" sudah diserahkan ke "+item.nama+". Catat sebagai SUDAH DIBAYAR?"))return;
  try{
   await api("/api/admin/bank/payout-requests/paid",{id:item.id,paidOn:today()});
   await loadManagerRequests();
   __f4.window.dispatchEvent(new __f4.globals.Event("f4-bank-data-changed"));
   if(typeof __f4.window.v9Load==="function")__f4.window.v9Load();
- }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
+ }catch(error){((message)=>void import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2').then(m=>m.notify(message)))("Belum berhasil mencatat pembayaran: "+error.message);}
 }
 
 /* Reuse existing public graph/report nodes, never duplicate their data or listeners. */
@@ -2172,7 +2158,7 @@ async function submitOwnDeposit(event){
  if(new __f4.globals.Set(items.map(x=>x.itemId)).size!==items.length){status.textContent="Jenis sampah yang sama cukup satu baris.";return;}
  const detail=items.map(item=>(ownCatalog.find(b=>b.id===item.itemId)?.name||item.itemId)+" · "+__f4.window.f4BankWeightList.format(item.kg));
  const summary=[...detail,"","Total "+$("f4BankOwnWeightTotal").textContent,"Kas belum bertambah sampai penjualan sah."].join("\n");
- if(!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog(summary,{title:"Simpan stok Bank?",okText:"Simpan"}))return;
+ if(!await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).confirmDialog(summary,{title:"Simpan stok Bank?",okText:"Simpan"}))return;
  if(!ownRequestKey)ownRequestKey="own"+__f4.globals.crypto.randomUUID().replace(/-/g,"");
  button.disabled=true;form.inert=true;status.textContent="Menyimpan stok...";
  try{
@@ -3178,7 +3164,7 @@ function updateProfileCard(){
   button.onclick=async()=>{
    const id=memberID();if(!id||id==="—")return;
    try{await __f4.globals.navigator.clipboard.writeText(id);button.textContent="Nomor tersalin";}
-   catch{await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).copyDialog(id,"Nomor anggota");}
+   catch{await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).copyDialog(id,"Nomor anggota");}
   };
   wrapper.append(copy,button);
   target.prepend(wrapper);

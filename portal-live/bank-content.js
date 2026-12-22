@@ -2027,14 +2027,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       nameLine.append(name,house);
       const desc=__f4.globals.document.createElement('small');
       desc.textContent=[r.tanggal?f4MemberDateID(r.tanggal):'',
-        r.berat==null?'Berat jual belum tersedia':kg(r.berat)].filter(__f4.globals.Boolean).join(' • ');
+        r.berat==null?'Berat belum tersedia':kg(r.berat).replace(/ kg$/,'\u00a0kg')].filter(__f4.globals.Boolean).join(' · ');
       who.append(nameLine,desc);
       const value=__f4.globals.document.createElement('div');value.className='f4-recent-value';
       const confirmed=r.status==='Terkonfirmasi';
       const amount=__f4.globals.document.createElement('b');
-      amount.textContent=confirmed?(r.nilaiSahRp==null?'—':rupiah(r.nilaiSahRp)):rupiah(r.estimasi);
+      amount.textContent=r.estimasi==null?'—':rupiah(r.estimasi);
       const hint=__f4.globals.document.createElement('span');
-      hint.textContent=confirmed?(r.nilaiSahRp==null?'Belum tersedia':'Hasil jual'):'Perkiraan';
+      hint.textContent=confirmed?'Tercatat':'Menunggu jual';
       value.append(amount,hint);item.append(avatar,who,value);
       item.setAttribute('role','link');
       item.tabIndex=0;
@@ -2315,23 +2315,14 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         v14Stat('Bisa dicairkan',rupiah(d.saldo||0),''),
         v14Stat('Berat',weight===null?'—':kg(weight),''),
         v14Stat('Setoran',(0,__f4.globals.String)(active.length),''));
-       // Mutasi saldo yang sah: gunakan ledger, bukan daftar setoran.
-       // Setoran estimasi belum menambah tabungan, dan pencairan wajib terlihat.
-       const recent=(__f4.globals.Array.isArray(d.mutasi)?d.mutasi:[])
-        .filter(x=>(0,__f4.globals.Number)(x.kredit||0)>0||(0,__f4.globals.Number)(x.debit||0)>0)
-        .map((x,index)=>({entry:x,index}))
-        .sort((a,b)=>(0,__f4.globals.String)(b.entry.tanggal||'').localeCompare((0,__f4.globals.String)(a.entry.tanggal||''))||a.index-b.index)
-        .slice(0,3);
+       // Aktivitas tabungan warga: setoran masuk sejak timbang, bukan saat penjualan.
+       // Jurnal penjualan/pembatalan tetap tersedia untuk audit melalui e-statement.
+       const recent=__f4.window.F4BankActiveMutations(d).slice(0,3);
        const recentBox=$('v14Recent');recentBox.replaceChildren();
        if(!recent.length)recentBox.textContent='Belum ada mutasi tabungan.';
-       for(const {entry:x} of recent){
-        const amountIn=(0,__f4.globals.Number)(x.kredit||0),amountOut=(0,__f4.globals.Number)(x.debit||0);
-        const isDebit=amountOut>0;
-        const jenis=(0,__f4.globals.String)(x.jenis||'').toLowerCase();
-        const label=jenis==='pencairan'?'Pencairan Tabungan'
-          :jenis==='koreksi_debit'?'Penyesuaian Saldo Keluar'
-          :jenis==='koreksi_kredit'?'Penyesuaian Saldo Masuk'
-          :'Hasil Penjualan Sampah';
+       for(const x of recent){
+        const amountIn=x.kredit,amountOut=x.debit,isDebit=x.kind==='pencairan';
+        const label=isDebit?'Pencairan Tabungan':'Setoran Sampah';
         const article=__f4.globals.document.createElement('div');
         article.className='f4-member-recent'+(isDebit?' is-debit':'');
         const icon=__f4.globals.document.createElement('span');icon.className='f4-member-recent-icon';
@@ -2349,9 +2340,9 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         summary.append(title,sub);
         const value=__f4.globals.document.createElement('div');value.className='f4-member-recent-value';
         const amount=__f4.globals.document.createElement('b');
-        amount.textContent=(isDebit?'− ':'+ ')+rupiah(isDebit?amountOut:amountIn);
+        amount.textContent=amountIn===null&&!isDebit?'—':(isDebit?'− ':'+ ')+rupiah(isDebit?amountOut:amountIn);
         const amountLabel=__f4.globals.document.createElement('small');
-        amountLabel.textContent='Berhasil';
+        amountLabel.textContent=isDebit?'Berhasil':amountIn===null?'Nilai belum tersedia':'Tercatat';
         value.append(amount,amountLabel);
         article.append(icon,summary,value);recentBox.append(article);
        }
@@ -2876,11 +2867,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     $('f4PublicDepositFilter').onchange=()=>{f4PublicDepositsExpanded=false;f4RenderPublicDeposits();};
     $('f4PublicDepositMore').onclick=()=>{f4PublicDepositsExpanded=!f4PublicDepositsExpanded;f4RenderPublicDeposits();};
     $('f4PublicDownloadDeposits').onclick=f4DownloadPublicDeposits;
-    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).notify('Tautan pendek belum tersedia.')}};
+    const publicShare=(code,title)=>async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');await api.share(code,title)}catch{(await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).notify('Tautan pendek belum tersedia.')}};
     $('f4PublicShareReport').onclick=publicShare('b','Ringkasan Setoran Sampah');
     $('f4PublicShareDeposits').onclick=publicShare('b','Rekap Setoran Sampah');
     $('f4PublicShareProgress').onclick=publicShare('g','Perkembangan Bank Sampah');
-    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).notify('Tautan pendek jadwal belum tersedia.')}};
+    $('f4PublicShareSchedule').onclick=async()=>{try{const api=await import('/portal-live/public-share.js?v=20261202-premium-portal-v1');const r=await (0,__f4.globals.fetch)('https://api.flamboyan4.web.id/api/public/bank/weighing-schedule',{cache:'no-store'});const rule=await r.json();if(!r.ok||!rule.ok)throw Error('Jadwal belum tersedia');await api.share(api.agendaCode(rule.nextOccurrence),'Jadwal Penimbangan Bank Sampah')}catch{(await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).notify('Tautan pendek jadwal belum tersedia.')}};
     $('f4PublicLogin').onclick=v17PublicAccountClick;
     $('f4PublicAllPhotos').onclick=()=>v22OpenDocs();
     v17PublicAccount();

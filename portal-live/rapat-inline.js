@@ -338,7 +338,7 @@ __f4.expose("renderRapatCards",()=>renderRapatCards,value=>renderRapatCards=valu
     async function copyCurrentRapatLink() {
       const item=globalRapatData.find(x=>x.id===currentActiveRapatId);
       try{if(!item?.recordId)throw Error('Rapat tidak tersedia');const api=await import('/portal-live/public-share.js?v=20261216-content-preview-v2');const done=await api.share(await api.contentCode('r',item.recordId),item.judul);if(done){const button=__f4.globals.document.querySelector('[onclick="copyCurrentRapatLink()"]');if(button){button.title='Tautan dibagikan';(0,__f4.globals.setTimeout)(()=>button.title='Bagikan',2000)}}}
-      catch{(await import('/portal-live/site-dialog.js?v=20261202-share-repair-v1')).notify('Tautan pendek rapat belum tersedia. Coba lagi.')}
+      catch{(await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).notify('Tautan pendek rapat belum tersedia. Coba lagi.')}
     }
 
     function rapatFileDetails(docUrl) {

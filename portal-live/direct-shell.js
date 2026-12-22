@@ -5,19 +5,44 @@
 function f4WasteColor(name){
  const key=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const known={
-  kardus:'#C58A32',kd:'#C58A32',duplex:'#DA7750',dupleks:'#DA7750',du:'#DA7750',
-  botolaquabodong:'#2451B8',bd:'#2451B8',botolaqua:'#4B82DA',ba:'#4B82DA',
-  gelasplastikbersih:'#13A5BC',gb:'#13A5BC',botolgelasplastikkotor:'#B55991',bpk:'#B55991',
-  gelasplastikkotor:'#D25183',gk:'#D25183',galon:'#7864C8',gl:'#7864C8',
-  aluminiumkaleng:'#7587A1',alumuniumkaleng:'#7587A1',aluminium:'#7587A1',alumunium:'#7587A1',al:'#7587A1',
-  gabruk:'#D8AB20',ga:'#D8AB20',besi:'#356B89',be:'#356B89',kaleng:'#E06655',kl:'#E06655',
-  botolberwarna:'#32A772',br:'#32A772',bb:'#32A772'
+  kardus:'#F58B16',kd:'#F58B16',duplex:'#8B32D9',dupleks:'#8B32D9',du:'#8B32D9',
+  botolaquabodong:'#2451D9',bd:'#2451D9',botolaqua:'#C31DCB',ba:'#C31DCB',
+  gelasplastikbersih:'#00A76F',gb:'#00A76F',botolgelasplastikkotor:'#F03A8A',bpk:'#F03A8A',
+  gelasplastikkotor:'#A0139C',gk:'#A0139C',galon:'#18BFD6',gl:'#18BFD6',
+  aluminiumkaleng:'#697EE8',alumuniumkaleng:'#697EE8',aluminium:'#697EE8',alumunium:'#697EE8',al:'#697EE8',
+  gabruk:'#F4CE00',ga:'#F4CE00',besi:'#126D9C',be:'#126D9C',kaleng:'#E92735',kl:'#E92735',
+  botolberwarna:'#83C900',br:'#83C900',bb:'#83C900',
+  logam:'#007C92',kaca:'#9A34F0',kaleng2:'#FF6333'
  };
  if(Object.hasOwn(known,key))return known[key];
  let hash=0;for(const ch of key)hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;
- return 'hsl('+((hash%360+360)%360)+' 64% 43%)';
+ return 'hsl('+((hash%360+360)%360)+' 82% 50%)';
 }
 window.F4WasteColor=f4WasteColor;
+// Active account activity, not the cash-backed sale/reversal ledger.
+// Each still-valid deposit is shown once at its current booked savings value.
+window.F4BankActiveMutations=data=>{
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ const canceled=x=>/batal|cancel|void/i.test(String(x?.status||''));
+ const deposits=Array.isArray(data?.setoran)?data.setoran:[];
+ const ledger=Array.isArray(data?.mutasi)?data.mutasi:[];
+ const entries=[];
+ for(const d of deposits){
+  if(!d||canceled(d))continue;
+  const amount=valid(d.saldoSetoranRp)?d.saldoSetoranRp:null;
+  entries.push({id:d.id,tanggal:d.tanggal,kind:'setoran',jenis:'Setoran sampah',kredit:amount,debit:0,koreksi:0,deposit:d});
+ }
+ for(const row of ledger){
+  if(!row||canceled(row))continue;
+  const kind=String(row.kind||row.jenis||'').toLowerCase();
+  if(kind!=='pencairan')continue;
+  const amount=row.debit??row.jumlahRp;
+  if(!valid(amount)||!amount)continue;
+  entries.push({id:row.id,tanggal:row.tanggal,kind:'pencairan',jenis:'Pencairan tabungan',kredit:0,debit:amount,koreksi:0});
+ }
+ return entries.sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||''))||String(b.id||'').localeCompare(String(a.id||'')));
+};
+
 const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261221-scroll-weigh-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
 // The API total includes unsold items from partially confirmed deposits.
 // Older responses can be summed only with complete, unambiguous estimates.
@@ -804,7 +829,7 @@ window.F4PortalNavigation={
  function canReload(){return !mountedContent?.canLeave||mountedContent.canLeave();}
  async function reloadDocument(root){
   if(!canReload()){reset();noticeBusy();return;}
-  if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261221-scroll-weigh-v1')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
+  if(dirty.has(root)&&!await (await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).confirmDialog('Muat ulang halaman? Isian formulir yang belum disimpan dapat hilang.')){reset();return;}
   const url=location.href;
   refreshing=true;gesture=null;indicator.hidden=false;indicator.setAttribute('data-loading','');
   // Paint the request-bound refresh placeholder before native document reload.

@@ -31,7 +31,7 @@ const select=(label,value,choices,change)=>{
  const n=el('select');n.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option',t);o.value=v;n.append(o)}n.value=value;n.onchange=()=>change(n.value);return n;
 };
 const check=(label,value,change)=>{const l=el('label',undefined,'f4-cms-check');const n=el('input');n.type='checkbox';n.checked=!!value;n.onchange=()=>change(n.checked);l.append(n,document.createTextNode(label));return l};
-const confirm=async message=>(await import('/portal-live/site-dialog.js?v=20261210-sa-dialog-v1')).confirmDialog(message);
+const confirm=async message=>(await import('/portal-live/site-dialog.js?v=20261222-finance-polish-v2')).confirmDialog(message);
 export async function mountStudio(root,{send}){
  let entries=[],siteDefault=null,tab='pages',editing=null,value=null,dirty=false,busy=false,phone=false,versionRows=[],query='',sequence=0;
  
