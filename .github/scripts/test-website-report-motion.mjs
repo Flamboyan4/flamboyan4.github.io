@@ -368,8 +368,12 @@ try{
  assert.equal(await txn.isVisible(),false);
  await controls.evaluate(()=>F4TransactionReceipt.open({scope:'bank',id:'fixture-bank',amount:10000,title:'Bukti transaksi',status:'TERCATAT'}));
  const bankReceipt=controls.locator('#f4-tx-receipt-dialog');
- assert.equal(await bankReceipt.locator('.f4-tx-actions button').count(),3);
- assert.equal(await bankReceipt.getByRole('button',{name:'PDF'}).count(),1);
+ await checkFullscreen(bankReceipt.locator('.f4-tx-card'),bankReceipt.locator('.f4-tx-actions'));
+ await bankReceipt.getByRole('button',{name:'Bagikan Resi'}).click();
+ assert.equal(await controls.evaluate(()=>sharedFile),'Resi-BankSampah-fixture-bank.jpg');
+ const bankDownload=controls.waitForEvent('download');
+ await bankReceipt.getByRole('button',{name:'Unduh resi JPG'}).click();
+ assert.equal((await bankDownload).suggestedFilename(),'Resi-BankSampah-fixture-bank.jpg');
  await bankReceipt.getByRole('button',{name:'Tutup',exact:true}).click();
  await controls.evaluate(()=>{
   document.querySelector('#modal-edit').classList.remove('hidden');
