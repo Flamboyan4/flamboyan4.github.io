@@ -77,7 +77,7 @@
   '#dashboardView .section>[id^="page"]:not(#pageDashboard,#pagePribadi)>:is(h2,.toolbar,.desc,.stats,.tablewrap,.f4-bank-own-mode-tabs,.f4-analisis-card)',
   '#pageSetoran .f4-weight-line,#pageSetoran .f4-entry-top-fields,#setoranForm .f4-entry-goods-heading,#saleForm>.f4-sale-top-fields,#saleForm>.f4-sale-main',
   '#page-heading,.f4-book-workspace>.tab-panel>:not(.bh-grid),#tab-home .bh-main>section,#tab-home .bh-secondary>section,#tab-home .bh-action,#f4-account-page main>:is(section,div,h1):not(.sa-overview-grid),.sa-overview-grid>.sa-card',
-  '#f4-resident-content>:not(.rp-agenda-layout,.rp-personal-layout),.rp-personal-stack>*,.rp-agenda-calendar,.rp-agenda-list-head,.rp-event,body.f4-direct-simple>main>:is(section,div):not(#f4-resident-content,#media-albums-section),.f4g-album-tools,.f4-rapat-file-card',
+  '#f4-resident-content>:not(.rp-agenda-layout,.rp-personal-layout,.rp-finance-body,.rp-finance-header),.rp-finance-body [data-f4-finance-enter],.rp-agenda-calendar,.rp-agenda-list-head,.rp-event,body.f4-direct-simple>main>:is(section,div):not(#f4-resident-content,#media-albums-section),.f4g-album-tools,.f4-rapat-file-card',
   '#dashboard>.intro,#dashboard>.summary-grid>.summary-card,#dashboard>.tab-panel',
   '#dashboard .balance,#dashboard .quick-actions,#dashboard .free-overview,#dashboard .dashboard-section,#app>section:not(#dashboard)>:is(section,article,.card)'
  ].join(',');
@@ -150,6 +150,8 @@
   if(!enabled()||covered()||!window.IntersectionObserver){stopStage();return}
   viewport??=new IntersectionObserver(reveal,{threshold:[0,0.001]});
   for(const node of pending)if(!node.isConnected||node.closest('[hidden],.hidden,[inert],[aria-hidden="true"]'))releaseBlock(node);
+  for(const [node,animation] of entrances)if(!node.isConnected){animation.cancel();entrances.delete(node)}
+  if(!pending.size&&!entrances.size)nextStart=0;
   // Read layout first, then mark the new batch without a layout flush per item.
   const targets=[];
   document.querySelectorAll(blocks).forEach(node=>{if(shouldTrack(node))targets.push(node)});

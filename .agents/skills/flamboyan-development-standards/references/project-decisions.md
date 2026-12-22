@@ -227,3 +227,7 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 ## 22 Desember 2026 — Tarif tabungan warga (menggantikan bagi hasil)
 - Saldo tabungan = berat timbang × tarif warga dalam daftar harga. Tidak lagi memakai persentase hasil jual lapak. Tarif warga yang sudah tercatat tetap berlaku sampai diubah. Perubahan tarif efektif hanya memengaruhi stok belum terjual; tarif untuk bagian yang telah dijual dikunci, termasuk jika pelunasan lapak masih ditunggu.
 - Selisih berat/harga lapak menjadi tanggungan Bank Sampah, bukan pengurang saldo warga. Sisa stok tetap mengikuti tarif berjalan. Jika hasil jual kurang, dananya ditutup dari operasional lalu cadangan Bank; jika kas tersebut belum cukup, pencairan penjualan itu menunggu pendanaan tanpa mengurangi saldo warga. Tidak memakai kas warga lain atau kas lorong. Histori penjualan yang sudah selesai tetap utuh.
+
+## Mutasi Bank Sampah dan transisi tab Keuangan — 22 Desember 2026 (WAJIB)
+- Mutasi anggota: Setoran adalah dana masuk. Satu filter Dana masuk mencakup seluruh setoran aktif, tanpa filter Setoran terpisah; rincian timbang dan resi tetap dapat dibuka. Pencairan tetap terpisah.
+- Keuangan warga: saat perpindahan Lingkungan/Pribadi, judul, tab, navbar, dan dock tetap. Konten yang baru siap masuk bertahap per blok/card dengan animasi lembut, bukan satu kedipan seluruh isi; jangan mengulang animasi hanya karena perubahan filter. Hormati reduced motion.

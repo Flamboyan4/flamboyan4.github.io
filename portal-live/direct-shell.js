@@ -43,7 +43,7 @@ window.F4BankActiveMutations=data=>{
  return entries.sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||''))||String(b.id||'').localeCompare(String(a.id||'')));
 };
 
-const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261221-scroll-weigh-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
+const motionScript=document.createElement('script');motionScript.src='/portal-live/shared-motion.js?v=20261222-finance-stagger-v1';motionScript.dataset.f4Persistent='shell';document.head.append(motionScript);
 // The API total includes unsold items from partially confirmed deposits.
 // Older responses can be summed only with complete, unambiguous estimates.
 window.F4BankPendingEstimate=data=>{

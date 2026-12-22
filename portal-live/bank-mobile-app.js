@@ -608,7 +608,7 @@ function mountSavings(){
   const mini=el("nav","f4-bank-savings-stats");mini.id="f4BankSavingsStats";mini.setAttribute("aria-label","Aksi tabungan");
   for(const [title,iconType,action] of [
    ["Tarik tunai","payout",()=>navigate("bank-payout")],
-   ["Setoran","deposit",()=>openMemberHistory("deposit")],
+   ["Setoran","deposit",()=>openMemberHistory("in")],
    ["Riwayat","history",()=>openMemberHistory("all")],
    ["E-statement","print",()=>openMemberStatement(false)]]){
    const button=el("button","f4-bank-savings-action is-"+iconType);button.type="button";
@@ -683,7 +683,7 @@ function populateMonths(host,values,current,onChange){
  }
  if(host.tagName==="SELECT")host.onchange=()=>onChange(host.value);
 }
-function openMemberHistory(kind,month="all",id=""){historyKind=kind;historyMonth=month;historyFocusId=id;navigate("bank-history");}
+function openMemberHistory(kind,month="all",id=""){historyKind=kind==="deposit"?"in":kind;historyMonth=month;historyFocusId=id;navigate("bank-history");}
 function memberHistoryTitle(line){
  if(line.kind==="deposit")return "Setoran sampah";
  if(line.kind==="correction")return line.type;
@@ -741,7 +741,7 @@ function showHistory(){
   tools.append(activity,filter);
   const list=el("div","f4-bank-history-list");list.id="f4BankHistoryList";
   panel.append(types,tools,list);page.append(heading,el("p","f4-bank-screen-status","Memuat transaksi…"),panel);
-  for(const [key,label] of [["all","Semua"],["deposit","Setoran"],["out","Pencairan"],["in","Saldo masuk"]]){
+  for(const [key,label] of [["all","Semua"],["in","Dana masuk"],["out","Pencairan"]]){
    const btn=el("button","f4-bank-history-tab",label);btn.type="button";btn.dataset.historyKind=key;btn.onclick=()=>{historyKind=key;historyFocusId="";showHistory()};types.append(btn);
   }
  }
@@ -761,7 +761,7 @@ function showHistory(){
   const row=el(deposit?"button":"div","f4-bank-history-line");
   if(deposit){row.type="button";row.setAttribute("aria-label","Rincian setoran "+line.date);row.onclick=()=>openHistoryDetail(line);}
   const copy=el("span","f4-bank-history-copy");copy.append(el("strong","",memberHistoryTitle(line)));
-  const sub=deposit?"Tabungan tercatat":kind==="correction"?"Penyesuaian saldo":kind==="out"?"Dana keluar":"Saldo bertambah";
+  const sub=deposit?"Dana masuk":kind==="correction"?"Penyesuaian saldo":kind==="out"?"Dana keluar":"Dana masuk";
   copy.append(el("small","",sub));
   const signed=kind==="correction"?line.correctionValue:line.credit-line.debit;
   const total=el("span","f4-bank-history-amount is-"+kind+(deposit?" is-positive":signed<0?" is-negative":signed>0?" is-positive":""));total.append(el("strong","",memberHistoryAmount(line)));
@@ -1070,7 +1070,7 @@ function renderLatestComposition(){
  if(!latest){
   host.append(el("p","f4-bank-latest-empty","Belum ada setoran tercatat."));return;
  }
- const open=el("button","f4-bank-latest-detail","Rincian");open.type="button";open.append(bankUiSvg("chevron-right"));open.onclick=()=>{openMemberHistory("deposit",isoForLatest(latest),latest.id)};heading.append(open);
+ const open=el("button","f4-bank-latest-detail","Rincian");open.type="button";open.append(bankUiSvg("chevron-right"));open.onclick=()=>{openMemberHistory("in",isoForLatest(latest),latest.id)};heading.append(open);
  const iso=(0,__f4.globals.String)(latest.tanggal||"").slice(0,10);
  if(/^\d{4}-\d{2}-\d{2}$/.test(iso)){
   const date=new __f4.globals.Date(iso+"T12:00:00Z");
@@ -1314,7 +1314,7 @@ function renderSavingsActivity(){
   const icon=memberHistoryIcon(line);const copy=el("span","f4-bank-activity-copy");copy.append(el("strong","",memberHistoryTitle(line)),el("small","",line.date));
   const change=line.kind==="correction"?line.correctionValue:line.credit-line.debit;
   const value=el("span","f4-bank-activity-value"+(deposit?" is-positive":change>0?" is-positive":change<0?" is-negative":""));value.append(el("strong","",memberHistoryAmount(line)));if(deposit)value.append(el("small","",line.amountText));
-  btn.append(icon,copy,value);btn.onclick=()=>openMemberHistory(deposit?"deposit":out?"out":"all",line.month,line.deposit?.id||"");host.append(btn);
+  btn.append(icon,copy,value);btn.onclick=()=>openMemberHistory(deposit?"in":out?"out":"all",line.month,line.deposit?.id||"");host.append(btn);
  }
  if(!rows.length)host.append(el("p","f4-bank-empty","Belum ada aktivitas tabungan."));
  const all=el("button","f4-bank-activity-all","Lihat semua");all.type="button";all.onclick=()=>openMemberHistory("all");host.append(all);

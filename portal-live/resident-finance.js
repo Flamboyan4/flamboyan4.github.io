@@ -13,6 +13,12 @@ const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
 const dateLabel=s=>/^\d{4}-\d{2}-\d{2}/.test(String(s||''))?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'—';
 let serial=0,identity=null,account='',busy=false,financeBody=null,currentView='';
 const message=(value)=>{financeBody=null;currentView='';root.replaceChildren(el('p','rp-empty',value))};
+// Enroll only the newly mounted visual blocks before the next paint. Never the
+// persistent finance header, the tab strip, or the whole view wrapper.
+function financeEnter(...nodes){
+ for(const node of nodes)if(node)node.dataset.f4FinanceEnter='1';
+ window.F4SharedMotion?.stage?.();
+}
 function roleChanged(e){
  if(e.origin!==__f4.globals.location.origin||e.source!==window||e.data?.type!=='f4:demo-role')return;
  const valid=e.data.role==='warga'&&e.data.identity?.accountId;
@@ -307,6 +313,7 @@ async function loadEnvironment(seq){
    year.value=current;option(month,'','Setahun');cashMonths.forEach((_,i)=>option(month,String(i+1).padStart(2,'0'),new Date(Date.UTC(2000,i,1)).toLocaleDateString('id-ID',{month:'long',timeZone:'UTC'})));
    filters.append(month,year);toolbar.append(heading,filters);cash.append(toolbar);
    const report=el('div','rp-environment');cash.append(report);
+   let stagedCash=false;
    function render(){
     const annual=year.value==='all';month.hidden=annual;month.disabled=annual;
     const selectedMonth=annual?'':month.value,stats=cashStats(rows,year.value,selectedMonth),period=annual?'Semua tahun':selectedMonth?month.options[month.selectedIndex].text+' '+year.value:'Tahun '+year.value;
@@ -342,6 +349,7 @@ async function loadEnvironment(seq){
      result.rows.forEach(r=>{const row=el('div','rp-history-row'),text=el('div','rp-history-detail');text.append(el('strong','',cashNote(r)),el('small','',shortDate(r.tanggal)+(r.kategori?' · '+r.kategori:'')));row.append(text,el('strong','rp-history-amount '+(r.debit?'is-in':'is-out'),(r.debit?'+':'−')+money(r.debit||r.kredit)));list.append(row)});
     }
     search.oninput=direction.onchange=()=>{page=1;paint()};paint();ledgerSlot.append(detail);
+    if(!stagedCash){stagedCash=true;financeEnter(toolbar,summary,source,...graphs.children,...analysisStack.children,detail)}
    }
    year.onchange=month.onchange=render;render();
   }catch(e){if(active()){analysisStack.replaceChildren();ledgerSlot.replaceChildren();cash.replaceChildren(el('p','rp-empty',e.message||'Laporan kas belum dapat dimuat.'),btn('Coba lagi',loadCash,'rp-small'))}}
@@ -381,6 +389,7 @@ async function loadEnvironment(seq){
    filter.onchange=paint;paint();
   }else bank.append(el('p','rp-empty','Laporan penjualan belum dapat dimuat.'));
   if(!summary||!bankReportTotals(report))bank.append(btn('Muat ulang Bank Sampah',loadBank,'rp-small'));
+  financeEnter(bank);
  }
  void loadBank();
  async function loadProjects(){
@@ -425,6 +434,7 @@ async function loadEnvironment(seq){
     projects.append(item);
    }
   }catch(e){if(active())projects.replaceChildren(el('h2','','Pendanaan Projek'),el('p','rp-empty',e.message||'Data projek belum dapat dimuat.'),btn('Coba lagi',loadProjects,'rp-small'))}
+  if(active())financeEnter(projects);
  }
  void loadProjects();
 }
@@ -434,6 +444,7 @@ async function load(view='personal'){
  if(!financeBody?.isConnected){root.replaceChildren();financeHeading(view);financeBody=el('div','rp-finance-body');root.append(financeBody)}
  for(const tab of root.querySelectorAll('[data-finance-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.financeView===view));
  financeBody.replaceChildren();
+ window.F4SharedMotion?.stage?.();
  if(view==='environment'){busy=false;void loadEnvironment(seq);return;}
  const personal=el('div','rp-personal-layout'),personalStack=el('div','rp-personal-stack');personal.append(personalStack);financeBody.append(personal);
  const bank=el('section','rp-bank');bank.innerHTML='<div class="rp-between"><h2>Tabungan Bank Sampah</h2><button type="button" class="rp-eye" aria-label="Tampilkan saldo" aria-pressed="false"></button></div><p>Total saldo belum dicairkan</p><strong class="rp-saldo" data-amount="total">Rp ••••••</strong><div class="rp-split"><div><small>Bisa dicairkan</small><b data-amount="available">Rp ••••</b></div><div><small>Menunggu penjualan</small><b data-amount="pending">Rp ••••</b></div></div>';
@@ -554,7 +565,7 @@ async function load(view='personal'){
  const reminderItems=new Map();
  function showReminders(){
   reminders.replaceChildren();reminders.hidden=!reminderItems.size;
-  if(!reminders.hidden)reminders.append(el('h2','','Perlu perhatian'),...checks.map(([kind])=>reminderItems.get(kind)).filter(Boolean));
+  if(!reminders.hidden){reminders.append(el('h2','','Perlu perhatian'),...checks.map(([kind])=>reminderItems.get(kind)).filter(Boolean));financeEnter(reminders)}
  }
  async function checkReminder(kind,label){
   try{
@@ -573,6 +584,7 @@ async function load(view='personal'){
   showReminders();
  }
  for(const [kind,label] of checks)void checkReminder(kind,label);
+ financeEnter(bank,receipt,dues);
  busy=false;
 }
 
