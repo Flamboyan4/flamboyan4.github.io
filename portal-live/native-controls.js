@@ -287,11 +287,11 @@ function formatValue(field){
 function calendar(field,trigger,settings={}){
  let kind=settings.kind|| (isMonthField(field)?'month':'date');
  const period=!!settings.pickRange;
- let multiple=period&&(settings.multiple??(settings.to!==field.value)),first='';
+ let first='';
  const choose=v=>{
   if(period){
-   if(multiple&&!first&&v){first=v;render();return;}
-   const a=first||v,b=v;
+   if(!first&&v){first=v;render();return;}
+   const a=first&&v&&v<first?v:first||v,b=first&&v&&v<first?first:v;
    settings.onPeriod?.(a,b,kind);close();return;
   }
   if(settings.onChoose){settings.onChoose(v,kind);close()}else action(field,v);
@@ -304,24 +304,18 @@ function calendar(field,trigger,settings={}){
  let mode=kind==='year'?'year':kind==='month'?'month':'day';
  const panel=start(trigger,kind==='month'?'Pilih bulan':kind==='year'?'Pilih tahun':'Pilih tanggal',anchored,
   {kind:'calendar',minWidth:()=>period?280:settings.range?254:mode==='day'?254:mode==='month'?248:224});
- const levelButtons=__f4.globals.document.createElement('div');levelButtons.className='f4-control-levels';
- if(settings.range)panel.append(levelButtons);
- const modes=__f4.globals.document.createElement('div');modes.className='f4-control-levels f4-control-period-modes';
  const step=__f4.globals.document.createElement('div');step.className='f4-control-period-step';step.setAttribute('aria-live','polite');
- if(period){
-  for(const [value,label] of [[false,'Satu periode'],[true,'Rentang']]){
-   const b=__f4.globals.document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{multiple=value;first='';render()};modes.append(b);
-  }
-  panel.append(modes,step);
- }
  const nav=__f4.globals.document.createElement('div');nav.className='f4-control-calendar-nav';
  const prev=__f4.globals.document.createElement('button');prev.type='button';prev.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';prev.setAttribute('aria-label','Bulan atau tahun sebelumnya');
  const heading=__f4.globals.document.createElement('button');heading.type='button';heading.className='f4-control-calendar-title';heading.setAttribute('aria-label','Pilih bulan atau tahun');
  const next=__f4.globals.document.createElement('button');next.type='button';next.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';next.setAttribute('aria-label','Bulan atau tahun berikutnya');
- nav.append(prev,heading,next);panel.append(nav);
+ // For universal report pickers the calendar header itself changes granularity.
+ const dayHeading=__f4.globals.document.createElement('button');dayHeading.type='button';dayHeading.className='f4-control-calendar-month-title';dayHeading.setAttribute('aria-label','Pilih tanggal pada bulan ini');dayHeading.hidden=true;
+ if(period){heading.innerHTML='';panel.classList.add('f4-range-calendar');}
+ nav.append(prev,dayHeading,heading,next);panel.append(nav);
  const grid=__f4.globals.document.createElement('div');grid.className='f4-control-calendar';
- panel.append(grid);
- // Each valid choice commits immediately. Only filter pickers need reset.
+ panel.append(grid);if(period)panel.append(step);
+ // A range commits only after both endpoints; a second tap on the same cell selects one period.
  if(settings.allowClear){
   const clear=__f4.globals.document.createElement('button');clear.type='button';clear.className='f4-control-calendar-clear';clear.textContent=period?'Semua periode':'Semua tanggal';clear.onclick=()=>{first='';choose('')};panel.append(clear);
  }
@@ -337,24 +331,31 @@ function calendar(field,trigger,settings={}){
   }
   if(field.min&&v<field.min)return false;
   if(field.max&&v>field.max)return false;
-  if(period&&first&&(v<first||(settings.maxEnd&&v>settings.maxEnd(first))))return false;
+  if(period&&first&&settings.maxEnd&&(v<first||v>settings.maxEnd(first)))return false;
   if(period&&settings.allowed&&kind==='month'&&!settings.allowed.includes(v))return false;
   return true;
  }
+ function mark(b,v){
+  if(!period){if(field.value===v)b.classList.add('selected');return}
+  const from=first||(settings.from?.length===v.length?settings.from:'')||'',to=first||(settings.to?.length===v.length?settings.to:'')||from;
+  if(v===from||v===to){b.classList.add('selected');b.setAttribute('aria-pressed','true')}
+  else if(from&&to&&v>from&&v<to){b.classList.add('in-range');b.setAttribute('aria-pressed','true')}
+  else b.setAttribute('aria-pressed','false');
+ }
  function render(){
   if(period){
-   const labels=kind==='month'?['Satu bulan','Beberapa bulan']:kind==='year'?['Satu tahun','Beberapa tahun']:['Satu tanggal','Rentang tanggal'];
-   Array.from(modes.children).forEach((b,i)=>{b.textContent=labels[i];b.setAttribute('aria-pressed',String(!!i===multiple))});
-   const unit=kind==='year'?'tahun':kind==='date'?'tanggal':'bulan';step.textContent=first?unit[0].toUpperCase()+unit.slice(1)+' akhir · Mulai '+periodLabel(first):'Pilih '+unit+(multiple?' awal':'');
-  }
-  if(settings.range){for(const btn of levelButtons.children)btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind))}
+   const unit=kind==='year'?'tahun':kind==='date'?'tanggal':'bulan';
+   step.textContent=first?periodLabel(first)+' — Pilih '+unit+' akhir':'Pilih '+unit+' awal';
+   // Month-only ranges have exactly the approved year heading. Universal date/month reports can drill down by the month name.
+   dayHeading.hidden=!(settings.levels&&mode==='month');dayHeading.textContent=monthNames[m].slice(0,3);
+  }else dayHeading.hidden=true;
   panel.dataset.calendarMode=mode;
   grid.replaceChildren();
   heading.textContent=kind==='month'?(0,__f4.globals.String)(y):monthNames[m]+' '+y;
   grid.classList.toggle('f4-month-choice',mode!=='day');
   if(mode==='year'){
    const startYear=Math.floor(y/12)*12;heading.textContent=startYear+' – '+(startYear+11);grid.classList.add('f4-month-choice');
-   for(let yr=startYear;yr<startYear+12;yr++){const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=String(yr);b.disabled=kind==='year'&&!valid(String(yr));if(period&&kind==='year'?(first||field.value)===String(yr):yr===y)b.classList.add('selected');b.onclick=()=>{if(kind==='year'){if(valid(String(yr)))choose(String(yr));return}y=yr;mode='month';render()};grid.append(b)}
+   for(let yr=startYear;yr<startYear+12;yr++){const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=String(yr);b.disabled=kind==='year'&&!valid(String(yr));if(kind==='year')mark(b,String(yr));else if(yr===y)b.classList.add('selected');b.setAttribute('aria-label',String(yr));b.onclick=()=>{if(kind==='year'){if(valid(String(yr))){y=yr;choose(String(yr))}return}y=yr;mode='month';render()};grid.append(b)}
    (0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());return;
   }
   if(mode==='month'){
@@ -363,8 +364,8 @@ function calendar(field,trigger,settings={}){
     const v=y+'-'+(0,__f4.globals.String)(index+1).padStart(2,'0');
     const b=__f4.globals.document.createElement('button');b.type='button';b.textContent=period?name.slice(0,3):name;b.setAttribute('aria-label',name+' '+y);
     b.className='f4-control-day';b.disabled=kind==='month'&&!valid(v);
-    if((period?(first||field.value):field.value)===v)b.classList.add('selected');
-    b.onclick=()=>{if(kind==='month'){choose(v)}else{m=index;mode='day';render()}};grid.append(b);
+    if(kind==='month')mark(b,v);else if(index===m)b.classList.add('selected');
+    b.onclick=()=>{m=index;if(kind==='month'){choose(v)}else{mode='day';render()}};grid.append(b);
    });
    if(anchored)(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
    return;
@@ -377,13 +378,22 @@ function calendar(field,trigger,settings={}){
   for(let day=1;day<=total;day++){
    const v=y+'-'+(0,__f4.globals.String)(m+1).padStart(2,'0')+'-'+(0,__f4.globals.String)(day).padStart(2,'0');
    const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-control-day';b.textContent=(0,__f4.globals.String)(day);
-   b.disabled=!valid(v);if((period?(first||field.value):field.value)===v)b.classList.add('selected');
+   b.disabled=!valid(v);mark(b,v);
    b.onclick=()=>choose(v);grid.append(b);
   }
   if(anchored)(0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
  }
- heading.onclick=()=>{mode=mode==='day'?'month':mode==='month'?'year':kind==='year'?'year':kind==='month'?'month':'day';render()};
- if(settings.range){for(const [level,label] of [['date','Tanggal'],['month','Bulan'],['year','Tahun']]){const btn=__f4.globals.document.createElement('button');btn.type='button';btn.dataset.kind=level;btn.textContent=label;btn.onclick=()=>{kind=level;mode=level==='date'?'day':level;first='';render()};levelButtons.append(btn)}}
+ heading.onclick=()=>{
+  if(period&&settings.levels){
+   // Date -> month -> year. The current year-grid header returns to months.
+   if(mode==='day'){kind='month';mode='month'}
+   else if(mode==='month'){kind='year';mode='year'}
+   else{kind='month';mode='month'}
+   first='';
+  }else mode=mode==='day'?'month':mode==='month'?'year':kind==='year'?'year':kind==='month'?'month':'day';
+  render();
+ };
+ dayHeading.onclick=()=>{kind='date';mode='day';first='';render()};
  prev.onclick=()=>{if(mode==='year')y-=12;else if(mode==='month')y--;else{m--;if(m<0){m=11;y--}}render()};
  next.onclick=()=>{if(mode==='year')y+=12;else if(mode==='month')y++;else{m++;if(m>11){m=0;y++}}render()};
  render();
@@ -394,6 +404,10 @@ function periodLabel(a,b=a){
  if(a===b||!b)return one(a);
  if(!a)return 's.d. '+one(b);
  if(a.length===7&&b.length===7&&a.slice(0,4)===b.slice(0,4))return monthNames[Number(a.slice(5))-1].slice(0,3)+' s.d. '+one(b);
+ if(a.length===10&&b.length===10&&a.slice(0,4)===b.slice(0,4)){
+  if(a.slice(0,7)===b.slice(0,7))return Number(a.slice(8))+' s.d. '+one(b);
+  return one(a).slice(0,-5)+' s.d. '+one(b);
+ }
  return one(a)+' s.d. '+one(b);
 }
 function openPeriod(trigger,settings){
@@ -405,6 +419,60 @@ function openDropdown(trigger,title,build,minWidth=240){
  build(panel,()=>close(),()=>overlay?._reposition?.());
  (0,__f4.globals.requestAnimationFrame)(()=>overlay?._reposition?.());
  return panel;
+}
+// One trigger; only the current level is visible. Each group owns its existing filter values.
+function openFilters(trigger,groups,settings={}){
+ const doc=__f4.globals.document;
+ const make=(tag,cls,txt)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+ const icon=direction=>{const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','17');svg.setAttribute('height','17');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=direction==='back'?'<path d="m14 6-6 6 6 6"/>':direction==='check'?'<path d="m5 12 4 4L19 6"/>':'<path d="m9 6 6 6-6 6"/>';return svg};
+ const makeButton=(label,fn,cls='f4-control-choice')=>{const b=make('button',cls);b.type='button';b.append(make('span','',label));b.onclick=fn;return b};
+ return openDropdown(trigger,settings.title||'Filter',(panel,close,reposition)=>{
+  panel.classList.add('f4-filter-popover');
+  const body=make('div','f4-filter-body'),foot=make('div','f4-filter-footer');
+  panel.append(body,foot);
+  const finish=()=>{foot.replaceChildren();if(settings.reset)foot.append(makeButton('Reset',()=>{settings.reset();root()},'f4-filter-reset'));foot.append(makeButton('Selesai',close,'f4-filter-done'))};
+  function root(){
+   body.replaceChildren();for(const group of groups){
+    const b=makeButton(group.label,()=>child(group));const right=make('span','f4-filter-arrow');
+    const count=group.count?.();if(count)right.append(make('small','f4-filter-count',String(count)));right.append(icon('next'));b.append(right);body.append(b);
+   }finish();reposition();
+  }
+  function child(group){
+   body.replaceChildren();foot.replaceChildren();const back=makeButton(group.label,root,'f4-filter-back');back.prepend(icon('back'));body.append(back);
+   if(group.text){
+    const input=make('input','f4-control-search');input.type='search';input.placeholder=group.placeholder||group.label;input.setAttribute('aria-label',group.label);input.value=group.text();input.oninput=()=>group.set(input.value);body.append(input);
+   }else{
+    const all=group.options();let query=null;
+    if(all.length>8){query=make('input','f4-control-search');query.type='search';query.placeholder='Cari '+group.label.toLowerCase();query.setAttribute('aria-label',query.placeholder);body.append(query)}
+    const list=make('div','f4-control-list f4-filter-options');body.append(list);
+    const paint=()=>{
+     list.replaceChildren();const q=(query?.value||'').trim().toLocaleLowerCase('id');
+     for(const [value,label] of all){
+      if(q&&!String(label).toLocaleLowerCase('id').includes(q))continue;
+      const on=group.multiple?group.selected().includes(value):group.selected()===value;
+      if(group.multiple){
+       const row=make('label','f4-filter-check-row'),box=make('input');box.type='checkbox';box.checked=on;
+       box.onchange=()=>group.set(value,box.checked);row.append(box,make('span','',label));list.append(row);
+      }else{
+       const b=makeButton(label,()=>{group.set(value);root()});b.setAttribute('aria-selected',String(on));if(on)b.append(icon('check'));list.append(b);
+      }
+     }
+     if(!list.children.length)list.append(make('p','f4-control-empty','Tidak ada pilihan cocok'));
+     reposition();
+    };if(query)query.oninput=paint;paint();
+   }
+   finish();reposition();
+  }root()
+ },settings.minWidth||252);
+}
+function filterButton(label='Filter'){
+ const b=__f4.globals.document.createElement('button');b.type='button';b.className='f4-filter-trigger';b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-haspopup','dialog');
+ b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';return b;
+}
+function labelPeriod(trigger,label){
+ const value=trigger.querySelector('.f4-period-label,.f4-control-value,.upr-field-text,span');
+ if(value){value.classList.add('f4-period-label');value.textContent=label}
+ trigger.classList.add('f4-period-trigger');trigger.toggleAttribute('data-period-long',label.length>17);trigger.title=label;
 }
 function timePicker(field,trigger){
  const doc=__f4.globals.document,now=new __f4.globals.Date();
@@ -509,7 +577,7 @@ __f4.globals.document.addEventListener('reset',schedule,true);
 new __f4.globals.MutationObserver(ms=>{
  if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('select,input,form')||n.querySelector?.('select,input[type=date],input[type=month],input[type=time]')))))schedule();
 }).observe(__f4.globals.document.documentElement,{childList:true,subtree:true});
-__f4.window.f4ModernControls={scan,close,openDate:calendar,openPeriod,periodLabel,openDropdown,reserveDropdownRoom,dropdownViewport,refresh:field=>{if(field)enhance(field)}};
+__f4.window.f4ModernControls={scan,close,openDate:calendar,openPeriod,periodLabel,labelPeriod,openDropdown,openFilters,filterButton,reserveDropdownRoom,dropdownViewport,refresh:field=>{if(field)enhance(field)}};
 __f4.cleanup(()=>{if(overlay){overlay._stopPosition?.();overlay._trigger?.setAttribute('aria-expanded','false');overlay.remove();overlay=null;__f4.globals.document.body.classList.remove('f4-custom-picker-open')}});
 __f4.globals.document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay){e.preventDefault();close()}});
 })();

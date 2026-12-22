@@ -802,7 +802,7 @@ function refreshStatementDialog(){
  reportRange=range??null;
  dialog.querySelector(".f4-bank-report-period").hidden=statementMode!=="custom";
  const label=__f4.window.f4ModernControls?.periodLabel(from.value,to.value)||from.value;
- $("f4BankReportPeriodTrigger").querySelector("span").textContent=label;
+ if(__f4.window.f4ModernControls?.labelPeriod)__f4.window.f4ModernControls.labelPeriod($("f4BankReportPeriodTrigger"),label);else $("f4BankReportPeriodTrigger").querySelector("span").textContent=label;
  for(const button of dialog.querySelectorAll("[data-statement-period]"))button.setAttribute("aria-pressed",String(button.dataset.statementPeriod===statementMode));
  const status=dialog.querySelector(".f4-bank-statement-status");
  status.textContent=!ready?"Data tabungan belum tersedia. Coba lagi jika diperlukan.":range===undefined?"Pilih rentang bulan yang valid.":"";

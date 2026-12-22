@@ -122,7 +122,6 @@ function saSidebarIcon(key){
  censusPrint:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  censusEdit:'<path d="m14 5 5 5M4 20l1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19z"/>',
  censusFilter:'<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
- censusMore:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
  censusAdd:'<path d="M12 5v14M5 12h14"/>',
  donor:'<path d="M2 16h3l4 3h6l7-4-1-2a2 2 0 0 0-2.5-.5L15 14m-10 2v-5h4l3 2h3a2 2 0 0 1 0 4h-4M12 5.5a2.5 2.5 0 0 1 4-2 2.5 2.5 0 0 1 4 2c0 2-4 5-4 5s-4-3-4-5Z"/>'
  };
@@ -1259,19 +1258,8 @@ async function openWarga(){
   const filterCount=()=>Object.values(filterState).reduce((total,set)=>total+set.size,0);
   const syncFilter=()=>{filterButton.classList.toggle('is-filtered',filterCount()>0);filterButton.setAttribute('aria-label','Filter warga'+(filterCount()?' · '+filterCount()+' dipilih':''));};
   function openFilters(){
-   __f4.window.f4ModernControls?.openDropdown(filterButton,'Filter warga',(panel,close,reposition)=>{
-    panel.classList.add('sa-census-filter-popup');
-    for(const [key,label,values] of groups){
-     const group=el('details',undefined,'sa-census-filter-group'),head=el('summary'),text=el('span',label),count=el('small','');
-     const update=()=>count.textContent=filterState[key].size?String(filterState[key].size):'';
-     head.append(text,count);group.append(head);
-     const choices=el('div',undefined,'sa-census-filter-choices');
-     for(const value of values){const row=el('label'),check=el('input');check.type='checkbox';check.checked=filterState[key].has(value);row.append(check,el('span',value));choices.append(row);check.onchange=()=>{check.checked?filterState[key].add(value):filterState[key].delete(value);update();syncFilter();render()};}
-     if(!values.length)choices.append(el('small','Belum ada data'));
-     group.append(choices);group.open=filterState[key].size>0;group.ontoggle=()=>reposition();panel.append(group);update();
-    }
-    const footer=el('div',undefined,'sa-census-filter-foot'),reset=button('Reset',()=>{Object.values(filterState).forEach(set=>set.clear());syncFilter();render();close()},'sa-action'),ok=button('Selesai',close,'sa-action sa-action-primary');footer.append(reset,ok);panel.append(footer)
-   },272)
+   const filters=groups.map(([key,label,values])=>({label,multiple:true,options:()=>values.map(v=>[v,v]),selected:()=>[...filterState[key]],count:()=>filterState[key].size,set:(v,on)=>{if(on)filterState[key].add(v);else filterState[key].delete(v);syncFilter();render()}}));
+   __f4.window.f4ModernControls?.openFilters(filterButton,filters,{title:'Filter warga',minWidth:272,reset:()=>{Object.values(filterState).forEach(set=>set.clear());syncFilter();render()}});
   }
   const searchRow=el('div',undefined,'sa-census-search-row');search.replaceWith(searchRow);searchRow.append(search,filterButton);
   const result=el('div',undefined,'sa-census-result');result.hidden=true;result.setAttribute('aria-live','polite');workspace.insertBefore(result,list);
@@ -1299,7 +1287,7 @@ async function openWarga(){
    for(const label of ['No','Nama warga','Rumah','Usia','Status pekerjaan / profesi','Aksi'])hr.append(el('th',label,label==='No'?'f4-admin-row-no':''));head.append(hr);table.append(head);
    for(const row of data.rows){
     const tr=el('tr'),name=el('td'),job=el('td'),action=el('td');
-    name.append(el('strong',row[3]),el('small',[row[2],row[4],row[10]!==''?row[10]+' th':''].filter(Boolean).join(' · '),'sa-census-secondary'));
+    name.append(el('strong',row[3]),el('small',[row[2],row[4]].filter(Boolean).join(' · '),'sa-census-secondary'));
     job.append(el('span',row[6]||'—'));if(row[7])job.append(el('small',row[7],'sa-census-secondary'));
     const h=houses.find(v=>v.rumah===row[1]),record=h&&profiles.get(h.household_id);
     if(h&&record){const edit=decorate(button('Profil',()=>familyForm(h,record,families.property_education===true,suggestions,families.employment_extended===true),'sa-census-row-action'),'censusEdit');edit.disabled=families.property_usage!==true||families.employment_fields!==true||families.employment_extended!==true;action.append(edit)}
@@ -1313,11 +1301,6 @@ async function openWarga(){
    let n=0;for(const h of houses){const record=profiles.get(h.household_id),p=record?.profile,people=familyMembers(p),payers=residentRows.filter(v=>v.household_id===h.household_id&&v.payer_id);if(q&&![h.rumah,p?.purpose_name,p?.responsible_name,p?.owner_name,familyDisplayUse(p),familyHeadDisplay(p).label,...people.map(v=>v.name),...payers.map(v=>v.nama)].join(' ').toLocaleLowerCase('id').includes(q))continue;
     const display=familyHeadDisplay(p),tr=el('tr',undefined,display.kind==='vacant'?'sa-family-row-vacant':'');tr.append(el('td',++n,'f4-admin-row-no'),el('td',h.rumah||'—'),familyHeadCell(display),el('td',p?people.length:'—'),el('td',familyDisplayUse(p)));
     const action=el('td');const edit=decorate(button(p?'Profil':'Isi profil',()=>familyForm(h,record,families.property_education===true,suggestions,families.employment_extended===true),'sa-census-row-action '+(p?'is-recorded':'is-unrecorded')),p?'censusEdit':'censusAdd');edit.setAttribute('aria-label',(p?'Edit profil ':'Isi profil ')+h.rumah);edit.title=(p?'Edit profil ':'Isi profil ')+h.rumah;if(families.property_usage!==true||families.employment_fields!==true||families.employment_extended!==true){edit.disabled=true;edit.title='Layanan peruntukan rumah belum tersedia'}action.append(edit);
-    const master=decorate(button('',()=>{__f4.window.f4ModernControls?.openDropdown(master,'Data iuran & rumah',(panel,close)=>{
-     panel.append(button('Edit data rumah',()=>{close();wargaForm('edit_house',h)},'f4-control-choice'));
-     for(const payer of payers)panel.append(button('Edit iuran · '+(payer.nama||payer.rumah),()=>{close();wargaForm('edit_resident',payer)},'f4-control-choice'));
-    },250)},'sa-census-master-action'),'censusMore');
-    master.title='Data iuran & rumah';master.setAttribute('aria-label','Kelola master '+h.rumah);action.append(master);
     tr.append(action);body.append(tr);
    }if(!n){const tr=el('tr'),td=el('td','Tidak ada rumah yang cocok.');td.colSpan=6;tr.append(td);body.append(tr)}
    table.append(body);wrap.append(table);list.append(wrap);

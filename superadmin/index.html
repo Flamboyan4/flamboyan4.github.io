@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-f4-shell="superadmin" data-f4-release="20261222-period-census-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="superadmin" data-f4-release="20261223-direct-calendar-v1" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1">
-<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261222-period-census-v1">
+<link rel="preload" as="script" href="/portal-live/superadmin-content.js?v=20261223-direct-calendar-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -528,20 +528,8 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-census-search-row>input{box-sizing:border-box;flex:1;min-width:0;width:100%;height:var(--f4-control-height,42px);padding:0 12px;border:1px solid var(--edge);border-radius:9px;background:#fff;color:var(--navy)}
 .sa-census-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0}
 #f4-account-page .sa-census-search-row .sa-census-icon[hidden],#f4-account-page .sa-census-result[hidden]{display:none}
-.sa-census-icon svg,.sa-census-master-action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sa-census-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sa-census-icon.is-filtered{background:var(--blue);border-color:var(--blue);color:#fff}
-.sa-census-master-action{display:inline-grid;place-items:center;width:34px;height:38px;padding:0;border:0;background:transparent;color:var(--blue);vertical-align:middle}
-.sa-census-filter-popup{padding:6px}
-.sa-census-filter-group{padding:0 8px;border-bottom:1px solid #e2e8f0}
-.sa-census-filter-group summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;min-height:42px;font-weight:650}
-.sa-census-filter-group summary::-webkit-details-marker{display:none}
-.sa-census-filter-group summary::after{content:'';width:7px;height:7px;border-right:1.7px solid #2451B8;border-bottom:1.7px solid #2451B8;transform:rotate(45deg);margin-left:auto}
-.sa-census-filter-group[open] summary::after{transform:rotate(225deg)}
-.sa-census-filter-group summary small{color:#2451B8}
-.sa-census-filter-choices{display:grid;gap:4px;padding:0 0 9px}
-.sa-census-filter-choices label{display:flex;align-items:center;gap:9px;min-height:34px;font-size:13px;line-height:1.35}
-.sa-census-filter-choices input[type=checkbox]{width:17px;height:17px;min-width:17px;min-height:17px;margin:0;accent-color:#2451B8}
-.sa-census-filter-foot{display:flex;justify-content:space-between;gap:8px;padding:8px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0}
 .sa-census-result{font-size:13px;color:var(--muted,#64748b)}
 .sa-census-people-grid{min-width:590px}
 .sa-census-people-grid td{padding-block:8px}
@@ -560,7 +548,7 @@ html body #f4-sa-sidebar{overflow-x:hidden}
 .sa-family-grid{min-width:580px}
 .sa-family-grid th:nth-child(4),.sa-family-grid td:nth-child(4){text-align:center;width:70px}
 .sa-family-grid th:last-child{text-align:right}
-.sa-family-grid td:last-child{width:142px;white-space:nowrap}
+.sa-family-grid td:last-child{width:110px;white-space:nowrap}
 .sa-family-grid td{padding-block:6px}
 .sa-family-head-label{display:inline-flex;align-items:center;gap:6px;line-height:1.4;vertical-align:middle}
 .sa-family-head-label svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -883,7 +871,7 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261222-bank-tabungan-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261222-bank-tabungan-v1"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261222-period-census-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261215-close-plain-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261211-action-standard-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261223-direct-calendar-v1"><link rel="stylesheet" href="/portal-live/project-card-builder.css?v=20261215-close-plain-v1"><link rel="stylesheet" href="/portal-live/superadmin-documentation.css?v=20261211-action-standard-v1"><link rel="stylesheet" href="/portal-live/website-studio.css?v=20261209-color-system-v1"></head>
 <body class="f4-direct-superadmin">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><div class="f4-loading-skeleton f4-startup-skeleton" data-f4-skeleton="superadmin" aria-hidden="true"><div class="f4-sk-title f4-sk-fill"></div><div class="f4-sk-hero"><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div></div><div class="f4-sk-metrics"><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div></div><div class="f4-sk-section f4-sk-fill"></div><div class="f4-sk-list"><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div></div></div><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="guard" role="status"><h2>Memeriksa akses Superadmin…</h2><p>Portal ini hanya untuk akun dengan role Superadmin.</p></div>
@@ -893,9 +881,9 @@ html.f4-sa-drawer-lock{overflow:hidden}
 <script src="/portal-live/loading-state.js?v=786606f"></script>
 <script type="application/f4-source" data-f4-external data-f4-src="/portal-live/vendor/jszip.min.js"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/treasury-center.js" data-f4-src="/portal-live/treasury-center.js?v=20261212-report-workspace-v7"></script>
-<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261222-period-census-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/superadmin-content.js" data-f4-src="/portal-live/superadmin-content.js?v=20261223-direct-calendar-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/superadmin-editor.js" data-f4-src="/portal-live/superadmin-editor.js?v=20261220-arisan-mobile-status-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/project-modules.js" data-f4-src="/portal-live/project-modules.js?v=20261203-templates-v2"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261222-period-census-v1" data-f4-defer></script>
-<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261222-period-census-v1" data-f4-defer></script></body></html>
+<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261223-direct-calendar-v1" data-f4-defer></script>
+<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261223-direct-calendar-v1" data-f4-defer></script></body></html>

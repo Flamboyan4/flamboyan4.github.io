@@ -1604,7 +1604,7 @@ async function salinLinkAgenda(date) {
       if(!trigger||!year.value)return;
       const month=control=>year.value+'-'+String(Number(control.value)+1).padStart(2,'0');
       const picker=__f4.window.f4ModernControls;
-      trigger.querySelector('span').textContent=picker?.periodLabel(month(a),month(b))||month(a);
+      const label=picker?.periodLabel(month(a),month(b))||month(a);if(picker?.labelPeriod)picker.labelPeriod(trigger,label);else trigger.querySelector('span').textContent=label;
       trigger.onclick=()=>picker?.openPeriod(trigger,{from:month(a),to:month(b),multiple:true,min:'2000-01',max:'2100-12',maxEnd:v=>v.slice(0,4)+'-12',onPeriod:(x,z)=>{year.value=x.slice(0,4);a.value=String(Number(x.slice(5))-1);b.value=String(Number(z.slice(5))-1);syncCetakKasRange()}});
     }
     function updateCetakKasFields() {

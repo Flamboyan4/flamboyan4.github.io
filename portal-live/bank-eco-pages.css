@@ -3978,11 +3978,11 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 }
 #pageLaporan>.f4-analisis-official-off,#pageLaporan #f4-analisis-content[hidden],#pageLaporan #f4-analisis-status[hidden],#pageLaporan #f4-analisis-selection[hidden]{display:none}
 #pageLaporan .f4-analisis-content{display:grid;gap:var(--f4-grid-gap);min-width:0}
-#pageLaporan .f4-analisis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--f4-control-gap)}
+#pageLaporan .f4-analisis-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--f4-control-gap);min-width:0}
 #pageLaporan .f4-analisis-filter{display:grid;align-content:start;gap:5px;min-width:0;margin:0}
-#pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 var(--f4-report-month-width);max-width:100%}
-#pageLaporan .f4-analisis-controls>.f4-analisis-filter:not(.f4-analisis-period){flex-basis:176px}
-#pageLaporan .f4-analisis-controls>.f4-analisis-period{flex:0 1 238px}
+#pageLaporan .f4-analisis-controls>.f4-analisis-period{flex:0 1 224px;max-width:100%;min-width:0}
+#pageLaporan .f4-analisis-controls>select[hidden]{display:none}
+#pageLaporan .f4-analisis-controls>.f4-filter-trigger{width:var(--f4-report-control);height:var(--f4-report-control);min-width:var(--f4-report-control);min-height:var(--f4-report-control);border-color:var(--f4-bank-line)}
 #pageLaporan .f4-analisis-filter>span{color:var(--f4-bank-muted);font-size:var(--f4-report-small);font-weight:750}
 #pageLaporan .f4-analisis-filter>select:not(.f4-modern-native-hidden):not(.select-enhanced){appearance:none;display:block;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2343a047' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat}
 #pageLaporan .f4-analisis-mode-row{display:flex;align-items:center;gap:6px;margin:0;padding:0;border:0;flex-wrap:wrap}
@@ -4083,8 +4083,6 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 #pageLaporan .f4-analisis-record-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed var(--f4-bank-line);color:var(--f4-bank-muted);font-size:var(--f4-report-body)}
 #pageLaporan .f4-analisis-record-line strong{white-space:nowrap;color:var(--f4-bank-ink)}
 @media(max-width:900px){
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter{flex:0 1 min(var(--f4-report-month-width),calc(50% - 16px))}
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter:not(.f4-analisis-period){flex-basis:min(176px,calc(50% - 4px))}
  #pageLaporan .f4-analisis-metric{grid-column:span 6}
  #pageLaporan .f4-analisis-results>.f4-analisis-panel{grid-column:1/-1}
  #pageLaporan .f4-analisis-people,#pageLaporan .f4-analisis-detail{height:auto;overflow:visible}
@@ -4093,12 +4091,9 @@ body.f4-bank-app-admin #dashboardView #pageLaporan>:is(#f4BankReportResults,.f4-
 }
 @media(max-width:520px){
  #pageLaporan .f4-analisis-content{gap:14px}
- #pageLaporan .f4-analisis-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter{width:100%;max-width:none;min-width:0}
- #pageLaporan .f4-analisis-controls>.f4-analisis-period{grid-column:1/3;grid-row:1}
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(2){grid-column:1;grid-row:2}
- #pageLaporan .f4-analisis-controls>.f4-analisis-filter:nth-child(3){grid-column:2/4;grid-row:2}
- #pageLaporan .f4-analisis-controls>.f4-analisis-selection{grid-column:1/-1;grid-row:3}
+ #pageLaporan .f4-analisis-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center}
+ #pageLaporan .f4-analisis-controls>.f4-analisis-period{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0}
+ #pageLaporan .f4-analisis-controls>.f4-filter-trigger{grid-column:2;grid-row:1}
  #pageLaporan .f4-analisis-controls>.f4-analisis-download{grid-column:3;grid-row:1;justify-self:end}
  #pageLaporan .f4-analisis-controls>.f4-analisis-download-link{grid-column:1/-1;justify-self:end}
  #pageLaporan .f4-analisis-results{row-gap:var(--bank-gap)}

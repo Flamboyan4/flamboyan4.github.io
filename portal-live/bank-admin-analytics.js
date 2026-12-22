@@ -201,22 +201,13 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   const d=state.data;
   const months=[...new __f4.globals.Set(d.deposits.map(x=>x.month))].sort();
   const period=$(cls+'-period');const text=__f4.window.f4ModernControls?.periodLabel(state.from,state.to)||'Semua periode';
-  period.querySelector('span').textContent=text;period.title=text;
+  __f4.window.f4ModernControls?.labelPeriod(period,text);
   period.onclick=()=>__f4.window.f4ModernControls?.openPeriod(period,{from:state.from,to:state.to,allowed:months,allowClear:true,onPeriod:(a,b)=>{state.from=a;state.to=b;render()}});
 
   options($(cls+'-member'),[['','Semua warga'],...d.members.slice().sort((a,b)=>a.name.localeCompare(b.name,'id')).map(m=>[m.id,memberTitle(m)])],state.member);
   const usedIds=new __f4.globals.Set(d.deposits.flatMap(x=>x.lines.map(line=>line.item)));
   options($(cls+'-item'),[['','Semua jenis'],...d.catalog.filter(x=>usedIds.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name,'id')).map(x=>[x.id,x.name])],state.item);
-  const scope=$(cls+'-selection');
-  if(scope){
-   scope.replaceChildren();
-   // Cukup sediakan reset saat filter aktif, tanpa kartu penjelasan kedua.
-   scope.hidden=!(state.from||state.to||state.member||state.item);
-   if(state.from||state.to||state.member||state.item){
-    const clear=node('button','f4-analisis-reset','Reset filter');clear.type='button';
-    clear.addEventListener('click',()=>{state.from='';state.to='';state.member='';state.item='';render();});scope.append(clear);
-   }
-  }
+  const filter=$(cls+'-filter');if(filter){filter.classList.toggle('is-filtered',!!(state.member||state.item));filter.setAttribute('aria-label','Filter analisis'+(state.member||state.item?' · aktif':''));}
   const start=state.from||'',end=state.to||'';
   if(start&&end&&start>end){
    status('Bulan awal melewati bulan akhir. Sesuaikan rentang.',true);
@@ -543,19 +534,24 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
    .forEach(el=>el.classList.toggle('f4-analisis-official-off',state.tab!=='official'));
   tabRow.append(tabs);
   const controls=node('div','f4-analisis-controls');
-  function picker(id,label){const cell=node('label','f4-analisis-filter');const select=node('select');select.id=cls+'-'+id;select.setAttribute('aria-label',label);cell.append(select);return cell;}
+  function picker(id,label){const select=node('select');select.id=cls+'-'+id;select.hidden=true;select.dataset.noCustom='1';select.setAttribute('aria-label',label);return select;}
   const range=node('div','f4-analisis-filter f4-analisis-period');
   const period=node('button','f4-control-trigger');period.type='button';period.id=cls+'-period';period.setAttribute('aria-label','Periode analisis');period.setAttribute('aria-haspopup','dialog');
   period.innerHTML='<span class="f4-control-value">Semua periode</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
-  range.append(period);controls.append(range,picker('member','Warga'),picker('item','Barang'));
+  range.append(period);
+  const memberPicker=picker('member','Warga'),itemPicker=picker('item','Jenis sampah');
+  const filter=node('button','f4-filter-trigger');filter.type='button';filter.id=cls+'-filter';filter.title='Filter analisis';filter.setAttribute('aria-label','Filter analisis');filter.setAttribute('aria-haspopup','dialog');
+  filter.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';
+  const group=(label,select)=>({label,options:()=>Array.from(select.options,o=>[o.value,o.textContent]),selected:()=>select.value,count:()=>select.value?1:0,set:v=>{select.value=v;select.dispatchEvent(new Event('change',{bubbles:true}))}});
+  filter.onclick=()=>__f4.window.f4ModernControls?.openFilters(filter,[group('Warga',memberPicker),group('Jenis sampah',itemPicker)],{title:'Filter analisis',reset:()=>{state.member=state.item='';render()}});
+  controls.append(range,filter,memberPicker,itemPicker);
 
-  const selection=node('div','f4-analisis-selection');selection.id=cls+'-selection';selection.hidden=true;
   const alert=node('div','f4-analisis-status');alert.id=cls+'-status';alert.setAttribute('role','status');alert.setAttribute('aria-live','polite');alert.hidden=true;
   const results=node('div','f4-grid f4-analisis-results');results.id=cls+'-results';
   const download=node('button','f4-analisis-download');download.id=cls+'-download';download.type='button';download.disabled=true;
   download.append(svg('download'));download.setAttribute('aria-label','Unduh PDF');download.title='Unduh PDF';download.onclick=downloadAnalysis;
   const downloadLink=node('a','f4-analisis-download-link','Unduh ulang');downloadLink.id=cls+'-download-link';downloadLink.hidden=true;
-  controls.append(selection,download,downloadLink);
+  controls.append(download,downloadLink);
   content.append(controls,alert,results);
   if(heading)heading.after(tabRow);else report.prepend(tabRow);
   $('f4BankAdminProgressLink')?.remove();

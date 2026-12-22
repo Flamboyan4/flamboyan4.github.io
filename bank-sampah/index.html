@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="f4-bank-auth-pending" data-f4-shell="bank" data-f4-release="20261222-period-census-v1" data-f4-spa="1">
+<html lang="id" class="f4-bank-auth-pending" data-f4-shell="bank" data-f4-release="20261223-direct-calendar-v1" data-f4-spa="1">
 <head>
   <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://api.flamboyan4.web.id" crossorigin>
 <link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1">
-<link rel="preload" as="script" href="/portal-live/bank-content.js?v=20261222-period-census-v1">
+<link rel="preload" as="script" href="/portal-live/bank-content.js?v=20261223-direct-calendar-v1">
 
 <style id="f4-startup-critical" data-f4-persistent="shell">
 /* SPA paint guard: only visible when the canonical navigation sheet is unavailable. */
@@ -1335,7 +1335,7 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
   margin-top:7px;padding:12px 0 2px;border-left:0;border-top:1px solid var(--f4-bank-line)
  }
 }
-  #pageLaporan .v33-report-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--f4-report-gap);min-width:0}
+  #pageLaporan .v33-report-row{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--f4-report-gap);min-width:0}
 #pageLaporan .f4-report-command-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
 #pageLaporan .f4-report-period-block{min-width:0;display:flex;align-items:center;flex:0 1 238px;max-width:100%}
 #pageLaporan .v33-report-period{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;width:100%}
@@ -1354,20 +1354,8 @@ html.f4-bank-gallery-open,body.f4-bank-gallery-open{overflow:hidden}
 #dashboardView #pageLaporan :is(.v33-period-button,.f4-analisis-filter>.f4-control-trigger,.f4-analisis-filter>select):is(:focus-visible,[aria-expanded=true]){border-color:var(--f4-bank-primary);outline:none;box-shadow:none}
 #pageLaporan .v33-period-button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pageLaporan .v33-period-button>svg{flex:none;color:var(--f4-bank-primary)}
-/* Popover is mounted to body, not into the scrollable report card. */
- #dashboardView #pageLaporan #v33ReportDataBubble{position:absolute;z-index:30;top:calc(100% + 5px);left:0;box-sizing:border-box;width:216px;max-width:calc(100vw - 24px);min-width:0;margin:0;padding:9px 11px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--f4-bank-line);border-radius:var(--f4-report-field-radius);background:#fff;box-shadow:0 8px 24px #173e2a25}
-#pageLaporan .v33-report-choices[hidden]{display:none}
-#pageLaporan .v33-report-choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#pageLaporan .v33-report-chips{display:grid;gap:0}
-#dashboardView #pageLaporan #v33ReportDataBubble :is(.v33-report-chip,.f4-report-audit-choice){display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:7px;box-sizing:border-box;height:auto;min-height:30px;padding:5px 0;margin:0;border:0;border-radius:0;background:transparent;color:var(--f4-bank-ink);font-size:var(--f4-report-body);font-weight:550;line-height:1.3;cursor:pointer}
-#dashboardView #pageLaporan #v33ReportDataBubble .f4-report-audit-choice{border-top:1px solid var(--f4-bank-line);margin-top:5px;padding-top:9px}
-#dashboardView #pageLaporan #v33ReportDataBubble label>input[type=checkbox]{display:block;appearance:auto;box-sizing:border-box;width:16px;min-width:16px;max-width:16px;height:16px;min-height:16px;max-height:16px;margin:0;padding:0;accent-color:var(--f4-bank-primary);align-self:center;cursor:pointer}
-#dashboardView #pageLaporan #v33ReportDataBubble label>span{display:block;margin:0;padding:0;line-height:1.3;min-height:0}
-#pageLaporan .v33-report-choice-foot{display:flex;justify-content:flex-start;gap:6px;padding:6px 0 0;margin-top:5px;border-top:1px solid var(--f4-bank-line)}
-#pageLaporan .v33-report-choice-foot.is-complete{display:none}
-#pageLaporan .v33-report-choice-foot small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#pageLaporan #v33SelectAll{border:0;background:transparent;color:var(--f4-bank-primary);font-size:var(--f4-report-small);font-weight:650;padding:4px 0;min-height:28px;box-shadow:none}
-#pageLaporan #v33SelectAll[hidden]{display:none}
+/* Underlying report selections are retained for export and API filtering; the shared drill-down popup is visible on demand. */
+#pageLaporan #v33ReportDataBubble[hidden]{display:none}
 #pageLaporan .v33-report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;min-width:0}
 #pageLaporan .v33-report-actions>button,#pageLaporan .f4-report-download>button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;height:var(--f4-report-control);min-height:var(--f4-report-control);padding:8px 12px;margin:0;border-radius:var(--f4-report-field-radius);font-size:var(--f4-report-body);font-weight:650;line-height:1.25}
 #pageLaporan .v33-report-actions>button{background:#fff;color:var(--f4-bank-primary);border:1px solid var(--f4-bank-line)}
@@ -2185,7 +2173,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261222-bank-tabungan-v1"></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-modal-history.js" data-f4-src="/portal-live/bank-modal-history.js?v=20261127-resident-navigation-v11"></script>
 <link rel="stylesheet" href="/portal-live/scrollbar-appearance.css?v=20261117-v1">
-<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261222-period-census-v1"></head>
+<link rel="stylesheet" href="/portal-live/portal-native-controls.css?v=20261223-direct-calendar-v1"></head>
 <body class="f4-direct-bank">
 <div id="f4-startup-screen" data-f4-persistent="shell" role="status" aria-live="polite"><div class="f4-startup-group"><div class="f4-loading-skeleton f4-startup-skeleton" data-f4-skeleton="bank" aria-hidden="true"><div class="f4-sk-title f4-sk-fill"></div><div class="f4-sk-hero"><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div></div><div class="f4-sk-metrics"><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div></div><div class="f4-sk-section f4-sk-fill"></div><div class="f4-sk-list"><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div></div></div><span class="f4-startup-message">Memuat halaman…</span><button type="button" hidden onclick="location.reload()">Coba lagi</button></div></div><script src="/portal-live/shared-mobile-dock.js?v=20261203-global-dock-restored-v15"></script>
 <div id="f4-bank-startup" role="status" aria-live="polite" aria-label="Memuat Bank Sampah"><div class="f4-loading-skeleton" data-f4-skeleton="bank" aria-hidden="true"><div class="f4-sk-title f4-sk-fill"></div><div class="f4-sk-hero"><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div><div class="f4-sk-fill"></div></div><div class="f4-sk-metrics"><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div><div><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></div></div><div class="f4-sk-section f4-sk-fill"></div><div class="f4-sk-list"><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div><div class="f4-sk-row"><i class="f4-sk-fill"></i><span><i class="f4-sk-fill"></i><i class="f4-sk-fill"></i></span><i class="f4-sk-fill"></i></div></div></div></div>
@@ -2257,7 +2245,7 @@ body.f4-direct-bank #dashboardView #pageBiaya #v10Budget .metric strong{
 <script type="application/f4-source" data-f4-id="/portal-live/f4-bank-write-bridge.js" data-f4-src="/portal-live/f4-bank-write-bridge.js?v=20261222-bank-fixed-price-v1"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-1" data-f4-src="/portal-live/bank-inline.js?v=20261222-bank-fixed-price-v1"></script>
 
-<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261222-period-census-v1"></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-content.js" data-f4-src="/portal-live/bank-content.js?v=20261223-direct-calendar-v1"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-2" data-f4-src="/portal-live/bank-inline.js?v=20261222-bank-fixed-price-v1"></script>
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-3" data-f4-src="/portal-live/bank-inline.js?v=20261222-bank-fixed-price-v1"></script>
 <style id="f4-bank-member-search-style">
@@ -2351,19 +2339,19 @@ body:has(#dashboardView) select:not([multiple]):not([size]){
 
 <link rel="stylesheet" href="/portal-live/bank-member-polish.css?v=20261222-bank-blue-v1">
 <link rel="stylesheet" href="/portal-live/bank-eco-dashboard.css?v=20261222-finance-polish-v2">
-<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261222-period-census-v1">
+<link rel="stylesheet" href="/portal-live/bank-eco-pages.css?v=20261223-direct-calendar-v1">
 <link rel="stylesheet" href="/portal-live/bank-development-app.css?v=20261222-bank-blue-v1">
 <link rel="stylesheet" href="/portal-live/bank-member-navigation.css?v=20261222-bank-blue-v1">
   <link rel="stylesheet" href="/portal-live/bank-mobile-dock.css?v=20261127-first-paint-v5">
 <script type="application/f4-source" data-f4-id="/portal-live/transaction-receipts.js" data-f4-src="/portal-live/transaction-receipts.js?v=20261222-bank-tabungan-v1" data-f4-defer></script>
 <script type="application/f4-source" data-f4-id="/portal-live/bank-sale-sheet.js" data-f4-src="/portal-live/bank-sale-sheet.js?v=20261209-bank-sale-compact-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-sale-report.js" data-f4-src="/portal-live/bank-sale-report.js?v=20261127-iuran-resident-panel-v102"></script><script type="application/f4-source" data-f4-id="/portal-live/bank-member-prices.js" data-f4-src="/portal-live/bank-member-prices.js?v=20261222-bank-fixed-price-v1"></script>
 
-<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261222-period-census-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261222-bank-fixed-price-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261222-period-census-v1" data-f4-defer></script>
+<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><script type="application/f4-source" data-f4-id="/portal-live/mobile-cards.js" data-f4-src="/portal-live/mobile-cards.js?v=20261223-direct-calendar-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-page-history.js" data-f4-src="/portal-live/bank-page-history.js?v=20261127-history-spacing-v39" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-policy-admin.js" data-f4-src="/portal-live/bank-policy-admin.js?v=20261222-bank-fixed-price-v1" data-f4-defer></script><script type="application/f4-source" data-f4-id="/portal-live/bank-mobile-app.js" data-f4-src="/portal-live/bank-mobile-app.js?v=20261223-direct-calendar-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bank-impact-summary.css?v=20261222-donut-pagination-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/bank-impact-summary.js" data-f4-src="/portal-live/bank-impact-summary.js?v=20261127-first-paint-v5" data-f4-defer></script>
-<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261222-period-census-v1" data-f4-defer></script>
+<script type="application/f4-source" data-f4-id="/portal-live/bank-admin-analytics.js" data-f4-src="/portal-live/bank-admin-analytics.js?v=20261223-direct-calendar-v1" data-f4-defer></script>
 
 <script type="application/f4-source" data-f4-id="/bank-sampah/index.html#inline-5" data-f4-src="/portal-live/bank-inline.js?v=20261222-bank-fixed-price-v1"></script>
-<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261222-period-census-v1" data-f4-defer></script></body>
+<script src="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1"></script><script type="application/f4-source" data-f4-id="/portal-live/native-controls.js" data-f4-src="/portal-live/native-controls.js?v=20261223-direct-calendar-v1" data-f4-defer></script></body>
 </html>

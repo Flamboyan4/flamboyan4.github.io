@@ -313,11 +313,10 @@
  .f4-iuran-confirmation button:disabled{opacity:.5;cursor:wait}
  /* Filter tanggal, pencarian, dan status pada Riwayat Iuran. */
  #tab-riwayat #history-iuran-panel .history-iuran-filter{
-  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
-  gap:var(--book-gap);align-items:stretch;width:100%;min-width:0;margin:0 0 14px;
+  display:flex;flex-wrap:nowrap;gap:var(--book-tight);align-items:center;width:auto;max-width:100%;min-width:0;margin:0 0 14px;
  }
  #tab-riwayat #history-iuran-panel .history-period-box{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;min-width:0;margin:0
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;flex:0 1 224px;width:auto;min-width:0;margin:0
  }
  #tab-riwayat #history-iuran-panel .history-iuran-search{
   display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.5fr);
@@ -509,7 +508,7 @@
  #tab-input #form-iuran.f4-book-iuran-grid .f4-iuran-preview{padding:13px 14px}
  /* Riwayat Iuran HP: kontrol menyatu, ringkasan datar, tetap satu workspace luar. */
  #tab-riwayat #history-iuran-panel .history-iuran-filter{
-  grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:5px
+  display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-bottom:5px
  }
  #tab-riwayat #history-iuran-panel .history-period-box{grid-template-columns:minmax(0,1fr)}
  #tab-riwayat #history-iuran-panel .history-period-box .upr-range{
@@ -968,3 +967,12 @@ body.f4-direct-book main>section.f4-book-workspace>#tab-home{padding:0}
 @media(max-width:1023px){.book-cash-toolbar{margin-bottom:8px;gap:0}.book-cash-toolbar>.book-primary{display:none}.book-cash-filters{width:100%}.book-cash-filters button{flex:1;min-width:0;padding:8px 6px}}
 
 .f4-iuran-action-source[hidden]{display:none}
+
+/* Real controls remain in DOM for existing transaction and report logic. */
+#tab-riwayat #history-iuran-panel .history-iuran-search[hidden],#tab-riwayat #history-kasumum-panel>.flex.justify-end.mb-3[hidden],#tab-riwayat #history-kasumum-panel .book-cash-filters[hidden],#tab-riwayat #history-kas-all[hidden],#tab-laporan .upr-filter-status[hidden]{display:none}
+#tab-riwayat #history-kas-period.f4-book-filter-row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;max-width:100%}
+#tab-riwayat #history-kasumum-panel #history-kas-period .upr-range{flex:0 1 224px;width:auto;min-width:0}
+#tab-riwayat .f4-book-filter-row>.f4-filter-trigger,#tab-laporan .f4-book-filter-row>.f4-filter-trigger{flex:none}
+@media(max-width:1023px){#tab-riwayat #history-kasumum-panel .book-cash-toolbar:has(.book-cash-filters[hidden]){display:none}}
+
+#tab-riwayat #history-iuran-panel .history-period-box .upr-field[data-period-long] .upr-field-text,#tab-riwayat #history-kas-period .upr-field[data-period-long] .upr-field-text,#tab-laporan .upr-field[data-period-long] .upr-field-text{font-size:clamp(10px,6.8cqw,14px)}

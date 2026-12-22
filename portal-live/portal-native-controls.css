@@ -54,22 +54,20 @@ body .f4-control-day:disabled{opacity:.3;cursor:not-allowed}
 body .f4-control-calendar-clear{display:block;width:100%;margin-top:7px;padding:8px 4px 2px;border:0;border-top:1px solid #edf0f5;background:transparent;color:var(--f4-nav,#2451B8);font-size:12px;font-weight:650;text-align:center}
 
 body .f4-control-overlay[hidden]{display:none}
-.f4-control-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.f4-control-period-modes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
-.f4-control-period-step{font-size:12px;font-weight:600;color:#64748b;margin:0 0 9px;line-height:1.4}
-.f4-control-levels button{min-height:36px;padding:6px;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:8px;background:#fff;color:var(--f4-nav,#2451B8);font-weight:650}
-.f4-control-levels button[aria-pressed=true]{background:var(--f4-nav,#2451B8);color:white}
-
+.f4-control-period-step{font-size:12px;font-weight:550;color:#64748b;margin:8px 0 0;line-height:1.4;text-align:center}
+body .f4-control-day.in-range{background:#E6EEFF;color:var(--f4-nav,#2451B8)}
+body .f4-range-calendar .f4-month-choice .f4-control-day{height:42px;min-height:42px;font-size:14px}
+body .f4-range-calendar .f4-control-calendar-nav button.f4-control-calendar-month-title{width:auto;min-width:44px;flex:1;border:0;font-weight:700;font-size:14px;color:#26344f}
+body .f4-control-calendar-nav button[hidden]{display:none}
 /* Desktop pointer preview is independent of the committed selection.
    Do not simulate hover on touch-only devices. */
 @media (hover:hover) and (pointer:fine){
  body .f4-control-choice:not(:disabled):not([aria-selected=true]):hover,
- body .f4-control-day:not(:disabled):not(.selected):hover,
- body .f4-control-levels button:not(:disabled):not([aria-pressed=true]):hover{
+ body .f4-control-day:not(:disabled):not(.selected):hover{
   background:var(--f4-nav-tint,#F2F6FF);color:var(--f4-nav,#2451B8)
  }
 }
-body :is(.f4-control-choice,.f4-control-day,.f4-control-calendar-nav button,.f4-control-levels button,.f4-control-calendar-clear):not(:disabled):focus-visible{
+body :is(.f4-control-choice,.f4-control-day,.f4-control-calendar-nav button,.f4-control-calendar-clear):not(:disabled):focus-visible{
  outline:2px solid var(--f4-nav,#2451B8);outline-offset:-2px
 }
 
@@ -101,3 +99,27 @@ body .f4-control-clock-panel :is(.f4-clock-action,.f4-clock-mode,.f4-clock-apply
 body .f4-control-clock-panel .f4-clock-mode{margin-right:auto;padding:8px}
 body .f4-clock-mode svg{width:20px;height:20px;display:block}
 body .f4-control-clock-panel .f4-clock-apply{background:var(--f4-nav,#2451B8);color:white;padding-inline:16px}
+
+/* Period field remains a single line even when the range crosses a year boundary. */
+.f4-period-label{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.f4-period-trigger{container-type:inline-size;min-width:0;white-space:nowrap}
+.f4-period-trigger[data-period-long] .f4-period-label{font-size:clamp(10px,6.8cqw,14px);letter-spacing:-.1px}
+
+/* Anchored drill-down filter: the root and the chosen submenu never coexist. */
+body .f4-filter-trigger{box-sizing:border-box;display:grid;place-items:center;flex:none;width:var(--f4-control-height,44px);height:var(--f4-control-height,44px);min-height:var(--f4-control-height,44px);min-width:var(--f4-control-height,44px);padding:0;margin:0;background:#fff;border:1px solid var(--f4-nav-line,#DFE9FC);border-radius:var(--f4-control-radius,10px);color:var(--f4-nav,#2451B8)}
+body .f4-filter-trigger:is(.is-filtered,[aria-expanded=true]){color:var(--f4-nav,#2451B8);border-color:currentColor;background:var(--f4-nav-tint,#F2F6FF)}
+body .f4-filter-trigger svg{width:18px;height:18px;flex:none}
+body .f4-filter-popover{padding:6px;overflow:auto}
+.f4-filter-body{display:grid;gap:4px;min-width:0}
+body .f4-filter-popover .f4-control-choice{min-height:40px}
+.f4-filter-arrow{display:flex;align-items:center;gap:8px;color:var(--f4-nav,#2451B8);flex:none}
+.f4-filter-count{color:#2451B8;font-weight:650}
+body .f4-filter-back{display:flex;align-items:center;gap:7px;min-height:39px;padding:5px 8px;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;background:#fff;color:#2451B8;text-align:left;font-size:14px;font-weight:650}
+.f4-filter-back svg{flex:none}
+body .f4-filter-options{padding:3px 5px;gap:2px;max-height:260px}
+.f4-filter-check-row{display:flex;align-items:center;gap:9px;min-height:36px;padding:3px 5px;line-height:1.35;cursor:pointer;font-size:13px}
+.f4-filter-check-row input[type=checkbox]{appearance:auto;flex:none;width:17px;height:17px;min-width:17px;min-height:17px;margin:0;padding:0;accent-color:#2451B8}
+.f4-filter-check-row span{min-width:0;overflow-wrap:anywhere}
+.f4-filter-footer{display:flex;justify-content:flex-end;gap:6px;padding:6px 2px 2px;border-top:1px solid #e2e8f0;position:sticky;bottom:0;background:#fff}
+body .f4-filter-footer button{border:0;border-radius:8px;min-height:34px;padding:5px 10px;background:transparent;color:#2451B8;font-weight:650;font-size:13px}
+body .f4-filter-footer .f4-filter-done{background:#2451B8;color:#fff}

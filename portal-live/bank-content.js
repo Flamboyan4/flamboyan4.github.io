@@ -5560,7 +5560,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     periodBlock.append(period);row.append(periodBlock);
     const refreshPickerLabels=()=>{
       const label=__f4.window.f4ModernControls?.periodLabel(month.value,combine.checked?endValue.value:month.value)||months[Number(month.value.slice(5))-1].slice(0,3)+' '+month.value.slice(0,4);
-      startPicker.value.textContent=label;startPicker.button.setAttribute('aria-label','Periode: '+label);startPicker.button.title=label;
+      __f4.window.f4ModernControls?.labelPeriod(startPicker.button,label);startPicker.value.textContent=label;startPicker.button.setAttribute('aria-label','Periode: '+label);startPicker.button.title=label;
     };
     // Multiple-month mode belongs to the month picker, never the data filter.
     const combine=__f4.globals.document.createElement('input');combine.id='v33ReportCombine';combine.type='checkbox';combine.hidden=true;combine.style.display='none';periodBlock.append(combine);refreshPickerLabels();
@@ -5589,37 +5589,16 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     if(canceledFilter)selections.append(canceledFilter);
     const options=__f4.globals.document.createElement('div');options.className='v33-report-options';
     const optionsTrigger=__f4.globals.document.createElement('button');optionsTrigger.type='button';optionsTrigger.className='v33-data-trigger';
-    optionsTrigger.setAttribute('aria-expanded','false');optionsTrigger.setAttribute('aria-controls','v33ReportDataBubble');
-    optionsTrigger.setAttribute('aria-label','Filter data');optionsTrigger.title='Filter data';
-    const optionsIcon=__f4.globals.document.createElementNS('http://www.w3.org/2000/svg','svg');
-    optionsIcon.setAttribute('viewBox','0 0 24 24');optionsIcon.setAttribute('width','16');optionsIcon.setAttribute('height','16');optionsIcon.setAttribute('fill','none');optionsIcon.setAttribute('stroke','currentColor');optionsIcon.setAttribute('stroke-width','1.8');optionsIcon.setAttribute('aria-hidden','true');
-    optionsIcon.innerHTML='<path d="M3 4h18l-7 8v6l-4 2v-8z" stroke-linecap="round" stroke-linejoin="round"/>';
-    optionsTrigger.append(optionsIcon);options.append(optionsTrigger);
-    selections.id='v33ReportDataBubble';selections.hidden=true;
-    const bubbleDoc=__f4.globals.document;
-    let releaseDataRoom=()=>{};
-    const closeData=()=>{selections.hidden=true;releaseDataRoom();releaseDataRoom=()=>{};optionsTrigger.setAttribute('aria-expanded','false');bubbleDoc.removeEventListener('pointerdown',outsideData,true);};
-    const outsideData=event=>{if(!options.contains(event.target))closeData();};
-    optionsTrigger.addEventListener('click',()=>{
-      if(!selections.hidden){closeData();return;}
-      __f4.window.f4ModernControls?.close();selections.hidden=false;optionsTrigger.setAttribute('aria-expanded','true');
-      selections.style.maxHeight='none';
-      releaseDataRoom=__f4.window.f4ModernControls?.reserveDropdownRoom?.(optionsTrigger,selections.scrollHeight+12,460)||(()=>{});
-      const anchor=optionsTrigger.getBoundingClientRect();
-      const dock=bubbleDoc.getElementById('f4-direct-dock'),dr=dock?.getBoundingClientRect(),bottom=dr&&dr.height&&dr.top>anchor.bottom?Math.min(__f4.window.innerHeight,dr.top):__f4.window.innerHeight;
-      selections.style.maxHeight=Math.max(1,bottom-anchor.bottom-12)+'px';
-      const viewport=__f4.globals.document.documentElement.clientWidth;selections.style.left=__f4.globals.Math.max(8-anchor.left,__f4.globals.Math.min(0,viewport-anchor.left-selections.offsetWidth-8))+'px';
-      bubbleDoc.addEventListener('pointerdown',outsideData,true);
-    });
-    options.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeData();optionsTrigger.focus({preventScroll:true});}});
-    options.addEventListener('focusout',event=>{if(event.relatedTarget&&!options.contains(event.relatedTarget))closeData();});
+    optionsTrigger.setAttribute('aria-label','Filter data');optionsTrigger.title='Filter data';optionsTrigger.setAttribute('aria-haspopup','dialog');
+    optionsTrigger.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';
+    options.append(optionsTrigger);selections.id='v33ReportDataBubble';selections.hidden=true;options.append(selections);
+    const closeData=()=>{if(optionsTrigger.getAttribute('aria-expanded')==='true')__f4.window.f4ModernControls?.close()};
+    const checked=()=>Array.from(list.querySelectorAll('input[data-report-section]:checked'),x=>x.value);
+    optionsTrigger.onclick=()=>__f4.window.f4ModernControls?.openFilters(optionsTrigger,[
+      {label:'Bagian laporan',multiple:true,options:()=>Array.from(list.querySelectorAll('label'),label=>[label.querySelector('input').value,label.querySelector('span').textContent]),selected:checked,count:()=>checked().length,set:(key,active)=>{const box=Array.from(list.querySelectorAll('input')).find(x=>x.value===key);if(box){box.checked=active;box.dispatchEvent(new Event('change',{bubbles:true}))}}},
+      {label:'Status transaksi',multiple:true,options:()=>[['canceled','Sertakan transaksi dibatalkan']],selected:()=>$('v29ShowCanceled')?.checked?['canceled']:[],count:()=>$('v29ShowCanceled')?.checked?1:0,set:(key,active)=>{const box=$('v29ShowCanceled');if(box){box.checked=active;box.dispatchEvent(new Event('change',{bubbles:true}))}}}
+    ],{title:'Filter data',reset:()=>{list.querySelectorAll('input[data-report-section]').forEach(x=>x.checked=true);const box=$('v29ShowCanceled');if(box?.checked){box.checked=false;box.dispatchEvent(new Event('change',{bubbles:true}))}else updateChoice()}});
     const commandRow=__f4.globals.document.createElement('div');commandRow.className='f4-report-command-row';commandRow.append(options);row.append(commandRow);
-    const foot=__f4.globals.document.createElement('div');foot.className='v33-report-choice-foot';
-    const count=__f4.globals.document.createElement('small');count.id='v33SelectedCount';count.setAttribute('aria-live','polite');
-    const all=__f4.globals.document.createElement('button');all.type='button';all.id='v33SelectAll';all.textContent='Pilih semua';
-    all.className='secondary';
-    all.onclick=()=>{list.querySelectorAll('input[data-report-section]').forEach(x=>x.checked=true);updateChoice();};
-    foot.append(count,all);selections.append(foot);options.append(selections);
     monthField.hidden=true;monthField.style.display='none';
     typeField.hidden=true;typeField.style.display='none';
     legacy.value='semua';
@@ -5730,9 +5709,6 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     const updateChoice=()=>{
       const total=list.querySelectorAll('input[data-report-section]:checked').length;
       optionsTrigger.setAttribute('aria-label','Filter data: '+total+' jenis dipilih');optionsTrigger.classList.toggle('is-filtered',total!==__f4.globals.Object.keys(v10Specs).length||!!$('v29ShowCanceled')?.checked);
-      count.textContent=total+' dari '+__f4.globals.Object.keys(v10Specs).length+' jenis data dipilih';
-      all.hidden=total===__f4.globals.Object.keys(v10Specs).length;foot.classList.toggle('is-complete',all.hidden);
-      if(total===0)count.textContent='Pilih minimal 1 jenis data';
       if(v10ReportData)v10RenderReport();
     };
     list.addEventListener('change',updateChoice);
