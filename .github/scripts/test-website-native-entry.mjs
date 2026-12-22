@@ -480,7 +480,7 @@ try{
   const homeBalance=memberPage.locator('#f4BankAppMemberBalance');
   const homeAmount=homeBalance.locator('.f4-bank-member-balance-value');
   await homeBalance.waitFor({state:'visible',timeout:60000});
-  await memberPage.waitForFunction(()=>document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-value')?.textContent==='••••••'&&document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-hint')?.textContent.includes('Gabungan'),{},{timeout:30000});
+  await memberPage.waitForFunction(()=>document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-value')?.textContent==='••••••'&&document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-hint')?.textContent.includes('Pencairan mengikuti penjualan sampah'),{},{timeout:30000});
   assert.equal(await homeAmount.evaluate(n=>getComputedStyle(n).fontSize),'36px');
   await memberPage.setViewportSize({width:390,height:844});
   await memberPage.waitForFunction(()=>getComputedStyle(document.querySelector('#f4BankAppMemberBalance .f4-bank-member-balance-value')).fontSize==='28px');
@@ -494,8 +494,8 @@ try{
   await savings.waitFor({state:'visible',timeout:30000});
   await memberPage.waitForFunction(()=>document.querySelector('#f4BankSavingsBalance')?.textContent==='••••••'&&getComputedStyle(document.querySelector('#f4BankSavingsBalance')).fontSize==='38px');
   await savings.getByRole('button',{name:'Tampilkan saldo',exact:true}).click();
-  await memberPage.waitForFunction(()=>/25[.,]000/.test(document.querySelector('#f4BankSavingsBalance')?.textContent||''));
-  assert.match(await savings.locator('#f4BankSavingsPending').textContent(),/5[.,]000/);
+  await memberPage.waitForFunction(()=>/30[.,]000/.test(document.querySelector('#f4BankSavingsBalance')?.textContent||''));
+  assert.match(await savings.locator('#f4BankSavingsPending').textContent(),/25[.,]000/);
   await savings.getByRole('button',{name:'Sembunyikan saldo',exact:true}).click();
   assert.equal(await savingsAmount.textContent(),'••••••');
   await memberPage.setViewportSize({width:1366,height:900});

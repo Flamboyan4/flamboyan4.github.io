@@ -395,7 +395,7 @@ try{
  await edit.waitFor({state:'hidden',timeout:2000});
  assert.equal(await edit.isVisible(),false);
  await controls.close();
- console.log('Report header: icon actions and history aligned at 320–430px; actual receipt JPG share/download and fullscreen for both book types; bank retains PDF; edit save centered inside form.');
+ console.log('Report header: icon actions and history aligned at 320–430px; actual receipt JPG share/download and fullscreen for both book types and Bank Sampah; edit save centered inside form.');
 
  // Only the Portal Utama action rail may expose QRIS and suggestions.
  // Use the real shared component and access policy with synthetic sessions.
