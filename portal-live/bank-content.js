@@ -4976,11 +4976,11 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
   __f4.window.addEventListener('afterprint',()=>__f4.globals.document.body.classList.remove('v27-print-report'));
   // v29: kop resmi konsisten dan laporan audit opsional khusus administrator.
   const v29Styles=__f4.globals.document.createElement('style');v29Styles.textContent=`
-    .v29-kop{display:flex;align-items:center;gap:13px;margin-bottom:15px;border-bottom:2px solid #356748;padding-bottom:12px}
+    .v29-kop{display:flex;align-items:center;gap:13px;margin-bottom:15px;border-bottom:2px solid #2451B8;padding-bottom:12px}
     .v29-kop-logo{width:57px;height:57px;object-fit:contain;flex:none}
     .v29-audit-filter{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500}
-    #v27PrintReport .v29-kop strong{font-size:16pt;color:#235037}
-    #v27PrintReport .v29-kop small{display:block;font-size:8pt;color:#526858}
+    #v27PrintReport .v29-kop strong{font-size:16pt;color:#2451B8}
+    #v27PrintReport .v29-kop small{display:block;font-size:8pt;color:#475569}
     @media print{.v29-kop{break-inside:avoid}.v29-kop-logo{width:54px;height:54px}}
   `;__f4.globals.document.head.appendChild(v29Styles);
   function v29Kop(){
@@ -5084,7 +5084,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
     function add(kind,list,denominator){
       const group=doc.createElement('div');group.dataset.chartKind=kind;group.dataset.total=String(denominator);
       for(const row of list){
-        const item=doc.createElement('span');item.dataset.grams=String(row.grams);item.textContent=row.name;group.append(item);
+        const item=doc.createElement('span');item.dataset.grams=String(row.grams);if(kind==='composition')item.dataset.color=__f4.window.F4WasteColor(row.name);item.textContent=row.name;group.append(item);
       }
       section.append(group);
     }
@@ -5271,7 +5271,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
         '#v10Print th,#v27PrintReport th{print-color-adjust:exact;-webkit-print-color-adjust:exact}'+
       '}';
     // Final scoped print rules override legacy global 9px print formatting.
-    css.textContent += "\n@media print{\nbody.f4-bank-single-print{margin:0;padding:0;background:#fff}\nbody.f4-bank-single-print #v10Print,body.f4-bank-single-print #v27PrintReport{\nposition:static;inset:auto;transform:none;margin:0;padding:0;\nfont:12px/1.4 Arial,Helvetica,sans-serif;box-shadow:none}\nbody.f4-bank-single-print #v10Print .v29-kop,body.f4-bank-single-print #v27PrintReport .v29-kop{\ndisplay:flex;align-items:center;gap:10px;margin:0 0 9px;\npadding:0 0 7px;border-bottom:1.5px solid #000}\nbody.f4-bank-single-print .v29-kop-logo{width:47px;height:47px;object-fit:contain}\nbody.f4-bank-single-print #v10Print .v29-kop strong,body.f4-bank-single-print #v27PrintReport .v29-kop strong{\nfont-size:14px;line-height:1.28}\nbody.f4-bank-single-print #v10Print .v29-kop small,body.f4-bank-single-print #v27PrintReport .v29-kop small{\nfont-size:10px;line-height:1.3}\nbody.f4-bank-single-print #v10Print h1,body.f4-bank-single-print #v27PrintReport h1{\nfont-size:18px;line-height:1.25;margin:6px 0 5px}\nbody.f4-bank-single-print #v10Print h2,body.f4-bank-single-print #v27PrintReport h2{\nfont-size:13px;line-height:1.28;margin:12px 0 6px;break-after:avoid}\nbody.f4-bank-single-print #v10Print p,body.f4-bank-single-print #v27PrintReport p{\nfont-size:11px;line-height:1.38;margin:5px 0 8px}\nbody.f4-bank-single-print #v10Print table,body.f4-bank-single-print #v27PrintReport table{\ndisplay:table;width:calc(100% - 1mm);min-width:0;table-layout:auto;\nborder-collapse:collapse;border-right:1px solid #333;margin:0 0 10px}\nbody.f4-bank-single-print #v10Print thead,body.f4-bank-single-print #v27PrintReport thead{display:table-header-group}\nbody.f4-bank-single-print #v10Print tbody,body.f4-bank-single-print #v27PrintReport tbody{display:table-row-group}\nbody.f4-bank-single-print #v10Print tr,body.f4-bank-single-print #v27PrintReport tr{\ndisplay:table-row;break-inside:avoid;border-radius:0;background:#fff}\nbody.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v10Print td,\nbody.f4-bank-single-print #v27PrintReport th,body.f4-bank-single-print #v27PrintReport td{\ndisplay:table-cell;font-size:10.5px;line-height:1.24;padding:4px 5px;\nvertical-align:top;white-space:normal;overflow-wrap:anywhere;\nborder:1px solid #333;background:#fff;color:#111}\nbody.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v27PrintReport th{\nbackground:#edf6f0;color:#111;font-weight:750;\n-webkit-print-color-adjust:exact;print-color-adjust:exact}\nbody.f4-bank-single-print #v10Print td::before,body.f4-bank-single-print #v10Print td::after,\nbody.f4-bank-single-print #v27PrintReport td::before,body.f4-bank-single-print #v27PrintReport td::after{\ndisplay:none;content:none}\nbody.f4-bank-single-print #v10Print .f4-bank-report-signature{\nmargin:18px 0 0;padding:0 3px;font-size:11px;break-inside:avoid}\nbody.f4-bank-single-print #v10Print .f4-bank-report-signature strong{font-size:11px;margin-top:28px}\nbody.f4-bank-single-print.v27-print-report #v27PrintReport th,\nbody.f4-bank-single-print.v27-print-report #v27PrintReport td{\nfont-size:10.5px;line-height:1.26;padding:5px 4px}\n}";
+    css.textContent += "\n@media print{\nbody.f4-bank-single-print{margin:0;padding:0;background:#fff}\nbody.f4-bank-single-print #v10Print,body.f4-bank-single-print #v27PrintReport{\nposition:static;inset:auto;transform:none;margin:0;padding:0;\nfont:12px/1.4 Arial,Helvetica,sans-serif;box-shadow:none}\nbody.f4-bank-single-print #v10Print .v29-kop,body.f4-bank-single-print #v27PrintReport .v29-kop{\ndisplay:flex;align-items:center;gap:10px;margin:0 0 9px;\npadding:0 0 7px;border-bottom:1.5px solid #000}\nbody.f4-bank-single-print .v29-kop-logo{width:47px;height:47px;object-fit:contain}\nbody.f4-bank-single-print #v10Print .v29-kop strong,body.f4-bank-single-print #v27PrintReport .v29-kop strong{\nfont-size:14px;line-height:1.28}\nbody.f4-bank-single-print #v10Print .v29-kop small,body.f4-bank-single-print #v27PrintReport .v29-kop small{\nfont-size:10px;line-height:1.3}\nbody.f4-bank-single-print #v10Print h1,body.f4-bank-single-print #v27PrintReport h1{\nfont-size:18px;line-height:1.25;margin:6px 0 5px}\nbody.f4-bank-single-print #v10Print h2,body.f4-bank-single-print #v27PrintReport h2{\nfont-size:13px;line-height:1.28;margin:12px 0 6px;break-after:avoid}\nbody.f4-bank-single-print #v10Print p,body.f4-bank-single-print #v27PrintReport p{\nfont-size:11px;line-height:1.38;margin:5px 0 8px}\nbody.f4-bank-single-print #v10Print table,body.f4-bank-single-print #v27PrintReport table{\ndisplay:table;width:calc(100% - 1mm);min-width:0;table-layout:auto;\nborder-collapse:collapse;border-right:1px solid #333;margin:0 0 10px}\nbody.f4-bank-single-print #v10Print thead,body.f4-bank-single-print #v27PrintReport thead{display:table-header-group}\nbody.f4-bank-single-print #v10Print tbody,body.f4-bank-single-print #v27PrintReport tbody{display:table-row-group}\nbody.f4-bank-single-print #v10Print tr,body.f4-bank-single-print #v27PrintReport tr{\ndisplay:table-row;break-inside:avoid;border-radius:0;background:#fff}\nbody.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v10Print td,\nbody.f4-bank-single-print #v27PrintReport th,body.f4-bank-single-print #v27PrintReport td{\ndisplay:table-cell;font-size:10.5px;line-height:1.24;padding:4px 5px;\nvertical-align:top;white-space:normal;overflow-wrap:anywhere;\nborder:1px solid #333;background:#fff;color:#111}\nbody.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v27PrintReport th{\nbackground:#F2F6FF;color:#111;font-weight:750;\n-webkit-print-color-adjust:exact;print-color-adjust:exact}\nbody.f4-bank-single-print #v10Print td::before,body.f4-bank-single-print #v10Print td::after,\nbody.f4-bank-single-print #v27PrintReport td::before,body.f4-bank-single-print #v27PrintReport td::after{\ndisplay:none;content:none}\nbody.f4-bank-single-print #v10Print .f4-bank-report-signature{\nmargin:18px 0 0;padding:0 3px;font-size:11px;break-inside:avoid}\nbody.f4-bank-single-print #v10Print .f4-bank-report-signature strong{font-size:11px;margin-top:28px}\nbody.f4-bank-single-print.v27-print-report #v27PrintReport th,\nbody.f4-bank-single-print.v27-print-report #v27PrintReport td{\nfont-size:10.5px;line-height:1.26;padding:5px 4px}\n}";
     // Canonical print style: paper, summary surfaces and table headers remain white.
     css.textContent += "\n@media print{\n"+
       "body.f4-bank-single-print #v10Print,body.f4-bank-single-print #v27PrintReport{background:#fff;color:#111}\n"+
@@ -5279,7 +5279,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       "body.f4-bank-single-print #v10Print .f4-admin-print-metric,"+
       "body.f4-bank-single-print #v10Print .f4-member-print-summary{background:#fff;color:#111}\n"+
       "body.f4-bank-single-print #v10Print table[data-report-kind=setoran] td:first-child{white-space:nowrap;overflow-wrap:normal;font-size:10px}\n"+
-      "body.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v27PrintReport th{background:#edf6f0;color:#111}\n"+
+      "body.f4-bank-single-print #v10Print th,body.f4-bank-single-print #v27PrintReport th{background:#F2F6FF;color:#111}\n"+
       "body.f4-bank-single-print #v10Print .v29-kop,body.f4-bank-single-print #v27PrintReport .v29-kop{background:#fff}\n"+
       "body.f4-bank-single-print #v10Print table tr>:first-child,body.f4-bank-single-print #v27PrintReport table tr>:first-child{text-align:center}\n"+
       "body.f4-bank-single-print #v10Print table tr>:last-child,body.f4-bank-single-print #v27PrintReport table tr>:last-child{border-right:1px solid #333}\n"+
@@ -5351,19 +5351,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       svg.setAttribute('viewBox','0 0 354 136');
       svg.setAttribute('role','img');
       svg.setAttribute('aria-label','Berat setoran per tanggal penimbangan');
-      addSvg(svg,'line',{x1:12,x2:342,y1:107,y2:107,stroke:'#a9bfaf','stroke-width':1});
+      addSvg(svg,'line',{x1:12,x2:342,y1:107,y2:107,stroke:'#CBD5E1','stroke-width':1});
       const weights=groups.map(g=>g.rows.reduce((n,r)=>n+__f4.globals.Math.max(0,(0,__f4.globals.Number)(r.total)||0),0));
       const max=__f4.globals.Math.max(.001,...weights);
       const slot=330/groups.length,barWidth=__f4.globals.Math.min(48,slot*.54);
       groups.forEach((group,i)=>{
         const kg=weights[i],height=kg>0?__f4.globals.Math.max(4,__f4.globals.Math.round(kg/max*83)):0;
         const mid=12+(i+.5)*slot;
-        if(height)addSvg(svg,'rect',{x:mid-barWidth/2,y:107-height,width:barWidth,height,rx:3,fill:'#15916d'});
-        addSvg(svg,'text',{x:mid,y:__f4.globals.Math.max(13,101-height),'text-anchor':'middle','font-size':10,'font-weight':'bold',fill:'#174f39'},fmt(kg));
+        if(height)addSvg(svg,'rect',{x:mid-barWidth/2,y:107-height,width:barWidth,height,rx:3,fill:'#2451B8'});
+        addSvg(svg,'text',{x:mid,y:__f4.globals.Math.max(13,101-height),'text-anchor':'middle','font-size':10,'font-weight':'bold',fill:'#192B46'},fmt(kg));
         const dt=(0,__f4.globals.String)(group.date||'');
         const label=/^\d{4}-\d{2}-\d{2}$/.test(dt)?
           dt.slice(8,10)+'/'+dt.slice(5,7)+(groups.length<=4?'/'+dt.slice(2,4):''):dt;
-        addSvg(svg,'text',{x:mid,y:123,'text-anchor':'middle','font-size':9,fill:'#476b55'},label);
+        addSvg(svg,'text',{x:mid,y:123,'text-anchor':'middle','font-size':9,fill:'#475569'},label);
       });
       trend.append(svg);
     }else{
@@ -5383,7 +5383,7 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       return {name:(0,__f4.globals.String)(code.nama||key),kg,color:__f4.window.F4WasteColor(code.nama||key)};
     }).filter(item=>item.kg>0).sort((a,b)=>b.kg-a.kg);
     const visible=items.slice(0,5),remaining=items.slice(5);
-    if(remaining.length)visible.push({name:'Lainnya',kg:remaining.reduce((sum,item)=>sum+item.kg,0),color:'#91a89d'});
+    if(remaining.length)visible.push({name:'Lainnya',kg:remaining.reduce((sum,item)=>sum+item.kg,0),color:'#94A3B8'});
     const total=items.reduce((sum,item)=>sum+item.kg,0);
     if(total>0){
       const body=__f4.globals.document.createElement('div');body.className='f4-single-member-mix-body';
@@ -5393,19 +5393,19 @@ const inv=__f4.globals.document.createElement('div');inv.id='pageInventaris';inv
       donut.setAttribute('role','img');
       donut.setAttribute('aria-label','Komposisi jenis sampah dari seluruh setoran warga');
       const radius=32,circumference=2*__f4.globals.Math.PI*radius;
-      addSvg(donut,'circle',{cx:50,cy:50,r:radius,fill:'none',stroke:'#e7efe9','stroke-width':13});
+      addSvg(donut,'circle',{cx:50,cy:50,r:radius,fill:'none',stroke:'#E2E8F0','stroke-width':8});
       let offset=0;
       visible.forEach(item=>{
         const arc=item.kg/total*circumference;
         addSvg(donut,'circle',{cx:50,cy:50,r:radius,fill:'none',
-          stroke:item.color,'stroke-width':13,
+          stroke:item.color,'stroke-width':8,
           'stroke-dasharray':arc+' '+circumference,'stroke-dashoffset':-offset,
           transform:'rotate(-90 50 50)'});
         offset+=arc;
       });
       addSvg(donut,'text',{x:50,y:49,'text-anchor':'middle','font-size':fmt(total).length>7?10:13,
-        'font-weight':'bold',fill:'#104c36'},fmt(total));
-      addSvg(donut,'text',{x:50,y:60,'text-anchor':'middle','font-size':9,fill:'#617b6b'},'kg');
+        'font-weight':'bold',fill:'#2451B8'},fmt(total));
+      addSvg(donut,'text',{x:50,y:60,'text-anchor':'middle','font-size':9,fill:'#475569'},'kg');
       const legend=__f4.globals.document.createElement('div');legend.className='f4-single-member-mix-legend';
       visible.forEach(item=>{
         const entry=__f4.globals.document.createElement('div');entry.className='f4-single-member-mix-item';

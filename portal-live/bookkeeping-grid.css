@@ -613,9 +613,6 @@
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{
  display:flex;flex-direction:column;gap:var(--f4-space-2,8px);min-width:0;width:100%;margin:0
 }
-#tab-laporan .f4-report-toolbar>.f4-book-filter-picker>label{
- display:block;margin:0;line-height:16px
-}
 #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>select{
  display:block;width:100%;min-width:0;margin:0;height:var(--book-control);min-height:var(--book-control)
 }
@@ -628,10 +625,20 @@
 #tab-laporan .f4-report-toolbar-period{min-width:0;width:100%;align-self:end}
 #tab-laporan .f4-report-toolbar-period>div:not(.hidden){margin:0}
 @media screen and (max-width:767px){
- #tab-laporan .f4-report-toolbar{grid-template-columns:minmax(0,1fr);row-gap:9px}
- #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{gap:5px}
- #tab-laporan .f4-report-toolbar>.f4-book-filter-picker>label{font-size:12px;font-weight:650;color:#475569}
+ #tab-laporan .f4-report-toolbar{grid-template-columns:minmax(99px,.82fr) minmax(0,1.18fr);column-gap:6px;row-gap:0;align-items:start}
+ #tab-laporan .f4-report-toolbar:has(:is(#report-denda-filter,#report-pinjaman-filter,#report-talangan-filter):not(.hidden)){grid-template-columns:minmax(85px,.68fr) minmax(0,1.32fr)}
+ #tab-laporan .f4-report-toolbar>.f4-book-filter-picker{gap:0}
+ #tab-laporan .f4-report-toolbar>.f4-book-filter-picker :is(.f4-control-trigger,.custom-select-btn){height:44px;min-height:44px;padding-inline:8px;font-size:13px;gap:5px}
+ #tab-laporan .f4-report-toolbar>.f4-book-filter-picker :is(.f4-control-trigger,.custom-select-btn) svg{flex:none;width:15px;height:15px}
+ #tab-laporan .f4-report-toolbar-period{align-self:start}
  #tab-laporan .f4-report-controls{margin-bottom:16px}
+}
+
+@media screen and (max-width:350px){
+ #tab-laporan .f4-report-toolbar:has(:is(#report-denda-filter,#report-pinjaman-filter,#report-talangan-filter):not(.hidden)){grid-template-columns:85px minmax(0,1fr)}
+ #tab-laporan .f4-report-toolbar .upr-field[data-period-long]{padding-inline:4px;grid-template-columns:minmax(0,1fr) 15px;column-gap:3px}
+ #tab-laporan .f4-report-toolbar .upr-field[data-period-long] svg{width:15px;height:15px;max-width:15px;max-height:15px}
+ #tab-laporan .f4-report-toolbar .upr-field[data-period-long] .f4-period-label{letter-spacing:-.26px}
 }
 
 

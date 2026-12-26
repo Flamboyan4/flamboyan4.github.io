@@ -6,8 +6,8 @@ const lit=v=>'('+clean(v).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').repla
 const kg=v=>Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:3})+' kg';
 const rp=v=>'Rp '+Math.round(v||0).toLocaleString('id-ID');
 const pct=v=>Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
-const ink='#172f27',green='#087b56',muted='#465e54',gray='#d7e3dc';
-const rgb=c=>(/^#[\da-f]{6}$/i.test(c)?c:'#07875E').slice(1).match(/../g).map(x=>n(parseInt(x,16)/255)).join(' ');
+const ink='#172033',blue='#2451B8',muted='#475569',gray='#E2E8F0';
+const rgb=c=>(/^#[\da-f]{6}$/i.test(c)?c:blue).slice(1).match(/../g).map(x=>n(parseInt(x,16)/255)).join(' ');
 const measure=(v,fs)=>[...clean(v)].reduce((s,c)=>s+(c===' '?.29:/[ilI1.,:]/.test(c)?.3:/[MW@]/.test(c)?.9:.56)*fs,0);
 function wrap(v,w,fs){
  const out=[];let row='';
@@ -29,19 +29,19 @@ export function buildAnalysisPDF(a){
  const rect=(x,t,w,h,c)=>p.push(rgb(c)+' rg '+n(x)+' '+n(H-t-h)+' '+n(w)+' '+n(h)+' re f');
  function page(){
   p=[];pages.push(p);
-  text('BANK SAMPAH FLAMBOYAN 4',M,30,14,true,green);
+  text('BANK SAMPAH FLAMBOYAN 4',M,30,14,true,blue);
   text('RT 001 RW 026',M,49,9,false,muted);
-  text('ANALISIS SETORAN',W-M,32,12,true,green,'right');
-  line(M,66,W-M,66,green,1);y=78;
+  text('ANALISIS SETORAN',W-M,32,12,true,blue,'right');
+  line(M,66,W-M,66,blue,1);y=78;
  }
  function ensure(h){if(y+h>END)page();if(y+h>END)throw Error('Bagian laporan terlalu panjang.')}
  function para(s,fs=9,c=muted){const lines=wrap(s,B,fs);ensure(lines.length*(fs+3)+4);for(const l of lines){text(l,M,y,fs,false,c);y+=fs+3}y+=4}
- function heading(s){ensure(40);text(s,M,y,12,true,green);y+=22}
+ function heading(s){ensure(40);text(s,M,y,12,true,blue);y+=22}
  function table(title,headers,widths,rows){
   const xs=[M];for(const w of widths)xs.push(xs.at(-1)+w);
   const model=(r,head=false)=>{const cells=r.map((v,i)=>wrap(v,widths[i]-9,9));return {cells,h:Math.max(22,...cells.map(c=>c.length*12+8)),head}};
   const header=model(headers,true);
-  const draw=r=>{if(r.head)rect(M,y,B,r.h,'#e9f5ed');r.cells.forEach((cell,i)=>cell.forEach((l,j)=>text(l,xs[i]+4,y+4+j*12,9,r.head)));y+=r.h;line(M,y,W-M,y,r.head?green:'#b6c8bf',.35)};
+  const draw=r=>{if(r.head)rect(M,y,B,r.h,'#F2F6FF');r.cells.forEach((cell,i)=>cell.forEach((l,j)=>text(l,xs[i]+4,y+4+j*12,9,r.head)));y+=r.h;line(M,y,W-M,y,r.head?blue:'#CBD5E1',.35)};
   function start(cont){heading(title+(cont?' (lanjutan)':''));draw(header)}
   ensure(22+header.h+(rows.length?model(rows[0]).h:22));start(false);
   if(!rows.length)draw(model(['-','Tidak ada data',...headers.slice(2).map(()=>'-')]));
@@ -53,15 +53,15 @@ export function buildAnalysisPDF(a){
  para('Warga: '+a.member+' | Jenis: '+a.item);
  para('Setoran estimasi dan terkonfirmasi; setoran batal dan setoran milik bank tidak dihitung.');
  const cw=B/4,summary=a.summary||[],sh=Math.max(50,...summary.map(x=>wrap(x[1],cw-14,12).length*15+25));
- ensure(sh+20);line(M,y,W-M,y,green,.7);
- summary.forEach(([k,v],i)=>{const x=M+i*cw;text(k,x+5,y+7,9,false,muted);wrap(v,cw-14,12).forEach((l,j)=>text(l,x+5,y+21+j*15,12,true,green));});
- y+=sh;line(M,y,W-M,y,green,.7);y+=18;
+ ensure(sh+20);line(M,y,W-M,y,blue,.7);
+ summary.forEach(([k,v],i)=>{const x=M+i*cw;text(k,x+5,y+7,9,false,muted);wrap(v,cw-14,12).forEach((l,j)=>text(l,x+5,y+21+j*15,12,true,blue));});
+ y+=sh;line(M,y,W-M,y,blue,.7);y+=18;
  heading('Tren setoran - '+a.trendLabel+' ('+(a.unit==='rp'?'estimasi Rp':'kg')+')');
  const vals=a.trend||[],visible=vals.slice(-12),format=a.unit==='rp'?rp:kg;
  if(!visible.length)para('Tidak ada data tren pada filter ini.');
  else{
   const height=104;ensure(height+40);const max=Math.max(...visible.map(v=>v.value),.001),step=B/visible.length,bar=Math.min(36,step*.45);
-  visible.forEach((v,i)=>{const x=M+step*(i+.5),h=height*v.value/max;rect(x-bar/2,y+height-h,bar,h,green);text(format(v.value),x,y+height-h-13,visible.length>7?7:9,true,ink,'center');text(v.label,x,y+height+6,visible.length>7?7:8,false,muted,'center')});
+  visible.forEach((v,i)=>{const x=M+step*(i+.5),h=height*v.value/max;rect(x-bar/2,y+height-h,bar,h,blue);text(format(v.value),x,y+height-h-13,visible.length>7?7:9,true,ink,'center');text(v.label,x,y+height+6,visible.length>7?7:8,false,muted,'center')});
   line(M,y+height,W-M,y+height);y+=height+29;
  }
  if(vals.length>12)para('Grafik 12 periode terbaru. Seluruh periode tren dicantumkan dalam tabel lampiran.');
@@ -76,9 +76,9 @@ export function buildAnalysisPDF(a){
   commands.push('h f');p.push(commands.join(' '));
  }
  function donut(group,cx,top){
-  const radius=48,inner=31,cy=top+66;
+  const radius=48,inner=37,cy=top+66;
   text(group.label,cx,top,11,true,ink,'center');
-  ring(cx,cy,radius,inner,0,2*Math.PI,'#e8efeb');
+  ring(cx,cy,radius,inner,0,2*Math.PI,'#E2E8F0');
   let angle=-Math.PI/2;
   if(group.total>0)for(const c of group.items){
    if(c.kg<=0)continue;
@@ -86,7 +86,7 @@ export function buildAnalysisPDF(a){
    ring(cx,cy,radius,inner,angle,next,c.color);angle=next;
   }
   const value=kg(group.total);let size=12;while(size>8&&measure(value,size)>inner*2-8)size-=.5;
-  text(value,cx,cy-11,size,true,green,'center');
+  text(value,cx,cy-11,size,true,blue,'center');
   text('Total berat',cx,cy+5,8,false,muted,'center');
   if(!group.total)text('Tidak ada setoran',cx,top+119,8,false,muted,'center');
  }
@@ -99,9 +99,9 @@ export function buildAnalysisPDF(a){
    const rowModel=c=>({item:c,lines:wrap(c.name,nameW-20,9),h:Math.max(19,wrap(c.name,nameW-20,9).length*11+6)});
    const rowModels=rows.map(rowModel);
    const drawHead=()=>{
-    rect(M,y,B,23,'#e9f5ed');text('Jenis sampah',M+6,y+6,9,true);
+    rect(M,y,B,23,'#F2F6FF');text('Jenis sampah',M+6,y+6,9,true);
     pair.forEach((g,i)=>text(g.label,M+nameW+(i+.5)*cellW,y+6,9,true,ink,'center'));
-    y+=23;line(M,y,W-M,y,green,.45);
+    y+=23;line(M,y,W-M,y,blue,.45);
    };
    const chartH=137,needH=22+chartH+23+(rowModels[0]?.h||19);
    ensure(needH);
@@ -119,11 +119,11 @@ export function buildAnalysisPDF(a){
      const v=kg(amount)+' / '+pct(g.total?amount/g.total*100:0);
      text(v,M+nameW+(i+.5)*cellW,y+3,9,false,ink,'center');
     });
-    y+=row.h;line(M,y,W-M,y,'#b6c8bf',.35);
+    y+=row.h;line(M,y,W-M,y,'#CBD5E1',.35);
    }
-   ensure(24);text('Total',M+6,y+5,9,true,green);
-   pair.forEach((g,i)=>text(kg(g.total)+' / '+pct(g.total?100:0),M+nameW+(i+.5)*cellW,y+5,9,true,green,'center'));
-   y+=22;line(M,y,W-M,y,green,.55);y+=13;
+   ensure(24);text('Total',M+6,y+5,9,true,blue);
+   pair.forEach((g,i)=>text(kg(g.total)+' / '+pct(g.total?100:0),M+nameW+(i+.5)*cellW,y+5,9,true,blue,'center'));
+   y+=22;line(M,y,W-M,y,blue,.55);y+=13;
   }
  }
  if(a.scopedItem)para('Komposisi mencakup seluruh jenis untuk warga dan periode terpilih, sesuai tampilan analisis.');

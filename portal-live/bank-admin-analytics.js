@@ -115,7 +115,7 @@ window.F4PortalRuntime.define("/portal-live/bank-admin-analytics.js",function(__
   if(!admin()||!model||state.pending||button.disabled)return;
   button.disabled=true;link.hidden=true;button.setAttribute('aria-busy','true');
   try{
-   exportModule=exportModule||await import('/portal-live/bank-analysis-pdf.js?v=20261213-active-ranking-v3');
+   exportModule=exportModule||await import('/portal-live/bank-analysis-pdf.js?v=20261223-compact-blue-v1');
    if(!admin()||exportModel!==model||!button.isConnected)return;
    const blob=exportModule.buildAnalysisPDF(model);
    if(exportUrl)__f4.globals.URL.revokeObjectURL(exportUrl);

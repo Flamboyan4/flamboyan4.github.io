@@ -1,13 +1,13 @@
 <!doctype html>
 <!-- v6.20.1 EDIT CLEANUP PREDEPLOY -->
-<html lang="id" data-f4-shell="book" data-f4-release="20261223-direct-calendar-v1" data-f4-spa="1">
+<html lang="id" data-f4-shell="book" data-f4-release="20261223-compact-blue-v1" data-f4-spa="1">
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1">
+<link rel="preload" as="script" href="/portal-live/direct-shell.js?v=20261223-compact-blue-v1">
 <link rel="preload" as="script" href="/portal-live/portal-runtime.js?v=20261221-scroll-weigh-v1">
 <link rel="preload" as="script" href="/portal-live/book-content.js?v=20261222-period-census-v1">
 <link rel="preload" as="script" href="https://cdn.tailwindcss.com">
@@ -1895,7 +1895,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
 <link rel="stylesheet" href="/portal-live/payment-monitor.css?v=20261218-red-v1">
 <script type="application/f4-source" data-f4-id="/portal-live/payment-monitor.js" data-f4-src="/portal-live/payment-monitor.js?v=20261203-all-excel-v1" data-f4-defer></script>
 <link rel="stylesheet" href="/portal-live/bookkeeping-simple.css?v=20261209-color-system-v2">
-<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261223-direct-calendar-v1">
+<link rel="stylesheet" href="/portal-live/bookkeeping-grid.css?v=20261223-compact-blue-v1">
 <link rel="stylesheet" href="/portal-live/mobile-bottom-sheets.css?v=20261222-bank-tabungan-v1">
 <link rel="stylesheet" href="/portal-live/bookkeeping-extras.css?v=20261220-report-receipt-v1">
 <script defer src="/portal-live/mobile-bottom-sheets.js?v=20261222-bank-tabungan-v1"></script>
@@ -2377,8 +2377,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
         <div class="no-print f4-report-controls">
           <div class="f4-report-toolbar">
             <div class="f4-book-filter-picker">
-              <label for="f4-report-type">Jenis Laporan</label>
-              <select id="f4-report-type" class="field" onchange="setModeLaporan(this.value)">
+              <select id="f4-report-type" aria-label="Jenis laporan" class="field" onchange="setModeLaporan(this.value)">
                 <option value="kas">Kas Warga</option>
                 <option value="rt">Setoran RT</option>
                 <option value="arisan">Arisan</option>
@@ -2414,7 +2413,7 @@ body>#side-drawer .f4-book-menu-other{margin:14px 0 3px;padding:16px 12px 5px;bo
             <div id="report-talangan-filter" class="hidden grid sm:grid-cols-3 gap-3 max-w-2xl"><div class="f4-field-stack"><label class="text-xs font-bold text-slate-500">Bulan</label><select id="report-talangan-bulan" class="field"></select></div><div class="f4-field-stack"><label class="text-xs font-bold text-slate-500">Tahun</label><input id="report-talangan-tahun" type="number" class="field" min="2020" max="2100"></div><div class="f4-field-stack"><label class="text-xs font-bold text-slate-500">Status</label><select id="report-talangan-status-filter" class="field"><option value="SEMUA">Semua</option><option value="MENUNGGU">Menunggu</option><option value="LUNAS">Lunas</option><option value="BATAL">Batal</option></select></div></div>
             <div id="report-tahunan-filter" class="hidden year-close-filter">
   <div class="year-close-toolbar">
-    <div class="year-close-select-wrap f4-field-stack"><label class="text-xs font-bold text-slate-500">Tahun Buku</label><select id="report-tahunan-tahun" class="field"></select></div>
+    <div class="year-close-select-wrap f4-field-stack"><label class="text-xs font-bold text-slate-500">Tahun Buku</label><select id="report-tahunan-tahun" aria-label="Tahun buku" class="field"></select></div>
     <div id="year-lock-badge" class="year-lock-badge open"><i data-lucide="unlock" class="w-4 h-4"></i><span>TERBUKA</span></div>
     <button id="btn-year-archive" type="button" onclick="openYearArchive()" class="hidden year-archive-btn"><i data-lucide="archive" class="w-4 h-4"></i> Arsip</button>
   </div>
@@ -3092,7 +3091,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 @media screen and (max-width:767px){
 #tab-laporan .report-universal-filter{display:flex;width:auto;max-width:100%;align-items:center;gap:6px}
-#tab-laporan .report-universal-filter .upr-range{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center;width:auto;flex:0 1 224px;min-width:0;margin-bottom:0}
+#tab-laporan .report-universal-filter .upr-range{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center;width:auto;flex:1 1 auto;min-width:0;margin-bottom:0}
 #tab-laporan .upr-field{min-height:44px;height:44px;font-size:13px;line-height:1.1;padding:8px 30px 8px 10px;border-radius:11px}
 #tab-laporan .upr-field svg{width:15px;height:15px;right:9px}
 #tab-laporan .upr-sep{font-size:11px;text-align:center}
@@ -3213,9 +3212,10 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 #report-tahunan-arsip .archive-year-list{display:flex;gap:8px;flex-wrap:wrap}
 #report-tahunan-arsip .archive-year-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:10px;border:1px solid #F2F6FF;background:#F7F9FC;color:#2451B8;font-weight:900}
 @media(max-width:640px){
- .year-close-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+ .year-close-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
  .year-close-select-wrap{width:100%}
- .year-lock-badge{height:44px;padding:0 11px}
+ .year-close-select-wrap>label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .year-lock-badge{height:30px;padding:0 8px;justify-self:start}
  .year-archive-btn{grid-column:1/-1;width:100%;justify-content:center;height:44px}
  .year-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -3531,7 +3531,7 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
 }
 </style>
 <script type="application/f4-source" data-f4-id="/pembukuan/index.html#inline-12" data-f4-src="/portal-live/book-inline.js?v=20261223-direct-calendar-v1"></script>
-<script src="/portal-live/direct-shell.js?v=20261222-finance-stagger-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
+<script src="/portal-live/direct-shell.js?v=20261223-compact-blue-v1"></script><script src="/portal-live/unified-account.js?v=20261127-profile-only-v21"></script><style id="f4-book-date-label-alignment-20261027">
 /* Fix all mobile Pembukuan calendar widgets, not only the Iuran form. */
 @media screen and (max-width:767px){
   body .mdc-wrap{
@@ -3632,8 +3632,9 @@ main > section.card,#tab-riwayat,#tab-laporan,#history-iuran-panel,#tab-laporan 
    display:grid;grid-template-columns:minmax(0,1fr) 19px;
    align-items:center;justify-content:stretch;column-gap:4px;
    padding:8px 9px;box-sizing:border-box;min-width:0;
-   min-height:49px;height:49px;border-radius:12px
+   border-radius:12px
  }
+ body .upr-field{min-height:49px;height:49px}
  body .upr-field .upr-field-text{
    display:block;flex:none;width:100%;min-width:0;
    font-size:14px;text-align:left;font-weight:600;

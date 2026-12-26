@@ -248,3 +248,9 @@ Pemilik meminta merah yang lebih tegas tanpa semburat oranye. Implementasi saat 
 - Menggantikan arahan mode periode/tombol dan dua field sebelumnya. Satu field periode langsung membuka kalender dengan kisi bulan, navigasi tahun dan penanda pilihan awal/akhir; tidak ada tombol Satu bulan/Beberapa bulan atau mode tanggal/bulan/tahun yang berjejer di atas kalender. Rentang dipilih dua kali, termasuk satu bulan jika kedua titik sama. Teks lengkap satu baris, termasuk lintas tahun.
 - Filter data satu ikon funnel; menu awal hanya daftar kelompok, buka submenu bertingkat dengan opsi atau ceklis jamak, dapat kembali ke kelompok. Periode, ikon filter dan ikon unduh sejajar satu baris. Pertahankan semua filter dan isi ekspor.
 - Daftar Rumah tetap kepala keluarga, nomor rumah, status/peruntukan dan penanda rumah kosong/fasilitas; Profil atau Isi profil satu-satunya aksi per baris. Jangan menambah menu master duplikat (kewajiban iuran sudah memiliki tab sendiri). Daftar warga tetap dapat membuka profil dan hasil seleksi. Menu ellipsis lain vertikal jika memang diperlukan.
+
+## 23 Desember 2026 — PDF Bank Sampah dan kepadatan layar HP (WAJIB)
+- Laporan Bank Sampah PDF resmi, analisis, dan fallback cetak menggunakan biru Flamboyan 4 (#2451B8), termasuk kop, panel, grafik tren dan tabel. Logo, warna tetap jenis barang, serta warna semantik transaksi/status tidak diubah.
+- Pembukuan Laporan & Rekap: pilihan jenis laporan dan periode kalender berada satu baris; filter tambahan cukup ikon.
+- Data Rumah/Warga pada HP maksimal dua baris per entri: nama, lalu nomor rumah (dan status singkat untuk rumah). Pekerjaan, jenis kelamin, dan rincian lain tetap tersedia melalui Profil, filter dan ekspor.
+- Akses cepat pengelola Bank Sampah menggunakan label pendek satu baris, dengan nama aksi lengkap pada aksesibilitas.

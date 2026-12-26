@@ -40,3 +40,6 @@ PEDOMAN: uji set viewport representative 390/768/1366 dan aktual breakpoint di s
 
 ## Scrollbar global (WAJIB — 10 Desember 2026)
 Gunakan kebijakan bersama `portal-live/scrollbar-appearance.css` pada semua halaman aktif. Tidak boleh menampilkan batang scrollbar horizontal/vertikal, termasuk tabel, modal, bottom sheet, dropdown, sidebar dan carousel, di desktop maupun HP. Pertahankan overflow dan fungsi scroll; hapus deklarasi lokal yang memunculkan batang atau menyisakan gutter stabil. Jangan menggunakan `overflow:hidden` untuk sekadar menyembunyikan batang, dan jangan menambah CSS override atau `!important`.
+
+## Kepadatan HP — 23 Desember 2026
+WAJIB: pilihan jenis laporan Pembukuan dan kalender periode satu baris dengan tinggi sejajar. Daftar Rumah/Warga maksimal dua baris; detail lengkap ada di Profil, filter dan ekspor. Label akses cepat Bank Sampah tidak membungkus. Semua renderer PDF Bank Sampah memakai aksen biru Flamboyan 4, termasuk fallback cetak; pertahankan logo, warna kategori sampah dan warna status/transaksi yang bermakna.

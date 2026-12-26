@@ -2374,7 +2374,7 @@ body.f4-bank-app-admin #f4BankAppHome>.f4-bank-admin-shortcuts{
  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
  gap:8px;min-width:0;min-height:72px;padding:0;
  background:transparent;border:0;border-radius:0;
- color:var(--f4-bank-ink);text-align:center;font:620 12px/1.32 system-ui;text-wrap:balance;cursor:pointer;
+ color:var(--f4-bank-ink);text-align:center;font:620 12px/1.32 system-ui;cursor:pointer;
  transition:transform .18s ease,color .18s ease
 }
 .f4-bank-admin-shortcut-grid>.f4-bank-admin-shortcut:hover{
@@ -2392,8 +2392,8 @@ body.f4-bank-app-admin #f4BankAppHome>.f4-bank-admin-shortcuts{
  width:23px;height:23px;display:block;fill:none;stroke:currentColor;
  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
 }
-.f4-bank-admin-shortcut>span:last-child{
- display:block;max-width:100%;overflow-wrap:break-word
+.f4-bank-admin-shortcut>.f4-bank-admin-shortcut-label{
+ display:block;max-width:100%;white-space:nowrap
 }
 /* Badge angka kecil di tombol aksi pengurus: tanpa frame dan tanpa prioritas paksa. */
 .f4-bank-alert-badge{

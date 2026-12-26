@@ -1645,8 +1645,8 @@ function adminShortcut([name,route,iconName]){
  const svg=__f4.globals.document.createElementNS("http://www.w3.org/2000/svg","svg");
  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
  svg.innerHTML=adminShortcutPaths[iconName]||adminShortcutPaths.wallet;
- const caption=el("span","",name);
- if(route==="bank-admin-cash")caption.replaceChildren("Debit/",__f4.globals.document.createElement("wbr"),"Kredit");
+ const shortNames={rekonsiliasi:"Sahkan","bank-admin-cash":"Kas",master:"Harga",tabungan:"Saldo"};
+ const caption=el("span","f4-bank-admin-shortcut-label",shortNames[route]||name);button.title=name;
  circle.append(svg);button.append(circle,caption);
  button.onclick=()=>navigate(route);return button;
 }
